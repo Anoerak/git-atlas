@@ -1,11 +1,11 @@
 // node dump-where.mts
 // What the Git Atlas extension's own "where did this go" code writes for fixed facts: the steps, the stats, the copyable text, and its
 // relative times. The Swift tests read the cases from here and compare.
-// GIT_ATLAS_EXTENSION points at the extension folder (default: the git-atlas folder next to this project).
+// GIT_ATLAS_EXTENSION points at the extension folder (default: apps/vscode in this repository).
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../VSCode extensions/git-atlas')
+const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../vscode')
 const load = (file: string) => import(pathToFileURL(join(extension, file)).href)
 const { buildWhere } = await load('src/core/tree/where.ts')
 const { relativeTime } = await load('src/core/format/time.ts')

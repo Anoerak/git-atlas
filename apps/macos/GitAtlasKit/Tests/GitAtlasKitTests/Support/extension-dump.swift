@@ -11,7 +11,7 @@ struct ExtensionResult: Decodable {
 enum ExtensionDump {
   static let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
   static let script = project.appendingPathComponent("tools/dump-core.mts").path
-  static let extensionFolder = ProcessInfo.processInfo.environment["GIT_ATLAS_EXTENSION"] ?? project.deletingLastPathComponent().appendingPathComponent("VSCode extensions/git-atlas").path
+  static let extensionFolder = ProcessInfo.processInfo.environment["GIT_ATLAS_EXTENSION"] ?? project.deletingLastPathComponent().appendingPathComponent("vscode").path
 
   static func node(_ args: [String], env: [String: String] = [:]) throws -> (Int32, Data) {
     let process = Process()

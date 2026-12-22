@@ -1,21 +1,20 @@
 import Foundation
 @testable import GitAtlasKit
 
-// Runs tools/dump-github.mts: the PR Overview extension's own code on the invented board data.
+// Runs tools/dump-github.mts: the extension's own PR code (src/core/pr) on the invented board data.
 enum GithubDump {
   static let script = ExtensionDump.project.appendingPathComponent("tools/dump-github.mts").path
-  static let extensionFolder = ProcessInfo.processInfo.environment["PR_OVERVIEW_EXTENSION"]
-    ?? ExtensionDump.project.deletingLastPathComponent().appendingPathComponent("VSCode extensions/pr-overview").path
+  static let extensionFolder = ExtensionDump.extensionFolder
 
   // False where node or the extension is missing, so those tests are skipped and say so.
   static let available: Bool = {
-    guard FileManager.default.fileExists(atPath: extensionFolder + "/src/core/github/pull-request-mapper.ts"),
+    guard FileManager.default.fileExists(atPath: extensionFolder + "/src/core/pr/github/pull-request-mapper.ts"),
       let version = try? ExtensionDump.node(["--version"]) else { return false }
     return version.0 == 0
   }()
 
   static let result: JSON = {
-    let (code, data) = (try? ExtensionDump.node([script], env: ["PR_OVERVIEW_EXTENSION": extensionFolder])) ?? (1, Data())
+    let (code, data) = (try? ExtensionDump.node([script], env: ["GIT_ATLAS_EXTENSION": extensionFolder])) ?? (1, Data())
     guard code == 0, let json = try? JSON(data: data) else { return .null }
     return json
   }()

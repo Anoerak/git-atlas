@@ -1,11 +1,11 @@
 // node dump-tree.mts
 // What the Git Atlas extension's own file tree code builds from a fixed list of changed files, as lines on stdout: the whole tree,
 // the rows with some folders folded, and every folder path. The Swift tests run it and compare. GIT_ATLAS_EXTENSION points at the
-// extension folder (default: the git-atlas folder next to this project).
+// extension folder (default: apps/vscode in this repository).
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../VSCode extensions/git-atlas')
+const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../vscode')
 const { buildFileTree, visibleRows, dirPaths } = await import(pathToFileURL(join(extension, 'src/core/format/file-tree.ts')).href)
 
 const entries: [string, number | null, number | null][] = [

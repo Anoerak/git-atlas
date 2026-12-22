@@ -1,11 +1,11 @@
 // node dump-notes.mts
 // What the Git Atlas extension's own release notes code writes for fixed commits and options: the Markdown, the counts, the sentences under
 // the options, the blocks of the preview, code spans and short names. The Swift tests read the cases from here and compare.
-// GIT_ATLAS_EXTENSION points at the extension folder (default: the git-atlas folder next to this project).
+// GIT_ATLAS_EXTENSION points at the extension folder (default: apps/vscode in this repository).
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../VSCode extensions/git-atlas')
+const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../vscode')
 const load = (file: string) => import(pathToFileURL(join(extension, file)).href)
 const { buildReleaseNotes } = await load('src/core/notes/markdown.ts')
 const { describeNotes } = await load('src/core/notes/describe.ts')
