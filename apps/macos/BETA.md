@@ -1,4 +1,4 @@
-# Git Atlas for macOS, 0.1.0 beta 8
+# Git Atlas for macOS, 0.1.0 beta 10
 
 A first build to use and test. It is signed for this Mac only, with a personal development certificate.
 
@@ -20,6 +20,29 @@ an app installed in `~/Applications`. Open it from there.
 2. Pull requests or Inbox: type a token (classic, scopes `repo` and `read:org`) and the host (`github.com` or `<tenant>.ghe.com`).
    The token is kept in your Keychain. Create one from the "Create a token" button on the form.
 3. Allow notifications when macOS asks, if you want them.
+
+## Changed in beta 10
+
+- Dragging a branch label over a commit now says what the drop would do, on that row, in the extension's words: "Fast-forward, adds 2
+  commits", "Moves the branch back, 2 commits leave main", "Not a fast-forward", or "Move <branch> here" when the commit is outside the loaded
+  rows. Nothing shows on the branch's own commit. The judgement is the extension's own `relate`, compared on every pair of commits of a
+  repository with a merge. The drop still opens the same dialog.
+
+## Changed in beta 9
+
+- Focus a branch. Right-click a branch label (in the graph or in the side panel), "Focus on This Branch": its own commits stay at full strength
+  and the rest of the graph fades, lanes included. A line under the list says how many commits are lit ("Focused on side · 2 of 6 commits at full
+  strength"), with a "Clear focus" button; Esc clears it too. It is off by default and never follows the pointer. The commits that light up are the
+  ones the extension lights up, compared on six cases of a repository with a merge and uncommitted changes.
+- Select for compare. Right-click a commit, "Select for Compare" (or ⌥ click a row); the row is tinted and a line under the list says so. On
+  another commit the menu then offers "Compare with <hash>" (the same merge-base view as "Compare with HEAD"). "Clear Compare Selection" or the
+  button in the line cancels.
+- P pins or unpins the selected commit in the graph. The Shortcuts pane lists it with the other new ones.
+- Settings is laid out as the Settings board draws it: the panes in a list on the left. Notch has the Live Activities group: where activities
+  show, and one switch for each of the five kinds (stopped rebase, merge or cherry-pick; push; checks; merged; review requested), plus the short
+  explanations the board has. Accounts has the Refresh group: how often pull requests (default 5 minutes) and notifications (default 1 minute,
+  never faster than GitHub asks) are read. Repositories has "Add a Folder of Repositories…", which adds every repository up to three levels down.
+- Git Atlas now lives in one repository with the extension and the Linux app (`apps/macos`). Nothing changes for the app itself.
 
 ## Changed in beta 8
 
@@ -110,9 +133,18 @@ an app installed in `~/Applications`. Open it from there.
 ## What is not in
 
 - GitHub sign-in as a GitHub App (it cannot read notifications). Two hosts signed in at once is not planned: one host at a time, by decision.
-- A shortcut for pinning a commit, "Select for compare", a switch for each kind of activity (Notifications has one for all).
+- From the Settings board: "Repository: Last used or Pick for me" in Notch (it needs Accessibility to follow the front window), the host of each
+  repository in the list, and "Add account" (one host at a time, by decision).
+- From the extension: greying out the branches that already have a commit in "Cherry-pick onto Branch".
 
 ## Not checked by the one who built it
+
+- Beta 10: the three hints were seen on the right rows in my test copy, set by a launch option. A real drag with the pointer was not done, so
+  whether the hint follows the pointer from row to row, and goes away on a cancelled drag, is still to see.
+
+- Beta 9: the focus and compare lines, the dimming and the tint were seen in my test copy; nothing was clicked. The menu entries ("Focus on This
+  Branch", "Select for Compare"), ⌥ click and the P key were not pressed, the folder scan dialog was not opened, and the refresh pickers were not
+  watched over time. The Live Activities switches were seen but not tried with a real activity.
 
 - Dragging a branch label onto a commit: built, never done by hand (my test copy cannot be driven with the mouse). The three sheets were seen open
   through launch options. The menu entries and the confirm buttons of the new sheets were not pressed; the actions behind them are tested on real

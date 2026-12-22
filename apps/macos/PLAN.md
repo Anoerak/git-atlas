@@ -486,6 +486,18 @@ The steps, in his order, each verified before the next and each with his word:
     two submenus in the commit menu, a button in the where sheet, and a branch label that can be dragged onto a commit (drop opens the move
     sheet). Not seen: the drag itself, the menu clicks, the confirm buttons. Differences from the extension: no live "fast-forward / moves back"
     hint under the pointer while dragging, and the cherry-pick submenu does not grey out branches that already have the commit.
+  - **E7, built 2026-12-22: focus, select for compare, pin key, Settings as the board.** Kit `Core/Focus` (port of the extension's focus.ts: reachable,
+    baseTip, focusSet, lane keys, the bar's words) with a parity test on 6 queries via `tools/dump-focus.mts`; `LaneCell` lights the lanes of the
+    focused branch (`LaneSegment.via`) and fades the others. App: "Focus on This Branch" in the branch menus (his decision: right click, never on
+    hover), the faded rows, the bar and Esc; "Select for Compare", ⌥ click and the compare line; P pins; Settings is a sidebar of panes, Notch has
+    the Live Activities group with five switches (`activity.<kind>` in the defaults, read by the activity center), Accounts has Refresh
+    (`pullsInterval`, `inboxInterval`; the loop ticks every 15 s), Repositories scans a folder (Kit `findRepositories`, tested). Seen live: the
+    focus, the compare line and tint, the Notch, Accounts and Repositories panes. Not seen: any click, key or dialog. Not built: the board's
+    "Repository: Last used or Pick for me" and the host column of the repository list.
+  - **E8, built 2026-12-22: the drag hint.** Kit `Core/Focus/branch-relation.swift` (`relate`, `dragHint`, the extension's wording) with a parity test
+    on every pair of commits via `tools/dump-relations.mts`. App: the drag source records the branch and its tip in the model, and the row
+    under the pointer is a `DropDelegate` that shows a chip with the hint (nothing on the branch's own commit or the uncommitted row). Seen live:
+    the three hints on the right rows, by a debug option; not seen: a real pointer drag.
   - **GitHub sign-in, built 2026-12-22.** "Authorize token for SSO…" (the link from the `x-github-sso` header, else the token list page) in Settings,
     the account menu and the pull requests note. Browser sign-in by device flow with an OAuth app client ID the person registers (Kit
     `DeviceFlow`, 7 tests; Settings, Accounts, has the field; the sign-in view shows the code). Run live against the stand-in server only. No GitHub
