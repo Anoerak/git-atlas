@@ -1,0 +1,100 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Toolbar
+// ==========================================================================
+.ui-toolbar {
+    flex: none;
+    container: ga-toolbar / inline-size;
+
+    // A row never clips a control: what does not fit moves to a second line.
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        gap: $spacing-2 $spacing-3;
+        min-height: 38px;
+        padding: $spacing-1 $spacing-5;
+
+        > .ui-select--grow {
+            flex: 1 1 96px;
+        }
+
+        &--tabs {
+            min-height: 40px;
+        }
+
+        &--filters {
+            min-height: 38px;
+            padding-bottom: 2px;
+            border-bottom: 1px solid var(--ga-border);
+        }
+
+        // Side bar search: the box, the kinds of search and a line about the result, one under the other.
+        &--search {
+            flex-direction: column;
+            align-items: stretch;
+            gap: $spacing-4;
+            padding-top: $spacing-1;
+            padding-bottom: $spacing-4;
+            border-bottom: 1px solid var(--ga-border);
+
+            .ui-searchbox {
+                flex: none;
+            }
+        }
+    }
+
+    &__spacer {
+        flex: 1;
+    }
+
+    // Controls that belong together move together, and the trailing group stays at the right edge.
+    &__group {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: $spacing-3;
+
+        &--end {
+            margin-left: auto;
+        }
+    }
+
+    &__divider {
+        flex: none;
+        width: 1px;
+        height: 20px;
+        background: var(--ga-border);
+    }
+
+    // The wide toolbar is a single bar over the whole table.
+    &--wide {
+        border-bottom: 1px solid var(--ga-border);
+        background: var(--ga-bg);
+
+        .ui-toolbar__row {
+            min-height: $toolbar-height;
+            padding: $spacing-1 $spacing-6;
+            gap: $spacing-3 $spacing-4;
+        }
+
+        .ui-toolbar__group {
+            gap: $spacing-4;
+        }
+    }
+}
+
+.ui-app:not([data-view='graph']) .ui-toolbar__row--filters,
+.ui-app:not([data-view='graph']) .ui-toolbar__row--search {
+    display: none;
+}
+
+// The filter row of the wide search sits under the single toolbar row, not between tabs and graph.
+.ui-toolbar--wide .ui-toolbar__row--search-filters {
+    min-height: 38px;
+    padding-bottom: 0;
+    border-top: 1px solid var(--ga-border);
+    border-bottom: 0;
+}

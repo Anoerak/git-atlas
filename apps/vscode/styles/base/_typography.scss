@@ -1,0 +1,20 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Base: Typography
+// ==========================================================================
+
+body {
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size, 13px);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+}
+
+kbd {
+    font: inherit;
+}
+
+b {
+    font-weight: $font-weight-semibold;
+}

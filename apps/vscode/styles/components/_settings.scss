@@ -1,0 +1,139 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Settings panel: a head, rows of label and control, and a footer of links
+// ==========================================================================
+.ui-settings {
+    display: none;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--ga-bg);
+
+    &__panel {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    &__head {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: $spacing-4;
+        height: 42px;
+        padding: 0 $spacing-4 0 $spacing-7;
+        border-bottom: 1px solid var(--ga-border);
+    }
+
+    &__title {
+        flex: 1;
+        margin: 0;
+        font-size: 13.5px;
+        font-weight: $font-weight-semibold;
+    }
+
+    &__reset {
+        padding: 0 $spacing-3;
+        font-size: $font-size-md;
+    }
+
+    &__body {
+        flex: 1;
+        min-height: 0;
+        padding-bottom: $spacing-3;
+        overflow-y: auto;
+    }
+
+    &__foot {
+        display: grid;
+        flex: none;
+        grid-template-columns: 1fr 1fr;
+        gap: $spacing-1 $spacing-4;
+        padding: $spacing-3 $spacing-5 $spacing-5;
+        border-top: 1px solid var(--ga-border);
+    }
+
+    &__link {
+        height: 26px;
+        padding: 0 $spacing-3;
+        border-radius: 5px;
+        font-size: $font-size-base;
+        text-align: left;
+
+        &:hover {
+            background: var(--ga-hover);
+            text-decoration: none;
+        }
+    }
+}
+
+.ui-set-section {
+    @include caption;
+
+    display: flex;
+    align-items: baseline;
+    gap: $spacing-4;
+    padding: $spacing-5 $spacing-7 $spacing-1;
+    color: var(--ga-dim);
+    white-space: nowrap;
+
+    small {
+        font-size: $font-size-xs;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+}
+
+.ui-set-row {
+    display: flex;
+    align-items: center;
+    gap: $spacing-6;
+    min-height: 28px;
+    padding: $spacing-1 $spacing-7;
+    font-size: 13px;
+
+    &__label {
+        flex: 1;
+        min-width: 0;
+
+        small {
+            display: block;
+            margin-top: 1px;
+            color: var(--ga-muted);
+            font-size: $font-size-sm;
+            line-height: 1.35;
+        }
+    }
+
+    &__control {
+        flex: none;
+    }
+
+    &.is-off {
+        opacity: 0.45;
+    }
+
+    &--stacked {
+        flex-wrap: wrap;
+        row-gap: $spacing-2;
+        padding-bottom: $spacing-3;
+
+        .ui-set-row__label {
+            flex-basis: 100%;
+        }
+    }
+}
+
+// The notice about the PR Overview extension, above the rows.
+.ui-set-notice {
+    margin: $spacing-4 $spacing-7 $spacing-2;
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-2;
+    }
+}

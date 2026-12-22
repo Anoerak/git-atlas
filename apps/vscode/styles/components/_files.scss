@@ -1,0 +1,197 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// File lists: commit files, working changes, compare
+// ==========================================================================
+.ui-files {
+    &__head {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: $spacing-4;
+        height: 30px;
+        padding: 0 $spacing-5 0 $spacing-7;
+        border-top: 1px solid var(--ga-border);
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+
+        b {
+            color: var(--ga-fg);
+        }
+    }
+
+    &__list {
+        flex: 1;
+        min-height: 0;
+        padding-bottom: $spacing-2;
+        overflow: auto;
+    }
+}
+
+.ui-stats {
+    display: inline-flex;
+    gap: $spacing-3;
+    font-family: $font-family-mono;
+    font-size: $font-size-xs;
+
+    &__add {
+        color: var(--ga-add);
+    }
+
+    &__del {
+        color: var(--ga-del);
+    }
+}
+
+.ui-file {
+    @include list-row;
+
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    width: 100%;
+    height: $file-row-height;
+    // A tree row sits one step further in for each folder above it.
+    padding: 0 $spacing-6 0 calc(#{$spacing-7} + var(--depth, 0) * #{$tree-indent});
+    cursor: default;
+
+    // Files line up with the names of their folder, after its chevron.
+    &--indented {
+        padding-left: calc(#{$spacing-7} + var(--depth, 0) * #{$tree-indent} + #{$tree-chevron});
+    }
+
+    &__status {
+        flex: none;
+        width: 14px;
+        font-family: $font-family-mono;
+        font-size: $font-size-xs;
+        font-weight: $font-weight-bold;
+        line-height: 1;
+        text-align: center;
+
+        &[data-status='M'],
+        &[data-status='T'] {
+            color: var(--ga-mod);
+        }
+
+        &[data-status='A'] {
+            color: var(--ga-add);
+        }
+
+        &[data-status='U'] {
+            color: var(--ga-untracked);
+        }
+
+        &[data-status='D'] {
+            color: var(--ga-del);
+        }
+
+        &[data-status='R'],
+        &[data-status='C'] {
+            color: var(--ga-renamed);
+        }
+
+        &[data-status='X'] {
+            color: var(--ga-conflict);
+        }
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+            color: var(--ga-muted);
+        }
+    }
+
+    &__name {
+        font-size: $font-size-base;
+        white-space: nowrap;
+
+        &.is-deleted {
+            color: var(--ga-muted);
+            text-decoration: line-through;
+        }
+    }
+
+    &__dir {
+        @include truncate;
+
+        flex: 1;
+        color: var(--ga-dim);
+        font-size: $font-size-sm;
+    }
+
+    &__stats {
+        display: flex;
+        flex: none;
+        gap: $spacing-3;
+        margin-left: auto;
+        font-family: $font-family-mono;
+        font-size: $font-size-xs;
+
+        .ui-stats__add {
+            color: var(--ga-add);
+        }
+
+        .ui-stats__del {
+            color: var(--ga-del);
+        }
+    }
+
+    &__bar {
+        display: flex;
+        flex: none;
+        gap: 1.5px;
+
+        i {
+            display: block;
+            width: 5px;
+            height: 9px;
+            border-radius: 1px;
+            background: var(--ga-input-border);
+
+            &.is-add {
+                background: var(--ga-add);
+            }
+
+            &.is-del {
+                background: var(--ga-del);
+            }
+        }
+    }
+
+    &__actions {
+        display: none;
+        flex: none;
+        margin-left: auto;
+
+        .ui-button {
+            min-width: 22px;
+            height: 22px;
+        }
+
+        &--always {
+            display: flex;
+        }
+    }
+
+    // Hovering swaps the line counts for the row actions, on rows that have actions.
+    &:hover &__actions {
+        display: flex;
+    }
+
+    &:hover:has(.ui-file__actions) &__stats {
+        display: none;
+    }
+}
+
+// Marks the file that made a commit match a search.
+.ui-file__match {
+    flex: none;
+    padding: 0 6px;
+    border-radius: $radius-pill;
+    background: color-mix(in srgb, var(--ga-accent) 28%, transparent);
+    color: var(--ga-fg);
+    font-size: $font-size-2xs;
+    line-height: 16px;
+}

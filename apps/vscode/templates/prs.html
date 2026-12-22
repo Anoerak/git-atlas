@@ -1,0 +1,190 @@
+<!-- ================= Page switch: Git, Pull requests, Inbox ================= -->
+<template id="t-mode">
+    <button type="button" class="ui-mode" role="tab" aria-selected="false" data-action="page"><svg class="ui-icon"><use href="#i-graph"/></svg><span class="ui-mode__label"></span><i class="ui-mode__count" hidden></i></button>
+</template>
+
+<!-- ================= Pull requests and inbox: bar, navigation, status ================= -->
+<template id="t-prs-bar">
+    <div class="ui-prbar">
+        <button type="button" class="ui-select ui-prbar__host" data-action="prs-menu" title="Where the pull requests come from; click for more"><svg class="ui-icon"><use href="#i-cloud"/></svg><span class="ui-select__label" data-slot="host"></span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+        <span class="ui-prbar__tabs" data-slot="tabs"></span>
+        <span class="ui-prbar__chips" data-slot="chips"></span>
+        <span class="ui-prbar__grow"></span>
+        <label class="ui-prbar__search" data-slot="search-box"><svg class="ui-icon"><use href="#i-search"/></svg><input type="text" spellcheck="false" autocomplete="off" data-slot="search" placeholder="Filter by title or number"></label>
+        <span class="ui-prbar__fresh" data-slot="fresh"></span>
+        <button type="button" class="ui-button ui-button--icon" data-action="prs-refresh" title="Refresh" aria-label="Refresh"><svg class="ui-icon"><use href="#i-sync"/></svg></button>
+        <button type="button" class="ui-button ui-button--icon" data-action="prs-filter" data-slot="filter" title="Filter" aria-label="Filter"><svg class="ui-icon"><use href="#i-filter"/></svg></button>
+        <button type="button" class="ui-button ui-button--icon" data-action="prs-done-all" data-slot="done-all" title="Mark every notification as read" aria-label="Mark every notification as read"><svg class="ui-icon"><use href="#i-check"/></svg></button>
+        <button type="button" class="ui-button ui-button--icon" data-action="open-editor" data-slot="editor" title="Open Git Atlas in an editor tab" aria-label="Open in editor tab"><svg class="ui-icon"><use href="#i-expand"/></svg></button>
+        <button type="button" class="ui-button ui-button--icon" data-action="toggle-settings" title="Settings" aria-label="Settings"><svg class="ui-icon"><use href="#i-gear"/></svg></button>
+    </div>
+</template>
+
+<template id="t-prs-chip">
+    <button type="button" class="ui-select ui-facet" data-action="prs-facet"><span class="ui-facet__name"></span><b class="ui-facet__value"></b><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+</template>
+
+<template id="t-prs-tab">
+    <button type="button" class="ui-seg__item ui-prtab" role="radio" aria-checked="false" data-action="inbox-tab"><span></span><i hidden></i></button>
+</template>
+
+<template id="t-prs-nav-item">
+    <button type="button" class="ui-nav-item ui-prnav" data-action="prs-nav"><svg class="ui-icon"><use href="#i-pr"/></svg><span class="ui-nav-item__label"></span><span class="ui-prnav__count"></span></button>
+</template>
+
+<template id="t-prs-status">
+    <div class="ui-prstatus">
+        <span class="ui-prstatus__parts" data-slot="parts"></span>
+        <span class="ui-prstatus__grow"></span>
+        <span class="ui-prstatus__tail" data-slot="tail"></span>
+    </div>
+</template>
+
+<template id="t-prs-part">
+    <button type="button" class="ui-prstatus__part" data-action="prs-jump"></button>
+</template>
+
+<template id="t-prs-empty">
+    <div class="ui-prempty">
+        <svg class="ui-icon ui-prempty__icon"><use href="#i-pr"/></svg>
+        <b data-slot="title"></b>
+        <p data-slot="text"></p>
+        <div class="ui-prempty__actions" data-slot="actions"></div>
+    </div>
+</template>
+
+<template id="t-prs-action">
+    <button type="button" class="ui-button ui-button--small ui-button--primary"></button>
+</template>
+
+<!-- ================= Pull request rows ================= -->
+<template id="t-pr-th">
+    <div class="ui-prtr ui-prtr--head" role="row">
+        <span class="ui-prtr__c-state"></span>
+        <button type="button" class="ui-prtr__c-number" data-action="prs-sort" data-key="number">#</button>
+        <button type="button" class="ui-prtr__c-title" data-action="prs-sort" data-key="title">Title</button>
+        <button type="button" class="ui-prtr__c-repo" data-action="prs-sort" data-key="repo">Repository</button>
+        <button type="button" class="ui-prtr__c-author" data-action="prs-sort" data-key="author">Author</button>
+        <button type="button" class="ui-prtr__c-review" data-action="prs-sort" data-key="review">Review</button>
+        <button type="button" class="ui-prtr__c-checks" data-action="prs-sort" data-key="checks">Checks</button>
+        <button type="button" class="ui-prtr__c-updated" data-action="prs-sort" data-key="updated">Updated</button>
+    </div>
+</template>
+
+<template id="t-pr-tr">
+    <button type="button" class="ui-prtr" role="row" data-action="pr-select">
+        <span class="ui-prtr__c-state"><svg class="ui-icon"><use href="#i-pr"/></svg></span>
+        <span class="ui-prtr__c-number" data-slot="number"></span>
+        <span class="ui-prtr__c-title"><b data-slot="title"></b><i class="ui-note" data-slot="note" hidden></i></span>
+        <span class="ui-prtr__c-repo" data-slot="repo"></span>
+        <span class="ui-prtr__c-author"><span class="ui-avatar" data-slot="avatar"></span><span data-slot="author"></span></span>
+        <span class="ui-prtr__c-review" data-slot="review"></span>
+        <span class="ui-prtr__c-checks"><svg class="ui-icon"><use href="#i-ok"/></svg><span data-slot="checks"></span></span>
+        <span class="ui-prtr__c-updated" data-slot="updated"></span>
+    </button>
+</template>
+
+<template id="t-pr-row">
+    <button type="button" class="ui-prrow" data-action="pr-select">
+        <span class="ui-prrow__state"><svg class="ui-icon"><use href="#i-pr"/></svg></span>
+        <span class="ui-prrow__body">
+            <span class="ui-prrow__l1"><span class="ui-prrow__title" data-slot="title"></span><span class="ui-prrow__ci"><svg class="ui-icon"><use href="#i-ok"/></svg></span></span>
+            <span class="ui-prrow__l2"><span class="ui-prrow__who" data-slot="who"><span class="ui-avatar" data-slot="avatar"></span><span data-slot="author"></span></span><span class="ui-prrow__ref" data-slot="ref"></span><i class="ui-note" data-slot="note" hidden></i><span class="ui-prrow__age" data-slot="updated"></span></span>
+        </span>
+    </button>
+</template>
+
+<!-- ================= Inbox rows ================= -->
+<template id="t-in-th">
+    <div class="ui-intr ui-intr--head" role="row">
+        <span class="ui-intr__c-dot"></span>
+        <span class="ui-intr__c-kind"></span>
+        <span class="ui-intr__c-repo">Repository</span>
+        <span class="ui-intr__c-title">Title</span>
+        <span class="ui-intr__c-reason">Reason</span>
+        <span class="ui-intr__c-updated">Updated</span>
+    </div>
+</template>
+
+<template id="t-in-tr">
+    <button type="button" class="ui-intr" role="row" data-action="in-select">
+        <span class="ui-intr__c-dot"><i class="ui-dot"></i></span>
+        <span class="ui-intr__c-kind"><svg class="ui-icon"><use href="#i-pr"/></svg></span>
+        <span class="ui-intr__c-repo" data-slot="repo"></span>
+        <span class="ui-intr__c-title" data-slot="title"></span>
+        <span class="ui-intr__c-reason" data-slot="reason"></span>
+        <span class="ui-intr__c-updated"><span data-slot="updated"></span><span class="ui-inact"><span role="button" tabindex="-1" class="ui-inact__btn" data-action="in-read" title="Mark as read" aria-label="Mark as read"><svg class="ui-icon"><use href="#i-eye"/></svg></span><span role="button" tabindex="-1" class="ui-inact__btn" data-action="in-done" title="Mark as done" aria-label="Mark as done"><svg class="ui-icon"><use href="#i-check"/></svg></span><span role="button" tabindex="-1" class="ui-inact__btn" data-action="in-mute" title="Mute: stop GitHub notifying about this thread" aria-label="Mute this thread"><svg class="ui-icon"><use href="#i-mute"/></svg></span></span></span>
+    </button>
+</template>
+
+<template id="t-in-row">
+    <button type="button" class="ui-inrow" data-action="in-select">
+        <i class="ui-dot"></i>
+        <span class="ui-inrow__kind"><svg class="ui-icon"><use href="#i-pr"/></svg></span>
+        <span class="ui-prrow__body">
+            <span class="ui-prrow__l1"><span class="ui-prrow__title" data-slot="title"></span><span class="ui-prrow__age" data-slot="updated"></span><span class="ui-inact"><span role="button" tabindex="-1" class="ui-inact__btn" data-action="in-read" title="Mark as read" aria-label="Mark as read"><svg class="ui-icon"><use href="#i-eye"/></svg></span><span role="button" tabindex="-1" class="ui-inact__btn" data-action="in-done" title="Mark as done" aria-label="Mark as done"><svg class="ui-icon"><use href="#i-check"/></svg></span><span role="button" tabindex="-1" class="ui-inact__btn" data-action="in-mute" title="Mute: stop GitHub notifying about this thread" aria-label="Mute this thread"><svg class="ui-icon"><use href="#i-mute"/></svg></span></span></span>
+            <span class="ui-prrow__l2"><span class="ui-prrow__ref" data-slot="ref"></span><span class="ui-prrow__why" data-slot="reason"></span></span>
+        </span>
+    </button>
+</template>
+
+<template id="t-pr-group">
+    <div class="ui-prgroup" role="presentation"><span class="ui-prgroup__title" data-slot="title"></span><i class="ui-prgroup__count" data-slot="count"></i></div>
+</template>
+
+<template id="t-toast">
+    <div class="ui-toast" role="status"><span class="ui-toast__text" data-slot="text"></span><span class="ui-toast__actions" data-slot="actions"></span></div>
+</template>
+
+<!-- ================= Inspector ================= -->
+<template id="t-pr-inspector">
+    <div class="ui-prins">
+        <div class="ui-prins__head"><span class="ui-prins__state"><svg class="ui-icon"><use href="#i-pr"/></svg></span><h3 data-slot="title"></h3><button type="button" class="ui-button ui-button--icon ui-prins__close" data-action="prs-close" title="Close" aria-label="Close"><svg class="ui-icon"><use href="#i-x"/></svg></button></div>
+        <div class="ui-prins__meta" data-slot="meta"></div>
+        <div class="ui-prins__chips" data-slot="chips"></div>
+        <div class="ui-prins__rows" data-slot="facts"></div>
+        <div class="ui-prins__detail" data-slot="detail"></div>
+        <div class="ui-prins__actions" data-slot="actions"></div>
+    </div>
+</template>
+
+<template id="t-pr-fact">
+    <div class="ui-prfact"><span class="ui-prfact__name"></span><span class="ui-prfact__value"></span></div>
+</template>
+
+<template id="t-pr-button">
+    <button type="button" class="ui-button ui-button--small"><svg class="ui-icon"><use href="#i-comment"/></svg><span></span></button>
+</template>
+
+<template id="t-pr-icon-button">
+    <button type="button" class="ui-button ui-button--icon"><svg class="ui-icon"><use href="#i-external"/></svg></button>
+</template>
+
+<!-- ================= Chip on a branch, and the card in commit details ================= -->
+<template id="t-pr-chip">
+    <span class="ui-prchip" data-action="pr-chip"><svg class="ui-icon ui-prchip__state"><use href="#i-pr"/></svg><b></b><svg class="ui-icon ui-prchip__ci"><use href="#i-ok"/></svg></span>
+</template>
+
+<template id="t-pr-card">
+    <div class="ui-prcard">
+        <div class="ui-prcard__head"><span class="ui-prins__state"><svg class="ui-icon"><use href="#i-pr"/></svg></span><span><b data-slot="number"></b> <span data-slot="title"></span></span></div>
+        <div class="ui-prcard__facts" data-slot="facts"></div>
+        <div class="ui-prcard__actions"><button type="button" class="ui-button ui-button--small" data-action="pr-card-open"><svg class="ui-icon"><use href="#i-comment"/></svg>Open pull request</button><button type="button" class="ui-button ui-button--small" data-action="pr-card-browser"><svg class="ui-icon"><use href="#i-external"/></svg>Open on GitHub</button></div>
+    </div>
+</template>
+
+<!-- ================= Filter popover ================= -->
+<template id="t-facet-pop">
+    <div class="ui-popover ui-facetpop" role="dialog" aria-label="Filter">
+        <div data-slot="groups"></div>
+        <div class="ui-facetpop__foot"><button type="button" class="ui-link" data-action="prs-clear-filters">Clear filters</button></div>
+    </div>
+</template>
+
+<template id="t-facet-group">
+    <div class="ui-facetpop__group"><div class="ui-popover__head" data-slot="title"></div><div data-slot="rows"></div></div>
+</template>
+
+<template id="t-facet-row">
+    <button type="button" class="ui-facetrow" role="menuitemcheckbox" aria-checked="false" data-action="prs-facet-toggle"><svg class="ui-icon"><use href="#i-check"/></svg><span class="ui-facetrow__label"></span><i class="ui-facetrow__count"></i></button>
+</template>

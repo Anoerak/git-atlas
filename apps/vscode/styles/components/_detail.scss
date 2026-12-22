@@ -1,0 +1,116 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Commit detail: the bottom sheet in the side bar, the right panel when wide
+// ==========================================================================
+.ui-side__tabs {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 40px;
+    padding: 0 $spacing-5;
+    border-bottom: 1px solid var(--ga-border);
+}
+
+.ui-detail {
+    &__body {
+        flex: none;
+        max-height: 55%;
+        padding: $spacing-1 $spacing-7 $spacing-4;
+        overflow: auto;
+    }
+
+    &__badges {
+        display: none;
+        flex-wrap: wrap;
+        gap: $spacing-3;
+        margin-bottom: $spacing-4;
+
+        &:empty {
+            display: none !important;
+        }
+    }
+
+    &__subject {
+        font-size: $font-size-lg;
+        font-weight: $font-weight-semibold;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    &__message {
+        display: -webkit-box;
+        margin-top: $spacing-3;
+        overflow: hidden;
+        color: var(--ga-muted);
+        font-size: $font-size-base;
+        line-height: 1.5;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $spacing-4;
+        margin-top: $spacing-5;
+    }
+
+    &__author,
+    &__chips {
+        display: flex;
+        align-items: center;
+        gap: $spacing-4;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+    }
+
+    &__who {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: $spacing-4;
+
+        b {
+            color: var(--ga-fg);
+        }
+    }
+}
+
+.ui-app[data-mode='wide'] .ui-detail {
+    &__body {
+        padding-top: $spacing-7;
+    }
+
+    &__badges {
+        display: flex;
+    }
+
+    &__subject {
+        font-size: 15px;
+    }
+
+    &__message {
+        -webkit-line-clamp: 7;
+    }
+
+    &__meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: $spacing-5;
+        margin-top: $spacing-7;
+    }
+
+    &__who {
+        flex-direction: column;
+        gap: 0;
+    }
+}

@@ -1,0 +1,47 @@
+@use '../abstracts/mixins' as *;
+
+// ==========================================================================
+// Base: Reset
+// ==========================================================================
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    overflow: hidden;
+    background: var(--ga-side);
+    color: var(--ga-fg);
+}
+
+button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    @include focus-ring;
+}
+
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+.ui-sprite {
+    position: absolute;
+}

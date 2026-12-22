@@ -1,0 +1,54 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Graph table options: columns that are switched off and the wider date column.
+// The last column that stays takes the right padding the hash column gives.
+// ==========================================================================
+.ui-app[data-mode='wide'] {
+    &[data-hide~='author'] {
+        .ui-graph__head-author,
+        .ui-row__author {
+            display: none;
+        }
+    }
+
+    &[data-hide~='date'] {
+        .ui-graph__head-date,
+        .ui-row__date {
+            display: none;
+        }
+    }
+
+    &[data-hide~='hash'] {
+        .ui-graph__head-hash,
+        .ui-row__hash--col {
+            display: none;
+        }
+
+        .ui-graph__head-date,
+        .ui-row__date {
+            padding-right: $spacing-6;
+        }
+
+        &[data-hide~='date'] {
+            .ui-graph__head-author,
+            .ui-row__author {
+                padding-right: $spacing-6;
+            }
+
+            &[data-hide~='author'] {
+                .ui-graph__head-text,
+                .ui-row__text {
+                    padding-right: $spacing-6;
+                }
+            }
+        }
+    }
+
+    &[data-dates='absolute'] {
+        .ui-graph__head-date,
+        .ui-row__date {
+            width: $column-date-absolute;
+        }
+    }
+}

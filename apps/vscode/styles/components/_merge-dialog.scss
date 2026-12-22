@@ -1,0 +1,110 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Merge dialog: preview rows and the radio choices
+// ==========================================================================
+.ui-preview {
+    overflow: hidden;
+    border: 1px solid var(--ga-border);
+    border-radius: $radius-lg;
+    background: var(--ga-bg);
+
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $spacing-1 9px;
+        min-height: 32px;
+        padding: $spacing-3 $spacing-6;
+        border-bottom: 1px solid var(--ga-border);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        .ui-icon {
+            width: 15px;
+            height: 15px;
+            color: var(--ga-muted);
+
+            &.is-warn {
+                color: var(--ga-mod);
+            }
+
+            &.is-ok {
+                color: var(--ga-add);
+            }
+        }
+    }
+
+    // Long sentences and paths wrap; the note drops to its own line when the row is narrow.
+    &__text {
+        flex: 1 1 0;
+        min-width: 16ch;
+        overflow-wrap: anywhere;
+
+        &--mono {
+            font-family: $font-family-mono;
+        }
+    }
+
+    &__note {
+        @include truncate;
+
+        max-width: 100%;
+        margin-left: auto;
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+    }
+}
+
+.ui-radios {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-5;
+}
+
+.ui-radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    text-align: left;
+
+    &__dot {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 15px;
+        height: 15px;
+        margin-top: 1px;
+        border: 1px solid var(--ga-input-border);
+        border-radius: 50%;
+        background: var(--ga-input-bg);
+    }
+
+    &[aria-checked='true'] &__dot {
+        border-color: var(--ga-accent);
+
+        &::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--ga-accent);
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__hint {
+        margin-top: 1px;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+}

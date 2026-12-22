@@ -1,0 +1,144 @@
+<!-- ================= Tree: list rows ================= -->
+<template id="t-run-row">
+    <div class="ui-row ui-row--run" role="option">
+        <svg class="ui-row__graph" aria-hidden="true"></svg>
+        <div class="ui-row__text">
+            <div class="ui-row__line">
+                <span class="ui-run__label"><svg class="ui-icon"><use href="#i-dots"/></svg><span data-slot="label"></span></span>
+                <span class="ui-row__meta ui-run__subjects" data-slot="subjects"></span>
+                <span class="ui-run__expand"><svg class="ui-icon"><use href="#i-expand"/></svg>Expand</span>
+            </div>
+            <div class="ui-row__sub"><span class="ui-run__people" data-slot="people-sub"></span><span data-slot="ago-sub"></span><span class="ui-row__hash" data-slot="hash-sub"></span></div>
+        </div>
+        <div class="ui-row__author"><span class="ui-run__people" data-slot="people"></span></div>
+        <div class="ui-row__date" data-slot="ago"></div>
+        <div class="ui-row__hash ui-row__hash--col" data-slot="hash"></div>
+    </div>
+</template>
+
+<template id="t-sep-row">
+    <div class="ui-sep" role="presentation">
+        <svg class="ui-row__graph" aria-hidden="true"></svg>
+        <span class="ui-sep__label" data-slot="label"></span><i class="ui-sep__rule"></i><em class="ui-sep__count" data-slot="count"></em>
+    </div>
+</template>
+
+<template id="t-pin-mark">
+    <span class="ui-pin-mark" title="Pinned"><svg class="ui-icon"><use href="#i-pin"/></svg></span>
+</template>
+
+<!-- ================= Tree: hover cards ================= -->
+<template id="t-card-commit">
+    <div class="ui-card" role="tooltip">
+        <div class="ui-card__head"><span class="ui-avatar" data-slot="avatar"></span><b data-slot="who"></b><span data-slot="when"></span><span class="ui-card__right" data-slot="absolute"></span></div>
+        <div class="ui-card__subject" data-slot="subject"></div>
+        <div class="ui-card__message" data-slot="message"></div>
+        <div class="ui-card__chips">
+            <span class="ui-chip ui-chip--mono"><svg class="ui-icon"><use href="#i-commit"/></svg><span data-slot="hash"></span></span>
+            <span class="ui-chip"><span data-slot="parent-label"></span> <span class="ui-chip__mono" data-slot="parents"></span></span>
+        </div>
+        <div class="ui-card__section">
+            <div class="ui-card__key"><span data-slot="files-label">Files</span><span data-slot="files-count"></span></div>
+            <div data-slot="files"></div>
+        </div>
+        <div class="ui-card__section">
+            <div class="ui-card__key"><span>Reachable from</span><span data-slot="refs-count"></span></div>
+            <div class="ui-card__refs" data-slot="refs"></div>
+            <div class="ui-card__note"><svg class="ui-icon"><use href="#i-route"/></svg><span data-slot="tag"></span></div>
+        </div>
+        <div class="ui-card__foot"><span><kbd data-slot="modifier"></kbd>click to compare</span><span>Right-click for actions</span></div>
+    </div>
+</template>
+
+<template id="t-card-file">
+    <div class="ui-card__file"><span class="ui-file__status" data-slot="status"></span><span class="ui-card__name" data-slot="name"></span><span class="ui-card__dir" data-slot="dir"></span><span class="ui-stats"><span class="ui-stats__add" data-slot="add"></span><span class="ui-stats__del" data-slot="del"></span></span></div>
+</template>
+
+<template id="t-card-branch">
+    <div class="ui-card ui-card--branch" role="tooltip">
+        <div class="ui-card__head"><svg class="ui-icon" data-slot="icon"><use href="#i-branch"/></svg><b data-slot="name"></b><span class="ui-chip ui-chip--current" data-slot="current" hidden>current</span></div>
+        <div class="ui-card__message" data-slot="kind"></div>
+        <div class="ui-card__section ui-card__section--rows" data-slot="rows"></div>
+        <div class="ui-card__foot"><span>Click to show in the graph</span><span>Right-click for actions</span></div>
+    </div>
+</template>
+
+<template id="t-card-row">
+    <div class="ui-card__row"><span class="ui-card__row-key" data-slot="key"></span><span class="ui-card__row-value" data-slot="value"></span></div>
+</template>
+
+<template id="t-card-warn">
+    <svg class="ui-icon"><use href="#i-warn"/></svg>
+</template>
+
+<template id="t-focus-tip">
+    <div class="ui-tip2" role="status"><svg class="ui-icon"><use href="#i-focus"/></svg><b data-slot="title"></b><span data-slot="text"></span></div>
+</template>
+
+<template id="t-drag-tip">
+    <div class="ui-dragtip" role="status"><span><svg class="ui-icon"><use href="#i-move"/></svg><b data-slot="title"></b></span><small data-slot="text"></small></div>
+</template>
+
+<!-- ================= Tree: view options ================= -->
+<template id="t-view-popover">
+    <div class="ui-popover" role="dialog" aria-label="View options">
+        <div class="ui-popover__head">View<span>saved for this workspace</span></div>
+        <div class="ui-popover__row"><div class="ui-popover__text">First-parent only<small>Hide commits that were merged in from other branches</small></div><button class="ui-switch" role="switch" data-action="view-option" data-option="firstParent" title="Show only the first-parent line of each branch" aria-label="First-parent only"><i></i></button></div>
+        <div class="ui-popover__row"><div class="ui-popover__text">Collapse plain commits<small>Runs of <span class="ui-stepper"><button data-action="run-length" data-step="-1" title="Fold shorter runs too" aria-label="Fewer">−</button><b data-slot="run-length"></b><button data-action="run-length" data-step="1" title="Fold only longer runs" aria-label="More">+</button></span> or more with no branch, tag or merge</small></div><button class="ui-switch" role="switch" data-action="view-option" data-option="collapseRuns" title="Fold runs of plain commits into one line" aria-label="Collapse plain commits"><i></i></button></div>
+        <div class="ui-popover__row"><div class="ui-popover__text">Date separators<small>Today, Yesterday, Last 7 days, then by month</small></div><button class="ui-switch" role="switch" data-action="view-option" data-option="separators" title="Add a heading for each period" aria-label="Date separators"><i></i></button></div>
+    </div>
+</template>
+
+<!-- ================= Tree: dialogs ================= -->
+<template id="t-where-body">
+    <div class="ui-where__stats" data-slot="stats"></div>
+    <div><span class="ui-where__label">Journey</span><div class="ui-timeline" data-slot="steps"></div></div>
+    <div><span class="ui-where__label">Branches that have it</span><div class="ui-ref-chips" data-slot="have"></div></div>
+    <div><span class="ui-where__label">Branches that do not</span><div class="ui-ref-chips" data-slot="missing"></div></div>
+</template>
+
+<template id="t-where-stat">
+    <div class="ui-where__stat"><b data-slot="value"></b><span data-slot="label"></span></div>
+</template>
+
+<template id="t-where-step">
+    <div class="ui-timeline__item"><span data-slot="title"></span><small data-slot="detail"></small></div>
+</template>
+
+<template id="t-ref-chip">
+    <span class="ui-chip"><svg class="ui-icon"><use href="#i-branch"/></svg><span data-slot="name"></span></span>
+</template>
+
+<template id="t-pick-body">
+    <div class="ui-pick__target">
+        <div class="ui-pick__box"><span class="ui-pick__label">Commit</span><span class="ui-pick__value" data-slot="commit"></span></div>
+        <svg class="ui-icon"><use href="#i-chev-r"/></svg>
+        <div class="ui-pick__box"><span class="ui-pick__label">Onto branch</span><span class="ui-pick__value" data-slot="branch"></span></div>
+    </div>
+    <div class="ui-preview" data-slot="preview"></div>
+    <p class="ui-pick__explain" data-slot="explain" hidden></p>
+    <div class="ui-radios" role="radiogroup" aria-label="Where to end up" data-slot="radios"></div>
+    <label class="ui-check ui-check--text" data-slot="record-row"><input type="checkbox" data-action="pick-option" data-option="record"><span>Record the original hash in the message (git cherry-pick -x)</span></label>
+    <div class="ui-pick__message" data-slot="message"></div>
+</template>
+
+<template id="t-move-body">
+    <div class="ui-pick__target">
+        <div class="ui-pick__box"><span class="ui-pick__label">Branch</span><span class="ui-pick__value" data-slot="branch"></span></div>
+        <span class="ui-move__hashes" data-slot="hashes"></span>
+    </div>
+    <div class="ui-preview" data-slot="preview"></div>
+    <div data-slot="list-block"><span class="ui-where__label" data-slot="list-label"></span><div class="ui-preview" data-slot="list"></div></div>
+</template>
+
+<!-- ================= Tree: pins ================= -->
+<template id="t-pin-strip">
+    <div class="ui-pinbar"><svg class="ui-icon"><use href="#i-pin"/></svg><span><b>Pinned</b><br><span data-slot="note"></span></span>
+        <button class="ui-button ui-button--icon" data-action="pin-edit" title="Edit the note" aria-label="Edit the note"><svg class="ui-icon"><use href="#i-edit"/></svg></button>
+        <button class="ui-button ui-button--icon" data-action="pin-remove" title="Unpin" aria-label="Unpin"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+    </div>
+</template>
+
+<template id="t-pin-item">
+    <div class="ui-nav-item ui-nav-item--pin" role="button" tabindex="0"><svg class="ui-icon"><use href="#i-pin"/></svg><span class="ui-nav-item__text"><span class="ui-nav-item__label" data-slot="subject"></span><small data-slot="note"></small></span></div>
+</template>

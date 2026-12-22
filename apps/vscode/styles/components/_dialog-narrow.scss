@@ -1,0 +1,54 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Dialogs in the sidebar: the options stack above the preview and the footer
+// note takes its own line, so nothing is squeezed into a few characters.
+// ==========================================================================
+.ui-scrim[data-mode='sidebar'] {
+    padding: $spacing-4;
+
+    .ui-dialog--wide,
+    .ui-dialog--list {
+        width: 100%;
+        height: 100%;
+    }
+
+    .ui-dialog__foot {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .ui-dialog__note {
+        flex: 1 1 100%;
+    }
+
+    .ui-notes {
+        flex-direction: column;
+    }
+
+    .ui-notes__options {
+        flex: none;
+        flex-flow: row wrap;
+        gap: $spacing-5 $spacing-6;
+        width: auto;
+        max-height: 46%;
+        padding: $spacing-6 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--ga-menu-border);
+
+        .ui-field {
+            flex: 1 1 130px;
+        }
+
+        .ui-field:nth-child(3),
+        .ui-field:nth-child(4),
+        .ui-notes__summary {
+            flex-basis: 100%;
+        }
+    }
+
+    .ui-notes__main {
+        flex: 1;
+        min-height: 150px;
+    }
+}

@@ -1,0 +1,89 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+@use 'rebase-shared' as *;
+
+// ==========================================================================
+// Interactive rebase editor: the bar at the bottom and the notes in it
+// ==========================================================================
+.ui-rb__foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    height: $rb-foot;
+    padding: 0 $spacing-7;
+    border-top: 1px solid var(--ga-border);
+    background: var(--ga-side);
+}
+
+.ui-rb__summary {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+
+    b {
+        font-weight: $font-weight-semibold;
+    }
+}
+
+.ui-rb__start {
+    padding: 0 18px;
+}
+
+.ui-rb-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ga-muted);
+
+    .ui-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    &--warn {
+        color: var(--ga-mod);
+    }
+
+    &--squash {
+        color: var(--ga-lane-2);
+    }
+
+    &--reword {
+        color: var(--ga-lane-0);
+    }
+}
+
+.ui-rb-banner {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+    padding: 9px 12px;
+    border: 1px solid color-mix(in srgb, var(--ga-mod) 60%, transparent);
+    border-radius: $radius-lg;
+    background: color-mix(in srgb, var(--ga-mod) 9%, transparent);
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: $font-weight-semibold;
+
+        .ui-icon {
+            width: 15px;
+            height: 15px;
+            color: var(--ga-mod);
+        }
+    }
+
+    p {
+        margin: 0;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+        line-height: 1.5;
+    }
+}

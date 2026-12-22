@@ -1,0 +1,13 @@
+@use '../abstracts/mixins' as *;
+// ==========================================================================
+// Interactive rebase editor: sizes and the tone mixin the rebase files share
+// ==========================================================================
+$rb-row: 54px;
+$rb-bar: 48px;
+$rb-foot: 54px;
+
+@mixin rb-tone($color) {
+    border-color: color-mix(in srgb, #{$color} 55%, transparent);
+    background: color-mix(in srgb, #{$color} 15%, transparent);
+    color: $color;
+}

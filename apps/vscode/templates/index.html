@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{cspSource}}; script-src 'nonce-{{nonce}}'; img-src {{cspSource}} data: https://gravatar.com https:;">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{styleUri}}">
+    <title>Git Atlas</title>
+</head>
+<body>
+{{sprite}}
+
+<div id="app" class="ui-app" data-mode="sidebar" data-view="graph" data-page="git">
+    <div id="notice-host"></div>
+    <div id="mode-strip" class="ui-modestrip"></div>
+    <div id="toolbar-host"></div>
+    <div class="ui-body">
+        <aside class="ui-refs" aria-label="Branches, remotes, tags and stashes">
+            <div id="refs-mode" class="ui-refs__mode"></div>
+            <button type="button" class="ui-refs__rail" data-action="toggle-refs" title="Show the branch list" aria-label="Show the branch list" aria-expanded="false">
+                <svg class="ui-icon"><use href="#i-sidebar"/></svg>
+                <span class="ui-refs__rail-label">Branches</span>
+            </button>
+            <div id="refs-host" class="ui-refs__list"></div>
+        </aside>
+
+        <main class="ui-graph" aria-label="Commit graph">
+            <div class="ui-graph__head">
+                <span class="ui-graph__head-graph">Graph</span>
+                <span class="ui-graph__head-text">Description</span>
+                <span class="ui-graph__head-author">Author</span>
+                <span class="ui-graph__head-date">Date</span>
+                <span class="ui-graph__head-hash">Commit</span>
+            </div>
+            <div id="graph-scroll" class="ui-graph__scroll" tabindex="0" role="listbox" aria-label="Commits">
+                <div id="graph-spacer" class="ui-graph__spacer"></div>
+            </div>
+            <div id="focus-bar" class="ui-focusbar" role="status" hidden>
+                <svg class="ui-icon"><use href="#i-focus"/></svg><span data-slot="text"></span><button title="Show every commit at full strength again" class="ui-link" data-action="clear-focus">Esc to clear</button>
+            </div>
+            <div id="graph-empty" class="ui-empty" hidden></div>
+            <section id="search-host" class="ui-results" aria-label="Search results" hidden></section>
+        </main>
+
+        <aside class="ui-side">
+            <div id="side-tabs-host"></div>
+            <section id="detail-host" class="ui-panel ui-detail" data-panel="graph" aria-label="Commit details"></section>
+            <section id="changes-host" class="ui-panel ui-changes" data-panel="changes" aria-label="Working changes"></section>
+            <section id="compare-host" class="ui-panel ui-compare" data-panel="compare" aria-label="Compare"></section>
+        </aside>
+
+        <section id="prs-page" class="ui-prs" aria-label="Pull requests and inbox">
+            <div id="prs-bar"></div>
+            <div class="ui-prs__body">
+                <nav id="prs-nav" class="ui-prs__nav" aria-label="Pull requests and inbox"></nav>
+                <div class="ui-prs__main">
+                    <div id="prs-status"></div>
+                    <div id="prs-head" class="ui-prs__head"></div>
+                    <div id="prs-rows" class="ui-prs__rows" tabindex="0" role="grid" aria-label="List"></div>
+                </div>
+                <aside id="prs-inspector" class="ui-prs__side" aria-label="Details"></aside>
+            </div>
+        </section>
+
+        <section id="pr-page" class="ui-prp" aria-label="Pull request">
+            <div id="prp-bar" class="ui-prp__bar"></div>
+            <div id="prp-head" class="ui-prp__head"></div>
+            <div id="prp-body" class="ui-prp__body" tabindex="-1"></div>
+        </section>
+
+        <aside id="settings-host" class="ui-settings" aria-label="Settings"></aside>
+    </div>
+</div>
+<div id="menu-host"></div>
+<div id="dialog-host"></div>
+<div id="card-host"></div>
+
+<template id="t-notice">
+    <div class="ui-notice" role="status">
+        <svg class="ui-icon ui-notice__icon"><use href="#i-merge"/></svg>
+        <span class="ui-notice__text" data-slot="text"></span>
+        <button title="Continue the operation in progress" class="ui-button ui-button--small ui-button--primary" data-action="op-continue" data-slot="continue" hidden>Continue</button>
+        <button title="Abort the operation and restore the state before it started" class="ui-button ui-button--small" data-action="op-abort" data-slot="abort" hidden>Abort</button>
+        <button title="Open the full text git printed, such as a hook's report" class="ui-button ui-button--small" data-action="show-output" data-slot="output" hidden>Show output</button>
+        <button title="Go to the Changes tab, where the rebase is continued" class="ui-button ui-button--small ui-button--primary" data-action="show-changes" data-slot="changes" hidden>Show changes</button>
+        <button class="ui-button ui-button--icon" data-action="dismiss-notice" title="Dismiss" aria-label="Dismiss" data-slot="dismiss"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+    </div>
+</template>
+
+<template id="t-rebase-progress">
+    <div class="ui-rbp">
+        <div class="ui-rbp__head"><svg class="ui-icon"><use href="#i-rebase"/></svg><span>Rebase in progress</span><small data-slot="branch"></small></div>
+        <div class="ui-rbp__bar" data-slot="bar"></div>
+        <p class="ui-rbp__text" data-slot="step"></p>
+        <p class="ui-rbp__text" data-slot="help"></p>
+        <div class="ui-rbp__buttons">
+            <button class="ui-button ui-button--small ui-button--primary" data-action="op-continue" data-slot="continue" title="Carry on with the next commit"><svg class="ui-icon"><use href="#i-run"/></svg>Continue</button>
+            <button class="ui-button ui-button--small" data-action="op-skip" title="Leave this commit out and carry on with the next one"><svg class="ui-icon"><use href="#i-skip"/></svg>Skip commit</button>
+            <button class="ui-button ui-button--small ui-rbp__abort" data-action="op-abort" title="Abort the rebase and restore the branch to how it was before it started"><svg class="ui-icon"><use href="#i-x"/></svg>Abort rebase</button>
+        </div>
+    </div>
+</template>
+
+<!-- ================= Graph ================= -->
+<template id="t-row">
+    <div class="ui-row" role="option">
+        <svg class="ui-row__graph" aria-hidden="true"></svg>
+        <div class="ui-row__text">
+            <div class="ui-row__line">
+                <span class="ui-row__badges"></span>
+                <span class="ui-row__subject"></span>
+                <span class="ui-row__meta"></span>
+            </div>
+            <div class="ui-row__sub">
+                <span class="ui-avatar" data-slot="avatar-sub"></span>
+                <span data-slot="who-sub"></span>
+                <span data-slot="ago-sub"></span>
+                <span class="ui-row__hash" data-slot="hash-sub"></span>
+            </div>
+        </div>
+        <div class="ui-row__author"><span class="ui-avatar" data-slot="avatar"></span><span class="ui-row__who" data-slot="who"></span></div>
+        <div class="ui-row__date" data-slot="ago"></div>
+        <div class="ui-row__hash ui-row__hash--col" data-slot="hash"></div>
+    </div>
+</template>
+
+<template id="t-badge">
+    <span class="ui-badge"><svg class="ui-icon"><use href="#i-branch"/></svg><span class="ui-badge__label"></span><svg class="ui-icon ui-badge__cloud" hidden><use href="#i-cloud"/></svg></span>
+</template>
+
+<template id="t-graph-more">
+    <div class="ui-graph__more"><span data-slot="text"></span><button title="Load the next page of older commits" class="ui-link" data-action="load-more" data-slot="button"></button></div>
+</template>
+
+<!-- ================= Commit detail ================= -->
+<template id="t-detail">
+    <div data-slot="pin"></div>
+    <div data-slot="pr"></div>
+    <div class="ui-detail__body">
+        <div class="ui-detail__badges" data-slot="badges"></div>
+        <div class="ui-detail__subject" data-slot="subject"></div>
+        <div class="ui-detail__message" data-slot="message"></div>
+        <div class="ui-detail__meta">
+            <div class="ui-detail__author">
+                <span class="ui-avatar ui-avatar--large" data-slot="avatar"></span>
+                <span class="ui-detail__who"><b data-slot="who"></b><span data-slot="when"></span></span>
+            </div>
+            <div class="ui-detail__chips">
+                <span class="ui-chip ui-chip--mono"><svg class="ui-icon"><use href="#i-commit"/></svg><span data-slot="hash"></span></span>
+                <button class="ui-button ui-button--icon" data-action="copy-hash" title="Copy full hash" aria-label="Copy full hash"><svg class="ui-icon"><use href="#i-copy"/></svg></button>
+                <button class="ui-chip ui-chip--button" data-action="select-parent" data-slot="parent">parent <span class="ui-chip__mono" data-slot="parent-hash"></span></button>
+            </div>
+        </div>
+    </div>
+    <div class="ui-files__head">
+        <b data-slot="count"></b>
+        <span class="ui-stats"><span class="ui-stats__add" data-slot="add"></span><span class="ui-stats__del" data-slot="del"></span></span>
+        <span class="ui-toolbar__spacer"></span>
+        <button class="ui-button ui-button--icon" data-action="file-view" data-mode="list" title="List view" aria-label="List view"><svg class="ui-icon"><use href="#i-list"/></svg></button>
+        <button class="ui-button ui-button--icon" data-action="file-view" data-mode="tree" title="Tree view" aria-label="Tree view"><svg class="ui-icon"><use href="#i-tree"/></svg></button>
+        <span class="ui-files__fold" data-slot="fold"></span>
+        <button class="ui-button ui-button--icon" data-action="compare-worktree" title="Compare with working tree" aria-label="Compare with working tree"><svg class="ui-icon"><use href="#i-compare"/></svg></button>
+    </div>
+    <div class="ui-files__list" data-slot="files"></div>
+</template>
+
+<template id="t-file">
+    <div class="ui-file" role="button" tabindex="0">
+        <span class="ui-file__status"></span>
+        <span class="ui-file__name"></span>
+        <span class="ui-file__dir"></span>
+        <span class="ui-file__stats"><span class="ui-stats__add"></span><span class="ui-stats__del"></span></span>
+        <span class="ui-file__bar" hidden></span>
+        <span class="ui-file__actions">
+            <button class="ui-button ui-button--icon" data-file-action="open" title="Open file" aria-label="Open file"><svg class="ui-icon"><use href="#i-open"/></svg></button>
+            <button class="ui-button ui-button--icon" data-file-action="discard" title="Discard changes" aria-label="Discard changes"><svg class="ui-icon"><use href="#i-undo"/></svg></button>
+            <button class="ui-button ui-button--icon" data-file-action="stage" title="Stage" aria-label="Stage"><svg class="ui-icon"><use href="#i-plus"/></svg></button>
+            <button class="ui-button ui-button--icon" data-file-action="unstage" title="Unstage" aria-label="Unstage"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+        </span>
+    </div>
+</template>
+
+<template id="t-file-dir">
+    <div class="ui-file ui-file--dir" role="button" tabindex="0" aria-expanded="true">
+        <svg class="ui-icon ui-file__chevron"><use href="#i-chev-d"/></svg>
+        <svg class="ui-icon ui-file__folder"><use href="#i-folder"/></svg>
+        <span class="ui-file__name"></span>
+        <span class="ui-file__count"></span>
+        <span class="ui-file__stats"><span class="ui-stats__add"></span><span class="ui-stats__del"></span></span>
+        <span class="ui-file__actions">
+            <button class="ui-button ui-button--icon" data-file-action="discard" title="Discard changes in this folder" aria-label="Discard changes in this folder"><svg class="ui-icon"><use href="#i-undo"/></svg></button>
+            <button class="ui-button ui-button--icon" data-file-action="stage" title="Stage this folder" aria-label="Stage this folder"><svg class="ui-icon"><use href="#i-plus"/></svg></button>
+            <button class="ui-button ui-button--icon" data-file-action="unstage" title="Unstage this folder" aria-label="Unstage this folder"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+        </span>
+    </div>
+</template>
+
+<!-- ================= Changes ================= -->
+<template id="t-changes">
+    <div class="ui-commit-box">
+        <div class="ui-commit-box__field">
+            <textarea class="ui-commit-box__input" data-slot="message" rows="3" placeholder="Message" spellcheck="true"></textarea>
+            <button class="ui-button ui-button--icon ui-commit-box__ai" data-action="write-message" data-slot="write" title="Write the message with Copilot" aria-label="Write the message with Copilot"><svg class="ui-icon"><use href="#i-sparkle"/></svg></button>
+        </div>
+        <small class="ui-commit-box__hint" data-slot="hint"></small>
+        <label class="ui-check"><input type="checkbox" data-slot="amend"><span data-slot="amend-label">Amend previous commit</span></label>
+        <div class="ui-commit-box__row">
+            <button class="ui-button ui-button--primary ui-button--block" data-action="commit"><svg class="ui-icon"><use href="#i-check"/></svg><span data-slot="commit-label">Commit</span></button>
+            <button title="Stash the working changes, untracked files included (asks for an optional message)" class="ui-button ui-button--secondary" data-action="stash"><svg class="ui-icon"><use href="#i-stash"/></svg>Stash</button>
+        </div>
+    </div>
+    <div class="ui-changes__scroll" data-slot="groups"></div>
+</template>
+
+<template id="t-section">
+    <div class="ui-section">
+        <button title="Collapse or expand this section" class="ui-section__title" data-action="toggle-section"><svg class="ui-icon"><use href="#i-chev-d"/></svg><span data-slot="title"></span><i class="ui-section__count" data-slot="count"></i></button>
+        <span class="ui-section__tools" data-slot="tools"></span>
+    </div>
+    <div class="ui-section__body" data-slot="body"></div>
+</template>
+
+<template id="t-icon-button">
+    <button class="ui-button ui-button--icon"><svg class="ui-icon"><use href="#i-plus"/></svg></button>
+</template>
+
+<template id="t-stash-row">
+    <div class="ui-file ui-file--stash">
+        <span class="ui-file__status"><svg class="ui-icon"><use href="#i-stash"/></svg></span>
+        <span class="ui-file__name"></span>
+        <span class="ui-file__dir"></span>
+        <span class="ui-file__actions ui-file__actions--always">
+            <button class="ui-button ui-button--icon" data-stash-action="apply" title="Apply stash" aria-label="Apply stash"><svg class="ui-icon"><use href="#i-down"/></svg></button>
+            <button class="ui-button ui-button--icon" data-stash-action="drop" title="Drop stash" aria-label="Drop stash"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+        </span>
+    </div>
+</template>
+
+<!-- ================= Compare ================= -->
+<template id="t-compare">
+    <div class="ui-compare__head">
+        <div class="ui-compare__pickers">
+            <button title="Choose the base to compare from" class="ui-picker" data-action="pick-compare" data-side="base"><span class="ui-picker__text"><span class="ui-picker__label">Base</span><span class="ui-picker__value" data-slot="base"></span></span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+            <button class="ui-button ui-button--icon" data-action="compare-swap" title="Swap sides" aria-label="Swap sides"><svg class="ui-icon"><use href="#i-swap"/></svg></button>
+            <button title="Choose what to compare against the base" class="ui-picker" data-action="pick-compare" data-side="target"><span class="ui-picker__text"><span class="ui-picker__label">Compare</span><span class="ui-picker__value" data-slot="target"></span></span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+        </div>
+        <div class="ui-compare__modes">
+            <div class="ui-segmented">
+                <button title="Compare the two tips as they are now" class="ui-segmented__item" data-action="compare-mode" data-mode="tips">Tips</button>
+                <button title="Only what the target changed since the two diverged" class="ui-segmented__item" data-action="compare-mode" data-mode="merge-base">Since merge base</button>
+                <button title="Compare the base with your uncommitted working tree" class="ui-segmented__item" data-action="compare-mode" data-mode="working-tree">Working tree</button>
+            </div>
+            <button class="ui-button ui-button--icon" data-action="compare-notes" title="Release notes for these commits" aria-label="Release notes for these commits"><svg class="ui-icon"><use href="#i-file"/></svg></button>
+        </div>
+        <div class="ui-compare__cards" data-slot="cards"></div>
+    </div>
+    <div class="ui-compare__banner" data-slot="banner"></div>
+    <div class="ui-compare__scroll" data-slot="groups"></div>
+</template>
+
+<template id="t-card">
+    <div class="ui-stat"><b class="ui-stat__value" data-slot="value"></b><span class="ui-stat__label" data-slot="label"></span></div>
+</template>
+
+<template id="t-commit-link">
+    <button title="Select this commit in the graph" class="ui-commit-link"><i class="ui-commit-link__dot"></i><span class="ui-commit-link__subject"></span><small class="ui-commit-link__hash"></small></button>
+</template>
+
+<!-- ================= Branches, remotes, tags, stashes ================= -->
+<template id="t-nav-section">
+    <div class="ui-section ui-section--nav">
+        <button title="Collapse or expand this section" class="ui-section__title" data-action="toggle-section"><svg class="ui-icon"><use href="#i-chev-d"/></svg><span data-slot="title"></span><i class="ui-section__count" data-slot="count"></i></button>
+        <span class="ui-section__tools" data-slot="tools"></span>
+    </div>
+    <div class="ui-section__body" data-slot="body"></div>
+</template>
+
+<template id="t-nav-item">
+    <div class="ui-nav-item" role="button" tabindex="0"><svg class="ui-icon"><use href="#i-branch"/></svg><span class="ui-nav-item__label"></span><span class="ui-nav-item__meta"></span><button class="ui-nav-item__eye" title="Show or hide in the graph" aria-label="Show or hide in the graph"><svg class="ui-icon"><use href="#i-eye"/></svg></button></div>
+</template>
+
+<!-- ================= Menus and states ================= -->
+<template id="t-menu">
+    <div class="ui-menu" role="menu"></div>
+</template>
+
+<template id="t-menu-item">
+    <div class="ui-menu__item" role="menuitem"><span class="ui-menu__label"></span><kbd class="ui-menu__hint" hidden></kbd><svg class="ui-icon ui-menu__arrow" hidden><use href="#i-chev-r"/></svg></div>
+</template>
+
+<template id="t-menu-heading">
+    <div class="ui-menu__heading" role="presentation"></div>
+</template>
+
+<template id="t-menu-separator">
+    <div class="ui-menu__separator" role="separator"></div>
+</template>
+
+<template id="t-empty">
+    <div class="ui-empty__box"><svg class="ui-icon ui-empty__icon"><use href="#i-atlas"/></svg><b data-slot="title"></b><span data-slot="text"></span></div>
+</template>
+
+{{partials}}
+
+<script nonce="{{nonce}}" src="{{scriptUri}}"></script>
+</body>
+</html>

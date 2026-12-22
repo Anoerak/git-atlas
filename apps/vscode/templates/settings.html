@@ -1,0 +1,88 @@
+<!-- ================= Settings panel ================= -->
+<template id="t-settings">
+    <div class="ui-settings__panel">
+        <header class="ui-settings__head">
+            <h2 class="ui-settings__title">Settings</h2>
+            <button type="button" class="ui-link ui-settings__reset" data-action="reset-settings" title="Put every Git Atlas option back to its default">Reset to defaults</button>
+            <button type="button" class="ui-button ui-button--icon" data-action="close-settings" title="Close settings" aria-label="Close settings"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+        </header>
+        <div class="ui-settings__body" data-slot="body"></div>
+        <footer class="ui-settings__foot" data-slot="foot"></footer>
+    </div>
+</template>
+
+<template id="t-set-section">
+    <div class="ui-set-section"><span data-slot="title"></span><small data-slot="scope"></small></div>
+</template>
+
+<template id="t-set-row">
+    <div class="ui-set-row">
+        <div class="ui-set-row__label"><span data-slot="label"></span><small data-slot="hint" hidden></small></div>
+        <div class="ui-set-row__control" data-slot="control"></div>
+    </div>
+</template>
+
+<template id="t-set-switch">
+    <button type="button" class="ui-switch" role="switch" aria-checked="false"></button>
+</template>
+
+<template id="t-set-number">
+    <div class="ui-number">
+        <button type="button" class="ui-number__step" data-step="-1" title="Less" aria-label="Less">&minus;</button>
+        <input class="ui-number__input" type="text" inputmode="numeric" spellcheck="false">
+        <span class="ui-number__unit" hidden></span>
+        <button type="button" class="ui-number__step" data-step="1" title="More" aria-label="More">+</button>
+    </div>
+</template>
+
+<template id="t-set-segments">
+    <div class="ui-seg" role="radiogroup"></div>
+</template>
+
+<template id="t-set-chips">
+    <div class="ui-chips"></div>
+</template>
+
+<template id="t-set-choice">
+    <button type="button" class="ui-seg__item" role="radio" aria-checked="false"></button>
+</template>
+
+<template id="t-set-chip">
+    <button type="button" class="ui-chip-toggle" aria-pressed="false"><span></span><svg class="ui-icon"><use href="#i-check"/></svg></button>
+</template>
+
+<template id="t-set-tags">
+    <div class="ui-tags"></div>
+</template>
+
+<template id="t-set-tag">
+    <span class="ui-tag"><span class="ui-tag__name"></span><button type="button" class="ui-tag__remove" aria-label="Remove"><svg class="ui-icon"><use href="#i-x"/></svg></button></span>
+</template>
+
+<template id="t-set-tag-add">
+    <button type="button" class="ui-tag ui-tag--add"><svg class="ui-icon"><use href="#i-plus"/></svg>Add</button>
+</template>
+
+<template id="t-set-overview">
+    <div class="ui-banner ui-banner--warn ui-set-notice">
+        <div class="ui-banner__head"><svg class="ui-icon"><use href="#i-warn"/></svg><b data-slot="title"></b></div>
+        <div class="ui-banner__text" data-slot="text"></div>
+        <div class="ui-set-notice__actions"><button type="button" class="ui-chip-toggle" data-action="import-overview" data-slot="import"><span>Import its settings</span></button><button type="button" class="ui-chip-toggle" data-action="remove-overview" data-slot="remove"><span>How to remove it</span></button></div>
+    </div>
+</template>
+
+<template id="t-set-repo">
+    <button type="button" class="ui-select ui-select--repo" title="Choose the repository to open with">
+        <svg class="ui-icon"><use href="#i-branch"/></svg><span class="ui-select__label"></span><svg class="ui-icon"><use href="#i-chev-d"/></svg>
+    </button>
+</template>
+
+<template id="t-set-model">
+    <button type="button" class="ui-select ui-select--repo" title="Choose the Copilot model that writes commit messages">
+        <svg class="ui-icon"><use href="#i-sparkle"/></svg><span class="ui-select__label"></span><svg class="ui-icon"><use href="#i-chev-d"/></svg>
+    </button>
+</template>
+
+<template id="t-set-link">
+    <button type="button" class="ui-link ui-settings__link"></button>
+</template>

@@ -1,0 +1,295 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Branch health dialog: filters above a table of branches that can be ticked
+// ==========================================================================
+$health-columns: 18px minmax(0, 1.5fr) minmax(0, 1.2fr) 108px 108px;
+
+.ui-health {
+    &__bar {
+        display: flex;
+        flex: none;
+        gap: $spacing-5;
+        align-items: center;
+        padding: $spacing-3 16px $spacing-4;
+    }
+
+    &__filters {
+        display: flex;
+        flex: none;
+        padding: 0 16px $spacing-5;
+    }
+
+    &__n {
+        margin-left: $spacing-3;
+        color: var(--ga-dim);
+        font-size: $font-size-xs;
+        font-style: normal;
+    }
+
+    .is-active &__n {
+        color: var(--ga-muted);
+    }
+
+    &__search {
+        display: flex;
+        flex: 1;
+        gap: $spacing-3;
+        align-items: center;
+        min-width: 0;
+        height: $control-height;
+        padding: 0 $spacing-4;
+        border: 1px solid var(--ga-input-border);
+        border-radius: $radius-md;
+        background: var(--ga-input-bg);
+        color: var(--ga-muted);
+
+        &:focus-within {
+            border-color: var(--vscode-focusBorder);
+        }
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: none;
+            color: var(--ga-fg);
+            font-size: $font-size-base;
+
+            &::-webkit-search-cancel-button {
+                display: none;
+            }
+        }
+    }
+
+    &__base {
+        max-width: 230px;
+
+        b {
+            @include truncate;
+
+            font-weight: $font-weight-semibold;
+        }
+    }
+
+    &__base-label {
+        color: var(--ga-muted);
+    }
+
+    &__head,
+    &__row {
+        display: grid;
+        grid-template-columns: $health-columns;
+        gap: $spacing-5;
+        align-items: center;
+        padding: 0 16px;
+    }
+
+    &__head {
+        flex: none;
+        height: 26px;
+        border-top: 1px solid var(--ga-border);
+        border-bottom: 1px solid var(--ga-border);
+        color: var(--ga-dim);
+        font-size: $font-size-xs;
+        font-weight: $font-weight-semibold;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    &__head > span {
+        white-space: nowrap;
+    }
+
+    &__head-count {
+        text-align: right;
+    }
+
+    input[type='checkbox'] {
+        margin: 0;
+        accent-color: var(--ga-accent);
+
+        &:disabled {
+            opacity: 0.35;
+        }
+    }
+
+    &__list {
+        flex: 1;
+        min-height: 0;
+        padding: $spacing-2 0;
+        overflow: auto;
+    }
+
+    &__row {
+        @include list-row('is-ticked');
+
+        min-height: 34px;
+        cursor: pointer;
+    }
+
+    &__row:has(input:disabled) {
+        cursor: default;
+    }
+
+    &__name {
+        display: flex;
+        gap: $spacing-3;
+        align-items: center;
+        min-width: 0;
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+            color: var(--ga-muted);
+        }
+
+        > span {
+            @include truncate;
+        }
+    }
+
+    &__flags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-2;
+        min-width: 0;
+    }
+
+    &__flag {
+        --tone: var(--ga-muted);
+
+        padding: 1px 7px;
+        border-radius: $radius-pill;
+        background: color-mix(in srgb, var(--tone) 15%, transparent);
+        color: var(--tone);
+        font-size: $font-size-2xs;
+        font-weight: $font-weight-semibold;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+
+        &[data-flag='merged'] {
+            --tone: var(--ga-lane-5);
+        }
+
+        &[data-flag='gone'] {
+            --tone: var(--ga-lane-3);
+        }
+
+        &[data-flag='stale'] {
+            --tone: var(--ga-muted);
+        }
+
+        &[data-flag='local'] {
+            --tone: var(--ga-lane-4);
+        }
+    }
+
+    &__lock {
+        display: inline-flex;
+        gap: $spacing-2;
+        align-items: center;
+        color: var(--ga-dim);
+        font-size: $font-size-sm;
+
+        .ui-icon {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    &__count {
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    &__when {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+        line-height: 1.3;
+
+        > * {
+            @include truncate;
+        }
+
+        small {
+            color: var(--ga-dim);
+            font-size: $font-size-xs;
+        }
+    }
+
+    &__empty {
+        padding: $spacing-7 16px;
+        color: var(--ga-muted);
+    }
+}
+
+.ui-dialog__note.is-error {
+    color: var(--ga-del);
+}
+
+// In the side bar the controls stack, and each branch takes two lines: its name and status, then its numbers.
+.ui-scrim[data-mode='sidebar'] .ui-health {
+    &__bar {
+        flex-wrap: wrap;
+    }
+
+    &__search {
+        flex: 1 1 100%;
+        order: 3;
+    }
+
+    &__base {
+        flex: 1;
+        max-width: none;
+    }
+
+    &__filters .ui-segmented {
+        flex-wrap: wrap;
+    }
+
+    &__head {
+        display: none;
+    }
+
+    &__row {
+        grid-template-columns: 18px minmax(0, 1fr) auto;
+        row-gap: 0;
+        padding: $spacing-3 16px;
+    }
+
+    &__flags {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    &__count {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    &__when {
+        flex-direction: row;
+        gap: $spacing-3;
+        grid-column: 3;
+        grid-row: 2;
+        justify-content: flex-end;
+
+        small {
+            display: none;
+        }
+    }
+}

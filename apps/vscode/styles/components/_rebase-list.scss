@@ -1,0 +1,127 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+@use 'rebase-shared' as *;
+
+// ==========================================================================
+// Interactive rebase editor: the list of commits and its column headings
+// ==========================================================================
+.ui-rb {
+    &__main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    &__list {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        container: ga-rebase / inline-size;
+        min-width: 0;
+        border-right: 1px solid var(--ga-border);
+    }
+
+    &__caption {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: $spacing-4;
+        height: 30px;
+        padding: 0 $spacing-7;
+        border-bottom: 1px solid var(--ga-border);
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+
+        .ui-icon {
+            width: 13px;
+            height: 13px;
+        }
+
+        b {
+            color: var(--ga-fg);
+        }
+
+        // The sentence on the left gives way first; the note about the force push keeps its room.
+        > span:not(.ui-rb__legend) {
+            @include truncate;
+
+            flex: 1 1 0;
+            min-width: 0;
+        }
+    }
+
+    &__legend {
+        display: inline-flex;
+        flex: 0 1 auto;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        margin-left: auto;
+
+        span {
+            @include truncate;
+        }
+    }
+
+    &__head {
+        @include caption;
+
+        display: flex;
+        flex: none;
+        align-items: center;
+        height: 28px;
+        padding-right: $spacing-7;
+        border-bottom: 1px solid var(--ga-border);
+        color: var(--ga-dim);
+
+        > span {
+            flex: none;
+        }
+    }
+
+    &__h-grip {
+        width: 22px;
+    }
+
+    &__h-lane {
+        width: 44px;
+    }
+
+    &__h-action {
+        width: 104px;
+    }
+
+    &__h-commit {
+        flex: 1 !important;
+        padding-left: $spacing-6;
+    }
+
+    &__h-mark {
+        width: 26px;
+    }
+
+    &__h-author {
+        width: 116px;
+    }
+
+    &__h-date {
+        width: 76px;
+    }
+
+    &__h-hash {
+        width: 68px;
+    }
+
+    &__rows {
+        position: relative;
+        flex: 1;
+        overflow: auto;
+    }
+}

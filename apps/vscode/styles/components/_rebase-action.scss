@@ -1,0 +1,136 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+@use 'rebase-shared' as *;
+
+// ==========================================================================
+// Interactive rebase editor: the action of a commit and the list that changes it
+// ==========================================================================
+// The word that says what happens to a commit; it opens the list of actions.
+.ui-rb-action {
+    @include focus-ring;
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: $spacing-3;
+    width: 104px;
+    height: $control-height;
+    padding: 0 $spacing-4;
+    border: 1px solid var(--ga-input-border);
+    border-radius: $radius-md;
+    background: var(--ga-input-bg);
+    color: var(--ga-fg);
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+
+    .ui-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    &__chevron {
+        margin-left: auto;
+        color: var(--ga-dim);
+    }
+
+    &--reword {
+        @include rb-tone(var(--ga-lane-0));
+    }
+
+    &--edit {
+        @include rb-tone(var(--ga-mod));
+    }
+
+    &--squash,
+    &--fixup {
+        @include rb-tone(var(--ga-lane-2));
+    }
+
+    &--drop {
+        @include rb-tone(var(--ga-del));
+    }
+
+    &--off {
+        border-style: dashed;
+        background: transparent;
+        color: var(--ga-dim);
+        cursor: default;
+    }
+}
+
+.ui-rb-picker {
+    position: fixed;
+    z-index: 20;
+    width: 336px;
+    padding: 5px 0 6px;
+    border: 1px solid var(--ga-menu-border);
+    border-radius: 10px;
+    background: var(--ga-menu-bg);
+    box-shadow: 0 12px 34px var(--ga-shadow);
+    font-size: $font-size-base;
+
+    &__title {
+        @include caption;
+
+        padding: 7px 12px 4px;
+        color: var(--ga-dim);
+    }
+
+    &__item {
+        @include focus-ring;
+
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
+        padding: 6px 12px;
+        text-align: left;
+
+        &:hover {
+            background: var(--ga-hover);
+        }
+
+        .ui-icon {
+            width: 15px;
+            height: 15px;
+            margin-top: 2px;
+            color: var(--ga-muted);
+        }
+
+        &.is-current .ui-icon {
+            color: var(--ga-accent);
+        }
+
+        &.is-danger b {
+            color: var(--ga-del);
+        }
+
+        kbd {
+            margin-left: auto;
+            padding: 0 5px;
+            border: 1px solid var(--ga-input-border);
+            border-radius: $radius-sm;
+            color: var(--ga-muted);
+            font: 11px system-ui;
+        }
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.35;
+
+        small {
+            display: block;
+            margin-top: 1px;
+            color: var(--ga-muted);
+            font-size: $font-size-sm;
+        }
+    }
+
+    hr {
+        margin: $spacing-2 0;
+        border: 0;
+        border-top: 1px solid var(--ga-menu-border);
+    }
+}

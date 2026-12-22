@@ -1,0 +1,143 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Release notes dialog: options on the left, Markdown or preview on the right
+// ==========================================================================
+.ui-notes {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+
+    &__options {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: $spacing-7;
+        width: 262px;
+        padding: $spacing-7 16px;
+        overflow: auto;
+        border-right: 1px solid var(--ga-menu-border);
+        background: var(--ga-side);
+    }
+
+    &__summary {
+        margin-top: auto;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+        line-height: 1.45;
+    }
+
+    &__main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__bar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: $spacing-4;
+        height: 40px;
+        padding: 0 $spacing-6;
+        border-bottom: 1px solid var(--ga-menu-border);
+    }
+
+    &__count {
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+
+    &__source {
+        flex: 1;
+        padding: $spacing-7 20px;
+        overflow: auto;
+        font-family: $font-family-mono;
+        font-size: $font-size-base;
+        line-height: 1.7;
+        white-space: pre;
+    }
+
+    &__line {
+        min-height: 21px;
+    }
+
+    &__preview {
+        flex: 1;
+        padding: $spacing-7 24px;
+        overflow: auto;
+        line-height: 1.55;
+
+        h2 {
+            margin: 0 0 $spacing-5;
+            font-size: 17px;
+        }
+
+        h3 {
+            margin: $spacing-7 0 $spacing-3;
+            font-size: 14px;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        code {
+            font-family: $font-family-mono;
+            font-size: $font-size-md;
+        }
+    }
+
+    &__body {
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+    }
+}
+
+.md-h {
+    color: var(--ga-accent);
+    font-weight: $font-weight-bold;
+}
+
+.md-c {
+    color: var(--ga-mod);
+}
+
+.md-d {
+    color: var(--ga-dim);
+}
+
+.ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+
+    &__label {
+        @include caption;
+
+        color: var(--ga-dim);
+    }
+}
+
+.ui-select--block {
+    width: 100%;
+}
+
+.ui-segmented--block {
+    align-self: stretch;
+
+    .ui-segmented__item {
+        flex: auto;
+        justify-content: center;
+        padding: 0 $spacing-4;
+        white-space: nowrap;
+    }
+}
+
+.ui-check--text {
+    color: var(--ga-fg);
+    font-size: $font-size-base;
+}

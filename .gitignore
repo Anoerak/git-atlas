@@ -1,0 +1,17 @@
+.DS_Store
+node_modules/
+.build/
+target/
+dist/
+DerivedData/
+*.xcodeproj/
+xcuserdata/
+*.vsix
+*.zip
+*.dmg
+*.log
+.env
+.env.*
+*.pem
+*.p12
+*.mobileprovision

@@ -1,0 +1,183 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// The inspector of a pull request or a notification, the chip on a branch and the card in commit details
+// ==========================================================================
+.ui-prins {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+
+    &__head {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+
+        h3 {
+            flex: 1;
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: $font-weight-semibold;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__state {
+        display: inline-flex;
+        flex: none;
+        margin-top: 2px;
+    }
+
+    &__meta {
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+        overflow-wrap: anywhere;
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    &__rows {
+        display: flex;
+        flex-direction: column;
+        gap: $spacing-2;
+        margin-top: $spacing-2;
+    }
+
+    // Kept at the bottom of the panel while the checks and files scroll, so the primary button is never out of sight.
+    &__actions {
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: center;
+        margin: 0 -16px -14px;
+        padding: $spacing-4 12px 14px;
+        border-top: 1px solid var(--ga-border);
+        background: var(--ga-bg);
+
+        .ui-button--small {
+            height: 26px;
+        }
+
+        .ui-button--primary.ui-button--small {
+            height: 26px;
+        }
+    }
+}
+
+.ui-prfact {
+    display: flex;
+    gap: 12px;
+    font-size: $font-size-base;
+    line-height: 1.45;
+
+    &__name {
+        flex: none;
+        width: 56px;
+        color: var(--ga-muted);
+    }
+
+    &__value {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.ui-tagchip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 220px;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid var(--ga-border);
+    border-radius: 5px;
+    background: var(--ga-hover);
+    font-size: $font-size-xs;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &--good {
+        color: var(--ga-add);
+    }
+
+    &--bad {
+        color: var(--ga-del);
+    }
+
+    &--label {
+        color: var(--ga-muted);
+    }
+}
+
+// "#421" next to a branch in the graph.
+.ui-prchip {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border: 1px solid color-mix(in srgb, var(--ga-mod) 55%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--ga-mod) 12%, transparent);
+    color: var(--ga-mod);
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    cursor: pointer;
+
+    .ui-icon {
+        width: 11px;
+        height: 11px;
+    }
+
+    b {
+        color: var(--ga-fg);
+        font-weight: $font-weight-semibold;
+    }
+}
+
+.ui-prcard {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 12px 0;
+    padding: 9px 12px 10px;
+    border: 1px solid var(--ga-border);
+    border-radius: $radius-lg;
+    background: var(--ga-side);
+
+    &__head {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: $font-size-base;
+        line-height: 1.4;
+
+        b {
+            color: var(--ga-dim);
+            font-weight: $font-weight-semibold;
+        }
+    }
+
+    &__facts {
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}

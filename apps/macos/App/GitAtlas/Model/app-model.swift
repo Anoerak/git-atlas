@@ -1,0 +1,107 @@
+import AppKit
+import GitAtlasKit
+import Observation
+
+enum RepoSection: String, CaseIterable {
+  case graph = "Graph"
+  case changes = "Changes"
+  case compare = "Compare"
+}
+
+// The repositories that are open, which one is in front, and which view of it.
+@Observable
+final class AppModel {
+  var repos: [RepoModel] = []
+  var showGuide = false
+  var section = RepoSection.graph
+  var place = Place.git
+  let github = GitHubModel()
+  let activity = ActivityCenter()
+  let snapshots = SnapshotWriter()
+  var notice: String?
+  // Set by the window, so a click in the notch or the menu bar can open it again after it was closed.
+  @ObservationIgnored var openMainWindow: (() -> Void)?
+  var selectedPath: String? {
+    didSet {
+      for repo in repos { repo.isActive = repo.path == selectedPath }
+      if persists { AppDefaults.store.set(selectedPath, forKey: Keys.selected) }
+    }
+  }
+
+  private enum Keys {
+    static let repositories = "repositories"
+    static let selected = "selectedRepository"
+  }
+
+  // Debug builds can name the repositories in GITATLAS_REPOS (colon separated), which are then not remembered.
+  @ObservationIgnored private var persists = true
+
+  var current: RepoModel? { repos.first { $0.path == selectedPath } }
+
+  init() {
+    var paths = AppDefaults.store.stringArray(forKey: Keys.repositories) ?? []
+    var chosen = AppDefaults.store.string(forKey: Keys.selected)
+    #if DEBUG
+    if let named = ProcessInfo.processInfo.environment["GITATLAS_REPOS"] {
+      paths = named.split(separator: ":").map(String.init)
+      chosen = paths.first
+      persists = false
+    }
+    #endif
+    for path in paths where FileManager.default.fileExists(atPath: path) { add(path) }
+    selectedPath = repos.contains { $0.path == chosen } ? chosen : repos.first?.path
+    github.repoPaths = { [weak self] in self?.repos.map(\.path) ?? [] }
+    activity.attach(self)
+    snapshots.attach(self)
+  }
+
+  private func add(_ path: String) {
+    let repo = RepoModel(path: path)
+    repo.onStatus = { [weak self] repo in self?.activity.statusRead(repo) }
+    repos.append(repo)
+    Task { await repo.start() }
+  }
+
+  private func save() {
+    if persists { AppDefaults.store.set(repos.map(\.path), forKey: Keys.repositories) }
+  }
+
+  // Any folder inside a repository opens that repository.
+  func open(_ url: URL) async {
+    let git = GitRunner(cwd: url.path)
+    guard let top = await git.probe(["rev-parse", "--show-toplevel"])?.trimmingCharacters(in: .whitespacesAndNewlines), !top.isEmpty else {
+      notice = "\(url.lastPathComponent) is not inside a git repository."
+      return
+    }
+    notice = nil
+    if !repos.contains(where: { $0.path == top }) {
+      add(top)
+      save()
+    }
+    selectedPath = top
+  }
+
+  // From a pull request to the same repository's graph.
+  func show(repoAt path: String) {
+    selectedPath = path
+    section = .graph
+    place = .git
+  }
+
+  func remove(_ repo: RepoModel) {
+    repo.stop()
+    repos.removeAll { $0.path == repo.path }
+    if selectedPath == repo.path { selectedPath = repos.first?.path }
+    save()
+  }
+
+  func chooseRepository() {
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = true
+    panel.canChooseFiles = false
+    panel.prompt = "Open"
+    panel.message = "Choose a git repository"
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    Task { await open(url) }
+  }
+}

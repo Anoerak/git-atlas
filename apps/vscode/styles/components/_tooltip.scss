@@ -1,0 +1,26 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Tooltip: drawn by the page, because the native one does not always show in a webview
+// ==========================================================================
+.ui-tip {
+    position: fixed;
+    z-index: 9999;
+    max-width: 260px;
+    padding: $spacing-2 $spacing-4;
+    border: 1px solid var(--vscode-editorHoverWidget-border, var(--ga-border));
+    border-radius: $radius-sm;
+    background: var(--vscode-editorHoverWidget-background, var(--ga-bg));
+    box-shadow: 0 2px 8px var(--ga-shadow);
+    color: var(--vscode-editorHoverWidget-foreground, var(--ga-fg));
+    font-size: $font-size-md;
+    line-height: 1.35;
+    opacity: 0;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    transition: opacity 90ms;
+
+    &.is-visible {
+        opacity: 1;
+    }
+}

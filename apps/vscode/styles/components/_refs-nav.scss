@@ -1,0 +1,141 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Branch navigator (wide mode)
+// ==========================================================================
+.ui-refs {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: $refs-width;
+    border-right: 1px solid var(--ga-border);
+    background: var(--ga-side);
+
+    &__list {
+        flex: 1;
+        min-height: 0;
+        padding-top: $spacing-2;
+        overflow: auto;
+    }
+
+    // Shown only while the list is collapsed: one button and a vertical label.
+    &__rail {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        gap: $spacing-5;
+        width: 100%;
+        padding: $spacing-4 0;
+        color: var(--ga-muted);
+        cursor: pointer;
+
+        @include focus-ring;
+
+        &:hover {
+            background: var(--ga-hover);
+            color: var(--ga-fg);
+        }
+    }
+
+    &__rail-label {
+        font-size: $font-size-xs;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        writing-mode: vertical-rl;
+    }
+}
+
+.ui-app[data-refs='closed'] .ui-refs {
+    width: $refs-rail-width;
+
+    .ui-refs__list {
+        display: none;
+    }
+
+    .ui-refs__rail {
+        display: flex;
+    }
+}
+
+.ui-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    height: $file-row-height;
+    padding: 0 $spacing-5 0 22px;
+    font-size: $font-size-base;
+
+    &:hover {
+        background: var(--ga-hover);
+    }
+
+    .ui-icon {
+        width: 14px;
+        height: 14px;
+        color: var(--ga-muted);
+    }
+
+    &__label {
+        @include truncate;
+
+        flex: 1;
+    }
+
+    &__meta {
+        display: flex;
+        gap: 5px;
+        color: var(--ga-muted);
+        font-size: $font-size-2xs;
+        font-weight: $font-weight-semibold;
+
+        .is-ahead {
+            color: var(--ga-add);
+        }
+
+        .is-behind {
+            color: var(--ga-mod);
+        }
+    }
+
+    &__eye {
+        display: none;
+        flex: none;
+        color: var(--ga-muted);
+
+        &:hover {
+            color: var(--ga-fg);
+        }
+    }
+
+    &:hover &__eye,
+    &.is-hidden &__eye {
+        display: flex;
+    }
+
+    &.is-hidden {
+        opacity: 0.55;
+    }
+
+    &.is-current {
+        font-weight: $font-weight-semibold;
+
+        .ui-icon {
+            color: var(--ga-accent);
+        }
+    }
+
+    &.is-selected {
+        background: var(--ga-selected);
+    }
+
+    &--nested {
+        padding-left: 38px;
+    }
+
+    &--group {
+        padding-left: $spacing-5;
+    }
+}

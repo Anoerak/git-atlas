@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{cspSource}}; script-src 'nonce-{{nonce}}'; img-src {{cspSource}} data: https://gravatar.com;">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{styleUri}}">
+    <title>Interactive rebase</title>
+</head>
+<body>
+{{sprite}}
+
+<div id="rb-app" class="ui-rb" data-repo="{{repo}}" data-onto="{{onto}}">
+    <div class="ui-rb__toolbar">
+        <span class="ui-rb__title"><svg class="ui-icon"><use href="#i-rebase"/></svg>Interactive rebase</span>
+        <span class="ui-rb__branch"><svg class="ui-icon"><use href="#i-branch"/></svg><span data-slot="branch"></span></span>
+        <svg class="ui-icon ui-rb__arrow"><use href="#i-chev-r"/></svg>
+        <button class="ui-select" data-action="rb-pick-onto" title="Choose another base. The plan starts over"><span>onto</span><svg class="ui-icon"><use href="#i-branch"/></svg><b data-slot="onto"></b><span class="ui-rb__mono" data-slot="onto-hash"></span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+        <span class="ui-rb__spacer"></span>
+        <label class="ui-rb__switch" title="Move fixup! and squash! commits next to the commit they fix, as git rebase --autosquash does"><span>Autosquash</span><button type="button" class="ui-switch" role="switch" aria-checked="false" data-action="rb-autosquash" data-slot="autosquash"></button></label>
+        <button class="ui-button ui-button--icon" data-action="rb-reset" data-slot="reset-top" title="Reset the plan" aria-label="Reset the plan"><svg class="ui-icon"><use href="#i-undo"/></svg></button>
+        <button class="ui-button ui-button--icon" data-action="rb-close" title="Close without rebasing" aria-label="Close without rebasing"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div id="rb-notice" class="ui-rb__notice" role="alert" hidden><svg class="ui-icon"><use href="#i-warn"/></svg><span data-slot="text"></span><button class="ui-link" data-action="rb-notice-output" data-slot="output" hidden>Show output</button><button class="ui-button ui-button--icon" data-action="rb-notice-close" title="Dismiss" aria-label="Dismiss"><svg class="ui-icon"><use href="#i-x"/></svg></button></div>
+
+    <div id="rb-empty" class="ui-empty" hidden></div>
+
+    <div id="rb-main" class="ui-rb__main">
+        <div class="ui-rb__body">
+            <div class="ui-rb__list">
+                <div class="ui-rb__caption"><svg class="ui-icon"><use href="#i-rebase"/></svg><span>Newest first. Replayed from the bottom up, on top of <b data-slot="caption-onto"></b></span><span class="ui-rb__legend" data-slot="legend"><svg class="ui-icon"><use href="#i-cloud"/></svg><span data-slot="legend-text"></span></span></div>
+                <div class="ui-rb__head" aria-hidden="true"><span class="ui-rb__h-grip"></span><span class="ui-rb__h-lane"></span><span class="ui-rb__h-action">Action</span><span class="ui-rb__h-commit">Commit</span><span class="ui-rb__h-mark"></span><span class="ui-rb__h-mark"></span><span class="ui-rb__h-author">Author</span><span class="ui-rb__h-date">Date</span><span class="ui-rb__h-hash">Hash</span></div>
+                <div id="rb-rows" class="ui-rb__rows" role="listbox" aria-label="Commits to rebase"></div>
+            </div>
+            <aside id="rb-panel" class="ui-rb__panel" aria-label="Selected commit"></aside>
+        </div>
+        <div class="ui-rb__foot">
+            <div id="rb-summary" class="ui-rb__summary"></div>
+            <button class="ui-button ui-button--secondary" data-action="rb-reset" data-slot="reset" hidden>Reset plan</button>
+            <button class="ui-button ui-button--primary ui-rb__start" data-action="rb-start" data-slot="start"><svg class="ui-icon"><use href="#i-run"/></svg><span data-slot="start-label">Start rebase</span></button>
+        </div>
+    </div>
+</div>
+<div id="menu-host"></div>
+<div id="dialog-host"></div>
+<div id="card-host"></div>
+
+{{partials}}
+
+<script nonce="{{nonce}}" src="{{scriptUri}}"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+@use 'rebase-shared' as *;
+
+// ==========================================================================
+// Interactive rebase editor: one commit of the list
+// ==========================================================================
+.ui-rb-row {
+    @include list-row;
+
+    display: flex;
+    align-items: center;
+    height: $rb-row;
+    padding-right: $spacing-7;
+    cursor: default;
+
+    &__grip {
+        display: flex;
+        flex: none;
+        justify-content: center;
+        width: 22px;
+        color: var(--ga-dim);
+        cursor: grab;
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    &__lane {
+        flex: none;
+    }
+
+    &__text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: $spacing-1;
+        min-width: 0;
+        padding: 0 $spacing-6;
+
+        small {
+            @include truncate;
+
+            color: var(--ga-muted);
+            font-size: $font-size-sm;
+
+            &.is-warn {
+                color: var(--ga-mod);
+            }
+        }
+    }
+
+    &__line {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+        min-width: 0;
+        font-size: 13px;
+    }
+
+    &__badges {
+        display: inline-flex;
+        flex: none;
+        gap: $spacing-2;
+    }
+
+    &__subject {
+        @include truncate;
+    }
+
+    &__edited {
+        display: inline-flex;
+        flex: none;
+        color: var(--ga-accent);
+
+        .ui-icon {
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    &__mark {
+        display: flex;
+        flex: none;
+        justify-content: center;
+        width: 26px;
+        color: var(--ga-muted);
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        &.is-ok {
+            color: var(--ga-add);
+        }
+
+        &.is-warn {
+            color: var(--ga-mod);
+        }
+    }
+
+    &__author {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 7px;
+        width: 116px;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+    }
+
+    &__date {
+        flex: none;
+        width: 76px;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+    }
+
+    &__hash {
+        flex: none;
+        width: 68px;
+        color: var(--ga-dim);
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+    }
+
+    &.is-dropped &__subject {
+        color: var(--ga-dim);
+        text-decoration: line-through;
+    }
+
+    &.is-locked {
+        opacity: 0.62;
+    }
+
+    // The grip keeps its room so the lane lines up with the other rows.
+    &.is-locked &__grip,
+    &.is-base &__grip {
+        visibility: hidden;
+    }
+
+    &.is-base &__subject {
+        color: var(--ga-muted);
+    }
+
+    &.is-placeholder {
+        opacity: 0.4;
+        outline: 1.5px dashed var(--ga-input-border);
+        outline-offset: -4px;
+    }
+}

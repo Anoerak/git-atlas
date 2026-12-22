@@ -1,0 +1,37 @@
+# Git Atlas
+
+A Git client built around a commit graph, with pull requests and a notification inbox.
+It exists on three surfaces. Each one is built on its own and has its own README.
+
+| Folder | What it is | Version |
+|---|---|---|
+| `apps/vscode` | Extension for VS Code | 0.8.0 |
+| `apps/macos` | macOS app (SwiftUI, Liquid Glass, notch and menu bar) | 0.1.0 beta 8 |
+| `apps/linux` | Linux app (Rust, GTK4, libadwaita), Omarchy first | proof of concept |
+
+The VS Code extension's TypeScript core is the reference. The macOS and Linux apps port its rules
+and format strings.
+
+Nothing at the root builds anything: no workspace, no shared package.
+
+## Build
+
+```bash
+# VS Code
+cd apps/vscode && npm ci && npm run build && npm test
+
+# macOS: the Xcode project is generated, not stored
+cd apps/macos && python3 tools/gen-xcodeproj.py   # then see apps/macos/README.md
+
+# Linux (Arch, Omarchy): builds and installs the launcher entry
+cd apps/linux && tools/install-user.sh
+```
+
+## Releases
+
+One tag prefix per surface, since their pace differs: `vscode-v0.8.0`, `macos-v0.1.0-beta.8`,
+`linux-v0.1.0`. Packages (`.vsix`, `.zip`, `.dmg`) are release assets, never committed.
+
+## Layout notes
+
+Each app keeps its own `design/` folder and notes for now. The icon is the same file in all three.

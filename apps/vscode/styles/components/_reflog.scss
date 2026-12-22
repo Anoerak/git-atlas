@@ -1,0 +1,126 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Undo and reflog dialog: one row per move of HEAD
+// ==========================================================================
+$reflog-kind-width: 84px;
+$reflog-tools-width: 132px;
+
+.ui-reflog {
+    flex: 1;
+    min-height: 0;
+    padding: $spacing-2 0;
+    overflow: auto;
+
+    &__row {
+        @include list-row;
+
+        display: grid;
+        grid-template-columns: $reflog-kind-width minmax(0, 1fr) auto $reflog-tools-width;
+        gap: $spacing-5;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 16px;
+    }
+
+    &__kind {
+        --tone: var(--ga-muted);
+
+        justify-self: start;
+        padding: 2px 8px;
+        border-radius: $radius-pill;
+        background: color-mix(in srgb, var(--tone) 15%, transparent);
+        color: var(--tone);
+        font-size: $font-size-2xs;
+        font-weight: $font-weight-semibold;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+
+        &[data-kind='commit'],
+        &[data-kind='amend'] {
+            --tone: var(--ga-lane-0);
+        }
+
+        &[data-kind='merge'],
+        &[data-kind='pull'] {
+            --tone: var(--ga-lane-1);
+        }
+
+        &[data-kind='checkout'] {
+            --tone: var(--ga-lane-2);
+        }
+
+        &[data-kind='rebase'],
+        &[data-kind='cherry-pick'],
+        &[data-kind='revert'] {
+            --tone: var(--ga-lane-3);
+        }
+
+        &[data-kind='reset'] {
+            --tone: var(--ga-lane-4);
+        }
+    }
+
+    &__text {
+        @include truncate;
+    }
+
+    &__meta {
+        display: flex;
+        gap: $spacing-5;
+        justify-content: flex-end;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+        white-space: nowrap;
+
+        code {
+            font-family: $font-family-mono;
+        }
+    }
+
+    &__tools {
+        display: flex;
+        gap: $spacing-3;
+        justify-content: flex-end;
+        opacity: 0;
+    }
+
+    &__row:hover &__tools,
+    &__row:focus-within &__tools,
+    &__tools:has(&__now:not([hidden])) {
+        opacity: 1;
+    }
+
+    &__now {
+        color: var(--ga-accent);
+        font-size: $font-size-sm;
+        font-weight: $font-weight-semibold;
+    }
+
+    &__empty {
+        padding: $spacing-7 16px;
+        color: var(--ga-muted);
+    }
+}
+
+// In the side bar the hash, the time and the buttons take their own line under the text.
+.ui-scrim[data-mode='sidebar'] .ui-reflog {
+    &__row {
+        grid-template-columns: $reflog-kind-width minmax(0, 1fr);
+        row-gap: 0;
+        padding: $spacing-3 16px;
+    }
+
+    &__meta {
+        grid-column: 2;
+        justify-content: flex-start;
+    }
+
+    &__tools {
+        grid-column: 2;
+        justify-content: flex-start;
+        padding: $spacing-2 0 $spacing-1;
+        opacity: 1;
+    }
+}

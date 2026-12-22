@@ -1,0 +1,48 @@
+// ===========================
+// MIXINS
+// ===========================
+
+/// Keyboard focus ring shared by every control
+@mixin focus-ring {
+    &:focus-visible {
+        outline: 1px solid var(--vscode-focusBorder);
+        outline-offset: -1px;
+    }
+}
+
+/// One line of text cut with an ellipsis
+@mixin truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+/// Row that shows a hover and a selected state
+@mixin list-row($selected-class: 'is-selected') {
+    position: relative;
+
+    &:hover {
+        background: var(--ga-hover);
+    }
+
+    &.#{$selected-class} {
+        background: var(--ga-selected);
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 2px;
+            background: var(--ga-accent);
+        }
+    }
+}
+
+/// Small uppercase caption
+@mixin caption {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}

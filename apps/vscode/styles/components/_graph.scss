@@ -1,0 +1,84 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Graph: table head, scrolling rows, load more
+// ==========================================================================
+.ui-graph {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    container: ga-graph / inline-size;
+
+    &__head {
+        @include caption;
+
+        display: none;
+        flex: none;
+        align-items: center;
+        height: 28px;
+        border-bottom: 1px solid var(--ga-border);
+        background: var(--ga-bg);
+        color: var(--ga-dim);
+    }
+
+    &__head-graph {
+        flex: none;
+        width: var(--ga-graph-width, 80px);
+        padding-left: $spacing-5;
+    }
+
+    &__head-text {
+        @include truncate;
+
+        flex: 1;
+    }
+
+    &__head-author {
+        flex: none;
+        width: $column-author;
+    }
+
+    &__head-date {
+        flex: none;
+        width: $column-date;
+    }
+
+    &__head-hash {
+        flex: none;
+        width: $column-hash;
+        padding-right: $spacing-6;
+    }
+
+    &__scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        outline: 0;
+    }
+
+    &__spacer {
+        position: relative;
+        width: 100%;
+    }
+
+    &__more {
+        position: absolute;
+        right: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: $spacing-3;
+        height: 34px;
+        color: var(--ga-muted);
+        font-size: $font-size-base;
+    }
+}
+
+.ui-app[data-mode='wide'] .ui-graph__head {
+    display: flex;
+}
