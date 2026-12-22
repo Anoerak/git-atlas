@@ -22,9 +22,15 @@ public struct LaneCell: View {
   let palette: [Color]
   // False for the lanes only, as on a folded run or a heading.
   let node: Bool
+  // The lane keys of the branch kept in focus (the lanes leading elsewhere fade), and whether this row's own node fades.
+  let focus: Set<String>?
+  let fadeNode: Bool
 
-  public init(row: GraphRow, geometry: LaneGeometry, laneCount: Int, palette: [Color] = LanePalette.adaptive, node: Bool = true) {
+  public init(row: GraphRow, geometry: LaneGeometry, laneCount: Int, palette: [Color] = LanePalette.adaptive, node: Bool = true,
+              focus: Set<String>? = nil, fadeNode: Bool = false) {
     self.node = node
+    self.focus = focus
+    self.fadeNode = fadeNode
     self.row = row
     self.geometry = geometry
     self.laneCount = laneCount
@@ -33,11 +39,16 @@ public struct LaneCell: View {
 
   public var body: some View {
     Canvas { context, _ in
-      for lane in rowPaths(geometry, row.lane) {
+      for lane in rowPaths(geometry, row.lane, focus: focus) {
         let style = StrokeStyle(lineWidth: 2, lineCap: .round, dash: lane.dashed ? [3, 3] : [])
-        context.stroke(lane.path, with: .color(lane.color < 0 ? LanePalette.uncommitted : LanePalette.color(lane.color, in: palette)), style: style)
+        let color = lane.color < 0 ? LanePalette.uncommitted : LanePalette.color(lane.color, in: palette)
+        context.stroke(lane.path, with: .color(focus != nil && !lane.lit ? color.opacity(0.22) : color), style: style)
       }
-      if node { drawNode(context) }
+      if node {
+        var nodeContext = context
+        if fadeNode { nodeContext.opacity = 0.32 }
+        drawNode(nodeContext)
+      }
     }
     .frame(width: geometry.width(laneCount: laneCount), height: geometry.rowHeight)
     .accessibilityHidden(true)

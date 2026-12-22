@@ -21,6 +21,8 @@ public struct LanePath {
   public var path: Path
   public var color: Int
   public var dashed: Bool
+  // The lane leads to a commit of the branch kept in focus.
+  public var lit = false
 }
 
 private func segmentPath(_ g: LaneGeometry, _ segment: LaneSegment, column: Int) -> Path {
@@ -53,18 +55,19 @@ private func segmentPath(_ g: LaneGeometry, _ segment: LaneSegment, column: Int)
 }
 
 // Segments of one colour and style are joined into one path, so a row draws in a few strokes.
-public func rowPaths(_ g: LaneGeometry, _ lane: RowLane) -> [LanePath] {
+public func rowPaths(_ g: LaneGeometry, _ lane: RowLane, focus: Set<String>? = nil) -> [LanePath] {
   var order: [String] = []
   var groups: [String: LanePath] = [:]
   for segment in lane.segments {
-    let key = "\(segment.color):\(segment.dashed)"
+    let lit = focus?.contains(segment.via) ?? false
+    let key = "\(segment.color):\(segment.dashed):\(lit)"
     let path = segmentPath(g, segment, column: lane.column)
     if var group = groups[key] {
       group.path.addPath(path)
       groups[key] = group
     } else {
       order.append(key)
-      groups[key] = LanePath(path: path, color: segment.color, dashed: segment.dashed)
+      groups[key] = LanePath(path: path, color: segment.color, dashed: segment.dashed, lit: lit)
     }
   }
   return order.compactMap { groups[$0] }
