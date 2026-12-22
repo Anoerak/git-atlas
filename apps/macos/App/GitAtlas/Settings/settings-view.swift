@@ -1,26 +1,42 @@
 import SwiftUI
 
-// The Settings window, one pane for each part of the Settings board.
+// The Settings window as the Settings board draws it: a list of panes on the left, the pane on the right.
 struct SettingsView: View {
   @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
 
-  @State private var tab = "General"
+  @State private var tab: String? = "General"
+
+  private static let panes: [(id: String, icon: String)] = [
+    ("General", "gearshape"), ("Notch", "rectangle.topthird.inset.filled"), ("Notifications", "bell"), ("Git", "arrow.triangle.branch"),
+    ("Accounts", "person.crop.circle"), ("Repositories", "folder"), ("Shortcuts", "command"),
+  ]
 
   var body: some View {
-    TabView(selection: $tab) {
-      Tab("General", systemImage: "gearshape", value: "General") { Form { GeneralSettingsSection() }.formStyle(.grouped) }
-      Tab("Notch", systemImage: "rectangle.topthird.inset.filled", value: "Notch") { NotchPane() }
-      Tab("Notifications", systemImage: "bell", value: "Notifications") { NotificationsPane() }
-      Tab("Git", systemImage: "arrow.triangle.branch", value: "Git") { GitPane() }
-      Tab("Accounts", systemImage: "person.crop.circle", value: "Accounts") { AccountsPane() }
-      Tab("Repositories", systemImage: "folder", value: "Repositories") { RepositoriesPane() }
-      Tab("Shortcuts", systemImage: "command", value: "Shortcuts") { ShortcutsPane() }
+    NavigationSplitView {
+      List(Self.panes, id: \.id, selection: $tab) { pane in
+        Label(pane.id, systemImage: pane.icon).tag(pane.id)
+      }
+      .navigationSplitViewColumnWidth(170)
+    } detail: {
+      pane.navigationTitle(tab ?? "General")
     }
-    .frame(width: 560, height: 600)
+    .frame(width: 760, height: 640)
     #if DEBUG
     // GITATLAS_SETTINGS_TAB=<name> opens that pane.
     .onAppear { if let name = ProcessInfo.processInfo.environment["GITATLAS_SETTINGS_TAB"] { tab = name } }
     #endif
     .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
+  }
+
+  @ViewBuilder private var pane: some View {
+    switch tab ?? "General" {
+    case "Notch": NotchPane()
+    case "Notifications": NotificationsPane()
+    case "Git": GitPane()
+    case "Accounts": AccountsPane()
+    case "Repositories": RepositoriesPane()
+    case "Shortcuts": ShortcutsPane()
+    default: Form { GeneralSettingsSection() }.formStyle(.grouped)
+    }
   }
 }

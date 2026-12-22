@@ -24,6 +24,17 @@ struct AccountsPane: View {
         }
         Text("Tokens live in the Keychain. The app writes none to a file.").font(.caption).foregroundStyle(.secondary)
       }
+      Section("Refresh") {
+        Picker("Pull requests", selection: Binding(get: { Int(AppDefaults.pullsInterval) }, set: { AppDefaults.store.set($0, forKey: StoreKey.pullsInterval) })) {
+          ForEach([(60, "1 minute"), (120, "2 minutes"), (300, "5 minutes"), (600, "10 minutes"), (1800, "30 minutes")], id: \.0) { Text($0.1).tag($0.0) }
+        }
+        Picker("Notifications", selection: Binding(get: { Int(AppDefaults.inboxInterval) }, set: { AppDefaults.store.set($0, forKey: StoreKey.inboxInterval) })) {
+          ForEach([(60, "1 minute"), (120, "2 minutes"), (300, "5 minutes"), (600, "10 minutes")], id: \.0) { Text($0.1).tag($0.0) }
+        }
+        Text("GitHub has no push channel for this app, so it polls. It may ask for a longer wait for notifications, and the app never goes faster.").font(.caption).foregroundStyle(.secondary)
+        LabeledContent("Local repositories") { Text("automatic").foregroundStyle(.secondary) }
+        Text("File changes under .git and the work tree, not a timer.").font(.caption).foregroundStyle(.secondary)
+      }
       Section("Sign in with the browser") {
         TextField("OAuth app client ID", text: $clientID).textFieldStyle(.roundedBorder)
         Text("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The sign-in page then offers a browser sign-in that goes through your organisation's single sign-on. A token pasted by hand keeps working.")
@@ -51,7 +62,12 @@ struct RepositoriesPane: View {
             }
           }
         }
-        Button("Add Repository…") { app.chooseRepository() }
+        HStack {
+          Button("Add Repository…") { app.chooseRepository() }
+          Button("Add a Folder of Repositories…") { app.chooseRepositoryFolder() }
+            .help("Looks up to three levels down for folders with a .git and adds each one.")
+        }
+        if let note = app.scanNote { Text(note).font(.caption).foregroundStyle(.secondary) }
       }
     }
     .formStyle(.grouped)

@@ -50,6 +50,10 @@ enum StoreKey {
   static let hideMenuBarItemUntilNeeded = "hideMenuBarItemUntilNeeded"
   static let activitiesIn = "activitiesIn"
   static let notificationsOn = "notificationsOn"
+  static let pullsInterval = "pullsInterval"
+  static let inboxInterval = "inboxInterval"
+  // One switch for each kind of activity: "activity.<kind>".
+  static func activity(_ kind: ActivityKind) -> String { "activity.\(kind.rawValue)" }
 }
 
 // Where the activities show: the notch, the menu bar (the system's Live Activity), or both.
@@ -103,6 +107,10 @@ extension AppDefaults {
   static var copilotPath: String { store.string(forKey: StoreKey.copilotPath) ?? "" }
   static var allowForcePush: Bool { (store.object(forKey: StoreKey.allowForcePush) as? Bool) ?? false }
   static var notificationsOn: Bool { (store.object(forKey: StoreKey.notificationsOn) as? Bool) ?? true }
+  // Seconds between two reads of the pull requests, and the least between two reads of the inbox (GitHub may ask for longer).
+  static var pullsInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.pullsInterval) as? Int) ?? 300) }
+  static var inboxInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.inboxInterval) as? Int) ?? 60) }
+  static func shows(_ kind: ActivityKind) -> Bool { (store.object(forKey: StoreKey.activity(kind)) as? Bool) ?? true }
   static var hoverDelay: Int { (store.object(forKey: StoreKey.notchHoverDelay) as? Int) ?? 300 }
 }
 

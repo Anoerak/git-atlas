@@ -19,6 +19,7 @@ final class AppModel {
   let activity = ActivityCenter()
   let snapshots = SnapshotWriter()
   var notice: String?
+  var scanNote: String?
   // Set by the window, so a click in the notch or the menu bar can open it again after it was closed.
   @ObservationIgnored var openMainWindow: (() -> Void)?
   var selectedPath: String? {
@@ -93,6 +94,23 @@ final class AppModel {
     repos.removeAll { $0.path == repo.path }
     if selectedPath == repo.path { selectedPath = repos.first?.path }
     save()
+  }
+
+  // Every repository found under a folder (three levels down) is added; the note under the button says how many were new.
+  func chooseRepositoryFolder() {
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = true
+    panel.canChooseFiles = false
+    panel.prompt = "Scan"
+    panel.message = "Choose a folder that holds repositories, such as ~/Developer"
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    let found = findRepositories(under: url)
+    let before = repos.count
+    Task {
+      for folder in found { await open(folder) }
+      let added = repos.count - before
+      scanNote = found.isEmpty ? "No repository found under \(url.lastPathComponent)." : "Found \(found.count), \(added) new."
+    }
   }
 
   func chooseRepository() {

@@ -46,7 +46,7 @@ final class ActivityCenter {
       if let item = checksActivity(pr, detail: app.github.detail(repo: pr.repo, number: pr.number)) { list.append(item) }
     }
     list += toasts
-    return list.sorted { ($0.urgency, $1.id) > ($1.urgency, $0.id) }
+    return list.filter { AppDefaults.shows($0.kind) }.sorted { ($0.urgency, $1.id) > ($1.urgency, $0.id) }
   }
 
   // What the two flanks of the notch show, honouring the setting.
@@ -112,6 +112,7 @@ final class ActivityCenter {
   }
 
   func toast(_ item: Activity) {
+    guard AppDefaults.shows(item.kind) else { return }
     toasts.removeAll { $0.id == item.id }
     toasts.append(item)
     arrive(item)
@@ -123,7 +124,7 @@ final class ActivityCenter {
   }
 
   private func arrive(_ item: Activity) {
-    guard !quiet else { return }
+    guard !quiet, AppDefaults.shows(item.kind) else { return }
     arrival = item
     arrivalTick += 1
   }

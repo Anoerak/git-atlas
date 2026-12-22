@@ -156,20 +156,25 @@ final class GitHubModel {
 
   func describe(_ error: Error) -> String { (error as? GitHubError)?.message ?? error.localizedDescription }
 
-  // Pull requests every 5 minutes, the inbox as often as GitHub asks.
+  // Pull requests and the inbox on the intervals of Settings (5 minutes and 1 minute by default); the inbox never faster than GitHub asks.
   private func startLoop() {
     loop?.cancel()
     loop = Task { [weak self] in
       var lastPulls = Date.distantPast
+      var lastInbox = Date.distantPast
       while !Task.isCancelled {
         guard let self else { return }
-        if Date().timeIntervalSince(lastPulls) >= 300 {
+        if Date().timeIntervalSince(lastPulls) >= AppDefaults.pullsInterval {
           await refreshPulls()
           lastPulls = Date()
         }
-        await refreshInbox()
-        await refreshSelectedDetail()
-        try? await Task.sleep(for: .seconds(max(60, pollInterval)))
+        // GitHub's own poll interval is the floor for the inbox.
+        if Date().timeIntervalSince(lastInbox) >= max(AppDefaults.inboxInterval, pollInterval) {
+          await refreshInbox()
+          await refreshSelectedDetail()
+          lastInbox = Date()
+        }
+        try? await Task.sleep(for: .seconds(15))
       }
     }
   }
