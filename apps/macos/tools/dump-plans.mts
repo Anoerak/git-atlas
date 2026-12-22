@@ -1,11 +1,11 @@
 // node dump-plans.mts <repo> <JSON {moves: [[branch, to]], picks: [[hash, target]]}>
 // What the Git Atlas extension's own readers say about moving a branch and about cherry-picking onto a branch, on one repository. The Swift
 // tests build the repository, read the same plans with the port and compare every field. GIT_ATLAS_EXTENSION points at the extension
-// folder (default: the git-atlas folder next to this project), GIT_BINARY at the git to use.
+// folder (default: apps/vscode in this repository), GIT_BINARY at the git to use.
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../VSCode extensions/git-atlas')
+const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../vscode')
 const load = (file: string) => import(pathToFileURL(join(extension, 'src', file)).href)
 const { createGitRunner } = await load('host/git/git-runner.ts')
 const { readMovePlan } = await load('host/git/read-move-plan.ts')

@@ -33,7 +33,7 @@ private func attention(_ json: JSON) -> Attention {
 }
 
 // The mapper, the sections, the filters and the helpers equal what the PR Overview extension computes on the same data.
-@Suite(.enabled(if: GithubDump.available, "needs node and the pr-overview extension next to this project"))
+@Suite(.enabled(if: GithubDump.available, "needs node and the extension in apps/vscode"))
 struct GithubParityTests {
   private let mine = dump["input"]["mine"].array.compactMap(mapSearchNode)
   private let review = dump["input"]["review"].array.compactMap(mapSearchNode)

@@ -1,11 +1,11 @@
 // node dump-copilot.mts
 // What the Git Atlas extension's own Copilot code does on fixed input: the prompt, the patch split and fit, the reply cleaner, the files
 // that are left out and the wording for them. The Swift tests read the cases from here and compare.
-// GIT_ATLAS_EXTENSION points at the extension folder (default: the git-atlas folder next to this project).
+// GIT_ATLAS_EXTENSION points at the extension folder (default: apps/vscode in this repository).
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../VSCode extensions/git-atlas')
+const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../vscode')
 const load = (file: string) => import(pathToFileURL(join(extension, file)).href)
 const { buildCommitPrompt, cleanMessage, fitPatches, splitPatch } = await load('src/core/copilot/prompt.ts')
 const { leftOutReason, leftOutText } = await load('src/core/copilot/left-out.ts')

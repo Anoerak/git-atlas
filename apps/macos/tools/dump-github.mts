@@ -1,13 +1,13 @@
 // node dump-github.mts
 // What the PR Overview extension's own code computes on the invented board data: mapped pull requests and notifications, the
 // search queries, the sections, the attention counts, the filters and the small helpers, as JSON on stdout. The Swift tests run
-// it and compare. PR_OVERVIEW_EXTENSION points at the extension folder (default: the pr-overview folder next to this project).
+// it and compare. GIT_ATLAS_EXTENSION points at the extension folder (default: apps/vscode in this repository); the PR code is under src/core/pr.
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { board, details, edgeNotifications, notifications, NOW } from './github-board.mts'
 
-const extension = process.env.PR_OVERVIEW_EXTENSION ?? resolve(import.meta.dirname, '../../VSCode extensions/pr-overview')
-const load = (file: string) => import(pathToFileURL(join(extension, 'src/core', file)).href)
+const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../vscode')
+const load = (file: string) => import(pathToFileURL(join(extension, 'src/core/pr', file)).href)
 
 const { mapSearchNode } = await load('github/pull-request-mapper.ts')
 const { buildSearchJobs } = await load('github/search-queries.ts')

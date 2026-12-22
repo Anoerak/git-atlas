@@ -1,11 +1,11 @@
 // node dump-rebase.mts
 // What the Git Atlas extension's own rebase code makes of fixed commits and edits: the order, the steps git would replay, the group
 // summary, the reason a plan cannot start and the todo text. The Swift tests read the scenarios from here, apply the same edits to
-// their own plan and compare. GIT_ATLAS_EXTENSION points at the extension folder (default: the git-atlas folder next to this project).
+// their own plan and compare. GIT_ATLAS_EXTENSION points at the extension folder (default: apps/vscode in this repository).
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../VSCode extensions/git-atlas')
+const extension = process.env.GIT_ATLAS_EXTENSION ?? resolve(import.meta.dirname, '../../vscode')
 const load = (file: string) => import(pathToFileURL(join(extension, file)).href)
 const { newPlan, setAction, setMessage, moveRow, indexCommits, isEdited } = await load('src/core/rebase/plan.ts')
 const { buildRows } = await load('src/core/rebase/rows.ts')
