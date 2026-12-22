@@ -1,0 +1,45 @@
+name: PR Title
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+  merge_group:
+
+permissions:
+  pull-requests: read
+
+jobs:
+  verify-title:
+    name: Verify Title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the title
+        uses: actions/github-script@v9
+        with:
+          script: |
+            if (context.eventName === 'merge_group') {
+              core.info('Checked on the pull request.');
+              return;
+            }
+
+            // A re-run replays the original event, so ask for the pull request as it is now.
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+            });
+
+            // Written by `make github-setup` from KIT_MODULES.
+            const modules = ['VSCode', 'macOS', 'Linux', 'Internal'];
+            const pattern = new RegExp(`^\\[(${modules.join('|')})\\](\\[[^\\[\\]]+\\])*:? \\S`);
+
+            if (pattern.test(pr.title)) {
+              core.info(`Title: ${pr.title}`);
+            } else {
+              core.setFailed(
+                `The title has to start with a module tag, like "[${modules[0]}] Fix the session timeout."\n` +
+                `Modules: ${modules.map((m) => `[${m}]`).join(' ')}\n` +
+                `Current title: ${pr.title}\n` +
+                `Fix it with: gh pr edit ${pr.number} --title "[Module] Sentence."`
+              );
+            }
