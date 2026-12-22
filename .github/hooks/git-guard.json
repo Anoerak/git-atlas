@@ -1,0 +1,13 @@
+{
+    "version": 1,
+    "hooks": {
+        "preToolUse": [
+            {
+                "type": "command",
+                "bash": "root=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$root/kit/scripts/agent/deny-git-writes.mjs\" ] && command -v node >/dev/null 2>&1 || { echo '{}'; exit 0; }; exec node \"$root/kit/scripts/agent/deny-git-writes.mjs\"",
+                "powershell": "$root = git rev-parse --show-toplevel; if ((Test-Path \"$root/kit/scripts/agent/deny-git-writes.mjs\") -and (Get-Command node -ErrorAction SilentlyContinue)) { node \"$root/kit/scripts/agent/deny-git-writes.mjs\"; exit $LASTEXITCODE } else { '{}' }",
+                "timeoutSec": 10
+            }
+        ]
+    }
+}
