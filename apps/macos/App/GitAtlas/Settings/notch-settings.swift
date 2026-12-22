@@ -8,7 +8,12 @@ struct NotchPane: View {
   var body: some View {
     Form {
       Section("The notch") {
-        LabeledContent("Display") { Text("Main display").foregroundStyle(.secondary) }
+        LabeledContent("Display") {
+          VStack(alignment: .trailing, spacing: 1) {
+            Text("Main display").foregroundStyle(.secondary)
+            Text("A hardware notch is extended, never covered").font(.caption).foregroundStyle(.secondary)
+          }
+        }
         Picker("If the main display has no notch", selection: $mode) {
           ForEach(NotchDisplayMode.allCases) { Text($0.rawValue).tag($0.rawValue) }
         }
@@ -17,48 +22,35 @@ struct NotchPane: View {
           ForEach(NotchOpenMode.allCases) { Text($0.rawValue).tag($0.rawValue) }
         }
         .pickerStyle(.segmented)
-        LabeledContent("Hover delay") {
+        LabeledContent {
           HStack {
             Slider(value: Binding(get: { Double(delay) }, set: { delay = Int($0) }), in: 100...1000, step: 50).frame(width: 160)
             Text("\(delay) ms").monospacedDigit().foregroundStyle(.secondary).frame(width: 60, alignment: .trailing)
           }
+        } label: {
+          VStack(alignment: .leading, spacing: 1) {
+            Text("Hover delay")
+            Text("Time the pointer rests on the notch").font(.caption).foregroundStyle(.secondary)
+          }
         }
         .disabled(openOn != NotchOpenMode.hover.rawValue)
       }
+      ActivitiesSection()
     }
     .formStyle(.grouped)
   }
 }
 
 struct NotificationsPane: View {
-  @Environment(AppModel.self) private var app
-  @AppStorage(StoreKey.activitiesIn, store: AppDefaults.store) private var activitiesIn = ActivityPlacement.notch.rawValue
   @AppStorage(StoreKey.notificationsOn, store: AppDefaults.store) private var notificationsOn = true
 
   var body: some View {
     Form {
-      Section("Activities and notifications") {
-        Picker("Show activities in", selection: $activitiesIn) {
-          ForEach(ActivityPlacement.allCases) { Text($0.rawValue).tag($0.rawValue) }
-        }
-        .pickerStyle(.segmented)
-        Text("Notch draws its own. Menu bar uses the system's Live Activity beside the notch.").font(.caption).foregroundStyle(.secondary)
-        if let note = liveNote { Text(note).font(.caption).foregroundStyle(Theme.running) }
+      Section("Notifications") {
         Toggle("Send notifications", isOn: $notificationsOn)
+        Text("Banners for the same events the notch shows. Which of them also show in the notch is set under Notch, Live Activities.").font(.caption).foregroundStyle(.secondary)
       }
     }
     .formStyle(.grouped)
-  }
-
-  // Why no Live Activity shows, when one was asked for: the system starts them only for an app that lives in Applications.
-  private var liveNote: String? {
-    guard activitiesIn != ActivityPlacement.notch.rawValue else { return nil }
-    let folder = Bundle.main.bundleURL.deletingLastPathComponent().path
-    let home = NSHomeDirectory() + "/Applications"
-    let installed = folder == "/Applications" || folder == home
-    if !installed {
-      return "This copy runs from \(folder.replacingOccurrences(of: NSHomeDirectory(), with: "~")). The system shows Live Activities only for an app in Applications, so none will appear. Open a copy placed in ~/Applications (tools/install-app.sh)."
-    }
-    return app.activity.live.failure.map { "The system refused a Live Activity: \($0)" }
   }
 }
