@@ -1,0 +1,75 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// A rebase that stopped: the banner at the top of the Changes tab
+// ==========================================================================
+.ui-rbp {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-4;
+    padding: $spacing-5 $spacing-5 $spacing-3;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: $spacing-4;
+        font-size: 13.5px;
+        font-weight: $font-weight-semibold;
+
+        .ui-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--ga-accent);
+        }
+
+        small {
+            @include truncate;
+
+            margin-left: auto;
+            color: var(--ga-muted);
+            font-size: $font-size-sm;
+            font-weight: 400;
+        }
+    }
+
+    &__bar {
+        display: flex;
+        gap: $spacing-2;
+
+        i {
+            flex: 1;
+            height: 5px;
+            border-radius: 3px;
+            background: var(--ga-input-border);
+
+            &.is-done {
+                background: var(--ga-add);
+            }
+
+            &.is-current {
+                background: var(--ga-mod);
+            }
+
+            &.is-edit {
+                background: var(--ga-lane-0);
+            }
+        }
+    }
+
+    &__text {
+        margin: 0;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+        line-height: 1.5;
+    }
+
+    &__buttons {
+        display: flex;
+        gap: $spacing-3;
+    }
+
+    &__abort {
+        color: var(--ga-del);
+    }
+}

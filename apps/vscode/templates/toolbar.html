@@ -1,0 +1,108 @@
+<!-- ================= Toolbars ================= -->
+<template id="t-toolbar-sidebar">
+    <header class="ui-toolbar">
+        <div class="ui-toolbar__row">
+            <button class="ui-select ui-select--grow" data-action="pick-repo" title="Select repository">
+                <svg class="ui-icon"><use href="#i-branch"/></svg>
+                <span class="ui-select__label" data-slot="repo"></span>
+                <svg class="ui-icon"><use href="#i-chev-d"/></svg>
+            </button>
+            <div class="ui-toolbar__group ui-toolbar__group--end">
+                <button class="ui-button ui-button--icon" data-action="fetch" title="Fetch all remotes" aria-label="Fetch all remotes"><svg class="ui-icon"><use href="#i-sync"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="pull" title="Pull" aria-label="Pull"><svg class="ui-icon"><use href="#i-down"/></svg><b class="ui-button__count" data-slot="behind" hidden></b></button>
+                <button class="ui-button ui-button--icon" data-action="push" title="Push" aria-label="Push"><svg class="ui-icon"><use href="#i-up"/></svg><b class="ui-button__count" data-slot="ahead" hidden></b></button>
+                <button class="ui-button ui-button--icon" data-action="open-editor" title="Open in editor tab" aria-label="Open in editor tab"><svg class="ui-icon"><use href="#i-expand"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="view-options" aria-pressed="false" title="View options" aria-label="View options"><svg class="ui-icon"><use href="#i-sliders"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="tools-menu" title="Undo, reflog and other repository tools" aria-label="Tools"><svg class="ui-icon"><use href="#i-dots"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="toggle-settings" aria-pressed="false" title="Settings" aria-label="Settings"><svg class="ui-icon"><use href="#i-gear"/></svg></button>
+            </div>
+        </div>
+        <div class="ui-toolbar__row ui-toolbar__row--tabs">
+            <div class="ui-segmented" role="tablist">
+                <button title="Commit graph of the selected branches" class="ui-segmented__item" role="tab" data-action="view" data-view="graph">Graph</button>
+                <button title="Staged and unstaged changes in the working tree" class="ui-segmented__item" role="tab" data-action="view" data-view="changes">Changes<i class="ui-segmented__count" data-slot="changes-count" hidden></i></button>
+                <button title="Compare two branches, tags or commits" class="ui-segmented__item" role="tab" data-action="view" data-view="compare">Compare</button>
+            </div>
+            <div class="ui-toolbar__group ui-toolbar__group--end">
+                <button class="ui-button ui-button--icon" data-action="toggle-search" title="Search commits" aria-label="Search commits"><svg class="ui-icon"><use href="#i-search"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="pick-branches" title="Choose branches" aria-label="Choose branches"><svg class="ui-icon"><use href="#i-filter"/></svg></button>
+            </div>
+        </div>
+        <div class="ui-toolbar__row ui-toolbar__row--filters" data-for-view="graph">
+            <button title="Choose which branches the graph shows" class="ui-select" data-action="pick-branches"><svg class="ui-icon"><use href="#i-branch"/></svg><span class="ui-select__label" data-slot="branches">All branches</span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+            <div class="ui-toolbar__group">
+                <button class="ui-select ui-select--toggle" data-action="toggle-filter" data-filter="remotes" aria-pressed="true" title="Show remote branches"><svg class="ui-icon"><use href="#i-cloud"/></svg><span class="ui-select__text">Remotes</span><svg class="ui-icon ui-select__check"><use href="#i-check"/></svg></button>
+                <button class="ui-select ui-select--toggle" data-action="toggle-filter" data-filter="tags" aria-pressed="true" title="Show tags"><svg class="ui-icon"><use href="#i-tag"/></svg><span class="ui-select__text">Tags</span><svg class="ui-icon ui-select__check"><use href="#i-check"/></svg></button>
+                <button class="ui-select ui-select--toggle" data-action="toggle-filter" data-filter="stashes" aria-pressed="true" title="Show stashes"><svg class="ui-icon"><use href="#i-stash"/></svg><svg class="ui-icon ui-select__check"><use href="#i-check"/></svg></button>
+            </div>
+        </div>
+        <div class="ui-toolbar__row ui-toolbar__row--search" data-slot="search-row" hidden>
+            <div class="ui-searchbox">
+                <svg class="ui-icon"><use href="#i-search"/></svg>
+                <input class="ui-searchbox__input" data-slot="search" type="search" placeholder="Search the whole history" spellcheck="false">
+                <button class="ui-toggle" data-action="search-case" aria-pressed="false" title="Match case" aria-label="Match case">Aa</button>
+            <button class="ui-toggle" data-action="search-regex" aria-pressed="false" title="Use regular expression" aria-label="Use regular expression">.*</button>
+            <span class="ui-searchbox__count" data-slot="search-count"></span>
+            <button class="ui-button ui-button--icon" data-action="search-close" title="Close search" aria-label="Close search"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="ui-modes" role="group" aria-label="Search in"><button title="Search commit messages" class="ui-mode" data-action="search-mode" data-mode="message" aria-pressed="false">Message</button><button title="Search author names and emails" class="ui-mode" data-action="search-mode" data-mode="author" aria-pressed="false">Author</button><button title="Find a commit by its hash or the start of it (4 characters or more)" class="ui-mode" data-action="search-mode" data-mode="hash" aria-pressed="false">Hash</button><button title="Search the lines that commits added or removed" class="ui-mode" data-action="search-mode" data-mode="content" aria-pressed="false">Content</button><button title="Search commits that touched a file whose path contains the text" class="ui-mode" data-action="search-mode" data-mode="file" aria-pressed="false">File</button></div>
+            <div class="ui-sr-meta" data-slot="search-meta"></div>
+        </div>
+    </header>
+</template>
+
+<template id="t-toolbar-wide">
+    <header class="ui-toolbar ui-toolbar--wide">
+        <div class="ui-toolbar__row">
+            <button class="ui-select" data-action="pick-repo" title="Select repository"><svg class="ui-icon"><use href="#i-branch"/></svg><span class="ui-select__label" data-slot="repo"></span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+            <button title="Choose which branches the graph shows" class="ui-select" data-search-hide data-action="pick-branches"><svg class="ui-icon"><use href="#i-filter"/></svg><span class="ui-select__label" data-slot="branches">All branches</span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+            <span class="ui-toolbar__divider"></span>
+            <div class="ui-toolbar__group" data-search-hide>
+                <button title="Show remote branches" class="ui-select ui-select--toggle" data-action="toggle-filter" data-filter="remotes" aria-pressed="true"><svg class="ui-icon"><use href="#i-cloud"/></svg><span class="ui-select__text">Remotes</span><svg class="ui-icon ui-select__check"><use href="#i-check"/></svg></button>
+                <button title="Show tags" class="ui-select ui-select--toggle" data-action="toggle-filter" data-filter="tags" aria-pressed="true"><svg class="ui-icon"><use href="#i-tag"/></svg><span class="ui-select__text">Tags</span><svg class="ui-icon ui-select__check"><use href="#i-check"/></svg></button>
+                <button title="Show stashes" class="ui-select ui-select--toggle" data-action="toggle-filter" data-filter="stashes" aria-pressed="true"><svg class="ui-icon"><use href="#i-stash"/></svg><span class="ui-select__text">Stashes</span><svg class="ui-icon ui-select__check"><use href="#i-check"/></svg></button>
+            </div>
+            <div class="ui-searchbox ui-searchbox--wide" data-slot="search-box">
+                <svg class="ui-icon"><use href="#i-search"/></svg>
+                <select class="ui-searchbox__mode" data-slot="search-mode" aria-label="Search in"><option value="message">Message</option><option value="author">Author</option><option value="hash">Hash</option><option value="content">Content</option><option value="file">File</option></select>
+                <input class="ui-searchbox__input" data-slot="search" type="search" placeholder="Search commits, authors, hashes" spellcheck="false">
+                <kbd class="ui-searchbox__key">&#8984;F</kbd>
+                <button class="ui-toggle" data-action="search-case" aria-pressed="false" title="Match case" aria-label="Match case">Aa</button>
+            <button class="ui-toggle" data-action="search-regex" aria-pressed="false" title="Use regular expression" aria-label="Use regular expression">.*</button>
+            <span class="ui-searchbox__count" data-slot="search-count"></span>
+            <button class="ui-button ui-button--icon" data-action="search-close" title="Close search" aria-label="Close search"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="ui-toolbar__group ui-toolbar__group--end">
+                <div class="ui-toolbar__group" data-search-hide>
+                    <button class="ui-button" data-action="fetch" title="Fetch all remotes"><svg class="ui-icon"><use href="#i-sync"/></svg><span class="ui-button__label">Fetch</span><span class="ui-button__hint" data-slot="fetched"></span></button>
+                    <button class="ui-button" data-action="pull" title="Pull"><svg class="ui-icon"><use href="#i-down"/></svg><span class="ui-button__label">Pull</span><b class="ui-button__count" data-slot="behind" hidden></b></button>
+                    <button class="ui-button" data-action="push" title="Push"><svg class="ui-icon"><use href="#i-up"/></svg><span class="ui-button__label">Push</span><b class="ui-button__count" data-slot="ahead" hidden></b></button>
+                </div>
+                <span class="ui-toolbar__divider" data-search-hide></span>
+                <button class="ui-button ui-button--icon" data-action="view" data-view="compare" title="Compare branches" aria-label="Compare branches"><svg class="ui-icon"><use href="#i-compare"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="view-options" aria-pressed="false" title="View options" aria-label="View options"><svg class="ui-icon"><use href="#i-sliders"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="tools-menu" title="Undo, reflog and other repository tools" aria-label="Tools"><svg class="ui-icon"><use href="#i-dots"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="toggle-settings" aria-pressed="false" title="Settings" aria-label="Settings"><svg class="ui-icon"><use href="#i-gear"/></svg></button>
+            </div>
+        </div>
+        <div class="ui-toolbar__row ui-toolbar__row--filters ui-toolbar__row--search-filters" data-slot="search-filters" hidden>
+            <span class="ui-toolbar__caption">Filters</span>
+            <button title="Only show commits by one author" class="ui-select" data-action="search-author"><svg class="ui-icon"><use href="#i-user"/></svg><span class="ui-select__label" data-slot="filter-author">Author</span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+            <label class="ui-select ui-select--native"><svg class="ui-icon"><use href="#i-clock"/></svg><select data-slot="search-range" aria-label="Date range"><option value="any">Any time</option><option value="week">Last week</option><option value="month">Last month</option><option value="quarter">Last 3 months</option><option value="year">Last 12 months</option></select><svg class="ui-icon"><use href="#i-chev-d"/></svg></label>
+            <button title="Only show commits that touch a path" class="ui-select" data-action="search-path"><svg class="ui-icon"><use href="#i-folder"/></svg><span class="ui-select__label" data-slot="filter-path">Any path</span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+            <button title="Choose which branches the graph shows" class="ui-select" data-action="pick-branches"><svg class="ui-icon"><use href="#i-branch"/></svg><span class="ui-select__label" data-slot="branches">All branches</span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button>
+            <span class="ui-toolbar__spacer"></span>
+            <span class="ui-toolbar__note" data-slot="search-note"></span>
+        </div>
+    </header>
+</template>
+
+<template id="t-side-tabs">
+    <div class="ui-side__tabs">
+        <div class="ui-segmented" role="tablist">
+            <button title="Details of the selected commit" class="ui-segmented__item" role="tab" data-action="view" data-view="graph">Commit</button>
+            <button title="Staged and unstaged changes in the working tree" class="ui-segmented__item" role="tab" data-action="view" data-view="changes">Changes<i class="ui-segmented__count" data-slot="changes-count" hidden></i></button>
+            <button title="Compare two branches, tags or commits" class="ui-segmented__item" role="tab" data-action="view" data-view="compare">Compare</button>
+        </div>
+    </div>
+</template>

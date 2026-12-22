@@ -1,0 +1,65 @@
+import GitAtlasKit
+
+// Staging and committing. Each action reads the repository afterwards; the watcher would, but the screen should
+// not wait for it. A refused action or a hook's report lands in `actionFailure` and nothing else changes.
+extension RepoModel {
+  func stage(_ paths: [String]) async {
+    await perform("Staging") { try await GitAtlasKit.stage(git, paths: paths) }
+  }
+
+  func unstage(_ paths: [String]) async {
+    await perform("Unstaging") { try await GitAtlasKit.unstage(git, paths: paths) }
+  }
+
+  func commit() async {
+    let text = message
+    let amending = amend
+    let done = await perform(amending ? "Amending" : "Committing") { try await GitAtlasKit.commit(git, message: text, amend: amending) }
+    if done {
+      message = ""
+      amend = false
+    }
+  }
+
+  // Ticking Amend shows the message that stays, so an empty box does not look like "no message".
+  func setAmend(_ on: Bool) async {
+    amend = on
+    guard on, message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let head = status?.headHash,
+      let view = try? await readCommit(git, hash: head) else { return }
+    message = view.detail.body.isEmpty ? view.detail.subject : "\(view.detail.subject)\n\n\(view.detail.body)"
+  }
+
+  func continueOperation() async {
+    guard let kind = status?.operation else { return }
+    await perform("Continuing") { try await GitAtlasKit.continueOperation(git, kind: kind) }
+  }
+
+  func abortOperation() async {
+    guard let kind = status?.operation else { return }
+    await perform("Aborting") { try await GitAtlasKit.abortOperation(git, kind: kind) }
+  }
+
+  func fetch() async {
+    await perform("Fetching") { try await fetchAll(git) }
+  }
+
+  @discardableResult
+  func perform(_ label: String, _ work: () async throws -> Void) async -> Bool {
+    running = label
+    actionFailure = nil
+    defer { running = nil }
+    var succeeded = false
+    do {
+      try await work()
+      succeeded = true
+    } catch let error as ActionRefused {
+      actionFailure = ActionFailure(message: error.message, output: nil)
+    } catch let error as GitError {
+      actionFailure = ActionFailure(message: error.message, output: error.output.contains("\n") ? error.output : nil)
+    } catch {
+      actionFailure = ActionFailure(message: "\(error)", output: nil)
+    }
+    await reload()
+    return succeeded
+  }
+}

@@ -1,0 +1,92 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Search results: rows in the side bar, a table in the editor tab
+// ==========================================================================
+.ui-results {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    &__head {
+        @include caption;
+
+        display: none;
+        flex: none;
+        align-items: center;
+        height: 28px;
+        border-bottom: 1px solid var(--ga-border);
+        color: var(--ga-dim);
+    }
+
+    &__head-text {
+        flex: 1;
+        padding-left: 14px;
+    }
+
+    &__head-author {
+        flex: none;
+        width: $column-author;
+    }
+
+    &__head-date {
+        flex: none;
+        width: $column-date;
+    }
+
+    &__head-hash {
+        flex: none;
+        width: $column-hash;
+        padding-right: $spacing-6;
+    }
+
+    &__scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        outline: 0;
+
+        &.is-loading {
+            opacity: 0.6;
+        }
+    }
+
+    &__divider {
+        @include caption;
+
+        display: flex;
+        align-items: center;
+        gap: $spacing-4;
+        height: 28px;
+        padding: 0 14px;
+        color: var(--ga-dim);
+
+        &::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--ga-border);
+        }
+    }
+
+    &__foot {
+        display: none;
+        flex: none;
+        padding: $spacing-4 14px;
+        border-top: 1px solid var(--ga-border);
+        color: var(--ga-dim);
+        font-size: $font-size-sm;
+    }
+}
+
+.ui-app[data-mode='wide'] .ui-results {
+    &__head {
+        display: flex;
+    }
+
+    &__foot:not(:empty) {
+        display: block;
+    }
+}

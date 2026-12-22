@@ -1,0 +1,133 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// One search result
+// ==========================================================================
+.ui-hit {
+    @include list-row;
+
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 7px 12px 7px 14px;
+    cursor: default;
+
+    &__avatar {
+        margin-top: 1px;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: $spacing-2;
+        min-width: 0;
+    }
+
+    &__subject {
+        @include truncate;
+
+        font-size: 13px;
+    }
+
+    &__file,
+    &__code {
+        @include truncate;
+
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+    }
+
+    &__sign {
+        &.is-add {
+            color: var(--ga-add);
+        }
+
+        &.is-del {
+            color: var(--ga-del);
+        }
+    }
+
+    &__snippet {
+        @include truncate;
+
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+        font-style: italic;
+    }
+
+    &__sub {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+        overflow: hidden;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+        white-space: nowrap;
+    }
+
+    &__hash,
+    &__hashcol {
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-xs;
+    }
+
+    &__load {
+        display: inline-flex;
+        align-items: center;
+        gap: $spacing-2;
+        margin-left: auto;
+        font-size: $font-size-sm;
+
+        .ui-icon {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    &__author,
+    &__date,
+    &__hashcol {
+        display: none;
+    }
+}
+
+.ui-app[data-mode='wide'] .ui-hit {
+    padding: 8px 0 8px 14px;
+
+    &__avatar,
+    &__sub {
+        display: none;
+    }
+
+    &__author {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 7px;
+        width: $column-author;
+        padding-right: $spacing-4;
+        overflow: hidden;
+        font-size: $font-size-base;
+        white-space: nowrap;
+    }
+
+    &__date {
+        display: block;
+        flex: none;
+        width: $column-date;
+        color: var(--ga-muted);
+        font-size: $font-size-base;
+        white-space: nowrap;
+    }
+
+    &__hashcol {
+        display: block;
+        flex: none;
+        width: $column-hash;
+        padding-right: $spacing-6;
+    }
+}

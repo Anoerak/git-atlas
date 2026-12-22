@@ -1,0 +1,14 @@
+[package]
+name = "atlas-gtk"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "git-atlas"
+path = "src/main.rs"
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_4"] }
+gtk = { package = "gtk4", version = "0.11", features = ["v4_10"] }

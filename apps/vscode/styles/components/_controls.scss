@@ -1,0 +1,112 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Icons and buttons
+// ==========================================================================
+.ui-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+
+    &--up {
+        transform: rotate(180deg);
+    }
+}
+
+.ui-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-2;
+    height: $control-height;
+    min-width: $control-height;
+    padding: 0 $spacing-3;
+    border-radius: $radius-md;
+    color: var(--ga-muted);
+    font-size: $font-size-md;
+    white-space: nowrap;
+
+    .ui-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    &:hover:not(:disabled) {
+        background: var(--ga-hover);
+        color: var(--ga-fg);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    &--icon {
+        padding: 0 $spacing-2;
+    }
+
+    &--active {
+        color: var(--ga-fg);
+    }
+
+    &--small {
+        height: 22px;
+        min-width: 0;
+        padding: 0 $spacing-5;
+        border: 1px solid var(--ga-input-border);
+    }
+
+    &--primary {
+        height: 30px;
+        background: var(--ga-accent);
+        color: var(--ga-accent-fg);
+        font-size: $font-size-base;
+        font-weight: $font-weight-semibold;
+
+        &:hover:not(:disabled) {
+            background: var(--ga-accent-hover);
+            color: var(--ga-accent-fg);
+        }
+
+        &.ui-button--small {
+            height: 22px;
+            border-color: transparent;
+            font-size: $font-size-md;
+        }
+    }
+
+    &--danger {
+        background: var(--ga-del);
+        color: #fff;
+
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--ga-del) 82%, #fff);
+            color: #fff;
+        }
+    }
+
+    &--secondary {
+        height: 30px;
+        padding: 0 $spacing-6;
+        border: 1px solid var(--ga-input-border);
+        background: var(--ga-hover);
+        color: var(--ga-fg);
+        font-size: $font-size-base;
+        font-weight: $font-weight-medium;
+    }
+
+    &--block {
+        flex: 1;
+    }
+
+    &__count {
+        color: var(--ga-fg);
+        font-weight: $font-weight-semibold;
+    }
+
+    &__hint {
+        color: var(--ga-dim);
+    }
+}

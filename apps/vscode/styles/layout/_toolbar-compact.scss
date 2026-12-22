@@ -1,0 +1,58 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Toolbar, narrow widths
+// Labels give way to icons as the toolbar narrows. The tooltips carry the names.
+// ==========================================================================
+@mixin icon-only-toggles {
+    .ui-select--toggle {
+        padding: 0 $spacing-4;
+
+        .ui-select__text,
+        .ui-select__check {
+            display: none;
+        }
+
+        &[aria-pressed='true'] {
+            border-color: var(--vscode-focusBorder);
+            background: var(--ga-selected);
+        }
+
+        &[aria-pressed='false'] {
+            border-color: transparent;
+        }
+    }
+}
+
+@mixin icon-only-actions {
+    .ui-button__label,
+    .ui-button__hint {
+        display: none;
+    }
+}
+
+// Side bar
+@container ga-toolbar (max-width: 440px) {
+    .ui-toolbar__row--filters {
+        @include icon-only-toggles;
+    }
+}
+
+@container ga-toolbar (max-width: 330px) {
+    .ui-toolbar .ui-segmented__item {
+        padding: 0 $spacing-3;
+    }
+}
+
+// Editor tab
+@container ga-toolbar (max-width: 1240px) {
+    .ui-toolbar--wide {
+        @include icon-only-toggles;
+    }
+}
+
+@container ga-toolbar (max-width: 1030px) {
+    .ui-toolbar--wide {
+        @include icon-only-actions;
+    }
+}

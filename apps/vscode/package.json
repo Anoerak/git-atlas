@@ -1,0 +1,684 @@
+{
+  "name": "git-atlas",
+  "displayName": "Git Atlas",
+  "description": "A git graph for every local and remote branch, with commit details, working changes, branch comparison, history search, merge preview, release notes, hover cards, cherry-pick without a checkout an interactive rebase editor, and your GitHub pull requests with their conversation, files and checks, and your notifications, in the secondary side bar or an editor tab.",
+  "version": "0.8.0",
+  "publisher": "local",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0d1118",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Visualization"
+  ],
+  "keywords": [
+    "git",
+    "graph",
+    "branches",
+    "commits",
+    "history",
+    "compare",
+    "diff",
+    "merge",
+    "search",
+    "stash",
+    "release notes",
+    "changelog",
+    "visualization"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Git can run code from a repository's own configuration, so Git Atlas stays off in untrusted workspaces."
+    }
+  },
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "gitAtlas",
+          "title": "Git Atlas",
+          "icon": "media/atlas.svg"
+        }
+      ]
+    },
+    "views": {
+      "gitAtlas": [
+        {
+          "type": "webview",
+          "id": "gitAtlas.view",
+          "name": "Git Atlas"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "gitAtlas.focus",
+        "title": "Focus Git Atlas",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.interactiveRebase",
+        "title": "Interactive Rebase...",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.openRebase",
+        "title": "Open Rebase Editor",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.openInEditor",
+        "title": "Open in Editor Tab",
+        "category": "Git Atlas",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "gitAtlas.refresh",
+        "title": "Refresh",
+        "category": "Git Atlas",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitAtlas.selectRepository",
+        "title": "Select Repository...",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.fetch",
+        "title": "Fetch All Remotes",
+        "category": "Git Atlas",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "gitAtlas.pull",
+        "title": "Pull",
+        "category": "Git Atlas",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "gitAtlas.push",
+        "title": "Push",
+        "category": "Git Atlas",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "gitAtlas.undo",
+        "title": "Undo Last Action",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.showReflog",
+        "title": "Show Reflog",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.branchHealth",
+        "title": "Show Branch Health",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.showChanges",
+        "title": "Show Working Changes",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.showCompare",
+        "title": "Compare Branches",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.searchCommits",
+        "title": "Search Commits",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.toggleFullScreen",
+        "title": "Toggle Full Screen",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.openWalkthrough",
+        "title": "Open Walkthrough",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.showPullRequests",
+        "title": "Show Pull Requests",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.showInbox",
+        "title": "Show Inbox",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.refreshPullRequests",
+        "title": "Refresh Pull Requests",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.signIn",
+        "title": "Sign In to GitHub",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.signInAgain",
+        "title": "Sign In Again",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.addPullRequestRepository",
+        "title": "Add Pull Request Repository...",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.detectPullRequestRepositories",
+        "title": "Find Pull Request Repositories",
+        "category": "Git Atlas"
+      },
+      {
+        "command": "gitAtlas.showOutput",
+        "title": "Show Git Atlas Output",
+        "category": "Git Atlas"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "gitAtlas.openRebase",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "gitAtlas.openInEditor",
+          "when": "view == gitAtlas.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitAtlas.refresh",
+          "when": "view == gitAtlas.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gitAtlas.fetch",
+          "when": "view == gitAtlas.view",
+          "group": "1_sync@1"
+        },
+        {
+          "command": "gitAtlas.pull",
+          "when": "view == gitAtlas.view",
+          "group": "1_sync@2"
+        },
+        {
+          "command": "gitAtlas.push",
+          "when": "view == gitAtlas.view",
+          "group": "1_sync@3"
+        },
+        {
+          "command": "gitAtlas.selectRepository",
+          "when": "view == gitAtlas.view",
+          "group": "2_repo@1"
+        },
+        {
+          "command": "gitAtlas.undo",
+          "when": "view == gitAtlas.view",
+          "group": "3_history@1"
+        },
+        {
+          "command": "gitAtlas.showReflog",
+          "when": "view == gitAtlas.view",
+          "group": "3_history@2"
+        },
+        {
+          "command": "gitAtlas.branchHealth",
+          "when": "view == gitAtlas.view",
+          "group": "3_history@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Git Atlas",
+      "properties": {
+        "gitAtlas.graph.pageSize": {
+          "type": "number",
+          "default": 500,
+          "minimum": 50,
+          "maximum": 5000,
+          "description": "Commits loaded at a time. More are loaded when you scroll to the end of the graph."
+        },
+        "gitAtlas.graph.dates": {
+          "type": "string",
+          "enum": [
+            "relative",
+            "absolute"
+          ],
+          "enumDescriptions": [
+            "Show how long ago, such as 2h ago.",
+            "Show the day and time, such as Dec 15, 06:51 PM."
+          ],
+          "default": "relative",
+          "description": "How the date of each commit is shown in the graph."
+        },
+        "gitAtlas.graph.columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "author",
+              "date",
+              "hash"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "author",
+            "date",
+            "hash"
+          ],
+          "description": "The columns of the graph table in the editor tab. The description and the graph are always shown."
+        },
+        "gitAtlas.graph.hoverCards": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a card with details when the pointer rests on a commit or a branch."
+        },
+        "gitAtlas.graph.hoverDelay": {
+          "type": "number",
+          "default": 500,
+          "minimum": 100,
+          "maximum": 2000,
+          "description": "How long the pointer rests, in milliseconds, before a hover card shows."
+        },
+        "gitAtlas.avatars.gravatar": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show Gravatar pictures for commit authors, with their initials when there is none. Gravatar receives a SHA-256 hash of each author's email address and your IP address, never the address itself. Turn this off to keep everything local."
+        },
+        "gitAtlas.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show the Git Atlas button at the left of the status bar. It opens the graph full screen, and leaves full screen again."
+        },
+        "gitAtlas.commitMessage.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a button in the commit box that writes the message with GitHub Copilot from the staged changes."
+        },
+        "gitAtlas.commitMessage.confirmBeforeSending": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show what will be sent to Copilot, and ask, before each request. The staged diff (without lock files and files that may hold secrets) and the last commit subjects are sent."
+        },
+        "gitAtlas.commitMessage.model": {
+          "type": "string",
+          "default": "",
+          "description": "Family of the Copilot model that writes commit messages, such as gpt-4.1. Empty uses the first model Copilot offers."
+        },
+        "gitAtlas.rebase.autostash": {
+          "type": "boolean",
+          "default": true,
+          "description": "Put uncommitted changes away before an interactive rebase and bring them back afterwards. Untracked files stay where they are."
+        },
+        "gitAtlas.rebase.backupBranch": {
+          "type": "boolean",
+          "default": false,
+          "description": "Create a branch named <branch>-before-rebase that keeps the branch as it was before an interactive rebase."
+        },
+        "gitAtlas.pullRequests.autoDetect": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read the git remotes of the repositories open in Git Atlas and show their pull requests."
+        },
+        "gitAtlas.pullRequests.autoDetectAllRemotes": {
+          "type": "boolean",
+          "default": false,
+          "description": "Read every remote of an open repository, not only origin."
+        },
+        "gitAtlas.pullRequests.repos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[\\w.-]+/[\\w.-]+$"
+          },
+          "default": [],
+          "description": "Repositories to watch besides the open ones, as owner/name."
+        },
+        "gitAtlas.pullRequests.excludeRepos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Repositories to leave out, as owner/name. A * stands for any characters, as in owner/*-archive."
+        },
+        "gitAtlas.pullRequests.orgs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[\\w.-]+$"
+          },
+          "default": [],
+          "description": "Organizations whose pull requests you are involved in, whatever their repository."
+        },
+        "gitAtlas.pullRequests.host": {
+          "type": "string",
+          "default": "",
+          "description": "The GitHub host, such as github.com or github.mycompany.com. Empty uses github-enterprise.uri when it is set, and github.com otherwise."
+        },
+        "gitAtlas.pullRequests.sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "review",
+              "waiting",
+              "drafts",
+              "old"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "mine",
+            "review",
+            "waiting",
+            "drafts",
+            "old"
+          ],
+          "description": "The sections of the pull request list, in order."
+        },
+        "gitAtlas.pullRequests.staleDays": {
+          "type": "number",
+          "default": 30,
+          "minimum": 1,
+          "maximum": 365,
+          "description": "Days without an update after which one of your pull requests counts as old."
+        },
+        "gitAtlas.pullRequests.refreshIntervalMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Minutes between two reads of GitHub. 0 reads only when you ask, when the window gets focus or when the repositories change."
+        },
+        "gitAtlas.pullRequests.showAuthor": {
+          "type": "string",
+          "enum": [
+            "review",
+            "always",
+            "never"
+          ],
+          "default": "review",
+          "enumDescriptions": [
+            "Only on the pull requests you were asked to review",
+            "On every row",
+            "Never"
+          ],
+          "description": "Where a row shows the name of its author."
+        },
+        "gitAtlas.pullRequests.statusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the number of pull requests and notifications that need you in the status bar."
+        },
+        "gitAtlas.pullRequests.ignoreBots": {
+          "type": "boolean",
+          "default": false,
+          "description": "Leave the pull requests of bots out of the review list."
+        },
+        "gitAtlas.inbox.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read your GitHub notifications and show them in the Inbox."
+        },
+        "gitAtlas.alerts.toasts": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show a message when something new needs you. The first read after a start stays silent."
+        },
+        "gitAtlas.alerts.events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "reviewRequested",
+              "checksFailing",
+              "changesRequested",
+              "unreadNotification"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "reviewRequested",
+            "checksFailing",
+            "changesRequested",
+            "unreadNotification"
+          ],
+          "description": "What raises a message when messages are on."
+        }
+      }
+    },
+    "walkthroughs": [
+      {
+        "id": "gitAtlas.start",
+        "title": "Get started with Git Atlas",
+        "description": "Every branch in one graph, with search, compare, merge preview, release notes and an interactive rebase editor.",
+        "steps": [
+          {
+            "id": "graph",
+            "title": "See every branch",
+            "description": "Local and remote branches, tags and stashes are drawn as coloured lanes, with your uncommitted changes as the first row. The editor tab adds a refs navigator on the left and the commit details on the right.\n[Open in Editor Tab](command:gitAtlas.openInEditor)",
+            "media": {
+              "image": "media/screenshots/graph-editor.png",
+              "altText": "The graph in an editor tab with the refs navigator, the commit table and the commit details"
+            }
+          },
+          {
+            "id": "sidebar",
+            "title": "Keep it next to Copilot Chat",
+            "description": "Git Atlas lives in the secondary side bar. Toggle the bar with Cmd+Option+B and pick the Git Atlas tab. The same view adapts to the width of the bar.\n[Focus Git Atlas](command:gitAtlas.focus)",
+            "media": {
+              "image": "media/screenshots/graph-sidebar.png",
+              "altText": "The graph in the secondary side bar with the commit details below it"
+            }
+          },
+          {
+            "id": "search",
+            "title": "Search the whole history",
+            "description": "Look in messages, authors, hashes, the text a commit added or removed, or file paths. Each result shows the matching line.\n[Search Commits](command:gitAtlas.searchCommits)",
+            "media": {
+              "image": "media/screenshots/search.png",
+              "altText": "Content search with the matching line under each result"
+            }
+          },
+          {
+            "id": "changes",
+            "title": "Stage and commit",
+            "description": "Stage, unstage, discard, commit, amend and stash from the Changes tab, and continue or abort a stopped merge or rebase.\n[Show Working Changes](command:gitAtlas.showChanges)",
+            "media": {
+              "image": "media/screenshots/changes.png",
+              "altText": "Working changes with staged and unstaged files and the commit box"
+            }
+          },
+          {
+            "id": "commit-message",
+            "title": "Let Copilot write the message",
+            "description": "The sparkle in the commit box writes a message from the staged changes with GitHub Copilot. Git Atlas shows what it will send before it does, and never sends lock files or files that may hold secrets.",
+            "media": {
+              "image": "media/screenshots/commit-message.png",
+              "altText": "The commit box with a message written by Copilot"
+            }
+          },
+          {
+            "id": "compare",
+            "title": "Compare any two refs",
+            "description": "Branches, remotes, tags or commits, as tips, since the merge base, or against the working tree. A banner says up front whether merging them would conflict.\n[Compare Branches](command:gitAtlas.showCompare)",
+            "media": {
+              "image": "media/screenshots/compare.png",
+              "altText": "Compare with a banner naming the conflicting file"
+            }
+          },
+          {
+            "id": "merge-preview",
+            "title": "Preview a merge first",
+            "description": "Right-click a branch and choose a merge. A dialog lists the incoming commits, the files that change, which files would conflict and whether your uncommitted changes overlap, before anything is touched.",
+            "media": {
+              "image": "media/screenshots/merge-preview.png",
+              "altText": "The merge preview dialog"
+            }
+          },
+          {
+            "id": "release-notes",
+            "title": "Write release notes",
+            "description": "Right-click a tag or branch and choose Release notes since here. The commits between two refs come out as Markdown, grouped by pull request, author or nothing.",
+            "media": {
+              "image": "media/screenshots/release-notes.png",
+              "altText": "The release notes dialog"
+            }
+          },
+          {
+            "id": "commit-card",
+            "title": "Hover for the details",
+            "description": "Rest the pointer on a commit and a card shows the full message, the files it changed and every branch that contains it. A branch in the list has one too, with its ahead and behind counts and whether it is merged. Switch the cards off, or change the delay, in the settings panel.",
+            "media": {
+              "image": "media/screenshots/commit-card.png",
+              "altText": "A hover card over a merge commit with its message, parents, changed files and the branches that contain it"
+            }
+          },
+          {
+            "id": "where-did-this-go",
+            "title": "Follow a commit",
+            "description": "Right-click a commit and choose Where did this go. It lists where the commit was written, which pull request merged it, which branches and tags contain it, and whether a release has shipped it yet.",
+            "media": {
+              "image": "media/screenshots/where-did-this-go.png",
+              "altText": "The Where did this go dialog with the journey of a commit and the branches that do and do not have it"
+            }
+          },
+          {
+            "id": "cherry-pick",
+            "title": "Cherry-pick without a checkout",
+            "description": "Right-click a commit, then Cherry-pick onto branch. Git Atlas builds the result on a copy and names the files that would conflict, so your working tree and the checked out branch are never touched.",
+            "media": {
+              "image": "media/screenshots/cherry-pick.png",
+              "altText": "The cherry-pick dialog naming two conflicting files"
+            }
+          },
+          {
+            "id": "simplify",
+            "title": "Simplify a busy graph",
+            "description": "The View options button in the toolbar shows first-parent only, folds runs of plain commits into one line and adds date headings. Drag a branch badge onto a commit to move the branch there, and press P to pin a commit with a note.",
+            "media": {
+              "image": "media/screenshots/simplify.png",
+              "altText": "The graph with date headings and a folded run of two plain commits"
+            }
+          },
+          {
+            "id": "branch-health",
+            "title": "Clean up branches",
+            "description": "Tools, then Branch health lists every branch as merged, gone, stale or local only, oldest first. Tick the ones you no longer need and delete them together, after one question.",
+            "media": {
+              "image": "media/screenshots/branch-health.png",
+              "altText": "The branch health dialog with two merged branches ticked"
+            }
+          },
+          {
+            "id": "reflog",
+            "title": "Undo a mistake",
+            "description": "Tools, then Reflog shows every move of HEAD. Undo takes back the last action, and Restore puts a branch back to any earlier entry.",
+            "media": {
+              "image": "media/screenshots/reflog.png",
+              "altText": "The reflog dialog listing commits, a merge and checkouts, newest first"
+            }
+          },
+          {
+            "id": "rebase-editor",
+            "title": "Rewrite your branch",
+            "description": "Right-click a commit and choose Interactive rebase. Pick, reword, squash, fixup or drop each commit, drag to reorder them, and see before you start where git would stop on a conflict.\n[Interactive Rebase...](command:gitAtlas.interactiveRebase)",
+            "media": {
+              "image": "media/screenshots/rebase-editor.png",
+              "altText": "The rebase editor with one commit set to reword and another squashed into the one below, the result panel on the right and a conflict warning in the footer"
+            }
+          },
+          {
+            "id": "rebase-stopped",
+            "title": "Pick up a rebase that stopped",
+            "description": "When a rebase stops on a conflict or an edit, the Changes tab shows how far it got. Resolve the files, then Continue, Skip the commit, or Abort and get the branch back as it was.",
+            "media": {
+              "image": "media/screenshots/rebase-stopped.png",
+              "altText": "The Changes tab with a progress bar for a rebase stopped at step 5 of 5, the conflicting file and the Continue, Skip commit and Abort rebase buttons"
+            }
+          },
+          {
+            "id": "file-tree",
+            "title": "Fold the file lists",
+            "description": "Commit details, Compare and Changes can show their files as a tree. Click a folder to fold it: a folded folder keeps its file count and totals. The buttons above a list switch between List and Tree and fold every folder at once. In Changes a folder has stage, unstage and discard buttons for all its files.",
+            "media": {
+              "image": "media/screenshots/file-tree.png",
+              "altText": "The Changes tab as a tree, with the docs folder folded to its totals and the others open, and the List, Tree and fold buttons in the header of the Changes group"
+            }
+          },
+          {
+            "id": "pull-requests",
+            "title": "Pull requests and inbox",
+            "description": "The Pull requests and Inbox tabs next to Git show what needs you: your pull requests, the ones waiting for your review and your GitHub notifications. Pick a pull request to see its checks and review state, open it, check out its branch or find it in the graph, where its branch carries a chip with its number.\n[Show Pull Requests](command:gitAtlas.showPullRequests)",
+            "media": {
+              "image": "media/screenshots/pull-requests.png",
+              "altText": "The Pull requests tab with the list grouped into my pull requests, waiting for my review and waiting on others, and the details of one pull request on the right"
+            }
+          },
+          {
+            "id": "pull-request-page",
+            "title": "Read a pull request here",
+            "description": "Open conversation in the details of a pull request shows its description, comments, reviews and checks, and its changed files with the review comments under the lines they are about. It is read-only: replying and approving open GitHub.\n[Show Pull Requests](command:gitAtlas.showPullRequests)",
+            "media": {
+              "image": "media/screenshots/pull-request-files.png",
+              "altText": "The Files changed tab of a pull request: the changed files on the left, the side by side diff of one of them on the right and a review thread under the line it is about"
+            }
+          },
+          {
+            "id": "settings",
+            "title": "Change any option",
+            "description": "The gear opens the settings panel: switches, number fields and choices for the view, the graph and the pull and fetch options. Changes apply at once.\n[Open Git Atlas in an editor tab](command:gitAtlas.openInEditor)",
+            "media": {
+              "image": "media/screenshots/settings.png",
+              "altText": "The settings panel in the editor tab, with switches and number fields grouped under View, Graph, Pull and fetch and Window, next to the commit graph"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.webview.json",
+    "smoke": "node test/smoke/run.mjs",
+    "ui": "node test/ui/run.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/**/*.test.ts\"",
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
+    "package": "vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "1.106.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "sass": "^1.109.0",
+    "typescript": "^7.0.2"
+  }
+}

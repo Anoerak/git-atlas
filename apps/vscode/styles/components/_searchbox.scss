@@ -1,0 +1,178 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Search box, mode chips, filters
+// ==========================================================================
+.ui-searchbox {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: $spacing-3;
+    min-width: 0;
+    height: 32px;
+    padding: 0 $spacing-2 0 $spacing-5;
+    border: 1px solid var(--vscode-focusBorder);
+    border-radius: 7px;
+    background: var(--ga-input-bg);
+    color: var(--ga-muted);
+    font-size: $font-size-base;
+
+    &__input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        color: var(--ga-fg);
+        font-size: 13px;
+
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+    }
+
+    &__mode {
+        flex: none;
+        height: 22px;
+        padding: 0 $spacing-3;
+        border: 0;
+        border-radius: 11px;
+        background: var(--ga-accent);
+        color: var(--ga-accent-fg);
+        font-size: $font-size-md;
+    }
+
+    &__key {
+        margin-left: auto;
+        padding: 0 5px;
+        border: 1px solid var(--ga-input-border);
+        border-radius: $radius-sm;
+        color: var(--ga-dim);
+        font-size: $font-size-xs;
+    }
+
+    &__count {
+        flex: none;
+        padding: 0 $spacing-2;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+        white-space: nowrap;
+    }
+
+    // The wide box is a quiet field until search is opened.
+    &--wide {
+        flex: 1 1 170px;
+        max-width: 290px;
+        border-color: var(--ga-input-border);
+    }
+}
+
+.ui-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 5px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: var(--ga-muted);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+
+    &[aria-pressed='true'] {
+        border-color: var(--vscode-focusBorder);
+        background: var(--ga-selected);
+        color: var(--ga-fg);
+    }
+}
+
+.ui-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-3;
+}
+
+.ui-mode {
+    height: 24px;
+    padding: 0 $spacing-5;
+    border: 1px solid var(--ga-input-border);
+    border-radius: 12px;
+    color: var(--ga-muted);
+    font-size: $font-size-md;
+
+    &[aria-pressed='true'] {
+        border-color: var(--ga-accent);
+        background: var(--ga-accent);
+        color: var(--ga-accent-fg);
+    }
+}
+
+.ui-sr-meta {
+    color: var(--ga-muted);
+    font-size: $font-size-sm;
+    line-height: 1.45;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.ui-select--native {
+    position: relative;
+    padding-right: $spacing-4;
+
+    select {
+        appearance: none;
+        border: 0;
+        outline: 0;
+        background: none;
+        color: var(--ga-fg);
+        font-size: inherit;
+    }
+}
+
+mark {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: var(--vscode-editor-findMatchHighlightBackground, rgba(234, 92, 0, 0.36));
+    color: inherit;
+}
+
+.ui-toolbar__caption {
+    color: var(--ga-dim);
+    font-size: $font-size-sm;
+}
+
+.ui-toolbar__note {
+    color: var(--ga-muted);
+    font-size: $font-size-sm;
+}
+
+// While the search is open the wide toolbar is the search and nothing else.
+.ui-app:not([data-search='off']) [data-search-hide] {
+    display: none;
+}
+
+.ui-app[data-mode='wide'][data-search='off'] .ui-searchbox {
+    &__mode,
+    &__count,
+    .ui-toggle,
+    [data-action='search-close'] {
+        display: none;
+    }
+}
+
+.ui-app[data-mode='wide']:not([data-search='off']) {
+    .ui-searchbox--wide {
+        flex: 1 1 320px;
+        max-width: 560px;
+        border-color: var(--vscode-focusBorder);
+    }
+
+    .ui-searchbox__key {
+        display: none;
+    }
+}

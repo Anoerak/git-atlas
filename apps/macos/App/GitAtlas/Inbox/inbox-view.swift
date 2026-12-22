@@ -1,0 +1,101 @@
+import GitAtlasKit
+import SwiftUI
+
+// The notifications of one sidebar item: tabs and filters on top, the table, and the selected thread in the inspector.
+struct InboxView: View {
+  @Environment(AppModel.self) private var app
+  let tab: InboxTab
+  @AppStorage("showThreadDetails", store: AppDefaults.store) private var inspecting = true
+
+  var body: some View {
+    @Bindable var github = app.github
+    GitHubGate {
+      BottomPanel(isOpen: github.pullPanelOpen && pullThread(github) != nil, key: StoreKey.pullPanelHeight, standard: 520) {
+        VStack(spacing: 0) {
+          InboxFilterBar(github: github, tab: Binding(get: { tab }, set: { app.place = .inbox($0) }))
+          if let problem = github.inboxError { Note(text: problem, isError: true) }
+          InboxTable(github: github, tab: tab)
+        }
+      } panel: {
+        if let item = pullThread(github), let number = item.number { PullPanel(github: github, repo: item.repo, number: number) }
+      }
+      .onChange(of: github.selectedThread) {
+        github.openPullFile = nil
+        github.pullPanelOpen = true
+      }
+      .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
+      .searchable(text: $github.inboxFilter, placement: .toolbar, prompt: "Filter")
+      .toolbar {
+        ToolbarItem(placement: .primaryAction) { AccountMenu() }
+        ToolbarItem(placement: .primaryAction) {
+          Button { github.pullPanelOpen.toggle() } label: { Label("Conversation", systemImage: "rectangle.bottomhalf.inset.filled") }.help("Show or hide the conversation panel")
+        }
+        ToolbarItem(placement: .primaryAction) {
+          Button { inspecting.toggle() } label: { Label("Details", systemImage: "sidebar.trailing") }.help("Show or hide the thread details")
+        }
+      }
+    }
+  }
+
+  // The selected notification when it is about a pull request, which has a conversation to show.
+  private func pullThread(_ github: GitHubModel) -> GithubNotification? {
+    github.thread(id: github.selectedThread).flatMap { $0.subjectType == "PullRequest" && $0.number != nil ? $0 : nil }
+  }
+
+  @ViewBuilder private func inspector(_ github: GitHubModel) -> some View {
+    if let item = github.thread(id: github.selectedThread) {
+      ThreadInspector(github: github, item: item).id(item.id)
+    } else {
+      Text("Select a notification to read it here.").foregroundStyle(Theme.muted).padding(14).frame(maxHeight: .infinity, alignment: .top)
+    }
+  }
+}
+
+struct InboxStatusLine: View {
+  @Environment(AppModel.self) private var app
+  let github: GitHubModel
+
+  var body: some View {
+    let summary = github.inboxSummary
+    ViewThatFits(in: .horizontal) {
+      line(summary, full: true)
+      line(summary, full: false)
+    }
+    .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal, 16)
+  }
+
+  private func line(_ summary: InboxSummary, full: Bool) -> some View {
+    HStack(spacing: 8) {
+      StatusSegment(text: "\(summary.unread) unread", color: .primary, bold: true, help: "Show the unread notifications") { app.focus(InboxFocus.unread) }
+      Dot(); StatusSegment(text: Format.plural(summary.total, "notification"), help: "Show all notifications") { app.focus(InboxFocus.all) }
+      if summary.reviewRequested > 0 { Dot(); StatusSegment(text: "\(summary.reviewRequested) review requested", color: Theme.running, help: "Go to the unread review request") { app.focus(InboxFocus.reviewRequested) } }
+      if summary.ciFailures > 0 { Dot(); StatusSegment(text: "\(summary.ciFailures) CI \(summary.ciFailures == 1 ? "failure" : "failures")", color: Theme.failing, help: "Go to the unread CI failure") { app.focus(InboxFocus.ciFailures) } }
+      if full, github.inboxRefreshed != nil { Dot(); StatusSegment(text: Format.refreshed(github.inboxRefreshed), help: "Refresh now") { Task { await github.refreshAll() } } }
+    }
+    .fixedSize()
+  }
+}
+
+struct InboxFilterBar: View {
+  @Bindable var github: GitHubModel
+  @Binding var tab: InboxTab
+
+  var body: some View {
+    GlassEffectContainer(spacing: 8) {
+      HStack(spacing: 8) {
+        Picker("Show", selection: $tab) {
+          Text("Unread \(github.unreadCount)").tag(InboxTab.unread)
+          Text("All").tag(InboxTab.all)
+          Text("Participating").tag(InboxTab.participating)
+        }
+        .pickerStyle(.segmented).labelsHidden().fixedSize()
+        FilterMenu(title: "Reason", values: Array(Set(github.inbox.map(\.reason))).sorted(), selection: $github.notificationView.reasons, allWord: "Any", name: { $0.isEmpty ? "Other" : reasonText($0).prefix(1).uppercased() + reasonText($0).dropFirst() })
+        FilterMenu(title: "Repository", values: Array(Set(github.inbox.map(\.repo))).sorted(), selection: $github.notificationView.repos, name: { $0.split(separator: "/").last.map(String.init) ?? $0 })
+        Spacer()
+        Button { Task { await github.markDone(github.threads(tab).map(\.id)) } } label: { Label("Mark all done", systemImage: "checkmark") }
+          .buttonStyle(.glass).disabled(github.threads(tab).isEmpty)
+      }
+      .padding(.horizontal, 12).padding(.vertical, 8)
+    }
+  }
+}

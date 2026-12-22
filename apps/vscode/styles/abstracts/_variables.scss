@@ -1,0 +1,63 @@
+// ===========================
+// COLOR SYSTEM - THEME-AWARE
+// ===========================
+// Only what the VS Code theme does not provide: the lane palette of the graph.
+$colors: (
+    'lane-0': (light: #0b6bcb, dark: #4da3ff),
+    'lane-1': (light: #a626a4, dark: #c586c0),
+    'lane-2': (light: #00897b, dark: #4ec9b0),
+    'lane-3': (light: #b26a00, dark: #e2a53a),
+    'lane-4': (light: #d23d3d, dark: #f2777a),
+    'lane-5': (light: #558b2f, dark: #9ccc65),
+);
+
+// ===========================
+// TYPOGRAPHY
+// ===========================
+$font-family-mono: var(--vscode-editor-font-family, 'SF Mono', Menlo, Consolas, monospace);
+
+$font-size-2xs: 10.5px;
+$font-size-xs : 11px;
+$font-size-sm : 11.5px;
+$font-size-md : 12px;
+$font-size-base: 12.5px;
+$font-size-lg : 14px;
+
+$font-weight-medium  : 500;
+$font-weight-semibold: 600;
+$font-weight-bold    : 700;
+
+// ===========================
+// SPACING AND SHAPE
+// ===========================
+$spacing-1: 2px;
+$spacing-2: 4px;
+$spacing-3: 6px;
+$spacing-4: 8px;
+$spacing-5: 10px;
+$spacing-6: 12px;
+$spacing-7: 14px;
+
+$radius-sm: 4px;
+$radius-md: 6px;
+$radius-lg: 8px;
+$radius-pill: 999px;
+
+// ===========================
+// SIZES
+// ===========================
+$control-height: 26px;
+$toolbar-height: 44px;
+$section-height: 28px;
+$file-row-height: 25px;
+$tree-indent: 12px;
+$tree-chevron: 16px;
+$refs-width: 236px;
+$refs-rail-width: 30px;
+$side-width: 360px;
+$sheet-height: 318px;
+$column-author: 118px;
+$column-author-compact: 44px;
+$column-date: 92px;
+$column-date-absolute: 124px;
+$column-hash: 68px;

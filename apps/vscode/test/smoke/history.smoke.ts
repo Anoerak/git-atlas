@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { readReflog } from '../../src/host/git/read-reflog.ts'
+import { act, createFixture, ok } from './harness.ts'
+import type { Fixture } from './harness.ts'
+
+const head = (fx: Fixture) => fx.git('rev-parse', 'HEAD').trim()
+const status = (fx: Fixture) => fx.git('status', '--porcelain').trim()
+const branch = (fx: Fixture) => fx.git('branch', '--show-current').trim()
+
+test('reflog: lists where HEAD has been, with the branch each entry moved', async () => {
+  const fx = createFixture()
+  const first = head(fx)
+  fx.git('checkout', '-q', '-b', 'topic')
+  const second = fx.commit('a.txt', 'a\n', 'Add a')
+  const data = await readReflog(fx.repo.git)
+  assert.equal(data.branch, 'topic')
+  assert.deepEqual(data.entries.map((entry) => [entry.kind, entry.branch, entry.restorable]), [['commit', 'topic', false], ['checkout', 'topic', true], ['commit', 'main', false]])
+  assert.deepEqual(data.entries.map((entry) => entry.hash), [second, first, first])
+  assert.equal(data.undo?.title, 'Undo commit')
+})
+
+test('undo a commit: it leaves the branch and its changes stay staged', async () => {
+  const fx = createFixture()
+  const first = head(fx)
+  fx.commit('a.txt', 'a\n', 'Add a')
+  ok(await act(fx, { kind: 'undo' }))
+  assert.equal(head(fx), first)
+  assert.equal(status(fx), 'A  a.txt')
+  assert.equal(fx.git('show', ':a.txt'), 'a\n')
+})
+
+test('undo an amend: the commit is as it was and the amended change is staged', async () => {
+  const fx = createFixture()
+  const original = fx.commit('a.txt', 'one\n', 'Add a')
+  fx.write('a.txt', 'two\n')
+  fx.git('commit', '-q', '-a', '--amend', '--no-edit')
+  assert.notEqual(head(fx), original)
+  ok(await act(fx, { kind: 'undo' }))
+  assert.equal(head(fx), original)
+  assert.equal(status(fx), 'M  a.txt')
+  assert.equal(fx.git('show', ':a.txt'), 'two\n')
+})
+
+test('undo a merge: the branch and the files go back to before it', async () => {
+  const fx = createFixture()
+  fx.git('checkout', '-q', '-b', 'topic')
+  fx.commit('t.txt', 't\n', 'On topic')
+  fx.git('checkout', '-q', 'main')
+  const before = fx.commit('m.txt', 'm\n', 'On main')
+  fx.git('merge', '-q', '--no-ff', '--no-edit', 'topic')
+  assert.equal(fx.git('rev-list', '--count', '--merges', 'HEAD').trim(), '1')
+  ok(await act(fx, { kind: 'undo' }))
+  assert.equal(head(fx), before)
+  assert.equal(status(fx), '')
+  assert.equal(fx.git('ls-files', 't.txt').trim(), '')
+})
+
+test('undo a finished rebase: the branch tip is the one from before the rebase', async () => {
+  const fx = createFixture()
+  fx.git('checkout', '-q', '-b', 'topic')
+  fx.commit('t.txt', 't\n', 'On topic')
+  fx.git('checkout', '-q', 'main')
+  fx.commit('m.txt', 'm\n', 'On main')
+  fx.git('checkout', '-q', 'topic')
+  const before = head(fx)
+  fx.git('rebase', '-q', 'main')
+  assert.notEqual(head(fx), before)
+  ok(await act(fx, { kind: 'undo' }))
+  assert.equal(head(fx), before)
+  assert.equal(branch(fx), 'topic')
+})
+
+test('undo a checkout: switches back to the branch, or detaches where HEAD was', async () => {
+  const fx = createFixture()
+  fx.git('checkout', '-q', '-b', 'topic')
+  ok(await act(fx, { kind: 'undo' }))
+  assert.equal(branch(fx), 'main')
+  const tip = head(fx)
+  fx.git('checkout', '-q', '--detach')
+  fx.git('checkout', '-q', 'main')
+  ok(await act(fx, { kind: 'undo' }))
+  assert.equal(branch(fx), '')
+  assert.equal(head(fx), tip)
+})
+
+test('undo a checkout away from a deleted branch detaches and says so', async () => {
+  const fx = createFixture()
+  fx.git('checkout', '-q', '-b', 'topic')
+  fx.git('checkout', '-q', 'main')
+  fx.git('branch', '-D', 'topic')
+  const result = await act(fx, { kind: 'undo' })
+  assert.equal(result.ok, true)
+  assert.match(result.message ?? '', /topic no longer exists/)
+  assert.equal(branch(fx), '')
+})
+
+test('undo asks first, and a no changes nothing', async () => {
+  const fx = createFixture()
+  fx.commit('a.txt', 'a\n', 'Add a')
+  const tip = head(fx)
+  ok(await act(fx, { kind: 'undo' }, { confirm: [false] }))
+  assert.equal(head(fx), tip)
+})
+
+test('undo says why when there is nothing to undo or an operation is running', async () => {
+  const fresh = createFixture()
+  const nothing = await act(fresh, { kind: 'undo' })
+  assert.equal(nothing.ok, false)
+  assert.match(nothing.message ?? '', /first entry/)
+
+  const fx = createFixture()
+  fx.git('checkout', '-q', '-b', 'topic')
+  fx.commit('s.txt', 'topic\n', 'Topic edit')
+  fx.git('checkout', '-q', 'main')
+  fx.commit('s.txt', 'main\n', 'Main edit')
+  assert.throws(() => fx.git('merge', '--no-edit', 'topic'))
+  const busy = await act(fx, { kind: 'undo' })
+  assert.equal(busy.ok, false)
+  assert.match(busy.message ?? '', /merge is in progress/)
+})
+
+test('undo that would overwrite local changes stops with advice and changes nothing', async () => {
+  const fx = createFixture()
+  const first = head(fx)
+  fx.commit('f.txt', 'one\n', 'Add f')
+  const second = fx.commit('f.txt', 'two\n', 'Change f')
+  fx.git('reset', '-q', '--hard', first)
+  fx.write('f.txt', 'local\n')
+  const result = await act(fx, { kind: 'undo' })
+  assert.equal(result.ok, false)
+  assert.match(result.message ?? '', /Commit or stash your local changes/)
+  assert.equal(head(fx), first)
+  assert.notEqual(head(fx), second)
+})
+
+test('restore: puts the branch back to an older commit and keeps what is uncommitted', async () => {
+  const fx = createFixture()
+  const one = fx.commit('a.txt', '1\n', 'One')
+  fx.commit('a.txt', '2\n', 'Two')
+  const three = fx.commit('a.txt', '3\n', 'Three')
+  fx.write('note.txt', 'mine\n')
+  ok(await act(fx, { kind: 'restore', hash: one }))
+  assert.equal(head(fx), one)
+  assert.equal(fx.git('show', 'HEAD:a.txt'), '1\n')
+  assert.equal(status(fx), '?? note.txt')
+  const data = await readReflog(fx.repo.git)
+  assert.ok(data.entries.some((entry) => entry.hash === three), 'the undone commits stay in the reflog')
+  ok(await act(fx, { kind: 'restore', hash: three }))
+  assert.equal(head(fx), three)
+})
+
+test('restore asks first and needs a branch', async () => {
+  const fx = createFixture()
+  const first = head(fx)
+  const second = fx.commit('a.txt', '1\n', 'One')
+  ok(await act(fx, { kind: 'restore', hash: first }, { confirm: [false] }))
+  assert.equal(head(fx), second)
+  fx.git('checkout', '-q', '--detach')
+  const detached = await act(fx, { kind: 'restore', hash: first })
+  assert.equal(detached.ok, false)
+  assert.match(detached.message ?? '', /Check out a branch/)
+})

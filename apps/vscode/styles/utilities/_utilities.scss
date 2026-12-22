@@ -1,0 +1,15 @@
+// ==========================================================================
+// Utilities
+// ==========================================================================
+
+[hidden] {
+    display: none !important;
+}
+
+.u-mono {
+    font-family: var(--vscode-editor-font-family, 'SF Mono', Menlo, Consolas, monospace);
+}
+
+.u-muted {
+    color: var(--ga-muted);
+}

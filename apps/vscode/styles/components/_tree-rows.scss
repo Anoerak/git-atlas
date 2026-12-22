@@ -1,0 +1,163 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Tree: folded runs, date headings, pinned marks, focus dimming and the drop target
+// ==========================================================================
+.ui-row {
+    &.is-dim {
+        .ui-row__text,
+        .ui-row__author,
+        .ui-row__date,
+        .ui-row__hash--col {
+            opacity: 0.32;
+        }
+
+        .ui-node,
+        .ui-fold,
+        .ui-fold__dot {
+            opacity: 0.3;
+        }
+    }
+
+    &.is-drop {
+        outline: 1.5px dashed var(--ga-accent);
+        outline-offset: -2px;
+        background: color-mix(in srgb, var(--ga-accent) 14%, transparent);
+    }
+
+    [data-badge] {
+        cursor: grab;
+    }
+}
+
+.ui-row__graph[data-focus] .ui-lane:not(.ui-lane--lit) {
+    stroke-opacity: 0.2;
+}
+
+.ui-pin-mark {
+    display: inline-flex;
+    flex: none;
+    color: var(--ga-accent);
+
+    .ui-icon {
+        width: 12px;
+        height: 12px;
+    }
+}
+
+.ui-fold {
+    fill: var(--ga-row-bg, var(--ga-bg));
+    stroke: var(--lane);
+    stroke-width: 1.6;
+
+    &__dot {
+        fill: var(--lane);
+    }
+}
+
+.ui-row--run {
+    cursor: pointer;
+}
+
+.ui-run {
+    &__label {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: $spacing-3;
+        font-weight: $font-weight-semibold;
+
+        .ui-icon {
+            width: 13px;
+            height: 13px;
+            color: var(--ga-muted);
+        }
+    }
+
+    &__subjects {
+        display: block;
+        flex: 1;
+        margin-left: $spacing-2;
+    }
+
+    &__expand {
+        display: none;
+        flex: none;
+        align-items: center;
+        gap: 5px;
+        margin-left: auto;
+        padding-right: $spacing-4;
+        color: var(--ga-accent);
+        font-size: $font-size-md;
+
+        .ui-icon {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    &__people {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+
+        .ui-avatar + .ui-avatar {
+            margin-left: -6px;
+        }
+
+        .ui-avatar {
+            box-shadow: 0 0 0 2px var(--ga-row-bg, var(--ga-bg));
+        }
+    }
+
+    &__name {
+        @include truncate;
+
+        margin-left: $spacing-2;
+    }
+}
+
+.ui-row--run:hover .ui-run__expand {
+    display: inline-flex;
+}
+
+// Date headings are rows of the same height as the commits, so the list stays regular.
+.ui-sep {
+    position: absolute;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    height: var(--ga-row-height);
+
+    &__label {
+        @include caption;
+
+        padding-right: $spacing-5;
+        color: var(--ga-dim);
+        white-space: nowrap;
+    }
+
+    &__rule {
+        flex: 1;
+        height: 1px;
+        background: var(--ga-border);
+    }
+
+    &__count {
+        padding: 0 14px 0 $spacing-5;
+        color: var(--ga-dim);
+        font-size: $font-size-xs;
+        font-style: normal;
+    }
+
+    &.is-dim {
+        opacity: 0.4;
+    }
+}
+
+body.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+}

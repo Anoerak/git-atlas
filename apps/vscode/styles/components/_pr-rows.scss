@@ -1,0 +1,482 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Pull request and notification rows, in the table of an editor tab and in the side bar list
+// ==========================================================================
+// What a pull request is, by colour: waiting, in need of work, approved, a draft.
+.ui-prstate--waiting {
+    color: var(--ga-mod);
+}
+
+.ui-prstate--changesRequested {
+    color: #d18616;
+}
+
+.ui-prstate--approved {
+    color: var(--ga-add);
+}
+
+.ui-prstate--draft {
+    color: var(--ga-dim);
+}
+
+.ui-ci--success {
+    color: var(--ga-add);
+}
+
+.ui-ci--failure {
+    color: var(--ga-del);
+}
+
+.ui-ci--pending {
+    color: var(--ga-mod);
+}
+
+.ui-ci--none {
+    color: var(--ga-dim);
+}
+
+.ui-prgroup {
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    height: $section-height;
+    padding: 0 $spacing-6 0 $spacing-5;
+    border-top: 1px solid var(--ga-border);
+    border-bottom: 1px solid var(--ga-border);
+    background: var(--ga-side);
+    color: var(--ga-muted);
+
+    &:first-child {
+        border-top: 0;
+    }
+
+    &__title {
+        @include caption;
+
+        @include truncate;
+    }
+
+    &__count {
+        min-width: 18px;
+        padding: 0 5px;
+        border: 1px solid var(--ga-border);
+        border-radius: 8px;
+        background: var(--ga-hover);
+        color: var(--ga-fg);
+        font-size: 10.5px;
+        font-style: normal;
+        line-height: 14px;
+        text-align: center;
+    }
+}
+
+.ui-note {
+    flex: none;
+    color: #d18616;
+    font-size: $font-size-xs;
+    font-style: normal;
+}
+
+// ----- side bar: two lines a row -----
+.ui-prrow,
+.ui-inrow {
+    @include list-row;
+    @include focus-ring;
+
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    width: 100%;
+    padding: 8px 12px 8px 14px;
+    text-align: left;
+
+    &__state,
+    &__kind {
+        display: inline-flex;
+        flex: none;
+        margin-top: 1px;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+}
+
+.ui-prrow__body,
+.ui-inrow .ui-prrow__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ui-prrow__l1,
+.ui-prrow__l2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ui-prrow__title {
+    @include truncate;
+
+    flex: 1;
+    font-size: $font-size-lg - 1px;
+}
+
+.ui-prrow__l2 {
+    gap: 6px;
+    overflow: hidden;
+    color: var(--ga-muted);
+    font-size: $font-size-sm;
+    white-space: nowrap;
+
+    .ui-avatar {
+        width: 15px;
+        height: 15px;
+        font-size: 7.5px;
+        line-height: 15px;
+    }
+}
+
+.ui-prrow__who {
+    display: inline-flex;
+    flex: none;
+    gap: 5px;
+    align-items: center;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.ui-prrow__ref {
+    @include truncate;
+}
+
+.ui-prrow__age {
+    flex: none;
+    margin-left: auto;
+    color: var(--ga-dim);
+}
+
+.ui-prrow__why {
+    @include truncate;
+}
+
+.ui-prrow__ci {
+    display: inline-flex;
+    flex: none;
+
+    .ui-icon {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+// ----- editor tab: the table -----
+.ui-prtr,
+.ui-intr {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 30px;
+    padding-left: $spacing-5;
+    font-size: $font-size-base;
+    text-align: left;
+
+    // Low specificity on purpose: the column classes below set the widths and the one column that grows.
+    > :where(span, button) {
+        flex: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:not(.ui-prtr--head, .ui-intr--head) {
+        @include list-row;
+        @include focus-ring;
+    }
+
+    &--head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        height: 26px;
+        border-bottom: 1px solid var(--ga-border);
+        background: var(--ga-bg);
+        color: var(--ga-muted);
+        font-size: $font-size-xs;
+
+        > button {
+            height: 100%;
+            padding: 0 $spacing-2 0 0;
+            text-align: left;
+
+            &:hover {
+                color: var(--ga-fg);
+            }
+
+            &.is-sorted {
+                color: var(--ga-fg);
+
+                &::after {
+                    content: '↑';
+                    margin-left: $spacing-2;
+                    color: var(--ga-accent);
+                }
+
+                &[data-dir='desc']::after {
+                    content: '↓';
+                }
+            }
+        }
+    }
+}
+
+.ui-prtr {
+    &__c-state {
+        width: 26px;
+    }
+
+    &__c-number {
+        width: 54px;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+
+    &__c-title {
+        display: flex;
+        flex: 1 1 0;
+        gap: $spacing-4;
+        align-items: center;
+        min-width: 0;
+        padding-right: $spacing-5;
+
+        b {
+            overflow: hidden;
+            font-weight: 400;
+            text-overflow: ellipsis;
+        }
+    }
+
+    &__c-repo {
+        width: 110px;
+        color: var(--ga-muted);
+    }
+
+    &__c-author {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        width: 112px;
+
+        .ui-avatar {
+            width: 16px;
+            height: 16px;
+            font-size: 7.5px;
+            line-height: 16px;
+        }
+    }
+
+    &__c-review {
+        width: 84px;
+
+        &[data-review='changesRequested'] {
+            color: #d18616;
+        }
+
+        &[data-review='approved'] {
+            color: var(--ga-add);
+        }
+    }
+
+    &__c-checks {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        width: 84px;
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    &__c-updated {
+        width: 64px;
+        padding-right: $spacing-6;
+        color: var(--ga-dim);
+        text-align: right;
+    }
+
+    &__c-state .ui-icon {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+// The table drops what does not fit, the least useful column first. The list is the container, not the page.
+@container ga-prs (max-width: 780px) {
+    .ui-prtr__c-repo,
+    .ui-intr__c-repo {
+        display: none;
+    }
+}
+
+@container ga-prs (max-width: 640px) {
+    .ui-prtr__c-review,
+    .ui-intr__c-reason {
+        display: none;
+    }
+}
+
+// ----- notifications -----
+.ui-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.is-unread .ui-dot {
+    background: var(--ga-accent);
+}
+
+.ui-inrow {
+    padding-left: $spacing-5;
+
+    .ui-dot {
+        margin-top: 7px;
+    }
+
+    &.is-unread .ui-prrow__title {
+        font-weight: $font-weight-semibold;
+    }
+
+    &:not(.is-unread) {
+        .ui-prrow__title {
+            color: var(--ga-muted);
+        }
+
+        .ui-inrow__kind {
+            opacity: 0.5;
+        }
+    }
+}
+
+.ui-intr {
+    padding-left: $spacing-4;
+
+    &__c-dot {
+        width: 18px;
+    }
+
+    &__c-kind {
+        width: 28px;
+
+        .ui-icon {
+            width: 15px;
+            height: 15px;
+        }
+    }
+
+    &__c-repo {
+        width: 110px;
+        color: var(--ga-muted);
+    }
+
+    &__c-title {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-right: $spacing-5;
+    }
+
+    &__c-reason {
+        width: 140px;
+        color: var(--ga-muted);
+    }
+
+    &__c-updated {
+        position: relative;
+        width: 94px;
+        padding-right: $spacing-5;
+        color: var(--ga-dim);
+        text-align: right;
+    }
+
+    &.is-unread &__c-title {
+        font-weight: $font-weight-semibold;
+    }
+
+    &:not(.is-unread) {
+        .ui-intr__c-title {
+            color: var(--ga-muted);
+        }
+
+        .ui-intr__c-kind {
+            opacity: 0.5;
+        }
+    }
+}
+
+// Done and Mark as read appear on the row under the pointer.
+.ui-inact {
+    position: absolute;
+    top: 50%;
+    right: $spacing-3;
+    display: none;
+    gap: $spacing-1;
+    transform: translateY(-50%);
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border: 1px solid var(--ga-input-border);
+        border-radius: $radius-sm;
+        background: var(--ga-menu-bg);
+        color: var(--ga-fg);
+
+        &[hidden] {
+            display: none;
+        }
+
+        &:hover {
+            background: var(--ga-hover);
+        }
+
+        .ui-icon {
+            width: 13px;
+            height: 13px;
+        }
+    }
+}
+
+.ui-prrow__l1 .ui-inact {
+    position: static;
+    transform: none;
+}
+
+.ui-intr:hover .ui-inact,
+.ui-intr.is-selected .ui-inact,
+.ui-inrow:hover .ui-inact,
+.ui-inrow.is-selected .ui-inact {
+    display: flex;
+}
+
+.ui-intr:hover .ui-inact ~ *,
+.ui-inrow:hover .ui-prrow__age {
+    visibility: hidden;
+}

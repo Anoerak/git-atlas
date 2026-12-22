@@ -1,0 +1,157 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Collapsible sections and the commit box
+// ==========================================================================
+.ui-section {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+    height: $section-height;
+    padding: 0 $spacing-5 0 $spacing-4;
+
+    &__title {
+        @include caption;
+
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: $spacing-3;
+        min-width: 0;
+        height: 100%;
+        color: var(--ga-muted);
+        font-weight: $font-weight-bold;
+        letter-spacing: 0.05em;
+
+        // A long branch name gets an ellipsis instead of wrapping into the line above.
+        > span {
+            @include truncate;
+        }
+
+        .ui-icon {
+            flex: none;
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    &__count {
+        flex: none;
+        min-width: 18px;
+        height: 16px;
+        padding: 0 5px;
+        border: 1px solid var(--ga-border);
+        border-radius: 8px;
+        background: var(--ga-hover);
+        color: var(--ga-fg);
+        font-size: $font-size-2xs;
+        font-style: normal;
+        letter-spacing: 0;
+        line-height: 16px;
+        text-align: center;
+    }
+
+    &__tools {
+        display: flex;
+        flex: none;
+
+        .ui-button {
+            min-width: 22px;
+            height: 22px;
+        }
+    }
+
+    &.is-collapsed .ui-section__title .ui-icon {
+        transform: rotate(-90deg);
+    }
+
+    &.is-collapsed + .ui-section__body {
+        display: none;
+    }
+}
+
+// ==========================================================================
+// Working changes
+// ==========================================================================
+.ui-commit-box {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: $spacing-4;
+    padding: $spacing-3 $spacing-5 $spacing-5;
+
+    &__field {
+        position: relative;
+    }
+
+    &__ai {
+        position: absolute;
+        right: $spacing-3;
+        bottom: $spacing-3;
+        color: var(--ga-muted);
+
+        &:hover:not(:disabled) {
+            color: var(--ga-accent);
+        }
+
+        &.is-working .ui-icon {
+            animation: ga-pulse 1s ease-in-out infinite;
+            color: var(--ga-accent);
+        }
+    }
+
+    &__input {
+        width: 100%;
+        min-height: 74px;
+        padding: $spacing-4 30px $spacing-4 $spacing-5;
+        border: 1px solid var(--ga-input-border);
+        border-radius: 7px;
+        outline: 0;
+        background: var(--ga-input-bg);
+        font-size: $font-size-base;
+        line-height: 1.5;
+        resize: vertical;
+
+        &:focus {
+            border-color: var(--vscode-focusBorder);
+        }
+    }
+
+    &__hint {
+        margin-top: -2px;
+        color: var(--ga-dim);
+        font-size: $font-size-xs;
+    }
+
+    &__row {
+        display: flex;
+        gap: $spacing-3;
+    }
+}
+
+.ui-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ga-muted);
+    font-size: $font-size-md;
+
+    input {
+        margin: 0;
+    }
+}
+
+.ui-changes__scroll,
+.ui-compare__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border-top: 1px solid var(--ga-border);
+}
+
+@keyframes ga-pulse {
+    50% {
+        opacity: 0.35;
+    }
+}

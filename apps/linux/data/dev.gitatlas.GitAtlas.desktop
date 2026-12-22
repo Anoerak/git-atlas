@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Git Atlas
+GenericName=Git client
+Comment=Git graph, changes and pull requests
+Exec=git-atlas
+Icon=dev.gitatlas.GitAtlas
+Terminal=false
+Categories=Development;RevisionControl;
+Keywords=git;graph;branch;commit;pull request;
+StartupNotify=true
+StartupWMClass=dev.gitatlas.GitAtlas

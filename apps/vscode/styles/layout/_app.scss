@@ -1,0 +1,142 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// App frame
+// ==========================================================================
+// One DOM, two layouts: data-mode is sidebar or wide, data-view picks the panel.
+.ui-app {
+    --ga-row-bg: var(--ga-side);
+
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--ga-side);
+    color: var(--ga-fg);
+
+    &[data-mode='wide'] {
+        --ga-row-bg: var(--ga-bg);
+
+        background: var(--ga-bg);
+    }
+}
+
+.ui-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    .ui-app[data-mode='wide'] & {
+        flex-direction: row;
+    }
+}
+
+// ==========================================================================
+// Sidebar mode: the graph and the commit sheet, or one full-height panel
+// ==========================================================================
+.ui-app[data-mode='sidebar'] {
+    .ui-refs,
+    .ui-side__tabs {
+        display: none;
+    }
+
+    .ui-side {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    &[data-view='graph'] .ui-side {
+        height: $sheet-height;
+        max-height: 55%;
+        border-top: 1px solid var(--ga-border);
+        background: var(--ga-bg);
+    }
+
+    &:not([data-view='graph']) {
+        .ui-graph {
+            display: none;
+        }
+
+        .ui-side {
+            flex: 1;
+        }
+    }
+}
+
+// ==========================================================================
+// Wide mode: refs | graph table | right panel
+// ==========================================================================
+.ui-app[data-mode='wide'] {
+    .ui-graph {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ui-side {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        width: $side-width;
+        min-height: 0;
+        border-left: 1px solid var(--ga-border);
+        background: var(--ga-bg);
+    }
+}
+
+// ==========================================================================
+// Panels inside the side area
+// ==========================================================================
+.ui-panel {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.ui-app[data-view='graph'] .ui-panel[data-panel='graph'],
+.ui-app[data-view='changes'] .ui-panel[data-panel='changes'],
+.ui-app[data-view='compare'] .ui-panel[data-panel='compare'] {
+    display: flex;
+}
+
+// A search with text in it takes the place of the graph; the detail panel stays.
+.ui-app[data-search='active'] .ui-graph {
+    .ui-graph__head,
+    .ui-graph__scroll,
+    .ui-focusbar,
+    #graph-empty {
+        display: none;
+    }
+}
+
+// ==========================================================================
+// Settings panel: it takes the right column in wide mode and the whole view in sidebar mode
+// ==========================================================================
+.ui-app[data-settings='open'] .ui-settings {
+    display: flex;
+}
+
+.ui-app[data-mode='wide'] .ui-settings {
+    flex: none;
+    width: $side-width;
+    border-left: 1px solid var(--ga-border);
+}
+
+.ui-app[data-mode='wide'][data-settings='open'] .ui-side {
+    display: none;
+}
+
+.ui-app[data-mode='sidebar'][data-settings='open'] {
+    .ui-toolbar,
+    .ui-graph,
+    .ui-side {
+        display: none;
+    }
+
+    .ui-settings {
+        flex: 1;
+    }
+}

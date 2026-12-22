@@ -1,0 +1,140 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+@use 'rebase-shared' as *;
+
+// ==========================================================================
+// Interactive rebase editor: the commits and files a result is made from
+// ==========================================================================
+.ui-rb-sources {
+    margin: $spacing-3 16px 0;
+    border: 1px solid var(--ga-border);
+    border-radius: $radius-lg;
+    overflow: hidden;
+}
+
+.ui-rb-source {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    padding: $spacing-3 $spacing-6;
+    border-bottom: 1px solid var(--ga-border);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &__subject {
+        @include truncate;
+
+        flex: 1;
+    }
+
+    small {
+        color: var(--ga-dim);
+        font-family: $font-family-mono;
+        font-size: $font-size-xs;
+    }
+}
+
+.ui-rb-files {
+    margin-top: $spacing-2;
+}
+
+.ui-rb-file {
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    height: $file-row-height;
+    padding: 0 16px 0 calc(16px + var(--depth, 0) * #{$tree-indent});
+
+    &:hover {
+        background: var(--ga-hover);
+    }
+
+    // Files of a tree line up with the names of their folder, after its chevron.
+    &--indented {
+        padding-left: calc(16px + var(--depth, 0) * #{$tree-indent} + #{$tree-chevron});
+    }
+
+    &--dir {
+        gap: $spacing-3;
+        color: var(--ga-muted);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--ga-fg);
+        }
+
+        .ui-icon {
+            flex: none;
+            width: 14px;
+            height: 14px;
+        }
+
+        .ui-rb-file__name {
+            font-size: $font-size-md;
+        }
+    }
+
+    &__chevron {
+        width: 12px;
+        height: 12px;
+        margin-right: 1px;
+        transition: transform 0.12s ease;
+    }
+
+    &--dir[aria-expanded='false'] &__chevron {
+        transform: rotate(-90deg);
+    }
+
+    &__folder {
+        color: var(--ga-dim);
+    }
+
+    &__count {
+        flex: none;
+        color: var(--ga-dim);
+        font-size: $font-size-xs;
+    }
+
+    &__status {
+        flex: none;
+        width: 14px;
+        color: var(--ga-mod);
+        font-size: $font-size-xs;
+        font-weight: $font-weight-semibold;
+        text-align: center;
+
+        &[data-status='A'] {
+            color: var(--ga-add);
+        }
+
+        &[data-status='D'] {
+            color: var(--ga-del);
+        }
+    }
+
+    &__name {
+        @include truncate;
+
+        flex: none;
+        max-width: 60%;
+    }
+
+    &__dir {
+        @include truncate;
+
+        flex: 1;
+        color: var(--ga-dim);
+        font-size: $font-size-sm;
+    }
+
+    &__stat {
+        flex: none;
+        margin-left: auto;
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-xs;
+    }
+}

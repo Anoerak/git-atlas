@@ -1,0 +1,42 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Interactive rebase editor, narrow list
+// The commit keeps about 200px: the hash goes first, then the date, then the author's name and last the author.
+// All of them stay in the tooltips and in the panel on the right.
+// ==========================================================================
+@container ga-rebase (max-width: 720px) {
+    .ui-rb__h-hash,
+    .ui-rb-row__hash {
+        display: none;
+    }
+}
+
+@container ga-rebase (max-width: 640px) {
+    .ui-rb__h-date,
+    .ui-rb-row__date {
+        display: none;
+    }
+}
+
+@container ga-rebase (max-width: 540px) {
+    .ui-rb-row__author span:not(.ui-avatar) {
+        display: none;
+    }
+
+    .ui-rb__h-author,
+    .ui-rb-row__author {
+        width: $column-author-compact;
+    }
+
+    .ui-rb__h-author {
+        font-size: 0;
+    }
+}
+
+@container ga-rebase (max-width: 440px) {
+    .ui-rb__h-author,
+    .ui-rb-row__author {
+        display: none;
+    }
+}

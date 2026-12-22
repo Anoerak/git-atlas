@@ -1,0 +1,20 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Text links and toggled buttons
+// ==========================================================================
+.ui-link {
+    color: var(--vscode-textLink-foreground);
+
+    &:hover {
+        color: var(--vscode-textLink-activeForeground);
+        text-decoration: underline;
+    }
+}
+
+// A toggle button that is currently on, such as the compare button in the wide toolbar.
+.ui-button.is-active {
+    background: var(--ga-hover);
+    color: var(--ga-fg);
+}

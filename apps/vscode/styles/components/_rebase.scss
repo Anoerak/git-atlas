@@ -1,0 +1,113 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+@use 'rebase-shared' as *;
+
+// ==========================================================================
+// Interactive rebase editor: the page, its toolbar and the notice
+// ==========================================================================
+.ui-rb {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--ga-bg);
+    color: var(--ga-fg);
+    font-size: $font-size-base;
+
+    [hidden] {
+        display: none !important;
+    }
+
+    .ui-empty {
+        position: static;
+        flex: 1;
+    }
+
+    // Carrying a row must not select the text it passes over.
+    @at-root body.is-dragging-row {
+        user-select: none;
+    }
+
+    &__toolbar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 10px;
+        height: $rb-bar;
+        padding: 0 $spacing-7;
+        border-bottom: 1px solid var(--ga-border);
+        background: var(--ga-side);
+    }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: $spacing-4;
+        font-size: $font-size-lg;
+        font-weight: $font-weight-semibold;
+        white-space: nowrap;
+
+        .ui-icon {
+            width: 17px;
+            height: 17px;
+            color: var(--ga-accent);
+        }
+    }
+
+    &__branch {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 22px;
+        padding: 0 8px;
+        border: 1px solid var(--ga-border);
+        border-radius: $radius-md;
+        background: var(--ga-hover);
+        font-size: $font-size-md;
+
+        .ui-icon {
+            width: 13px;
+            height: 13px;
+            color: var(--ga-lane-0);
+        }
+    }
+
+    &__arrow {
+        color: var(--ga-dim);
+    }
+
+    &__mono {
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+    }
+
+    &__spacer {
+        flex: 1;
+    }
+
+    &__switch {
+        display: inline-flex;
+        align-items: center;
+        gap: $spacing-4;
+        white-space: nowrap;
+    }
+
+    &__notice {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: $spacing-4;
+        padding: $spacing-3 $spacing-7;
+        border-bottom: 1px solid color-mix(in srgb, var(--ga-del) 55%, transparent);
+        background: color-mix(in srgb, var(--ga-del) 12%, transparent);
+
+        .ui-icon:first-child {
+            color: var(--ga-del);
+        }
+
+        span {
+            flex: 1;
+            white-space: pre-line;
+        }
+    }
+}

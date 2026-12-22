@@ -1,0 +1,92 @@
+import GitAtlasKit
+import SwiftUI
+
+// Under the pull requests table: the conversation of the selected one as GitHub renders it, or the diff of a file picked in the inspector.
+struct PullPanel: View {
+  @Environment(\.colorScheme) private var scheme
+  let github: GitHubModel
+  let repo: String
+  let number: Int
+  @AppStorage(StoreKey.diffMode, store: AppDefaults.store) private var standard = DiffMode.inline.rawValue
+  @State private var chosen: DiffMode?
+
+  private var key: String { "\(repo)#\(number)" }
+  private var mode: DiffMode { chosen ?? DiffMode(rawValue: standard) ?? .inline }
+
+  var body: some View {
+    VStack(spacing: 0) {
+      PullPanelHeader(github: github, repo: repo, number: number, mode: Binding(get: { mode }, set: { chosen = $0 }))
+      Divider()
+      content
+    }
+    .background(Theme.field)
+    .onChange(of: github.openPullFile) { chosen = nil }
+    .task(id: key) { await github.loadConversation(repo: repo, number: number) }
+  }
+
+  @ViewBuilder private var content: some View {
+    if let path = github.openPullFile { fileDiff(path) } else { conversation }
+  }
+
+  @ViewBuilder private var conversation: some View {
+    if let found = github.conversation(repo: repo, number: number) {
+      let detail = github.detail(repo: repo, number: number)
+      ConversationWebView(html: pullPageHTML(PullPageInput(
+        conversation: found, checks: detail?.checks ?? [], reviewDecision: detail?.reviewDecision ?? .none, mergeable: detail?.mergeable ?? .unknown,
+        dark: scheme == .dark, ago: { parseTimestamp($0).map { Format.ago(Int($0.timeIntervalSince1970)) } ?? "" })))
+    } else if let problem = github.conversationErrors[key] {
+      PanelMessage(text: problem)
+    } else {
+      PanelMessage(text: "Reading the conversation…")
+    }
+  }
+
+  @ViewBuilder private func fileDiff(_ path: String) -> some View {
+    if let problem = github.patchErrors[key] {
+      PanelMessage(text: problem)
+    } else if github.pullPatches[key] == nil {
+      PanelMessage(text: "Reading the diff…")
+    } else if let patch = github.patch(repo: repo, number: number, path: path) {
+      let diff = patch.diff
+      if diff.hunks.isEmpty { PanelMessage(text: diff.note ?? "No differences") } else { DiffBody(diff: diff, mode: mode) }
+    } else {
+      PanelMessage(text: "GitHub does not list this file in the pull request.")
+    }
+  }
+}
+
+private struct PullPanelHeader: View {
+  let github: GitHubModel
+  let repo: String
+  let number: Int
+  @Binding var mode: DiffMode
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Button { github.openPullFile = nil } label: {
+        Label("Conversation", systemImage: "text.bubble").foregroundStyle(github.openPullFile == nil ? Theme.strong : Theme.dim)
+      }
+      .help("What GitHub shows on the pull request page")
+      if let path = github.openPullFile, let patch = github.patch(repo: repo, number: number, path: path) {
+        Divider().frame(height: 14)
+        StatusChip(status: patch.status)
+        Text(path.split(separator: "/").last.map(String.init) ?? path).fontWeight(.semibold).foregroundStyle(Theme.strong).lineLimit(1)
+        if let old = patch.oldPath { Text("from \(old)").foregroundStyle(Theme.faint).lineLimit(1).truncationMode(.head) }
+        LineStats(additions: patch.additions, deletions: patch.deletions)
+      } else if let path = github.openPullFile {
+        Divider().frame(height: 14)
+        Text(path).foregroundStyle(Theme.dim).lineLimit(1).truncationMode(.head)
+      }
+      Spacer(minLength: 8)
+      if github.openPullFile != nil {
+        LayoutPicker(mode: $mode)
+      }
+      Button { Task { await github.loadConversation(repo: repo, number: number, force: true) } } label: { Image(systemName: "arrow.clockwise") }.help("Read the conversation again").accessibilityLabel("Read the conversation again")
+      Button { github.pullPanelOpen = false } label: { Image(systemName: "xmark") }.help("Close the panel").accessibilityLabel("Close the panel").keyboardShortcut(.escape, modifiers: [])
+    }
+    .buttonStyle(.plain).foregroundStyle(Theme.dim)
+    .font(.system(size: 12))
+    .padding(.horizontal, 12).frame(height: 32)
+    .background(.bar)
+  }
+}

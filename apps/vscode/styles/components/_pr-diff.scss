@@ -1,0 +1,295 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Files changed: the tree and the diff, and the checks tab
+// ==========================================================================
+.ui-prf {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+
+    &__tree {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        width: 300px;
+        border-right: 1px solid var(--ga-border);
+    }
+
+    &__treehead {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 10px 7px 12px;
+        border-bottom: 1px solid var(--ga-border);
+        font-weight: $font-weight-semibold;
+
+        .is-add {
+            color: var(--ga-add);
+            font-weight: normal;
+        }
+
+        .is-del {
+            color: var(--ga-del);
+            font-weight: normal;
+        }
+    }
+
+    &__tools {
+        display: flex;
+        gap: $spacing-1;
+    }
+
+    &__list {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    &__diff {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+    }
+}
+
+@container ga-prp (max-width: 760px) {
+    .ui-prf {
+        flex-direction: column;
+    }
+
+    .ui-prf__tree {
+        flex: 0 0 38%;
+        width: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--ga-border);
+    }
+}
+
+// A file row with review threads shows how many.
+.ui-file__threads {
+    display: inline-flex;
+    flex: none;
+    gap: 3px;
+    align-items: center;
+    margin-left: 6px;
+    color: var(--vscode-textLink-foreground);
+    font-size: $font-size-xs;
+
+    .ui-icon {
+        width: 11px;
+        height: 11px;
+    }
+}
+
+.ui-prd {
+    &__head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 6px 12px;
+        border-bottom: 1px solid var(--ga-border);
+        background: var(--ga-bg);
+    }
+
+    &__path {
+        @include truncate;
+
+        flex: 1;
+        font-weight: $font-weight-semibold;
+    }
+
+    &__sums {
+        display: flex;
+        gap: 6px;
+
+        .is-add {
+            color: var(--ga-add);
+        }
+
+        .is-del {
+            color: var(--ga-del);
+        }
+    }
+
+    &__hunk {
+        padding: 3px 12px;
+        background: color-mix(in srgb, var(--vscode-textLink-foreground) 10%, transparent);
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+    }
+
+    &__loose {
+        padding: 8px 12px 4px;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+
+    // One line of the diff. Long lines wrap, so the colours always reach the edge.
+    &__line,
+    &__half {
+        display: grid;
+        font-family: $font-family-mono;
+        font-size: 12px;
+        line-height: 19px;
+    }
+
+    &__line {
+        grid-template-columns: 46px 46px 18px minmax(0, 1fr);
+    }
+
+    &__split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    &__half {
+        grid-template-columns: 46px 18px minmax(0, 1fr);
+
+        &--old {
+            border-right: 1px solid var(--ga-border);
+        }
+    }
+
+    &__no {
+        padding-right: 8px;
+        color: var(--ga-dim);
+        text-align: right;
+        user-select: none;
+    }
+
+    &__mark {
+        text-align: center;
+        user-select: none;
+    }
+
+    &__code {
+        padding-right: 12px;
+        font-family: inherit;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    &__line[data-kind='add'],
+    &__half[data-kind='add'] {
+        background: color-mix(in srgb, var(--ga-add) 17%, transparent);
+    }
+
+    &__line[data-kind='del'],
+    &__half[data-kind='del'] {
+        background: color-mix(in srgb, var(--ga-del) 17%, transparent);
+    }
+
+    &__half[data-kind='empty'] {
+        background: color-mix(in srgb, var(--ga-fg) 3%, transparent);
+    }
+}
+
+// A thread under its line, indented past the numbers. The diff above it is the code it is about.
+.ui-prf__diff .ui-prth {
+    margin: 8px 16px 8px 92px;
+}
+
+.ui-prf__diff .ui-prth__hunk {
+    display: none;
+}
+
+// The hunk a thread shows in the conversation uses the same lines.
+.ui-prth__hunk .ui-prd__line {
+    grid-template-columns: 40px 40px 16px minmax(0, 1fr);
+
+    &[data-kind='add'] {
+        background: color-mix(in srgb, var(--ga-add) 17%, transparent);
+    }
+
+    &[data-kind='del'] {
+        background: color-mix(in srgb, var(--ga-del) 17%, transparent);
+    }
+}
+
+.ui-prk {
+    padding: 14px 16px 24px;
+
+    &__sum {
+        margin-bottom: 10px;
+        font-weight: $font-weight-semibold;
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr) 76px 70px auto;
+        gap: 10px;
+        align-items: center;
+        padding: 7px 4px;
+        border-bottom: 1px solid var(--ga-border);
+
+        .ui-icon {
+            width: 15px;
+            height: 15px;
+        }
+
+        &[data-tone='success'] .ui-icon {
+            color: var(--ga-add);
+        }
+
+        &[data-tone='failure'] .ui-icon {
+            color: var(--ga-del);
+        }
+
+        &[data-tone='pending'] .ui-icon {
+            color: var(--ga-mod);
+        }
+
+        &[data-tone='none'] .ui-icon {
+            color: var(--ga-dim);
+        }
+
+        b {
+            @include truncate;
+
+            font-weight: $font-weight-medium;
+        }
+
+        span {
+            color: var(--ga-muted);
+        }
+    }
+
+    &__time {
+        text-align: right;
+    }
+}
+
+// The details panel of a selected pull request.
+.ui-prins {
+    &__detail {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 4px;
+    }
+
+    &__branches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        color: var(--ga-dim);
+    }
+
+    &__sums {
+        margin-left: auto;
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+
+    &__note {
+        color: var(--ga-muted);
+    }
+}

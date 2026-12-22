@@ -1,0 +1,536 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Pull requests and inbox: the page, its bar, navigation and status line
+// ==========================================================================
+// The switch between Git, Pull requests and Inbox. In the side bar it is a strip on top; in an editor tab it sits at the top
+// of the branch column and of the navigation.
+.ui-modestrip {
+    display: none;
+    flex: none;
+    padding: $spacing-3 $spacing-5 $spacing-1;
+
+    .ui-app[data-mode='sidebar'] &,
+    .ui-app[data-mode='wide'][data-page='git'][data-refs='closed'] & {
+        display: flex;
+    }
+}
+
+.ui-refs__mode,
+.ui-prs__nav > .ui-modes {
+    flex: none;
+    padding: $spacing-4 $spacing-5 $spacing-2;
+}
+
+// The branch column and the navigation are too narrow for icons beside the names and the counts.
+.ui-refs__mode .ui-mode .ui-icon,
+.ui-prs__nav .ui-mode .ui-icon {
+    display: none;
+}
+
+.ui-modes {
+    display: flex;
+    flex: 1;
+    gap: $spacing-1;
+    padding: $spacing-1;
+    border-radius: 7px;
+    background: var(--ga-hover);
+}
+
+.ui-mode {
+    @include focus-ring;
+
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    height: 22px;
+    padding: 0 $spacing-4;
+    border-radius: 5px;
+    color: var(--ga-muted);
+    font-size: $font-size-md;
+    white-space: nowrap;
+
+    .ui-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    &__label {
+        @include truncate;
+    }
+
+    &__count {
+        min-width: 16px;
+        height: 15px;
+        padding: 0 4px;
+        border-radius: 8px;
+        background: var(--ga-accent);
+        color: var(--ga-accent-fg);
+        font-size: 10px;
+        font-style: normal;
+        font-weight: $font-weight-bold;
+        line-height: 15px;
+        text-align: center;
+    }
+
+    &.is-active {
+        background: var(--ga-bg);
+        color: var(--ga-fg);
+        box-shadow: 0 1px 2px var(--ga-shadow);
+    }
+}
+
+// Only the Git page has the graph, the tools and the branch column.
+.ui-app:not([data-page='git']) {
+    .ui-toolbar,
+    #toolbar-host,
+    .ui-refs,
+    .ui-graph,
+    .ui-side {
+        display: none;
+    }
+}
+
+.ui-prs {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    .ui-app:not([data-page='git']) & {
+        display: flex;
+    }
+
+    // The settings panel takes the place of the page in the side bar and sits beside it in an editor tab.
+    .ui-app[data-mode='sidebar'][data-settings='open'] & {
+        display: none;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+
+        .ui-app[data-mode='sidebar'] & {
+            flex-direction: column;
+        }
+    }
+
+    &__nav {
+        display: none;
+        flex: none;
+        flex-direction: column;
+        width: $refs-width;
+        overflow: auto;
+        border-right: 1px solid var(--ga-border);
+        background: var(--ga-side);
+
+        .ui-app[data-mode='wide'] & {
+            display: flex;
+        }
+    }
+
+    &__navlist {
+        padding: $spacing-2 0 $spacing-3;
+
+        .ui-nav-item {
+            padding-left: $spacing-6;
+        }
+    }
+
+    &__main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        container: ga-prs / inline-size;
+    }
+
+    &__rows {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+
+        &:focus-visible {
+            outline: none;
+        }
+    }
+
+    &__side {
+        flex: none;
+        overflow: auto;
+        border-color: var(--ga-border);
+        background: var(--ga-bg);
+
+        .ui-app[data-mode='wide'] & {
+            width: 380px;
+            border-left: 1px solid var(--ga-border);
+        }
+
+        .ui-app[data-mode='sidebar'] & {
+            max-height: 52%;
+            border-top: 1px solid var(--ga-border);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+}
+
+.ui-prnav .ui-nav-item__label {
+    @include truncate;
+}
+
+.ui-prnav {
+    &.is-active {
+        background: var(--ga-selected);
+        font-weight: $font-weight-semibold;
+    }
+
+    &__count {
+        min-width: 18px;
+        padding: 0 5px;
+        border: 1px solid var(--ga-border);
+        border-radius: 8px;
+        background: var(--ga-hover);
+        font-size: 10.5px;
+        font-weight: $font-weight-semibold;
+        line-height: 14px;
+        text-align: center;
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+// ----- the bar -----
+.ui-prbar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-2 $spacing-3;
+    min-height: 38px;
+    padding: $spacing-1 $spacing-5;
+    border-bottom: 1px solid var(--ga-border);
+
+    &__host {
+        max-width: 180px;
+    }
+
+    &__tabs,
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-2;
+    }
+
+    &__tabs:empty,
+    &__chips:empty {
+        display: none;
+    }
+
+    &__grow {
+        flex: 1;
+    }
+
+    &__search {
+        display: flex;
+        flex: 0 1 190px;
+        align-items: center;
+        gap: 7px;
+        height: $control-height;
+        padding: 0 9px;
+        border: 1px solid var(--ga-input-border);
+        border-radius: $radius-md;
+        background: var(--ga-input-bg);
+
+        &[hidden] {
+            display: none;
+        }
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+            color: var(--ga-muted);
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            background: transparent;
+            color: var(--ga-fg);
+            font: inherit;
+            font-size: $font-size-base;
+
+            &:focus {
+                outline: none;
+            }
+        }
+
+        &:focus-within {
+            border-color: var(--vscode-focusBorder);
+        }
+    }
+
+    &__fresh {
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+        white-space: nowrap;
+    }
+
+    .ui-button.is-active {
+        color: var(--ga-accent);
+    }
+
+    .ui-button[hidden] {
+        display: none;
+    }
+
+    // The side bar has the filter in one button; an editor tab has a chip for each kind.
+    .ui-app[data-mode='sidebar'] & {
+        &__chips,
+        &__fresh {
+            display: none;
+        }
+
+        &__tabs {
+            flex: 1 1 100%;
+            order: 8;
+        }
+
+        &__search {
+            flex: 1 1 100%;
+            order: 9;
+            margin-bottom: $spacing-2;
+        }
+    }
+
+    .ui-app[data-mode='wide'] & {
+        &__tabs,
+        [data-slot='filter'] {
+            display: none;
+        }
+    }
+}
+
+.ui-facet {
+    gap: 5px;
+    padding-right: 7px;
+
+    &__name {
+        color: var(--ga-muted);
+    }
+
+    &__value {
+        @include truncate;
+
+        max-width: 120px;
+        font-weight: $font-weight-medium;
+    }
+
+    &.is-active {
+        border-color: var(--ga-accent);
+    }
+}
+
+.ui-prtab {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+
+    i {
+        font-size: 10.5px;
+        font-style: normal;
+        opacity: 0.7;
+    }
+
+    &.is-active i {
+        opacity: 1;
+    }
+}
+
+// ----- the status line -----
+.ui-prstatus {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: $spacing-4;
+    min-height: 30px;
+    padding: 0 $spacing-6;
+    border-bottom: 1px solid var(--ga-border);
+    color: var(--ga-muted);
+    font-size: $font-size-md;
+    white-space: nowrap;
+    overflow: hidden;
+
+    &__parts {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+        min-width: 0;
+
+        > :not(:last-child)::after {
+            content: '·';
+            margin-left: $spacing-3;
+            color: var(--ga-dim);
+        }
+    }
+
+    &__part {
+        color: var(--ga-fg);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__grow {
+        flex: 1;
+    }
+
+    &__tail {
+        @include truncate;
+
+        color: var(--ga-dim);
+    }
+
+    &__notice {
+        padding: $spacing-3 $spacing-6;
+        border-bottom: 1px solid var(--ga-border);
+        font-size: $font-size-md;
+
+        &--warning {
+            color: var(--ga-mod);
+        }
+
+        &--error {
+            color: var(--ga-del);
+        }
+    }
+}
+
+// ----- when there is nothing to list -----
+.ui-prempty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-4;
+    max-width: 340px;
+    margin: 0 auto;
+    padding: 36px $spacing-7;
+    text-align: center;
+
+    &__icon {
+        width: 28px;
+        height: 28px;
+        color: var(--ga-dim);
+    }
+
+    p {
+        margin: 0;
+        color: var(--ga-muted);
+        line-height: 1.5;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-3;
+        justify-content: center;
+        margin-top: $spacing-2;
+    }
+}
+
+// ----- the message at the foot of the page -----
+.ui-toast {
+    position: fixed;
+    right: $spacing-6;
+    bottom: $spacing-6;
+    left: $spacing-6;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: $spacing-6;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: $spacing-4 $spacing-6 $spacing-4 $spacing-7;
+    border: 1px solid var(--ga-menu-border);
+    border-radius: $radius-lg;
+    background: var(--ga-menu-bg);
+    box-shadow: 0 10px 30px var(--ga-shadow);
+    font-size: $font-size-base;
+
+    &__text {
+        flex: 1;
+    }
+
+    &__actions {
+        display: flex;
+        gap: $spacing-4;
+    }
+
+    .ui-link {
+        color: var(--ga-accent);
+        font-weight: $font-weight-semibold;
+    }
+}
+
+// ----- the filter popover -----
+.ui-facetpop {
+    width: 260px;
+    max-height: min(420px, calc(100vh - 24px));
+    overflow: auto;
+
+    &__foot {
+        padding: $spacing-3 $spacing-7 $spacing-1;
+        border-top: 1px solid var(--ga-border);
+    }
+}
+
+.ui-facetrow {
+    @include focus-ring;
+
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    width: 100%;
+    height: 24px;
+    padding: 0 $spacing-7;
+    text-align: left;
+
+    &:hover {
+        background: var(--ga-menu-hover-bg);
+        color: var(--ga-menu-hover-fg);
+    }
+
+    .ui-icon {
+        width: 13px;
+        height: 13px;
+        visibility: hidden;
+    }
+
+    &[aria-checked='true'] .ui-icon {
+        visibility: visible;
+    }
+
+    &__label {
+        @include truncate;
+
+        flex: 1;
+    }
+
+    &__count {
+        color: var(--ga-dim);
+        font-size: $font-size-xs;
+        font-style: normal;
+    }
+}

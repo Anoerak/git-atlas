@@ -1,0 +1,144 @@
+<!-- ================= Dialogs ================= -->
+<template id="t-dialog">
+    <div class="ui-scrim">
+        <div class="ui-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+            <div class="ui-dialog__head">
+                <svg class="ui-icon ui-dialog__icon" data-slot="icon"><use href="#i-merge"/></svg>
+                <span id="dialog-title" data-slot="title"></span>
+                <button class="ui-button ui-button--icon" data-action="dialog-close" title="Close" aria-label="Close"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="ui-dialog__sub" data-slot="sub"></div>
+            <div class="ui-dialog__body" data-slot="body"></div>
+            <div class="ui-dialog__foot" data-slot="foot"></div>
+        </div>
+    </div>
+</template>
+
+<template id="t-dialog-note">
+    <small class="ui-dialog__note"></small>
+</template>
+
+<template id="t-dialog-button">
+    <button class="ui-button ui-button--secondary ui-dialog__button"><svg class="ui-icon" hidden><use href="#i-merge"/></svg><span></span></button>
+</template>
+
+<!-- ================= Merge preview ================= -->
+<template id="t-merge-body">
+    <div class="ui-preview" data-slot="preview"></div>
+    <div class="ui-radios" role="radiogroup" aria-label="How to merge" data-slot="radios"></div>
+</template>
+
+<template id="t-preview-row">
+    <div class="ui-preview__row"><svg class="ui-icon"><use href="#i-check"/></svg><span class="ui-preview__text"></span><small class="ui-preview__note"></small></div>
+</template>
+
+<template id="t-radio">
+    <button class="ui-radio" role="radio" aria-checked="false"><i class="ui-radio__dot"></i><span class="ui-radio__text"><span class="ui-radio__title"></span><small class="ui-radio__hint"></small></span></button>
+</template>
+
+<!-- ================= Compare banner ================= -->
+<template id="t-banner">
+    <div class="ui-banner">
+        <div class="ui-banner__head"><svg class="ui-icon"><use href="#i-warn"/></svg><b data-slot="title"></b></div>
+        <div class="ui-banner__text" data-slot="text"></div>
+        <div class="ui-banner__files" data-slot="files"></div>
+    </div>
+</template>
+
+<template id="t-banner-file">
+    <div class="ui-banner__file"><svg class="ui-icon"><use href="#i-file"/></svg><span></span></div>
+</template>
+
+<!-- ================= Release notes ================= -->
+<template id="t-notes-body">
+    <div class="ui-notes">
+        <div class="ui-notes__options">
+            <div class="ui-field"><span class="ui-field__label">From</span><button title="Choose the ref the notes start from" class="ui-select ui-select--block" data-action="notes-pick" data-side="from"><svg class="ui-icon"><use href="#i-tag"/></svg><span class="ui-select__label" data-slot="from"></span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button></div>
+            <div class="ui-field"><span class="ui-field__label">To</span><button title="Choose the ref the notes end at" class="ui-select ui-select--block" data-action="notes-pick" data-side="to"><svg class="ui-icon"><use href="#i-tag"/></svg><span class="ui-select__label" data-slot="to"></span><svg class="ui-icon"><use href="#i-chev-d"/></svg></button></div>
+            <div class="ui-field">
+                <span class="ui-field__label">Group by</span>
+                <div class="ui-segmented ui-segmented--block" role="radiogroup" aria-label="Group by">
+                    <button title="One heading per merged pull request" class="ui-segmented__item" role="radio" data-action="notes-group" data-group="pull-request">Pull request</button>
+                    <button title="One heading per author" class="ui-segmented__item" role="radio" data-action="notes-group" data-group="author">Author</button>
+                    <button title="One flat list" class="ui-segmented__item" role="radio" data-action="notes-group" data-group="none">None</button>
+                </div>
+            </div>
+            <div class="ui-field">
+                <span class="ui-field__label">Each line shows</span>
+                <label class="ui-check ui-check--text"><input type="checkbox" data-action="notes-option" data-option="hash"><span>Short hash</span></label>
+                <label class="ui-check ui-check--text"><input type="checkbox" data-action="notes-option" data-option="author" data-slot="option-author"><span>Author name</span></label>
+                <label class="ui-check ui-check--text"><input type="checkbox" data-action="notes-option" data-option="body"><span>Commit body</span></label>
+            </div>
+            <div class="ui-notes__summary" data-slot="summary"></div>
+        </div>
+        <div class="ui-notes__main">
+            <div class="ui-notes__bar">
+                <div class="ui-segmented" role="tablist">
+                    <button title="The Markdown source to copy" class="ui-segmented__item" role="tab" data-action="notes-tab" data-tab="markdown">Markdown</button>
+                    <button title="How the notes will render" class="ui-segmented__item" role="tab" data-action="notes-tab" data-tab="preview">Preview</button>
+                </div>
+                <span class="ui-toolbar__spacer"></span>
+                <span class="ui-notes__count" data-slot="lines"></span>
+            </div>
+            <div class="ui-notes__source" data-slot="source"></div>
+            <div class="ui-notes__preview" data-slot="preview" hidden></div>
+        </div>
+    </div>
+</template>
+
+<!-- ================= Reflog and undo ================= -->
+<template id="t-reflog-body">
+    <div class="ui-reflog" role="list" data-slot="list"></div>
+</template>
+
+<template id="t-reflog-row">
+    <div class="ui-reflog__row" role="listitem">
+        <span class="ui-reflog__kind" data-slot="kind"></span>
+        <span class="ui-reflog__text" data-slot="text"></span>
+        <span class="ui-reflog__meta"><code data-slot="hash"></code><span data-slot="time"></span></span>
+        <span class="ui-reflog__tools">
+            <b class="ui-reflog__now" data-slot="now" hidden>Current</b>
+            <button class="ui-button ui-button--small" data-action="reflog-restore" title="Put the branch back to this entry" data-slot="restore">Restore</button>
+            <button class="ui-button ui-button--small" data-action="reflog-branch" title="Create a branch at this entry and check it out" data-slot="branch">Branch</button>
+        </span>
+    </div>
+</template>
+
+<!-- ================= Branch health ================= -->
+<template id="t-health-body">
+    <div class="ui-health__bar">
+        <div class="ui-segmented" role="group" aria-label="Kind of branch">
+            <button class="ui-segmented__item" data-action="health-kind" data-kind="branch" title="Branches on this computer">Local<i class="ui-health__n"></i></button>
+            <button class="ui-segmented__item" data-action="health-kind" data-kind="remote" title="Branches on the remotes, as last fetched">Remote<i class="ui-health__n"></i></button>
+        </div>
+        <label class="ui-health__search" title="Show only branches whose name contains this text">
+            <svg class="ui-icon"><use href="#i-search"/></svg>
+            <input type="search" data-slot="query" placeholder="Filter by name" spellcheck="false" autocomplete="off" aria-label="Filter by name">
+        </label>
+        <button class="ui-select ui-health__base" data-action="health-base" title="Choose the branch the others are compared with">
+            <span class="ui-health__base-label">Compared with</span><b data-slot="base"></b><svg class="ui-icon"><use href="#i-chev-d"/></svg>
+        </button>
+    </div>
+    <div class="ui-health__filters">
+        <div class="ui-segmented" role="group" aria-label="Show" data-slot="filters"></div>
+    </div>
+    <div class="ui-health__head">
+        <input type="checkbox" data-action="health-all" data-slot="all" title="Tick every branch shown that can be deleted" aria-label="Select every branch shown">
+        <span>Branch</span><span>Status</span><span class="ui-health__head-count" title="Commits ahead of and behind the compared branch">Ahead / behind</span><span>Last commit</span>
+    </div>
+    <div class="ui-health__list" role="list" data-slot="list"></div>
+</template>
+
+<template id="t-health-row">
+    <label class="ui-health__row" role="listitem">
+        <input type="checkbox" data-action="health-toggle">
+        <span class="ui-health__name"><svg class="ui-icon" data-slot="icon"><use href="#i-branch"/></svg><span data-slot="name"></span></span>
+        <span class="ui-health__flags" data-slot="flags"></span>
+        <span class="ui-health__count" data-slot="count"></span>
+        <span class="ui-health__when"><span data-slot="time"></span><small data-slot="author"></small></span>
+    </label>
+</template>
+
+<template id="t-health-lock">
+    <span class="ui-health__lock"><svg class="ui-icon"><use href="#i-lock"/></svg><span data-slot="reason"></span></span>
+</template>

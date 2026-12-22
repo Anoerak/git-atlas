@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.vsix
+design/mockup/out/
+design/screenshots/out/

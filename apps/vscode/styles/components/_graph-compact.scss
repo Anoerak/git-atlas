@@ -1,0 +1,49 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Graph table, narrow widths
+// The description keeps at least about 200px: the commit hash goes first, then the date, then the author.
+// All three stay in the detail panel. The last visible column takes the right padding the hash column used to give.
+// ==========================================================================
+@container ga-graph (max-width: 620px) {
+    .ui-graph__head-hash,
+    .ui-app[data-mode='wide'] .ui-row__hash--col {
+        display: none;
+    }
+
+    .ui-graph__head-date,
+    .ui-app[data-mode='wide'] .ui-row__date {
+        padding-right: $spacing-6;
+    }
+}
+
+// The author shrinks to the avatar, the name stays in the tooltip.
+@container ga-graph (max-width: 520px) {
+    .ui-graph__head-date,
+    .ui-app[data-mode='wide'] .ui-row__date,
+    .ui-app[data-mode='wide'] .ui-row__who {
+        display: none;
+    }
+
+    .ui-graph__head-author,
+    .ui-app[data-mode='wide'] .ui-row__author {
+        width: $column-author-compact;
+        padding-right: $spacing-6;
+    }
+
+    .ui-graph__head-author {
+        font-size: 0;
+    }
+}
+
+@container ga-graph (max-width: 360px) {
+    .ui-graph__head-author,
+    .ui-app[data-mode='wide'] .ui-row__author {
+        display: none;
+    }
+
+    .ui-graph__head-text,
+    .ui-app[data-mode='wide'] .ui-row__text {
+        padding-right: $spacing-6;
+    }
+}

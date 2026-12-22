@@ -1,0 +1,60 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Lanes and nodes (SVG inside each row)
+// ==========================================================================
+.ui-row__graph {
+    [data-color] {
+        --lane: var(--ga-lane-0);
+    }
+
+    @for $i from 0 through 5 {
+        [data-color='#{$i}'] {
+            --lane: var(--ga-lane-#{$i});
+        }
+    }
+
+    [data-color='-1'] {
+        --lane: var(--ga-wip);
+    }
+}
+
+.ui-lane {
+    fill: none;
+    stroke: var(--lane);
+    stroke-width: 2;
+    stroke-linecap: round;
+
+    &--dashed {
+        stroke-dasharray: 3 3;
+    }
+}
+
+.ui-node {
+    fill: var(--lane);
+
+    &--hollow {
+        fill: var(--ga-row-bg);
+        stroke: var(--lane);
+        stroke-width: 2;
+    }
+
+    &--dashed {
+        stroke-dasharray: 2 2;
+    }
+}
+
+.ui-halo {
+    display: none;
+    fill: color-mix(in srgb, var(--lane) 26%, transparent);
+}
+
+.ui-row.is-head .ui-halo,
+.ui-row.is-selected .ui-halo {
+    display: block;
+}
+
+.ui-row.is-selected {
+    --ga-row-bg: var(--ga-selected);
+}

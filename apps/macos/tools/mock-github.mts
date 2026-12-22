@@ -1,0 +1,183 @@
+// node mock-github.mts [port]
+// A stand-in for the GitHub API that serves the invented board data (github-board.mts) on 127.0.0.1, so the app can be run and checked
+// without a real token or network. It accepts one made-up token, "mock-token", keeps the inbox in memory so marking threads read,
+// done or muted shows, and records which calls were made (no headers, no token) at GET /__mock/log.
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { board, conversations, details, notifications, patches, ME } from './github-board.mts'
+
+const TOKEN = 'mock-token'
+// MOCK_EXTRA=<n> adds n more review requests, so a list long enough to scroll can be tried. MOCK_FILES=<n> gives harbor-api#421 n changed
+// files, served a hundred a page like GraphQL does, so a pull request with several pages of files can be tried.
+// The files of one detail, a hundred at a time: the page after the cursor, which is the index to continue from.
+const manyFiles = Number(process.env.MOCK_FILES ?? 0)
+function withFiles(key: string, node: Record<string, unknown>, after: unknown): Record<string, unknown> {
+  let all = ((node.files as { nodes?: unknown[] } | undefined)?.nodes ?? []) as unknown[]
+  let changedFiles = node.changedFiles
+  if (key === 'harbor-api#421' && manyFiles > 0) {
+    all = Array.from({ length: manyFiles }, (_, i) => ({ path: `src/generated/group-${i % 12}/file-${i}.ts`, additions: 1 + (i % 7), deletions: i % 3, changeType: 'MODIFIED' }))
+    changedFiles = manyFiles
+  }
+  const start = typeof after === 'string' ? Number(after) : 0
+  const nodes = all.slice(start, start + 100)
+  const end = start + nodes.length
+  return { ...node, changedFiles, files: { nodes, pageInfo: { hasNextPage: end < all.length, endCursor: String(end) } } }
+}
+
+const extraReview = Array.from({ length: Number(process.env.MOCK_EXTRA ?? 0) }, (_, i) => {
+  const node = structuredClone(board.review[0]) as Record<string, unknown>
+  node.number = 900 + i
+  node.title = `Extra review request ${i + 1}`
+  node.url = String(node.url).replace(/\/\d+$/, `/${900 + i}`)
+  return node
+})
+let inbox: Record<string, unknown>[] = structuredClone(notifications) as Record<string, unknown>[]
+// Changes made while the app runs, so what the activity centre announces can be tried: GET /__mock/add-review, /__mock/fail-checks, /__mock/merge?n=409.
+let liveMine = structuredClone(board.mine) as Record<string, unknown>[]
+const addedReview: Record<string, unknown>[] = []
+const log: { method: string; path: string; note?: string }[] = []
+
+const etagOf = (): string => `W/"${inbox.map((n) => `${n.id}:${n.unread}`).join(',')}"`
+const send = (res: import('node:http').ServerResponse, status: number, body?: unknown, headers: Record<string, string> = {}): void => {
+  const text = body === undefined ? '' : JSON.stringify(body)
+  res.writeHead(status, { 'content-type': 'application/json', 'x-ratelimit-limit': '5000', ...headers })
+  res.end(text)
+}
+
+// MOCK_DEVICE_DELAY=<seconds> is how long the device code takes to be approved (default 3).
+let codeAt = 0
+const server = createServer((req, res) => {
+  const url = new URL(req.url ?? '/', 'http://127.0.0.1')
+  let raw = ''
+  req.on('data', (chunk) => (raw += chunk))
+  req.on('end', () => {
+    if (url.pathname === '/__mock/log') return send(res, 200, log)
+    if (url.pathname === '/__mock/reset') {
+      inbox = structuredClone(notifications) as Record<string, unknown>[]
+      liveMine = structuredClone(board.mine) as Record<string, unknown>[]
+      addedReview.length = 0
+      log.length = 0
+      return send(res, 200, { ok: true })
+    }
+    if (url.pathname === '/__mock/add-review') {
+      const node = structuredClone(board.review[0]) as Record<string, unknown>
+      node.number = 777 + addedReview.length
+      node.title = 'Tighten the retry backoff'
+      node.url = String(node.url).replace(/\/\d+$/, `/${node.number}`)
+      addedReview.push(node)
+      return send(res, 200, { ok: true })
+    }
+    if (url.pathname === '/__mock/fail-checks') {
+      const node = liveMine.find((n) => n.number === 421) as { commits: { nodes: { commit: { statusCheckRollup: { state: string } } }[] } } | undefined
+      if (node) node.commits.nodes[0]!.commit.statusCheckRollup.state = 'FAILURE'
+      return send(res, 200, { ok: true })
+    }
+    if (url.pathname === '/__mock/merge') {
+      const n = Number(url.searchParams.get('n'))
+      const gone = liveMine.find((node) => node.number === n)
+      liveMine = liveMine.filter((node) => node.number !== n)
+      const found = Object.entries(details).find(([key]) => key.endsWith(`#${n}`))
+      if (found) (found[1] as Record<string, unknown>).state = 'MERGED'
+      else if (gone) {
+        // The board has no detail for this one: make it from a merged one, so the lookup finds it merged.
+        const made = structuredClone(details['harbor-api#418']) as Record<string, unknown>
+        made.number = n
+        made.title = gone.title
+        made.url = gone.url
+        details[`harbor-api#${n}`] = made
+      }
+      return send(res, 200, { ok: true })
+    }
+    if (url.pathname === '/__mock/avatar.png') {
+      res.writeHead(200, { 'content-type': 'image/png' })
+      return void res.end(readFileSync(new URL('./mock-avatar.png', import.meta.url)))
+    }
+    // A Gravatar stand-in: a picture for hashes ending in 0 to 7, none (404) for the rest, so the initials fallback shows too.
+    if (url.pathname.startsWith('/__mock/gravatar/')) {
+      const hash = url.pathname.slice('/__mock/gravatar/'.length)
+      if (!/^[0-7]$/.test(hash.slice(-1))) return void res.writeHead(404).end()
+      res.writeHead(200, { 'content-type': 'image/png' })
+      return void res.end(readFileSync(new URL('./mock-avatar.png', import.meta.url)))
+    }
+    const entry: { method: string; path: string; note?: string } = { method: req.method ?? '', path: url.pathname + url.search }
+    log.push(entry)
+    // Device flow (no token needed): a code, "not yet" answers, then a token.
+    if (url.pathname === '/login/device/code' && req.method === 'POST') {
+      codeAt = Date.now()
+      return send(res, 200, { device_code: 'mockdev', user_code: 'WDJB-MJHT', verification_uri: `http://127.0.0.1:${req.socket.localPort ?? 0}/login/device`, expires_in: 900, interval: 1 })
+    }
+    if (url.pathname === '/login/oauth/access_token' && req.method === 'POST') {
+      const ready = Date.now() - codeAt > Number(process.env.MOCK_DEVICE_DELAY ?? 3) * 1000
+      return send(res, 200, !ready ? { error: 'authorization_pending' } : { access_token: TOKEN, token_type: 'bearer', scope: 'repo' })
+    }
+    if (req.headers.authorization !== `bearer ${TOKEN}`) return send(res, 401, { message: 'Bad credentials' })
+
+    if (url.pathname === '/user') return send(res, 200, { ...board.user, avatar_url: `http://127.0.0.1:${(req.socket.localPort ?? 0)}/__mock/avatar.png` }, { 'x-oauth-scopes': 'repo, read:org', 'github-authentication-token-expiration': '2027-03-01 00:00:00 UTC' })
+
+    if (url.pathname === '/graphql' && req.method === 'POST') {
+      const { query, variables } = JSON.parse(raw) as { query: string; variables: Record<string, unknown> }
+      if (query.includes('search(type: ISSUE')) {
+        const q = String(variables.q)
+        entry.note = q.includes('author:@me') ? 'search mine' : 'search review'
+        const nodes = q.includes('author:@me') ? liveMine : [...board.review, ...extraReview, ...addedReview]
+        const picture = `http://127.0.0.1:${req.socket.localPort ?? 0}/__mock/avatar.png`
+        const withPictures = nodes.map((n) => {
+          const author = (n as { author?: { __typename?: string } }).author
+          return author && author.__typename !== 'Bot' ? { ...n, author: { ...author, avatarUrl: picture } } : n
+        })
+        return send(res, 200, { data: { search: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: withPictures } } })
+      }
+      if (query.includes('reviewThreads(first')) {
+        const key = `${String(variables.name)}#${String(variables.number)}`
+        entry.note = `conversation ${key}`
+        const picture = `http://127.0.0.1:${req.socket.localPort ?? 0}/__mock/avatar.png`
+        const found = conversations[key] ? JSON.parse(JSON.stringify(conversations[key]).replaceAll('"avatarUrl":""', `"avatarUrl":"${picture}"`)) : null
+        return send(res, 200, { data: { repository: { pullRequest: found } } })
+      }
+      if (query.includes('repository(owner:')) {
+        const key = `${String(variables.name)}#${String(variables.number)}`
+        entry.note = `detail ${key}${variables.after ? ` files after ${String(variables.after)}` : ''}`
+        return send(res, 200, { data: { repository: { pullRequest: details[key] ? withFiles(key, details[key], variables.after) : null } } })
+      }
+      return send(res, 200, { errors: [{ message: 'The stand-in server does not know this query' }] })
+    }
+
+    if (url.pathname === '/notifications' && req.method === 'GET') {
+      const headers = { 'x-poll-interval': '60', etag: etagOf() }
+      if (req.headers['if-none-match'] === headers.etag) {
+        entry.note = 'not modified'
+        return send(res, 304, undefined, headers)
+      }
+      return send(res, 200, inbox, headers)
+    }
+    if (url.pathname === '/notifications' && req.method === 'PUT') {
+      inbox.forEach((n) => (n.unread = false))
+      return send(res, 205)
+    }
+    const files = /^\/repos\/[^/]+\/([^/]+)\/pulls\/(\d+)\/files$/.exec(url.pathname)
+    if (files && req.method === 'GET') {
+      const key = `${files[1]}#${files[2]}`
+      entry.note = `files ${key}`
+      return send(res, patches[key] ? 200 : 404, patches[key] ?? { message: 'Not Found' })
+    }
+    const thread = /^\/notifications\/threads\/([^/]+)(\/subscription)?$/.exec(url.pathname)
+    if (thread) {
+      const id = decodeURIComponent(thread[1] ?? '')
+      if (thread[2] && req.method === 'PUT') return send(res, 200, { ignored: true })
+      if (req.method === 'PATCH') {
+        inbox.filter((n) => n.id === id).forEach((n) => (n.unread = false))
+        return send(res, 205)
+      }
+      if (req.method === 'DELETE') {
+        inbox = inbox.filter((n) => n.id !== id)
+        return send(res, 204)
+      }
+    }
+    send(res, 404, { message: 'Not Found' })
+  })
+})
+
+server.listen(Number(process.argv[2] ?? 0), '127.0.0.1', () => {
+  const address = server.address()
+  if (address && typeof address === 'object') console.log(`listening http://127.0.0.1:${address.port} (token: ${TOKEN}, user: ${ME})`)
+})

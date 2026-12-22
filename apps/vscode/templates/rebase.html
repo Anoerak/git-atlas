@@ -1,0 +1,88 @@
+<!-- ================= Interactive rebase editor ================= -->
+<template id="t-badge">
+    <span class="ui-badge"><svg class="ui-icon"><use href="#i-branch"/></svg><span class="ui-badge__label"></span><svg class="ui-icon ui-badge__cloud" hidden><use href="#i-cloud"/></svg></span>
+</template>
+
+<template id="t-rb-empty">
+    <div class="ui-empty__box"><svg class="ui-icon ui-empty__icon"><use href="#i-rebase"/></svg><b data-slot="title"></b><span data-slot="text"></span></div>
+</template>
+
+<template id="t-rb-row">
+    <div class="ui-rb-row" role="option" tabindex="-1">
+        <span class="ui-rb-row__grip"><svg class="ui-icon"><use href="#i-grip"/></svg></span>
+        <svg class="ui-rb-row__lane" width="44" height="54" aria-hidden="true"></svg>
+        <button class="ui-rb-action" data-action="rb-action" data-slot="action"><svg class="ui-icon" data-slot="action-icon"><use href="#i-commit"/></svg><span data-slot="action-label"></span><svg class="ui-icon ui-rb-action__chevron"><use href="#i-chev-d"/></svg></button>
+        <span class="ui-rb-row__text">
+            <span class="ui-rb-row__line"><span class="ui-rb-row__badges" data-slot="badges"></span><span class="ui-rb-row__subject" data-slot="subject"></span><span class="ui-rb-row__edited" data-slot="edited" hidden><svg class="ui-icon"><use href="#i-edit"/></svg></span></span>
+            <small class="ui-rb-row__meta" data-slot="meta"></small>
+        </span>
+        <span class="ui-rb-row__mark" data-slot="cloud"><svg class="ui-icon"><use href="#i-cloud"/></svg></span>
+        <span class="ui-rb-row__mark" data-slot="status"><svg class="ui-icon"><use href="#i-check"/></svg></span>
+        <span class="ui-rb-row__author"><span class="ui-avatar" data-slot="avatar"></span><span data-slot="author"></span></span>
+        <span class="ui-rb-row__date" data-slot="date"></span>
+        <span class="ui-rb-row__hash" data-slot="hash"></span>
+    </div>
+</template>
+
+<template id="t-rb-picker">
+    <div class="ui-rb-picker" role="menu"><div class="ui-rb-picker__title">What happens to this commit</div><div data-slot="items"></div></div>
+</template>
+
+<template id="t-rb-picker-item">
+    <button class="ui-rb-picker__item" role="menuitem" data-action="rb-set-action"><svg class="ui-icon" data-slot="icon"><use href="#i-commit"/></svg><span class="ui-rb-picker__text"><b data-slot="label"></b><small data-slot="hint"></small></span><kbd data-slot="key"></kbd></button>
+</template>
+
+<template id="t-rb-tip">
+    <div class="ui-rb-tip"><span data-slot="title"></span><small data-slot="detail"></small></div>
+</template>
+
+<template id="t-rb-panel">
+    <div class="ui-rb-panel">
+        <div class="ui-rb-panel__head"><span class="ui-chip ui-chip--mono" data-slot="chip"><svg class="ui-icon" data-slot="chip-icon"><use href="#i-commit"/></svg><span data-slot="chip-text"></span></span><span class="ui-rb-panel__note" data-slot="note"></span></div>
+        <div class="ui-rb-panel__info" data-slot="info">
+            <h3 class="ui-rb-panel__subject" data-slot="subject"></h3>
+            <p class="ui-rb-panel__body" data-slot="body"></p>
+            <div class="ui-rb-panel__who"><span class="ui-avatar" data-slot="avatar"></span><span data-slot="who"></span><span data-slot="when"></span></div>
+        </div>
+        <div data-slot="editor" hidden>
+            <div class="ui-rb-label">Subject</div>
+            <input class="ui-rb-input" type="text" data-slot="subject-input" data-action="rb-subject" spellcheck="false" autocomplete="off">
+            <div class="ui-rb-label">Description</div>
+            <textarea class="ui-rb-input ui-rb-input--tall" data-slot="description-input" rows="4" spellcheck="false"></textarea>
+        </div>
+        <div data-slot="sources" hidden>
+            <div class="ui-rb-label">Made from<span>Newest on top</span></div>
+            <div class="ui-rb-sources" data-slot="source-list"></div>
+        </div>
+        <div class="ui-rb-label">
+            <span class="ui-rb-label__text" data-slot="files-title">Files</span>
+            <span data-slot="files-count"></span>
+            <span class="ui-rb-label__tools">
+                <button class="ui-button ui-button--icon" data-action="rb-file-view" data-mode="list" title="List view" aria-label="List view"><svg class="ui-icon"><use href="#i-list"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="rb-file-view" data-mode="tree" title="Tree view" aria-label="Tree view"><svg class="ui-icon"><use href="#i-tree"/></svg></button>
+                <button class="ui-button ui-button--icon" data-action="rb-fold-dirs" data-slot="fold" title="Collapse all folders" aria-label="Collapse all folders" hidden><svg class="ui-icon"><use href="#i-fold"/></svg></button>
+            </span>
+        </div>
+        <div class="ui-rb-files" data-slot="files"></div>
+    </div>
+</template>
+
+<template id="t-rb-source">
+    <div class="ui-rb-source"><span class="ui-avatar" data-slot="avatar"></span><span class="ui-rb-source__subject" data-slot="subject"></span><small data-slot="hash"></small><button class="ui-link" data-action="rb-use-message" data-slot="use">Use this</button></div>
+</template>
+
+<template id="t-rb-file">
+    <div class="ui-rb-file"><span class="ui-rb-file__status" data-slot="status"></span><span class="ui-rb-file__name" data-slot="name"></span><span class="ui-rb-file__dir" data-slot="dir"></span><span class="ui-rb-file__stat" data-slot="stat"></span></div>
+</template>
+
+<template id="t-rb-dir">
+    <div class="ui-rb-file ui-rb-file--dir" role="button" tabindex="0" aria-expanded="true" data-action="rb-toggle-dir"><svg class="ui-icon ui-rb-file__chevron"><use href="#i-chev-d"/></svg><svg class="ui-icon ui-rb-file__folder"><use href="#i-folder"/></svg><span class="ui-rb-file__name" data-slot="name"></span><span class="ui-rb-file__count" data-slot="count"></span><span class="ui-rb-file__stat" data-slot="stat"></span></div>
+</template>
+
+<template id="t-rb-check">
+    <label class="ui-check ui-check--text"><input type="checkbox"><span></span></label>
+</template>
+
+<template id="t-rb-force">
+    <div class="ui-rb-banner"><div class="ui-rb-banner__head"><svg class="ui-icon"><use href="#i-warn"/></svg><span data-slot="title"></span></div><p data-slot="text"></p><div data-slot="button-host"></div></div>
+</template>

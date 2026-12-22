@@ -1,0 +1,256 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Tree: hover cards
+// ==========================================================================
+.ui-card {
+    position: fixed;
+    z-index: 15;
+    width: 344px;
+    max-width: calc(100vw - 16px);
+    overflow: hidden;
+    border: 1px solid var(--ga-menu-border);
+    border-radius: 10px;
+    background: var(--ga-menu-bg);
+    box-shadow: 0 12px 34px var(--ga-shadow);
+    font-size: $font-size-base;
+    pointer-events: none;
+
+    &--branch {
+        width: 352px;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: $spacing-4;
+        padding: 11px 12px 0;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+        white-space: nowrap;
+
+        > * {
+            flex: none;
+        }
+
+        b {
+            flex: 0 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            color: var(--ga-fg);
+            font-weight: $font-weight-semibold;
+            text-overflow: ellipsis;
+        }
+
+        > .ui-icon {
+            width: 15px;
+            height: 15px;
+            color: var(--ga-accent);
+        }
+    }
+
+    &__right {
+        margin-left: auto;
+        color: var(--ga-dim);
+        font-size: $font-size-sm;
+    }
+
+    &__subject {
+        padding: 7px 12px 0;
+        font-size: 13.5px;
+        font-weight: $font-weight-semibold;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    &__message {
+        padding: 5px 12px 0;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+        line-height: 1.5;
+
+        &:empty,
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-3;
+        padding: 9px 12px 0;
+    }
+
+    &__section {
+        margin-top: 10px;
+        padding: $spacing-4 12px 9px;
+        border-top: 1px solid var(--ga-menu-border);
+
+        &--rows {
+            padding: 6px 0 7px;
+        }
+    }
+
+    &__key {
+        @include caption;
+
+        display: flex;
+        align-items: center;
+        margin-bottom: 5px;
+        color: var(--ga-dim);
+
+        span:last-child {
+            margin-left: auto;
+            color: var(--ga-muted);
+            font-size: $font-size-sm;
+            font-weight: 400;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+    }
+
+    &__file {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 21px;
+        font-size: $font-size-md;
+    }
+
+    &__name {
+        @include truncate;
+
+        flex: none;
+        max-width: 55%;
+    }
+
+    &__dir {
+        @include truncate;
+
+        flex: 1;
+        color: var(--ga-muted);
+        font-size: $font-size-xs;
+    }
+
+    &__more {
+        height: 21px;
+        color: var(--ga-dim);
+        font-size: $font-size-md;
+    }
+
+    &__refs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-3;
+    }
+
+    &__note {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+        margin-top: 7px;
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+
+        .ui-icon {
+            width: 13px;
+            height: 13px;
+            color: var(--ga-dim);
+        }
+    }
+
+    &__foot {
+        display: flex;
+        gap: 14px;
+        padding: 7px 12px;
+        border-top: 1px solid var(--ga-menu-border);
+        background: var(--ga-side);
+        color: var(--ga-dim);
+        font-size: $font-size-sm;
+
+        kbd {
+            margin-right: 3px;
+            padding: 0 4px;
+            border: 1px solid var(--ga-input-border);
+            border-radius: $radius-sm;
+            font: $font-size-xs system-ui;
+        }
+    }
+
+    &__row {
+        display: flex;
+        gap: $spacing-5;
+        padding: 3px 12px;
+        font-size: $font-size-md;
+        line-height: 1.45;
+
+        small {
+            display: block;
+            color: var(--ga-muted);
+            font-size: $font-size-sm;
+        }
+    }
+
+    &__row-key {
+        flex: none;
+        width: 78px;
+        color: var(--ga-dim);
+    }
+
+    &__row-value {
+        flex: 1;
+        min-width: 0;
+
+        .is-ahead {
+            color: var(--ga-add);
+        }
+
+        .is-behind {
+            color: var(--ga-mod);
+        }
+    }
+
+    &__warn {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+        color: var(--ga-mod);
+
+        .ui-icon {
+            flex: none;
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    &__bars {
+        display: flex;
+        align-items: flex-end;
+        gap: $spacing-1;
+        height: 24px;
+
+        i {
+            display: block;
+            width: 11px;
+            border-radius: $radius-sm;
+            background: var(--ga-accent);
+
+            &.is-empty {
+                background: var(--ga-input-border);
+            }
+        }
+    }
+}
+
+.ui-chip--current {
+    border-color: var(--ga-accent);
+    background: var(--ga-accent);
+    color: var(--ga-accent-fg);
+}
+
+.ui-chip--off {
+    border-style: dashed;
+    color: var(--ga-dim);
+}

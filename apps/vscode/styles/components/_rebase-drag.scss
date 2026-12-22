@@ -1,0 +1,62 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+@use 'rebase-shared' as *;
+
+// ==========================================================================
+// Interactive rebase editor: dragging a commit
+// ==========================================================================
+// What follows the pointer while a commit is dragged, and where it would land.
+.ui-rb-ghost {
+    position: absolute;
+    left: 10px;
+    z-index: 6;
+    border: 1px solid var(--ga-accent);
+    border-radius: $radius-lg;
+    background: var(--ga-menu-bg);
+    box-shadow: 0 12px 30px var(--ga-shadow);
+    pointer-events: none;
+    transform: rotate(-0.5deg);
+}
+
+.ui-rb-dropline {
+    position: absolute;
+    right: 12px;
+    left: 12px;
+    z-index: 8;
+    height: 0;
+    border-top: 2px solid var(--ga-accent);
+    pointer-events: none;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: -4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ga-accent);
+    }
+}
+
+.ui-rb-tip {
+    position: absolute;
+    left: 150px;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-1;
+    width: 520px;
+    max-width: calc(100% - 170px);
+    padding: $spacing-3 $spacing-5;
+    border: 1px solid var(--ga-menu-border);
+    border-radius: $radius-lg;
+    background: var(--ga-menu-bg);
+    box-shadow: 0 8px 22px var(--ga-shadow);
+    pointer-events: none;
+
+    small {
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+}

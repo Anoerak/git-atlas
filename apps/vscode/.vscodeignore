@@ -1,0 +1,14 @@
+.vscode/**
+src/**
+test/**
+styles/**
+templates/**
+node_modules/**
+tsconfig*.json
+esbuild.mjs
+package-lock.json
+**/*.map
+.gitignore
+*.vsix
+design/**
+media/icon.svg

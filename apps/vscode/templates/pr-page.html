@@ -1,0 +1,147 @@
+<!-- ================= One pull request: bar, title, tabs ================= -->
+<template id="t-prp-bar">
+    <div class="ui-prp__barin">
+        <button type="button" class="ui-button ui-button--small ui-prp__back" data-action="prp-back" title="Back to the list (Esc)"><svg class="ui-icon"><use href="#i-chev-r"/></svg><span>Pull requests</span></button>
+        <span class="ui-prp__crumb"><span data-slot="repo"></span> <b data-slot="number"></b></span>
+        <span class="ui-prp__grow"></span>
+        <span class="ui-prp__actions" data-slot="actions"></span>
+    </div>
+</template>
+
+<template id="t-prp-head">
+    <div class="ui-prp__headin">
+        <div class="ui-prp__titlebar">
+            <span class="ui-prins__state" data-slot="state"><svg class="ui-icon"><use href="#i-pr"/></svg></span>
+            <h1 class="ui-prp__title"><span data-slot="title"></span> <i data-slot="number"></i></h1>
+        </div>
+        <div class="ui-prp__sub">
+            <span class="ui-prp__pill" data-slot="pill"></span>
+            <span class="ui-avatar" data-slot="avatar"></span>
+            <span class="ui-prp__subtext" data-slot="sub"></span>
+        </div>
+        <div class="ui-prp__tabs" role="tablist" data-slot="tabs"></div>
+    </div>
+</template>
+
+<template id="t-prp-tab">
+    <button type="button" class="ui-prp__tab" role="tab" aria-selected="false" data-action="prp-tab"><svg class="ui-icon"><use href="#i-comment"/></svg><span></span><i hidden></i></button>
+</template>
+
+<!-- ================= Conversation ================= -->
+<template id="t-prp-conversation">
+    <div class="ui-prp__cols">
+        <div class="ui-prp__col" data-slot="main"></div>
+        <aside class="ui-prp__aside" data-slot="aside"></aside>
+    </div>
+</template>
+
+<template id="t-prp-strip">
+    <div class="ui-prstrip"></div>
+</template>
+
+<template id="t-prp-cell">
+    <div class="ui-prstrip__cell">
+        <svg class="ui-icon ui-prstrip__icon"><use href="#i-ok"/></svg>
+        <div class="ui-prstrip__text"><b data-slot="title"></b><span data-slot="sub"></span></div>
+        <button type="button" class="ui-button ui-button--small" data-action="prp-preview" hidden><svg class="ui-icon"><use href="#i-merge"/></svg><span>Preview merge</span></button>
+    </div>
+</template>
+
+<template id="t-prp-comment">
+    <div class="ui-prc">
+        <span class="ui-avatar ui-avatar--large" data-slot="avatar"></span>
+        <div class="ui-prc__card">
+            <div class="ui-prc__head"><b data-slot="author"></b><span data-slot="when"></span><i class="ui-prc__role" data-slot="role" hidden></i></div>
+            <div class="ui-md" data-slot="body"></div>
+        </div>
+    </div>
+</template>
+
+<template id="t-prp-event">
+    <div class="ui-prev">
+        <svg class="ui-icon ui-prev__icon"><use href="#i-commit"/></svg>
+        <span class="ui-avatar" data-slot="avatar"></span>
+        <span class="ui-prev__text" data-slot="text"></span>
+    </div>
+</template>
+
+<template id="t-prp-thread">
+    <div class="ui-prth">
+        <div class="ui-prth__file"><b data-slot="path"></b><span data-slot="line"></span><i class="ui-prth__tag" data-slot="tag" hidden></i></div>
+        <div class="ui-prth__hunk" data-slot="hunk"></div>
+        <div class="ui-prth__comments" data-slot="comments"></div>
+        <div class="ui-prth__foot"><button type="button" class="ui-link" data-action="prp-reply"><svg class="ui-icon"><use href="#i-external"/></svg>Reply on GitHub</button><span class="ui-prth__state" data-slot="state"></span></div>
+    </div>
+</template>
+
+<template id="t-prp-threadcomment">
+    <div class="ui-prth__comment">
+        <span class="ui-avatar" data-slot="avatar"></span>
+        <div class="ui-prth__cbody"><div class="ui-prth__chead"><b data-slot="author"></b><span data-slot="when"></span></div><div class="ui-md" data-slot="body"></div></div>
+    </div>
+</template>
+
+<template id="t-prp-more">
+    <div class="ui-prp__more"><span data-slot="text"></span><button type="button" class="ui-link" data-action="prp-more">Open on GitHub</button></div>
+</template>
+
+<template id="t-prp-aside-section">
+    <section class="ui-prside"><h4 class="ui-prside__title"><span data-slot="title"></span><i data-slot="tail"></i></h4><div class="ui-prside__body" data-slot="body"></div></section>
+</template>
+
+<template id="t-pr-listrow">
+    <div class="ui-prlr"><svg class="ui-icon"><use href="#i-ok"/></svg><span class="ui-prlr__name" data-slot="name"></span><span class="ui-prlr__tail" data-slot="tail"></span></div>
+</template>
+
+<template id="t-prp-person">
+    <div class="ui-prperson"><span class="ui-avatar" data-slot="avatar"></span><span class="ui-prperson__name" data-slot="name"></span><span class="ui-prperson__tail" data-slot="tail"></span></div>
+</template>
+
+<!-- ================= Files changed ================= -->
+<template id="t-prp-files">
+    <div class="ui-prf">
+        <div class="ui-prf__tree">
+            <div class="ui-prf__treehead"><span class="ui-prf__total" data-slot="total"></span><span class="ui-prf__tools" data-slot="tools"></span></div>
+            <div class="ui-prf__list" data-slot="list"></div>
+        </div>
+        <div class="ui-prf__diff" data-slot="diff"></div>
+    </div>
+</template>
+
+<template id="t-prp-diffhead">
+    <div class="ui-prd__head">
+        <b class="ui-prd__path" data-slot="path"></b>
+        <span class="ui-prd__sums" data-slot="sums"></span>
+        <span class="ui-segmented ui-prd__mode" role="radiogroup" aria-label="Diff layout">
+            <button type="button" class="ui-segmented__item is-active" role="radio" aria-checked="true" data-action="prp-diff-mode" data-mode="unified">Unified</button>
+            <button type="button" class="ui-segmented__item" role="radio" aria-checked="false" data-action="prp-diff-mode" data-mode="split">Side by side</button>
+        </span>
+        <button type="button" class="ui-button ui-button--icon" data-action="prp-file-github" title="Open the files of this pull request on GitHub" aria-label="Open on GitHub"><svg class="ui-icon"><use href="#i-external"/></svg></button>
+    </div>
+</template>
+
+<template id="t-prp-hunk">
+    <div class="ui-prd__hunk"></div>
+</template>
+
+<template id="t-prp-diffline">
+    <div class="ui-prd__line"><span class="ui-prd__no ui-prd__no--old"></span><span class="ui-prd__no ui-prd__no--new"></span><span class="ui-prd__mark"></span><code class="ui-prd__code"></code></div>
+</template>
+
+<template id="t-prp-splitline">
+    <div class="ui-prd__split"><div class="ui-prd__half ui-prd__half--old"><span class="ui-prd__no"></span><span class="ui-prd__mark"></span><code class="ui-prd__code"></code></div><div class="ui-prd__half ui-prd__half--new"><span class="ui-prd__no"></span><span class="ui-prd__mark"></span><code class="ui-prd__code"></code></div></div>
+</template>
+
+<!-- ================= Checks ================= -->
+<template id="t-prp-checks">
+    <div class="ui-prk"><div class="ui-prk__sum" data-slot="sum"></div><div class="ui-prk__list" data-slot="list"></div></div>
+</template>
+
+<template id="t-prp-check">
+    <div class="ui-prk__row"><svg class="ui-icon"><use href="#i-ok"/></svg><b data-slot="name"></b><span data-slot="kind"></span><span class="ui-prk__time" data-slot="time"></span><button type="button" class="ui-link" data-action="prp-check-open" data-slot="open">Details</button></div>
+</template>
+
+<!-- ================= Waiting, failed and empty ================= -->
+<template id="t-prp-note">
+    <div class="ui-prp__note"><svg class="ui-icon"><use href="#i-warn"/></svg><span data-slot="text"></span><span class="ui-prp__noteactions" data-slot="actions"></span></div>
+</template>

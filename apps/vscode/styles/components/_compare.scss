@@ -1,0 +1,134 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Compare panel
+// ==========================================================================
+.ui-compare {
+    &__head {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: $spacing-4;
+        padding: $spacing-5;
+    }
+
+    &__pickers {
+        display: flex;
+        align-items: center;
+        gap: $spacing-4;
+    }
+
+    &__cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-4;
+    }
+}
+
+.ui-picker {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 34px;
+    padding: 0 $spacing-5;
+    border: 1px solid var(--ga-input-border);
+    border-radius: $radius-md;
+    background: var(--ga-input-bg);
+
+    .ui-icon {
+        width: 14px;
+        height: 14px;
+        color: var(--ga-muted);
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__label {
+        @include caption;
+
+        display: block;
+        color: var(--ga-dim);
+        font-size: 10px;
+        line-height: 1;
+    }
+
+    &__value {
+        @include truncate;
+
+        display: block;
+        font-weight: $font-weight-semibold;
+        line-height: 1.3;
+    }
+}
+
+.ui-stat {
+    flex: 1;
+    min-width: 110px;
+    padding: $spacing-4 $spacing-5;
+    border: 1px solid var(--ga-border);
+    border-radius: $radius-lg;
+    background: var(--ga-bg);
+
+    &__value {
+        display: block;
+        font-size: 18px;
+        font-weight: $font-weight-semibold;
+        line-height: 1.2;
+
+        &--add {
+            color: var(--ga-add);
+        }
+
+        &--del {
+            color: var(--ga-del);
+        }
+    }
+
+    &__label {
+        color: var(--ga-muted);
+        font-size: $font-size-sm;
+    }
+}
+
+.ui-commit-link {
+    --tint: var(--ga-lane-0);
+
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    width: 100%;
+    height: 28px;
+    padding: 0 $spacing-6 0 $spacing-7;
+
+    &:hover {
+        background: var(--ga-hover);
+    }
+
+    &__dot {
+        display: block;
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--tint);
+    }
+
+    &__subject {
+        @include truncate;
+
+        flex: 1;
+    }
+
+    &__hash {
+        flex: none;
+        color: var(--ga-muted);
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+    }
+}

@@ -1,0 +1,37 @@
+<!-- ================= Search results ================= -->
+<template id="t-search-results">
+    <div class="ui-results__head">
+        <span class="ui-results__head-text">Description and matching line</span>
+        <span class="ui-results__head-author">Author</span>
+        <span class="ui-results__head-date">Date</span>
+        <span class="ui-results__head-hash">Commit</span>
+    </div>
+    <div class="ui-results__scroll" data-slot="list" role="listbox" tabindex="0" aria-label="Matching commits"></div>
+    <div class="ui-results__foot" data-slot="foot"></div>
+</template>
+
+<template id="t-hit">
+    <div class="ui-hit" role="option">
+        <span class="ui-avatar ui-hit__avatar" data-slot="avatar-sub"></span>
+        <div class="ui-hit__body">
+            <div class="ui-hit__subject" data-slot="subject"></div>
+            <div class="ui-hit__file" data-slot="file" hidden></div>
+            <div class="ui-hit__code" data-slot="code" hidden></div>
+            <div class="ui-hit__snippet" data-slot="snippet" hidden></div>
+            <div class="ui-hit__sub">
+                <span class="ui-hit__hash" data-slot="hash-sub"></span>
+                <span data-slot="who-sub"></span>
+                <span data-slot="ago-sub"></span>
+                <span class="ui-hit__badge" data-slot="badge"></span>
+                <button title="Load the graph far enough to show this commit" class="ui-link ui-hit__load" data-action="load-hit" data-slot="load" hidden><svg class="ui-icon"><use href="#i-down"/></svg>Load graph to here</button>
+            </div>
+        </div>
+        <div class="ui-hit__author"><span class="ui-avatar" data-slot="avatar"></span><span data-slot="who"></span></div>
+        <div class="ui-hit__date" data-slot="ago"></div>
+        <div class="ui-hit__hashcol" data-slot="hash"></div>
+    </div>
+</template>
+
+<template id="t-results-divider">
+    <div class="ui-results__divider" role="separator">Older than the loaded graph</div>
+</template>

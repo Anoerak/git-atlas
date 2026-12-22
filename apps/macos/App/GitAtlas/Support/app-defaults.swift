@@ -1,0 +1,127 @@
+import Foundation
+import GitAtlasKit
+
+// Where the app keeps its settings. A debug run against the local stand-in server has a store of its own, so it never touches the real one.
+enum AppDefaults {
+  static let store: UserDefaults = {
+    #if DEBUG
+    if ProcessInfo.processInfo.environment["GITATLAS_GITHUB_BASE"] != nil, let standIn = UserDefaults(suiteName: "dev.gitatlas.GitAtlas.standin") { return standIn }
+    #endif
+    return .standard
+  }()
+}
+
+// The keys of what the tables remember.
+enum StoreKey {
+  static let collapsedPullGroups = "collapsedPullGroups"
+  static let collapsedInboxGroups = "collapsedInboxGroups"
+  static let appearance = "appearance"
+  static let collapsedDirs = "collapsedDirs"
+  static let fileView = "fileView"
+  static let diffPanelHeight = "diffPanelHeight"
+  static let diffMode = "diffMode"
+  static let pullPanelHeight = "pullPanelHeight"
+  static let diffAddedLight = "diffAddedLight"
+  static let diffRemovedLight = "diffRemovedLight"
+  static let diffAddedDark = "diffAddedDark"
+  static let diffRemovedDark = "diffRemovedDark"
+  static let gravatar = "gravatar"
+  static let githubClientID = "githubClientID"
+  static let copilotEnabled = "copilotEnabled"
+  static let copilotConfirm = "copilotConfirm"
+  static let copilotModel = "copilotModel"
+  static let copilotPath = "copilotPath"
+  static let hoverCards = "hoverCards"
+  static let hoverDelay = "hoverDelay"
+  static let allowForcePush = "allowForcePush"
+  static let collapseRuns = "collapseRuns"
+  static let runLength = "runLength"
+  static let dateHeadings = "dateHeadings"
+  static let graphFilter = "graphFilter"
+  static let pins = "pins"
+  static let notchTab = "notchTab"
+  static let notchMode = "notchMode"
+  static let notchOpenOn = "notchOpenOn"
+  static let notchHoverDelay = "notchHoverDelay"
+  static let notchExpanded = "notchExpanded"
+  static let showMenuBarItem = "showMenuBarItem"
+  static let guideSeen = "guideSeen"
+  static let notchInboxAll = "notchInboxAll"
+  static let hideMenuBarItemUntilNeeded = "hideMenuBarItemUntilNeeded"
+  static let activitiesIn = "activitiesIn"
+  static let notificationsOn = "notificationsOn"
+}
+
+// Where the activities show: the notch, the menu bar (the system's Live Activity), or both.
+enum ActivityPlacement: String, CaseIterable, Identifiable {
+  case notch = "Notch"
+  case menuBar = "Menu bar"
+  case both = "Both"
+  var id: String { rawValue }
+}
+
+// What the notch does on a display that has none, and when it opens.
+enum NotchDisplayMode: String, CaseIterable, Identifiable {
+  case draw = "Draw one"
+  case menuBarOnly = "Menu bar item only"
+  var id: String { rawValue }
+}
+
+enum NotchOpenMode: String, CaseIterable, Identifiable {
+  case hover = "On hover"
+  case click = "On click"
+  var id: String { rawValue }
+}
+
+extension AppDefaults {
+  // Sends a hash of each commit author's email to Gravatar, as the extension's setting of the same name does.
+  static var gravatar: Bool { (store.object(forKey: StoreKey.gravatar) as? Bool) ?? true }
+
+  // A debug build can send the lookups to the local stand-in instead of Gravatar.
+  static var gravatarBase: String {
+    #if DEBUG
+    if let base = ProcessInfo.processInfo.environment["GITATLAS_AVATAR_BASE"], let host = URL(string: base)?.host, host == "127.0.0.1" || host == "localhost" { return base }
+    #endif
+    return "https://gravatar.com/avatar/"
+  }
+
+  static var notchMode: NotchDisplayMode { NotchDisplayMode(rawValue: store.string(forKey: StoreKey.notchMode) ?? "") ?? .draw }
+  static var notchOpenOn: NotchOpenMode { NotchOpenMode(rawValue: store.string(forKey: StoreKey.notchOpenOn) ?? "") ?? .hover }
+  static var activitiesIn: ActivityPlacement { ActivityPlacement(rawValue: store.string(forKey: StoreKey.activitiesIn) ?? "") ?? .notch }
+  // Off by default, as git.allowForcePush is in VS Code: a rewritten branch is then not pushed over the remote copy.
+  // The first-parent, remotes, tags and stashes switches stay as they were left; the branches ticked do not.
+  static var graphFilter: GraphFilter {
+    get {
+      guard let data = store.data(forKey: StoreKey.graphFilter), var saved = try? JSONDecoder().decode(GraphFilter.self, from: data) else { return GraphFilter() }
+      saved.branches = .all
+      return saved
+    }
+    set { store.set(try? JSONEncoder().encode(newValue), forKey: StoreKey.graphFilter) }
+  }
+  static var copilotConfirm: Bool { (store.object(forKey: StoreKey.copilotConfirm) as? Bool) ?? true }
+  static var copilotModel: String { store.string(forKey: StoreKey.copilotModel) ?? "" }
+  static var copilotPath: String { store.string(forKey: StoreKey.copilotPath) ?? "" }
+  static var allowForcePush: Bool { (store.object(forKey: StoreKey.allowForcePush) as? Bool) ?? false }
+  static var notificationsOn: Bool { (store.object(forKey: StoreKey.notificationsOn) as? Bool) ?? true }
+  static var hoverDelay: Int { (store.object(forKey: StoreKey.notchHoverDelay) as? Int) ?? 300 }
+}
+
+extension AppDefaults {
+  // Pinned commits, kept per repository on this machine and never written to git.
+  static func pins(for repo: String) -> [Pin] {
+    guard let data = store.data(forKey: StoreKey.pins), let all = try? JSONDecoder().decode([String: [Pin]].self, from: data) else { return [] }
+    return all[repo] ?? []
+  }
+
+  static func setPins(_ pins: [Pin], for repo: String) {
+    var all = (store.data(forKey: StoreKey.pins)).flatMap { try? JSONDecoder().decode([String: [Pin]].self, from: $0) } ?? [:]
+    all[repo] = pins.isEmpty ? nil : pins
+    store.set(try? JSONEncoder().encode(all), forKey: StoreKey.pins)
+  }
+}
+
+extension AppDefaults {
+  // Groups are remembered by title, one per line.
+  static func collapsed(_ key: String) -> Set<String> { Set((store.string(forKey: key) ?? "").split(separator: "\n").map(String.init)) }
+  static func setCollapsed(_ titles: Set<String>, for key: String) { store.set(titles.sorted().joined(separator: "\n"), forKey: key) }
+}

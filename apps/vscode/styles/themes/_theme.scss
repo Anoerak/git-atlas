@@ -1,0 +1,55 @@
+@use '../abstracts/variables' as *;
+@use 'sass:map';
+
+// ===========================
+// CSS CUSTOM PROPERTIES - THEME SYSTEM
+// ===========================
+// VS Code sets the vscode-light, vscode-dark and high-contrast classes on the body.
+// Dark is the default; the light palette applies to the light themes only.
+
+:root {
+    @each $name, $values in $colors {
+        --ga-#{$name}: #{map.get($values, 'dark')};
+    }
+
+    --ga-side: var(--vscode-sideBar-background, var(--vscode-editor-background));
+    --ga-bg: var(--vscode-editor-background);
+    // Neutral hairlines drawn from the text color. The theme's panel border can be loud (an orange one outlined every control), and VS Code's own controls do not use it for outlines.
+    --ga-border: color-mix(in srgb, var(--vscode-foreground) 13%, transparent);
+    --ga-fg: var(--vscode-foreground);
+    --ga-muted: var(--vscode-descriptionForeground);
+    --ga-dim: color-mix(in srgb, var(--vscode-foreground) 45%, transparent);
+    --ga-accent: var(--vscode-button-background);
+    --ga-accent-fg: var(--vscode-button-foreground);
+    --ga-accent-hover: var(--vscode-button-hoverBackground);
+    --ga-hover: var(--vscode-list-hoverBackground);
+    --ga-selected: var(--vscode-list-activeSelectionBackground);
+    --ga-input-bg: var(--vscode-input-background);
+    --ga-input-border: var(--vscode-input-border, color-mix(in srgb, var(--vscode-foreground) 22%, transparent));
+    --ga-add: var(--vscode-gitDecoration-addedResourceForeground, #81b88b);
+    --ga-del: var(--vscode-gitDecoration-deletedResourceForeground, #c74e39);
+    --ga-mod: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d);
+    --ga-renamed: var(--vscode-gitDecoration-renamedResourceForeground, #73c991);
+    --ga-untracked: var(--vscode-gitDecoration-untrackedResourceForeground, #73c991);
+    --ga-conflict: var(--vscode-gitDecoration-conflictingResourceForeground, #e4676b);
+    --ga-shadow: var(--vscode-widget-shadow, rgba(0, 0, 0, 0.4));
+    --ga-menu-bg: var(--vscode-menu-background, var(--ga-bg));
+    --ga-menu-border: var(--vscode-menu-border, var(--ga-border));
+    --ga-menu-hover-bg: var(--vscode-menu-selectionBackground, var(--ga-accent));
+    --ga-menu-hover-fg: var(--vscode-menu-selectionForeground, var(--ga-accent-fg));
+    --ga-wip: var(--ga-dim);
+}
+
+body.vscode-light,
+body.vscode-high-contrast-light {
+    @each $name, $values in $colors {
+        --ga-#{$name}: #{map.get($values, 'light')};
+    }
+}
+
+// High contrast themes depend on their borders: keep them.
+body.vscode-high-contrast,
+body.vscode-high-contrast-light {
+    --ga-border: var(--vscode-contrastBorder, var(--vscode-panel-border));
+    --ga-input-border: var(--vscode-contrastBorder, var(--vscode-input-border, var(--vscode-panel-border)));
+}

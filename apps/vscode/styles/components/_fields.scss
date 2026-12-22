@@ -1,0 +1,92 @@
+@use '../abstracts/mixins' as *;
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Selects and segmented control
+// ==========================================================================
+.ui-select {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: $control-height;
+    padding: 0 9px;
+    border: 1px solid var(--ga-input-border);
+    border-radius: $radius-md;
+    background: var(--ga-input-bg);
+    font-size: $font-size-base;
+    white-space: nowrap;
+
+    .ui-icon {
+        width: 14px;
+        height: 14px;
+        color: var(--ga-muted);
+    }
+
+    &__label {
+        @include truncate;
+
+        flex: 1;
+    }
+
+    &--grow {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &--toggle {
+        background: transparent;
+        color: var(--ga-muted);
+
+        &[aria-pressed='true'] {
+            color: var(--ga-fg);
+        }
+
+        &[aria-pressed='false'] .ui-select__check {
+            display: none;
+        }
+    }
+}
+
+.ui-segmented {
+    display: flex;
+    flex: none;
+    gap: $spacing-1;
+    padding: $spacing-1;
+    border-radius: 7px;
+    background: var(--ga-hover);
+
+    &--start {
+        align-self: flex-start;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+        height: 24px;
+        padding: 0 11px;
+        border-radius: 5px;
+        color: var(--ga-muted);
+        font-size: $font-size-base;
+
+        &.is-active {
+            background: var(--ga-bg);
+            color: var(--ga-fg);
+            box-shadow: 0 1px 2px var(--ga-shadow);
+        }
+    }
+
+    &__count {
+        min-width: 17px;
+        height: 16px;
+        border-radius: 8px;
+        background: var(--ga-accent);
+        color: var(--ga-accent-fg);
+        font-size: $font-size-2xs;
+        font-style: normal;
+        font-weight: $font-weight-semibold;
+        line-height: 16px;
+        text-align: center;
+    }
+}

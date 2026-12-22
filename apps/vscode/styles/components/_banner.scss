@@ -1,0 +1,72 @@
+@use '../abstracts/variables' as *;
+
+// ==========================================================================
+// Merge banner of the Compare panel
+// ==========================================================================
+.ui-compare__banner {
+    flex: none;
+
+    &:not(:empty) {
+        padding: 0 $spacing-5 $spacing-4;
+    }
+}
+
+.ui-compare__modes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ui-banner {
+    --tone: var(--ga-add);
+
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+    padding: 9px $spacing-6 $spacing-5;
+    border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
+    border-radius: $radius-lg;
+    background: color-mix(in srgb, var(--tone) 8%, transparent);
+    font-size: $font-size-base;
+
+    &--warn {
+        --tone: var(--ga-mod);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: $font-weight-semibold;
+
+        .ui-icon {
+            color: var(--tone);
+        }
+    }
+
+    &__text {
+        color: var(--ga-muted);
+        font-size: $font-size-md;
+        line-height: 1.5;
+
+        b {
+            color: var(--ga-fg);
+            font-weight: $font-weight-semibold;
+        }
+    }
+
+    &__file {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 24px;
+        font-family: $font-family-mono;
+        font-size: $font-size-md;
+
+        .ui-icon {
+            width: 14px;
+            height: 14px;
+            color: var(--ga-del);
+        }
+    }
+}
