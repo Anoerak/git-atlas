@@ -8,13 +8,16 @@ struct RunRowView: View {
   let id: String
   let laneCount: Int
   let geometry: LaneGeometry
+  var focus: BranchFocus?
 
   private var stub: GraphRow { straightThrough(rows[0]) }
+  // A run is dimmed while no commit in it belongs to the focused branch.
+  private var faded: Bool { focus.map { focus in !rows.contains { focus.lights($0.hash) } } ?? false }
 
   var body: some View {
     Button { repo.expandedRuns.insert(id) } label: {
       HStack(spacing: 8) {
-        LaneCell(row: stub, geometry: geometry, laneCount: laneCount, node: false)
+        LaneCell(row: stub, geometry: geometry, laneCount: laneCount, node: false, focus: focus?.lanes)
         HStack(spacing: 6) {
           Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold))
           Text("\(rows.count) commits").font(Theme.small)
@@ -26,6 +29,7 @@ struct RunRowView: View {
         Text(Format.age(rows.first?.authorTime ?? 0)).font(.system(size: 11.5)).foregroundStyle(Theme.ink(0.5)).frame(width: GraphColumns.date, alignment: .trailing)
       }
       .padding(.trailing, 12).frame(height: geometry.rowHeight).contentShape(Rectangle())
+      .opacity(faded ? 0.4 : 1)
     }
     .buttonStyle(.plain)
     .help("Show these \(rows.count) commits")
@@ -41,6 +45,7 @@ struct SeparatorRowView: View {
   let template: GraphRow
   let laneCount: Int
   let geometry: LaneGeometry
+  var focus: BranchFocus?
 
   private var stub: GraphRow {
     var row = template
@@ -52,7 +57,7 @@ struct SeparatorRowView: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      LaneCell(row: stub, geometry: geometry, laneCount: laneCount, node: false)
+      LaneCell(row: stub, geometry: geometry, laneCount: laneCount, node: false, focus: focus?.lanes)
       Text(label).font(.system(size: 11, weight: .semibold)).tracking(0.5).textCase(.uppercase).foregroundStyle(Theme.muted)
       Text("\(count)").font(Theme.small).foregroundStyle(Theme.muted).padding(.horizontal, 6).background(Theme.chipSoft, in: Capsule())
       Spacer(minLength: 0)

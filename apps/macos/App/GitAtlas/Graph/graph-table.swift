@@ -20,6 +20,16 @@ struct GraphTable: View {
                   context: ListContext(now: AppClock.now, selected: repo.selectedHash, headHash: graph.headHash, pinned: Set(repo.pins.map(\.hash)), expanded: repo.expandedRuns))
   }
 
+  // GITATLAS_DROP=<hash prefix> shows the drag hint on that commit without a drag, to capture it.
+  private var forcedDrop: String? {
+    #if DEBUG
+    guard let prefix = ProcessInfo.processInfo.environment["GITATLAS_DROP"] else { return nil }
+    return graph.rows.first { $0.hash.hasPrefix(prefix) }?.hash
+    #else
+    nil
+    #endif
+  }
+
   // GITATLAS_CARD=<hash prefix> raises that commit's card without a hover, to capture it.
   private var forcedCard: String? {
     #if DEBUG
@@ -34,38 +44,31 @@ struct GraphTable: View {
     ScrollViewReader { proxy in table(proxy) }
   }
 
-  // A branch label dropped on a commit: the move dialog says what that would do. Nothing happens on the branch's own commit or the
-  // uncommitted-changes row.
-  private func drop(_ items: [String], on row: GraphRow) -> Bool {
-    guard row.hash != wipHash, let branch = BranchDrag.branch(in: items), !repo.branchTips(at: row.hash).contains(branch) else { return false }
-    Task { await repo.openMove(branch: branch, hash: row.hash) }
-    return true
-  }
-
   private func table(_ proxy: ScrollViewProxy) -> some View {
     ScrollView {
       LazyVStack(spacing: 0) {
         ForEach(listRows) { item in
           switch item {
           case .commit(let row):
-            GraphRowView(repo: repo, row: row, laneCount: graph.laneCount, selected: row.hash == repo.selectedHash, geometry: geometry)
+            GraphRowView(repo: repo, row: row, laneCount: graph.laneCount, selected: row.hash == repo.selectedHash, geometry: geometry, focus: repo.focus)
               .id(row.hash)
               .accessibilityElement(children: .ignore)
               .accessibilityLabel(row.hash == wipHash ? "Uncommitted changes" : "\(row.subject), \(row.authorName), \(Format.ago(row.authorTime)), \(row.hash.prefix(7))")
               .accessibilityAddTraits(.isButton)
               .accessibilityAddTraits(row.hash == repo.selectedHash ? .isSelected : [])
               .accessibilityAction { choose(row) }
-              .onTapGesture { choose(row) }
+              .onTapGesture { if NSEvent.modifierFlags.contains(.option), row.hash != wipHash { repo.selectForCompare(row.hash) } else { choose(row) } }
               .hoverCard(active: row.hash != wipHash, show: row.hash == forcedCard) { CommitCardView(repo: repo, hash: row.hash, avatar: row.avatar) }
               .contextMenu { if row.hash != wipHash { CommitMenu(repo: repo, row: row) } }
-              .background(dropTarget == row.hash ? Theme.accent.opacity(0.16) : Color.clear)
-              .dropDestination(for: String.self) { items, _ in drop(items, on: row) } isTargeted: { over in
-                if over { dropTarget = row.hash } else if dropTarget == row.hash { dropTarget = nil }
+              .background(dropTarget == row.hash ? Theme.accent.opacity(0.16) : repo.pendingCompare == row.hash ? Theme.accent.opacity(0.10) : Color.clear)
+              .overlay(alignment: .trailing) {
+                if dropTarget == row.hash || forcedDrop == row.hash, let hint = repo.branchDragHint(over: row.hash) { DragHintChip(hint: hint) }
               }
+              .onDrop(of: [.text], delegate: BranchDropDelegate(repo: repo, row: row, target: $dropTarget))
           case .run(let id, let rows):
-            RunRowView(repo: repo, rows: rows, id: id, laneCount: graph.laneCount, geometry: geometry)
+            RunRowView(repo: repo, rows: rows, id: id, laneCount: graph.laneCount, geometry: geometry, focus: repo.focus)
           case .sep(let label, let count, let segments):
-            SeparatorRowView(label: label, count: count, segments: segments, template: rows[0], laneCount: graph.laneCount, geometry: geometry)
+            SeparatorRowView(label: label, count: count, segments: segments, template: rows[0], laneCount: graph.laneCount, geometry: geometry, focus: repo.focus)
           }
         }
         if graph.hasMore {
@@ -74,7 +77,16 @@ struct GraphTable: View {
       }
     }
     .safeAreaInset(edge: .top, spacing: 0) { header }
+    .safeAreaInset(edge: .bottom, spacing: 0) { VStack(spacing: 0) { compareBar; focusBar } }
     .focusable().focusEffectDisabled()
+    .onKeyPress("p") { pinSelected() }
+    .onKeyPress(.escape) {
+      guard repo.focus != nil else { return .ignored }
+      repo.clearFocus()
+      return .handled
+    }
+    .onChange(of: graph) { _, _ in repo.refocus() }
+    .onChange(of: repo.refs) { _, _ in repo.refocus() }
     .onKeyPress(.downArrow) { move(1) }
     .onKeyPress(.upArrow) { move(-1) }
     .onChange(of: repo.revealHash) { _, _ in scrollToRevealed(proxy) }
@@ -88,6 +100,43 @@ struct GraphTable: View {
       try? await Task.sleep(for: .milliseconds(80))
       withAnimation { proxy.scrollTo(hash, anchor: .center) }
       repo.revealHash = nil
+    }
+  }
+
+  // P pins or unpins the selected commit, as in the extension.
+  private func pinSelected() -> KeyPress.Result {
+    guard let hash = repo.selectedHash, hash != wipHash, let row = rows.first(where: { $0.hash == hash }) else { return .ignored }
+    Task { await repo.setPinned(hash, subject: row.subject, pinned: !repo.isPinned(hash)) }
+    return .handled
+  }
+
+  // A commit is picked for compare: one line says so until a second one is chosen.
+  @ViewBuilder private var compareBar: some View {
+    if let pending = repo.pendingCompare {
+      HStack(spacing: 6) {
+        Image(systemName: "arrow.left.arrow.right").font(.system(size: 11)).foregroundStyle(Theme.secondary)
+        Text("\(shortHash(pending)) is selected for compare. Right-click another commit and choose Compare ·").font(Theme.small).foregroundStyle(Theme.secondary).lineLimit(1)
+        Button("Clear selection") { repo.clearCompareSelection() }.buttonStyle(.link).font(Theme.small)
+        Spacer(minLength: 0)
+      }
+      .padding(.horizontal, 12).frame(height: 28)
+      .background(.bar)
+      .accessibilityElement(children: .combine)
+    }
+  }
+
+  // While a branch is kept in focus, one line under the list says how much of the history it lights up.
+  @ViewBuilder private var focusBar: some View {
+    if let focus = repo.focus {
+      HStack(spacing: 6) {
+        Image(systemName: "scope").font(.system(size: 11)).foregroundStyle(Theme.secondary)
+        Text(focus.text + " ·").font(Theme.small).foregroundStyle(Theme.secondary).lineLimit(1)
+        Button("Clear focus") { repo.clearFocus() }.buttonStyle(.link).font(Theme.small).help("Show every commit again (Esc)")
+        Spacer(minLength: 0)
+      }
+      .padding(.horizontal, 12).frame(height: 28)
+      .background(.bar)
+      .accessibilityElement(children: .combine)
     }
   }
 

@@ -41,6 +41,13 @@ struct CommitMenu: View {
     }.disabled(current == nil)
     Divider()
     Button(repo.isPinned(row.hash) ? "Unpin Commit" : "Pin Commit…") { Task { await repo.setPinned(row.hash, subject: row.subject, pinned: !repo.isPinned(row.hash)) } }
+    if let pending = repo.pendingCompare, pending != row.hash {
+      Button("Compare with \(shortHash(pending))") { Task { await repo.compareSelected(with: row.hash) } }
+    } else if repo.pendingCompare == row.hash {
+      Button("Clear Compare Selection") { repo.clearCompareSelection() }
+    } else {
+      Button("Select for Compare") { repo.selectForCompare(row.hash) }
+    }
     Button("Compare with HEAD") { Task { await repo.openCompare(base: "HEAD", target: row.hash, mode: .mergeBase) } }.disabled(isHead)
     Button("Compare with Working Tree") { Task { await repo.openCompare(base: row.hash, target: "HEAD", mode: .workingTree) } }
     Button("Where Did This Go?…") { Task { await repo.openWhere(row.hash) } }
