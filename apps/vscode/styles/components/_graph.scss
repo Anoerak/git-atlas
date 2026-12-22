@@ -25,10 +25,26 @@
         color: var(--ga-dim);
     }
 
+    // The lane column is as wide as the lanes: a straight history has one, 30px, which has no room for the label. The label
+    // wraps onto a second flex line, which the cell clips, instead of running into Description. The ::before is the left
+    // padding and holds the first line open at the full height of the head.
     &__head-graph {
+        display: flex;
         flex: none;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        align-items: center;
         width: var(--ga-graph-width, 80px);
-        padding-left: $spacing-5;
+        height: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+
+        &::before {
+            flex: none;
+            width: $spacing-5;
+            height: 100%;
+            content: '';
+        }
     }
 
     &__head-text {
