@@ -7,6 +7,7 @@ struct ShortcutsPane: View {
             ("Refresh pull requests and inbox", "⌘R")]),
     ("Git", [("Fetch", "⌥⌘F"), ("Pull", "⌥⌘L"), ("Push", "⌥⌘P"), ("Open a repository", "⌘O")]),
     ("Lists and file trees", [("Move", "↑ ↓"), ("Open", "Return"), ("Fold or unfold a folder", "← →"), ("Close the panel", "Esc")]),
+    ("Graph", [("Pin or unpin the selected commit", "P"), ("Select a commit for compare", "⌥ click"), ("Clear the branch focus", "Esc")]),
   ]
 
   var body: some View {

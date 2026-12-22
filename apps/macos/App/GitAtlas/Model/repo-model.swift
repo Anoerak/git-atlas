@@ -14,6 +14,13 @@ final class RepoModel: Identifiable {
   var graph: GraphData?
   var status: StatusData?
   var refs: RefsData?
+  // The branch kept in focus in the graph: its own commits stay at full strength and the rest fades.
+  var focus: BranchFocus?
+  var focusBadge: RefBadge?
+  // The commit picked with "Select for Compare"; the next Compare on another commit uses it as the base.
+  var pendingCompare: String?
+  // A branch label is being dragged over the graph.
+  var branchDrag: BranchDragState?
   var filter = AppDefaults.graphFilter
   // Runs of plain commits the person opened, by the hash of their first commit.
   var expandedRuns: Set<String> = []

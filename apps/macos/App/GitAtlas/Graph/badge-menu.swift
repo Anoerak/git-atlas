@@ -29,6 +29,14 @@ struct BadgeMenu: View {
     Button("Compare with \(name)") { app.compare(badge.label, in: repo) }.disabled(current == nil || badge.label == current)
   }
 
+  @ViewBuilder private var focusItem: some View {
+    if repo.focusBadge == badge {
+      Button("Clear Focus") { repo.clearFocus() }
+    } else {
+      Button("Focus on This Branch") { repo.focus(on: badge) }.disabled(!repo.canFocus(badge))
+    }
+  }
+
   @ViewBuilder private var notesItem: some View {
     Button("Release Notes since Here…") { Task { await repo.openNotes(from: badge.label) } }
   }
@@ -41,6 +49,7 @@ struct BadgeMenu: View {
     Button("Interactive Rebase \(name) onto This…") { Task { await repo.openRebase(onto: badge.label) } }.disabled(isCurrent || current == nil)
     compareItem
     notesItem
+    focusItem
     Divider()
     Button("Rename…") { Task { await repo.renameBranch(badge.label) } }
     Button("Delete Branch…", role: .destructive) { Task { await repo.deleteBranch(badge.label) } }.disabled(isCurrent)
@@ -52,6 +61,7 @@ struct BadgeMenu: View {
     Button("Merge into \(name)…") { Task { await repo.merge(badge.label) } }.disabled(current == nil)
     compareItem
     notesItem
+    focusItem
     if let remote = badge.remote {
       Divider()
       Button("Delete Remote Branch…", role: .destructive) { Task { await repo.deleteRemoteBranch(remote: remote, name: badge.label) } }
