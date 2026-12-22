@@ -54,6 +54,11 @@
         display: none;
     }
 
+    // The page switch has no room in the rail; the strip above the toolbar carries it.
+    .ui-refs__mode {
+        display: none;
+    }
+
     .ui-refs__rail {
         display: flex;
     }
