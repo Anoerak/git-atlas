@@ -5,7 +5,7 @@ mod transport;
 
 use gtk::gio;
 
-pub use dialog::present as present_account;
+pub use dialog::{AccountPage, present as present_account};
 pub use session::{Link, Source, State, shared as session};
 
 /// Opens a link in the user's browser. Only https links are followed.
