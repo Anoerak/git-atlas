@@ -227,6 +227,17 @@ impl PullTable {
         self.list.grab_focus();
     }
 
+    /// Locks the pull request with this address if the list shows it, and brings its row into view.
+    pub fn lock_url(&self, url: &str) -> bool {
+        let Some(at) = self.shown.borrow().iter().position(|entry| is_locked(entry, Some(url))) else { return false };
+        self.locked.replace(Some(url.to_string()));
+        self.selection.set_selected(at as u32);
+        mark_rows(&self.views, Some(url));
+        (self.callbacks.locked)();
+        self.list.scroll_to(at as u32, gtk::ListScrollFlags::NONE, None);
+        true
+    }
+
     /// The pull request that is locked, if one is.
     pub fn locked(&self) -> Option<PullRequest> {
         let url = self.locked.borrow().clone()?;
