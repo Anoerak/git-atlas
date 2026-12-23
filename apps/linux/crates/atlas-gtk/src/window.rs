@@ -71,6 +71,7 @@ impl Ui {
         menu.append(Some("Pull requests"), Some("app.pull-requests"));
         menu.append(Some("GitHub account…"), Some("app.github-account"));
         menu.append(Some("Settings"), Some("app.settings"));
+        menu.append(Some("Quit"), Some("app.quit"));
         header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main menu").build());
         let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the commit details").visible(false).build();
         header.pack_end(&details);
