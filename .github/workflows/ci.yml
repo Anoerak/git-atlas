@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      vscode: ${{ steps.diff.outputs.vscode }}
+      macos: ${{ steps.diff.outputs.macos }}
+      linux: ${{ steps.diff.outputs.linux }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find what changed
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          # On a push to main, or without a base, everything runs. A change to this workflow runs everything too.
+          files=""
+          if [[ -n $BASE ]]; then files=$(git diff --name-only "$BASE...HEAD"); fi
+          changed() {
+            if [[ -z $BASE ]] || grep -qE "$1|^\.github/workflows/ci\.yml$" <<< "$files"; then echo true; else echo false; fi
+          }
+          {
+            echo "vscode=$(changed '^apps/vscode/')"
+            # The macOS and Linux apps compare their results with the extension's own code.
+            echo "macos=$(changed '^apps/(macos|vscode)/')"
+            echo "linux=$(changed '^apps/(linux|vscode)/|^apps/macos/tools/')"
+          } >> "$GITHUB_OUTPUT"
+
+  vscode:
+    name: VS Code
+    needs: changes
+    if: needs.changes.outputs.vscode == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/vscode/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vsix
+          path: apps/vscode/*.vsix
+          retention-days: 7
+
+  linux:
+    name: Linux
+    needs: changes
+    if: needs.changes.outputs.linux == 'true'
+    # libadwaita 1.8 or newer is needed, which older Ubuntu images do not have.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The parity tests run the extension's own code with node.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/vscode/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: apps/vscode
+      - name: Install GTK and libadwaita
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev
+      - name: Update Rust
+        run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/linux/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('apps/linux/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p atlas-gtk
+
+  # GitHub's hosted images have no macOS 27 SDK yet. Set the repository variable MACOS_RUNNER to the label of a
+  # runner that has one (a self-hosted Mac, or a hosted image once it exists) to turn this job on.
+  macos:
+    name: macOS
+    needs: changes
+    if: needs.changes.outputs.macos == 'true' && vars.MACOS_RUNNER != ''
+    runs-on: ${{ vars.MACOS_RUNNER }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift test
+        working-directory: apps/macos/GitAtlasKit
+
+  workflows:
+    name: Workflows and scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint the workflows
+        uses: docker://rhysd/actionlint:1.7.12
+      - name: Check the shell scripts parse
+        run: git ls-files '*.sh' | xargs -r -n1 bash -n
+
+  # The one check to require in branch protection: it passes when no job failed.
+  gate:
+    name: CI OK
+    needs: [changes, vscode, linux, macos, workflows]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if a job failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
