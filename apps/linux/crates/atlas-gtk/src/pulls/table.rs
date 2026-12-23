@@ -1,0 +1,247 @@
+//! The pull request table: a header to sort by, and the lines of the groups below it, with a menu on the right button.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use adw::prelude::*;
+use atlas_github::pull_request::PullRequest;
+use gtk::{gdk, gio, glib};
+
+use super::look::{AVATAR_SIDE, CHECKS_WIDTH, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WIDTH, UPDATED_WIDTH};
+use super::row_view::{PullRow, text};
+use super::rows::{Entry, Order, Sort};
+use crate::splice::splice_store;
+
+/// What the table asks the window to do.
+#[derive(Clone)]
+pub struct Callbacks {
+    pub toggle_group: Rc<dyn Fn(&str)>,
+    pub sort: Rc<dyn Fn(Sort)>,
+    pub open_pull: Rc<dyn Fn(&PullRequest)>,
+    pub show_in_graph: Rc<dyn Fn(&PullRequest)>,
+    pub can_show: Rc<dyn Fn(&PullRequest) -> bool>,
+    pub only_repo: Rc<dyn Fn(&str)>,
+    pub only_author: Rc<dyn Fn(&str)>,
+    /// The selected pull request changed, or went.
+    pub selected: Rc<dyn Fn()>,
+}
+
+const COLUMNS: [(Sort, &str); 6] = [(Sort::Number, "#"), (Sort::Title, "Title"), (Sort::Repository, "Repository"), (Sort::Review, "Review"), (Sort::Checks, "Checks"), (Sort::Updated, "Updated")];
+
+fn now_ms() -> i64 {
+    glib::real_time() / 1000
+}
+
+#[derive(Clone)]
+pub struct PullTable {
+    root: gtk::Box,
+    list: gtk::ListView,
+    store: gio::ListStore,
+    selection: gtk::SingleSelection,
+    shown: Rc<RefCell<Vec<Entry>>>,
+    heads: Rc<Vec<(Sort, gtk::Label)>>,
+    // The address of the selected pull request: the selection stays on it while the list changes under it.
+    picked: Rc<RefCell<Option<String>>>,
+    restoring: Rc<Cell<bool>>,
+    callbacks: Callbacks,
+}
+
+fn header(callbacks: &Callbacks) -> (gtk::Box, Vec<(Sort, gtk::Label)>) {
+    let row = gtk::Box::builder().spacing(8).margin_end(12).height_request(26).css_classes(["graph-header"]).build();
+    let mut heads = Vec::new();
+    let mut add = |sort: Sort, title: &str, width: i32, spacer_before: bool| {
+        if spacer_before {
+            row.append(&gtk::Box::builder().width_request(AVATAR_SIDE).build());
+        }
+        let label = text(width, &["dim-label", "heading"]);
+        label.set_label(title);
+        label.set_hexpand(width == 0);
+        let click = gtk::GestureClick::new();
+        click.connect_pressed({
+            let sort_by = callbacks.sort.clone();
+            move |_, _, _, _| sort_by(sort)
+        });
+        label.add_controller(click);
+        label.set_cursor_from_name(Some("pointer"));
+        row.append(&label);
+        heads.push((sort, label));
+    };
+    add(Sort::Number, "#", NUMBER_WIDTH, false);
+    add(Sort::Title, "Title", 0, true);
+    add(Sort::Repository, "Repository", REPO_WIDTH, false);
+    add(Sort::Review, "Review", REVIEW_WIDTH, false);
+    add(Sort::Checks, "Checks", CHECKS_WIDTH, false);
+    add(Sort::Updated, "Updated", UPDATED_WIDTH, false);
+    if let Some((_, label)) = heads.first() {
+        label.set_xalign(1.0);
+    }
+    if let Some((_, label)) = heads.last() {
+        label.set_xalign(1.0);
+    }
+    (row, heads)
+}
+
+// Where the right button was pressed, as the line it was pressed on.
+fn popup(row: &PullRow, pr: &PullRequest, local: bool, target: &Rc<RefCell<Option<PullRequest>>>, x: f64, y: f64) {
+    target.replace(Some(pr.clone()));
+    let menu = gio::Menu::new();
+    let open = gio::Menu::new();
+    open.append(Some("Open on GitHub"), Some("pr.open"));
+    if local {
+        open.append(Some("Show in Graph"), Some("pr.graph"));
+    }
+    let copy = gio::Menu::new();
+    copy.append(Some("Copy Link"), Some("pr.copy-link"));
+    copy.append(Some("Copy Reference"), Some("pr.copy-ref"));
+    let narrow = gio::Menu::new();
+    narrow.append(Some("Only This Repository"), Some("pr.only-repo"));
+    narrow.append(Some("Only This Author"), Some("pr.only-author"));
+    for section in [&open, &copy, &narrow] {
+        menu.append_section(None, section);
+    }
+    let popover = gtk::PopoverMenu::from_model(Some(&menu));
+    popover.set_parent(row);
+    popover.set_has_arrow(false);
+    popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+    popover.connect_closed(|popover| {
+        let popover = popover.clone();
+        glib::idle_add_local_once(move || popover.unparent());
+    });
+    popover.popup();
+}
+
+fn actions(list: &gtk::ListView, callbacks: &Callbacks, target: &Rc<RefCell<Option<PullRequest>>>) {
+    let group = gio::SimpleActionGroup::new();
+    let add = |name: &str, run: Box<dyn Fn(&PullRequest)>| {
+        let action = gio::SimpleAction::new(name, None);
+        let target = target.clone();
+        action.connect_activate(move |_, _| {
+            if let Some(pr) = target.borrow().as_ref() {
+                run(pr);
+            }
+        });
+        group.add_action(&action);
+    };
+    add("open", Box::new({ let f = callbacks.open_pull.clone(); move |pr| f(pr) }));
+    add("graph", Box::new({ let f = callbacks.show_in_graph.clone(); move |pr| f(pr) }));
+    add("only-repo", Box::new({ let f = callbacks.only_repo.clone(); move |pr| f(&pr.repo) }));
+    add("only-author", Box::new({ let f = callbacks.only_author.clone(); move |pr| f(&pr.author) }));
+    let board = list.clone();
+    add("copy-link", Box::new({ let board = board.clone(); move |pr| board.clipboard().set_text(&pr.url) }));
+    add("copy-ref", Box::new(move |pr| board.clipboard().set_text(&format!("{}#{}", pr.repo, pr.number))));
+    list.insert_action_group("pr", Some(&group));
+}
+
+impl PullTable {
+    pub fn new(callbacks: Callbacks) -> Self {
+        let store = gio::ListStore::new::<glib::BoxedAnyObject>();
+        let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
+        let shown: Rc<RefCell<Vec<Entry>>> = Rc::default();
+        let target: Rc<RefCell<Option<PullRequest>>> = Rc::default();
+        let picked: Rc<RefCell<Option<String>>> = Rc::default();
+        let restoring = Rc::new(Cell::new(false));
+        let factory = gtk::SignalListItemFactory::new();
+        factory.connect_setup({
+            let (callbacks, target) = (callbacks.clone(), target.clone());
+            move |_, item| {
+                let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+                let row = PullRow::new();
+                let left = gtk::GestureClick::builder().button(1).build();
+                left.connect_pressed({
+                    let (row, toggle) = (row.downgrade(), callbacks.toggle_group.clone());
+                    move |_, presses, _, _| {
+                        if presses == 1 && let Some(Entry::Heading { title, .. }) = row.upgrade().and_then(|row| row.entry()) {
+                            toggle(&title);
+                        }
+                    }
+                });
+                row.add_controller(left);
+                let right = gtk::GestureClick::builder().button(3).build();
+                right.connect_pressed({
+                    let (row, can_show, target) = (row.downgrade(), callbacks.can_show.clone(), target.clone());
+                    move |_, _, x, y| {
+                        if let Some(row) = row.upgrade() && let Some(Entry::Pull { pr, .. }) = row.entry() {
+                            popup(&row, &pr, can_show(&pr), &target, x, y);
+                        }
+                    }
+                });
+                row.add_controller(right);
+                item.set_child(Some(&row));
+            }
+        });
+        factory.connect_bind(|_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            let (Some(row), Some(object)) = (item.child().and_downcast::<PullRow>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
+            let entry = object.borrow::<Entry>().clone();
+            item.set_selectable(matches!(entry, Entry::Pull { .. }));
+            item.set_activatable(matches!(entry, Entry::Pull { .. }));
+            row.bind(&entry, now_ms());
+        });
+        let list = gtk::ListView::builder().model(&selection).factory(&factory).css_classes(["pull-list"]).build();
+        list.connect_activate({
+            let (shown, open) = (shown.clone(), callbacks.open_pull.clone());
+            move |_, position| {
+                if let Some(Entry::Pull { pr, .. }) = shown.borrow().get(position as usize) {
+                    open(pr);
+                }
+            }
+        });
+        selection.connect_selected_notify({
+            let (shown, picked, restoring, changed) = (shown.clone(), picked.clone(), restoring.clone(), callbacks.selected.clone());
+            move |selection| {
+                if restoring.get() {
+                    return;
+                }
+                picked.replace(match shown.borrow().get(selection.selected() as usize) {
+                    Some(Entry::Pull { pr, .. }) => Some(pr.url.clone()),
+                    _ => None,
+                });
+                changed();
+            }
+        });
+        actions(&list, &callbacks, &target);
+        let scroll = gtk::ScrolledWindow::builder().child(&list).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build();
+        let (head, heads) = header(&callbacks);
+        let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+        root.append(&head);
+        root.append(&scroll);
+        Self { root, list, store, selection, shown, heads: Rc::new(heads), picked, restoring, callbacks }
+    }
+
+    pub fn widget(&self) -> &gtk::Box {
+        &self.root
+    }
+
+    /// Puts the keyboard on the list.
+    pub fn focus(&self) {
+        self.list.grab_focus();
+    }
+
+    /// The pull request that is selected, if one is.
+    pub fn selected(&self) -> Option<PullRequest> {
+        let url = self.picked.borrow().clone()?;
+        self.shown.borrow().iter().find_map(|entry| match entry {
+            Entry::Pull { pr, .. } if pr.url == url => Some(PullRequest::clone(pr)),
+            _ => None,
+        })
+    }
+
+    /// Shows `entries`, changing only the lines that differ so that the list keeps its place, keeps the selection on its pull request,
+    /// and marks the sorting column.
+    pub fn set(&self, entries: Vec<Entry>, order: Order) {
+        let keep = self.picked.borrow().clone();
+        self.restoring.set(true);
+        splice_store(&self.store, &mut self.shown.borrow_mut(), entries);
+        let position = keep.as_ref().and_then(|url| self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Pull { pr, .. } if pr.url == *url)));
+        self.selection.set_selected(position.map_or(gtk::INVALID_LIST_POSITION, |at| at as u32));
+        self.restoring.set(false);
+        if keep.is_some() && position.is_none() {
+            self.picked.replace(None);
+            (self.callbacks.selected)();
+        }
+        for (sort, label) in self.heads.iter() {
+            let base = COLUMNS.iter().find(|(known, _)| known == sort).map_or("", |(_, title)| *title);
+            label.set_label(&if *sort == order.sort { format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }) } else { base.to_string() });
+        }
+    }
+}

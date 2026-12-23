@@ -6,7 +6,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gdk, glib};
 
-use super::{DiffLayout, FileView, PAGE_MAX, PAGE_MIN, Settings};
+use super::{DiffLayout, FileView, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH, Settings};
 use crate::theme::diff_colors;
 
 thread_local! {
@@ -236,6 +236,34 @@ fn diff_group(dialog: &adw::PreferencesDialog, settings: &Settings, persist: &Pe
     group
 }
 
+fn github_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder().title("GitHub").build();
+    let minutes = |choices: &[u32]| -> Vec<String> { choices.iter().map(|seconds| if *seconds == 60 { "1 minute".to_string() } else { format!("{} minutes", seconds / 60) }).collect() };
+    let words = minutes(&PULLS_REFRESH);
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let selected = PULLS_REFRESH.iter().position(|seconds| *seconds == settings.pulls_refresh()).unwrap_or(2) as u32;
+    group.add(&choice(
+        "Refresh pull requests",
+        "How often the pull request page asks GitHub again.",
+        &words,
+        selected,
+        { let s = settings.clone(); move |index| s.set_pulls_refresh(PULLS_REFRESH.get(index as usize).copied().unwrap_or(300)) },
+        persist,
+    ));
+    let words = minutes(&INBOX_REFRESH);
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let selected = INBOX_REFRESH.iter().position(|seconds| *seconds == settings.inbox_refresh()).unwrap_or(0) as u32;
+    group.add(&choice(
+        "Refresh notifications",
+        "How often the inbox asks GitHub again. GitHub may ask for a longer wait, and the app never goes faster.",
+        &words,
+        selected,
+        { let s = settings.clone(); move |index| s.set_inbox_refresh(INBOX_REFRESH.get(index as usize).copied().unwrap_or(60)) },
+        persist,
+    ));
+    group
+}
+
 fn pictures_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title("Pictures").build();
     group.add(&switch(
@@ -269,6 +297,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     page.add(&graph_group(&settings, &persist));
     page.add(&changes_group(&settings, &persist));
     page.add(&diff_group(&dialog, &settings, &persist));
+    page.add(&github_group(&settings, &persist));
     page.add(&pictures_group(&settings, &persist));
     dialog.add(&page);
 

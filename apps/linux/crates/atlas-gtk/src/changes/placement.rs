@@ -27,7 +27,12 @@ struct Inner {
 
 impl Placement {
     pub fn new(paned: &gtk::Paned, top: &gtk::Widget, panel: &gtk::Widget) -> Self {
-        let placement = Placement(Rc::new(Inner { paned: paned.clone(), top: top.clone(), panel: panel.clone(), height: Cell::new(PANEL_HEIGHT), placed: Cell::new(false) }));
+        Self::with_height(paned, top, panel, PANEL_HEIGHT)
+    }
+
+    /// The same, for a panel that starts at another height than the diff panel does.
+    pub fn with_height(paned: &gtk::Paned, top: &gtk::Widget, panel: &gtk::Widget, height: i32) -> Self {
+        let placement = Placement(Rc::new(Inner { paned: paned.clone(), top: top.clone(), panel: panel.clone(), height: Cell::new(height), placed: Cell::new(false) }));
         paned.connect_notify_local(Some("position"), {
             let placement = placement.clone();
             move |paned, _| {

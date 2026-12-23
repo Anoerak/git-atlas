@@ -10,6 +10,23 @@ pub fn clamp_page(value: i64) -> u32 {
     value.clamp(i64::from(PAGE_MIN), i64::from(PAGE_MAX)) as u32
 }
 
+/// How often the pull request page asks GitHub again, in seconds: the choices the macOS app offers, five minutes to start with.
+pub const PULLS_REFRESH: [u32; 5] = [60, 120, 300, 600, 1800];
+pub const PULLS_REFRESH_DEFAULT: u32 = 300;
+
+/// A value that is not one of the choices is no choice: the default stands.
+pub fn clamp_pulls_refresh(value: i64) -> u32 {
+    PULLS_REFRESH.into_iter().find(|seconds| i64::from(*seconds) == value).unwrap_or(PULLS_REFRESH_DEFAULT)
+}
+
+/// How often the inbox is asked for again, in seconds, never faster than GitHub's own wait: a minute to start with.
+pub const INBOX_REFRESH: [u32; 4] = [60, 120, 300, 600];
+pub const INBOX_REFRESH_DEFAULT: u32 = 60;
+
+pub fn clamp_inbox_refresh(value: i64) -> u32 {
+    INBOX_REFRESH.into_iter().find(|seconds| i64::from(*seconds) == value).unwrap_or(INBOX_REFRESH_DEFAULT)
+}
+
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, glib::Enum)]
 #[enum_type(name = "AtlasFileView")]
 pub enum FileView {
@@ -71,6 +88,26 @@ mod tests {
         assert_eq!(clamp_page(123), 123);
         assert_eq!(clamp_page(5000), 5000);
         assert_eq!(clamp_page(99_999), 5000);
+    }
+
+    #[test]
+    fn the_inbox_refresh_is_one_of_the_choices_or_a_minute() {
+        for seconds in INBOX_REFRESH {
+            assert_eq!(clamp_inbox_refresh(i64::from(seconds)), seconds);
+        }
+        for odd in [0, 59, 1800, -60, 1_000_000] {
+            assert_eq!(clamp_inbox_refresh(odd), 60, "{odd}");
+        }
+    }
+
+    #[test]
+    fn the_refresh_is_one_of_the_choices_or_the_default() {
+        for seconds in PULLS_REFRESH {
+            assert_eq!(clamp_pulls_refresh(i64::from(seconds)), seconds);
+        }
+        for odd in [0, 59, 301, -300, 1_000_000] {
+            assert_eq!(clamp_pulls_refresh(odd), 300, "{odd}");
+        }
     }
 
     #[test]

@@ -1,0 +1,21 @@
+//! The pull request page: one process-wide model that reads and groups the pull requests, and the window that lists them.
+
+pub(crate) mod filter_bar;
+pub(crate) mod look;
+mod model;
+pub(crate) mod row_view;
+mod rows;
+pub(crate) mod status;
+mod table;
+mod window;
+
+pub use window::present;
+
+use crate::open::Ctx;
+
+/// Starts following the account, so that the pull requests are read from sign-in on and the window finds them there when it opens.
+/// Called before the saved sign-in is restored.
+pub fn start(ctx: &Ctx) {
+    let registry = ctx.registry.clone();
+    model::shared().set_paths(move || registry.paths());
+}

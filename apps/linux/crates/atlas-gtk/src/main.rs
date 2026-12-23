@@ -2,13 +2,20 @@ mod age;
 mod avatars;
 mod changes;
 mod commit_box;
+mod conversation;
 mod details;
 mod diff;
+mod github;
 mod graph;
 mod icons;
+mod inbox;
 mod live;
 mod open;
 mod pane;
+mod poll;
+mod pull_cache;
+mod pull_detail;
+mod pulls;
 mod registry;
 mod settings;
 mod sidebar;
@@ -49,19 +56,44 @@ fn main() -> gtk::glib::ExitCode {
     let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN).build();
     let ctx = Ctx { app: app.clone(), registry: Registry::default() };
     let theme = std::rc::Rc::new(Theme::default());
-    app.connect_startup(move |app| {
-        icons::register();
-        style::load();
-        theme.start();
-        let settings = gio::ActionEntry::builder("settings")
-            .activate(|app: &adw::Application, _, _| {
-                if let Some(window) = app.active_window() {
-                    settings::present(&window);
-                }
-            })
-            .build();
-        app.add_action_entries([settings]);
-        app.set_accels_for_action("app.settings", &["<Primary>comma"]);
+    app.connect_startup({
+        let ctx = ctx.clone();
+        move |app| {
+            icons::register();
+            style::load();
+            theme.start();
+            let settings = gio::ActionEntry::builder("settings")
+                .activate(|app: &adw::Application, _, _| {
+                    if let Some(window) = app.active_window() {
+                        settings::present(&window);
+                    }
+                })
+                .build();
+            let account = gio::ActionEntry::builder("github-account")
+                .activate(|app: &adw::Application, _, _| {
+                    if let Some(window) = app.active_window() {
+                        github::present_account(&window);
+                    }
+                })
+                .build();
+            let pulls = gio::ActionEntry::builder("pull-requests")
+                .activate({
+                    let ctx = ctx.clone();
+                    move |_: &adw::Application, _, _| pulls::present(&ctx)
+                })
+                .build();
+            app.add_action_entries([settings, account, pulls]);
+            // The model follows the account from here on; then the token an earlier sign-in kept is picked up.
+            pulls::start(&ctx);
+            inbox::start();
+            github::session().restore();
+            app.set_accels_for_action("app.settings", &["<Primary>comma"]);
+            app.set_accels_for_action("win.refresh", &["F5", "<Primary>r"]);
+            // The same places as the macOS app's Go menu: the first pull request list and the inbox.
+            app.set_accels_for_action("win.go-needs-you", &["<Primary>1"]);
+            app.set_accels_for_action("win.go-inbox", &["<Primary>2"]);
+            app.set_accels_for_action("win.filter", &["<Primary>f"]);
+        }
     });
     app.connect_activate({
         let ctx = ctx.clone();

@@ -116,6 +116,12 @@ impl DiffPanel {
         self.0.widget.upcast_ref()
     }
 
+    /// Adds a button that goes back to what the panel was opened from, and calls `f` when it is pressed.
+    pub fn connect_back(&self, f: impl Fn() + 'static) {
+        self.0.header.back.set_visible(true);
+        self.0.header.back.connect_clicked(move |_| f());
+    }
+
     /// Called when the close button is pressed. The page that holds the panel hides it and forgets the file.
     pub fn connect_close(&self, f: impl Fn() + 'static) {
         *self.0.on_close.borrow_mut() = Some(Box::new(f));
@@ -129,7 +135,7 @@ impl DiffPanel {
 
     /// The file is being read. What the panel shows stays while it is the same file, so that a refresh does not blank it.
     pub fn reading(&self, target: &DiffTarget) {
-        let same = self.0.target.borrow().as_ref().is_some_and(|shown| shown.file().path == target.file().path && shown.group() == target.group());
+        let same = self.0.target.borrow().as_ref().is_some_and(|shown| shown.same_file(target));
         self.0.header.set(target, None);
         self.0.target.replace(Some(target.clone()));
         if !same {
