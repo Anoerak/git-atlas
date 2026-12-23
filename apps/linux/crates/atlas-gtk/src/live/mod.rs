@@ -1,0 +1,266 @@
+//! Keeps a window in step with its repository: a watcher runs on its own thread, and when it says something changed the
+//! repository is read again and the window shows it if the answer differs.
+
+mod actions;
+
+use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, VecDeque};
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use adw::prelude::*;
+use atlas_core::diff_model::DiffTarget;
+use atlas_core::read_diff::read_diff;
+use atlas_core::{CancelToken, Failure, Git, RepoWatcher, Snapshot, read_snapshot};
+use gtk::{gio, glib};
+
+use crate::settings;
+use crate::window::Ui;
+
+static NEXT: AtomicU64 = AtomicU64::new(1);
+
+// How many more pages a reveal reads before it gives up on finding the commit.
+const REVEAL_PAGES: u8 = 5;
+
+// The watcher's thread names a window by its number and the main thread finds it here: widgets cannot cross threads.
+thread_local! {
+    static ALL: RefCell<HashMap<u64, Rc<Live>>> = RefCell::default();
+}
+
+struct Live {
+    ui: Ui,
+    name: String,
+    root: PathBuf,
+    cancel: CancelToken,
+    watcher: RefCell<Option<RepoWatcher>>,
+    note: Cell<Option<&'static str>>,
+    shown: RefCell<(Snapshot, Option<&'static str>)>,
+    busy: Cell<bool>,
+    again: Cell<bool>,
+    // How many commits are read: the first page, and one more for every press of "Show more commits".
+    limit: Cell<usize>,
+    // What this window listens to in the settings; let go of when it closes.
+    handlers: RefCell<Vec<glib::SignalHandlerId>>,
+    // A commit to show once it is loaded, and how many more pages may be read to find it.
+    wanted: RefCell<Option<(String, u8)>>,
+    // Counts the diffs asked for, so that only the answer to the last one is shown.
+    diff_asked: Cell<u64>,
+    // Stage, unstage and commit, in the order they were asked for, and whether one is running.
+    jobs: RefCell<VecDeque<actions::Job>>,
+    working: Cell<bool>,
+    // Counts the ticks of Amend, so that only the last one fills the message field.
+    amend_asked: Cell<u64>,
+}
+
+fn find(id: u64) -> Option<Rc<Live>> {
+    ALL.with(|all| all.borrow().get(&id).cloned())
+}
+
+fn forget(id: u64) {
+    // The watcher stops when its owner is dropped, here, after the borrow has ended.
+    let live = ALL.with(|all| all.borrow_mut().remove(&id));
+    if let Some(live) = &live {
+        for handler in live.handlers.take() {
+            settings::shared().disconnect(handler);
+        }
+    }
+    drop(live);
+}
+
+// How many commits one page holds, from the settings.
+fn page() -> usize {
+    settings::shared().page_size() as usize
+}
+
+/// Starts following the repository shown in `ui`, whose current content is `graph` and `refs`.
+pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot: Snapshot) {
+    let id = NEXT.fetch_add(1, Ordering::Relaxed);
+    let live = Rc::new(Live {
+        ui: ui.clone(),
+        name,
+        root: root.clone(),
+        cancel: cancel.clone(),
+        watcher: RefCell::new(None),
+        note: Cell::new(None),
+        shown: RefCell::new((snapshot, None)),
+        busy: Cell::new(false),
+        again: Cell::new(false),
+        limit: Cell::new(page()),
+        handlers: RefCell::default(),
+        wanted: RefCell::new(None),
+        diff_asked: Cell::new(0),
+        jobs: RefCell::default(),
+        working: Cell::new(false),
+        amend_asked: Cell::new(0),
+    });
+    ALL.with(|all| all.borrow_mut().insert(id, live.clone()));
+    ui.window.connect_close_request(move |_| {
+        forget(id);
+        glib::Propagation::Proceed
+    });
+    ui.table.connect_show_more(move || {
+        if let Some(live) = find(id) {
+            live.limit.set(live.limit.get() + page());
+            reload(&live);
+        }
+    });
+    // What the graph includes, or how many commits a page holds, changed in Settings: read again. A new page size starts the list over.
+    let handlers = settings::shared().connect_graph_changed(move |settings, name| {
+        if let Some(live) = find(id) {
+            if name == "page-size" {
+                live.limit.set(settings.page_size() as usize);
+            }
+            reload(&live);
+        }
+    });
+    live.handlers.replace(handlers);
+    ui.changes.connect_open(move |target| {
+        if let Some(live) = find(id) {
+            request_diff(&live, target.clone());
+        }
+    });
+    ui.changes.connect_stage(move |request| {
+        if let Some(live) = find(id) {
+            actions::enqueue(&live, actions::Job::Stage(request));
+        }
+    });
+    ui.changes.commit_box().connect_commit(move |message, amend| {
+        if let Some(live) = find(id) {
+            actions::enqueue(&live, actions::Job::Commit { message, amend });
+        }
+    });
+    ui.changes.commit_box().connect_amend(move |on| {
+        if let Some(live) = find(id) {
+            actions::amend_toggled(&live, on);
+        }
+    });
+    ui.sidebar.connect_reveal(move |hash| {
+        if let Some(live) = find(id) {
+            reveal(&live, hash);
+        }
+    });
+    ui.sidebar.connect_focus(move |record| {
+        if let Some(live) = find(id) {
+            live.ui.focus_on(record);
+            reveal(&live, &record.hash);
+        }
+    });
+    glib::spawn_future_local(async move {
+        let started = gio::spawn_blocking(move || {
+            let git = Git::new(root).with_cancel(cancel);
+            RepoWatcher::start(&git, move || {
+                glib::MainContext::default().invoke(move || {
+                    if let Some(live) = find(id) {
+                        reload(&live);
+                    }
+                });
+            })
+        })
+        .await;
+        let note = match started {
+            Ok(Ok(watcher)) => {
+                let note = watcher.incomplete().then_some("some folders are not watched");
+                live.watcher.replace(Some(watcher));
+                note
+            }
+            Ok(Err(error)) => {
+                eprintln!("git-atlas: not watching {}: {error}", live.root.display());
+                Some("changes are not followed")
+            }
+            Err(_) => Some("changes are not followed"),
+        };
+        live.note.set(note);
+        // What changed between the first read and the watch being in place is caught by one more read.
+        reload(&live);
+    });
+}
+
+fn reload(live: &Rc<Live>) {
+    if live.cancel.is_cancelled() {
+        return;
+    }
+    if live.busy.replace(true) {
+        live.again.set(true);
+        return;
+    }
+    let live = live.clone();
+    glib::spawn_future_local(async move {
+        let (root, cancel) = (live.root.clone(), live.cancel.clone());
+        let limit = live.limit.get();
+        let filter = settings::shared().graph_filter();
+        let read = gio::spawn_blocking(move || read_snapshot(&Git::new(root).with_cancel(cancel), &filter, limit)).await;
+        live.busy.set(false);
+        match read {
+            Ok(Ok(snapshot)) => {
+                let note = live.note.get();
+                let changed = *live.shown.borrow() != (snapshot.clone(), note);
+                if changed && !live.cancel.is_cancelled() {
+                    live.ui.show(&live.name, &snapshot, note);
+                    live.shown.replace((snapshot.clone(), note));
+                }
+                // The open diff is read again whether or not the status differs: a file can change without its counts changing.
+                if let Some(target) = live.ui.changes.current() {
+                    request_diff(&live, target);
+                }
+                settle(&live, snapshot.graph.has_more);
+            }
+            // The window was closed.
+            Ok(Err(error)) if error.failure == Failure::Cancelled => return,
+            // A repository in the middle of a rebase or a deletion can fail a read: the next change reads again.
+            Ok(Err(error)) => eprintln!("git-atlas: could not refresh {}: {error}", live.root.display()),
+            Err(_) => eprintln!("git-atlas: the refresh of {} stopped unexpectedly", live.root.display()),
+        }
+        if live.again.replace(false) {
+            reload(&live);
+        }
+    });
+}
+
+/// Reads the diff of a file off the UI thread and hands it to the Changes page, unless a later request has been made since.
+fn request_diff(live: &Rc<Live>, target: DiffTarget) {
+    let asked = live.diff_asked.get() + 1;
+    live.diff_asked.set(asked);
+    let live = live.clone();
+    glib::spawn_future_local(async move {
+        let (root, cancel, wanted) = (live.root.clone(), live.cancel.clone(), target.clone());
+        let read = gio::spawn_blocking(move || read_diff(&Git::new(root).with_cancel(cancel), &wanted)).await;
+        if live.diff_asked.get() != asked || live.cancel.is_cancelled() {
+            return;
+        }
+        let result = match read {
+            Ok(Ok(diff)) => Ok(diff),
+            Ok(Err(error)) if error.failure == Failure::Cancelled => return,
+            Ok(Err(error)) => Err(error.message()),
+            Err(_) => Err("The read stopped unexpectedly.".to_string()),
+        };
+        live.ui.changes.diff_ready(&target, result);
+    });
+}
+
+/// Shows a commit in the graph, reading older pages until it is there or a few pages have gone by.
+fn reveal(live: &Rc<Live>, hash: &str) {
+    if live.ui.table.select(hash) {
+        live.wanted.take();
+        return;
+    }
+    live.wanted.replace(Some((hash.to_string(), REVEAL_PAGES)));
+    let has_more = live.shown.borrow().0.graph.has_more;
+    settle(live, has_more);
+}
+
+// After a read: the wanted commit is shown if it arrived, else one more page is asked for, else the search ends.
+fn settle(live: &Rc<Live>, has_more: bool) {
+    let Some((hash, pages)) = live.wanted.take() else { return };
+    if live.ui.table.select(&hash) {
+        return;
+    }
+    if has_more && pages > 0 {
+        live.wanted.replace(Some((hash, pages - 1)));
+        live.limit.set(live.limit.get() + page());
+        reload(live);
+    } else {
+        live.ui.give_up(&hash);
+        live.ui.toast("That commit is not among the commits loaded.");
+    }
+}

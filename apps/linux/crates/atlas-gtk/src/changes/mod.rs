@@ -1,0 +1,404 @@
+//! The Changes page: the files that differ from the last commit in four groups, as a folder tree or a flat list, and under them
+//! the diff of the file that was opened. The diff follows its file when the status is read again.
+
+pub mod chip;
+mod entries;
+mod placement;
+mod row;
+mod staging;
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use atlas_core::diff_model::{DiffTarget, FileDiff, change_count, refresh_target};
+use atlas_core::status::ParsedStatus;
+use entries::{Closed, Entry, Mode, entries, folder_key};
+use gtk::prelude::*;
+use gtk::{gdk, gio, glib};
+
+use crate::commit_box::CommitBox;
+use crate::diff::DiffPanel;
+use crate::graph::MAX_WIDTH;
+use crate::settings::{self, FileView};
+use crate::splice::splice_store;
+use placement::{LIST_MIN, PANEL_MIN, Placement};
+pub use staging::Request;
+use staging::Ask;
+
+type Callback = Rc<RefCell<Option<Box<dyn Fn(&DiffTarget)>>>>;
+type StageCallback = Rc<RefCell<Option<Box<dyn Fn(Request)>>>>;
+
+#[derive(Clone)]
+pub struct ChangesPage(Rc<Inner>);
+
+struct Inner {
+    widget: gtk::Paned,
+    store: gio::ListStore,
+    selection: gtk::SingleSelection,
+    list: gtk::ListView,
+    stack: gtk::Stack,
+    panel: DiffPanel,
+    shown: RefCell<Vec<Entry>>,
+    mode: Cell<Mode>,
+    closed: RefCell<Closed>,
+    status: RefCell<ParsedStatus>,
+    // The file whose diff is open, as the status lists it now.
+    current: RefCell<Option<DiffTarget>>,
+    open: Callback,
+    commit: CommitBox,
+    // What the buttons on the rows ask for, and whom the resulting request goes to.
+    asks: staging::Callback,
+    stage: StageCallback,
+    placement: Placement,
+    // While above zero, a change of the selection is ours or GTK's own adjustment to changed rows, not the user's.
+    quiet: Cell<u32>,
+    // A file that moved to another group is scrolled to once the rows have been laid out.
+    reveal: Cell<bool>,
+}
+
+fn toolbar(tree: &gtk::ToggleButton, list: &gtk::ToggleButton) -> gtk::Box {
+    let bar = gtk::Box::builder().margin_start(12).margin_end(12).build();
+    bar.add_css_class("changes-bar");
+    bar.append(&gtk::Box::builder().hexpand(true).build());
+    let modes = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
+    modes.append(tree);
+    modes.append(list);
+    bar.append(&modes);
+    bar
+}
+
+impl ChangesPage {
+    pub fn new() -> Self {
+        let store = gio::ListStore::new::<glib::BoxedAnyObject>();
+        let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
+        let asks = staging::Callback::default();
+        let factory = gtk::SignalListItemFactory::new();
+        factory.connect_bind({
+            let asks = asks.clone();
+            move |_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            let Some(object) = item.item().and_downcast::<glib::BoxedAnyObject>() else { return };
+            let entry = object.borrow::<Entry>();
+            // Headers and folders fold when pressed; only a file is selected.
+            item.set_selectable(matches!(*entry, Entry::File { .. }));
+            item.set_child(Some(&row::build(&entry, &asks)));
+            }
+        });
+        let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
+        list.add_css_class("changes-list");
+        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&scroller).build();
+        let none = adw::StatusPage::builder().icon_name("object-select-symbolic").title("No changes").description("The working tree matches the last commit.").build();
+        let stack = gtk::Stack::builder().vexpand(true).build();
+        stack.add_named(&clamp, Some("list"));
+        stack.add_named(&none, Some("none"));
+        stack.set_visible_child_name("none");
+
+        let view = settings::shared().file_view();
+        let tree = gtk::ToggleButton::builder().label("Tree").active(true).build();
+        let flat = gtk::ToggleButton::builder().label("List").group(&tree).build();
+        if view == FileView::List {
+            flat.set_active(true);
+        }
+        let commit = CommitBox::new();
+        stack.set_size_request(-1, LIST_MIN);
+        let top = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+        top.append(&toolbar(&tree, &flat));
+        top.append(&stack);
+        top.append(commit.widget());
+
+        let panel = DiffPanel::new();
+        panel.widget().set_size_request(-1, PANEL_MIN);
+        panel.widget().set_visible(false);
+        let widget = gtk::Paned::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .start_child(&top)
+            .end_child(panel.widget())
+            .resize_start_child(true)
+            .resize_end_child(false)
+            .shrink_start_child(false)
+            .shrink_end_child(false)
+            .wide_handle(true)
+            .build();
+
+        let placement = Placement::new(&widget, top.upcast_ref(), panel.widget());
+        let page = ChangesPage(Rc::new(Inner {
+            widget,
+            store,
+            selection,
+            list: list.clone(),
+            stack,
+            panel,
+            shown: RefCell::default(),
+            mode: Cell::new(if view == FileView::List { Mode::List } else { Mode::Tree }),
+            closed: RefCell::default(),
+            status: RefCell::default(),
+            current: RefCell::default(),
+            open: Rc::default(),
+            commit,
+            asks,
+            stage: Rc::default(),
+            placement,
+            quiet: Cell::new(0),
+            reveal: Cell::new(false),
+        }));
+        page.wire(&list, &tree, &flat);
+        page
+    }
+
+    fn wire(&self, list: &gtk::ListView, tree: &gtk::ToggleButton, flat: &gtk::ToggleButton) {
+        let inner = &self.0;
+        // The choice is shared by every window and kept: this page follows a change made in another one or in Settings.
+        let id = Cell::new(Some(settings::shared().connect_file_view_notify({
+            let (tree, flat) = (tree.clone(), flat.clone());
+            move |settings| match settings.file_view() {
+                FileView::List => flat.set_active(true),
+                FileView::Tree => tree.set_active(true),
+            }
+        })));
+        inner.widget.connect_destroy(move |_| {
+            if let Some(id) = id.take() {
+                settings::shared().disconnect(id);
+            }
+        });
+        list.connect_activate({
+            let page = self.clone();
+            move |_, position| page.activate(position)
+        });
+        // Moving the selection, with the arrow keys or a click, opens that file: the highlighted row is always the one in the panel.
+        inner.selection.connect_selected_notify({
+            let page = self.clone();
+            move |selection| {
+                if page.0.quiet.get() > 0 {
+                    return;
+                }
+                let entry = page.0.shown.borrow().get(selection.selected() as usize).cloned();
+                if let Some(Entry::File { group, file, .. }) = entry {
+                    page.open_file(group.target(file));
+                }
+            }
+        });
+        flat.connect_toggled({
+            let page = self.clone();
+            move |button| {
+                let list = button.is_active();
+                page.0.mode.set(if list { Mode::List } else { Mode::Tree });
+                page.rebuild();
+                let (settings, view) = (settings::shared(), if list { FileView::List } else { FileView::Tree });
+                if settings.file_view() != view {
+                    settings.set_file_view(view);
+                    if let Err(message) = settings.save() {
+                        eprintln!("git-atlas: could not save the settings: {message}");
+                    }
+                }
+            }
+        });
+        inner.panel.connect_close({
+            let page = self.clone();
+            move || page.close()
+        });
+        let keys = gtk::EventControllerKey::new();
+        keys.connect_key_pressed({
+            let page = self.clone();
+            move |_, key, _, _| {
+                if key == gdk::Key::Escape && page.0.current.borrow().is_some() {
+                    page.close();
+                    return glib::Propagation::Stop;
+                }
+                glib::Propagation::Proceed
+            }
+        });
+        inner.widget.add_controller(keys);
+        *inner.asks.borrow_mut() = Some(Box::new({
+            let page = self.clone();
+            move |ask| page.resolve(ask)
+        }));
+        // S stages and U unstages the selected file, while the list has the keyboard.
+        let letters = gtk::EventControllerKey::new();
+        letters.connect_key_pressed({
+            let page = self.clone();
+            move |_, key, _, state| {
+                if state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK | gdk::ModifierType::SUPER_MASK) {
+                    return glib::Propagation::Proceed;
+                }
+                let stage = match key {
+                    gdk::Key::s | gdk::Key::S => true,
+                    gdk::Key::u | gdk::Key::U => false,
+                    _ => return glib::Propagation::Proceed,
+                };
+                page.stage_selected(stage);
+                glib::Propagation::Stop
+            }
+        });
+        list.add_controller(letters);
+    }
+
+    /// Called with what the person stages or unstages: the buttons on the rows and S and U end here.
+    pub fn connect_stage(&self, f: impl Fn(Request) + 'static) {
+        *self.0.stage.borrow_mut() = Some(Box::new(f));
+    }
+
+    pub fn commit_box(&self) -> &CommitBox {
+        &self.0.commit
+    }
+
+    fn resolve(&self, ask: Ask) {
+        let request = match ask {
+            Ask::File(group, file) => Some(staging::toggle(group, &file)),
+            Ask::Group(group) => staging::all(group, group.files(&self.0.status.borrow())),
+        };
+        if let Some(request) = request.filter(|request| !request.paths.is_empty()) {
+            self.send(request);
+        }
+    }
+
+    fn send(&self, request: Request) {
+        if let Some(f) = self.0.stage.borrow().as_ref() {
+            f(request);
+        }
+    }
+
+    fn stage_selected(&self, stage: bool) {
+        let entry = self.0.shown.borrow().get(self.0.selection.selected() as usize).cloned();
+        if let Some(Entry::File { group, file, .. }) = entry
+            && let Some(request) = staging::by_key(group, &file, stage)
+        {
+            self.send(request);
+        }
+    }
+
+    pub fn widget(&self) -> &gtk::Widget {
+        self.0.widget.upcast_ref()
+    }
+
+    /// Called with the file the user opened, to read its diff. `diff_ready` brings the answer back.
+    pub fn connect_open(&self, f: impl Fn(&DiffTarget) + 'static) {
+        *self.0.open.borrow_mut() = Some(Box::new(f));
+    }
+
+    /// The file whose diff is open, if any.
+    pub fn current(&self) -> Option<DiffTarget> {
+        self.0.current.borrow().clone()
+    }
+
+    /// The status as it is now. An open diff stays on its file, in whichever group the file is in, and closes when the file has no
+    /// change left.
+    pub fn set_status(&self, status: &ParsedStatus) {
+        if *self.0.status.borrow() == *status {
+            return;
+        }
+        self.0.status.replace(status.clone());
+        self.0.commit.set_status(status);
+        let followed = self.0.current.borrow().as_ref().map(|current| (current.group(), refresh_target(status, current)));
+        let mut moved = false;
+        match followed {
+            Some((group, Some(target))) => {
+                moved = target.group() != group;
+                self.0.current.replace(Some(target));
+            }
+            Some((_, None)) => self.hide_panel(),
+            None => {}
+        }
+        self.0.stack.set_visible_child_name(if change_count(status) == 0 { "none" } else { "list" });
+        // A file that moved to another group may be out of sight; a refresh that moved nothing leaves the scrolling alone.
+        self.0.reveal.set(moved);
+        self.rebuild();
+    }
+
+    fn position_of_current(&self) -> Option<usize> {
+        let current = self.0.current.borrow();
+        let target = current.as_ref()?;
+        self.0.shown.borrow().iter().position(|entry| matches!(entry, Entry::File { group, file, .. } if *group == target.group() && file.path == target.file().path))
+    }
+
+    /// The diff that was asked for. It is dropped when the panel moved on to another file meanwhile.
+    pub fn diff_ready(&self, target: &DiffTarget, result: Result<FileDiff, String>) {
+        if self.0.current.borrow().as_ref() == Some(target) {
+            self.0.panel.show(target, result);
+        }
+    }
+
+    fn rebuild(&self) {
+        let list = entries(&self.0.status.borrow(), self.0.mode.get(), &self.0.closed.borrow());
+        // The selection model reports its own adjustment to the changed rows from inside the splice, and GTK adjusts the selection
+        // and the focus again when it lays the rows out, after this call: until then no selection counts as the user's, and once
+        // the layout is done the selection is put on the open file again.
+        self.0.quiet.set(self.0.quiet.get() + 1);
+        splice_store(&self.0.store, &mut self.0.shown.borrow_mut(), list);
+        self.sync_selection();
+        let page = self.clone();
+        glib::idle_add_local_once(move || {
+            page.sync_selection();
+            if page.0.reveal.replace(false) && let Some(index) = page.position_of_current() {
+                page.0.list.scroll_to(index as u32, gtk::ListScrollFlags::NONE, None);
+            }
+            page.0.quiet.set(page.0.quiet.get() - 1);
+        });
+    }
+
+    // The selected row is the one of the open file, wherever the rows moved to.
+    fn sync_selection(&self) {
+        self.0.quiet.set(self.0.quiet.get() + 1);
+        match self.position_of_current() {
+            Some(index) => self.0.selection.set_selected(index as u32),
+            None => {
+                self.0.selection.unselect_all();
+            }
+        }
+        self.0.quiet.set(self.0.quiet.get() - 1);
+    }
+
+    fn activate(&self, position: u32) {
+        let entry = self.0.shown.borrow().get(position as usize).cloned();
+        match entry {
+            Some(Entry::Group { group, open, .. }) => {
+                let mut closed = self.0.closed.borrow_mut();
+                if open {
+                    closed.groups.insert(group.title());
+                } else {
+                    closed.groups.remove(group.title());
+                }
+                drop(closed);
+                self.rebuild();
+            }
+            Some(Entry::Dir { group, path, folded, .. }) => {
+                let key = folder_key(group, &path);
+                let mut closed = self.0.closed.borrow_mut();
+                if folded {
+                    closed.folders.remove(&key);
+                } else {
+                    closed.folders.insert(key);
+                }
+                drop(closed);
+                self.rebuild();
+            }
+            Some(Entry::File { group, file, .. }) => self.open_file(group.target(file)),
+            None => {}
+        }
+    }
+
+    fn open_file(&self, target: DiffTarget) {
+        // A click selects the row, which opens it, and then activates it: the second one finds the file open already.
+        if self.0.current.borrow().as_ref() == Some(&target) && self.0.panel.widget().is_visible() {
+            return;
+        }
+        self.0.current.replace(Some(target.clone()));
+        self.sync_selection();
+        self.0.placement.show();
+        self.0.panel.reading(&target);
+        if let Some(f) = self.0.open.borrow().as_ref() {
+            f(&target);
+        }
+    }
+
+    fn close(&self) {
+        self.0.current.take();
+        self.hide_panel();
+        self.sync_selection();
+    }
+
+    fn hide_panel(&self) {
+        self.0.placement.hide();
+        self.0.panel.forget();
+    }
+}
