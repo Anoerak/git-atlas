@@ -17,7 +17,8 @@ different on Linux.
    `atlas-gtk` is the window, and it brings the real HTTP transport (libsoup, already a dependency).
 5. **No notch.** The nearest surfaces, checked on his machine with `design/research/omarchy-check.sh`: a Quickshell plugin (QML,
    `omarchy plugin add`) for the counts and a panel, freedesktop notifications (the name is on the bus), a tray icon (a StatusNotifierHost
-   runs in the shell). Out of scope: Live Activities, widgets, Liquid Glass.
+   runs in the shell). Out of scope in this first draft, written by me and not decided by him: Live Activities, widgets, Liquid Glass.
+   He asked on 2026-12-23 where the notch, the Live Activities and the menu bar item stand, which reopens it: see item 16.
 6. **Tokens go to the Secret Service, never to a file.** One runs on his Omarchy machine (gnome-keyring, `org.freedesktop.secrets`); whether it is
    unlocked at login was not checked. It is reached through libsecret, called by hand (his choice, 2026-12-23): three password calls and a
    schema, in `atlas-gtk/src/github/secret.rs`, so nothing was downloaded. On a machine with none, the fallback is his decision.
@@ -215,11 +216,25 @@ different on Linux.
      nothing. Quit (Ctrl+Q, the menu, `gapplication action dev.gitatlas.GitAtlas quit`) ends the app even when held, and SIGTERM, SIGINT
      and SIGHUP do the same, once: a login session ends with SIGTERM, and the feed then says `running: false`. A closed window leaves the
      registry, so a repository opened again gets a new window. Done 2026-12-23.
-  3. The notices: the five of `notification-plan.swift` (operation stopped, review requested, checks failed, merged, push finished)
-     through GLib's notification, which the shell's daemon takes with its buttons; skipped when the window is in front; a click opens the
-     pull request or the repository in the running app (which needs `git-atlas` to accept a pull request, item 14 below).
+  3. The notices (done 2026-12-23): the notices of `notification-plan.swift` through GLib's notification, which the shell's
+     daemon takes with its buttons; skipped when a window of the app has the focus; a click opens the pull request or the repository in
+     the running app. Scope, as I read the macOS app: four are sent. A merge, rebase, cherry-pick or revert that stops with files in
+     conflict (urgent, with "Open in VS Code" and "Show in graph", never an abort or a continue); a review asked of him; checks turning
+     failing on a pull request of his; a pull request of his that left the open list and was merged. The fifth, "push finished", has its
+     text and a test in the Kit but nothing in the macOS app raises it (`pushFinished` is built nowhere outside the plan and its test; the
+     push tracker only makes the pull requests be read faster for two minutes), so its text is ported here and its trigger is not built.
+     His call whether it should be. Core, in `atlas-github` (18 tests in the two modules, the macOS cases ported, and 2 for `scope_of` and `watched`): `notice_events` (the pull request
+     tracker, where the first load only remembers, and the operation tracker, which announces an operation when it stops with a conflict
+     and not when the repository was first seen with one) and `notice_plan` (texts, levels, targets; a target travels as `kind|value` in
+     the parameter of an action and an unknown kind is refused). App, in `atlas-gtk`: the pull request models and the status reads of the
+     open repositories feed the trackers; a notice is a `gio::Notification` (urgent, normal, low for the three levels) whose default
+     action and buttons are application actions carrying the target; a click shows the repository window at the Changes or the graph, the
+     pull requests page with that pull request locked, `code <folder>` for the editor, or the link. One row, "Send notifications", in a
+     new Notifications pane, on at first as on macOS (his call, since the 4.2 rows were off at first). Not built: "Quiet for 1 hour", the
+     push notice and the `gitatlas://` link (item 14), which only a click from another process needs.
   4. The Quickshell plugin: a bar widget with the count (urgent when something needs him) and a card with what needs him; first checked
-     with `omarchy plugin validate` and `omarchy agent look plugin`, put on his bar only when he says so.
+     with `omarchy plugin validate` and `omarchy agent look plugin`, put on his bar only when he says so. Reopened by him on 2026-12-23 (item 16): he wants a notch-like widget with live
+     activities, so what it holds is settled with him before it is built.
   5. Later: a tray icon for desktops without the Omarchy shell (needs a D-Bus crate, so his OK first).
 - **L5, write actions** as on macOS: branches, merge, rebase, release notes, where did this go, continuing and aborting an operation;
   Copilot commit messages through the `copilot` command line tool. (Stage, unstage and commit were done in L2 step 4.)
@@ -297,19 +312,45 @@ L6 (packaging).
     settings (the message itself is in L5).
 11. **Repositories in one place.** macOS lists every repository in its sidebar with its change count, "Remove from Git Atlas", "Open
     Repository" at the foot and "scan a folder" (three levels). Linux has a window for each and the restore; there is no way to see or
-    switch between the repositories that are open except the compositor.
+    switch between the repositories that are open except the compositor. He asked on 2026-12-23 to open several repositories in the same
+    window, as macOS does. What is true in the code: `Ui` is "one repository window" (`window.rs`, 372 lines) and holds the
+    `adw::ApplicationWindow` together with the pages of one repository; `Registry` maps a repository folder to a window; `open` shows a
+    repository in the window that has it, else in an empty window, else in a new one; the pull request and inbox models are shared by the
+    process, and the pull requests and the inbox are pages of each window. So the work is to split the window from the view of one
+    repository (a sidebar list as on macOS, or tabs), with the reader and watcher of a repository bound to its view and not to the window,
+    and to give the keys, the status line, the restore (it stores one folder per window) and the notice clicks a meaning for a window
+    that holds several. Not checked: how much of `Ui` is the window and how much the view beyond what is said here. A step of its own,
+    to propose after 4.3.
 12. **Go to Compare** (macOS Command 5) and **Open a repository** (Command O). Go to the lists, the inbox, the graph and the changes exist
     here (Ctrl+1 to Ctrl+4); the Open button has no shortcut.
 13. **The Welcome guide**, a first-run tour that opens again from the Help menu. Asked for by him, 2026-12-23: the tour mentions the
     cheat sheet (Ctrl+?), as Settings does since the cheat sheet was built.
 14. **`gitatlas://` links** that widgets, controls and the Live Activity use to open a repository or a pull request. The Linux
     counterpart is a URL scheme in the launcher entry.
-15. **Settings the plan has no row for:** (open at login is built, step 4.2) a menu bar item, notifications (whether to send), Live Activities, the notch
+15. **Settings the plan has no row for:** (open at login is built, step 4.2; whether to send notifications, step 4.3) a menu bar item, Live Activities, the notch
     (layout, hiding until something needs him, where there is no notch) and the Appearance choice. The read only Shortcuts pane is built as
     the cheat sheet, a dialog and not a pane.
-16. **The notch, Live Activities, the menu bar item, the widgets' snapshot and the notification engine** (five notices). L4 is one line
+16. **The notch, Live Activities, the menu bar item, the widgets' snapshot and the notification engine** (four of the five notices are built, step 4.3). L4 is one line
     for the Quickshell plugin and notifications; what the plugin shows (the notch has five tabs, among them the commit box) is not decided. The widgets' snapshot exists since
-    L4 step 4.1, as the feed.
+    L4 step 4.1, as the feed. Where it stands, read on 2026-12-23. macOS has five kinds of activity (an operation, a push, checks, a
+    merge, a review request), shown on the notch (flanks, strip, card) or in the menu bar, as its setting "activities in" says, and the
+    notch has tabs for the graph, the changes, the pull requests, the inbox and a commit box. Linux has the feed (the counts and the
+    lists, 4.1), the notices (a stop, a review, failing checks, a merge, 4.3) and background mode (4.2); nothing shows an activity
+    while it runs, and nothing shows the counts yet. What each piece becomes here, to put to him at 4.4 with the contents decided
+    then: the menu bar item is a bar widget with the count, urgent when something needs him, and a card of what needs him, read from
+    the feed (4.4; the Omarchy shell has the bar), and a tray icon where the shell is not Omarchy's (4.5, a D-Bus crate, his OK first);
+    the notch's tabs are not drawn, the card reads the feed and each row opens the app; Live Activities as cards that update while
+    something runs (a rebase at step 2 of 4, a push in progress, checks pending) need the feed to carry what is running, which it does
+    not (it has the counts and the lists), and the commit box in the card needs a way to send a command to the running app, which does
+    not exist (item 14 is the nearest). Costs and what each gives are to be put to him before any of it is built. He asked on 2026-12-23 for a Linux version of Live
+    Activities and for a notch built as a bar widget like the Omarchy ones: text that moves and activity icons in the bar, opening into
+    a card with the notch's tabs and options. What is true, read on 2026-12-23: the Omarchy media widget is a QML `BarWidget` of 333 lines
+    (a glyph, a clipped title that scrolls while a track plays, a card that opens on a click), weather and clock widgets exist as
+    `BarWidget.qml` files of the same kind (listed, not read), and the Agents plugin is a `Panel.qml` of 4083 lines from the same kit.
+    So a widget with live text, icons and a card is the kind of thing that kit builds. Not checked: whether a card can hold what the
+    notch holds (a commit box with a text field, lists with menus, tabs) in the shell's `PopupCard` or `KeyboardPanel`. It also needs a way
+    to send a command to the running app: `gapplication action` reaches the app's actions (it quit the app in 4.2), and a command with
+    text in it, such as a commit message, would be a new action. This reopens step 4.4 and is put to him before it is built.
 17. **Other hosts: GitLab, Bitbucket, Gitea, Codeberg, Sourcehut.** Asked for by him, 2026-12-23 ("keep in mind that we will add"); he
     wrote GitBucket, which is another product, and confirmed on 2026-12-23 that he means Bitbucket. Neither the macOS app nor the extension
     has an account layer for another host, so this is new work on all three. What is true in the Linux code today: the token is found in
@@ -344,7 +385,7 @@ L6 (packaging).
     - Accounts: the account (the account dialog's own page, so there is one place that knows how to sign out; signed out, a row with
       "Sign in..." that opens that dialog), Refresh (the two intervals and "Local repositories: automatic"), sign in with the browser.
     - Shortcuts: the table of the cheat sheet, read only, from the same list, so the two cannot differ.
-    - Not shown yet: Notch (there is none on Linux; the Omarchy shell rows come with L4), Notifications (4.3), Repositories (item 11).
+    - Not shown yet: Notch (there is none on Linux; the Omarchy shell rows come with L4), Repositories (item 11); Notifications has its pane since 4.3.
     The arrows in the sidebar switch the pane at once, as on macOS; the lock rule is for lists that open something. Not checked: the
     look under the Omarchy theme next to the macOS board, which I cannot see.
 18. **Icon variants, chosen in Settings.** Asked for by him, 2026-12-23: several icons so the app fits each interface and distribution,
@@ -363,6 +404,16 @@ L6 (packaging).
     chosen (a choice in Settings, with a default taken from the desktop it runs on), whether a look can be a folder of files that a
     user adds (his "template" idea) and what such a file may do, and what Gittree's look is made of, which is read from its site and
     not yet written down. It belongs with items 18 and 19, which are also about how the app presents itself.
+21. **Context menus.** Asked about by him, 2026-12-23: no menu on a commit, a pull request, a change or an inbox notification. Read and
+    run: the pull request rows and the inbox rows have one, with the entries the macOS app has (pull requests: Open on GitHub, Show in
+    Graph where the repository is open, Copy Link, Copy Reference, Only This Repository, Only This Author; inbox: Open on GitHub, Done,
+    Mute, Copy Link, Only This Repository). A right click opened both with a real pointer (`xdotool` through Xwayland, the app on its X11
+    backend, 2026-12-23) and a left click locked the row. On Wayland no pointer could be injected here (the headless sway has no
+    pointer device, and `wlrctl` and `ydotool` are not installed), so a right click on Hyprland has not been seen; if it does nothing
+    there, that is a bug. The menus are mouse only: the Menu key and Shift+F10 open nothing. Missing: the commit menu and the menus of the
+    badges (items 3 and 4), the menu of a pinned commit in the sidebar (macOS: Edit Note, Unpin Commit), the rows of Changes (macOS has
+    expand and collapse for the folders of the tree; other entries not read), and Compare and the search hits (Show in Graph, Copy Hash).
+    The keyboard way in is a small change to propose first.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer

@@ -84,6 +84,15 @@ decides), and a second `--background` while it runs does nothing. Quit ends the 
 SIGINT and SIGHUP: the feed then says `running: false` and the open repositories are kept. With no window, `gapplication action
 dev.gitatlas.GitAtlas quit` ends it, and `git-atlas` again brings a window back.
 
+Notices: with Settings, Notifications, Send notifications on (it is at first), the app hands a banner to GLib, which gives it to the
+desktop's notification service (the Omarchy shell's own daemon takes it, with its buttons). Four things send one: a merge, rebase,
+cherry-pick or revert that stops with files in conflict, a review asked of you, the checks of a pull request of yours turning failing,
+and a pull request of yours that was merged. None is sent while a Git Atlas window has the focus, and the first read after a start or a
+sign-in only remembers what is there. A click on a banner shows the Changes page of the repository, or the pull request locked in the
+list that holds it (its page on GitHub when no list does, as for a merged one); the buttons open the editor (`code <folder>`, which
+needs VS Code's command in the PATH), the graph, GitHub or the checks. They work with no window open when the app is kept running. A
+push that finishes is not announced, and the macOS app does not announce it either.
+
 ## Settings
 
 The menu button in the header opens Settings (Ctrl+comma). They are kept in `$XDG_CONFIG_HOME/git-atlas/settings.ini` (usually
@@ -91,14 +100,15 @@ The menu button in the header opens Settings (Ctrl+comma). They are kept in `$XD
 
 The window is laid out as the macOS app's: a sidebar of panes on the left, the chosen pane on the right. The arrows in the sidebar switch
 the pane at once, Tab goes from the sidebar into the pane and back, and Escape closes the window. Under about 500 px wide the sidebar and the
-pane take turns (Return or a click opens a pane, Escape goes back to the list). A pane is there when it has rows, so the macOS panes Notch,
-Notifications and Repositories are not drawn empty; they come with the work that fills them.
+pane take turns (Return or a click opens a pane, Escape goes back to the list). A pane is there when it has rows, so the macOS panes Notch
+and Repositories are not drawn empty; they come with the work that fills them.
 
 | Pane | Setting | Does | Default |
 |---|---|---|---|
 | General | Gravatar pictures | See below | on |
 | General | Keep running when the last window closes | The pull requests, notifications and feed stay current with no window; see above | off |
 | General | Open at login | Writes `~/.config/autostart/dev.gitatlas.GitAtlas.desktop` with `--background`, or removes it. The switch shows whether that file is there and enabled, so it follows a file changed by hand | off |
+| Notifications | Send notifications | The banners of the notices above | on |
 | Git | Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
 | Git | Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
 | Git | Remote branches, Tags, Stashes | Whether the graph reads and shows them | on |
