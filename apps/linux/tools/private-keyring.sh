@@ -4,11 +4,15 @@
 set -eu
 [ $# -gt 0 ] || { echo "usage: $0 command [arguments]" >&2; exit 2; }
 home=$(mktemp -d)
-mkdir -m 700 "$home/run" "$home/data"
+mkdir -m 700 "$home/run" "$home/data" "$home/services"
 export XDG_RUNTIME_DIR=$home/run XDG_DATA_HOME=$home/data ATLAS_PRIVATE_KEYRING=1
 unset GNOME_KEYRING_CONTROL SSH_AUTH_SOCK WAYLAND_DISPLAY DISPLAY
 trap 'rm -rf "$home"' EXIT
-dbus-run-session -- bash -c '
+# The stock session config starts whatever /usr/share/dbus-1/services names, and there the desktop portal would start the desktop's own
+# file chooser, which aborts on this bus because it has no display. This bus gets a folder of its own with the secrets service alone.
+cp /usr/share/dbus-1/services/org.freedesktop.secrets.service "$home/services/" 2>/dev/null || true
+printf '<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">\n<busconfig>\n  <type>session</type>\n  <keep_umask/>\n  <listen>unix:tmpdir=/tmp</listen>\n  <auth>EXTERNAL</auth>\n  <servicedir>%s</servicedir>\n  <policy context="default">\n    <allow send_destination="*" eavesdrop="true"/>\n    <allow eavesdrop="true"/>\n    <allow own="*"/>\n  </policy>\n</busconfig>\n' "$home/services" > "$home/session.conf"
+dbus-run-session --config-file="$home/session.conf" -- bash -c '
   set -eu
   printf "throwaway" | gnome-keyring-daemon --foreground --login --components=secrets >/dev/null &
   daemon=$!
