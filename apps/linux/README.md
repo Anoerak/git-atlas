@@ -40,7 +40,9 @@ its time, the files as a tree or a list), with Open on GitHub, Show in Graph and
   cleaned HTML read into blocks, and the patch of each file.
 - `crates/atlas-gtk`: the `git-atlas` binary, GTK4 and libadwaita (libadwaita follows the system light or dark setting).
 - `data/`: the `.desktop` launcher entry and the icon, both named by the app id `dev.gitatlas.GitAtlas`.
-- `tools/private-keyring.sh`: runs a command on a private session bus with a keyring of its own, for the tests of the token store.
+- `tools/private-keyring.sh`: runs a command on a private session bus with a keyring of its own, for the tests of the token store. The bus
+  starts the secrets service and nothing else from `/usr/share/dbus-1/services`: the desktop portal and its file chooser are out of reach
+  of a test, so a test cannot start the desktop's own programs.
 - `tools/dump-pull-detail.mts`: prints how the extension's mapper reads the stand-in server's pull request details and some odd nodes, for the
   parity test (read only, needs node).
 - `tools/dump-pull-conversation.mts`: the same for the conversations (read only, needs node).
