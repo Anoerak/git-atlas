@@ -272,11 +272,10 @@ L6 (packaging).
     for the Quickshell plugin and notifications; what the plugin shows (the notch has five tabs, among them the commit box) is not decided.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
-mouse." Not scheduled yet, and not built. What the code says today (read, not run): a click on another row replaces the selected
-commit, and the column of its details follows; a click on a ref in the sidebar selects that commit; a read of the repository puts the
-selected commit back (`select_quiet`) when it is still shown; the focus on a branch ends with Escape, "Clear focus", or when the branch
-is gone. The macOS pin (key P, with a note, kept per repository) is the nearest thing there. Two readings to settle with him: the
-selected commit that the details column shows, or the focus on a branch that fades the other commits.
+mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer
+and the arrow keys only move a highlight; the locked row keeps a border while the highlight is elsewhere, and the details follow the
+lock only. Built for the graph, the pull request lists, the inbox, the Changes list and the files of a commit and of a pull request. Not built: Compare, which does not exist yet and must follow the rule when it does. The macOS pin
+(key P) and the focus on a branch are separate things and unchanged.
 
 **Where the Linux app differs on purpose:** a window for each repository where macOS has one window; the lists and the inbox are rows of
 each window's sidebar, with the inbox as one row and its three tabs on the page, where macOS has "Unread" and "All notifications" rows;

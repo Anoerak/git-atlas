@@ -1,7 +1,7 @@
 //! The inbox table: a header to sort by, the days and the threads below it, a menu on the right button, and the keys D and M for the
 //! thread that is selected. The selection stays on its thread while the list changes under it.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -12,6 +12,7 @@ use super::row_view::{DOT_WIDTH, InboxRow, REASON_WIDTH, TYPE_WIDTH};
 use super::rows::{Entry, Order, Sort};
 use crate::pulls::look::{REPO_WIDTH, UPDATED_WIDTH};
 use crate::pulls::row_view::text;
+use crate::lock::{self, Views};
 use crate::splice::splice_store;
 
 /// What the table asks the window to do.
@@ -23,8 +24,8 @@ pub struct Callbacks {
     pub done: Rc<dyn Fn(&Notification)>,
     pub mute: Rc<dyn Fn(&Notification)>,
     pub only_repo: Rc<dyn Fn(&str)>,
-    /// The selected thread changed, or went.
-    pub selected: Rc<dyn Fn()>,
+    /// The locked thread changed, or went.
+    pub locked: Rc<dyn Fn()>,
 }
 
 // The column, its title (empty for the two that are a dot and an icon), what it is called when pointed at, and its width (0 takes the rest).
@@ -49,9 +50,19 @@ pub struct InboxTable {
     selection: gtk::SingleSelection,
     shown: Rc<RefCell<Vec<Entry>>>,
     heads: Rc<Vec<(Sort, gtk::Label)>>,
-    picked: Rc<RefCell<Option<String>>>,
-    restoring: Rc<Cell<bool>>,
+    views: Views<InboxRow>,
+    // The id of the locked thread, the one the inspector shows. The selection of the list is only the highlight that follows the
+    // pointer and the keys, and D and M act on it.
+    locked: Rc<RefCell<Option<String>>>,
     callbacks: Callbacks,
+}
+
+fn is_locked(entry: &Entry, locked: Option<&str>) -> bool {
+    matches!(entry, Entry::Thread { item, .. } if Some(item.id.as_str()) == locked)
+}
+
+fn mark_rows(views: &Views<InboxRow>, locked: Option<&str>) {
+    views.each(|row| lock::mark(row, row.entry().is_some_and(|entry| is_locked(&entry, locked))));
 }
 
 fn header(callbacks: &Callbacks) -> (gtk::Box, Vec<(Sort, gtk::Label)>) {
@@ -131,15 +142,16 @@ impl InboxTable {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
         let shown: Rc<RefCell<Vec<Entry>>> = Rc::default();
-        let picked: Rc<RefCell<Option<String>>> = Rc::default();
-        let restoring = Rc::new(Cell::new(false));
+        let locked: Rc<RefCell<Option<String>>> = Rc::default();
+        let views: Views<InboxRow> = Views::default();
         let target: Rc<RefCell<Option<Notification>>> = Rc::default();
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_setup({
-            let (callbacks, target) = (callbacks.clone(), target.clone());
+            let (callbacks, target, views) = (callbacks.clone(), target.clone(), views.clone());
             move |_, item| {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
                 let row = InboxRow::new();
+                views.add(&row);
                 let left = gtk::GestureClick::builder().button(1).build();
                 left.connect_pressed({
                     let (row, toggle) = (row.downgrade(), callbacks.toggle_group.clone());
@@ -163,15 +175,20 @@ impl InboxTable {
                 item.set_child(Some(&row));
             }
         });
-        factory.connect_bind(|_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
-            let (Some(row), Some(object)) = (item.child().and_downcast::<InboxRow>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
-            let entry = object.borrow::<Entry>().clone();
-            item.set_selectable(matches!(entry, Entry::Thread { .. }));
-            item.set_activatable(matches!(entry, Entry::Thread { .. }));
-            row.bind(&entry, now_ms());
+        factory.connect_bind({
+            let locked = locked.clone();
+            move |_, item| {
+                let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+                let (Some(row), Some(object)) = (item.child().and_downcast::<InboxRow>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
+                let entry = object.borrow::<Entry>().clone();
+                item.set_selectable(matches!(entry, Entry::Thread { .. }));
+                item.set_activatable(matches!(entry, Entry::Thread { .. }));
+                row.bind(&entry, now_ms());
+                lock::mark(&row, is_locked(&entry, locked.borrow().as_deref()));
+            }
         });
-        let list = gtk::ListView::builder().model(&selection).factory(&factory).css_classes(["pull-list"]).build();
+        // A press on a line, or Return on it, locks it: the inspector shows that thread.
+        let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).css_classes(["pull-list"]).build();
         let thread_at = {
             let shown = shown.clone();
             move |position: u32| match shown.borrow().get(position as usize) {
@@ -180,21 +197,14 @@ impl InboxTable {
             }
         };
         list.connect_activate({
-            let (thread_at, open) = (thread_at.clone(), callbacks.open.clone());
+            let (thread_at, locked, views, changed) = (thread_at.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
             move |_, position| {
-                if let Some(item) = thread_at(position) {
-                    open(&item);
-                }
-            }
-        });
-        selection.connect_selected_notify({
-            let (picked, restoring, changed) = (picked.clone(), restoring.clone(), callbacks.selected.clone());
-            let thread_at = thread_at.clone();
-            move |selection| {
-                if restoring.get() {
+                let Some(item) = thread_at(position) else { return };
+                if locked.borrow().as_deref() == Some(item.id.as_str()) {
                     return;
                 }
-                picked.replace(thread_at(selection.selected()).map(|item| item.id));
+                locked.replace(Some(item.id));
+                mark_rows(&views, locked.borrow().as_deref());
                 changed();
             }
         });
@@ -221,40 +231,43 @@ impl InboxTable {
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         root.append(&head);
         root.append(&scroll);
-        Self { root, list, store, selection, shown, heads: Rc::new(heads), picked, restoring, callbacks }
+        Self { root, list, store, selection, shown, heads: Rc::new(heads), views, locked, callbacks }
     }
 
     pub fn widget(&self) -> &gtk::Box {
         &self.root
     }
 
-    /// Puts the keyboard on the list, so that the arrow keys, Return, D and M act on it.
+    /// Puts the keyboard on the list: the arrow keys move the highlight, Return locks the highlighted thread, and D and M act on it.
     pub fn focus(&self) {
         self.list.grab_focus();
     }
 
-    /// The thread that is selected, if one is.
-    pub fn selected(&self) -> Option<Notification> {
-        let id = self.picked.borrow().clone()?;
+    /// The thread that is locked, if one is.
+    pub fn locked(&self) -> Option<Notification> {
+        let id = self.locked.borrow().clone()?;
         self.shown.borrow().iter().find_map(|entry| match entry {
             Entry::Thread { item, .. } if item.id == id => Some((**item).clone()),
             _ => None,
         })
     }
 
-    /// Shows `entries`, changing only the lines that differ so that the list keeps its place, keeps the selection on its thread, and marks
-    /// the sorting column.
+    /// Shows `entries`, changing only the lines that differ so that the list keeps its place, keeps the highlight and the lock on their
+    /// threads, and marks the sorting column.
     pub fn set(&self, entries: Vec<Entry>, order: Order) {
-        let keep = self.picked.borrow().clone();
-        self.restoring.set(true);
+        let cursor = match self.shown.borrow().get(self.selection.selected() as usize) {
+            Some(Entry::Thread { item, .. }) => Some(item.id.clone()),
+            _ => None,
+        };
+        let kept = self.locked.borrow().clone();
         splice_store(&self.store, &mut self.shown.borrow_mut(), entries);
-        let position = keep.as_ref().and_then(|id| self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Thread { item, .. } if item.id == *id)));
-        self.selection.set_selected(position.map_or(gtk::INVALID_LIST_POSITION, |at| at as u32));
-        self.restoring.set(false);
-        if keep.is_some() && position.is_none() {
-            self.picked.replace(None);
-            (self.callbacks.selected)();
+        let at = |id: &Option<String>| id.as_ref().and_then(|id| self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Thread { item, .. } if item.id == *id)));
+        self.selection.set_selected(at(&cursor).map_or(gtk::INVALID_LIST_POSITION, |at| at as u32));
+        if kept.is_some() && at(&kept).is_none() {
+            self.locked.replace(None);
+            (self.callbacks.locked)();
         }
+        mark_rows(&self.views, self.locked.borrow().as_deref());
         for (sort, label) in self.heads.iter() {
             let base = COLUMNS.iter().find(|(known, ..)| known == sort).map_or("", |(_, title, ..)| *title);
             label.set_label(&if *sort == order.sort { format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }).trim().to_string() } else { base.to_string() });

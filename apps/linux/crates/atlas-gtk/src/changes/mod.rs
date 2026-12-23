@@ -10,15 +10,17 @@ mod staging;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use atlas_core::diff_model::{DiffTarget, FileDiff, change_count, refresh_target};
+use atlas_core::diff_model::{ChangeGroup, DiffTarget, FileDiff, change_count, refresh_target};
 use atlas_core::status::ParsedStatus;
 use entries::{Closed, Entry, Mode, entries, folder_key};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use crate::commit_box::CommitBox;
+use crate::cursor::Cursor;
 use crate::diff::DiffPanel;
 use crate::graph::MAX_WIDTH;
+use crate::lock::Marks;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
 use placement::{LIST_MIN, PANEL_MIN, Placement};
@@ -50,10 +52,24 @@ struct Inner {
     asks: staging::Callback,
     stage: StageCallback,
     placement: Placement,
-    // While above zero, a change of the selection is ours or GTK's own adjustment to changed rows, not the user's.
-    quiet: Cell<u32>,
+    // The highlighted file, kept by its key across the rows being replaced. The lock is `current`: the file whose diff is open.
+    cursor: Rc<Cursor>,
+    marks: Marks,
+    locked: Rc<RefCell<Option<String>>>,
     // A file that moved to another group is scrolled to once the rows have been laid out.
     reveal: Cell<bool>,
+}
+
+// A file of a group, as one string: the same path is in two groups when it is staged and changed again.
+fn file_key(group: ChangeGroup, path: &str) -> String {
+    format!("{}\t{path}", group.title())
+}
+
+fn key_of(entry: &Entry) -> Option<String> {
+    match entry {
+        Entry::File { group, file, .. } => Some(file_key(*group, &file.path)),
+        _ => None,
+    }
 }
 
 fn toolbar(tree: &gtk::ToggleButton, list: &gtk::ToggleButton) -> gtk::Box {
@@ -72,16 +88,22 @@ impl ChangesPage {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
         let asks = staging::Callback::default();
+        let (marks, locked, cursor) = (Marks::default(), Rc::<RefCell<Option<String>>>::default(), Cursor::new());
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_bind({
-            let asks = asks.clone();
+            let (asks, marks, locked) = (asks.clone(), marks.clone(), locked.clone());
             move |_, item| {
             let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
             let Some(object) = item.item().and_downcast::<glib::BoxedAnyObject>() else { return };
             let entry = object.borrow::<Entry>();
-            // Headers and folders fold when pressed; only a file is selected.
+            // Headers and folders fold when pressed; only a file is selected, and a press or Return locks it.
             item.set_selectable(matches!(*entry, Entry::File { .. }));
-            item.set_child(Some(&row::build(&entry, &asks)));
+            let line = row::build(&entry, &asks);
+            let child: gtk::Widget = match key_of(&entry) {
+                Some(key) => marks.frame(&line, &key, locked.borrow().as_deref()).upcast(),
+                None => line.upcast(),
+            };
+            item.set_child(Some(&child));
             }
         });
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
@@ -139,7 +161,9 @@ impl ChangesPage {
             asks,
             stage: Rc::default(),
             placement,
-            quiet: Cell::new(0),
+            cursor,
+            marks,
+            locked,
             reveal: Cell::new(false),
         }));
         page.wire(&list, &tree, &flat);
@@ -165,18 +189,10 @@ impl ChangesPage {
             let page = self.clone();
             move |_, position| page.activate(position)
         });
-        // Moving the selection, with the arrow keys or a click, opens that file: the highlighted row is always the one in the panel.
-        inner.selection.connect_selected_notify({
-            let page = self.clone();
-            move |selection| {
-                if page.0.quiet.get() > 0 {
-                    return;
-                }
-                let entry = page.0.shown.borrow().get(selection.selected() as usize).cloned();
-                if let Some(Entry::File { group, file, .. }) = entry {
-                    page.open_file(group.target(file));
-                }
-            }
+        // The arrow keys and the pointer only highlight a file; a press, or Return, opens it, and that locks it.
+        inner.cursor.watch(&inner.selection, {
+            let weak = Rc::downgrade(&self.0);
+            move |position| weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).and_then(key_of))
         });
         flat.connect_toggled({
             let page = self.clone();
@@ -289,6 +305,7 @@ impl ChangesPage {
         }
         self.0.status.replace(status.clone());
         self.0.commit.set_status(status);
+        let before = self.current_key();
         let followed = self.0.current.borrow().as_ref().map(|current| (current.group(), refresh_target(status, current)));
         let mut moved = false;
         match followed {
@@ -299,10 +316,34 @@ impl ChangesPage {
             Some((_, None)) => self.hide_panel(),
             None => {}
         }
+        // A highlight on the open file goes with it to the group it moved to.
+        let after = self.current_key();
+        if before != after && self.0.cursor.key() == before {
+            self.0.cursor.set(after);
+        }
+        self.mark_current();
         self.0.stack.set_visible_child_name(if change_count(status) == 0 { "none" } else { "list" });
         // A file that moved to another group may be out of sight; a refresh that moved nothing leaves the scrolling alone.
         self.0.reveal.set(moved);
         self.rebuild();
+    }
+
+    fn current_key(&self) -> Option<String> {
+        let current = self.0.current.borrow();
+        let target = current.as_ref()?;
+        Some(file_key(target.group()?, &target.file().path))
+    }
+
+    // The border goes on the row of the open file.
+    fn mark_current(&self) {
+        let key = self.current_key();
+        self.0.locked.replace(key.clone());
+        self.0.marks.lock(key.as_deref());
+    }
+
+    fn restore_cursor(&self) {
+        let shown = self.0.shown.borrow();
+        self.0.cursor.restore(&self.0.selection, |key| shown.iter().position(|entry| key_of(entry).as_deref() == Some(key)));
     }
 
     fn position_of_current(&self) -> Option<usize> {
@@ -322,30 +363,18 @@ impl ChangesPage {
         let list = entries(&self.0.status.borrow(), self.0.mode.get(), &self.0.closed.borrow());
         // The selection model reports its own adjustment to the changed rows from inside the splice, and GTK adjusts the selection
         // and the focus again when it lays the rows out, after this call: until then no selection counts as the user's, and once
-        // the layout is done the selection is put on the open file again.
-        self.0.quiet.set(self.0.quiet.get() + 1);
+        // the layout is done the highlight is put on its file again.
+        self.0.cursor.hush();
         splice_store(&self.0.store, &mut self.0.shown.borrow_mut(), list);
-        self.sync_selection();
+        self.restore_cursor();
         let page = self.clone();
         glib::idle_add_local_once(move || {
-            page.sync_selection();
+            page.restore_cursor();
             if page.0.reveal.replace(false) && let Some(index) = page.position_of_current() {
                 page.0.list.scroll_to(index as u32, gtk::ListScrollFlags::NONE, None);
             }
-            page.0.quiet.set(page.0.quiet.get() - 1);
+            page.0.cursor.unhush();
         });
-    }
-
-    // The selected row is the one of the open file, wherever the rows moved to.
-    fn sync_selection(&self) {
-        self.0.quiet.set(self.0.quiet.get() + 1);
-        match self.position_of_current() {
-            Some(index) => self.0.selection.set_selected(index as u32),
-            None => {
-                self.0.selection.unselect_all();
-            }
-        }
-        self.0.quiet.set(self.0.quiet.get() - 1);
     }
 
     fn activate(&self, position: u32) {
@@ -378,12 +407,12 @@ impl ChangesPage {
     }
 
     fn open_file(&self, target: DiffTarget) {
-        // A click selects the row, which opens it, and then activates it: the second one finds the file open already.
+        // Pressing the file that is open changes nothing.
         if self.0.current.borrow().as_ref() == Some(&target) && self.0.panel.widget().is_visible() {
             return;
         }
         self.0.current.replace(Some(target.clone()));
-        self.sync_selection();
+        self.mark_current();
         self.0.placement.show();
         self.0.panel.reading(&target);
         if let Some(f) = self.0.open.borrow().as_ref() {
@@ -394,7 +423,7 @@ impl ChangesPage {
     fn close(&self) {
         self.0.current.take();
         self.hide_panel();
-        self.sync_selection();
+        self.mark_current();
     }
 
     fn hide_panel(&self) {

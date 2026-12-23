@@ -116,7 +116,7 @@ impl InboxPage {
                 let slot = slot.clone();
                 move |repo| with(&slot, |page| page.only_repo(repo))
             }),
-            selected: Rc::new({
+            locked: Rc::new({
                 let slot = slot.clone();
                 move || with(&slot, InboxPage::buttons)
             }),
@@ -222,7 +222,7 @@ impl InboxPage {
             let slot = slot.clone();
             button.connect_clicked(move |_| {
                 with(&slot, |page| {
-                    if let Some(item) = page.table.selected() {
+                    if let Some(item) = page.table.locked() {
                         page.model.done(std::slice::from_ref(&item.id), mute);
                     }
                 })
@@ -232,7 +232,7 @@ impl InboxPage {
             let slot = slot.clone();
             move |_| {
                 with(&slot, |page| {
-                    if let Some(item) = page.table.selected() {
+                    if let Some(item) = page.table.locked() {
                         page.model.open(&item.id);
                     }
                 })
@@ -290,7 +290,7 @@ impl InboxPage {
     }
 
     fn buttons(&self) {
-        let chosen = self.table.selected().is_some();
+        let chosen = self.table.locked().is_some();
         for button in [&self.open, &self.done, &self.mute] {
             button.set_sensitive(chosen);
         }
@@ -300,13 +300,13 @@ impl InboxPage {
         }
     }
 
-    /// The thread that is selected, if one is.
-    pub fn selected(&self) -> Option<Notification> {
-        self.table.selected()
+    /// The thread that is locked, if one is.
+    pub fn locked(&self) -> Option<Notification> {
+        self.table.locked()
     }
 
-    /// Calls `f` when the selected thread changes or goes.
-    pub fn connect_selected(&self, f: impl Fn() + 'static) {
+    /// Calls `f` when the locked thread changes or goes.
+    pub fn connect_locked(&self, f: impl Fn() + 'static) {
         self.picked.replace(Some(Rc::new(f)));
     }
 
