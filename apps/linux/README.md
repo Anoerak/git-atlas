@@ -31,10 +31,11 @@ and the refs of the repository (Graph is Ctrl+3, Changes Ctrl+4). A list shows t
 filter bar and a search, and the header's status line starts with the counts. The inbox (Ctrl+2): the notifications read every minute by default, in three tabs (unread, all by day, participating) with filters and a
 search; a thread is opened, finished (D) or muted (M), and the unread count shows beside the lists. A column at the right of both
 tables shows the locked pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
-its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. Every shortcut is in one list, the cheat sheet: Ctrl+? , Keyboard Shortcuts in the main menu, or the Keyboard row of Settings. The
+its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. Every shortcut is in one list, the cheat sheet: Ctrl+? , Keyboard Shortcuts in the main menu, or the Shortcuts pane of Settings. The
 panels have keys: Ctrl+B or F9 for the sidebar, Ctrl+I for the details beside the list (commit, pull request or thread), Ctrl+J for the
 diff or conversation under it, and Ctrl+M for the commit message box, from any page. A key shows the panel and puts the keyboard in it;
-pressed again with the keyboard inside, it hides the panel and goes back to the list. A launcher entry and an icon.
+pressed again with the keyboard inside, it hides the panel and goes back to the list. The app writes a small feed of what needs you and of the state of its open repositories to `feed.json` in its state folder
+(`~/.local/state/git-atlas/`), for the Omarchy shell to read; it holds no token. A launcher entry and an icon.
 
 ## Layout
 
@@ -82,15 +83,24 @@ stays, and Quit (Ctrl+Q, or in the main menu) keeps all of them. A folder that i
 The menu button in the header opens Settings (Ctrl+comma). They are kept in `$XDG_CONFIG_HOME/git-atlas/settings.ini` (usually
 `~/.config/git-atlas/settings.ini`), apply to every window at once, and a window that is open follows a change without a restart.
 
-| Setting | Does | Default |
-|---|---|---|
-| Remote branches, Tags, Stashes | Whether the graph reads and shows them | on |
-| First-parent only | Hides commits that were merged in from other branches | off |
-| Commits per page | The first read, and each press of "Show more commits" (50 to 5000) | 500 |
-| Changed files | List or tree on the Changes page (its own button changes it too) | tree |
-| Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
-| Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
-| Gravatar pictures | See below | on |
+The window is laid out as the macOS app's: a sidebar of panes on the left, the chosen pane on the right. The arrows in the sidebar switch
+the pane at once, Tab goes from the sidebar into the pane and back, and Escape closes the window. Under about 500 px wide the sidebar and the
+pane take turns (Return or a click opens a pane, Escape goes back to the list). A pane is there when it has rows, so the macOS panes Notch,
+Notifications and Repositories are not drawn empty; they come with the work that fills them.
+
+| Pane | Setting | Does | Default |
+|---|---|---|---|
+| General | Gravatar pictures | See below | on |
+| Git | Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
+| Git | Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
+| Git | Remote branches, Tags, Stashes | Whether the graph reads and shows them | on |
+| Git | First-parent only | Hides commits that were merged in from other branches | off |
+| Git | Commits per page | The first read, and each press of "Show more commits" (50 to 5000) | 500 |
+| Git | Changed files | List or tree on the Changes page (its own button changes it too) | tree |
+| Accounts | GitHub account | The account page of the sign-in dialog (who, host, when the token ends, the single sign-on link, Sign out); signed out, "Sign in..." opens the dialog | signed out |
+| Accounts | Refresh pull requests, Refresh notifications | How often GitHub is asked again (1 to 30 minutes, 1 to 10) | 5 minutes, 1 minute |
+| Accounts | OAuth app client ID | Turns on the sign-in with the browser | empty |
+| Shortcuts | the keys | Every key of the app, read only, from the table the cheat sheet uses | |
 
 The column of the selected commit has a button in the header (on at first, as on macOS). Its state is kept under `[window]` in the
 settings file. On a window narrower than 1000 px the column starts hidden and opens over the graph; that choice is not saved.

@@ -117,7 +117,8 @@ different on Linux.
     the hover card, Compare, search, and anything on a context menu.
   - Not scheduled yet, in no milestone below: Compare, hiding and pinning branches, opening a file in an editor, the hover card.
     Settings are added as the plan reaches what they control. The macOS look (capsules, spacing, row
-    styling) waits for his PNGs, and Liquid Glass has no GTK counterpart: the nearest is flat translucent shapes with the same sizes.
+    styling) was to wait for his PNGs; since 2026-12-23 the macOS code and the Gittree site (gittree.app) are the reference instead, his
+    decision, and Liquid Glass has no GTK counterpart: the nearest is flat translucent shapes with the same sizes.
   - Step 5, the macOS look. Pass 1 is done (2026-12-22): the status line (name, branch with its
     arrows in green and amber, an operation in amber, the changes, the age of the last fetch; the name and the age go below 820 px,
     and the age is worded again every 30 s); badges at radius 5, weight 600, 18 px high (they were 20) and a remote border at 0.55 of
@@ -185,7 +186,35 @@ different on Linux.
        shows the patch in place of the conversation, with a "Conversation" button to go back. Done 2026-12-23.
      - 5.4 The SSO action in the note and the main menu, and the device flow (an OAuth app client ID in Settings, as on macOS; the button
        appears only when one is set; the stand-in server answers the flow, so it is tested without an ID). Done 2026-12-23.
-- **L4, the Omarchy surface.** The Quickshell plugin and its feed, notifications. (Theme following moved to L1 step 2.)
+- **L4, the Omarchy surface.** The Quickshell plugin and its feed, notifications. (Theme following moved to L1 step 2.) Split into
+  steps (2026-12-23), each verified before the next. Read on this machine first: the `quickshell` process owns both
+  `org.freedesktop.Notifications` and the tray names; its notification daemon lists `actions`, `body`, `body-markup`,
+  `body-hyperlinks` and `persistence` as capabilities (so a notice can carry buttons, and a title must be escaped before it goes into a
+  body); Omarchy's own plugins take data from outside as JSON files under `~/.local/state/omarchy/<name>/` that a `FileView` watches
+  (the agents plugin does), which is also how the macOS widgets read the snapshot the app writes; `omarchy plugin validate` and
+  `omarchy agent look plugin` check a plugin without touching the running bar. The app quits when its last window closes, so with no
+  window nothing polls; that is step 2.
+  1. The feed. The app writes `feed.json` in its state folder (`$XDG_STATE_HOME/git-atlas/`, else `~/.local/state/git-atlas/`), the
+     file the plugin will watch. The format is the macOS `WidgetSnapshot` (version 1, the same key names, sorted): `generatedAt`
+     (ISO 8601), `signedIn`, `login`, `needs` (total, reviews, failing, changesRequested), `pulls` (8 at most: the review requests
+     first, then mine and the drafts), `inbox` (unread, reviewRequested, ciFailures), `threads` (the 6 newest unread), `repos` (name,
+     path, branch, ahead, behind, changes, staged, headHash, headSubject, fetchedAt, operation, step, total, conflicts, prNumber,
+     prChecks, prReview), plus `running`, which macOS has no need of. Left out on purpose: the graph rows and lane count (nothing on
+     the shell draws a graph) and the pending checks with their rows (they need the detail of each pull request, read only when one is
+     selected). The count is the existing `summarize_attention`, the order and the caps are `makeSnapshot`'s. The file is written
+     atomically (a temporary file in the same folder, then a rename), with mode 0600 since it holds pull request titles and repository
+     paths, and never a token. A write happens when the content changed (the time aside), at most once a second, and every 60 seconds
+     as a heartbeat, so that a reader can tell an app that is quiet from one that is gone (older than 3 minutes); a normal quit writes
+     `running: false` at the end. Checked against `snapshot-tests.swift` (the same fixtures, the same expected numbers) and by
+     reading the file in a headless sway against the stand-in server. Done 2026-12-23.
+  2. Background mode: the app keeps running when its last window closes, and starts at login (two rows in Settings; the defaults are his
+     to say). Without it the plugin and the notices only work while a window is open.
+  3. The notices: the five of `notification-plan.swift` (operation stopped, review requested, checks failed, merged, push finished)
+     through GLib's notification, which the shell's daemon takes with its buttons; skipped when the window is in front; a click opens the
+     pull request or the repository in the running app (which needs `git-atlas` to accept a pull request, item 14 below).
+  4. The Quickshell plugin: a bar widget with the count (urgent when something needs him) and a card with what needs him; first checked
+     with `omarchy plugin validate` and `omarchy agent look plugin`, put on his bar only when he says so.
+  5. Later: a tray icon for desktops without the Omarchy shell (needs a D-Bus crate, so his OK first).
 - **L5, write actions** as on macOS: branches, merge, rebase, release notes, where did this go, continuing and aborting an operation;
   Copilot commit messages through the `copilot` command line tool. (Stage, unstage and commit were done in L2 step 4.)
 - **L6, packaging.** A `PKGBUILD` for Arch (binary and source variants), an RPM and a Flatpak for Fedora, the same icon set as macOS in
@@ -199,7 +228,8 @@ different on Linux.
 - The window was seen on Hyprland on 2026-12-22. The error state, a repository with tags or ahead and behind, the dock
   icon and the launcher itself were not.
 - Theme following is done on the palette and the mode (L1 step 2). Not done: the macOS look itself (tokens, sizes, the status capsule), which
-  waits for the PNGs of the graph window, the pull request window and Settings. A theme switch changes gsettings in a detached retint that
+  takes its reference from the macOS code and the Gittree site (his decision of 2026-12-23, in place of the PNGs of the graph window, the
+  pull request window and Settings). A theme switch changes gsettings in a detached retint that
   runs after the screen has changed, which is why the window takes light or dark from the theme file instead.
 - The graph table has only been seen on headless sway with the cairo renderer. How GTK's GPU renderers draw the stroked paths on
   Hyprland is not known. Clicks and arrow keys on a row were not run (sway had no input devices): the selected row was seen through a
@@ -235,8 +265,8 @@ colour pickers, the commit details, the theme, Gravatar, part of Settings, the s
 inspector, the conversation and a file of a pull request, Go to the lists (Ctrl+1) and the inbox (Ctrl+2), and now the open repositories
 restored at start.
 
-**In the plan, not built:** L4 (the Quickshell plugin, its feed,
-notifications); L5 (branches, merge, rebase, release notes, where did this go, continuing or aborting an operation, the Copilot message);
+**In the plan, not built:** L4 (the feed is built; background mode, the notices, the
+Quickshell plugin and the tray icon are not); L5 (branches, merge, rebase, release notes, where did this go, continuing or aborting an operation, the Copilot message);
 L6 (packaging).
 
 **In no milestone** (each is in the macOS app):
@@ -272,9 +302,10 @@ L6 (packaging).
     (layout, hiding until something needs him, where there is no notch) and the Appearance choice. The read only Shortcuts pane is built as
     the cheat sheet, a dialog and not a pane.
 16. **The notch, Live Activities, the menu bar item, the widgets' snapshot and the notification engine** (five notices). L4 is one line
-    for the Quickshell plugin and notifications; what the plugin shows (the notch has five tabs, among them the commit box) is not decided.
+    for the Quickshell plugin and notifications; what the plugin shows (the notch has five tabs, among them the commit box) is not decided. The widgets' snapshot exists since
+    L4 step 4.1, as the feed.
 17. **Other hosts: GitLab, Bitbucket, Gitea, Codeberg, Sourcehut.** Asked for by him, 2026-12-23 ("keep in mind that we will add"); he
-    wrote GitBucket, which is another product, so Bitbucket is assumed until he says otherwise. Neither the macOS app nor the extension
+    wrote GitBucket, which is another product, and confirmed on 2026-12-23 that he means Bitbucket. Neither the macOS app nor the extension
     has an account layer for another host, so this is new work on all three. What is true in the Linux code today: the token is found in
     the Secret Service by two attributes, the app and the host, so another host needs no change of the key; nothing stores which kind of
     host it is (the settings keep `[github] host` and `client_id`); the crate `atlas-github`, the session, the account dialog and its
@@ -290,18 +321,41 @@ L6 (packaging).
     rejected the token" and "GitHub has no such pull request", and the single sign-on sentence. Each becomes the name of the host that is
     signed in ("Open on Codeberg"), or a neutral word where the text is about the account itself ("Account"). The words of the lists
     change too: GitLab calls a pull request a merge request.
-19. **The Settings window in the macOS layout.** Asked for by him, 2026-12-23: easier to use and to find things in. Read in the code:
-    macOS has a sidebar of panes (General, Notch, Notifications, Git, Accounts, Repositories, Shortcuts) with the chosen pane beside
-    it; Linux has one `AdwPreferencesDialog` with one page of seven groups (graph, Changes, diff, GitHub, sign in with the browser,
-    pictures, keyboard). Not read yet: which rows each macOS pane holds, so the mapping of the Linux rows onto the panes is not made.
-    The panes for the Notch and the Notifications wait for L4. Whether libadwaita's own pages in a preferences dialog or a sidebar of
-    my own gives the macOS look is not checked.
+19. **The Settings window in the macOS layout.** Built 2026-12-23. Asked for by him, 2026-12-23: easier to use and to find things in; high priority,
+    in his words "quite important". Read in the macOS code on 2026-12-23: a window of 760 by 640 with a sidebar of panes 170 wide and the
+    chosen pane beside it, and these panes:
+    General (Appearance, show in the menu bar, hide it until something needs me, Gravatar pictures, open at login), Notch (display,
+    what to do with no notch, open on hover or click, hover delay, Live Activities), Notifications (send notifications), Git (Diff,
+    hover cards, commit messages with Copilot, pull and push), Accounts (the GitHub account, Refresh, sign in with the browser),
+    Repositories (the open ones with Remove, Add Repository, Add a Folder of Repositories) and Shortcuts (the keys, read only).
+    Linux had one `AdwPreferencesDialog` page with seven groups. Decided for Linux: a sidebar of my own, an `AdwNavigationSplitView` in an
+    `AdwDialog`, because `AdwPreferencesDialog` has no sidebar (several pages give a switcher on top); it folds to one column under
+    500 sp. A pane shows only when it has rows, so none is empty:
+    - General: Gravatar pictures. Open at login and the tray icon join it in L4 (4.2, 4.5); Appearance waits for item 20.
+    - Git: Diff first, as on macOS, then Graph and Changes, which are Linux-only rows here because the graph has no toolbar yet (they
+      move when item 8 is built). Hover cards (9), Copilot (10) and pull and push (1) join it.
+    - Accounts: the account (the account dialog's own page, so there is one place that knows how to sign out; signed out, a row with
+      "Sign in..." that opens that dialog), Refresh (the two intervals and "Local repositories: automatic"), sign in with the browser.
+    - Shortcuts: the table of the cheat sheet, read only, from the same list, so the two cannot differ.
+    - Not shown yet: Notch (there is none on Linux; the Omarchy shell rows come with L4), Notifications (4.3), Repositories (item 11).
+    The arrows in the sidebar switch the pane at once, as on macOS; the lock rule is for lists that open something. Not checked: the
+    look under the Omarchy theme next to the macOS board, which I cannot see.
 18. **Icon variants, chosen in Settings.** Asked for by him, 2026-12-23: several icons so the app fits each interface and distribution,
     an Omarchy one for instance. Read in the code: one icon, `data/dev.gitatlas.GitAtlas.svg`, installed by `tools/install-user.sh` under
     the app id in the user's icon folder, and named by the launcher entry. Not verified, and to be checked before anything is built: what
     the Quickshell bar and the Hyprland window rules show for a window (the launcher entry's icon, or the icon of the window), whether a
     change made while the app runs reaches them, and whether a packaged install, which cannot write under `/usr/share`, can switch at
-    all. The artwork of the variants is his to supply or to approve.
+    all. His decision of 2026-12-23: the variants are made here, starting from the current icon, to fit the different distributions and
+    interfaces; he approves them when he sees them.
+20. **Selectable looks, a template system.** Asked for by him, 2026-12-23: if somebody wants Git Atlas to look like Gittree on Omarchy,
+    that is an option to choose, and so are other styles for Bazzite, Fedora or GNOME. The colours already follow the Omarchy theme (L1
+    step 2); a look is more than colours. What is true in the code today: one style sheet (`style.css`), the palette read from the
+    theme file with a fallback sheet in `theme/defaults.rs`, and widgets built in code (there are no UI files), so a look that only
+    changes the style sheet can change colours, sizes, radii and fonts but not the structure of a page. Not checked, and to settle before
+    anything is built: what a look holds (colours, sizes, radii, density, the icon set, the status capsule, the row layouts), how it is
+    chosen (a choice in Settings, with a default taken from the desktop it runs on), whether a look can be a folder of files that a
+    user adds (his "template" idea) and what such a file may do, and what Gittree's look is made of, which is read from its site and
+    not yet written down. It belongs with items 18 and 19, which are also about how the app presents itself.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer
