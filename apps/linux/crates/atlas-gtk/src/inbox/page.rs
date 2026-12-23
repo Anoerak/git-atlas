@@ -84,7 +84,7 @@ impl InboxPage {
         let clear = gtk::Button::builder().label("Clear").css_classes(["flat"]).visible(false).build();
         let mark_all = gtk::Button::builder().label("Mark all done").tooltip_text("Take everything this tab shows out of the inbox").build();
         let search = gtk::SearchEntry::builder().placeholder_text("Filter by title or repository").hexpand(true).halign(gtk::Align::End).width_chars(24).max_width_chars(28).build();
-        let bar = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar"]).build();
+        let bar = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar", "filter-row"]).build();
         for widget in [tab_box.upcast::<gtk::Widget>(), reasons.button.clone().upcast(), repos.button.clone().upcast(), clear.clone().upcast(), search.clone().upcast(), mark_all.clone().upcast()] {
             bar.append(&widget);
         }
