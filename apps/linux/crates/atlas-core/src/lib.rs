@@ -1,9 +1,57 @@
 //! Git logic for Git Atlas on Linux. No UI in this crate, so it builds and tests on any system with git.
+//! Its one dependency is libc, for signalling a process group.
 
+pub mod action_error;
+pub mod avatar_key;
+pub mod badges;
+pub mod cancel;
+pub mod commit;
+pub mod diff_model;
+pub mod focus;
 pub mod git;
+pub mod git_error;
+pub mod git_message;
+mod git_prefixes;
+pub mod gravatar;
+pub mod graph_filter;
+pub mod graph_model;
+pub mod graph_rows;
+pub mod lane_layout;
+pub mod fetch_time;
+pub mod file_tree;
+pub mod lane_paths;
+pub mod log_args;
+pub mod numstat;
+pub mod parse_diff;
+pub mod parse_log;
+pub mod operation;
+pub mod person;
+mod process;
+pub mod read_diff;
+pub mod read_graph;
 pub mod read_refs;
+pub mod rebase_progress;
 pub mod refs;
+pub mod repo_watcher;
+mod sha256;
+pub mod split_diff;
+pub mod stash;
+pub mod status;
+mod watch_dirs;
+mod watch_error;
+pub mod watch_filter;
+mod watch_ignore;
+mod watch_layout;
+pub mod worktree_actions;
 
-pub use git::{Git, GitError};
+pub use action_error::ActionError;
+pub use cancel::CancelToken;
+pub use git::{DEFAULT_TIMEOUT, Git, RunOptions};
+pub use git_error::{Failure, GitError};
+pub use graph_filter::{BranchFilter, GraphFilter};
+pub use graph_model::{GraphData, GraphRow, LaneSegment, RowLane, SegmentKind, WipSummary};
+pub use read_graph::{Snapshot, read_graph, read_graph_with_refs, read_snapshot};
+pub use repo_watcher::RepoWatcher;
+pub use watch_error::WatchError;
 pub use read_refs::{HeadInfo, RefsData, read_refs};
 pub use refs::{RefKind, RefRecord};

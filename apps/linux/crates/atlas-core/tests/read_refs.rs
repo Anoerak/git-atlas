@@ -33,7 +33,9 @@ impl Drop for Fixture {
 }
 
 fn sh(dir: &Path, args: &[&str]) -> String {
-    let output = Command::new("git")
+    let mut command = Command::new("git");
+    atlas_core::git::without_repo_env(&mut command);
+    let output = command
         .args(["-c", "user.name=Ada Lovelace", "-c", "user.email=ada@example.com"])
         .args(["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "protocol.file.allow=always"])
         .args(args)
