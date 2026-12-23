@@ -3,3 +3,7 @@ name = "atlas-core"
 version.workspace = true
 edition.workspace = true
 publish = false
+
+[dependencies]
+libc = "0.2"
+notify = { version = "8.2", default-features = false }
