@@ -69,6 +69,8 @@ pub fn open(ctx: &Ctx, path: &Path, into: Option<Ui>) {
         move |window| {
             cancel.cancel();
             ctx.session.closing(&ctx.registry, window);
+            // A closed window is not a window that shows the repository: with the app kept running, the next open must make a new one.
+            ctx.registry.clear(window);
             glib::Propagation::Proceed
         }
     });
