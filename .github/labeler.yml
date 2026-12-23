@@ -1,0 +1,31 @@
+# Labels by the files a pull request touches, and by the type in its branch name (user/type/module/...).
+vscode:
+  - changed-files:
+      - any-glob-to-any-file: apps/vscode/**
+macos:
+  - changed-files:
+      - any-glob-to-any-file: apps/macos/**
+linux:
+  - changed-files:
+      - any-glob-to-any-file: apps/linux/**
+internal:
+  - changed-files:
+      - any-glob-to-any-file: [kit/**, Makefile, kit.config.sh]
+ci:
+  - changed-files:
+      - any-glob-to-any-file: .github/**
+documentation:
+  - changed-files:
+      - any-glob-to-all-files: ['**/*.md']
+  - head-branch: ['/docs/']
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['**/package-lock.json', '**/Cargo.lock']
+enhancement:
+  - head-branch: ['/feature/']
+bug:
+  - head-branch: ['/bugfix/', '/hotfix/']
+refactor:
+  - head-branch: ['/refactor/']
+tests:
+  - head-branch: ['/test/']

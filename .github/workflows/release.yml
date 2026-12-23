@@ -1,0 +1,100 @@
+name: Release
+
+# Every push to main updates a draft with release notes for each app. When the push also raised an app's version and
+# that version has no tag yet, the release is published, which creates the tag. It can also be run by hand.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: App to publish now, at the version written in its files
+        type: choice
+        options: [none, vscode, macos, linux]
+        default: none
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release (${{ matrix.app }})
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        app: [vscode, macos, linux]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Read the version
+        id: version
+        env:
+          APP: ${{ matrix.app }}
+          BEFORE: ${{ github.event.before }}
+          ASKED: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          version_at() {
+            case $APP in
+              vscode) git show "$1:apps/vscode/package.json" | jq -r .version ;;
+              linux) git show "$1:apps/linux/Cargo.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | head -n 1 ;;
+              macos)
+                project=$(git show "$1:apps/macos/tools/gen-xcodeproj.py")
+                marketing=$(sed -n 's/.*"MARKETING_VERSION": "\(.*\)".*/\1/p' <<< "$project" | head -n 1)
+                build=$(sed -n 's/.*"CURRENT_PROJECT_VERSION": "\(.*\)".*/\1/p' <<< "$project" | head -n 1)
+                echo "$marketing-beta.$build" ;;
+            esac
+          }
+          version=$(version_at HEAD)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]] || { echo "::error::Unreadable version '$version'"; exit 1; }
+          tag=$APP-v$version
+          publish=false
+          if ! git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            previous=$(version_at "$BEFORE" 2> /dev/null || true)
+            if [[ $ASKED == "$APP" || ( -n $previous && $previous != "$version" ) ]]; then publish=true; fi
+          fi
+          { echo "version=$version"; echo "tag=$tag"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
+
+      - name: Update the draft
+        if: steps.version.outputs.publish == 'false'
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
+        with:
+          config-name: release-drafter-${{ matrix.app }}.yml
+
+      - name: Publish the release and its tag
+        if: steps.version.outputs.publish == 'true'
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
+        with:
+          config-name: release-drafter-${{ matrix.app }}.yml
+          version: ${{ steps.version.outputs.version }}
+          tag: ${{ steps.version.outputs.tag }}
+          commitish: ${{ github.sha }}
+          publish: true
+          latest: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.app == 'vscode' && steps.version.outputs.publish == 'true'
+        with:
+          node-version: 26
+      - name: Attach the .vsix
+        if: matrix.app == 'vscode' && steps.version.outputs.publish == 'true'
+        working-directory: apps/vscode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run package
+          gh release upload "$TAG" ./*.vsix --clobber
