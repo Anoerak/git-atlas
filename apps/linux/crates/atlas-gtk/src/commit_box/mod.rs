@@ -1,0 +1,265 @@
+//! The bar under the Changes list: the message, what it commits to, Amend and the Commit button. While a merge, rebase, cherry-pick
+//! or revert is stopped, a note takes the place of the message and the button.
+
+mod notes;
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use adw::prelude::*;
+use atlas_core::commit::short_hash;
+use atlas_core::status::ParsedStatus;
+use gtk::gdk;
+use notes::{FailureNote, OperationNote};
+
+use crate::graph::MAX_WIDTH;
+
+type OnCommit = Rc<RefCell<Option<Box<dyn Fn(String, bool)>>>>;
+type OnAmend = Rc<RefCell<Option<Box<dyn Fn(bool)>>>>;
+
+#[derive(Clone)]
+pub struct CommitBox(Rc<Inner>);
+
+struct Inner {
+    widget: gtk::Box,
+    form: gtk::Stack,
+    buffer: gtk::TextBuffer,
+    placeholder: gtk::Label,
+    context: gtk::Label,
+    amend: gtk::CheckButton,
+    running: gtk::Box,
+    running_label: gtk::Label,
+    submit: gtk::Button,
+    operation: OperationNote,
+    failure: FailureNote,
+    staged: Cell<usize>,
+    busy: Cell<bool>,
+    // While the box changes the Amend check itself, its handler stays quiet.
+    silent: Cell<bool>,
+    on_commit: OnCommit,
+    on_amend: OnAmend,
+}
+
+fn field() -> (gtk::Overlay, gtk::TextView, gtk::Label) {
+    let view = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).top_margin(6).bottom_margin(6).left_margin(8).right_margin(8).build();
+    let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).min_content_height(54).max_content_height(54).child(&view).build();
+    scroller.add_css_class("commit-message");
+    let placeholder = gtk::Label::builder().label("Message (Ctrl+Enter to commit)").halign(gtk::Align::Start).valign(gtk::Align::Start).margin_start(8).margin_top(6).build();
+    placeholder.add_css_class("commit-placeholder");
+    placeholder.set_can_target(false);
+    let overlay = gtk::Overlay::builder().child(&scroller).build();
+    overlay.add_overlay(&placeholder);
+    (overlay, view, placeholder)
+}
+
+impl CommitBox {
+    pub fn new() -> Self {
+        let (overlay, view, placeholder) = field();
+        let context = gtk::Label::builder().xalign(0.0).css_classes(["commit-context"]).build();
+        let amend = gtk::CheckButton::builder().label("Amend previous commit").build();
+        let left = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).hexpand(true).valign(gtk::Align::Center).build();
+        left.append(&context);
+        left.append(&amend);
+        let spinner = gtk::Spinner::builder().spinning(true).build();
+        let running_label = gtk::Label::builder().css_classes(["dim-label"]).build();
+        let running = gtk::Box::builder().spacing(6).valign(gtk::Align::Center).visible(false).build();
+        running.append(&spinner);
+        running.append(&running_label);
+        let submit = gtk::Button::builder().label("Commit").valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
+        let footer = gtk::Box::builder().spacing(12).build();
+        footer.append(&left);
+        footer.append(&running);
+        footer.append(&submit);
+        let message = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).build();
+        message.append(&overlay);
+        message.append(&footer);
+
+        let (operation, failure) = (OperationNote::new(), FailureNote::new());
+        let form = gtk::Stack::builder().hhomogeneous(true).vhomogeneous(false).build();
+        form.add_named(&message, Some("message"));
+        form.add_named(operation.widget(), Some("operation"));
+        let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).margin_top(10).margin_bottom(10).margin_start(12).margin_end(12).build();
+        content.append(&form);
+        content.append(failure.widget());
+        let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&content).build();
+        let widget = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+        widget.add_css_class("commit-box");
+        widget.append(&clamp);
+
+        let this = CommitBox(Rc::new(Inner {
+            widget,
+            form,
+            buffer: view.buffer(),
+            placeholder,
+            context,
+            amend,
+            running,
+            running_label,
+            submit,
+            operation,
+            failure,
+            staged: Cell::new(0),
+            busy: Cell::new(false),
+            silent: Cell::new(false),
+            on_commit: Rc::default(),
+            on_amend: Rc::default(),
+        }));
+        this.wire(&view);
+        this.refresh();
+        this
+    }
+
+    fn wire(&self, view: &gtk::TextView) {
+        let inner = &self.0;
+        inner.buffer.connect_changed({
+            let this = self.clone();
+            move |_| this.refresh()
+        });
+        inner.submit.connect_clicked({
+            let this = self.clone();
+            move |_| this.submit()
+        });
+        inner.amend.connect_toggled({
+            let this = self.clone();
+            move |check| {
+                this.refresh();
+                if this.0.silent.get() {
+                    return;
+                }
+                if let Some(f) = this.0.on_amend.borrow().as_ref() {
+                    f(check.is_active());
+                }
+            }
+        });
+        // Ctrl+Enter commits from inside the field; the field would otherwise take Enter for a new line.
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        keys.connect_key_pressed({
+            let this = self.clone();
+            move |_, key, _, state| {
+                let enter = matches!(key, gdk::Key::Return | gdk::Key::KP_Enter);
+                if enter && state.contains(gdk::ModifierType::CONTROL_MASK) {
+                    this.submit();
+                    return gtk::glib::Propagation::Stop;
+                }
+                gtk::glib::Propagation::Proceed
+            }
+        });
+        view.add_controller(keys);
+    }
+
+    pub fn widget(&self) -> &gtk::Widget {
+        self.0.widget.upcast_ref()
+    }
+
+    /// Called with the message and whether to amend, when the person commits.
+    pub fn connect_commit(&self, f: impl Fn(String, bool) + 'static) {
+        *self.0.on_commit.borrow_mut() = Some(Box::new(f));
+    }
+
+    /// Called when Amend is ticked or cleared by the person.
+    pub fn connect_amend(&self, f: impl Fn(bool) + 'static) {
+        *self.0.on_amend.borrow_mut() = Some(Box::new(f));
+    }
+
+    pub fn message(&self) -> String {
+        let buffer = &self.0.buffer;
+        buffer.text(&buffer.start_iter(), &buffer.end_iter(), false).to_string()
+    }
+
+    pub fn set_message(&self, text: &str) {
+        self.0.buffer.set_text(text);
+    }
+
+    pub fn amending(&self) -> bool {
+        self.0.amend.is_active()
+    }
+
+    /// The staged files, the branch and HEAD as the status says now.
+    pub fn set_status(&self, status: &ParsedStatus) {
+        let inner = &self.0;
+        inner.staged.set(status.staged.len());
+        inner.context.set_label(&format!("Committing to {}", status.branch.as_deref().unwrap_or("a detached HEAD")));
+        match &status.head_hash {
+            Some(head) => inner.amend.set_label(Some(&format!("Amend previous commit ({})", short_hash(head)))),
+            None => self.set_amend_quietly(false),
+        }
+        inner.amend.set_visible(status.head_hash.is_some());
+        match status.operation {
+            Some(kind) => {
+                inner.operation.set(kind, status);
+                inner.form.set_visible_child_name("operation");
+            }
+            None => inner.form.set_visible_child_name("message"),
+        }
+        self.refresh();
+    }
+
+    fn set_amend_quietly(&self, on: bool) {
+        self.0.silent.set(true);
+        self.0.amend.set_active(on);
+        self.0.silent.set(false);
+    }
+
+    /// What is being done ("Committing"), or nothing: the buttons are off meanwhile.
+    pub fn set_running(&self, what: Option<&str>) {
+        let inner = &self.0;
+        inner.busy.set(what.is_some());
+        inner.running.set_visible(what.is_some());
+        inner.running_label.set_label(&what.map(|text| format!("{text}\u{2026}")).unwrap_or_default());
+        self.refresh();
+    }
+
+    pub fn set_failure(&self, failure: Option<(&str, Option<&str>)>) {
+        match failure {
+            Some((message, output)) => self.0.failure.show(message, output),
+            None => self.0.failure.clear(),
+        }
+    }
+
+    /// The commit was made: the field empties unless more was typed meanwhile, and Amend is cleared.
+    pub fn committed(&self, text: &str) {
+        if self.message().trim() == text.trim() {
+            self.set_message("");
+        }
+        self.0.amend.set_active(false);
+    }
+
+    fn can_commit(&self) -> bool {
+        let inner = &self.0;
+        let blank = self.message().trim().is_empty();
+        !inner.busy.get() && (self.amending() || (inner.staged.get() > 0 && !blank))
+    }
+
+    fn refresh(&self) {
+        let inner = &self.0;
+        let amending = self.amending();
+        let staged = inner.staged.get();
+        inner.submit.set_label(&if amending {
+            "Amend commit".to_string()
+        } else if staged > 0 {
+            format!("Commit {staged} staged")
+        } else {
+            "Commit".to_string()
+        });
+        inner.submit.set_sensitive(self.can_commit());
+        inner.submit.set_tooltip_text(Some(if amending || (staged > 0 && !self.message().trim().is_empty()) {
+            "Commit (Ctrl+Enter)"
+        } else if staged == 0 {
+            "Stage some changes first"
+        } else {
+            "Enter a commit message"
+        }));
+        inner.amend.set_sensitive(!inner.busy.get());
+        inner.placeholder.set_visible(inner.buffer.char_count() == 0);
+    }
+
+    fn submit(&self) {
+        if !self.can_commit() {
+            return;
+        }
+        if let Some(f) = self.0.on_commit.borrow().as_ref() {
+            f(self.message(), self.amending());
+        }
+    }
+}

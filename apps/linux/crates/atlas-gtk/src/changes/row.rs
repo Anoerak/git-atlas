@@ -1,0 +1,103 @@
+//! One row of the Changes list: a group header, a folder or a file.
+
+use atlas_core::diff_model::ChangeGroup;
+use atlas_core::status::FileChange;
+use gtk::prelude::*;
+
+use super::chip::{line_stats, status_chip};
+use super::entries::Entry;
+use super::staging::{self, Ask, Callback};
+
+const INDENT: i32 = 14;
+
+fn label(text: &str, classes: &[&str]) -> gtk::Label {
+    let label = gtk::Label::builder().label(text).xalign(0.0).build();
+    for class in classes {
+        label.add_css_class(class);
+    }
+    label
+}
+
+fn row(indent: i32) -> gtk::Box {
+    gtk::Box::builder().spacing(8).margin_start(12 + indent).margin_end(12).css_classes(["change-row"]).build()
+}
+
+fn arrow(open: bool) -> gtk::Image {
+    gtk::Image::from_icon_name(if open { "pan-down-symbolic" } else { "pan-end-symbolic" })
+}
+
+// A flat button that shows on the row the pointer is on, and on the selected one.
+fn action(icon: &str, tip: &str, on_click: impl Fn() + 'static) -> gtk::Button {
+    let button = gtk::Button::builder().icon_name(icon).tooltip_text(tip).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "circular", "row-action"]).build();
+    button.connect_clicked(move |_| on_click());
+    button
+}
+
+fn group_row(group: ChangeGroup, count: usize, open: bool, callback: &Callback) -> gtk::Box {
+    let row = row(0);
+    row.add_css_class("group-row");
+    row.append(&arrow(open));
+    row.append(&label(group.title(), &["group-title"]));
+    row.append(&label(&count.to_string(), &["changes-badge"]));
+    if staging::has_all(group) {
+        row.append(&gtk::Box::builder().hexpand(true).build());
+        let button = gtk::Button::builder().label(staging::label(group)).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
+        let callback = callback.clone();
+        button.connect_clicked(move |_| staging::ask(&callback, Ask::Group(group)));
+        row.append(&button);
+    }
+    row
+}
+
+fn dir_row(name: &str, depth: usize, folded: bool, additions: Option<u32>, deletions: Option<u32>) -> gtk::Box {
+    let row = row(depth as i32 * INDENT);
+    row.append(&arrow(!folded));
+    let shown = name.trim_end_matches('/');
+    let name = label(shown, &[]);
+    name.set_hexpand(true);
+    name.set_ellipsize(gtk::pango::EllipsizeMode::Start);
+    row.append(&name);
+    if let Some(stats) = line_stats(additions, deletions) {
+        row.append(&stats);
+    }
+    row
+}
+
+fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, callback: &Callback) -> gtk::Box {
+    let row = row(depth as i32 * INDENT);
+    row.append(&status_chip(file.status));
+    let (folder, name) = file.path.rsplit_once('/').unwrap_or(("", &file.path));
+    let name_label = label(name, &[]);
+    name_label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+    // A folder that has the file under it already says where it is; a flat list says so beside the name.
+    let spacer = gtk::Box::builder().hexpand(true).build();
+    row.append(&name_label);
+    if !tree && !folder.is_empty() {
+        let folder_label = label(folder, &["dim-label", "folder-name"]);
+        folder_label.set_ellipsize(gtk::pango::EllipsizeMode::Start);
+        folder_label.set_hexpand(true);
+        row.append(&folder_label);
+    } else {
+        row.append(&spacer);
+    }
+    if let Some(old) = &file.old_path {
+        row.set_tooltip_text(Some(&format!("{} from {old}", file.path)));
+    } else {
+        row.set_tooltip_text(Some(&file.path));
+    }
+    if let Some(stats) = line_stats(file.additions, file.deletions) {
+        row.append(&stats);
+    }
+    let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", "Unstage") } else { ("list-add-symbolic", "Stage") };
+    let (callback, file) = (callback.clone(), file.clone());
+    row.append(&action(icon, tip, move || staging::ask(&callback, Ask::File(group, file.clone()))));
+    row
+}
+
+pub fn build(entry: &Entry, callback: &Callback) -> gtk::Box {
+    match entry {
+        Entry::Group { group, count, open } => group_row(*group, *count, *open, callback),
+        Entry::Dir { name, depth, folded, additions, deletions, .. } => dir_row(name, *depth, *folded, *additions, *deletions),
+        Entry::File { group, file, depth, tree } => file_row(*group, file, *depth, *tree, callback),
+    }
+}
