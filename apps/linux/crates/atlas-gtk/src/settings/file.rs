@@ -14,6 +14,7 @@ const CHANGES: &str = "changes";
 const DIFF: &str = "diff";
 const WINDOW: &str = "window";
 const GITHUB: &str = "github";
+const NOTIFICATIONS: &str = "notifications";
 
 // The four colours of the diff, as `#rrggbb`; an empty text is no pick, and the theme's own green or red stays.
 const DIFF_KEYS: [&str; 4] = ["added_light", "removed_light", "added_dark", "removed_dark"];
@@ -23,6 +24,8 @@ pub struct Prefs {
     pub gravatar: bool,
     // Whether the app stays running when its last window closes.
     pub keep_running: bool,
+    // Whether the notices of step 4.3 are sent.
+    pub notifications: bool,
     pub remotes: bool,
     pub tags: bool,
     pub stashes: bool,
@@ -52,6 +55,7 @@ impl Default for Prefs {
         Self {
             gravatar: true,
             keep_running: false,
+            notifications: true,
             remotes: true,
             tags: true,
             stashes: true,
@@ -84,6 +88,7 @@ pub fn read(path: &Path) -> Prefs {
     Prefs {
         gravatar: flag(GENERAL, "gravatar", defaults.gravatar),
         keep_running: flag(GENERAL, "keep_running", defaults.keep_running),
+        notifications: flag(NOTIFICATIONS, "send", defaults.notifications),
         remotes: flag(GRAPH, "remotes", defaults.remotes),
         tags: flag(GRAPH, "tags", defaults.tags),
         stashes: flag(GRAPH, "stashes", defaults.stashes),
@@ -107,6 +112,7 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     let _ = keys.load_from_file(path, glib::KeyFileFlags::NONE);
     keys.set_boolean(GENERAL, "gravatar", prefs.gravatar);
     keys.set_boolean(GENERAL, "keep_running", prefs.keep_running);
+    keys.set_boolean(NOTIFICATIONS, "send", prefs.notifications);
     keys.set_boolean(GRAPH, "remotes", prefs.remotes);
     keys.set_boolean(GRAPH, "tags", prefs.tags);
     keys.set_boolean(GRAPH, "stashes", prefs.stashes);
@@ -170,6 +176,7 @@ mod tests {
         Prefs {
             gravatar: false,
             keep_running: true,
+            notifications: false,
             remotes: false,
             tags: false,
             stashes: false,
@@ -228,6 +235,7 @@ mod tests {
         assert_eq!(prefs, Prefs::default());
         assert!(prefs.gravatar && prefs.remotes && prefs.tags && prefs.stashes && !prefs.first_parent && prefs.commit_details && prefs.pull_details);
         assert!(!prefs.keep_running, "the app quits with its last window until it is asked not to");
+        assert!(prefs.notifications, "the notices are sent until they are turned off, as on macOS");
         assert_eq!((prefs.page_size, prefs.file_view, prefs.diff_layout), (500, FileView::Tree, DiffLayout::Inline));
         let _ = std::fs::remove_dir_all(folder);
     }

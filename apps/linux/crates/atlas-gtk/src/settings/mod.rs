@@ -38,6 +38,9 @@ mod imp {
         // Whether the app stays running when its last window closes.
         #[property(get, set = Self::set_keep_running, explicit_notify)]
         pub keep_running: Cell<bool>,
+        // Whether the notices are sent.
+        #[property(get, set = Self::set_notifications, explicit_notify)]
+        pub notifications: Cell<bool>,
         // What the graph includes. First-parent only hides what was merged in.
         #[property(get, set = Self::set_remotes, explicit_notify)]
         pub remotes: Cell<bool>,
@@ -90,6 +93,7 @@ mod imp {
             Self {
                 gravatar: Cell::new(defaults.gravatar),
                 keep_running: Cell::new(defaults.keep_running),
+                notifications: Cell::new(defaults.notifications),
                 remotes: Cell::new(defaults.remotes),
                 tags: Cell::new(defaults.tags),
                 stashes: Cell::new(defaults.stashes),
@@ -167,6 +171,10 @@ mod imp {
             self.assign(&self.keep_running, value, "keep-running");
         }
 
+        fn set_notifications(&self, value: bool) {
+            self.assign(&self.notifications, value, "notifications");
+        }
+
         fn set_remotes(&self, value: bool) {
             self.assign(&self.remotes, value, "remotes");
         }
@@ -240,6 +248,7 @@ impl Settings {
         let (settings, prefs): (Self, _) = (glib::Object::new(), file::read(path));
         settings.set_gravatar(prefs.gravatar);
         settings.set_keep_running(prefs.keep_running);
+        settings.set_notifications(prefs.notifications);
         settings.set_remotes(prefs.remotes);
         settings.set_tags(prefs.tags);
         settings.set_stashes(prefs.stashes);
@@ -267,6 +276,7 @@ impl Settings {
         let prefs = file::Prefs {
             gravatar: self.gravatar(),
             keep_running: self.keep_running(),
+            notifications: self.notifications(),
             remotes: self.remotes(),
             tags: self.tags(),
             stashes: self.stashes(),
@@ -359,6 +369,24 @@ mod tests {
         assert_eq!(heard.get(), 1, "one change, one notice");
         settings.save().expect("saved");
         assert!(!Settings::open(&path).gravatar(), "a later start reads it back");
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn notifications_are_on_at_first_and_turning_them_off_is_remembered_and_heard_once() {
+        let path = scratch("notifications");
+        let settings = Settings::open(&path);
+        assert!(settings.notifications());
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_notifications_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.set_notifications(false);
+        settings.set_notifications(false);
+        assert_eq!(heard.get(), 1, "one change, one notice");
+        settings.save().expect("saved");
+        assert!(!Settings::open(&path).notifications(), "a later start reads it back");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 
