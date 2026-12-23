@@ -3,6 +3,8 @@
 mod account_page;
 mod sign_in_page;
 
+pub use account_page::AccountPage;
+
 use std::cell::RefCell;
 
 use adw::prelude::*;

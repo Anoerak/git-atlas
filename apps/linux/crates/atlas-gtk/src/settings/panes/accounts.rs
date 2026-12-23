@@ -1,0 +1,117 @@
+//! The Accounts pane: the GitHub account, how often GitHub is asked again, and the client ID for signing in with the browser.
+
+use adw::prelude::*;
+
+use crate::github::{self, AccountPage, State};
+use crate::settings::rows::{Persist, choice};
+use crate::settings::{INBOX_REFRESH, PULLS_REFRESH, Settings};
+
+// The account page of the sign-in dialog, so that one place knows how to sign out and where the single sign-on link goes. Signed out,
+// a row offers the dialog itself, which has the form.
+fn account_group(dialog: &adw::Dialog) -> adw::PreferencesGroup {
+    let session = github::session();
+    let group = adw::PreferencesGroup::builder().title("GitHub account").build();
+    let account = AccountPage::new(&session);
+    // The page is made for a dialog of its own, with its margins and a focus of its own. Here it sits in a group.
+    let page = account.widget().clone();
+    page.set_margin_top(0);
+    page.set_margin_bottom(0);
+    page.set_margin_start(0);
+    page.set_margin_end(0);
+    page.set_focusable(false);
+    let signed_out = adw::ActionRow::builder().title("Not signed in").focusable(false).build();
+    let sign_in = gtk::Button::builder().label("Sign in…").valign(gtk::Align::Center).build();
+    signed_out.add_suffix(&sign_in);
+    sign_in.connect_clicked({
+        let dialog = dialog.downgrade();
+        move |_| {
+            if let Some(dialog) = dialog.upgrade() {
+                github::present_account(&dialog);
+            }
+        }
+    });
+    group.add(&page);
+    group.add(&signed_out);
+
+    let show = {
+        let sign_in = sign_in.clone();
+        move |state: &State| {
+            page.set_visible(matches!(state, State::SignedIn(_)));
+            signed_out.set_visible(!matches!(state, State::SignedIn(_)));
+            match state {
+                State::SignedIn(signed_in) => account.show(signed_in),
+                State::SignedOut(reason) => {
+                    signed_out.set_title("Not signed in");
+                    signed_out.set_subtitle(reason.as_deref().unwrap_or(""));
+                    sign_in.set_visible(true);
+                }
+                State::Checking => {
+                    signed_out.set_title("Checking the saved token");
+                    signed_out.set_subtitle("");
+                    sign_in.set_visible(false);
+                }
+            }
+        }
+    };
+    show(&session.state());
+    // The listener holds the page until the dialog closes.
+    let id = session.connect(show);
+    dialog.connect_closed(move |_| session.disconnect(id));
+    group
+}
+
+fn refresh_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder().title("Refresh").build();
+    let minutes = |choices: &[u32]| -> Vec<String> { choices.iter().map(|seconds| if *seconds == 60 { "1 minute".to_string() } else { format!("{} minutes", seconds / 60) }).collect() };
+    let words = minutes(&PULLS_REFRESH);
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let selected = PULLS_REFRESH.iter().position(|seconds| *seconds == settings.pulls_refresh()).unwrap_or(2) as u32;
+    group.add(&choice(
+        "Refresh pull requests",
+        "How often the pull request page asks GitHub again.",
+        &words,
+        selected,
+        { let s = settings.clone(); move |index| s.set_pulls_refresh(PULLS_REFRESH.get(index as usize).copied().unwrap_or(300)) },
+        persist,
+    ));
+    let words = minutes(&INBOX_REFRESH);
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let selected = INBOX_REFRESH.iter().position(|seconds| *seconds == settings.inbox_refresh()).unwrap_or(0) as u32;
+    group.add(&choice(
+        "Refresh notifications",
+        "How often the inbox asks GitHub again. GitHub may ask for a longer wait, and the app never goes faster.",
+        &words,
+        selected,
+        { let s = settings.clone(); move |index| s.set_inbox_refresh(INBOX_REFRESH.get(index as usize).copied().unwrap_or(60)) },
+        persist,
+    ));
+    let local = adw::ActionRow::builder().title("Local repositories").subtitle("File changes under .git and the work tree, not a timer.").focusable(false).build();
+    local.add_suffix(&gtk::Label::builder().label("automatic").css_classes(["dim-label"]).build());
+    group.add(&local);
+    group
+}
+
+fn browser_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
+        .title("Sign in with the browser")
+        .description("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The GitHub account dialog then offers to sign in with the browser. The token goes to the Secret Service, as a pasted one does.")
+        .build();
+    let id = adw::EntryRow::builder().title("OAuth app client ID").text(settings.github_client_id()).show_apply_button(true).build();
+    id.connect_apply({
+        let (settings, persist) = (settings.clone(), persist.clone());
+        move |row| {
+            settings.set_github_client_id(row.text().to_string());
+            persist();
+        }
+    });
+    group.add(&id);
+    group
+}
+
+pub fn page(dialog: &adw::Dialog, settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
+    let page = adw::PreferencesPage::new();
+    page.add(&account_group(dialog));
+    page.add(&refresh_group(settings, persist));
+    page.add(&browser_group(settings, persist));
+    page
+}
