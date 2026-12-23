@@ -20,7 +20,10 @@ date, the parents and the files of that commit as a folder tree or a list; a fil
 under the graph. In the graph, the pull request lists, the inbox, the Changes list and the file lists a press on a row, or Return on the
 highlighted one, locks it: the locked row keeps a border and its details (or its diff) stay, while the pointer and the arrow keys only
 move a highlight. A GitHub token can be saved: the main menu has "GitHub account", where a token and a host are checked with GitHub and kept
-in the Secret Service of the session (never in a file), picked up again at the next start, and removed by Sign out. Once
+in the Secret Service of the session (never in a file), picked up again at the next start, and removed by Sign out. With the client ID
+of an OAuth app that has the device flow on (a row in Settings), the dialog also offers to sign in with the browser: it shows a code to
+type on the host, and the token comes back as an ordinary OAuth token. When GitHub says a token needs authorising for single sign-on,
+the pull requests page and the main menu offer "Authorize token for SSO". Once
 signed in, the pull requests are read in the background (every five minutes by default, one to thirty in Settings). As in the macOS app
 they are not a window of their own: the sidebar of every repository window, and of the window that asks for a repository, starts with
 the four lists (needs you, mine, drafts, all open, Ctrl+1 for the first) and the inbox (Ctrl+2), each with its count, above the pages
@@ -28,7 +31,10 @@ and the refs of the repository (Graph is Ctrl+3, Changes Ctrl+4). A list shows t
 filter bar and a search, and the header's status line starts with the counts. The inbox (Ctrl+2): the notifications read every minute by default, in three tabs (unread, all by day, participating) with filters and a
 search; a thread is opened, finished (D) or muted (M), and the unread count shows beside the lists. A column at the right of both
 tables shows the locked pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
-its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. A launcher entry and an icon.
+its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. Every shortcut is in one list, the cheat sheet: Ctrl+? , Keyboard Shortcuts in the main menu, or the Keyboard row of Settings. The
+panels have keys: Ctrl+B or F9 for the sidebar, Ctrl+I for the details beside the list (commit, pull request or thread), Ctrl+J for the
+diff or conversation under it, and Ctrl+M for the commit message box, from any page. A key shows the panel and puts the keyboard in it;
+pressed again with the keyboard inside, it hides the panel and goes back to the list. A launcher entry and an icon.
 
 ## Layout
 
@@ -36,7 +42,7 @@ its time, the files as a tree or a list), with Open on GitHub, Show in Graph and
   the readers (refs, log, status, graph rows with their lanes), ported from GitAtlasKit, and the repository watcher. Builds and tests without GTK, on any Unix system with git.
 - `crates/atlas-github`: the GitHub client, no UI and no network code of its own (a transport trait; two dependencies besides `atlas-core`, serde_json and html5ever). Hosts and
   endpoints, GraphQL and REST with the retries, waits, ETag and paging of the macOS app, the token check, the pull request search and its
-  mapping, the token store trait, signing in, restoring a sign-in and signing out, the pull request sections, state, filters,
+  mapping, the token store trait, signing in (with a token or the device flow), restoring a sign-in and signing out, the pull request sections, state, filters,
   repository labels and remote addresses, the notifications (mapping, views, day groups, polling with the ETag, read, done and mute),
   the detail of one pull request (reviewers, checks, files), its conversation (comments, reviews, threads, the merge box), with GitHub's
   cleaned HTML read into blocks, and the patch of each file.
@@ -54,7 +60,7 @@ its time, the files as a tree or a list), with Open on GitHub, Show in Graph and
 
 ## Build and run
 
-Needs Rust, git, and the GTK4 (4.14 or newer, for the path drawing) and libadwaita (1.6 or newer, which defines the CSS colour variables the theme following uses) development packages, libsoup 3 (Gravatar and GitHub), libsecret (the token store) and `glib-compile-resources`, which bundles the app's own icons into the binary (Arch: `pacman -S rust gtk4 libadwaita libsoup3 libsecret`, the tool comes with glib2; Fedora: `dnf install rust cargo gtk4-devel libadwaita-devel libsoup3-devel libsecret-devel glib2-devel`). At run time https needs glib-networking (it is installed with GTK on Arch and Fedora desktops); without it the pictures stay initials. A token needs a Secret Service on the session bus (gnome-keyring on Omarchy); without one the sign-in says so and nothing is kept.
+Needs Rust, git, and the GTK4 (4.14 or newer, for the path drawing) and libadwaita (1.8 or newer: the keyboard shortcuts dialog is new in 1.8, and 1.6 defines the CSS colour variables the theme following uses) development packages, libsoup 3 (Gravatar and GitHub), libsecret (the token store) and `glib-compile-resources`, which bundles the app's own icons into the binary (Arch: `pacman -S rust gtk4 libadwaita libsoup3 libsecret`, the tool comes with glib2; Fedora: `dnf install rust cargo gtk4-devel libadwaita-devel libsoup3-devel libsecret-devel glib2-devel`). At run time https needs glib-networking (it is installed with GTK on Arch and Fedora desktops); without it the pictures stay initials. A token needs a Secret Service on the session bus (gnome-keyring on Omarchy); without one the sign-in says so and nothing is kept.
 
 ```bash
 cargo test -p atlas-core          # the git logic, runs anywhere

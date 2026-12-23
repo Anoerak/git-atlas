@@ -11,6 +11,7 @@ use gtk::prelude::*;
 use crate::changes::placement::{LIST_MIN, PANEL_MIN, Placement};
 use crate::details::CommitDetails;
 use crate::diff::DiffPanel;
+use crate::panels::Panel;
 
 type Open = Rc<RefCell<Option<Box<dyn Fn(&DiffTarget)>>>>;
 
@@ -95,6 +96,27 @@ impl GraphPage {
     /// Called with the file of a commit the user opened. The page shows the panel at once; the diff is handed in by `diff_ready`.
     pub fn connect_open(&self, f: impl Fn(&DiffTarget) + 'static) {
         *self.0.open.borrow_mut() = Some(Box::new(f));
+    }
+
+    /// The column of the selected commit, and the keyboard on its files.
+    pub fn details_panel(&self, button: &gtk::ToggleButton) -> Panel {
+        let (split, toggle, details) = (self.0.split.clone(), button.clone(), self.0.details.clone());
+        let shown = split.clone();
+        Panel::new(self.0.details.widget(), move || shown.shows_sidebar(), move |on| {
+            if split.shows_sidebar() != on {
+                toggle.emit_clicked();
+            }
+        }, move || details.focus())
+    }
+
+    /// The panel under the table, which is there while the diff of a file of a commit is open: a key enters it and closes it.
+    pub fn bottom_panel(&self) -> Panel {
+        let (shown, page) = (self.clone(), self.clone());
+        Panel::with_body(self.0.panel.widget(), move || shown.0.panel.widget().is_visible(), move |on| {
+            if !on {
+                page.close();
+            }
+        })
     }
 
     pub fn show_commit(&self, view: CommitView) {

@@ -5,7 +5,10 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
+use atlas_core::CancelToken;
 use atlas_github::account::{self, Account, Restored};
+use atlas_github::client::sleep_until_cancelled;
+use atlas_github::device_flow::{DeviceFlow, DeviceFlowError, SCOPE};
 use atlas_github::{Client, Endpoints, GitHubError, TokenStore};
 use gtk::{gio, glib};
 
@@ -21,6 +24,35 @@ pub enum State {
     SignedIn(Account),
 }
 
+/// The code of a sign-in with the browser, to type on the host.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Code {
+    pub user_code: String,
+    pub url: String,
+    pub host: String,
+}
+
+/// A sign-in with the browser: GitHub is asked for a code, then the person approves it on the host.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Device {
+    None,
+    Asking,
+    Waiting(Code),
+}
+
+/// What read GitHub and may have been refused by single sign-on: the pull requests, the notifications.
+#[derive(Debug, Clone, Copy)]
+pub enum Source {
+    Pulls = 1,
+    Inbox = 2,
+}
+
+struct Running {
+    id: u64,
+    cancel: CancelToken,
+    code: Option<Code>,
+}
+
 type Listener = Rc<dyn Fn(&State)>;
 
 struct Inner {
@@ -30,6 +62,10 @@ struct Inner {
     base: Option<String>,
     listeners: RefCell<Vec<(u64, Listener)>>,
     next: Cell<u64>,
+    device: RefCell<Option<Running>>,
+    device_ids: Cell<u64>,
+    // Bits of `Source`: a read that SAML single sign-on refused, in whole or in part.
+    saml: Cell<u8>,
 }
 
 #[derive(Clone)]
@@ -64,7 +100,16 @@ fn client_maker(base: Option<String>) -> impl Fn(&str, String) -> Client + Send 
 
 impl Session {
     pub fn new(store: Arc<dyn TokenStore>, base: Option<String>) -> Self {
-        Self(Rc::new(Inner { state: RefCell::new(State::SignedOut(None)), store, base, listeners: RefCell::default(), next: Cell::new(1) }))
+        Self(Rc::new(Inner {
+            state: RefCell::new(State::SignedOut(None)),
+            store,
+            base,
+            listeners: RefCell::default(),
+            next: Cell::new(1),
+            device: RefCell::default(),
+            device_ids: Cell::new(0),
+            saml: Cell::new(0),
+        }))
     }
 
     pub fn state(&self) -> State {
@@ -83,6 +128,9 @@ impl Session {
     }
 
     fn set(&self, state: State) {
+        if !matches!(state, State::SignedIn(_)) {
+            self.0.saml.set(0);
+        }
         self.0.state.replace(state.clone());
         let listeners: Vec<Listener> = self.0.listeners.borrow().iter().map(|(_, listener)| listener.clone()).collect();
         for listener in listeners {
@@ -113,6 +161,7 @@ impl Session {
         if self.state() == State::Checking {
             return;
         }
+        self.cancel_device();
         self.set(State::Checking);
         let (store, base, this) = (self.0.store.clone(), self.0.base.clone(), self.clone());
         glib::spawn_future_local(async move {
@@ -141,7 +190,122 @@ impl Session {
     }
 
     pub fn sign_out(&self) {
+        self.cancel_device();
         self.leave(None);
+    }
+
+    /// Whether a read of `source` was refused by single sign-on; the pages tell it after each read.
+    pub fn report_saml(&self, source: Source, blocked: bool) {
+        let before = self.needs_sso();
+        let bits = self.0.saml.get();
+        self.0.saml.set(if blocked { bits | source as u8 } else { bits & !(source as u8) });
+        if self.needs_sso() != before {
+            self.set(self.state());
+        }
+    }
+
+    /// The token needs authorising for an organisation: GitHub said so when it was checked, or a read was refused.
+    pub fn needs_sso(&self) -> bool {
+        self.0.saml.get() != 0 || matches!(&*self.0.state.borrow(), State::SignedIn(account) if account.info.sso_required)
+    }
+
+    /// Where to authorise the token: the link GitHub gave, else the page of the host's tokens.
+    pub fn sso_url(&self) -> Option<String> {
+        match &*self.0.state.borrow() {
+            State::SignedIn(account) => Some(account.info.sso_url.clone().unwrap_or_else(|| Endpoints::new(&account.host, None).tokens_page())),
+            _ => None,
+        }
+    }
+
+    pub fn device(&self) -> Device {
+        match &*self.0.device.borrow() {
+            None => Device::None,
+            Some(Running { code: None, .. }) => Device::Asking,
+            Some(Running { code: Some(code), .. }) => Device::Waiting(code.clone()),
+        }
+    }
+
+    pub fn cancel_device(&self) {
+        if let Some(running) = self.0.device.take() {
+            running.cancel.cancel();
+            self.0.device_ids.set(self.0.device_ids.get() + 1);
+            self.set(self.state());
+        }
+    }
+
+    /// Signs in with the browser, as an OAuth app with the device flow on: a code to approve on the host, then the token comes back.
+    pub fn start_device(&self, host_text: String) {
+        if !matches!(self.state(), State::SignedOut(_)) || self.device() != Device::None {
+            return;
+        }
+        let client_id = settings::shared().github_client_id();
+        if client_id.is_empty() {
+            return self.set(State::SignedOut(Some("Enter an OAuth app client ID in Settings to sign in with the browser.".into())));
+        }
+        let host = account::host_or_default(&host_text);
+        let (id, cancel) = (self.0.device_ids.get() + 1, CancelToken::new());
+        self.0.device_ids.set(id);
+        self.0.device.replace(Some(Running { id, cancel: cancel.clone(), code: None }));
+        self.set(self.state());
+        let (base, this) = (self.0.base.clone(), self.clone());
+        glib::spawn_future_local(async move {
+            let asked = gio::spawn_blocking({
+                let (host, client_id, base, cancel) = (host.clone(), client_id.clone(), base.clone(), cancel.clone());
+                move || {
+                    let endpoints = Endpoints::new(&host, base.as_deref());
+                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }.start(SCOPE, &cancel)
+                }
+            })
+            .await;
+            let code = match asked {
+                Ok(Ok(code)) => code,
+                Ok(Err(error)) => return this.device_ended(id, Some(error)),
+                Err(_) => return this.device_ended(id, Some(DeviceFlowError::Failed("Signing in with the browser failed unexpectedly.".into()))),
+            };
+            if cancel.is_cancelled() {
+                return this.device_ended(id, None);
+            }
+            let shown = Code { user_code: code.user_code.clone(), url: code.verification_url.clone(), host: host.clone() };
+            this.0.device.replace(Some(Running { id, cancel: cancel.clone(), code: Some(shown) }));
+            this.set(this.state());
+            // A stand-in server has no browser page to show.
+            if base.is_none() {
+                super::open_uri(&code.verification_url);
+            }
+            let polled = gio::spawn_blocking({
+                let (host, client_id, base, cancel) = (host.clone(), client_id.clone(), base.clone(), cancel.clone());
+                move || {
+                    let endpoints = Endpoints::new(&host, base.as_deref());
+                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }.token(&code, &cancel, sleep_until_cancelled)
+                }
+            })
+            .await;
+            match polled {
+                Ok(Ok(token)) if this.device_current(id) => {
+                    this.0.device.replace(None);
+                    this.sign_in(host, token);
+                }
+                Ok(Ok(_)) => {}
+                Ok(Err(error)) => this.device_ended(id, Some(error)),
+                Err(_) => this.device_ended(id, Some(DeviceFlowError::Failed("Signing in with the browser failed unexpectedly.".into()))),
+            }
+        });
+    }
+
+    fn device_current(&self, id: u64) -> bool {
+        self.0.device.borrow().as_ref().is_some_and(|running| running.id == id)
+    }
+
+    // A sign-in that was cancelled, and so replaced or dropped, has nothing to say.
+    fn device_ended(&self, id: u64, error: Option<DeviceFlowError>) {
+        if !self.device_current(id) {
+            return;
+        }
+        self.0.device.replace(None);
+        match error {
+            Some(error) if error != DeviceFlowError::Cancelled => self.set(State::SignedOut(Some(error.message()))),
+            _ => self.set(self.state()),
+        }
     }
 
     /// GitHub refused the token: it is useless, so it is dropped and the dialog says why.

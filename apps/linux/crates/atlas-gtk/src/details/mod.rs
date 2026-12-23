@@ -153,6 +153,13 @@ impl CommitDetails {
         self.0.widget.upcast_ref()
     }
 
+    /// Puts the keyboard on the files of the commit.
+    pub fn focus(&self) -> bool {
+        crate::panels::focus_first_row(&self.0.list, &self.0.selection, |object| {
+            object.downcast_ref::<glib::BoxedAnyObject>().is_some_and(|boxed| matches!(*boxed.borrow::<Row>(), Row::Line(Line::File { .. })))
+        })
+    }
+
     /// Called with the file of the shown commit that was pressed, as the target its diff is read for.
     pub fn connect_open(&self, f: impl Fn(DiffTarget) + 'static) {
         *self.0.open.borrow_mut() = Some(Box::new(f));

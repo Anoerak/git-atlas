@@ -264,6 +264,23 @@ fn github_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup
     group
 }
 
+fn browser_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
+        .title("Sign in with the browser")
+        .description("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The GitHub account dialog then offers to sign in with the browser. The token goes to the Secret Service, as a pasted one does.")
+        .build();
+    let id = adw::EntryRow::builder().title("OAuth app client ID").text(settings.github_client_id()).show_apply_button(true).build();
+    id.connect_apply({
+        let (settings, persist) = (settings.clone(), persist.clone());
+        move |row| {
+            settings.set_github_client_id(row.text().to_string());
+            persist();
+        }
+    });
+    group.add(&id);
+    group
+}
+
 fn pictures_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title("Pictures").build();
     group.add(&switch(
@@ -273,6 +290,22 @@ fn pictures_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGro
         { let s = settings.clone(); move |on| s.set_gravatar(on) },
         persist,
     ));
+    group
+}
+
+fn keyboard_group(dialog: &adw::PreferencesDialog) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder().title("Keyboard").build();
+    let row = adw::ActionRow::builder().title("Keyboard shortcuts").subtitle("Every key the app has, also on Ctrl+? and in the main menu").activatable(true).build();
+    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    row.connect_activated({
+        let dialog = dialog.downgrade();
+        move |_| {
+            if let Some(dialog) = dialog.upgrade() {
+                crate::shortcuts::present(&dialog);
+            }
+        }
+    });
+    group.add(&row);
     group
 }
 
@@ -298,7 +331,9 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     page.add(&changes_group(&settings, &persist));
     page.add(&diff_group(&dialog, &settings, &persist));
     page.add(&github_group(&settings, &persist));
+    page.add(&browser_group(&settings, &persist));
     page.add(&pictures_group(&settings, &persist));
+    page.add(&keyboard_group(&dialog));
     dialog.add(&page);
 
     dialog.connect_closed(|_| OPEN.with(|open| *open.borrow_mut() = None));

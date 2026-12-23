@@ -69,6 +69,11 @@ impl Dock {
         self.0.paned.upcast_ref()
     }
 
+    /// The conversation itself, under the list.
+    pub fn panel(&self) -> &gtk::Widget {
+        self.0.view.widget()
+    }
+
     fn set_wanted(&self, wanted: bool) {
         self.0.wanted.set(wanted);
         self.sync();
