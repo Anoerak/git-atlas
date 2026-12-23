@@ -19,10 +19,11 @@ Settings below). The graph selects a commit (the head one at first) and a column
 date, the parents and the files of that commit as a folder tree or a list; a file opens its diff against the first parent in a panel
 under the graph. A GitHub token can be saved: the main menu has "GitHub account", where a token and a host are checked with GitHub and kept
 in the Secret Service of the session (never in a file), picked up again at the next start, and removed by Sign out. Once
-signed in, the pull requests are read in the background (every five minutes by default, one to thirty in Settings), and the main menu
-opens a "Pull requests" window: four lists (needs you, mine, drafts, all open), the pull requests grouped by section, a state icon, the
-checks and the age on each row, a filter bar and a search, and a status line that starts with the counts. The same window has the inbox
-(Ctrl+2): the notifications read every minute by default, in three tabs (unread, all by day, participating) with filters and a
+signed in, the pull requests are read in the background (every five minutes by default, one to thirty in Settings). As in the macOS app
+they are not a window of their own: the sidebar of every repository window, and of the window that asks for a repository, starts with
+the four lists (needs you, mine, drafts, all open, Ctrl+1 for the first) and the inbox (Ctrl+2), each with its count, above the pages
+and the refs of the repository (Graph is Ctrl+3, Changes Ctrl+4). A list shows the pull requests grouped by section, a state icon, the checks and the age on each row, a
+filter bar and a search, and the header's status line starts with the counts. The inbox (Ctrl+2): the notifications read every minute by default, in three tabs (unread, all by day, participating) with filters and a
 search; a thread is opened, finished (D) or muted (M), and the unread count shows beside the lists. A column at the right of both
 tables shows the selected pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
 its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. A launcher entry and an icon.

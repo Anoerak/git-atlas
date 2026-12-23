@@ -144,9 +144,12 @@ different on Linux.
      The account is in a dialog from the main menu ("GitHub account"), not in the status line: the macOS app shows it in a menu in the
      toolbar of the pull request and inbox pages, which come in steps 3 and 4, and the account menu goes there then.
   3. The pull requests page: the sections (mine, review, waiting, drafts, no updates for 30 days), repository labels and remote slugs,
-     the filter bar, polling every 5 minutes (a setting). Done 2026-12-23. It is a window of its own,
-     opened from the main menu, because the process holds one copy of the pull requests and a repository window is one of many; the
-     account menu of the macOS toolbar is the existing main menu (GitHub account, Settings) and a Refresh button.
+     the filter bar, polling every 5 minutes (a setting). Done 2026-12-23. It was first a window of its own,
+     opened from the main menu, because the process holds one copy of the pull requests and a repository window is one of many. That was
+     wrong: the macOS app has one window whose sidebar lists the four lists and the inbox above the repositories, and the user asked for
+     the same. Since 2026-12-23 the lists and the inbox are rows of the sidebar of every repository window (and of the window that asks
+     for a repository), with their counts, and the page is a page of that window; each window holds its own page and the models stay
+     one for the process. The account menu of the macOS toolbar is the existing main menu (GitHub account, Settings) and a Refresh button.
   4. The inbox: polling every 60 seconds (a setting) with the ETag and the `x-poll-interval` floor; read, done and mute; the attention count.
      Done 2026-12-23. Scope, as I read the macOS app: the same window as the pull requests, with an "Inbox" entry under the four lists that
      carries the unread count. Its page has three tabs (Unread, All, Participating), Reason and Repository menus, a search, "Mark all
@@ -218,4 +221,65 @@ different on Linux.
   A refresh reads as many commits as are loaded (100, plus 500 for every "Show more commits").
 - Whether a second start brings an existing window forward on Hyprland: not run. `misc:focus_on_activate` is true there, and sway did not
   move focus without an activation token.
+
+## Against the macOS app (2026-12-23)
+
+How it was made: the folders of `apps/macos/App/GitAtlas`, the menu commands in `GitAtlasApp.swift`, every label of the context menus and
+of the settings rows, and the first comment of the files whose purpose I could not tell from the name, read against this plan and the
+Linux code. The macOS app was not run, so what a control does beyond its label is as the code says. This list is for him to assess; nothing
+in it is scheduled until he says so.
+
+**Done on Linux:** the graph with lanes and branch focus, the sidebar refs, Changes with stage, unstage, commit and amend, the diff with its
+colour pickers, the commit details, the theme, Gravatar, part of Settings, the sign-in, the four pull request lists, the inbox, the
+inspector, the conversation and a file of a pull request, Go to the lists (Ctrl+1) and the inbox (Ctrl+2), and now the open repositories
+restored at start.
+
+**In the plan, not built:** L3 step 5.4 (the SSO action and the device flow with a client ID setting); L4 (the Quickshell plugin, its feed,
+notifications); L5 (branches, merge, rebase, release notes, where did this go, continuing or aborting an operation, the Copilot message);
+L6 (packaging).
+
+**In no milestone** (each is in the macOS app):
+
+1. **Fetch, Pull, Push.** A toolbar with the counts, Git menu entries with shortcuts, and the setting "Allow force push (with lease)".
+   L5 says "write actions" and does not name them.
+2. **Undo and Reflog, and Branch Health.** Two dialogs from the Tools menu of the graph.
+3. **The commit menu.** 22 entries: checkout detached, cherry-pick (and onto another branch), revert, reset soft, mixed or hard, create
+   branch or tag here, move the branch here, merge, rebase and interactive rebase, compare, copy the hash or the message, open on the
+   remote, where did this go. L5 names merge, rebase and where did this go only.
+4. **The menu of a badge** (branch, remote branch, tag, stash): checkout three ways, rename, delete a branch, a remote branch or a tag,
+   push a tag, apply, pop or drop a stash, copy the name, release notes since here, compare, focus. Linux has "Focus the graph on this
+   branch" only.
+5. **Compare.** A page with two refs, their files, a swap, a merge banner, and "Select for compare" on a commit (Go 5).
+6. **Search.** Kinds of search, case and regular expression switches, author, path and date filters, a list of hits with "Copy hash" and
+   "Show in graph".
+7. **Pins and hidden branches.** Commits set aside with a note (key P, in the app's settings and never in git), and the eye on a branch.
+8. **View options of the graph.** Collapse plain commits, fold runs of N or more, date headings, and the Branches menu ("All branches"
+   or one).
+9. **Hover cards** with their delay setting, and **dragging a branch label onto a commit** to move the branch.
+10. **Discard changes**, stage buttons on folders, and the Copilot Write button with its "Ask before sending", model and tool path
+    settings (the message itself is in L5).
+11. **Repositories in one place.** macOS lists every repository in its sidebar with its change count, "Remove from Git Atlas", "Open
+    Repository" at the foot and "scan a folder" (three levels). Linux has a window for each and the restore; there is no way to see or
+    switch between the repositories that are open except the compositor.
+12. **Go to Compare** (macOS Command 5) and **Open a repository** (Command O). Go to the lists, the inbox, the graph and the changes exist
+    here (Ctrl+1 to Ctrl+4); the Open button has no shortcut.
+13. **The Welcome guide**, a first-run tour that opens again from the Help menu.
+14. **`gitatlas://` links** that widgets, controls and the Live Activity use to open a repository or a pull request. The Linux
+    counterpart is a URL scheme in the launcher entry.
+15. **Settings the plan has no row for:** open at login, a menu bar item, notifications (whether to send), Live Activities, the notch
+    (layout, hiding until something needs him, where there is no notch), the Appearance choice, and a read only Shortcuts pane.
+16. **The notch, Live Activities, the menu bar item, the widgets' snapshot and the notification engine** (five notices). L4 is one line
+    for the Quickshell plugin and notifications; what the plugin shows (the notch has five tabs, among them the commit box) is not decided.
+
+**Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
+mouse." Not scheduled yet, and not built. What the code says today (read, not run): a click on another row replaces the selected
+commit, and the column of its details follows; a click on a ref in the sidebar selects that commit; a read of the repository puts the
+selected commit back (`select_quiet`) when it is still shown; the focus on a branch ends with Escape, "Clear focus", or when the branch
+is gone. The macOS pin (key P, with a note, kept per repository) is the nearest thing there. Two readings to settle with him: the
+selected commit that the details column shows, or the focus on a branch that fades the other commits.
+
+**Where the Linux app differs on purpose:** a window for each repository where macOS has one window; the lists and the inbox are rows of
+each window's sidebar, with the inbox as one row and its three tabs on the page, where macOS has "Unread" and "All notifications" rows;
+closing a window forgets its repository while another is open, where macOS forgets only by hand; fonts follow the system and the
+colours the Omarchy theme.
 
