@@ -49,7 +49,7 @@ fn group_row(group: ChangeGroup, count: usize, open: bool, callback: &Callback) 
     row
 }
 
-fn dir_row(name: &str, depth: usize, folded: bool, additions: Option<u32>, deletions: Option<u32>) -> gtk::Box {
+pub(crate) fn dir_row(name: &str, depth: usize, folded: bool, additions: Option<u32>, deletions: Option<u32>) -> gtk::Box {
     let row = row(depth as i32 * INDENT);
     row.append(&arrow(!folded));
     let shown = name.trim_end_matches('/');
@@ -63,7 +63,8 @@ fn dir_row(name: &str, depth: usize, folded: bool, additions: Option<u32>, delet
     row
 }
 
-fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, callback: &Callback) -> gtk::Box {
+/// A file as a row: its letter, its name, where it is when the list is flat, and its line counts.
+pub(crate) fn plain_file_row(file: &FileChange, depth: usize, tree: bool) -> gtk::Box {
     let row = row(depth as i32 * INDENT);
     row.append(&status_chip(file.status));
     let (folder, name) = file.path.rsplit_once('/').unwrap_or(("", &file.path));
@@ -88,6 +89,11 @@ fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, cal
     if let Some(stats) = line_stats(file.additions, file.deletions) {
         row.append(&stats);
     }
+    row
+}
+
+fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, callback: &Callback) -> gtk::Box {
+    let row = plain_file_row(file, depth, tree);
     let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", "Unstage") } else { ("list-add-symbolic", "Stage") };
     let (callback, file) = (callback.clone(), file.clone());
     row.append(&action(icon, tip, move || staging::ask(&callback, Ask::File(group, file.clone()))));

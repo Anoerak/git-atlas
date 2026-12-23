@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -42,7 +42,12 @@ pub struct GraphTable {
     show_more: Handler,
     clear_focus: Handler,
     open_changes: Handler,
+    picked: Picked,
+    // While above zero, a change of the selection is ours or GTK's own adjustment to changed rows, not the user's.
+    quiet: Rc<Cell<u32>>,
 }
+
+type Picked = Rc<RefCell<Option<Box<dyn Fn(&str)>>>>;
 
 impl GraphTable {
     pub fn new() -> Self {
@@ -52,6 +57,22 @@ impl GraphTable {
         let shown: Rc<RefCell<Vec<Entry>>> = Rc::default();
         let views: Rc<RefCell<Vec<glib::WeakRef<RowView>>>> = Rc::default();
         let (show_more, clear_focus, open_changes) = (Handler::default(), Handler::default(), Handler::default());
+        let (picked, quiet): (Picked, Rc<Cell<u32>>) = (Rc::default(), Rc::default());
+        selection.connect_selected_notify({
+            let (shown, picked, quiet) = (shown.clone(), picked.clone(), quiet.clone());
+            move |selection| {
+                if quiet.get() > 0 {
+                    return;
+                }
+                let hash = match shown.borrow().get(selection.selected() as usize) {
+                    Some(Entry::Row(item)) => item.row.hash.clone(),
+                    _ => return,
+                };
+                if let Some(f) = picked.borrow().as_ref() {
+                    f(&hash);
+                }
+            }
+        });
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_setup({
             let (views, show_more) = (views.clone(), show_more.clone());
@@ -129,6 +150,8 @@ impl GraphTable {
             show_more,
             clear_focus,
             open_changes,
+            picked,
+            quiet,
         }
     }
 
@@ -146,6 +169,11 @@ impl GraphTable {
         self.open_changes.set(f);
     }
 
+    /// Called with the hash of a commit the user selects, or that `select` selects. The uncommitted row has the hash "wip".
+    pub fn connect_picked(&self, f: impl Fn(&str) + 'static) {
+        *self.picked.borrow_mut() = Some(Box::new(f));
+    }
+
     /// Called for the button of the focus bar and for Esc while a branch is in focus.
     pub fn connect_clear_focus(&self, f: impl Fn() + 'static) {
         self.clear_focus.set(f);
@@ -157,19 +185,22 @@ impl GraphTable {
         if graph.has_more {
             items.push(Entry::More);
         }
-        let mut shown = self.shown.borrow_mut();
-        if !splice_store(&self.store, &mut shown, items) {
-            return;
-        }
+        self.quiet.set(self.quiet.get() + 1);
+        #[cfg_attr(not(debug_assertions), allow(unused_variables))]
+        let changed = splice_store(&self.store, &mut self.shown.borrow_mut(), items);
+        self.quiet.set(self.quiet.get() - 1);
         #[cfg(debug_assertions)]
-        self.select_for_capture(&shown);
+        if changed {
+            self.select_for_capture();
+        }
     }
 
     // GITATLAS_SELECT=<hash prefix> selects that commit without a click, to capture the selected row.
     #[cfg(debug_assertions)]
-    fn select_for_capture(&self, shown: &[Entry]) {
+    fn select_for_capture(&self) {
         let Ok(prefix) = std::env::var("GITATLAS_SELECT") else { return };
-        if let Some(index) = shown.iter().position(|entry| matches!(entry, Entry::Row(item) if item.row.hash.starts_with(&prefix))) {
+        let index = self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Row(item) if item.row.hash.starts_with(&prefix)));
+        if let Some(index) = index {
             self.selection.set_selected(index as u32);
         }
     }
@@ -183,6 +214,26 @@ impl GraphTable {
         let Some(index) = self.position(hash) else { return false };
         self.selection.set_selected(index as u32);
         self.list.scroll_to(index as u32, gtk::ListScrollFlags::NONE, None);
+        true
+    }
+
+    /// The hash of the commit selected, if one is.
+    pub fn selected_hash(&self) -> Option<String> {
+        match self.shown.borrow().get(self.selection.selected() as usize) {
+            Some(Entry::Row(item)) => Some(item.row.hash.clone()),
+            _ => None,
+        }
+    }
+
+    /// Selects a commit where it is, without scrolling to it and without telling the handler of `connect_picked`: the window keeps
+    /// the selection it chose across a read. False when it is not shown.
+    pub fn select_quiet(&self, hash: &str) -> bool {
+        let Some(index) = self.position(hash) else { return false };
+        if self.selection.selected() as usize != index {
+            self.quiet.set(self.quiet.get() + 1);
+            self.selection.set_selected(index as u32);
+            self.quiet.set(self.quiet.get() - 1);
+        }
         true
     }
 

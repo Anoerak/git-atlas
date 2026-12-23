@@ -3,8 +3,8 @@
 
 pub mod chip;
 mod entries;
-mod placement;
-mod row;
+pub(crate) mod placement;
+pub(crate) mod row;
 mod staging;
 
 use std::cell::{Cell, RefCell};
@@ -308,7 +308,7 @@ impl ChangesPage {
     fn position_of_current(&self) -> Option<usize> {
         let current = self.0.current.borrow();
         let target = current.as_ref()?;
-        self.0.shown.borrow().iter().position(|entry| matches!(entry, Entry::File { group, file, .. } if *group == target.group() && file.path == target.file().path))
+        self.0.shown.borrow().iter().position(|entry| matches!(entry, Entry::File { group, file, .. } if Some(*group) == target.group() && file.path == target.file().path))
     }
 
     /// The diff that was asked for. It is dropped when the panel moved on to another file meanwhile.
