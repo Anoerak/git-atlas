@@ -35,6 +35,9 @@ mod imp {
         // Pictures from Gravatar for the authors of commits.
         #[property(get, set = Self::set_gravatar, explicit_notify)]
         pub gravatar: Cell<bool>,
+        // Whether the app stays running when its last window closes.
+        #[property(get, set = Self::set_keep_running, explicit_notify)]
+        pub keep_running: Cell<bool>,
         // What the graph includes. First-parent only hides what was merged in.
         #[property(get, set = Self::set_remotes, explicit_notify)]
         pub remotes: Cell<bool>,
@@ -86,6 +89,7 @@ mod imp {
             let defaults = Prefs::default();
             Self {
                 gravatar: Cell::new(defaults.gravatar),
+                keep_running: Cell::new(defaults.keep_running),
                 remotes: Cell::new(defaults.remotes),
                 tags: Cell::new(defaults.tags),
                 stashes: Cell::new(defaults.stashes),
@@ -157,6 +161,10 @@ mod imp {
 
         fn set_gravatar(&self, value: bool) {
             self.assign(&self.gravatar, value, "gravatar");
+        }
+
+        fn set_keep_running(&self, value: bool) {
+            self.assign(&self.keep_running, value, "keep-running");
         }
 
         fn set_remotes(&self, value: bool) {
@@ -231,6 +239,7 @@ impl Settings {
     fn open(path: &Path) -> Self {
         let (settings, prefs): (Self, _) = (glib::Object::new(), file::read(path));
         settings.set_gravatar(prefs.gravatar);
+        settings.set_keep_running(prefs.keep_running);
         settings.set_remotes(prefs.remotes);
         settings.set_tags(prefs.tags);
         settings.set_stashes(prefs.stashes);
@@ -257,6 +266,7 @@ impl Settings {
     pub fn save(&self) -> Result<(), String> {
         let prefs = file::Prefs {
             gravatar: self.gravatar(),
+            keep_running: self.keep_running(),
             remotes: self.remotes(),
             tags: self.tags(),
             stashes: self.stashes(),
@@ -349,6 +359,24 @@ mod tests {
         assert_eq!(heard.get(), 1, "one change, one notice");
         settings.save().expect("saved");
         assert!(!Settings::open(&path).gravatar(), "a later start reads it back");
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn keeping_the_app_running_is_off_at_first_and_its_state_is_remembered_and_heard_once() {
+        let path = scratch("keep-running");
+        let settings = Settings::open(&path);
+        assert!(!settings.keep_running());
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_keep_running_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.set_keep_running(true);
+        settings.set_keep_running(true);
+        assert_eq!(heard.get(), 1, "one change, one notice");
+        settings.save().expect("saved");
+        assert!(Settings::open(&path).keep_running(), "a later start reads it back");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

@@ -27,6 +27,7 @@ dependencies = [
  "atlas-github",
  "gtk4",
  "libadwaita",
+ "libc",
  "soup3",
 ]
 

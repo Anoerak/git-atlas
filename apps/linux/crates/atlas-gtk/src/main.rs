@@ -1,5 +1,7 @@
 mod age;
+mod autostart;
 mod avatars;
+mod background;
 mod changes;
 mod commit_box;
 mod conversation;
@@ -25,15 +27,20 @@ mod session;
 mod settings;
 mod shortcuts;
 mod sidebar;
+mod signals;
 mod splice;
 mod status_line;
 mod style;
 mod theme;
 mod window;
 
+use std::ops::ControlFlow;
+
 use adw::prelude::*;
 use gtk::gio;
+use gtk::glib::{self, ExitCode};
 
+use crate::background::Hold;
 use crate::open::{Ctx, new_window, open};
 use crate::registry::Registry;
 use crate::session::Session;
@@ -70,8 +77,26 @@ fn main() -> gtk::glib::ExitCode {
     let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN).build();
     let ctx = Ctx { app: app.clone(), registry: Registry::default(), session: std::rc::Rc::new(Session::new()) };
     let theme = std::rc::Rc::new(Theme::default());
+    // A start from the login entry opens no window and keeps the app running until it is quit or a window has come and gone.
+    let hold = Hold::new(&app);
+    app.add_main_option("background", glib::Char::from(0u8), glib::OptionFlags::NONE, glib::OptionArg::None, "Start without a window and keep running", None);
+    app.connect_handle_local_options({
+        let hold = hold.clone();
+        move |app, options| {
+            if !options.contains("background") {
+                return ControlFlow::Continue(());
+            }
+            // Registering runs the startup of the first instance, which reads this, so it is said first.
+            hold.start_hidden();
+            // Started at login while the app already runs: there is nothing to start.
+            if app.register(gio::Cancellable::NONE).is_ok() && app.is_remote() {
+                return ControlFlow::Break(ExitCode::SUCCESS);
+            }
+            ControlFlow::Continue(())
+        }
+    });
     app.connect_startup({
-        let ctx = ctx.clone();
+        let (ctx, hold) = (ctx.clone(), hold.clone());
         move |app| {
             icons::register();
             style::load();
@@ -120,11 +145,20 @@ fn main() -> gtk::glib::ExitCode {
             feed::start(app);
             github::session().restore();
             shortcuts::register(app);
+            hold.follow();
+            let quitter = ctx.clone();
+            if let Err(error) = signals::quit_on_signal(move || quitter.session.quit(&quitter.app)) {
+                eprintln!("git-atlas: SIGTERM and SIGINT are not turned into Quit: {error}");
+            }
         }
     });
     app.connect_activate({
         let ctx = ctx.clone();
-        move |_| activate(&ctx)
+        move |_| {
+            if !hold.skip_first_activation() {
+                activate(&ctx);
+            }
+        }
     });
     app.connect_open(move |_, files, _| {
         for path in files.iter().filter_map(|file| file.path()) {
