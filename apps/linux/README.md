@@ -61,7 +61,10 @@ tools/private-keyring.sh cargo test -p atlas-gtk github::secret -- --include-ign
 The window follows the current Omarchy theme (palette and light or dark) and changes live when the theme is switched; without
 Omarchy's state folder it takes the colours of the macOS app on libadwaita's backgrounds. One process and one window per repository. `git-atlas /path` opens that repository, or brings its window forward when it is already open
 (a folder inside a repository counts as that repository). Started again without an argument it brings a window forward; started first
-without one, it opens the current folder when that is a repository root, else it asks for one.
+without one, it opens the repositories that were open before and the current folder when that is a repository root, and with none of
+them it asks for a folder. The repositories that have a window are kept in `$XDG_STATE_HOME/git-atlas/session` (usually
+`~/.local/state/git-atlas/session`): closing a window takes its repository out of the list while another one is open, the last one closed
+stays, and Quit (Ctrl+Q, or in the main menu) keeps all of them. A folder that is no longer a repository is dropped at the next start.
 
 ## Settings
 

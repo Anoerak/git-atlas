@@ -17,6 +17,7 @@ mod pull_cache;
 mod pull_detail;
 mod pulls;
 mod registry;
+mod session;
 mod settings;
 mod sidebar;
 mod splice;
@@ -30,6 +31,7 @@ use gtk::gio;
 
 use crate::open::{Ctx, new_window, open};
 use crate::registry::Registry;
+use crate::session::Session;
 use crate::theme::Theme;
 
 const APP_ID: &str = "dev.gitatlas.GitAtlas";
@@ -40,21 +42,28 @@ fn activate(ctx: &Ctx) {
         window.present();
         return;
     }
-    // The first start: the current folder when it is a repository root, else a window that asks for one.
-    match std::env::current_dir().ok().filter(|dir| dir.join(".git").exists()) {
-        Some(dir) => open(ctx, &dir, None),
-        None => {
-            let ui = new_window(ctx);
-            ui.empty();
-            ui.window.present();
-        }
+    // The first start: the repositories that were open, then the current folder when it is a repository root; with neither, a window
+    // that asks for one. A folder given on the command line goes through `open` instead, and restores nothing.
+    let mut opened = 0;
+    for path in ctx.session.saved() {
+        open(ctx, &path, None);
+        opened += 1;
+    }
+    if let Some(dir) = std::env::current_dir().ok().filter(|dir| dir.join(".git").exists()) {
+        open(ctx, &dir, None);
+        opened += 1;
+    }
+    if opened == 0 {
+        let ui = new_window(ctx);
+        ui.empty();
+        ui.window.present();
     }
 }
 
 fn main() -> gtk::glib::ExitCode {
     // HANDLES_OPEN makes GApplication carry the folders of a second start over to the running process.
     let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN).build();
-    let ctx = Ctx { app: app.clone(), registry: Registry::default() };
+    let ctx = Ctx { app: app.clone(), registry: Registry::default(), session: std::rc::Rc::new(Session::new()) };
     let theme = std::rc::Rc::new(Theme::default());
     app.connect_startup({
         let ctx = ctx.clone();
@@ -82,12 +91,19 @@ fn main() -> gtk::glib::ExitCode {
                     move |_: &adw::Application, _, _| pulls::present(&ctx)
                 })
                 .build();
-            app.add_action_entries([settings, account, pulls]);
+            let quit = gio::ActionEntry::builder("quit")
+                .activate({
+                    let ctx = ctx.clone();
+                    move |_: &adw::Application, _, _| ctx.session.quit(&ctx.app)
+                })
+                .build();
+            app.add_action_entries([settings, account, pulls, quit]);
             // The model follows the account from here on; then the token an earlier sign-in kept is picked up.
             pulls::start(&ctx);
             inbox::start();
             github::session().restore();
             app.set_accels_for_action("app.settings", &["<Primary>comma"]);
+            app.set_accels_for_action("app.quit", &["<Primary>q"]);
             app.set_accels_for_action("win.refresh", &["F5", "<Primary>r"]);
             // The same places as the macOS app's Go menu: the first pull request list and the inbox.
             app.set_accels_for_action("win.go-needs-you", &["<Primary>1"]);

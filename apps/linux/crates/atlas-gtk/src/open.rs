@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use adw::prelude::*;
 use atlas_core::{CancelToken, Failure, Git, GitError, GraphFilter, Snapshot, read_snapshot};
@@ -6,12 +7,14 @@ use gtk::{gio, glib};
 
 use crate::live;
 use crate::registry::Registry;
+use crate::session::Session;
 use crate::window::Ui;
 
 #[derive(Clone)]
 pub struct Ctx {
     pub app: adw::Application,
     pub registry: Registry,
+    pub session: Rc<Session>,
 }
 
 type Loaded = Result<(PathBuf, Snapshot), GitError>;
@@ -58,12 +61,16 @@ pub fn open(ctx: &Ctx, path: &Path, into: Option<Ui>) {
     let created = into.is_none();
     let ui = into.unwrap_or_else(|| new_window(ctx));
     ctx.registry.set(&ui.window, key.clone());
+    ctx.session.remember(&key);
     ui.reading(&name_of(&key));
     let cancel = CancelToken::new();
-    let on_close = cancel.clone();
-    ui.window.connect_close_request(move |_| {
-        on_close.cancel();
-        glib::Propagation::Proceed
+    ui.window.connect_close_request({
+        let (ctx, cancel) = (ctx.clone(), cancel.clone());
+        move |window| {
+            cancel.cancel();
+            ctx.session.closing(&ctx.registry, window);
+            glib::Propagation::Proceed
+        }
     });
     ui.window.present();
 
@@ -93,6 +100,7 @@ fn finish(ctx: &Ctx, ui: &Ui, created: bool, key: &Path, cancel: &CancelToken, r
                 // The folder was inside a repository that has a window already.
                 if let Some(other) = ctx.registry.find(&root).filter(|other| other != &ui.window) {
                     ctx.registry.clear(&ui.window);
+                    ctx.session.forget(key);
                     if created {
                         ui.window.close();
                     } else {
@@ -102,6 +110,8 @@ fn finish(ctx: &Ctx, ui: &Ui, created: bool, key: &Path, cancel: &CancelToken, r
                     return;
                 }
                 ctx.registry.set(&ui.window, root.clone());
+                ctx.session.forget(key);
+                ctx.session.remember(&root);
             }
             ui.show(&name_of(&root), &snapshot, None);
             live::start(ui, name_of(&root), root, cancel.clone(), snapshot);
@@ -109,10 +119,12 @@ fn finish(ctx: &Ctx, ui: &Ui, created: bool, key: &Path, cancel: &CancelToken, r
         Ok(Err(error)) if error.failure == Failure::Cancelled => {}
         Ok(Err(error)) => {
             ctx.registry.clear(&ui.window);
+            ctx.session.forget(key);
             ui.fail(&name_of(key), &error.message());
         }
         Err(_) => {
             ctx.registry.clear(&ui.window);
+            ctx.session.forget(key);
             ui.fail(&name_of(key), "The read stopped unexpectedly.");
         }
     }
