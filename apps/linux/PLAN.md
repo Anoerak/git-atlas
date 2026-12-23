@@ -40,7 +40,8 @@ different on Linux.
 - **L1, the core.** Done in steps, each verified before the next.
   - Step 1, the runner (2026-12-22): threads and a channel, no async runtime. Timeout (60 s default), cancel token, 64 MiB cap, stdin, its
     own process group stopped with SIGTERM then SIGKILL after 2 s, a reader wait bounded to 1 s, `GitError` with stdout, exit code and
-    reason. The refs read runs on a worker with "Reading" in the status line. One process, one window per repository.
+    reason. The refs read runs on a worker with "Reading" in the status line. One process, one window per repository. The repositories
+    that have a window are opened again at start (2026-12-23).
   - Step 2, the theme, before the log and graph (2026-12-22): the palette of the current theme is read from `colors.toml` with Omarchy's own
     cascade, turned into the libadwaita colour variables of one display wide CSS provider, and reloaded when `theme.generation` changes.
     The theme's mode forces libadwaita light or dark. Nothing existed to reuse (LINUX.md section 1c). The 16 terminal colours colour the
