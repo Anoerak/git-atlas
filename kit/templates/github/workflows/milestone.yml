@@ -12,10 +12,13 @@ permissions:
 jobs:
   verify-milestone:
     name: Verify Milestone
+    # Dependency updates belong to no milestone.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check the milestone
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             // A re-run replays the original event, so ask for the pull request as it is now.
