@@ -146,12 +146,12 @@ impl PullsPage {
                 let slot = slot.clone();
                 move |author| with(&slot, |ui| ui.bar.only_author(author))
             }),
-            selected: Rc::new({
+            locked: Rc::new({
                 let slot = slot.clone();
                 move || with(&slot, PullsPage::inspect)
             }),
         };
-        inbox.connect_selected({
+        inbox.connect_locked({
             let slot = slot.clone();
             move || with(&slot, PullsPage::inspect)
         });
@@ -404,10 +404,10 @@ impl PullsPage {
         }
     }
 
-    /// The selected line of the page that shows, in the inspector. Nothing selected tells what to do.
+    /// The locked line of the page that shows, in the inspector. Nothing locked tells what to do.
     fn inspect(&self) {
         if self.inbox_open.get() {
-            match self.inbox.selected() {
+            match self.inbox.locked() {
                 Some(item) => {
                     let subject = inbox::inspect::subject(&item, &glib::TimeZone::local());
                     self.dock.select(subject.number.filter(|_| subject.pull).map(|number| (subject.repo.as_str(), number)));
@@ -420,7 +420,7 @@ impl PullsPage {
             }
             return;
         }
-        match self.table.selected() {
+        match self.table.locked() {
             Some(pr) => {
                 let (repo, number, url) = (pr.repo.clone(), pr.number, pr.url.clone());
                 self.dock.select(Some((&repo, number)));
@@ -436,10 +436,10 @@ impl PullsPage {
     /// Opens what the inspector shows. A thread of the inbox is marked read as it is opened.
     fn open_selected(&self) {
         if self.inbox_open.get() {
-            if let Some(item) = self.inbox.selected() {
+            if let Some(item) = self.inbox.locked() {
                 self.inbox_model.open(&item.id);
             }
-        } else if let Some(pr) = self.table.selected() {
+        } else if let Some(pr) = self.table.locked() {
             github::open_uri(&pr.url);
         }
     }

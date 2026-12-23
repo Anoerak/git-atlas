@@ -1,22 +1,21 @@
-//! The selected commit: which one it is across reads, the column that shows it, and the diff of one of its files.
+//! The locked commit: which one it is across reads, the column that shows it, and the diff of one of its files.
 
 use std::rc::Rc;
 
 use atlas_core::commit_detail::read_commit;
 use atlas_core::diff_model::DiffTarget;
-use atlas_core::graph_model::WIP_HASH;
 use atlas_core::read_diff::read_diff;
 use atlas_core::{Failure, Git, GraphData};
 use gtk::{gio, glib};
 
 use super::Live;
 
-/// Keeps the selection across a read: the head commit until another is picked, and the head again when the one picked has left the
-/// graph. The commit selected is shown in the column unless it already is.
+/// Keeps the lock across a read: on the head commit until another is picked, and on the head again when the one picked has left the
+/// graph. The commit locked is shown in the column unless it already is.
 pub(super) fn sync_selection(live: &Rc<Live>, graph: &GraphData) {
-    let picked = live.selected.borrow().clone();
+    let picked = live.locked.borrow().clone();
     let hash = picked.filter(|hash| graph.rows.iter().any(|row| &row.hash == hash)).or_else(|| graph.head_hash.clone());
-    live.selected.replace(hash.clone());
+    live.locked.replace(hash.clone());
     let Some(hash) = hash else {
         // A repository with no commit yet.
         live.commit_shown.replace(None);
@@ -24,25 +23,18 @@ pub(super) fn sync_selection(live: &Rc<Live>, graph: &GraphData) {
         live.ui.graph.clear_commit();
         return;
     };
-    live.ui.table.select_quiet(&hash);
+    live.ui.table.set_locked(&hash);
     show(live, &hash);
 }
 
-/// The user selected a commit, or the uncommitted row.
+/// The user locked a commit.
 pub(super) fn picked(live: &Rc<Live>, hash: &str) {
-    live.selected.replace(Some(hash.to_string()));
+    live.locked.replace(Some(hash.to_string()));
     show(live, hash);
 }
 
 fn show(live: &Rc<Live>, hash: &str) {
     if live.commit_shown.borrow().as_deref() == Some(hash) {
-        return;
-    }
-    if hash == WIP_HASH {
-        // The uncommitted row has no message to show; its files are on the Changes page.
-        live.commit_shown.replace(Some(hash.to_string()));
-        live.commit_asked.set(live.commit_asked.get() + 1);
-        live.ui.graph.clear_commit();
         return;
     }
     request_commit(live, hash.to_string());

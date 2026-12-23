@@ -1,4 +1,4 @@
-//! The inspector right of the pull request and inbox tables: the title, the facts, each check and the files of the selected pull request.
+//! The inspector right of the pull request and inbox tables: the title, the facts, each check and the files of the locked pull request.
 //! The table's line shows at once and what GitHub says about it replaces it when the read is done. One list holds all of it, so that a
 //! pull request with hundreds of files draws only the rows in view.
 
@@ -7,7 +7,7 @@ mod row_view;
 mod rows;
 
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -21,12 +21,14 @@ use rows::{Row, plan};
 pub use rows::Subject;
 
 use crate::age::age_text;
+use crate::cursor::Cursor;
 use crate::details::files::{Line, folder_key};
+use crate::lock::Marks;
 use crate::poll::TICK_SECONDS;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
 
-/// How long a selection rests before the pull request is read, so that holding an arrow key down a list asks for the rows it stops on.
+/// How long the lock rests before the pull request is read, so that locking one row after another asks only for the one it stops on.
 const SETTLE: Duration = Duration::from_millis(150);
 
 /// Opens a file of a pull request: the repository, the number and the file.
@@ -48,6 +50,7 @@ struct Inner {
     pages: gtk::Stack,
     note: gtk::Label,
     store: gio::ListStore,
+    selection: gtk::SingleSelection,
     list: gtk::ListView,
     shown: RefCell<Vec<Row>>,
     subject: RefCell<Option<Subject>>,
@@ -55,10 +58,12 @@ struct Inner {
     pending: RefCell<Option<glib::SourceId>>,
     view: Cell<FileView>,
     folded: RefCell<HashSet<String>>,
-    // The file whose patch is open in the panel, marked in the list.
+    // The file whose patch is open in the panel, the lock: its row has the border.
     open_file: RefCell<Option<String>>,
-    // The widgets of the file rows in view, by path, so the mark moves without the rows being replaced and the keyboard losing its place.
-    file_rows: RefCell<HashMap<String, glib::WeakRef<gtk::Widget>>>,
+    // The frames of the file rows in view, so the border moves without the rows being replaced and the keyboard losing its place.
+    marks: Marks,
+    // The highlighted file, by its path, kept across the rows being replaced.
+    cursor: Rc<Cursor>,
     model: Model,
     link: Cell<u64>,
     open: gtk::Button,
@@ -78,15 +83,6 @@ impl Drop for Inner {
 #[derive(Clone)]
 pub struct Inspector(Rc<Inner>);
 
-/// The file whose patch is open in the panel is tinted.
-fn mark(widget: &gtk::Widget, on: bool) {
-    if on {
-        widget.add_css_class("file-open");
-    } else {
-        widget.remove_css_class("file-open");
-    }
-}
-
 fn now_ms() -> i64 {
     glib::real_time() / 1000
 }
@@ -94,7 +90,7 @@ fn now_ms() -> i64 {
 impl Inspector {
     pub fn new(callbacks: Callbacks) -> Self {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
-        let selection = gtk::NoSelection::new(Some(store.clone()));
+        let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
         let factory = gtk::SignalListItemFactory::new();
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).css_classes(["changes-list", "detail-list"]).build();
         let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
@@ -122,6 +118,7 @@ impl Inspector {
             pages,
             note,
             store,
+            selection,
             list,
             shown: RefCell::default(),
             subject: RefCell::default(),
@@ -129,7 +126,8 @@ impl Inspector {
             view: Cell::new(settings::shared().file_view()),
             folded: RefCell::default(),
             open_file: RefCell::default(),
-            file_rows: RefCell::default(),
+            marks: Marks::default(),
+            cursor: Cursor::new(),
             model: model.clone(),
             link: Cell::new(0),
             open,
@@ -165,27 +163,22 @@ impl Inspector {
                 let row = object.borrow::<Row>();
                 // A folder folds when pressed. A file opens its patch, which only a pull request has.
                 let opens = weak.upgrade().is_some_and(|inner| inner.subject.borrow().as_ref().is_some_and(|subject| subject.pull && subject.number.is_some()));
-                item.set_activatable(matches!(*row, Row::File(Line::Dir { .. })) || (opens && matches!(*row, Row::File(Line::File { .. }))));
-                item.set_selectable(false);
-                let child = row_view::build(&row, &on_view);
+                let file = opens && matches!(*row, Row::File(Line::File { .. }));
+                item.set_activatable(matches!(*row, Row::File(Line::Dir { .. })) || file);
+                item.set_selectable(file);
+                let mut child = row_view::build(&row, &on_view);
                 if let (Row::File(Line::File { file, .. }), Some(inner)) = (&*row, weak.upgrade()) {
-                    mark(&child, inner.open_file.borrow().as_deref() == Some(file.path.as_str()));
-                    inner.file_rows.borrow_mut().insert(file.path.clone(), child.downgrade());
+                    child = inner.marks.frame(&child, &file.path, inner.open_file.borrow().as_deref()).upcast();
                 }
                 item.set_child(Some(&child));
             }
         });
-        factory.connect_unbind({
+        // The arrow keys and the pointer only highlight a file; a press, or Return, opens its patch, and that locks it.
+        self.0.cursor.watch(&self.0.selection, {
             let weak = weak.clone();
-            move |_, item| {
-                let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
-                let Some(object) = item.item().and_downcast::<glib::BoxedAnyObject>() else { return };
-                if let (Row::File(Line::File { file, .. }), Some(inner)) = (&*object.borrow::<Row>(), weak.upgrade()) {
-                    let mut live = inner.file_rows.borrow_mut();
-                    if live.get(&file.path).is_some_and(|slot| slot.upgrade().as_ref() == item.child().as_ref()) {
-                        live.remove(&file.path);
-                    }
-                }
+            move |position| match weak.upgrade()?.shown.borrow().get(position as usize) {
+                Some(Row::File(Line::File { file, .. })) => Some(file.path.clone()),
+                _ => None,
             }
         });
         self.0.list.connect_activate({
@@ -237,6 +230,7 @@ impl Inspector {
         let before = self.0.subject.replace(Some(subject)).and_then(|old| old.number.filter(|_| old.pull).map(|number| (old.repo, number)));
         if before.as_ref() != read.as_ref() {
             self.set_open_file(None);
+            self.0.cursor.set(None);
         }
         self.0.pages.set_visible_child_name("view");
         self.cancel_wait();
@@ -264,10 +258,11 @@ impl Inspector {
         }
     }
 
-    /// Nothing is selected: the column says what to do and drops what it had.
+    /// Nothing is locked: the column says what to do and drops what it had.
     pub fn clear(&self, hint: &str) {
         self.cancel_wait();
         self.0.subject.take();
+        self.0.cursor.set(None);
         self.0.note.set_label(hint);
         self.0.pages.set_visible_child_name("note");
         self.0.shown.borrow_mut().clear();
@@ -306,21 +301,30 @@ impl Inspector {
             let ago = |at: &str| parse_timestamp_ms(at).map(|ms| age_text(ms / 1000, now / 1000, &inner.zone, true)).unwrap_or_default();
             plan(subject, &known, now, inner.view.get(), &inner.folded.borrow(), &ago)
         };
+        // GTK adjusts the selection when the rows change and again when it lays them out: until then no selection counts as the
+        // person's, and the highlight is put back on its file.
+        inner.cursor.hush();
         splice_store(&inner.store, &mut inner.shown.borrow_mut(), rows);
+        self.restore_cursor();
+        let inspector = self.clone();
+        glib::idle_add_local_once(move || {
+            inspector.restore_cursor();
+            inspector.0.cursor.unhush();
+        });
         self.buttons();
     }
 
-    /// The file whose patch is open in the panel, or None: its row is marked.
+    fn restore_cursor(&self) {
+        let shown = self.0.shown.borrow();
+        let found = |path: &str| shown.iter().position(|row| matches!(row, Row::File(Line::File { file, .. }) if file.path == path));
+        self.0.cursor.restore(&self.0.selection, found);
+    }
+
+    /// The file whose patch is open in the panel, or None: its row has the border of the locked one.
     pub fn set_open_file(&self, path: Option<String>) {
         let before = self.0.open_file.replace(path.clone());
-        if before == path {
-            return;
-        }
-        let live = self.0.file_rows.borrow();
-        for (name, on) in [(before, false), (path, true)] {
-            if let Some(widget) = name.and_then(|name| live.get(&name).and_then(|slot| slot.upgrade())) {
-                mark(&widget, on);
-            }
+        if before != path {
+            self.0.marks.lock(path.as_deref());
         }
     }
 

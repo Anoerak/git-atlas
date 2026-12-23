@@ -1,4 +1,4 @@
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -7,6 +7,7 @@ use atlas_core::focus::BranchFocus;
 use gtk::{gdk, gio, glib};
 
 use super::row_view::{RowView, text};
+use crate::lock::Views;
 use crate::splice::splice_store;
 use super::{AUTHOR_WIDTH, AVATAR_SIZE, DATE_WIDTH, Entry, HASH_WIDTH, Handler, Item, MAX_WIDTH};
 
@@ -36,18 +37,39 @@ pub struct GraphTable {
     list: gtk::ListView,
     shown: Rc<RefCell<Vec<Entry>>>,
     focus: Rc<RefCell<Option<Rc<BranchFocus>>>>,
-    views: Rc<RefCell<Vec<glib::WeakRef<RowView>>>>,
+    views: Views<RowView>,
     focus_bar: gtk::Box,
     focus_label: gtk::Label,
     show_more: Handler,
     clear_focus: Handler,
     open_changes: Handler,
-    picked: Picked,
-    // While above zero, a change of the selection is ours or GTK's own adjustment to changed rows, not the user's.
-    quiet: Rc<Cell<u32>>,
+    lock: Lock,
 }
 
 type Picked = Rc<RefCell<Option<Box<dyn Fn(&str)>>>>;
+
+// The commit whose details are shown, by hash. The selection of the list is only the highlight that follows the pointer and the keys:
+// a press, or Return, moves the lock to a row, and a read of the repository keeps it where it is.
+#[derive(Clone)]
+struct Lock {
+    hash: Rc<RefCell<Option<String>>>,
+    views: Views<RowView>,
+    picked: Picked,
+}
+
+impl Lock {
+    fn set(&self, hash: Option<&str>) {
+        self.hash.replace(hash.map(str::to_string));
+        self.views.each(|view| view.mark_locked(hash));
+    }
+
+    fn pick(&self, hash: &str) {
+        self.set(Some(hash));
+        if let Some(f) = self.picked.borrow().as_ref() {
+            f(hash);
+        }
+    }
+}
 
 impl GraphTable {
     pub fn new() -> Self {
@@ -55,37 +77,22 @@ impl GraphTable {
         let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
         let focus: Rc<RefCell<Option<Rc<BranchFocus>>>> = Rc::default();
         let shown: Rc<RefCell<Vec<Entry>>> = Rc::default();
-        let views: Rc<RefCell<Vec<glib::WeakRef<RowView>>>> = Rc::default();
+        let views: Views<RowView> = Views::default();
         let (show_more, clear_focus, open_changes) = (Handler::default(), Handler::default(), Handler::default());
-        let (picked, quiet): (Picked, Rc<Cell<u32>>) = (Rc::default(), Rc::default());
-        selection.connect_selected_notify({
-            let (shown, picked, quiet) = (shown.clone(), picked.clone(), quiet.clone());
-            move |selection| {
-                if quiet.get() > 0 {
-                    return;
-                }
-                let hash = match shown.borrow().get(selection.selected() as usize) {
-                    Some(Entry::Row(item)) => item.row.hash.clone(),
-                    _ => return,
-                };
-                if let Some(f) = picked.borrow().as_ref() {
-                    f(&hash);
-                }
-            }
-        });
+        let lock = Lock { hash: Rc::default(), views: views.clone(), picked: Rc::default() };
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_setup({
             let (views, show_more) = (views.clone(), show_more.clone());
             move |_, item| {
                 if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
                     let view = RowView::new(show_more.clone());
-                    views.borrow_mut().push(view.downgrade());
+                    views.add(&view);
                     item.set_child(Some(&view));
                 }
             }
         });
         factory.connect_bind({
-            let focus = focus.clone();
+            let (focus, locked) = (focus.clone(), lock.hash.clone());
             move |_, item| {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
                 let (Some(view), Some(object)) = (item.child().and_downcast::<RowView>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
@@ -95,9 +102,10 @@ impl GraphTable {
                 item.set_selectable(is_row);
                 item.set_activatable(is_row);
                 view.bind(&entry, glib::real_time() / 1_000_000, focus.borrow().as_ref());
+                view.mark_locked(locked.borrow().as_deref());
             }
         });
-        // One click on the uncommitted row opens the Changes page: a click on a commit only selects it.
+        // A press on a commit, or Return on it, locks it; a press on the uncommitted row opens the Changes page.
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
         list.add_css_class("graph-list");
         let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
@@ -129,10 +137,15 @@ impl GraphTable {
         });
         column.add_controller(keys);
         list.connect_activate({
-            let (shown, open_changes) = (shown.clone(), open_changes.clone());
+            let (shown, open_changes, lock) = (shown.clone(), open_changes.clone(), lock.clone());
             move |_, position| {
-                if matches!(shown.borrow().get(position as usize), Some(Entry::Row(item)) if item.row.wip.is_some()) {
-                    open_changes.call();
+                let pressed = match shown.borrow().get(position as usize) {
+                    Some(Entry::Row(item)) => (item.row.wip.is_some(), item.row.hash.clone()),
+                    _ => return,
+                };
+                match pressed {
+                    (true, _) => open_changes.call(),
+                    (false, hash) => lock.pick(&hash),
                 }
             }
         });
@@ -150,8 +163,7 @@ impl GraphTable {
             show_more,
             clear_focus,
             open_changes,
-            picked,
-            quiet,
+            lock,
         }
     }
 
@@ -169,9 +181,9 @@ impl GraphTable {
         self.open_changes.set(f);
     }
 
-    /// Called with the hash of a commit the user selects, or that `select` selects. The uncommitted row has the hash "wip".
+    /// Called with the hash of a commit the user locks, or that `select` locks.
     pub fn connect_picked(&self, f: impl Fn(&str) + 'static) {
-        *self.picked.borrow_mut() = Some(Box::new(f));
+        *self.lock.picked.borrow_mut() = Some(Box::new(f));
     }
 
     /// Called for the button of the focus bar and for Esc while a branch is in focus.
@@ -185,23 +197,25 @@ impl GraphTable {
         if graph.has_more {
             items.push(Entry::More);
         }
-        self.quiet.set(self.quiet.get() + 1);
         #[cfg_attr(not(debug_assertions), allow(unused_variables))]
         let changed = splice_store(&self.store, &mut self.shown.borrow_mut(), items);
-        self.quiet.set(self.quiet.get() - 1);
         #[cfg(debug_assertions)]
         if changed {
             self.select_for_capture();
         }
     }
 
-    // GITATLAS_SELECT=<hash prefix> selects that commit without a click, to capture the selected row.
+    // GITATLAS_SELECT=<hash prefix> locks that commit without a click, to capture the locked row.
     #[cfg(debug_assertions)]
     fn select_for_capture(&self) {
         let Ok(prefix) = std::env::var("GITATLAS_SELECT") else { return };
-        let index = self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Row(item) if item.row.hash.starts_with(&prefix)));
-        if let Some(index) = index {
+        let found = self.shown.borrow().iter().enumerate().find_map(|(index, entry)| match entry {
+            Entry::Row(item) if item.row.hash.starts_with(&prefix) => Some((index, item.row.hash.clone())),
+            _ => None,
+        });
+        if let Some((index, hash)) = found {
             self.selection.set_selected(index as u32);
+            self.lock.pick(&hash);
         }
     }
 
@@ -209,30 +223,27 @@ impl GraphTable {
         self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Row(item) if item.row.hash == hash))
     }
 
-    /// Selects a commit and scrolls to it. False when it is not shown.
+    /// Highlights a commit, scrolls to it and locks it. False when it is not shown.
     pub fn select(&self, hash: &str) -> bool {
         let Some(index) = self.position(hash) else { return false };
         self.selection.set_selected(index as u32);
         self.list.scroll_to(index as u32, gtk::ListScrollFlags::NONE, None);
+        self.lock.pick(hash);
         true
     }
 
-    /// The hash of the commit selected, if one is.
-    pub fn selected_hash(&self) -> Option<String> {
-        match self.shown.borrow().get(self.selection.selected() as usize) {
-            Some(Entry::Row(item)) => Some(item.row.hash.clone()),
-            _ => None,
-        }
+    /// The hash of the commit that is locked, if one is.
+    pub fn locked_hash(&self) -> Option<String> {
+        self.lock.hash.borrow().clone()
     }
 
-    /// Selects a commit where it is, without scrolling to it and without telling the handler of `connect_picked`: the window keeps
-    /// the selection it chose across a read. False when it is not shown.
-    pub fn select_quiet(&self, hash: &str) -> bool {
+    /// Moves the lock to a commit where it is, without telling the handler of `connect_picked`: the window keeps the commit it chose
+    /// across a read. With no highlight yet, the highlight starts on that commit. False when it is not shown.
+    pub fn set_locked(&self, hash: &str) -> bool {
+        self.lock.set(Some(hash));
         let Some(index) = self.position(hash) else { return false };
-        if self.selection.selected() as usize != index {
-            self.quiet.set(self.quiet.get() + 1);
+        if self.selection.selected() == gtk::INVALID_LIST_POSITION {
             self.selection.set_selected(index as u32);
-            self.quiet.set(self.quiet.get() - 1);
         }
         true
     }
@@ -249,12 +260,6 @@ impl GraphTable {
         }
         self.focus_bar.set_visible(focus.is_some());
         self.focus.replace(focus.clone());
-        self.views.borrow_mut().retain(|weak| match weak.upgrade() {
-            Some(view) => {
-                view.apply_focus(focus.as_ref());
-                true
-            }
-            None => false,
-        });
+        self.views.each(|view| view.apply_focus(focus.as_ref()));
     }
 }

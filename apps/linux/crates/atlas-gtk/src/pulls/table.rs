@@ -1,6 +1,6 @@
 //! The pull request table: a header to sort by, and the lines of the groups below it, with a menu on the right button.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -10,6 +10,7 @@ use gtk::{gdk, gio, glib};
 use super::look::{AVATAR_SIDE, CHECKS_WIDTH, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WIDTH, UPDATED_WIDTH};
 use super::row_view::{PullRow, text};
 use super::rows::{Entry, Order, Sort};
+use crate::lock::{self, Views};
 use crate::splice::splice_store;
 
 /// What the table asks the window to do.
@@ -22,8 +23,8 @@ pub struct Callbacks {
     pub can_show: Rc<dyn Fn(&PullRequest) -> bool>,
     pub only_repo: Rc<dyn Fn(&str)>,
     pub only_author: Rc<dyn Fn(&str)>,
-    /// The selected pull request changed, or went.
-    pub selected: Rc<dyn Fn()>,
+    /// The locked pull request changed, or went.
+    pub locked: Rc<dyn Fn()>,
 }
 
 const COLUMNS: [(Sort, &str); 6] = [(Sort::Number, "#"), (Sort::Title, "Title"), (Sort::Repository, "Repository"), (Sort::Review, "Review"), (Sort::Checks, "Checks"), (Sort::Updated, "Updated")];
@@ -40,10 +41,19 @@ pub struct PullTable {
     selection: gtk::SingleSelection,
     shown: Rc<RefCell<Vec<Entry>>>,
     heads: Rc<Vec<(Sort, gtk::Label)>>,
-    // The address of the selected pull request: the selection stays on it while the list changes under it.
-    picked: Rc<RefCell<Option<String>>>,
-    restoring: Rc<Cell<bool>>,
+    views: Views<PullRow>,
+    // The address of the locked pull request, the one the inspector shows: the lock stays on it while the list changes under it.
+    // The selection of the list is only the highlight that follows the pointer and the keys.
+    locked: Rc<RefCell<Option<String>>>,
     callbacks: Callbacks,
+}
+
+fn is_locked(entry: &Entry, locked: Option<&str>) -> bool {
+    matches!(entry, Entry::Pull { pr, .. } if Some(pr.url.as_str()) == locked)
+}
+
+fn mark_rows(views: &Views<PullRow>, locked: Option<&str>) {
+    views.each(|row| lock::mark(row, row.entry().is_some_and(|entry| is_locked(&entry, locked))));
 }
 
 fn header(callbacks: &Callbacks) -> (gtk::Box, Vec<(Sort, gtk::Label)>) {
@@ -138,14 +148,15 @@ impl PullTable {
         let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
         let shown: Rc<RefCell<Vec<Entry>>> = Rc::default();
         let target: Rc<RefCell<Option<PullRequest>>> = Rc::default();
-        let picked: Rc<RefCell<Option<String>>> = Rc::default();
-        let restoring = Rc::new(Cell::new(false));
+        let locked: Rc<RefCell<Option<String>>> = Rc::default();
+        let views: Views<PullRow> = Views::default();
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_setup({
-            let (callbacks, target) = (callbacks.clone(), target.clone());
+            let (callbacks, target, views) = (callbacks.clone(), target.clone(), views.clone());
             move |_, item| {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
                 let row = PullRow::new();
+                views.add(&row);
                 let left = gtk::GestureClick::builder().button(1).build();
                 left.connect_pressed({
                     let (row, toggle) = (row.downgrade(), callbacks.toggle_group.clone());
@@ -169,33 +180,32 @@ impl PullTable {
                 item.set_child(Some(&row));
             }
         });
-        factory.connect_bind(|_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
-            let (Some(row), Some(object)) = (item.child().and_downcast::<PullRow>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
-            let entry = object.borrow::<Entry>().clone();
-            item.set_selectable(matches!(entry, Entry::Pull { .. }));
-            item.set_activatable(matches!(entry, Entry::Pull { .. }));
-            row.bind(&entry, now_ms());
-        });
-        let list = gtk::ListView::builder().model(&selection).factory(&factory).css_classes(["pull-list"]).build();
-        list.connect_activate({
-            let (shown, open) = (shown.clone(), callbacks.open_pull.clone());
-            move |_, position| {
-                if let Some(Entry::Pull { pr, .. }) = shown.borrow().get(position as usize) {
-                    open(pr);
-                }
+        factory.connect_bind({
+            let locked = locked.clone();
+            move |_, item| {
+                let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+                let (Some(row), Some(object)) = (item.child().and_downcast::<PullRow>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
+                let entry = object.borrow::<Entry>().clone();
+                item.set_selectable(matches!(entry, Entry::Pull { .. }));
+                item.set_activatable(matches!(entry, Entry::Pull { .. }));
+                row.bind(&entry, now_ms());
+                lock::mark(&row, is_locked(&entry, locked.borrow().as_deref()));
             }
         });
-        selection.connect_selected_notify({
-            let (shown, picked, restoring, changed) = (shown.clone(), picked.clone(), restoring.clone(), callbacks.selected.clone());
-            move |selection| {
-                if restoring.get() {
+        // A press on a line, or Return on it, locks it: the inspector shows that pull request.
+        let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).css_classes(["pull-list"]).build();
+        list.connect_activate({
+            let (shown, locked, views, changed) = (shown.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
+            move |_, position| {
+                let url = match shown.borrow().get(position as usize) {
+                    Some(Entry::Pull { pr, .. }) => pr.url.clone(),
+                    _ => return,
+                };
+                if locked.borrow().as_deref() == Some(url.as_str()) {
                     return;
                 }
-                picked.replace(match shown.borrow().get(selection.selected() as usize) {
-                    Some(Entry::Pull { pr, .. }) => Some(pr.url.clone()),
-                    _ => None,
-                });
+                locked.replace(Some(url));
+                mark_rows(&views, locked.borrow().as_deref());
                 changed();
             }
         });
@@ -205,7 +215,7 @@ impl PullTable {
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         root.append(&head);
         root.append(&scroll);
-        Self { root, list, store, selection, shown, heads: Rc::new(heads), picked, restoring, callbacks }
+        Self { root, list, store, selection, shown, heads: Rc::new(heads), views, locked, callbacks }
     }
 
     pub fn widget(&self) -> &gtk::Box {
@@ -217,28 +227,31 @@ impl PullTable {
         self.list.grab_focus();
     }
 
-    /// The pull request that is selected, if one is.
-    pub fn selected(&self) -> Option<PullRequest> {
-        let url = self.picked.borrow().clone()?;
+    /// The pull request that is locked, if one is.
+    pub fn locked(&self) -> Option<PullRequest> {
+        let url = self.locked.borrow().clone()?;
         self.shown.borrow().iter().find_map(|entry| match entry {
             Entry::Pull { pr, .. } if pr.url == url => Some(PullRequest::clone(pr)),
             _ => None,
         })
     }
 
-    /// Shows `entries`, changing only the lines that differ so that the list keeps its place, keeps the selection on its pull request,
-    /// and marks the sorting column.
+    /// Shows `entries`, changing only the lines that differ so that the list keeps its place, keeps the highlight and the lock on their
+    /// pull requests, and marks the sorting column.
     pub fn set(&self, entries: Vec<Entry>, order: Order) {
-        let keep = self.picked.borrow().clone();
-        self.restoring.set(true);
+        let cursor = match self.shown.borrow().get(self.selection.selected() as usize) {
+            Some(Entry::Pull { pr, .. }) => Some(pr.url.clone()),
+            _ => None,
+        };
+        let kept = self.locked.borrow().clone();
         splice_store(&self.store, &mut self.shown.borrow_mut(), entries);
-        let position = keep.as_ref().and_then(|url| self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Pull { pr, .. } if pr.url == *url)));
-        self.selection.set_selected(position.map_or(gtk::INVALID_LIST_POSITION, |at| at as u32));
-        self.restoring.set(false);
-        if keep.is_some() && position.is_none() {
-            self.picked.replace(None);
-            (self.callbacks.selected)();
+        let at = |url: &Option<String>| url.as_ref().and_then(|url| self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Pull { pr, .. } if pr.url == *url)));
+        self.selection.set_selected(at(&cursor).map_or(gtk::INVALID_LIST_POSITION, |at| at as u32));
+        if kept.is_some() && at(&kept).is_none() {
+            self.locked.replace(None);
+            (self.callbacks.locked)();
         }
+        mark_rows(&self.views, self.locked.borrow().as_deref());
         for (sort, label) in self.heads.iter() {
             let base = COLUMNS.iter().find(|(known, _)| known == sort).map_or("", |(_, title)| *title);
             label.set_label(&if *sort == order.sort { format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }) } else { base.to_string() });

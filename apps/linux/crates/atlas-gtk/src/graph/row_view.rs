@@ -54,7 +54,7 @@ mod imp {
             row.set_orientation(gtk::Orientation::Horizontal);
             row.set_spacing(8);
             row.set_height_request(ROW_HEIGHT);
-            row.set_margin_end(12);
+            row.add_css_class("graph-row");
 
             let lane = LaneCell::new();
             lane.set_valign(gtk::Align::Fill);
@@ -200,6 +200,12 @@ impl RowView {
         imp.date.get().expect("built").set_label(&date);
         imp.hash_of_row.replace(row.hash.clone());
         self.apply_focus(focus);
+    }
+
+    /// The row of the locked commit keeps a border.
+    pub(super) fn mark_locked(&self, locked: Option<&str>) {
+        let hash = self.imp().hash_of_row.borrow();
+        crate::lock::mark(self, !hash.is_empty() && locked == Some(hash.as_str()));
     }
 
     /// The commit of a row outside the branch kept in focus fades, and so do the lanes that lead elsewhere.

@@ -6,6 +6,10 @@
 .graph-list > row { padding: 0; min-height: 28px; border-radius: 0; }
 .graph-list > row:selected { background: alpha(var(--accent-bg-color), 0.28); box-shadow: inset 2px 0 var(--accent-bg-color); }
 .graph-author { font-size: 12px; }
+/* The line of a graph row fills its row, so that the border of the locked one reaches the edges. */
+.graph-row { padding-right: 12px; }
+/* The locked row of a list, the one whose details are shown, keeps a border while the highlight follows the pointer and the keys. */
+.graph-list .locked, .pull-list .locked, .changes-list .locked { box-shadow: inset 0 0 0 1px var(--accent-bg-color); }
 .graph-hash, .graph-date { font-size: 11.5px; }
 .badge { padding: 0 6px; min-height: 16px; border-radius: 5px; border: 1px solid; font-size: 11px; font-weight: 600; }
 .badge.head { background: var(--accent-bg-color); color: var(--accent-fg-color); border-color: var(--accent-bg-color); }
@@ -177,5 +181,4 @@
 .convo-reply { padding: 8px 10px; border-top: 1px solid alpha(currentColor, 0.08); }
 .convo-merge-row { padding: 6px 12px; }
 /* The file of the pull request whose patch is open in the panel. */
-.detail-list .file-open { background: alpha(var(--accent-bg-color), 0.16); border-radius: 4px; }
 
