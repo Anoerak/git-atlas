@@ -48,6 +48,7 @@ impl SignInPage {
         let intro = gtk::Label::builder()
             .label("Git Atlas reads your pull requests and notifications with a personal access token. It is kept in the Secret Service of your session and sent only to the host below.")
             .wrap(true)
+            .max_width_chars(52)
             .xalign(0.0)
             .css_classes(["dim-label"])
             .build();
@@ -58,9 +59,9 @@ impl SignInPage {
         let group = adw::PreferencesGroup::new();
         group.add(&host);
         group.add(&token);
-        let hint = gtk::Label::builder().label("A classic token with the repo scope. Paste it here; it is never shown again.").wrap(true).xalign(0.0).css_classes(["caption", "dim-label"]).build();
+        let hint = gtk::Label::builder().label("A classic token with the repo scope. Paste it here; it is never shown again.").wrap(true).max_width_chars(52).xalign(0.0).css_classes(["caption", "dim-label"]).build();
         let create = gtk::Button::builder().halign(gtk::Align::Start).css_classes(["flat"]).build();
-        let message = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["error"]).visible(false).build();
+        let message = gtk::Label::builder().wrap(true).max_width_chars(52).xalign(0.0).css_classes(["error"]).visible(false).build();
         let spinner = gtk::Spinner::builder().spinning(true).build();
         let checking = gtk::Box::builder().spacing(8).visible(false).build();
         checking.append(&spinner);

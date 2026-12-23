@@ -84,6 +84,11 @@ const SECTIONS: &[(&str, &[Item])] = &[
     ),
 ];
 
+/// The table as plain data for the Shortcuts pane of Settings: each section with its titles and keys.
+pub fn table() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
+    SECTIONS.iter().map(|(title, items)| (*title, items.iter().map(|item| (item.title, item.keys)).collect())).collect()
+}
+
 /// Gives the application the shortcuts of the table that name an action.
 pub fn register(app: &adw::Application) {
     for item in SECTIONS.iter().flat_map(|(_, items)| items.iter()) {
@@ -129,6 +134,17 @@ mod tests {
             for key in item.keys.split('|') {
                 assert!(seen.insert(key), "{key} is given twice");
             }
+        }
+    }
+
+    #[test]
+    fn the_table_for_settings_lists_every_section_and_item() {
+        let table = super::table();
+        assert_eq!(table.len(), SECTIONS.len());
+        for ((title, rows), (section, items)) in table.iter().zip(SECTIONS) {
+            assert_eq!(title, section);
+            let wanted: Vec<_> = items.iter().map(|item| (item.title, item.keys)).collect();
+            assert_eq!(*rows, wanted, "{section}");
         }
     }
 

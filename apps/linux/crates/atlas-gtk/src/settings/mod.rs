@@ -3,6 +3,8 @@
 mod choices;
 mod dialog;
 mod file;
+mod panes;
+mod rows;
 
 pub use choices::{DiffLayout, FileView, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH};
 pub use dialog::present;
