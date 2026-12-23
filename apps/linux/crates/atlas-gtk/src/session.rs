@@ -115,12 +115,14 @@ impl Session {
         }
     }
 
-    /// Closes every window and keeps the list as it is, so that the next start brings them all back.
+    /// Closes every window and keeps the list as it is, so that the next start brings them all back. The app ends even when something
+    /// holds it, such as the setting to keep running.
     pub fn quit(&self, app: &adw::Application) {
         self.quitting.set(true);
         for window in app.windows() {
             window.close();
         }
+        app.quit();
     }
 
     // The list is a convenience: a folder that cannot be written costs the restore and nothing else.

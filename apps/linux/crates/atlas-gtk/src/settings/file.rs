@@ -21,6 +21,8 @@ const DIFF_KEYS: [&str; 4] = ["added_light", "removed_light", "added_dark", "rem
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Prefs {
     pub gravatar: bool,
+    // Whether the app stays running when its last window closes.
+    pub keep_running: bool,
     pub remotes: bool,
     pub tags: bool,
     pub stashes: bool,
@@ -49,6 +51,7 @@ impl Default for Prefs {
     fn default() -> Self {
         Self {
             gravatar: true,
+            keep_running: false,
             remotes: true,
             tags: true,
             stashes: true,
@@ -80,6 +83,7 @@ pub fn read(path: &Path) -> Prefs {
     let flag = |group, key, default| keys.boolean(group, key).unwrap_or(default);
     Prefs {
         gravatar: flag(GENERAL, "gravatar", defaults.gravatar),
+        keep_running: flag(GENERAL, "keep_running", defaults.keep_running),
         remotes: flag(GRAPH, "remotes", defaults.remotes),
         tags: flag(GRAPH, "tags", defaults.tags),
         stashes: flag(GRAPH, "stashes", defaults.stashes),
@@ -102,6 +106,7 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     let keys = glib::KeyFile::new();
     let _ = keys.load_from_file(path, glib::KeyFileFlags::NONE);
     keys.set_boolean(GENERAL, "gravatar", prefs.gravatar);
+    keys.set_boolean(GENERAL, "keep_running", prefs.keep_running);
     keys.set_boolean(GRAPH, "remotes", prefs.remotes);
     keys.set_boolean(GRAPH, "tags", prefs.tags);
     keys.set_boolean(GRAPH, "stashes", prefs.stashes);
@@ -164,6 +169,7 @@ mod tests {
     fn changed() -> Prefs {
         Prefs {
             gravatar: false,
+            keep_running: true,
             remotes: false,
             tags: false,
             stashes: false,
@@ -221,6 +227,7 @@ mod tests {
         let prefs = read(&folder.join("settings.ini"));
         assert_eq!(prefs, Prefs::default());
         assert!(prefs.gravatar && prefs.remotes && prefs.tags && prefs.stashes && !prefs.first_parent && prefs.commit_details && prefs.pull_details);
+        assert!(!prefs.keep_running, "the app quits with its last window until it is asked not to");
         assert_eq!((prefs.page_size, prefs.file_view, prefs.diff_layout), (500, FileView::Tree, DiffLayout::Inline));
         let _ = std::fs::remove_dir_all(folder);
     }
