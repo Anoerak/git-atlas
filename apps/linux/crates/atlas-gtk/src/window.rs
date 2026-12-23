@@ -9,18 +9,21 @@ use atlas_core::{GraphData, RefRecord, RefsData, Snapshot};
 use gtk::{gio, glib};
 
 use crate::changes::ChangesPage;
-use crate::graph::GraphTable;
+use crate::graph::{GraphPage, GraphTable};
 use crate::sidebar::{Page, Sidebar};
 use crate::status_line::{self, StatusLine};
 
 // Narrower than this the sidebar covers the graph instead of sitting beside it.
 const COLLAPSE_BELOW: &str = "max-width: 860px";
+// Narrower than this the column of the selected commit covers the graph instead of sitting beside it, and starts hidden.
+const DETAILS_COLLAPSE_BELOW: &str = "max-width: 1000px";
 // Narrower than this the status line drops the repository name and the fetch age.
 const SHORTEN_BELOW: &str = "max-width: 820px";
 
 pub struct Parts {
     pub window: adw::ApplicationWindow,
     pub table: GraphTable,
+    pub graph: GraphPage,
     pub changes: ChangesPage,
     pub sidebar: Sidebar,
     pages: gtk::Stack,
@@ -28,6 +31,7 @@ pub struct Parts {
     status: StatusLine,
     split: adw::OverlaySplitView,
     toggle: gtk::ToggleButton,
+    details: gtk::ToggleButton,
     toasts: adw::ToastOverlay,
     // What the window shows, so that a branch can be put in focus without reading the repository again.
     shown: RefCell<Option<(GraphData, RefsData)>>,
@@ -66,6 +70,8 @@ impl Ui {
         let menu = gio::Menu::new();
         menu.append(Some("Settings"), Some("app.settings"));
         header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main menu").build());
+        let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the commit details").visible(false).build();
+        header.pack_end(&details);
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         let toasts = adw::ToastOverlay::new();
@@ -74,7 +80,8 @@ impl Ui {
 
         let (table, changes, sidebar) = (GraphTable::new(), ChangesPage::new(), Sidebar::new());
         let pages = gtk::Stack::new();
-        pages.add_named(table.widget(), Some("graph"));
+        let graph = GraphPage::new(table.widget());
+        pages.add_named(graph.widget(), Some("graph"));
         pages.add_named(changes.widget(), Some("changes"));
         let split = adw::OverlaySplitView::builder().sidebar(sidebar.widget()).content(&pages).min_sidebar_width(200.0).max_sidebar_width(300.0).build();
         toggle.bind_property("active", &split, "show-sidebar").bidirectional().sync_create().build();
@@ -92,8 +99,19 @@ impl Ui {
             window.add_breakpoint(short);
         }
 
-        let ui = Ui(Rc::new(Parts { window, table, changes, sidebar, pages, view, status, split, toggle, toasts, shown: RefCell::default(), target: RefCell::default() }));
-        // The widgets must not keep their own window alive, so their handlers hold it weakly.
+        if let Ok(condition) = adw::BreakpointCondition::parse(DETAILS_COLLAPSE_BELOW) {
+            let narrow = adw::Breakpoint::new(condition);
+            narrow.add_setter(graph.split(), "collapsed", Some(&true.to_value()));
+            narrow.add_setter(graph.split(), "show-sidebar", Some(&false.to_value()));
+            window.add_breakpoint(narrow);
+        }
+        crate::pane::bind(&details, graph.split(), "commit-details");
+
+        let ui = Ui(Rc::new(Parts { window, table, graph, changes, sidebar, pages, view, status, split, toggle, details, toasts, shown: RefCell::default(), target: RefCell::default() }));
+        // The widgets must not keep their own window alive, so their handlers hold it weakly. Something has to hold it
+        // strongly, or a window nobody else keeps (an empty one, a failed read) loses its handlers at once: until it is destroyed.
+        let keep = Rc::new(RefCell::new(Some(ui.clone())));
+        ui.window.connect_destroy(move |_| drop(keep.borrow_mut().take()));
         let weak = ui.downgrade();
         open.connect_clicked({
             let weak = ui.downgrade();
@@ -143,6 +161,7 @@ impl Ui {
 
     fn page(&self, content: Option<&impl IsA<gtk::Widget>>) {
         self.toggle.set_visible(false);
+        self.details.set_visible(false);
         self.view.set_content(content);
     }
 
@@ -163,6 +182,7 @@ impl Ui {
 
     pub fn set_page(&self, page: Page) {
         self.pages.set_visible_child_name(if page == Page::Graph { "graph" } else { "changes" });
+        self.details.set_visible(page == Page::Graph && self.toggle.is_visible());
         self.sidebar.set_page(page);
         // Over the page, the sidebar has done its job once a page is chosen.
         if self.split.is_collapsed() {
@@ -187,6 +207,7 @@ impl Ui {
             self.view.set_content(Some(&self.split));
         }
         self.toggle.set_visible(true);
+        self.details.set_visible(self.pages.visible_child_name().as_deref() == Some("graph"));
     }
 
     /// The record of the branch in focus, as the refs say now.

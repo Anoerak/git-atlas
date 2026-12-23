@@ -1,5 +1,6 @@
 //! The top of the diff panel: what file it is, where it comes from, how many lines changed, and the buttons.
 
+use atlas_core::commit::short_hash;
 use atlas_core::diff_model::{DiffTarget, FileDiff};
 use gtk::prelude::*;
 
@@ -15,12 +16,14 @@ pub struct Header {
     pub close: gtk::Button,
 }
 
-fn origin(target: &DiffTarget) -> &'static str {
+fn origin(target: &DiffTarget) -> String {
     match target {
-        DiffTarget::Staged(_) => "Staged",
-        DiffTarget::Unstaged(_) => "Working tree",
-        DiffTarget::Untracked(_) => "Untracked",
-        DiffTarget::Conflicted(_) => "Conflict",
+        DiffTarget::Staged(_) => "Staged".into(),
+        DiffTarget::Unstaged(_) => "Working tree".into(),
+        DiffTarget::Untracked(_) => "Untracked".into(),
+        DiffTarget::Conflicted(_) => "Conflict".into(),
+        DiffTarget::Commit { hash, .. } => format!("Commit {}", short_hash(hash)),
+        DiffTarget::Remote { origin, .. } => origin.clone(),
     }
 }
 

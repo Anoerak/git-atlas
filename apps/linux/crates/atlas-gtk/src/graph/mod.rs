@@ -1,9 +1,11 @@
 //! The graph table: a header and a list of rows, each with its lanes drawn.
 
 mod lane_cell;
+mod page;
 mod row_view;
 mod table;
 
+pub use page::GraphPage;
 pub use table::GraphTable;
 
 use std::cell::RefCell;

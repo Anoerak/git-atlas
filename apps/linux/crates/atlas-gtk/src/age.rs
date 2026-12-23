@@ -35,6 +35,17 @@ pub fn age_text(time: i64, now: i64, zone: &glib::TimeZone, sentence: bool) -> S
     if sentence { format!("on {date}") } else { date }
 }
 
+const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/// "Tue, 15 Dec 2026, 16:25" in the zone given. The names are fixed English, as the macOS app writes them, not the locale's.
+pub fn absolute_text(time: i64, zone: &glib::TimeZone) -> String {
+    let Ok(moment) = glib::DateTime::from_unix_utc(time).and_then(|moment| moment.to_timezone(zone)) else { return String::new() };
+    let day = DAYS[(moment.day_of_week() as usize).saturating_sub(1) % 7];
+    let month = MONTHS[(moment.month() as usize).saturating_sub(1) % 12];
+    format!("{day}, {} {month} {}, {:02}:{:02}", moment.day_of_month(), moment.year(), moment.hour(), moment.minute())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -44,6 +55,17 @@ mod tests {
     fn text(iso: &str, sentence: bool) -> String {
         let moment = glib::DateTime::from_iso8601(iso, None).unwrap().to_unix();
         age_text(moment, NOW, &glib::TimeZone::utc(), sentence)
+    }
+
+    #[test]
+    fn an_absolute_date_has_fixed_english_names_and_follows_the_zone() {
+        assert_eq!(absolute_text(1_797_351_900, &glib::TimeZone::utc()), "Tue, 15 Dec 2026, 16:25");
+        // Nine hours east it is already the next morning, and the weekday and the month change with it.
+        let east = glib::TimeZone::from_offset(9 * 3600);
+        let late = glib::DateTime::from_iso8601("2026-12-31T23:30:00Z", None).unwrap().to_unix();
+        assert_eq!(absolute_text(late, &east), "Fri, 1 Jan 2027, 08:30");
+        assert_eq!(absolute_text(late, &glib::TimeZone::utc()), "Thu, 31 Dec 2026, 23:30");
+        assert_eq!(absolute_text(0, &glib::TimeZone::utc()), "Thu, 1 Jan 1970, 00:00");
     }
 
     #[test]
