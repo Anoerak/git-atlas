@@ -3,7 +3,8 @@ use atlas_github::pr_view::PrView;
 use atlas_github::pull_request::{CheckCounts, ChecksState, MergeableState, PullRequest, ReviewState};
 use atlas_github::pull_request_state::{PrState, needs_attention, pr_state};
 use atlas_github::repo_names::{parse_remote_url, repo_labels};
-use atlas_github::scopes::{PullsScope, all_pulls, base_groups, count, groups};
+use atlas_github::notice_events::watched;
+use atlas_github::scopes::{PullsScope, all_pulls, base_groups, count, groups, scope_of};
 use atlas_github::sections::{SectionId, filter_sections, group_pull_requests, summarize_counts};
 use atlas_github::time::parse_timestamp_ms;
 
@@ -195,6 +196,33 @@ fn each_scope_lists_its_groups_and_the_table_filters_leave_out_empty_ones() {
     assert_eq!(groups(&sections, PullsScope::Mine, &PrView { attention_only: true, ..PrView::default() }, "")[0].prs.len(), 1);
     assert!(groups(&sections, PullsScope::Mine, &PrView::default(), "nothing like this").is_empty());
     assert_eq!(all_pulls(&sections).len(), 5, "the waiting list repeats mine, so it is not part of it");
+}
+
+#[test]
+fn a_click_on_a_notice_lands_in_the_first_scope_that_lists_the_pull_request() {
+    let mut red = pr(1, "a/x", "2026-12-16T00:00:00Z");
+    red.checks = ChecksState::Failure;
+    let mut draft = pr(3, "a/x", "2026-12-16T00:00:00Z");
+    draft.is_draft = true;
+    let sections = group_pull_requests(&[red, pr(2, "a/x", "2026-12-15T00:00:00Z"), draft, pr(4, "a/x", "2026-09-01T00:00:00Z")], &[pr(9, "b/y", "2026-12-16T00:00:00Z")], 30, false, now());
+    let url = |number: i64, repo: &str| format!("https://github.com/{repo}/pull/{number}");
+    assert_eq!(scope_of(&sections, &url(9, "b/y")), Some(PullsScope::NeedsYou), "a review asked of him");
+    assert_eq!(scope_of(&sections, &url(1, "a/x")), Some(PullsScope::NeedsYou), "his own with red checks needs him");
+    assert_eq!(scope_of(&sections, &url(2, "a/x")), Some(PullsScope::Mine));
+    assert_eq!(scope_of(&sections, &url(3, "a/x")), Some(PullsScope::Drafts));
+    assert_eq!(scope_of(&sections, &url(4, "a/x")), Some(PullsScope::AllOpen), "a stale one is only in all open");
+    assert_eq!(scope_of(&sections, &url(5, "a/x")), None, "a merged one is in no list");
+}
+
+#[test]
+fn the_notice_trackers_watch_his_pull_requests_and_drafts_and_the_reviews_asked_of_him() {
+    let mut draft = pr(3, "a/x", "2026-12-16T00:00:00Z");
+    draft.is_draft = true;
+    let sections = group_pull_requests(&[pr(2, "a/x", "2026-12-15T00:00:00Z"), draft], &[pr(9, "b/y", "2026-12-16T00:00:00Z")], 30, false, now());
+    let (mine, review) = watched(&sections);
+    let mut mine = numbers(&mine);
+    mine.sort_unstable();
+    assert_eq!((mine, numbers(&review)), (vec![2, 3], vec![9]));
 }
 
 #[test]
