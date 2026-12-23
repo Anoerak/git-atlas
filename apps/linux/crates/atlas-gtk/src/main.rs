@@ -15,6 +15,7 @@ mod icons;
 mod inbox;
 mod live;
 mod lock;
+mod notices;
 mod open;
 mod pane;
 mod panels;
@@ -141,6 +142,7 @@ fn main() -> gtk::glib::ExitCode {
             github::session().connect(move |_| authorize.set_enabled(github::session().needs_sso()));
             // The model follows the account from here on; then the token an earlier sign-in kept is picked up.
             pulls::start(&ctx);
+            notices::start(&ctx);
             inbox::start();
             feed::start(app);
             github::session().restore();
