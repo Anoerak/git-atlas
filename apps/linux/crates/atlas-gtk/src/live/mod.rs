@@ -2,6 +2,7 @@
 //! repository is read again and the window shows it if the answer differs.
 
 mod actions;
+mod commits;
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -51,6 +52,12 @@ struct Live {
     working: Cell<bool>,
     // Counts the ticks of Amend, so that only the last one fills the message field.
     amend_asked: Cell<u64>,
+    // The commit selected, by its hash, and the one the details column shows or is reading. Counts the reads asked for, so that
+    // only the answer to the last one is shown; the diffs of commit files are counted apart from those of the working tree.
+    selected: RefCell<Option<String>>,
+    commit_shown: RefCell<Option<String>>,
+    commit_asked: Cell<u64>,
+    commit_diff_asked: Cell<u64>,
 }
 
 fn find(id: u64) -> Option<Rc<Live>> {
@@ -93,6 +100,10 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
         jobs: RefCell::default(),
         working: Cell::new(false),
         amend_asked: Cell::new(0),
+        selected: RefCell::default(),
+        commit_shown: RefCell::default(),
+        commit_asked: Cell::new(0),
+        commit_diff_asked: Cell::new(0),
     });
     ALL.with(|all| all.borrow_mut().insert(id, live.clone()));
     ui.window.connect_close_request(move |_| {
@@ -120,6 +131,22 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
             request_diff(&live, target.clone());
         }
     });
+    ui.table.connect_picked(move |hash| {
+        if let Some(live) = find(id) {
+            commits::picked(&live, hash);
+        }
+    });
+    ui.graph.connect_open(move |target| {
+        if let Some(live) = find(id) {
+            commits::request_diff(&live, target.clone());
+        }
+    });
+    // A commit that was selected before the window followed its repository (a capture does this) stays selected.
+    if let Some(hash) = ui.table.selected_hash() {
+        live.selected.replace(Some(hash));
+    }
+    let first = live.shown.borrow().0.graph.clone();
+    commits::sync_selection(&live, &first);
     ui.changes.connect_stage(move |request| {
         if let Some(live) = find(id) {
             actions::enqueue(&live, actions::Job::Stage(request));
@@ -199,6 +226,7 @@ fn reload(live: &Rc<Live>) {
                     live.ui.show(&live.name, &snapshot, note);
                     live.shown.replace((snapshot.clone(), note));
                 }
+                commits::sync_selection(&live, &snapshot.graph);
                 // The open diff is read again whether or not the status differs: a file can change without its counts changing.
                 if let Some(target) = live.ui.changes.current() {
                     request_diff(&live, target);

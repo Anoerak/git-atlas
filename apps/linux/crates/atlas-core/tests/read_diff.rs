@@ -39,6 +39,16 @@ fn each_side_is_the_one_the_extension_compares() {
 }
 
 #[test]
+fn a_remote_file_is_never_read_from_git_or_the_working_tree() {
+    let repo = base();
+    repo.write("a.txt", "changed in the working tree\n");
+    let target = DiffTarget::Remote { origin: "Pull request #4".into(), file: file("a.txt", None, ChangeStatus::M) };
+    let diff = read_diff(&repo.git(), &target).unwrap();
+    assert!(diff.hunks.is_empty());
+    assert_eq!(diff.note.as_deref(), Some("This file is read from the host, not from git"));
+}
+
+#[test]
 fn a_rename_is_followed_when_both_paths_are_given() {
     let repo = Repo::new();
     repo.commit_file("base", "old.txt", "a\nb\nc\nd\n");

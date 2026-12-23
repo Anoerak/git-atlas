@@ -55,6 +55,11 @@ pub enum DiffTarget {
     Unstaged(FileChange),
     Untracked(FileChange),
     Conflicted(FileChange),
+    /// A file of a commit against its first parent, or against the empty tree when `parent` is None.
+    Commit { hash: String, parent: Option<String>, file: FileChange },
+    /// A file of something git here cannot read, such as a pull request on a host, whose patch comes from the host. `origin` is what the
+    /// header of the panel names it by.
+    Remote { origin: String, file: FileChange },
 }
 
 /// The four lists of the Changes page.
@@ -100,16 +105,28 @@ impl ChangeGroup {
 impl DiffTarget {
     pub fn file(&self) -> &FileChange {
         match self {
-            Self::Staged(file) | Self::Unstaged(file) | Self::Untracked(file) | Self::Conflicted(file) => file,
+            Self::Staged(file) | Self::Unstaged(file) | Self::Untracked(file) | Self::Conflicted(file) | Self::Commit { file, .. } | Self::Remote { file, .. } => file,
         }
     }
 
-    pub fn group(&self) -> ChangeGroup {
+    /// Whether two targets are the same file shown the same way: in the same list of the working tree, in the same commit, or of the same remote thing.
+    pub fn same_file(&self, other: &DiffTarget) -> bool {
+        let same_path = self.file().path == other.file().path;
+        match (self, other) {
+            (Self::Commit { hash: a, .. }, Self::Commit { hash: b, .. }) => a == b && same_path,
+            (Self::Remote { origin: a, .. }, Self::Remote { origin: b, .. }) => a == b && same_path,
+            _ => self.group().is_some() && self.group() == other.group() && same_path,
+        }
+    }
+
+    /// The list of the Changes page the file is in. None for a file of a commit or of a remote thing, which is in no list of the working tree.
+    pub fn group(&self) -> Option<ChangeGroup> {
         match self {
-            Self::Conflicted(_) => ChangeGroup::Conflicted,
-            Self::Staged(_) => ChangeGroup::Staged,
-            Self::Unstaged(_) => ChangeGroup::Changed,
-            Self::Untracked(_) => ChangeGroup::Untracked,
+            Self::Conflicted(_) => Some(ChangeGroup::Conflicted),
+            Self::Staged(_) => Some(ChangeGroup::Staged),
+            Self::Unstaged(_) => Some(ChangeGroup::Changed),
+            Self::Untracked(_) => Some(ChangeGroup::Untracked),
+            Self::Commit { .. } | Self::Remote { .. } => None,
         }
     }
 }
@@ -117,6 +134,10 @@ impl DiffTarget {
 /// After a read of the status, a diff stays on its file: in the same group while the file is in it, in another group after a stage or
 /// an unstage, and gone (None) once the file has no change left.
 pub fn refresh_target(status: &ParsedStatus, current: &DiffTarget) -> Option<DiffTarget> {
+    // A commit or a pull request does not change under a status read.
+    if matches!(current, DiffTarget::Commit { .. } | DiffTarget::Remote { .. }) {
+        return Some(current.clone());
+    }
     let path = &current.file().path;
     let found: Vec<DiffTarget> = ChangeGroup::ALL.iter().filter_map(|group| group.files(status).iter().find(|file| &file.path == path).map(|file| group.target(file.clone()))).collect();
     found.iter().find(|target| target.group() == current.group()).or(found.first()).cloned()
@@ -169,6 +190,34 @@ mod tests {
         now.changed[0].additions = Some(7);
         let next = refresh_target(&now, &DiffTarget::Unstaged(file("a"))).unwrap();
         assert_eq!(next.file().additions, Some(7));
+    }
+
+    #[test]
+    fn a_commit_file_stays_as_it_is_under_a_status_read_and_belongs_to_no_list() {
+        let target = DiffTarget::Commit { hash: "abc".into(), parent: None, file: file("a") };
+        assert_eq!(refresh_target(&status(&["a"], &["a"], &[]), &target), Some(target.clone()));
+        assert_eq!(refresh_target(&ParsedStatus::default(), &target), Some(target.clone()));
+        assert_eq!(target.group(), None);
+    }
+
+    #[test]
+    fn the_same_file_is_told_by_its_list_in_the_working_tree_and_by_its_commit_in_history() {
+        let commit = |hash: &str, path: &str| DiffTarget::Commit { hash: hash.into(), parent: None, file: file(path) };
+        assert!(DiffTarget::Staged(file("a")).same_file(&DiffTarget::Staged(file("a"))));
+        assert!(!DiffTarget::Staged(file("a")).same_file(&DiffTarget::Unstaged(file("a"))));
+        assert!(!DiffTarget::Staged(file("a")).same_file(&DiffTarget::Staged(file("b"))));
+        assert!(commit("1", "a").same_file(&commit("1", "a")));
+        assert!(!commit("1", "a").same_file(&commit("2", "a")), "the same path in another commit is another diff");
+        assert!(!commit("1", "a").same_file(&commit("1", "b")));
+        assert!(!commit("1", "a").same_file(&DiffTarget::Staged(file("a"))));
+        assert!(!DiffTarget::Staged(file("a")).same_file(&commit("1", "a")));
+        let remote = |origin: &str, path: &str| DiffTarget::Remote { origin: origin.into(), file: file(path) };
+        assert!(remote("Pull request #4", "a").same_file(&remote("Pull request #4", "a")));
+        assert!(!remote("Pull request #4", "a").same_file(&remote("Pull request #5", "a")));
+        assert!(!remote("Pull request #4", "a").same_file(&remote("Pull request #4", "b")));
+        assert!(!remote("Pull request #4", "a").same_file(&DiffTarget::Staged(file("a"))));
+        assert!(!remote("1", "a").same_file(&commit("1", "a")));
+        assert_eq!(remote("Pull request #4", "a").group(), None);
     }
 
     #[test]

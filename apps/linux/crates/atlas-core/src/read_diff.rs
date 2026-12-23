@@ -9,6 +9,7 @@ use crate::diff_model::{DiffHunk, DiffLine, DiffLineKind, DiffTarget, FileDiff};
 use crate::git::Git;
 use crate::git_error::GitError;
 use crate::parse_diff::{MAX_DIFF_LINES, parse_diff};
+use crate::revision::{is_revision, refused};
 use crate::status::FileChange;
 
 const MAX_WORKTREE_BYTES: u64 = 2 * 1024 * 1024;
@@ -26,14 +27,22 @@ fn paths(file: &FileChange) -> Vec<&str> {
 /// The text of `git diff` for a file whose two sides git can compare, None for one that is read from the working tree.
 pub fn diff_text(git: &Git, target: &DiffTarget) -> Result<Option<String>, GitError> {
     let file = target.file();
-    let side: &[&str] = match target {
-        DiffTarget::Untracked(_) | DiffTarget::Conflicted(_) => return Ok(None),
-        DiffTarget::Staged(_) => &["--cached"],
-        DiffTarget::Unstaged(_) => &[],
-    };
-    let mut args = vec!["-c", "core.quotepath=off", "diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M"];
-    args.extend(side);
-    args.push("--");
+    let mut args = vec!["-c", "core.quotepath=off"];
+    match target {
+        DiffTarget::Untracked(_) | DiffTarget::Conflicted(_) | DiffTarget::Remote { .. } => return Ok(None),
+        DiffTarget::Staged(_) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--cached", "--"]),
+        DiffTarget::Unstaged(_) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--"]),
+        DiffTarget::Commit { hash, parent, .. } => {
+            if !is_revision(hash) || parent.as_deref().is_some_and(|parent| !is_revision(parent)) {
+                return Err(refused("diff", hash));
+            }
+            // A root commit has no parent to diff against: `show --root` gives its files as added.
+            match parent {
+                Some(parent) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", parent, hash, "--"]),
+                None => args.extend(["show", "--format=", "--root", "--no-color", "--no-ext-diff", "--no-textconv", "-M", hash, "--"]),
+            }
+        }
+    }
     args.extend(paths(file));
     git.run(&args).map(Some)
 }
@@ -42,6 +51,8 @@ pub fn read_diff(git: &Git, target: &DiffTarget) -> Result<FileDiff, GitError> {
     let file = target.file();
     match diff_text(git, target)? {
         Some(text) => Ok(parse_diff(&text, &file.path, file.old_path.as_deref(), MAX_DIFF_LINES)),
+        // The host sends the patch of a remote file; git here has nothing to read for it.
+        None if matches!(target, DiffTarget::Remote { .. }) => Ok(note(&file.path, "This file is read from the host, not from git")),
         None => Ok(read_worktree_file(git, file, matches!(target, DiffTarget::Conflicted(_)))),
     }
 }

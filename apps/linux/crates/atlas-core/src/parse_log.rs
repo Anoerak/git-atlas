@@ -5,7 +5,7 @@ use crate::refs::FIELD;
 
 pub const LOG_FORMAT: &str = "%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s";
 
-fn to_record(fields: &[&str]) -> Option<CommitRecord> {
+pub(crate) fn to_record(fields: &[&str]) -> Option<CommitRecord> {
     if fields.len() < 2 || fields[0].is_empty() {
         return None;
     }

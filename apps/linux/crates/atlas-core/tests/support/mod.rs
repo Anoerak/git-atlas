@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use atlas_core::Git;
 
+pub mod commit_parity;
 pub mod diff_parity;
 pub mod parity;
 
