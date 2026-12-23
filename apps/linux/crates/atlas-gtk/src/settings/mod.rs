@@ -4,7 +4,7 @@ mod choices;
 mod dialog;
 mod file;
 
-pub use choices::{DiffLayout, FileView, PAGE_MAX, PAGE_MIN};
+pub use choices::{DiffLayout, FileView, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH};
 pub use dialog::present;
 
 use std::path::Path;
@@ -22,7 +22,7 @@ mod imp {
     use gtk::glib::prelude::*;
     use gtk::subclass::prelude::*;
 
-    use super::choices::{DiffLayout, FileView, clamp_page};
+    use super::choices::{DiffLayout, FileView, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh};
     use super::file::Prefs;
     use crate::theme::diff_colors::normalize;
 
@@ -58,6 +58,21 @@ mod imp {
         pub diff_added_dark: RefCell<String>,
         #[property(name = "diff-removed-dark", get, set = Self::set_diff_removed_dark, explicit_notify)]
         pub diff_removed_dark: RefCell<String>,
+        // Whether the graph page shows the column with the selected commit.
+        #[property(name = "commit-details", get, set = Self::set_commit_details, explicit_notify)]
+        pub commit_details: Cell<bool>,
+        // Whether the pull request and inbox pages show the column with the selected pull request.
+        #[property(name = "pull-details", get, set = Self::set_pull_details, explicit_notify)]
+        pub pull_details: Cell<bool>,
+        // The host the saved token belongs to; empty text is github.com. The token itself is in the Secret Service, never here.
+        #[property(name = "github-host", get, set = Self::set_github_host, explicit_notify)]
+        pub github_host: RefCell<String>,
+        // Seconds between two asks for the pull requests; one of PULLS_REFRESH.
+        #[property(name = "pulls-refresh", get, set = Self::set_pulls_refresh, explicit_notify)]
+        pub pulls_refresh: Cell<u32>,
+        // Seconds between two asks for the notifications; one of INBOX_REFRESH. GitHub's own wait is the floor.
+        #[property(name = "inbox-refresh", get, set = Self::set_inbox_refresh, explicit_notify)]
+        pub inbox_refresh: Cell<u32>,
         pub path: RefCell<PathBuf>,
     }
 
@@ -77,6 +92,11 @@ mod imp {
                 diff_removed_light: RefCell::default(),
                 diff_added_dark: RefCell::default(),
                 diff_removed_dark: RefCell::default(),
+                commit_details: Cell::new(defaults.commit_details),
+                pull_details: Cell::new(defaults.pull_details),
+                github_host: RefCell::default(),
+                pulls_refresh: Cell::new(defaults.pulls_refresh),
+                inbox_refresh: Cell::new(defaults.inbox_refresh),
                 path: RefCell::default(),
             }
         }
@@ -94,6 +114,14 @@ mod imp {
             if *cell.borrow() != value {
                 cell.replace(value);
                 self.obj().notify(name);
+            }
+        }
+
+        fn set_github_host(&self, value: String) {
+            let value = value.trim().to_string();
+            if *self.github_host.borrow() != value {
+                self.github_host.replace(value);
+                self.obj().notify("github-host");
             }
         }
 
@@ -133,6 +161,14 @@ mod imp {
             self.assign(&self.first_parent, value, "first-parent");
         }
 
+        fn set_pulls_refresh(&self, value: u32) {
+            self.assign(&self.pulls_refresh, clamp_pulls_refresh(i64::from(value)), "pulls-refresh");
+        }
+
+        fn set_inbox_refresh(&self, value: u32) {
+            self.assign(&self.inbox_refresh, clamp_inbox_refresh(i64::from(value)), "inbox-refresh");
+        }
+
         fn set_page_size(&self, value: u32) {
             self.assign(&self.page_size, clamp_page(i64::from(value)), "page-size");
         }
@@ -143,6 +179,14 @@ mod imp {
 
         fn set_diff_layout(&self, value: DiffLayout) {
             self.assign(&self.diff_layout, value, "diff-layout");
+        }
+
+        fn set_commit_details(&self, value: bool) {
+            self.assign(&self.commit_details, value, "commit-details");
+        }
+
+        fn set_pull_details(&self, value: bool) {
+            self.assign(&self.pull_details, value, "pull-details");
         }
     }
 
@@ -180,6 +224,11 @@ impl Settings {
         settings.set_page_size(prefs.page_size);
         settings.set_file_view(prefs.file_view);
         settings.set_diff_layout(prefs.diff_layout);
+        settings.set_commit_details(prefs.commit_details);
+        settings.set_pull_details(prefs.pull_details);
+        settings.set_github_host(prefs.github_host);
+        settings.set_pulls_refresh(prefs.pulls_refresh);
+        settings.set_inbox_refresh(prefs.inbox_refresh);
         let [added_light, removed_light, added_dark, removed_dark] = prefs.diff_colors;
         settings.set_diff_added_light(added_light);
         settings.set_diff_removed_light(removed_light);
@@ -201,6 +250,11 @@ impl Settings {
             file_view: self.file_view(),
             diff_layout: self.diff_layout(),
             diff_colors: [self.diff_added_light(), self.diff_removed_light(), self.diff_added_dark(), self.diff_removed_dark()],
+            commit_details: self.commit_details(),
+            pull_details: self.pull_details(),
+            github_host: self.github_host(),
+            pulls_refresh: self.pulls_refresh(),
+            inbox_refresh: self.inbox_refresh(),
         };
         file::write(&self.imp().path.borrow(), &prefs)
     }
@@ -279,6 +333,48 @@ mod tests {
         assert_eq!(heard.get(), 1, "one change, one notice");
         settings.save().expect("saved");
         assert!(!Settings::open(&path).gravatar(), "a later start reads it back");
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn the_details_column_is_on_at_first_and_its_state_is_remembered_and_heard_once() {
+        let path = scratch("details");
+        let settings = Settings::open(&path);
+        assert!(settings.commit_details());
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_commit_details_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.set_commit_details(false);
+        settings.set_commit_details(false);
+        assert_eq!(heard.get(), 1);
+        assert!(settings.pull_details(), "the pull request details are on at first too");
+        settings.set_pull_details(false);
+        settings.save().expect("saved");
+        assert!(!Settings::open(&path).commit_details());
+        assert!(!Settings::open(&path).pull_details());
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn the_github_host_is_empty_at_first_trimmed_remembered_and_heard_once() {
+        let path = scratch("github-host");
+        let settings = Settings::open(&path);
+        assert_eq!(settings.github_host(), "");
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_github_host_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.set_github_host("  ghe.example.com ");
+        settings.set_github_host("ghe.example.com");
+        assert_eq!(heard.get(), 1);
+        settings.save().expect("saved");
+        assert_eq!(Settings::open(&path).github_host(), "ghe.example.com");
+        settings.set_github_host("");
+        settings.save().expect("saved");
+        assert!(!std::fs::read_to_string(&path).expect("the file").contains("[github]"), "an empty host leaves no group");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

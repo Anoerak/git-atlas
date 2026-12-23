@@ -5,13 +5,15 @@ use std::path::{Path, PathBuf};
 use atlas_core::read_graph::PAGE_SIZE;
 use gtk::glib;
 
-use super::choices::{DiffLayout, FileView, clamp_page};
+use super::choices::{DiffLayout, FileView, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh};
 use crate::theme::diff_colors::normalize;
 
 const GENERAL: &str = "general";
 const GRAPH: &str = "graph";
 const CHANGES: &str = "changes";
 const DIFF: &str = "diff";
+const WINDOW: &str = "window";
+const GITHUB: &str = "github";
 
 // The four colours of the diff, as `#rrggbb`; an empty text is no pick, and the theme's own green or red stays.
 const DIFF_KEYS: [&str; 4] = ["added_light", "removed_light", "added_dark", "removed_dark"];
@@ -28,6 +30,16 @@ pub struct Prefs {
     pub diff_layout: DiffLayout,
     // In the order of DIFF_KEYS.
     pub diff_colors: [String; 4],
+    // The column on the right of the graph that shows the selected commit.
+    pub commit_details: bool,
+    // The column on the right of the pull request and inbox tables that shows the selected one.
+    pub pull_details: bool,
+    // The host the token belongs to, as typed; empty means github.com.
+    pub github_host: String,
+    // Seconds between two asks for the pull requests.
+    pub pulls_refresh: u32,
+    // Seconds between two asks for the notifications; GitHub may ask for longer.
+    pub inbox_refresh: u32,
 }
 
 // The values the macOS app and the extension start from.
@@ -43,6 +55,11 @@ impl Default for Prefs {
             file_view: FileView::default(),
             diff_layout: DiffLayout::default(),
             diff_colors: Default::default(),
+            commit_details: true,
+            pull_details: true,
+            github_host: String::new(),
+            pulls_refresh: PULLS_REFRESH_DEFAULT,
+            inbox_refresh: INBOX_REFRESH_DEFAULT,
         }
     }
 }
@@ -68,6 +85,11 @@ pub fn read(path: &Path) -> Prefs {
         file_view: keys.string(CHANGES, "file_view").ok().and_then(|word| FileView::from_key(&word)).unwrap_or(defaults.file_view),
         diff_layout: keys.string(CHANGES, "diff_layout").ok().and_then(|word| DiffLayout::from_key(&word)).unwrap_or(defaults.diff_layout),
         diff_colors: DIFF_KEYS.map(|key| keys.string(DIFF, key).map(|text| normalize(&text)).unwrap_or_default()),
+        commit_details: flag(WINDOW, "commit_details", defaults.commit_details),
+        pull_details: flag(WINDOW, "pull_details", defaults.pull_details),
+        github_host: keys.string(GITHUB, "host").map(|text| text.trim().to_string()).unwrap_or_default(),
+        pulls_refresh: keys.integer(GITHUB, "pulls_refresh").map_or(defaults.pulls_refresh, |seconds| clamp_pulls_refresh(i64::from(seconds))),
+        inbox_refresh: keys.integer(GITHUB, "inbox_refresh").map_or(defaults.inbox_refresh, |seconds| clamp_inbox_refresh(i64::from(seconds))),
     }
 }
 
@@ -83,6 +105,23 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     keys.set_integer(GRAPH, "page_size", prefs.page_size as i32);
     keys.set_string(CHANGES, "file_view", prefs.file_view.key());
     keys.set_string(CHANGES, "diff_layout", prefs.diff_layout.key());
+    keys.set_boolean(WINDOW, "commit_details", prefs.commit_details);
+    keys.set_boolean(WINDOW, "pull_details", prefs.pull_details);
+    if prefs.github_host.is_empty() {
+        let _ = keys.remove_key(GITHUB, "host");
+    } else {
+        keys.set_string(GITHUB, "host", &prefs.github_host);
+    }
+    if prefs.pulls_refresh == PULLS_REFRESH_DEFAULT {
+        let _ = keys.remove_key(GITHUB, "pulls_refresh");
+    } else {
+        keys.set_integer(GITHUB, "pulls_refresh", prefs.pulls_refresh as i32);
+    }
+    if prefs.inbox_refresh == INBOX_REFRESH_DEFAULT {
+        let _ = keys.remove_key(GITHUB, "inbox_refresh");
+    } else {
+        keys.set_integer(GITHUB, "inbox_refresh", prefs.inbox_refresh as i32);
+    }
     for (key, color) in DIFF_KEYS.into_iter().zip(&prefs.diff_colors) {
         if color.is_empty() {
             let _ = keys.remove_key(DIFF, key);
@@ -91,8 +130,10 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
         }
     }
     // A group with no key left is not worth keeping.
-    if keys.has_group(DIFF) && keys.keys(DIFF).map_or(true, |left| left.is_empty()) {
-        let _ = keys.remove_group(DIFF);
+    for group in [DIFF, GITHUB] {
+        if keys.has_group(group) && keys.keys(group).map_or(true, |left| left.is_empty()) {
+            let _ = keys.remove_group(group);
+        }
     }
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
@@ -122,7 +163,46 @@ mod tests {
             file_view: FileView::List,
             diff_layout: DiffLayout::Split,
             diff_colors: ["#112233".into(), "#445566".into(), "#778899".into(), "#aabbcc".into()],
+            commit_details: false,
+            pull_details: false,
+            github_host: "ghe.example.com".into(),
+            pulls_refresh: 600,
+            inbox_refresh: 300,
         }
+    }
+
+    #[test]
+    fn the_inbox_interval_is_kept_only_when_it_is_not_a_minute_and_a_wrong_one_is_a_minute() {
+        let folder = folder("inbox-refresh");
+        let file = folder.join("settings.ini");
+        write(&file, &Prefs { inbox_refresh: 300, ..Prefs::default() }).expect("saved");
+        assert_eq!(read(&file).inbox_refresh, 300);
+        assert!(std::fs::read_to_string(&file).unwrap().contains("inbox_refresh=300"));
+        write(&file, &Prefs::default()).expect("saved");
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(!text.contains("inbox_refresh") && !text.contains("[github]"), "the default leaves no key and no group: {text}");
+        for odd in ["0", "45", "1800", "many"] {
+            std::fs::write(&file, format!("[github]\ninbox_refresh={odd}\n")).expect("seeded");
+            assert_eq!(read(&file).inbox_refresh, 60, "{odd}");
+        }
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn the_refresh_interval_is_kept_only_when_it_is_not_the_default_and_a_wrong_one_is_the_default() {
+        let folder = folder("refresh");
+        let file = folder.join("settings.ini");
+        write(&file, &Prefs { pulls_refresh: 60, ..Prefs::default() }).expect("saved");
+        assert_eq!(read(&file).pulls_refresh, 60);
+        assert!(std::fs::read_to_string(&file).unwrap().contains("pulls_refresh=60"));
+        write(&file, &Prefs::default()).expect("saved");
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(!text.contains("pulls_refresh") && !text.contains("[github]"), "the default leaves no key and no group: {text}");
+        for odd in ["0", "45", "-300", "many"] {
+            std::fs::write(&file, format!("[github]\npulls_refresh={odd}\n")).expect("seeded");
+            assert_eq!(read(&file).pulls_refresh, 300, "{odd}");
+        }
+        let _ = std::fs::remove_dir_all(folder);
     }
 
     #[test]
@@ -130,7 +210,7 @@ mod tests {
         let folder = folder("missing");
         let prefs = read(&folder.join("settings.ini"));
         assert_eq!(prefs, Prefs::default());
-        assert!(prefs.gravatar && prefs.remotes && prefs.tags && prefs.stashes && !prefs.first_parent);
+        assert!(prefs.gravatar && prefs.remotes && prefs.tags && prefs.stashes && !prefs.first_parent && prefs.commit_details && prefs.pull_details);
         assert_eq!((prefs.page_size, prefs.file_view, prefs.diff_layout), (500, FileView::Tree, DiffLayout::Inline));
         let _ = std::fs::remove_dir_all(folder);
     }
