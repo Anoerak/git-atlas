@@ -85,19 +85,13 @@ fn main() -> gtk::glib::ExitCode {
                     }
                 })
                 .build();
-            let pulls = gio::ActionEntry::builder("pull-requests")
-                .activate({
-                    let ctx = ctx.clone();
-                    move |_: &adw::Application, _, _| pulls::present(&ctx)
-                })
-                .build();
             let quit = gio::ActionEntry::builder("quit")
                 .activate({
                     let ctx = ctx.clone();
                     move |_: &adw::Application, _, _| ctx.session.quit(&ctx.app)
                 })
                 .build();
-            app.add_action_entries([settings, account, pulls, quit]);
+            app.add_action_entries([settings, account, quit]);
             // The model follows the account from here on; then the token an earlier sign-in kept is picked up.
             pulls::start(&ctx);
             inbox::start();
@@ -105,9 +99,11 @@ fn main() -> gtk::glib::ExitCode {
             app.set_accels_for_action("app.settings", &["<Primary>comma"]);
             app.set_accels_for_action("app.quit", &["<Primary>q"]);
             app.set_accels_for_action("win.refresh", &["F5", "<Primary>r"]);
-            // The same places as the macOS app's Go menu: the first pull request list and the inbox.
+            // The same places as the macOS app's Go menu: the first pull request list, the inbox, the graph and the changes.
             app.set_accels_for_action("win.go-needs-you", &["<Primary>1"]);
             app.set_accels_for_action("win.go-inbox", &["<Primary>2"]);
+            app.set_accels_for_action("win.go-graph", &["<Primary>3"]);
+            app.set_accels_for_action("win.go-changes", &["<Primary>4"]);
             app.set_accels_for_action("win.filter", &["<Primary>f"]);
         }
     });

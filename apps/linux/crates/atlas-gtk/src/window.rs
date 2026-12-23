@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::{Rc, Weak};
 
@@ -10,15 +10,17 @@ use gtk::{gio, glib};
 
 use crate::changes::ChangesPage;
 use crate::graph::{GraphPage, GraphTable};
-use crate::sidebar::{Page, Sidebar};
+use crate::open::Ctx;
+use crate::pulls::PullsPage;
+use crate::sidebar::{Place, Sidebar};
 use crate::status_line::{self, StatusLine};
+use atlas_github::scopes::PullsScope;
 
-// Narrower than this the sidebar covers the graph instead of sitting beside it.
-const COLLAPSE_BELOW: &str = "max-width: 860px";
-// Narrower than this the column of the selected commit covers the graph instead of sitting beside it, and starts hidden.
-const DETAILS_COLLAPSE_BELOW: &str = "max-width: 1000px";
-// Narrower than this the status line drops the repository name and the fetch age.
-const SHORTEN_BELOW: &str = "max-width: 820px";
+// Only the last breakpoint whose condition holds applies, and they do not add up: each one repeats what the wider ones do. In order,
+// from the widest: the column of the selected commit and the inspector of a pull request cover their table instead of sitting beside
+// it and start hidden; the end of the status line of the pull requests goes; the sidebar covers the page instead of sitting beside
+// it; the status line of the repository drops the name and the fetch age.
+const NARROW: [&str; 4] = ["max-width: 1000px", "max-width: 900px", "max-width: 860px", "max-width: 820px"];
 
 pub struct Parts {
     pub window: adw::ApplicationWindow,
@@ -26,12 +28,20 @@ pub struct Parts {
     pub graph: GraphPage,
     pub changes: ChangesPage,
     pub sidebar: Sidebar,
+    pub pulls: PullsPage,
+    // The pages of the repository, the pull requests, and what stands in for the repository's while there is none.
     pages: gtk::Stack,
-    view: adw::ToolbarView,
+    // The status line of the repository and the one of the pull requests.
+    title: gtk::Stack,
     status: StatusLine,
     split: adw::OverlaySplitView,
-    toggle: gtk::ToggleButton,
     details: gtk::ToggleButton,
+    // The message or the blank page that stands in for the repository's pages, until a repository is shown.
+    message: adw::StatusPage,
+    idle: Cell<&'static str>,
+    place: Cell<Place>,
+    loaded: Cell<bool>,
+    name: RefCell<String>,
     toasts: adw::ToastOverlay,
     // What the window shows, so that a branch can be put in focus without reading the repository again.
     shown: RefCell<Option<(GraphData, RefsData)>>,
@@ -60,57 +70,95 @@ impl UiWeak {
 }
 
 impl Ui {
-    pub fn new(app: &adw::Application, on_open: impl Fn(&Ui) + 'static) -> Self {
+    pub fn new(ctx: &Ctx, on_open: impl Fn(&Ui) + 'static) -> Self {
         let status = StatusLine::new();
-        let header = adw::HeaderBar::builder().title_widget(status.widget()).build();
+        let header = adw::HeaderBar::new();
         let open = gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text("Open a repository").build();
-        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Branches, remotes, tags and stashes").active(true).visible(false).build();
+        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Pull requests, inbox, pages, branches, remotes, tags and stashes").active(true).build();
         header.pack_start(&open);
         header.pack_start(&toggle);
         let menu = gio::Menu::new();
-        menu.append(Some("Pull requests"), Some("app.pull-requests"));
         menu.append(Some("GitHub account…"), Some("app.github-account"));
         menu.append(Some("Settings"), Some("app.settings"));
         menu.append(Some("Quit"), Some("app.quit"));
         header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main menu").build());
         let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the commit details").visible(false).build();
-        header.pack_end(&details);
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&view));
-        let window = adw::ApplicationWindow::builder().application(app).title("Git Atlas").default_width(1180).default_height(700).content(&toasts).build();
+        let window = adw::ApplicationWindow::builder().application(&ctx.app).title("Git Atlas").default_width(1180).default_height(700).content(&toasts).build();
 
         let (table, changes, sidebar) = (GraphTable::new(), ChangesPage::new(), Sidebar::new());
-        let pages = gtk::Stack::new();
+        let pulls = PullsPage::new(ctx, &window, &sidebar);
+        // The same buttons for each page, right to left: the pull requests' refresh, inspector and conversation, or the commit details.
+        for button in pulls.header_buttons() {
+            header.pack_end(button);
+        }
+        header.pack_end(&details);
+        let title = gtk::Stack::builder().hhomogeneous(false).build();
+        title.add_named(status.widget(), Some("repo"));
+        title.add_named(pulls.status_widget(), Some("pulls"));
+        header.set_title_widget(Some(&title));
+
+        // The least width is the visible page's: by default a stack asks for the widest of its pages.
+        let pages = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         let graph = GraphPage::new(table.widget());
+        let message = adw::StatusPage::new();
         pages.add_named(graph.widget(), Some("graph"));
         pages.add_named(changes.widget(), Some("changes"));
+        pages.add_named(pulls.widget(), Some("pulls"));
+        pages.add_named(&message, Some("message"));
+        pages.add_named(&gtk::Box::new(gtk::Orientation::Vertical, 0), Some("blank"));
         let split = adw::OverlaySplitView::builder().sidebar(sidebar.widget()).content(&pages).min_sidebar_width(200.0).max_sidebar_width(300.0).build();
+        view.set_content(Some(&split));
         toggle.bind_property("active", &split, "show-sidebar").bidirectional().sync_create().build();
-        if let Ok(condition) = adw::BreakpointCondition::parse(COLLAPSE_BELOW) {
-            let narrow = adw::Breakpoint::new(condition);
-            narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
-            narrow.add_setter(&split, "show-sidebar", Some(&false.to_value()));
-            window.add_breakpoint(narrow);
-        }
-        if let Ok(condition) = adw::BreakpointCondition::parse(SHORTEN_BELOW) {
-            let short = adw::Breakpoint::new(condition);
-            for part in status.narrow_parts() {
-                short.add_setter(part, "visible", Some(&false.to_value()));
-            }
-            window.add_breakpoint(short);
-        }
-
-        if let Ok(condition) = adw::BreakpointCondition::parse(DETAILS_COLLAPSE_BELOW) {
-            let narrow = adw::Breakpoint::new(condition);
-            narrow.add_setter(graph.split(), "collapsed", Some(&true.to_value()));
-            narrow.add_setter(graph.split(), "show-sidebar", Some(&false.to_value()));
-            window.add_breakpoint(narrow);
-        }
         crate::pane::bind(&details, graph.split(), "commit-details");
+        let (inspector, tail) = pulls.narrow_parts();
+        for (level, condition) in NARROW.iter().enumerate() {
+            let Ok(condition) = adw::BreakpointCondition::parse(condition) else { continue };
+            let breakpoint = adw::Breakpoint::new(condition);
+            let fold = |widget: &gtk::Widget, property: &str, value: bool| breakpoint.add_setter(widget, property, Some(&value.to_value()));
+            for details in [graph.split().upcast_ref::<gtk::Widget>(), inspector.upcast_ref()] {
+                fold(details, "collapsed", true);
+                fold(details, "show-sidebar", false);
+            }
+            if level >= 1 {
+                fold(tail.upcast_ref(), "visible", false);
+            }
+            if level >= 2 {
+                fold(split.upcast_ref(), "collapsed", true);
+                fold(split.upcast_ref(), "show-sidebar", false);
+            }
+            if level >= 3 {
+                for part in status.narrow_parts() {
+                    fold(part.upcast_ref(), "visible", false);
+                }
+            }
+            window.add_breakpoint(breakpoint);
+        }
 
-        let ui = Ui(Rc::new(Parts { window, table, graph, changes, sidebar, pages, view, status, split, toggle, details, toasts, shown: RefCell::default(), target: RefCell::default() }));
+        let ui = Ui(Rc::new(Parts {
+            window,
+            table,
+            graph,
+            changes,
+            sidebar,
+            pulls,
+            pages,
+            title,
+            status,
+            split,
+            details,
+            message,
+            idle: Cell::new("blank"),
+            place: Cell::new(Place::Graph),
+            loaded: Cell::new(false),
+            name: RefCell::default(),
+            toasts,
+            shown: RefCell::default(),
+            target: RefCell::default(),
+        }));
         // The widgets must not keep their own window alive, so their handlers hold it weakly. Something has to hold it
         // strongly, or a window nobody else keeps (an empty one, a failed read) loses its handlers at once: until it is destroyed.
         let keep = Rc::new(RefCell::new(Some(ui.clone())));
@@ -132,20 +180,36 @@ impl Ui {
                 }
             }
         });
-        ui.sidebar.connect_page({
+        ui.sidebar.connect_place({
             let weak = ui.downgrade();
-            move |page| {
+            move |place| {
                 if let Some(ui) = weak.upgrade() {
-                    ui.set_page(*page);
+                    ui.go(*place);
                 }
             }
         });
+        // The same places as the macOS app's Go menu: the first pull request list, the inbox, the graph and the changes.
+        let go = |name: &str, place: Place| {
+            let weak = ui.downgrade();
+            gio::ActionEntry::builder(name)
+                .activate(move |_: &adw::ApplicationWindow, _, _| {
+                    if let Some(ui) = weak.upgrade() {
+                        ui.go(place);
+                        if place == Place::Inbox {
+                            ui.pulls.focus_inbox();
+                        }
+                    }
+                })
+                .build()
+        };
+        ui.window.add_action_entries([go("go-needs-you", Place::Pulls(PullsScope::NeedsYou)), go("go-inbox", Place::Inbox), go("go-graph", Place::Graph), go("go-changes", Place::Changes)]);
         // The uncommitted row of the graph leads to the files it stands for.
         ui.table.connect_open_changes(move || {
             if let Some(ui) = weak.upgrade() {
-                ui.set_page(Page::Changes);
+                ui.go(Place::Changes);
             }
         });
+        ui.arrange();
         ui
     }
 
@@ -154,7 +218,8 @@ impl Ui {
     }
 
     fn headline(&self, name: &str, plan: &status_line::Plan) {
-        self.window.set_title(Some(if name.is_empty() { "Git Atlas" } else { name }));
+        self.name.replace(name.to_string());
+        self.retitle();
         self.status.set(plan);
     }
 
@@ -162,35 +227,70 @@ impl Ui {
         self.headline(name, &status_line::plain(if name.is_empty() { "Git Atlas" } else { name }, text));
     }
 
-    fn page(&self, content: Option<&impl IsA<gtk::Widget>>) {
-        self.toggle.set_visible(false);
-        self.details.set_visible(false);
-        self.view.set_content(content);
+    // The window's title is the repository's name, or the page of the pull requests that shows.
+    fn retitle(&self) {
+        let name = self.name.borrow();
+        let title = match self.place.get() {
+            Place::Pulls(_) => "Pull requests",
+            Place::Inbox => "Inbox",
+            Place::Graph | Place::Changes if name.is_empty() => "Git Atlas",
+            Place::Graph | Place::Changes => name.as_str(),
+        };
+        self.window.set_title(Some(title));
+    }
+
+    /// Puts on screen what the place and the repository call for: a page of the repository once one is shown, else the message or the
+    /// blank page; the pull requests need no repository.
+    fn arrange(&self) {
+        let place = self.place.get();
+        let loaded = self.loaded.get();
+        let git = matches!(place, Place::Graph | Place::Changes);
+        self.pages.set_visible_child_name(match place {
+            Place::Pulls(_) | Place::Inbox => "pulls",
+            Place::Graph if loaded => "graph",
+            Place::Changes if loaded => "changes",
+            _ => self.idle.get(),
+        });
+        self.title.set_visible_child_name(if git { "repo" } else { "pulls" });
+        self.details.set_visible(place == Place::Graph && loaded);
+        self.pulls.show(place);
+        self.retitle();
+    }
+
+    /// Goes to a page of the repository, a list of pull requests or the inbox.
+    pub fn go(&self, place: Place) {
+        self.place.set(place);
+        self.sidebar.set_place(place);
+        self.arrange();
+        // Over the page, the sidebar has done its job once a place is chosen.
+        if self.split.is_collapsed() {
+            self.split.set_show_sidebar(false);
+        }
+    }
+
+    // The window holds no repository: the rows of its pages are not there, and `page` is what the Git places show.
+    fn without_repository(&self, page: &'static str) {
+        self.loaded.set(false);
+        self.idle.set(page);
+        self.sidebar.set_git(false);
+        self.arrange();
+    }
+
+    fn message(&self, icon: &str, title: &str, description: &str) {
+        self.message.set_icon_name(Some(icon));
+        self.message.set_title(title);
+        self.message.set_description(Some(description));
+        self.without_repository("message");
     }
 
     pub fn empty(&self) {
         self.say("", "");
-        let page = adw::StatusPage::builder()
-            .icon_name("folder-symbolic")
-            .title("Open a repository")
-            .description("Choose a folder that holds a git repository, or start Git Atlas with its path.")
-            .build();
-        self.page(Some(&page));
+        self.message("folder-symbolic", "Open a repository", "Choose a folder that holds a git repository, or start Git Atlas with its path.");
     }
 
     pub fn reading(&self, name: &str) {
         self.say(name, "Reading");
-        self.page(gtk::Widget::NONE);
-    }
-
-    pub fn set_page(&self, page: Page) {
-        self.pages.set_visible_child_name(if page == Page::Graph { "graph" } else { "changes" });
-        self.details.set_visible(page == Page::Graph && self.toggle.is_visible());
-        self.sidebar.set_page(page);
-        // Over the page, the sidebar has done its job once a page is chosen.
-        if self.split.is_collapsed() {
-            self.split.set_show_sidebar(false);
-        }
+        self.without_repository("blank");
     }
 
     /// `note` is a caution for the status line, such as that changes are not followed.
@@ -206,11 +306,10 @@ impl Ui {
         self.changes.set_status(&snapshot.status);
         self.shown.replace(Some((graph.clone(), refs.clone())));
         self.refocus();
-        if self.view.content().as_ref() != Some(self.split.upcast_ref()) {
-            self.view.set_content(Some(&self.split));
+        if !self.loaded.replace(true) {
+            self.sidebar.set_git(true);
+            self.arrange();
         }
-        self.toggle.set_visible(true);
-        self.details.set_visible(self.pages.visible_child_name().as_deref() == Some("graph"));
     }
 
     /// The record of the branch in focus, as the refs say now.
@@ -261,11 +360,6 @@ impl Ui {
 
     pub fn fail(&self, name: &str, message: &str) {
         self.say(name, "");
-        let page = adw::StatusPage::builder()
-            .icon_name("dialog-warning-symbolic")
-            .title("Cannot open this folder")
-            .description(glib::markup_escape_text(message))
-            .build();
-        self.page(Some(&page));
+        self.message("dialog-warning-symbolic", "Cannot open this folder", &glib::markup_escape_text(message));
     }
 }
