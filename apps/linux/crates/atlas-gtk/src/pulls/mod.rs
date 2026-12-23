@@ -1,4 +1,4 @@
-//! The pull request page: one process-wide model that reads and groups the pull requests, and the window that lists them.
+//! The pull request page: one process-wide model that reads and groups the pull requests, and the page of a repository window that lists them.
 
 pub(crate) mod filter_bar;
 pub(crate) mod look;
@@ -6,10 +6,10 @@ mod model;
 pub(crate) mod row_view;
 mod rows;
 pub(crate) mod status;
+mod page;
 mod table;
-mod window;
 
-pub use window::present;
+pub use page::PullsPage;
 
 use crate::open::Ctx;
 

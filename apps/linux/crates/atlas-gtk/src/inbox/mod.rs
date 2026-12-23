@@ -1,4 +1,4 @@
-//! The inbox: one process-wide model that reads the notifications and acts on them, and the page the pull request window shows.
+//! The inbox: one process-wide model that reads the notifications and acts on them, and the page a repository window shows with the pull requests.
 
 pub(crate) mod inspect;
 pub mod model;

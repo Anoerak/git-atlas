@@ -29,7 +29,7 @@ fn name_of(path: &Path) -> String {
 
 pub fn new_window(ctx: &Ctx) -> Ui {
     let ctx = ctx.clone();
-    Ui::new(&ctx.app.clone(), move |ui| choose(&ctx, ui))
+    Ui::new(&ctx.clone(), move |ui| choose(&ctx, ui))
 }
 
 fn choose(ctx: &Ctx, ui: &Ui) {
