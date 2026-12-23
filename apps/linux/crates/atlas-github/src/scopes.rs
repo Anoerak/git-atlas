@@ -52,6 +52,11 @@ pub fn base_groups(sections: &SectionMap, scope: PullsScope) -> Vec<TableGroup> 
     }
 }
 
+/// The first scope whose list holds the pull request at `url`, trying what needs him first: where a click on a notice should land.
+pub fn scope_of(sections: &SectionMap, url: &str) -> Option<PullsScope> {
+    PullsScope::ALL.into_iter().find(|scope| base_groups(sections, *scope).iter().any(|group| group.prs.iter().any(|pr| pr.url == url)))
+}
+
 pub fn count(sections: &SectionMap, scope: PullsScope) -> usize {
     base_groups(sections, scope).iter().map(|group| group.prs.len()).sum()
 }

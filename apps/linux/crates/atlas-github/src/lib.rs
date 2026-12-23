@@ -21,6 +21,8 @@ pub mod html_body;
 pub mod json;
 pub mod notification;
 pub mod notification_view;
+pub mod notice_events;
+pub mod notice_plan;
 pub mod pr_view;
 pub mod pull_conversation;
 pub mod pull_detail;
