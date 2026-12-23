@@ -88,7 +88,7 @@ pub(crate) fn flip<T: PartialEq>(list: &mut Vec<T>, value: T, on: bool) {
 impl FilterBar {
     pub fn new(changed: Changed) -> Self {
         let state = Rc::new(State { view: RefCell::default(), text: RefCell::default(), repos: RefCell::default(), authors: RefCell::default(), changed });
-        let root = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar"]).build();
+        let root = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar", "filter-row"]).build();
         let (repos, authors, states, checks) = (MenuFilter::new("Repository"), MenuFilter::new("Author"), MenuFilter::new("State"), MenuFilter::new("Checks"));
         let attention = gtk::ToggleButton::builder().label("Needs attention").css_classes(["flat"]).build();
         let clear = gtk::Button::builder().label("Clear").css_classes(["flat"]).visible(false).build();
