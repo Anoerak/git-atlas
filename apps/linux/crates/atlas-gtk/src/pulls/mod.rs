@@ -9,6 +9,7 @@ pub(crate) mod status;
 mod page;
 mod table;
 
+pub use model::shared;
 pub use page::PullsPage;
 
 use crate::open::Ctx;

@@ -17,9 +17,14 @@ pub struct Session {
 }
 
 // `$XDG_STATE_HOME`, else `~/.local/state`: glib has no call for it before 2.72, and the crate does not ask for that version.
-fn state_file() -> PathBuf {
+/// The folder the app keeps its own state in.
+pub fn state_dir() -> PathBuf {
     let base = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from).filter(|base| base.is_absolute());
-    base.unwrap_or_else(|| glib::home_dir().join(".local").join("state")).join("git-atlas").join("session")
+    base.unwrap_or_else(|| glib::home_dir().join(".local").join("state")).join("git-atlas")
+}
+
+fn state_file() -> PathBuf {
+    state_dir().join("session")
 }
 
 /// Whether closing a window takes its repository out of the list: not when the whole app is being quit, and not for the last one.
