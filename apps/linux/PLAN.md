@@ -11,13 +11,16 @@ different on Linux.
    `tools/dump-*.mts`, not with the Swift Kit.
 2. **Arch first, and it has to work perfectly on Omarchy 4**, started from its launcher; Fedora second (his words, 2026-12-22).
 3. **App id `dev.gitatlas.GitAtlas`**, the same as the macOS bundle id. It is the Wayland `app_id`, the name of the `.desktop` file and of the icon.
-4. **Two crates.** `atlas-core` has no UI and two dependencies, both with his OK (2026-12-22): libc, to signal a whole process group, and
-   `notify` with its default features off, for inotify (decision 10). It builds and tests without GTK. `atlas-gtk` is the window.
+4. **Three crates.** `atlas-core` has no UI and two dependencies, both with his OK (2026-12-22): libc, to signal a whole process group, and
+   `notify` with its default features off, for inotify (decision 10). It builds and tests without GTK. `atlas-github` has no UI and no
+   network code of its own; its one dependency besides `atlas-core` is `serde_json`, with his OK (2026-12-23, from the offline cache).
+   `atlas-gtk` is the window, and it brings the real HTTP transport (libsoup, already a dependency).
 5. **No notch.** The nearest surfaces, checked on his machine with `design/research/omarchy-check.sh`: a Quickshell plugin (QML,
    `omarchy plugin add`) for the counts and a panel, freedesktop notifications (the name is on the bus), a tray icon (a StatusNotifierHost
    runs in the shell). Out of scope: Live Activities, widgets, Liquid Glass.
 6. **Tokens go to the Secret Service, never to a file.** One runs on his Omarchy machine (gnome-keyring, `org.freedesktop.secrets`); whether it is
-   unlocked at login was not checked. On a machine with none, the fallback is his decision.
+   unlocked at login was not checked. It is reached through libsecret, called by hand (his choice, 2026-12-23): three password calls and a
+   schema, in `atlas-gtk/src/github/secret.rs`, so nothing was downloaded. On a machine with none, the fallback is his decision.
 7. **File names are snake_case** for Rust modules (the language requires it), kebab-case elsewhere.
 8. **Two architectures.** His Omarchy machine is aarch64 (Arch Linux ARM, Omarchy on a Mac with Apple silicon), the usual Arch is
    x86_64. Packages must build for both; the L0 container run was x86_64 only.
@@ -101,8 +104,18 @@ different on Linux.
     one after another, a press during a run waits its turn; the field empties after a commit unless more was typed meanwhile; the
     amend message is read raw (`git log -1 --format=%B`), so a subject on two lines is kept as written; closing the window stops a
     commit that is running (git commits or does not, nothing in between).
-  - Not scheduled yet, in no milestone below: the files and diff of a commit (commit details), Compare, hiding and pinning branches,
-    opening a file in an editor. Settings are added as the plan reaches what they control. The macOS look (capsules, spacing, row
+  - Step 6, commit details (done 2026-12-23; the order is mine, his call). Scope, as I read the macOS app and the extension: a
+    commit is selected in the graph (the head commit until another is picked, and again when a picked one leaves the graph) and a
+    column on the right of the graph shows it: the subject, the author with avatar and the date as "Tue, 15 Dec 2026, 16:25" (fixed
+    English names, as macOS writes them, not the locale's), the body, the short hash and the parents, then "N files changed" with the
+    files as a tree or a list. The column is 280 to 460 px wide, folds into an overlay on a narrow window, and has a header button
+    that remembers its state (on by default, as macOS). A file opens its diff against the first parent (the empty tree for a root
+    commit, so the Swift `emptyTree` is ported too) in the same panel the Changes page uses, under the graph. Core: `parse_detail`,
+    `parse_name_status`, `read_commit` (the two diffs run side by side, as macOS does with `async let`) and a `Commit` variant of
+    `DiffTarget`, so `group()` becomes optional. Checked against the extension's `readCommit` and diff on fixtures. Not in this step:
+    the hover card, Compare, search, and anything on a context menu.
+  - Not scheduled yet, in no milestone below: Compare, hiding and pinning branches, opening a file in an editor, the hover card.
+    Settings are added as the plan reaches what they control. The macOS look (capsules, spacing, row
     styling) waits for his PNGs, and Liquid Glass has no GTK counterpart: the nearest is flat translucent shapes with the same sizes.
   - Step 5, the macOS look. Pass 1 is done (2026-12-22): the status line (name, branch with its
     arrows in green and amber, an operation in amber, the changes, the age of the last fetch; the name and the age go below 820 px,
@@ -119,10 +132,55 @@ different on Linux.
     avatars and the Settings window are done (2026-12-23). The diff
     colour pickers he asked for are done too (2026-12-23). Left: the type scale
     (12.5, 11.5 and 11.5 mono against the system size, which he wants kept). Not possible or not wanted: Liquid Glass, the
-    fixed blue accent where an Omarchy theme gives one. Later: hover cards (they need the commit details), the eye icon to hide a
+    fixed blue accent where an Omarchy theme gives one. Later: hover cards (the commit details they need exist since step 6), the eye icon to hide a
     branch (hiding is not built).
 - **L3, GitHub.** Client, Secret Service token store, pull request lists and inbox with the same polling rules as macOS (ETag,
-  `x-poll-interval`), device flow and the SSO action. One host signed in at a time, as on macOS.
+  `x-poll-interval`), device flow and the SSO action. One host signed in at a time, as on macOS. Split into steps (2026-12-23), each
+  checked against the macOS app's stand-in server (`apps/macos/tools/mock-github.mts`) and the extension's code, with no call to GitHub
+  itself until he has signed in and said so:
+  1. The client and the pull request fetch, in `atlas-github`, with the libsoup transport in `atlas-gtk`. No UI. Done 2026-12-23.
+  2. The token store (Secret Service, through libsecret) and the sign-in: a pasted token and a host, one host at a time. Done 2026-12-23.
+     The account is in a dialog from the main menu ("GitHub account"), not in the status line: the macOS app shows it in a menu in the
+     toolbar of the pull request and inbox pages, which come in steps 3 and 4, and the account menu goes there then.
+  3. The pull requests page: the sections (mine, review, waiting, drafts, no updates for 30 days), repository labels and remote slugs,
+     the filter bar, polling every 5 minutes (a setting). Done 2026-12-23. It is a window of its own,
+     opened from the main menu, because the process holds one copy of the pull requests and a repository window is one of many; the
+     account menu of the macOS toolbar is the existing main menu (GitHub account, Settings) and a Refresh button.
+  4. The inbox: polling every 60 seconds (a setting) with the ETag and the `x-poll-interval` floor; read, done and mute; the attention count.
+     Done 2026-12-23. Scope, as I read the macOS app: the same window as the pull requests, with an "Inbox" entry under the four lists that
+     carries the unread count. Its page has three tabs (Unread, All, Participating), Reason and Repository menus, a search, "Mark all
+     done" for what the tab shows, and a table (unread dot, type icon, repository, subject, reason, age); the All tab is grouped by day
+     (Today, Yesterday, This week, Older) and the groups fold. A thread is opened (it is marked read at once and put back if GitHub
+     refuses), marked done (removed at once, put back if GitHub refuses), muted (ignored, then done), copied as a link, or narrowed to
+     its repository: from the right-button menu, and also from buttons and keys on the selected row, since the menu is mouse only. The
+     notifications are read every 60 s by default (Settings: 1, 2, 5 or 10 minutes) and never faster than the `x-poll-interval` GitHub
+     sends; the first page carries the ETag, so an inbox that did not change is a 304 and costs no rate limit; six pages of 50 at most.
+     A failed read keeps the list and says so in the status line. The inbox status line is unread, notifications, review requested, CI
+     failures, then the age. The attention count (my pull requests that need me and the review requests, plus the unread threads that are
+     not about one of those) is computed from both models, ready for the surfaces of L4. Not in this step: the inspector and the
+     "Merged" or "Closed" wording of a state change (both need the pull request detail, step 5), and desktop notifications and the badge
+     (L4). Added in the run, because the list swallows the arrow keys: Alt+U, Alt+A and Alt+P for the tabs, Ctrl+F for the filter
+     field (also on the pull request lists), Ctrl+1 and Ctrl+2 for the first pull request list and the inbox, as in the macOS Go menu. Where the three sources differ, the macOS app is followed and the difference recorded: the extension also counts a thread
+     subscribed by hand ("manual") as watching, not participating, and groups by day in five groups (it has "Earlier this week" and
+     "Earlier this month"); it also fetches the list without the ETag.
+  5. The pull request detail, the conversation, the SSO action and the device flow. Split into four parts (2026-12-23), each done and
+     reported before the next:
+     - 5.1 The detail and the inspector. What GitHub says about the selected pull request: the reviewers still waited for, each check
+       with its time, the files with their line counts, the branch, the review and merge state. Read when it is selected (GraphQL, the
+       files in pages of 100, five pages at most), shown in a column at the right of the pull request table and of the inbox (the inbox
+       adds the reason, and shows "Merged" or "Closed" when the detail says so; its Done and Mute stay under its table, where they have
+       keys). Buttons: Open on GitHub, Show in Graph, Copy Link. The extension also reads the reviewers who already answered; macOS does
+       not, and macOS is followed. Done 2026-12-23.
+     - 5.2 The conversation under the table: the description, the comments, the reviews and their threads as GitHub renders them
+       (`bodyHTML`), and the merge box. Drawn as GTK widgets from a parsed tree (the html5ever crate, his decision of 2026-12-23, with a
+       tree sink of my own): each text is read into blocks on the worker, nothing is loaded from the web, an image shows as a
+       bracketed name with a link, and only https addresses are followed. The panel sits under the table of the pull requests and of
+       the inbox, opens when a pull request is selected (as on macOS), and has a header button, a refresh button and a close button;
+       Escape closes it. Done 2026-12-23.
+     - 5.3 A file of the pull request opened in the diff panel (the REST patches, up to five pages of 100). The panel under the table
+       shows the patch in place of the conversation, with a "Conversation" button to go back. Done 2026-12-23.
+     - 5.4 The SSO action in the note and the main menu, and the device flow (an OAuth app client ID in Settings, as on macOS; the button
+       appears only when one is set; the stand-in server answers the flow, so it is tested without an ID).
 - **L4, the Omarchy surface.** The Quickshell plugin and its feed, notifications. (Theme following moved to L1 step 2.)
 - **L5, write actions** as on macOS: branches, merge, rebase, release notes, where did this go, continuing and aborting an operation;
   Copilot commit messages through the `copilot` command line tool. (Stage, unstage and commit were done in L2 step 4.)
