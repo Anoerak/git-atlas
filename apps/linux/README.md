@@ -15,25 +15,47 @@ on a row, "Stage all" on a group, S and U on the list) and committed from a box 
 that refused; a merge, rebase, cherry-pick or revert that stopped shows a note in its place. The header carries one status line
 (repository, branch and how far it is from its remote, what git is in the middle of, the changes, the age of the last fetch). Without an
 Omarchy theme the window takes the colours of the macOS app. Commit authors have their Gravatar picture, over their initials (see
-Settings below). No commit diffs yet. A launcher entry and an icon.
+Settings below). The graph selects a commit (the head one at first) and a column on its right shows the message, the author with the
+date, the parents and the files of that commit as a folder tree or a list; a file opens its diff against the first parent in a panel
+under the graph. A GitHub token can be saved: the main menu has "GitHub account", where a token and a host are checked with GitHub and kept
+in the Secret Service of the session (never in a file), picked up again at the next start, and removed by Sign out. Once
+signed in, the pull requests are read in the background (every five minutes by default, one to thirty in Settings), and the main menu
+opens a "Pull requests" window: four lists (needs you, mine, drafts, all open), the pull requests grouped by section, a state icon, the
+checks and the age on each row, a filter bar and a search, and a status line that starts with the counts. The same window has the inbox
+(Ctrl+2): the notifications read every minute by default, in three tabs (unread, all by day, participating) with filters and a
+search; a thread is opened, finished (D) or muted (M), and the unread count shows beside the lists. A column at the right of both
+tables shows the selected pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
+its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. A launcher entry and an icon.
 
 ## Layout
 
 - `crates/atlas-core`: git logic, no UI, two dependencies (libc, to stop a whole process group, and notify, for inotify). The git runner (timeout, cancel, output cap),
   the readers (refs, log, status, graph rows with their lanes), ported from GitAtlasKit, and the repository watcher. Builds and tests without GTK, on any Unix system with git.
+- `crates/atlas-github`: the GitHub client, no UI and no network code of its own (a transport trait; two dependencies besides `atlas-core`, serde_json and html5ever). Hosts and
+  endpoints, GraphQL and REST with the retries, waits, ETag and paging of the macOS app, the token check, the pull request search and its
+  mapping, the token store trait, signing in, restoring a sign-in and signing out, the pull request sections, state, filters,
+  repository labels and remote addresses, the notifications (mapping, views, day groups, polling with the ETag, read, done and mute),
+  the detail of one pull request (reviewers, checks, files), its conversation (comments, reviews, threads, the merge box), with GitHub's
+  cleaned HTML read into blocks, and the patch of each file.
 - `crates/atlas-gtk`: the `git-atlas` binary, GTK4 and libadwaita (libadwaita follows the system light or dark setting).
 - `data/`: the `.desktop` launcher entry and the icon, both named by the app id `dev.gitatlas.GitAtlas`.
+- `tools/private-keyring.sh`: runs a command on a private session bus with a keyring of its own, for the tests of the token store.
+- `tools/dump-pull-detail.mts`: prints how the extension's mapper reads the stand-in server's pull request details and some odd nodes, for the
+  parity test (read only, needs node).
+- `tools/dump-pull-conversation.mts`: the same for the conversations (read only, needs node).
+- `tools/dump-notification-text.mts`: prints the words and filters of the extension notification code, for the parity tests (read only, needs node).
 - `tools/install-user.sh`: builds and installs for the current user (`~/.local/bin`, `~/.local/share/applications`, no root).
 - `design/research/`: research notes and `omarchy-check.sh`, a read only script to run on the Omarchy machine.
 
 ## Build and run
 
-Needs Rust, git, and the GTK4 (4.14 or newer, for the path drawing) and libadwaita (1.6 or newer, which defines the CSS colour variables the theme following uses) development packages, libsoup 3 (the Gravatar lookups), and `glib-compile-resources`, which bundles the app's own icons into the binary (Arch: `pacman -S rust gtk4 libadwaita libsoup3`, the tool comes with glib2; Fedora: `dnf install rust cargo gtk4-devel libadwaita-devel libsoup3-devel glib2-devel`). At run time https needs glib-networking (it is installed with GTK on Arch and Fedora desktops); without it the pictures stay initials.
+Needs Rust, git, and the GTK4 (4.14 or newer, for the path drawing) and libadwaita (1.6 or newer, which defines the CSS colour variables the theme following uses) development packages, libsoup 3 (Gravatar and GitHub), libsecret (the token store) and `glib-compile-resources`, which bundles the app's own icons into the binary (Arch: `pacman -S rust gtk4 libadwaita libsoup3 libsecret`, the tool comes with glib2; Fedora: `dnf install rust cargo gtk4-devel libadwaita-devel libsoup3-devel libsecret-devel glib2-devel`). At run time https needs glib-networking (it is installed with GTK on Arch and Fedora desktops); without it the pictures stay initials. A token needs a Secret Service on the session bus (gnome-keyring on Omarchy); without one the sign-in says so and nothing is kept.
 
 ```bash
 cargo test -p atlas-core          # the git logic, runs anywhere
 cargo run -p atlas-gtk -- /path/to/repo
 tools/install-user.sh             # installs with a launcher entry
+tools/private-keyring.sh cargo test -p atlas-gtk github::secret -- --include-ignored   # the keyring tests, on a private keyring
 ```
 
 The window follows the current Omarchy theme (palette and light or dark) and changes live when the theme is switched; without
@@ -55,6 +77,9 @@ The menu button in the header opens Settings (Ctrl+comma). They are kept in `$XD
 | Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
 | Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
 | Gravatar pictures | See below | on |
+
+The column of the selected commit has a button in the header (on at first, as on macOS). Its state is kept under `[window]` in the
+settings file. On a window narrower than 1000 px the column starts hidden and opens over the graph; that choice is not saved.
 
 Diff colours: nothing is picked at first, so a diff keeps the Omarchy theme's green and red (the macOS app's colours without a theme),
 and a picker shows the colour its appearance has now. A pick applies to the appearance it was made for and replaces only that colour;
