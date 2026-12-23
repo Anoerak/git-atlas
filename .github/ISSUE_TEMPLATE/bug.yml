@@ -1,0 +1,21 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: dropdown
+    attributes:
+      label: App
+      options: [VS Code, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version and system
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happens
+      description: Steps to reproduce, what you expected and what you saw. Remove tokens and private names.
+    validations:
+      required: true

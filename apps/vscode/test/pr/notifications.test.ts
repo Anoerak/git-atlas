@@ -9,6 +9,9 @@ import { DEFAULT_VIEW, describeView, filterNotifications, isFiltering, normalize
 import type { GithubNotification } from '../../src/core/pr/model/notification.ts'
 import { hoursAgo, NOW } from './fixtures.ts'
 
+// Grouping by date follows the local day, so the fixtures' times only mean "today" in a known time zone.
+process.env.TZ = 'Europe/Paris'
+
 function node(id: string, overrides: Record<string, unknown> = {}, repo = 'lumen-labs/harbor-api'): Record<string, unknown> {
   return {
     id,

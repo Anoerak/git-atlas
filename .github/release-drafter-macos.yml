@@ -1,0 +1,46 @@
+name-template: 'Git Atlas for macOS $RESOLVED_VERSION'
+tag-template: 'macos-v$RESOLVED_VERSION'
+tag-prefix: 'macos-v'
+prerelease: true
+prerelease-identifier: beta
+template: |
+  $CHANGES
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE)'
+change-title-escapes: '\<*_&'
+no-changes-template: '- No changes'
+categories:
+  - type: pre-include
+    when:
+      paths: ['apps/macos/**']
+  - type: pre-exclude
+    when:
+      label: skip-changelog
+  - title: Breaking changes
+    semver-increment: major
+    exclusive: true
+    when:
+      label: breaking
+  - title: Features
+    semver-increment: minor
+    exclusive: true
+    when:
+      label: enhancement
+  - title: Fixes
+    exclusive: true
+    when:
+      label: bug
+  - title: Accessibility
+    exclusive: true
+    when:
+      label: accessibility
+  - title: Documentation
+    exclusive: true
+    when:
+      label: documentation
+  - title: Dependencies
+    collapse-after: 0
+    exclusive: true
+    when:
+      label: dependencies
+  - title: Other changes
+    exclusive: true

@@ -1,0 +1,35 @@
+name: Milestone
+
+# Every pull request needs a milestone, so a release can be assembled from them.
+# Nothing from the pull request is checked out or run, which is what makes pull_request_target safe here.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, milestoned, demilestoned]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  verify-milestone:
+    name: Verify Milestone
+    # Dependency updates belong to no milestone.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the milestone
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            // A re-run replays the original event, so ask for the pull request as it is now.
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+            });
+
+            if (!pr.milestone) {
+              core.setFailed('This pull request is missing a milestone.');
+            } else {
+              core.info(`Milestone: ${pr.milestone.title}`);
+            }
