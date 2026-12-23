@@ -40,7 +40,7 @@ pub fn stylesheet(dark: bool) -> String {
     let Tones { hover, chip, chip_soft, field, line, number } = t;
     // A hovered row that is also selected keeps the selected fill.
     format!(
-        ".graph-list > row:hover:not(:selected), .changes-list > row:hover:not(:selected) {{ background: {hover}; }}\n\
+        ".pull-list > row.activatable:hover:not(:selected), .graph-list > row:hover:not(:selected), .changes-list > row:hover:not(:selected) {{ background: {hover}; }}\n\
          .changes-badge, .origin-chip {{ background: {chip}; }}\n\
          .diff-empty {{ background: {chip_soft}; }}\n\
          .commit-message {{ background: {field}; }}\n\

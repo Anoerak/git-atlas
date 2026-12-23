@@ -52,9 +52,9 @@ struct Live {
     working: Cell<bool>,
     // Counts the ticks of Amend, so that only the last one fills the message field.
     amend_asked: Cell<u64>,
-    // The commit selected, by its hash, and the one the details column shows or is reading. Counts the reads asked for, so that
+    // The commit locked, by its hash, and the one the details column shows or is reading. Counts the reads asked for, so that
     // only the answer to the last one is shown; the diffs of commit files are counted apart from those of the working tree.
-    selected: RefCell<Option<String>>,
+    locked: RefCell<Option<String>>,
     commit_shown: RefCell<Option<String>>,
     commit_asked: Cell<u64>,
     commit_diff_asked: Cell<u64>,
@@ -100,7 +100,7 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
         jobs: RefCell::default(),
         working: Cell::new(false),
         amend_asked: Cell::new(0),
-        selected: RefCell::default(),
+        locked: RefCell::default(),
         commit_shown: RefCell::default(),
         commit_asked: Cell::new(0),
         commit_diff_asked: Cell::new(0),
@@ -141,9 +141,9 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
             commits::request_diff(&live, target.clone());
         }
     });
-    // A commit that was selected before the window followed its repository (a capture does this) stays selected.
-    if let Some(hash) = ui.table.selected_hash() {
-        live.selected.replace(Some(hash));
+    // A commit that was locked before the window followed its repository (a capture does this) stays locked.
+    if let Some(hash) = ui.table.locked_hash() {
+        live.locked.replace(Some(hash));
     }
     let first = live.shown.borrow().0.graph.clone();
     commits::sync_selection(&live, &first);

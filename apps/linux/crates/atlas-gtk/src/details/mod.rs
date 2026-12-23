@@ -16,6 +16,8 @@ use gtk::{gio, glib};
 use message::Message;
 
 use crate::changes::row::{dir_row, plain_file_row};
+use crate::cursor::Cursor;
+use crate::lock::Marks;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
 
@@ -43,8 +45,12 @@ struct Inner {
     commit: RefCell<Option<CommitView>>,
     view: Cell<FileView>,
     folded: RefCell<HashSet<String>>,
-    // The commit and the file whose diff is open. It is marked in the list while that commit is the one shown.
+    // The commit and the file whose diff is open: the lock. It is marked in the list while that commit is the one shown.
     open_file: RefCell<Option<(String, String)>>,
+    // The highlighted file by its path, and the path of the locked one with the frames of the rows that show a file.
+    cursor: Rc<Cursor>,
+    marks: Marks,
+    locked: Rc<RefCell<Option<String>>>,
     open: Open,
 }
 
@@ -95,6 +101,9 @@ impl CommitDetails {
             view: Cell::new(settings::shared().file_view()),
             folded: RefCell::default(),
             open_file: RefCell::default(),
+            cursor: Cursor::new(),
+            marks: Marks::default(),
+            locked: Rc::default(),
             open: Rc::default(),
         }));
         details.wire(&factory);
@@ -103,6 +112,14 @@ impl CommitDetails {
 
     fn wire(&self, factory: &gtk::SignalListItemFactory) {
         let weak = Rc::downgrade(&self.0);
+        let (marks, locked) = (self.0.marks.clone(), self.0.locked.clone());
+        self.0.cursor.watch(&self.0.selection, {
+            let weak = weak.clone();
+            move |position| match weak.upgrade()?.shown.borrow().get(position as usize) {
+                Some(Row::Line(Line::File { file, .. })) => Some(file.path.clone()),
+                _ => None,
+            }
+        });
         factory.connect_bind(move |_, item| {
             let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
             let Some(object) = item.item().and_downcast::<glib::BoxedAnyObject>() else { return };
@@ -122,7 +139,7 @@ impl CommitDetails {
                     .upcast()
                 }
                 Row::Line(Line::Dir { name, depth, folded, additions, deletions, .. }) => dir_row(name, *depth, *folded, *additions, *deletions).upcast(),
-                Row::Line(Line::File { file, depth, tree }) => plain_file_row(file, *depth, *tree).upcast(),
+                Row::Line(Line::File { file, depth, tree }) => marks.frame(&plain_file_row(file, *depth, *tree), &file.path, locked.borrow().as_deref()).upcast(),
             };
             item.set_child(Some(&child));
         });
@@ -148,6 +165,10 @@ impl CommitDetails {
 
     /// Shows the commit, in place of the one before it. The folders closed in the last commit stay closed.
     pub fn show(&self, view: CommitView) {
+        // The highlight belongs to the rows of the commit it was on.
+        if self.shown().as_deref() != Some(view.detail.hash.as_str()) {
+            self.0.cursor.set(None);
+        }
         self.0.commit.replace(Some(view));
         self.0.widget.set_visible_child_name("view");
         self.rebuild();
@@ -165,6 +186,7 @@ impl CommitDetails {
 
     fn say(&self, text: &str) {
         self.0.commit.take();
+        self.0.cursor.set(None);
         self.0.note.set_label(text);
         self.0.widget.set_visible_child_name("note");
         self.0.shown.borrow_mut().clear();
@@ -174,7 +196,7 @@ impl CommitDetails {
     /// The commit and file whose diff is open, or None.
     pub fn mark_open(&self, file: Option<(&str, &str)>) {
         self.0.open_file.replace(file.map(|(hash, path)| (hash.to_string(), path.to_string())));
-        self.sync_selection();
+        self.lock_open();
     }
 
     fn set_view(&self, view: FileView) {
@@ -195,22 +217,33 @@ impl CommitDetails {
             }
             rows
         };
+        // GTK adjusts the selection when the rows change and again when it lays them out: until then no selection counts as the
+        // person's, and the highlight is put back on its file.
+        inner.cursor.hush();
         splice_store(&inner.store, &mut inner.shown.borrow_mut(), rows);
-        self.sync_selection();
+        self.restore_cursor();
+        self.lock_open();
+        let details = self.clone();
+        glib::idle_add_local_once(move || {
+            details.restore_cursor();
+            details.0.cursor.unhush();
+        });
     }
 
-    fn sync_selection(&self) {
+    fn restore_cursor(&self) {
+        let shown = self.0.shown.borrow();
+        let found = |path: &str| shown.iter().position(|row| matches!(row, Row::Line(Line::File { file, .. }) if file.path == path));
+        self.0.cursor.restore(&self.0.selection, found);
+    }
+
+    // The border goes on the row of the open file, while the commit it belongs to is the one shown.
+    fn lock_open(&self) {
         let inner = &self.0;
         let shown = self.shown();
         let open = inner.open_file.borrow();
-        let path = open.as_ref().filter(|(hash, _)| shown.as_deref() == Some(hash.as_str())).map(|(_, path)| path);
-        let position = path.and_then(|path| inner.shown.borrow().iter().position(|row| matches!(row, Row::Line(Line::File { file, .. }) if &file.path == path)));
-        match position {
-            Some(index) => inner.selection.set_selected(index as u32),
-            None => {
-                inner.selection.unselect_all();
-            }
-        }
+        let path = open.as_ref().filter(|(hash, _)| shown.as_deref() == Some(hash.as_str())).map(|(_, path)| path.clone());
+        inner.locked.replace(path.clone());
+        inner.marks.lock(path.as_deref());
     }
 
     fn activate(&self, position: u32) {

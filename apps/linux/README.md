@@ -15,9 +15,11 @@ on a row, "Stage all" on a group, S and U on the list) and committed from a box 
 that refused; a merge, rebase, cherry-pick or revert that stopped shows a note in its place. The header carries one status line
 (repository, branch and how far it is from its remote, what git is in the middle of, the changes, the age of the last fetch). Without an
 Omarchy theme the window takes the colours of the macOS app. Commit authors have their Gravatar picture, over their initials (see
-Settings below). The graph selects a commit (the head one at first) and a column on its right shows the message, the author with the
+Settings below). The graph locks a commit (the head one at first) and a column on its right shows the message, the author with the
 date, the parents and the files of that commit as a folder tree or a list; a file opens its diff against the first parent in a panel
-under the graph. A GitHub token can be saved: the main menu has "GitHub account", where a token and a host are checked with GitHub and kept
+under the graph. In the graph, the pull request lists, the inbox, the Changes list and the file lists a press on a row, or Return on the
+highlighted one, locks it: the locked row keeps a border and its details (or its diff) stay, while the pointer and the arrow keys only
+move a highlight. A GitHub token can be saved: the main menu has "GitHub account", where a token and a host are checked with GitHub and kept
 in the Secret Service of the session (never in a file), picked up again at the next start, and removed by Sign out. Once
 signed in, the pull requests are read in the background (every five minutes by default, one to thirty in Settings). As in the macOS app
 they are not a window of their own: the sidebar of every repository window, and of the window that asks for a repository, starts with
@@ -25,7 +27,7 @@ the four lists (needs you, mine, drafts, all open, Ctrl+1 for the first) and the
 and the refs of the repository (Graph is Ctrl+3, Changes Ctrl+4). A list shows the pull requests grouped by section, a state icon, the checks and the age on each row, a
 filter bar and a search, and the header's status line starts with the counts. The inbox (Ctrl+2): the notifications read every minute by default, in three tabs (unread, all by day, participating) with filters and a
 search; a thread is opened, finished (D) or muted (M), and the unread count shows beside the lists. A column at the right of both
-tables shows the selected pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
+tables shows the locked pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
 its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. A launcher entry and an icon.
 
 ## Layout
