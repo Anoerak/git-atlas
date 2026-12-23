@@ -21,6 +21,7 @@ use crate::cursor::Cursor;
 use crate::diff::DiffPanel;
 use crate::graph::MAX_WIDTH;
 use crate::lock::Marks;
+use crate::panels::Panel;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
 use placement::{LIST_MIN, PANEL_MIN, Placement};
@@ -256,6 +257,21 @@ impl ChangesPage {
 
     pub fn commit_box(&self) -> &CommitBox {
         &self.0.commit
+    }
+
+    /// Puts the keyboard on the files.
+    pub fn focus_list(&self) {
+        self.0.list.grab_focus();
+    }
+
+    /// The panel under the list, which is there while the diff of a file is open: a key enters it and closes it.
+    pub fn bottom_panel(&self) -> Panel {
+        let (shown, page) = (self.clone(), self.clone());
+        Panel::with_body(self.0.panel.widget(), move || shown.0.panel.widget().is_visible(), move |on| {
+            if !on {
+                page.close();
+            }
+        })
     }
 
     fn resolve(&self, ask: Ask) {

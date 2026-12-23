@@ -67,6 +67,9 @@ mod imp {
         // The host the saved token belongs to; empty text is github.com. The token itself is in the Secret Service, never here.
         #[property(name = "github-host", get, set = Self::set_github_host, explicit_notify)]
         pub github_host: RefCell<String>,
+        // The client ID of an OAuth app with the device flow on; empty hides the sign-in with the browser.
+        #[property(name = "github-client-id", get, set = Self::set_github_client_id, explicit_notify)]
+        pub github_client_id: RefCell<String>,
         // Seconds between two asks for the pull requests; one of PULLS_REFRESH.
         #[property(name = "pulls-refresh", get, set = Self::set_pulls_refresh, explicit_notify)]
         pub pulls_refresh: Cell<u32>,
@@ -95,6 +98,7 @@ mod imp {
                 commit_details: Cell::new(defaults.commit_details),
                 pull_details: Cell::new(defaults.pull_details),
                 github_host: RefCell::default(),
+                github_client_id: RefCell::default(),
                 pulls_refresh: Cell::new(defaults.pulls_refresh),
                 inbox_refresh: Cell::new(defaults.inbox_refresh),
                 path: RefCell::default(),
@@ -122,6 +126,14 @@ mod imp {
             if *self.github_host.borrow() != value {
                 self.github_host.replace(value);
                 self.obj().notify("github-host");
+            }
+        }
+
+        fn set_github_client_id(&self, value: String) {
+            let value = value.trim().to_string();
+            if *self.github_client_id.borrow() != value {
+                self.github_client_id.replace(value);
+                self.obj().notify("github-client-id");
             }
         }
 
@@ -227,6 +239,7 @@ impl Settings {
         settings.set_commit_details(prefs.commit_details);
         settings.set_pull_details(prefs.pull_details);
         settings.set_github_host(prefs.github_host);
+        settings.set_github_client_id(prefs.github_client_id);
         settings.set_pulls_refresh(prefs.pulls_refresh);
         settings.set_inbox_refresh(prefs.inbox_refresh);
         let [added_light, removed_light, added_dark, removed_dark] = prefs.diff_colors;
@@ -253,6 +266,7 @@ impl Settings {
             commit_details: self.commit_details(),
             pull_details: self.pull_details(),
             github_host: self.github_host(),
+            github_client_id: self.github_client_id(),
             pulls_refresh: self.pulls_refresh(),
             inbox_refresh: self.inbox_refresh(),
         };
@@ -354,6 +368,27 @@ mod tests {
         settings.save().expect("saved");
         assert!(!Settings::open(&path).commit_details());
         assert!(!Settings::open(&path).pull_details());
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn the_client_id_is_empty_at_first_trimmed_remembered_and_heard_once() {
+        let path = scratch("github-client-id");
+        let settings = Settings::open(&path);
+        assert_eq!(settings.github_client_id(), "");
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_github_client_id_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.set_github_client_id("  Iv1.abc ");
+        settings.set_github_client_id("Iv1.abc");
+        assert_eq!(heard.get(), 1);
+        settings.save().expect("saved");
+        assert_eq!(Settings::open(&path).github_client_id(), "Iv1.abc");
+        settings.set_github_client_id("");
+        settings.save().expect("saved");
+        assert!(!std::fs::read_to_string(&path).expect("the file").contains("client_id"), "an empty ID leaves no key");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

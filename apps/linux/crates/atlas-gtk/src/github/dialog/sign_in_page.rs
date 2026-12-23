@@ -5,7 +5,7 @@ use adw::prelude::*;
 use atlas_github::endpoints::Endpoints;
 
 use crate::github::open_uri;
-use crate::github::session::{Session, State};
+use crate::github::session::{Device, Session, State};
 use crate::settings;
 
 struct Parts {
@@ -16,6 +16,17 @@ struct Parts {
     message: gtk::Label,
     checking: gtk::Box,
     submit: gtk::Button,
+    session: Session,
+    // The sign-in with the browser, offered only once an OAuth app's client ID is set in Settings: the button, the wait for a code
+    // from GitHub, and the code to type on the host.
+    browser: gtk::Box,
+    browser_button: gtk::Button,
+    asking: gtk::Box,
+    waiting: gtk::Box,
+    code_title: gtk::Label,
+    code_text: gtk::Label,
+    // Where "Open GitHub" goes, while a code is shown.
+    code_url: std::cell::RefCell<String>,
     // Whether the last state was a check, to give the focus back to the token when it ends.
     was_busy: Cell<bool>,
 }
@@ -55,12 +66,54 @@ impl SignInPage {
         checking.append(&spinner);
         checking.append(&gtk::Label::builder().label("Asking GitHub whose token this is…").css_classes(["dim-label"]).build());
         let submit = gtk::Button::builder().label("Sign in").halign(gtk::Align::End).css_classes(["suggested-action", "pill"]).sensitive(false).build();
+        let browser_button = gtk::Button::builder().halign(gtk::Align::Center).css_classes(["pill"]).build();
+        let asking = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).visible(false).build();
+        asking.append(&gtk::Spinner::builder().spinning(true).build());
+        asking.append(&gtk::Label::builder().label("Asking GitHub for a code…").css_classes(["dim-label"]).build());
+        let code_title = gtk::Label::builder().xalign(0.0).css_classes(["dim-label"]).build();
+        let code_text = gtk::Label::builder().xalign(0.0).selectable(true).css_classes(["device-code"]).build();
+        let wait = gtk::Box::builder().spacing(8).build();
+        wait.append(&gtk::Spinner::builder().spinning(true).build());
+        wait.append(&gtk::Label::builder().label("Waiting for you to approve it…").css_classes(["dim-label"]).build());
+        let copy_code = gtk::Button::builder().label("Copy code").build();
+        let open_code = gtk::Button::builder().label("Open GitHub").build();
+        let cancel_code = gtk::Button::builder().label("Cancel").halign(gtk::Align::End).hexpand(true).build();
+        let code_buttons = gtk::Box::builder().spacing(8).build();
+        for button in [&copy_code, &open_code, &cancel_code] {
+            code_buttons.append(button);
+        }
+        let waiting = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).visible(false).build();
+        for part in [code_title.upcast_ref::<gtk::Widget>(), code_text.upcast_ref(), wait.upcast_ref(), code_buttons.upcast_ref()] {
+            waiting.append(part);
+        }
+        let browser = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).visible(false).build();
+        for part in [gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref::<gtk::Widget>(), browser_button.upcast_ref(), asking.upcast_ref(), waiting.upcast_ref()] {
+            browser.append(part);
+        }
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).margin_top(12).margin_bottom(24).margin_start(24).margin_end(24).build();
-        for part in [intro.upcast_ref::<gtk::Widget>(), group.upcast_ref(), hint.upcast_ref(), create.upcast_ref(), checking.upcast_ref(), message.upcast_ref(), submit.upcast_ref()] {
+        for part in [intro.upcast_ref::<gtk::Widget>(), group.upcast_ref(), hint.upcast_ref(), create.upcast_ref(), checking.upcast_ref(), message.upcast_ref(), submit.upcast_ref(), browser.upcast_ref()] {
             root.append(part);
         }
-        let page = Self(Rc::new(Parts { root, host, token, create, message, checking, submit, was_busy: Cell::new(false) }));
+        let page = Self(Rc::new(Parts {
+            root,
+            host,
+            token,
+            create,
+            message,
+            checking,
+            submit,
+            session: session.clone(),
+            browser,
+            browser_button,
+            asking,
+            waiting,
+            code_title,
+            code_text,
+            code_url: Default::default(),
+            was_busy: Cell::new(false),
+        }));
         page.refresh_create();
+        page.refresh_browser();
 
         // The widgets hold the page weakly, so that the page, which holds the widgets, is not kept alive by them.
         let weak = Rc::downgrade(&page.0);
@@ -94,9 +147,48 @@ impl SignInPage {
                 }
             }
         });
-        page.0.create.connect_clicked(move |_| {
-            if let Some(page) = upgraded(&weak) {
-                open_uri(&Endpoints::new(&typed(&page.0.host), None).new_token_page());
+        page.0.create.connect_clicked({
+            let weak = weak.clone();
+            move |_| {
+                if let Some(page) = upgraded(&weak) {
+                    open_uri(&Endpoints::new(&typed(&page.0.host), None).new_token_page());
+                }
+            }
+        });
+        page.0.browser_button.connect_clicked({
+            let (weak, session) = (weak.clone(), session.clone());
+            move |_| {
+                if let Some(page) = upgraded(&weak) {
+                    session.start_device(page.0.host.text().to_string());
+                }
+            }
+        });
+        copy_code.connect_clicked({
+            let weak = weak.clone();
+            move |button| {
+                if let Some(page) = upgraded(&weak) {
+                    button.clipboard().set_text(&page.0.code_text.label());
+                }
+            }
+        });
+        open_code.connect_clicked({
+            let weak = weak.clone();
+            move |_| {
+                if let Some(page) = upgraded(&weak) {
+                    open_uri(&page.0.code_url.borrow());
+                }
+            }
+        });
+        cancel_code.connect_clicked({
+            let session = session.clone();
+            move |_| session.cancel_device()
+        });
+        page.0.host.connect_changed({
+            let weak = weak.clone();
+            move |_| {
+                if let Some(page) = upgraded(&weak) {
+                    page.refresh_browser();
+                }
             }
         });
         page
@@ -112,6 +204,24 @@ impl SignInPage {
         self.0.create.set_sensitive(plausible(&host));
     }
 
+    // The button says which host it signs in to; the code and the wait replace it while a sign-in with the browser runs.
+    fn refresh_browser(&self) {
+        let parts = &self.0;
+        let configured = !settings::shared().github_client_id().is_empty();
+        let device = parts.session.device();
+        parts.browser.set_visible(configured || device != Device::None);
+        parts.browser_button.set_label(&format!("Sign in with {} in the browser", typed(&parts.host)));
+        parts.browser_button.set_visible(device == Device::None);
+        parts.browser_button.set_sensitive(plausible(&typed(&parts.host)));
+        parts.asking.set_visible(device == Device::Asking);
+        parts.waiting.set_visible(matches!(device, Device::Waiting(_)));
+        if let Device::Waiting(code) = device {
+            parts.code_title.set_label(&format!("Enter this code on {}", code.host));
+            parts.code_text.set_label(&code.user_code);
+            parts.code_url.replace(code.url);
+        }
+    }
+
     fn refresh_submit(&self) {
         self.0.submit.set_sensitive(!self.0.token.text().trim().is_empty() && !self.0.checking.is_visible());
     }
@@ -124,8 +234,10 @@ impl SignInPage {
     pub fn show(&self, state: &State) {
         let busy = *state == State::Checking;
         self.0.checking.set_visible(busy);
-        self.0.host.set_sensitive(!busy);
+        self.0.host.set_sensitive(!busy && self.0.session.device() == Device::None);
         self.0.token.set_sensitive(!busy);
+        self.refresh_browser();
+        self.0.browser.set_sensitive(!busy);
         let reason = match state {
             State::SignedOut(Some(reason)) => Some(reason.as_str()),
             _ => None,

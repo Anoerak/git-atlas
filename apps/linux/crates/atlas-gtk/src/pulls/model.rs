@@ -14,11 +14,11 @@ use atlas_github::sections::{SectionMap, group_pull_requests};
 use atlas_github::GitHubError;
 use gtk::{gio, glib};
 
-use crate::github::{self, Link, State};
+use crate::github::{self, Link, Source, State};
 use crate::poll::{TICK_SECONDS, due, now_secs};
 use crate::settings;
 
-const SAML_NOTE: &str = "Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing.";
+pub const SAML_NOTE: &str = "Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing.";
 
 type Listener = Rc<dyn Fn()>;
 
@@ -171,6 +171,7 @@ impl Model {
         match done {
             Ok(Ok(loaded)) => {
                 let FetchResult { mine, review, warnings, saml_blocked } = loaded.result;
+                github::session().report_saml(Source::Pulls, saml_blocked);
                 let sections = group_pull_requests(&mine, &review, STALE_DAYS, false, glib::real_time() / 1000);
                 self.0.sections.replace(Some(Rc::new(sections)));
                 self.0.refreshed.set(Some(now_secs()));
@@ -182,6 +183,7 @@ impl Model {
             // A refused token is useless: the session drops it, and the listener below clears what was read with it.
             Ok(Err(GitHubError::Rejected)) => return github::session().reject(),
             Ok(Err(error)) => {
+                github::session().report_saml(Source::Pulls, error == GitHubError::Saml);
                 self.0.error.replace(Some(error.message()));
             }
             Err(_) => {

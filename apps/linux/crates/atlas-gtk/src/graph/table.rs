@@ -171,6 +171,11 @@ impl GraphTable {
         &self.widget
     }
 
+    /// Puts the keyboard on the commits.
+    pub fn focus(&self) {
+        self.list.grab_focus();
+    }
+
     /// Called when the button after the last commit is pressed.
     pub fn connect_show_more(&self, f: impl Fn() + 'static) {
         self.show_more.set(f);

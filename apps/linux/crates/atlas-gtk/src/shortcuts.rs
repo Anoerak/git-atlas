@@ -1,0 +1,146 @@
+//! The keyboard shortcuts of the app in one table. `register` gives the application the ones that name an action, and the cheat sheet
+//! (the main menu, Ctrl+? and Settings) lists all of them. The other keys are handled by the list or the box they belong to.
+
+use std::cell::RefCell;
+
+use adw::prelude::*;
+use gtk::glib;
+
+struct Item {
+    title: &'static str,
+    // In GTK's accelerator syntax; alternatives are separated by a bar.
+    keys: &'static str,
+    action: Option<&'static str>,
+}
+
+const fn plain(title: &'static str, keys: &'static str) -> Item {
+    Item { title, keys, action: None }
+}
+
+const fn bound(title: &'static str, keys: &'static str, action: &'static str) -> Item {
+    Item { title, keys, action: Some(action) }
+}
+
+// The sections follow the Shortcuts pane of the macOS app; what the Linux build does not have yet (Compare, Fetch, Pull, Push,
+// Open with a key, Pin) is not listed.
+const SECTIONS: &[(&str, &[Item])] = &[
+    (
+        "Go",
+        &[
+            bound("Pull requests: Needs you", "<Primary>1", "win.go-needs-you"),
+            bound("Inbox", "<Primary>2", "win.go-inbox"),
+            bound("Graph", "<Primary>3", "win.go-graph"),
+            bound("Changes", "<Primary>4", "win.go-changes"),
+            bound("Refresh pull requests and inbox", "F5|<Primary>r", "win.refresh"),
+            bound("Filter pull requests or inbox", "<Primary>f", "win.filter"),
+        ],
+    ),
+    (
+        "Panels",
+        &[
+            bound("Sidebar: show it and go in, again to hide it", "<Primary>b|F9", "win.panel-sidebar"),
+            bound("Details of the commit, pull request or thread", "<Primary>i", "win.panel-details"),
+            bound("Diff or conversation under the list", "<Primary>j", "win.panel-bottom"),
+            bound("Commit message box", "<Primary>m", "win.focus-commit"),
+        ],
+    ),
+    (
+        "Lists and file trees",
+        &[
+            plain("Move the highlight", "Up|Down"),
+            plain("Lock the highlighted row, open a file, fold a folder", "Return"),
+            plain("Move between the parts of the window", "Tab|<Shift>Tab"),
+            plain("Close the diff or the conversation", "Escape"),
+        ],
+    ),
+    (
+        "Changes",
+        &[
+            plain("Stage the highlighted file", "s"),
+            plain("Unstage the highlighted file", "u"),
+            plain("Commit, from the message box", "<Primary>Return"),
+            plain("Leave the message box for the files", "Escape"),
+        ],
+    ),
+    (
+        "Inbox",
+        &[
+            plain("Mark the thread as done", "d"),
+            plain("Mute the thread", "m"),
+            plain("Unread", "<Alt>u"),
+            plain("All", "<Alt>a"),
+            plain("Participating", "<Alt>p"),
+        ],
+    ),
+    ("Graph", &[plain("Clear the focus on a branch", "Escape")]),
+    (
+        "General",
+        &[
+            bound("Keyboard shortcuts", "<Primary>question", "app.shortcuts"),
+            bound("Settings", "<Primary>comma", "app.settings"),
+            plain("Open the main menu", "F10"),
+            bound("Quit", "<Primary>q", "app.quit"),
+        ],
+    ),
+];
+
+/// Gives the application the shortcuts of the table that name an action.
+pub fn register(app: &adw::Application) {
+    for item in SECTIONS.iter().flat_map(|(_, items)| items.iter()) {
+        if let Some(action) = item.action {
+            let keys: Vec<&str> = item.keys.split('|').collect();
+            app.set_accels_for_action(action, &keys);
+        }
+    }
+}
+
+thread_local! {
+    static OPEN: RefCell<Option<glib::WeakRef<adw::ShortcutsDialog>>> = const { RefCell::new(None) };
+}
+
+/// Opens the cheat sheet over `parent`; one that is already open stays the only one.
+pub fn present(parent: &impl IsA<gtk::Widget>) {
+    if OPEN.with(|open| open.borrow().as_ref().and_then(glib::WeakRef::upgrade)).is_some() {
+        return;
+    }
+    let dialog = adw::ShortcutsDialog::new();
+    for (title, items) in SECTIONS {
+        let section = adw::ShortcutsSection::new(Some(title));
+        for item in *items {
+            section.add(adw::ShortcutsItem::new(item.title, &item.keys.replace('|', " ")));
+        }
+        dialog.add(section);
+    }
+    dialog.connect_closed(|_| OPEN.with(|open| *open.borrow_mut() = None));
+    OPEN.with(|open| *open.borrow_mut() = Some(dialog.downgrade()));
+    dialog.present(Some(parent));
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+
+    use super::SECTIONS;
+
+    #[test]
+    fn no_key_is_given_to_two_actions() {
+        let mut seen = HashSet::new();
+        for item in SECTIONS.iter().flat_map(|(_, items)| items.iter()).filter(|item| item.action.is_some()) {
+            for key in item.keys.split('|') {
+                assert!(seen.insert(key), "{key} is given twice");
+            }
+        }
+    }
+
+    #[test]
+    fn every_title_and_key_is_there_once() {
+        let mut titles = HashSet::new();
+        for (section, items) in SECTIONS {
+            assert!(!items.is_empty(), "{section} is empty");
+            for item in *items {
+                assert!(!item.keys.is_empty() && !item.title.is_empty());
+                assert!(titles.insert(item.title), "{} is listed twice", item.title);
+            }
+        }
+    }
+}

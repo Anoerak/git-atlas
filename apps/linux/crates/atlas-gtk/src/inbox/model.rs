@@ -15,7 +15,7 @@ use atlas_github::sections::SectionMap;
 use atlas_github::GitHubError;
 use gtk::{gio, glib};
 
-use crate::github::{self, State};
+use crate::github::{self, Source, State};
 use crate::poll::{TICK_SECONDS, due, now_secs};
 use crate::settings;
 
@@ -181,6 +181,7 @@ impl Model {
             // A refused token is useless: the session drops it, and the listener below clears what was read with it.
             Ok(Err(GitHubError::Rejected)) => return github::session().reject(),
             Ok(Err(error)) => {
+                github::session().report_saml(Source::Inbox, error == GitHubError::Saml);
                 self.0.error.replace(Some(error.message()));
             }
             Err(_) => {
@@ -191,6 +192,7 @@ impl Model {
     }
 
     fn read_worked(&self) {
+        github::session().report_saml(Source::Inbox, false);
         self.0.loaded.set(true);
         self.0.refreshed.set(Some(now_secs()));
         self.0.error.replace(None);

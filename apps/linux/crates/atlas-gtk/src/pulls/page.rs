@@ -15,7 +15,7 @@ use atlas_github::sections::SectionMap;
 use gtk::{gio, glib};
 
 use super::filter_bar::FilterBar;
-use super::model::Model;
+use super::model::{Model, SAML_NOTE};
 use super::rows::{Order, Sort, flatten};
 use super::status::{Tone, plan};
 use super::table::{Callbacks, PullTable};
@@ -24,6 +24,7 @@ use crate::github::{self, State};
 use crate::icons;
 use crate::inbox::{self, InboxPage};
 use crate::open::{Ctx, open};
+use crate::panels::Panel;
 use crate::poll::now_secs;
 use crate::pull_detail::{self, Inspector, Subject};
 use crate::sidebar::{Place, Sidebar};
@@ -36,6 +37,8 @@ enum Offer {
     Nothing,
     SignIn,
     TryAgain,
+    // The token needs authorising for an organisation's single sign-on.
+    Sso,
 }
 
 pub struct Parts {
@@ -72,6 +75,7 @@ pub struct Parts {
     pages: gtk::Stack,
     none: adw::StatusPage,
     note: gtk::Label,
+    sso: gtk::Button,
     refresh: gtk::Button,
     scope: Cell<PullsScope>,
     order: Cell<Order>,
@@ -178,10 +182,14 @@ impl PullsPage {
         let pages = gtk::Stack::new();
         pages.add_named(table.widget(), Some("list"));
         pages.add_named(&none, Some("none"));
-        let note = gtk::Label::builder().xalign(0.0).wrap(true).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).css_classes(["commit-context", "status-caution"]).visible(false).build();
+        let note = gtk::Label::builder().xalign(0.0).wrap(true).hexpand(true).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).css_classes(["commit-context", "status-caution"]).visible(false).build();
+        let sso = gtk::Button::builder().label("Authorize token for SSO…").css_classes(["flat"]).valign(gtk::Align::Center).margin_end(8).visible(false).build();
+        let note_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        note_row.append(&note);
+        note_row.append(&sso);
         let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         content.append(bar.widget());
-        content.append(&note);
+        content.append(&note_row);
         content.append(&pages);
         let body = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         body.add_named(&content, Some("pulls"));
@@ -241,6 +249,7 @@ impl PullsPage {
             pages,
             none,
             note,
+            sso,
             refresh,
             scope: Cell::new(PullsScope::NeedsYou),
             order: Cell::new(Order::default()),
@@ -295,6 +304,36 @@ impl PullsPage {
         }
     }
 
+    /// Puts the keyboard on the list the page shows.
+    pub fn focus_main(&self) {
+        if self.inbox_open.get() {
+            self.inbox.focus();
+        } else {
+            self.table.focus();
+        }
+    }
+
+    /// The inspector of the pull request or the thread, and the keyboard on its rows.
+    pub fn details_panel(&self) -> Panel {
+        let (split, toggle, inspector) = (self.details.clone(), self.details_toggle.clone(), self.inspector.clone());
+        let shown = split.clone();
+        Panel::new(self.inspector.widget(), move || shown.shows_sidebar(), move |on| {
+            if split.shows_sidebar() != on {
+                toggle.emit_clicked();
+            }
+        }, move || inspector.focus())
+    }
+
+    /// The conversation or the patch of a file, which the header button shows once a pull request is chosen.
+    pub fn bottom_panel(&self) -> Panel {
+        let (toggle, shown) = (self.convo_toggle.clone(), self.convo_toggle.clone());
+        Panel::with_body(self.dock.panel(), move || shown.is_sensitive() && shown.is_active(), move |on| {
+            if toggle.is_sensitive() && toggle.is_active() != on {
+                toggle.set_active(on);
+            }
+        })
+    }
+
     /// The keyboard goes to the list of the inbox, which is what its shortcut is for.
     pub fn focus_inbox(&self) {
         if self.inbox_open.get() {
@@ -329,12 +368,22 @@ impl PullsPage {
         self.window.add_action_entries([refresh, filter]);
         // The refresh button and its shortcut are for the page, and off while it is not shown.
         self.set_active(false);
+        self.sso.connect_clicked(|_| {
+            if let Some(url) = github::session().sso_url() {
+                github::open_uri(&url);
+            }
+        });
         self.action.connect_clicked({
             let slot = slot.clone();
             move |_| {
                 with(&slot, |ui| match ui.offer.get() {
                     Offer::SignIn => github::present_account(&ui.window),
                     Offer::TryAgain => ui.model.refresh(),
+                    Offer::Sso => {
+                        if let Some(url) = github::session().sso_url() {
+                            github::open_uri(&url);
+                        }
+                    }
                     Offer::Nothing => {}
                 })
             }
@@ -481,6 +530,7 @@ impl PullsPage {
                 self.draw(&sections);
             }
             (State::SignedIn(_), None) => match self.model.error() {
+                Some(error) if github::session().needs_sso() => self.say("Could not read the pull requests", &error, Some(("Authorize token for SSO…", Offer::Sso))),
                 Some(error) => self.say("Could not read the pull requests", &error, Some(("Try again", Offer::TryAgain))),
                 None => self.say("Reading the pull requests", "", None),
             },
@@ -514,9 +564,12 @@ impl PullsPage {
         } else {
             self.pages.set_visible_child_name("list");
         }
-        let note = self.model.note();
+        // GitHub can say at sign-in that the token needs authorising, before any read was refused: the button never stands alone.
+        let needs_sso = github::session().needs_sso();
+        let note = self.model.note().or_else(|| needs_sso.then(|| SAML_NOTE.to_string()));
         self.note.set_visible(note.is_some());
         self.note.set_label(note.as_deref().unwrap_or(""));
+        self.sso.set_visible(needs_sso);
     }
 
     // The counts from what the model holds, then when it was read and from where.

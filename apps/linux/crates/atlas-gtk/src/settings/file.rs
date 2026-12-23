@@ -36,6 +36,8 @@ pub struct Prefs {
     pub pull_details: bool,
     // The host the token belongs to, as typed; empty means github.com.
     pub github_host: String,
+    // The client ID of an OAuth app with the device flow on, for signing in with the browser; empty means that is not offered.
+    pub github_client_id: String,
     // Seconds between two asks for the pull requests.
     pub pulls_refresh: u32,
     // Seconds between two asks for the notifications; GitHub may ask for longer.
@@ -58,6 +60,7 @@ impl Default for Prefs {
             commit_details: true,
             pull_details: true,
             github_host: String::new(),
+            github_client_id: String::new(),
             pulls_refresh: PULLS_REFRESH_DEFAULT,
             inbox_refresh: INBOX_REFRESH_DEFAULT,
         }
@@ -88,6 +91,7 @@ pub fn read(path: &Path) -> Prefs {
         commit_details: flag(WINDOW, "commit_details", defaults.commit_details),
         pull_details: flag(WINDOW, "pull_details", defaults.pull_details),
         github_host: keys.string(GITHUB, "host").map(|text| text.trim().to_string()).unwrap_or_default(),
+        github_client_id: keys.string(GITHUB, "client_id").map(|text| text.trim().to_string()).unwrap_or_default(),
         pulls_refresh: keys.integer(GITHUB, "pulls_refresh").map_or(defaults.pulls_refresh, |seconds| clamp_pulls_refresh(i64::from(seconds))),
         inbox_refresh: keys.integer(GITHUB, "inbox_refresh").map_or(defaults.inbox_refresh, |seconds| clamp_inbox_refresh(i64::from(seconds))),
     }
@@ -111,6 +115,11 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
         let _ = keys.remove_key(GITHUB, "host");
     } else {
         keys.set_string(GITHUB, "host", &prefs.github_host);
+    }
+    if prefs.github_client_id.is_empty() {
+        let _ = keys.remove_key(GITHUB, "client_id");
+    } else {
+        keys.set_string(GITHUB, "client_id", &prefs.github_client_id);
     }
     if prefs.pulls_refresh == PULLS_REFRESH_DEFAULT {
         let _ = keys.remove_key(GITHUB, "pulls_refresh");
@@ -166,6 +175,7 @@ mod tests {
             commit_details: false,
             pull_details: false,
             github_host: "ghe.example.com".into(),
+            github_client_id: "Iv1.abc".into(),
             pulls_refresh: 600,
             inbox_refresh: 300,
         }

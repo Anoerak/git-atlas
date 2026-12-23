@@ -42,7 +42,7 @@ fn system_clock() -> i64 {
 }
 
 /// Sleeps in short steps so that a cancel ends the wait.
-fn sleep_until_cancelled(wait: Duration, cancel: &CancelToken) {
+pub fn sleep_until_cancelled(wait: Duration, cancel: &CancelToken) {
     let end = Instant::now() + wait;
     while !cancel.is_cancelled() {
         let left = end.saturating_duration_since(Instant::now());

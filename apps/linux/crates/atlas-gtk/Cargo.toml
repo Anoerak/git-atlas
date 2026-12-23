@@ -11,6 +11,6 @@ path = "src/main.rs"
 [dependencies]
 atlas-core = { path = "../atlas-core" }
 atlas-github = { path = "../atlas-github" }
-adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_8"] }
 soup = { package = "soup3", version = "0.9" }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
