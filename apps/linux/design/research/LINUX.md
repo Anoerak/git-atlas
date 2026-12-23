@@ -52,25 +52,53 @@ check script asked: a Secret Service runs on his machine (1b).
 |---|---|
 | System | Arch Linux ARM, **aarch64**, rolling. The package list has `omarchy-mac`, `omarchy-mac-boot` and `omarchy-aurora-firmware`, so this is Omarchy on a Mac with Apple silicon (an inference from the package names). Packages must build for aarch64 as well as x86_64; the container run below was x86_64. |
 | Omarchy | `omarchy 4.6.1-1` and `omarchy-settings 4.6.1-1` from pacman. `omarchy --version` is not a command, use `pacman -Q omarchy`. |
-| Session | Wayland, Hyprland 0.57.2. |
+| Session | Wayland, Hyprland 0.57.2. Git Atlas runs as a native Wayland client (`hyprctl clients -j`: `xwayland` false). |
+| Hyprland config | Lua. `hyprctl dispatch focuswindow address:X` fails with a Lua error; `hyprctl dispatch "hl.dsp.focus({ window = \"address:X\" })"` works. `misc:focus_on_activate` is true (`hyprctl getoption`). A program starts on another workspace without switching to it with `hyprctl dispatch "hl.dsp.exec_cmd(\"<command>\", { workspace = \"9 silent\" })"` (run on his machine). |
+| File chooser | The portal chooser is Omarchy's own, Folio (window class `folio-chooser`, floating, in the theme's colours, a column browser with Select and Cancel). Tab goes to the two buttons, not into the columns. |
+| Screenshots | `grim`, `slurp` and `wtype` are installed, `hyprshot` is not. `grim -g "x,y WxH"` takes one window, whose geometry `hyprctl clients -j` gives. |
 | Shell | `quickshell -n -p /usr/share/omarchy/shell` is running (quickshell 0.3.2, qt6-base 6.12.1). The shell's source sits in `/usr/share/omarchy/shell`, so the plugin interface can be read there. |
 | Toolkits | gtk4 4.24.2, libadwaita 1.10.0 (the same as the container), gtk4-layer-shell 1.3.0, libsecret 0.21.8.2, gnome-keyring 51.1 and libnotify 0.8.9 are installed. |
 | Notifications | `org.freedesktop.Notifications` is on the session bus, so libnotify and `notify-send` have a daemon. Its owner process was not checked (probably the shell). |
 | Tray | `org.kde.StatusNotifierWatcher` is there and a StatusNotifierHost is owned by the quickshell process: a tray icon (StatusNotifierItem) will show in the bar. |
 | Secrets | `org.freedesktop.secrets`, `org.gnome.keyring` and `org.freedesktop.impl.portal.Secret` are on the bus: a Secret Service exists, so tokens go to libsecret. Whether it is unlocked at login was not checked. |
-| Theme | gsettings `color-scheme` is `prefer-dark`, `gtk-theme` `Adwaita-dark`, `icon-theme` `Adwaita`: a libadwaita window comes up dark with no work. Whether a theme switch changes them was not checked. `~/.config/omarchy/hooks/theme-set.d` exists, so hooks in 4.x are folders of scripts; what they receive was not checked. |
+| Theme | gsettings `color-scheme` is `prefer-dark`, `gtk-theme` `Adwaita-dark`, `icon-theme` `Adwaita`: a libadwaita window comes up dark with no work. A theme switch does change them: `omarchy-theme-set-gnome` sets them from the theme's mode (read in the script, section 1c, not run). `~/.config/omarchy/hooks/theme-set.d` holds the hooks; each gets the theme slug as `$1` (read in `omarchy-hook`). |
 | Plugins | `~/.config/omarchy/plugins` holds one plugin; `shell.json`, `themed` and `themes` exist next to it. |
 | Launcher | `~/.local/share/applications` holds the web apps Omarchy installed, and `/usr/share/applications` has 82 entries. The launcher lists and starts an app installed there (verified by his install, section 5). |
 | Packaging | Flatpak 1.18.6 with its portal, and `yay`, are installed. |
 | Toolchains | `cargo` and `rustc` in `/usr/bin` (pacman), Python 3, Node through mise. No Swift, no Go. `tools/install-user.sh` can run there as it is if gcc and pkgconf are present (not checked). |
 
-Still open: what the theme hook receives and whether a theme switch changes gsettings, the plugin interface (placement, talking to an
+Still open: the plugin interface (placement, talking to an
 outside process), the owner of the Notifications name, whether the keyring is unlocked at login. All of them can be read on his machine from
 `/usr/share/omarchy` when the Omarchy surface (L4) starts.
 
+## 1c. The theme, read in `/usr/share/omarchy` and `~/.local/state/omarchy` (2026-12-22)
+
+Read from the scripts and the state folder, not by switching a theme (a switch would change his desktop).
+
+- **Where.** `~/.local/state/omarchy/current/theme/colors.toml` is the palette of the current theme. Next to it: `theme.name` and
+  `theme.generation`. The folder also holds the config files rendered for each app from `default/themed/*.tpl` (23 templates, none for GTK).
+- **What a switch does, in order** (`omarchy-theme-set`): stage the theme in `current/next-theme` and render the templates there; `rm -rf
+  current/theme` and rename the staged folder into place; write `theme.generation` (`<pid>-<epoch>`, the script says it names the switch);
+  write `theme.name`; hand the palette to the shell by IPC; run the retints of the visible apps in parallel; then, detached, the other
+  retints, among them `omarchy-theme-set-gnome`, and last the `theme-set` hook. So `theme.generation` changing means the new `theme` folder is
+  complete, and during a switch `current/theme` briefly does not exist.
+- **Resolving the palette.** `omarchy-theme-color` turns `colors.toml` into the full set: legacy short names (`bg`, `fg`), ANSI names
+  (`color0` to `color15`), derived shades (25 and 50 percent toward black, 20 percent toward white), `mode` (`mode`, `theme_type`, a
+  `light.mode` file, else background luminance). Git Atlas ports that cascade and tests it against the tool on 29 files.
+- **GTK and libadwaita.** `~/.config/gtk-4.0/gtk.css` exists and is empty. The only GTK CSS Omarchy ships is `default/gtk/glass.css`, a
+  backdrop blur that `omarchy-theme-set-glass` imports into `gtk.css` while windows are "glassy". There is nothing to reuse for colours:
+  libadwaita runs on its own light or dark sheet, and `omarchy-theme-set-gnome` only sets `color-scheme` (`prefer-light` or `prefer-dark`),
+  `gtk-theme` (`Adwaita` or `Adwaita-dark`) and `icon-theme` from the mode. Measured in the app (2026-12-22, headless sway): a theme sheet that sets
+  the CSS variables (`--accent-bg-color`) reaches rules that read `var(--accent-bg-color)`, but not rules that read the old `@accent_bg_color`
+  name, which stayed libadwaita blue (`#3584e4`, where nord's accent is `#81a1c1`), and `@accent_color` came out black. The static CSS uses the variables.
+  `var(--name, fallback)` works in GTK 4.24 (checked 2026-12-22 with no Omarchy theme: the renamed and copied file chips took the fallback
+  `var(--blue-3)`). `emblem-ok-symbolic` is missing from this machine's Adwaita icons; `object-select-symbolic` exists.
+- **Fonts.** `fc-match monospace` gives FiraCode Nerd Font, while gsettings `monospace-font-name` says Adwaita Mono. The `monospace` style class
+  names the family `monospace`, which Pango resolves through fontconfig, so it should give the first (which font was drawn was not measured).
+
 ## 2. What of GitAtlasKit is portable
 
-Read from the sources in `Tools/git-atlas-macos/GitAtlasKit` (read only). About 6,000 lines in `Core`, 1,800 in `GitHub`, 760 in `Views`.
+Read from the sources in `apps/macos/GitAtlasKit` (read only). About 6,000 lines in `Core`, 1,800 in `GitHub`, 760 in `Views`.
 
 - **Portable as it is (about 91% of the lines):** `Core` and `GitHub` import only Foundation, apart from the files below. The git runner is
   `Process` with pipes, async through continuations: it exists in swift-corelibs-foundation, though behaviours (thread of the termination handler,
@@ -80,7 +108,7 @@ Read from the sources in `Tools/git-atlas-macos/GitAtlasKit` (read only). About 
 - **Needs a Linux version:**
   - `GitHub/token-store.swift` uses the Keychain (`Security`): a protocol with a libsecret implementation (or an encrypted file if the check
     shows no Secret Service).
-  - `Core/Watch/repo-watcher.swift` uses FSEvents (`CoreServices`): inotify on Linux.
+  - `Core/Watch/repo-watcher.swift` uses FSEvents (`CoreServices`): inotify on Linux, through the `notify` crate (PLAN.md decision 10; the GIO monitor does not recurse).
   - `Core/Read/avatar-key.swift` and `GitHub/avatar.swift` use CryptoKit SHA256: swift-crypto has the same API.
   - Four files use `URLSession` (`github-client`, `device-flow`, `avatar`, `github-transport`): on Linux it needs `import FoundationNetworking`
     under `#if canImport(FoundationNetworking)`.
