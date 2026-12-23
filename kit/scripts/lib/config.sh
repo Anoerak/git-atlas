@@ -11,6 +11,8 @@ cd "$KIT_ROOT" || exit 1
 kit_env_writer=${KIT_WRITER:-}
 
 KIT_PROJECT=$(basename "$KIT_ROOT")
+KIT_TAGLINE=""                         # the line under the banner of make help
+KIT_TOOLS=()                           # "Label::command::only on this OS::optional", shown by make doctor
 KIT_MODULES=(General Internal)
 KIT_BRANCH_TYPES=(feature bugfix hotfix refactor docs test chore release)
 KIT_MILESTONE=optional                 # off | optional | required

@@ -4,10 +4,26 @@
 
 KIT := $(patsubst %/make/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 KIT_NOTIFY = bash $(KIT)/scripts/notify.sh "make $@"
+FX := bash $(KIT)/scripts/fancy.sh
 
 .DEFAULT_GOAL := help
 .PHONY: help branch commit pr pr-dry-run release release-dry-run writer-setup copilot-setup claude-setup \
-        github-setup precommit install-hooks uninstall-hooks review-gate agent-context agent-models todo
+        github-setup precommit install-hooks uninstall-hooks review-gate agent-context agent-models todo \
+        doctor stats status
+
+##@ Start here
+
+help: ## Show this menu
+	@$(FX) help $(MAKEFILE_LIST)
+
+doctor: ## Check that your machine is ready: tools, GitHub sign-in, identity, hooks
+	@$(FX) doctor
+
+status: ## Branch, sync with its upstream, and what is changed
+	@$(FX) status
+
+stats: ## Lines of code per language, with bars
+	@$(FX) stats
 
 ##@ Git workflow
 
@@ -71,12 +87,3 @@ agent-models: ## Write each agent's model lines from model-policy.md
 
 todo: ## Show TODO and FIXME comments
 	@git grep -n -E 'TO[D]O|FIX[M]E' -- . ':(exclude)kit' || echo "No TODOs or FIXMEs found."
-
-##@ Help
-
-help: ## Show this help
-	@printf '\nmake <target>\n'
-	@awk 'BEGIN {FS = ":.*## "} \
-		/^##@/ {printf "\n\033[33m%s\033[0m\n", substr($$0, 5)} \
-		/^[0-9a-zA-Z_-]+:.*## / {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@printf '\n'

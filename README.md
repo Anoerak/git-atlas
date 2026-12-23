@@ -17,6 +17,17 @@ No workspace and no shared package. The root `Makefile` holds the git, GitHub an
 
 ## Build
 
+From the root, `make build` builds what the machine can, and each app has its own targets (`make help`):
+
+```bash
+make vscode-package    # the .vsix, in apps/vscode
+make vscode-install    # installs the newest .vsix in VS Code
+make macos-install     # macOS only, TEAM=<team id>: Release build, zip in apps/macos/dist, installed
+make linux-install     # builds and installs the launcher entry
+```
+
+Or by hand:
+
 ```bash
 # VS Code
 cd apps/vscode && npm ci && npm run build && npm test

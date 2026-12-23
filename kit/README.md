@@ -30,6 +30,8 @@ Needs bash, git, [gh](https://cli.github.com) signed in to the repository's host
 
 | Setting | Meaning |
 |---|---|
+| `KIT_TAGLINE` | The line under the banner of `make help`, `doctor`, `stats` and `status` |
+| `KIT_TOOLS` | `"Label::command::only on this OS::optional"`, one row each in `make doctor` |
 | `KIT_MODULES` | Tags a title starts with, `[Name]`. Run `make github-setup` after changing them |
 | `KIT_BRANCH_TYPES` | Branch types offered by `make branch` |
 | `KIT_MILESTONE` | `off`, `optional` or `required` |
@@ -39,3 +41,18 @@ Needs bash, git, [gh](https://cli.github.com) signed in to the repository's host
 | `KIT_REVIEW_RULES`, `KIT_REVIEW_LIMIT` | What `make review-gate` lists |
 
 Project targets (build, test) go in the repository's own `Makefile`, next to the `include`.
+
+## Terminal polish
+
+`kit/scripts/fancy.sh` draws the banner, the help, `make doctor`, `make stats` and `make status`, and runs build steps
+behind a spinner that keeps the log until something fails:
+
+```make
+vscode-build: ## Build the VS Code extension
+	@$(FX) step --cd apps/vscode "VS Code build" -- npm run build
+```
+
+A step over 8 seconds (`KIT_NOTIFY_AFTER`) sends a desktop notification. A failed step shows its last output and
+keeps the full log in `.git/kit-last-failure.log`. `NO_COLOR=1` gives plain text, `KIT_ANIM=off` no animation and
+`FX_VERBOSE=1` streams a step's output instead of the spinner. Other text printed by `$(FX)`: `say`, `ok`, `warn`,
+`bad`, `skip "Label" "reason"` and `done "message"` (with the time since the banner).
