@@ -78,6 +78,12 @@ them it asks for a folder. The repositories that have a window are kept in `$XDG
 `~/.local/state/git-atlas/session`): closing a window takes its repository out of the list while another one is open, the last one closed
 stays, and Quit (Ctrl+Q, or in the main menu) keeps all of them. A folder that is no longer a repository is dropped at the next start.
 
+The app ends with its last window, unless Settings, General has "Keep running when the last window closes" on. `git-atlas --background`
+starts without a window and restores nothing; it stays up until Quit, or until a window has been opened and closed (then that setting
+decides), and a second `--background` while it runs does nothing. Quit ends the app even when it is kept running, and so do SIGTERM,
+SIGINT and SIGHUP: the feed then says `running: false` and the open repositories are kept. With no window, `gapplication action
+dev.gitatlas.GitAtlas quit` ends it, and `git-atlas` again brings a window back.
+
 ## Settings
 
 The menu button in the header opens Settings (Ctrl+comma). They are kept in `$XDG_CONFIG_HOME/git-atlas/settings.ini` (usually
@@ -91,6 +97,8 @@ Notifications and Repositories are not drawn empty; they come with the work that
 | Pane | Setting | Does | Default |
 |---|---|---|---|
 | General | Gravatar pictures | See below | on |
+| General | Keep running when the last window closes | The pull requests, notifications and feed stay current with no window; see above | off |
+| General | Open at login | Writes `~/.config/autostart/dev.gitatlas.GitAtlas.desktop` with `--background`, or removes it. The switch shows whether that file is there and enabled, so it follows a file changed by hand | off |
 | Git | Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
 | Git | Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
 | Git | Remote branches, Tags, Stashes | Whether the graph reads and shows them | on |
@@ -104,6 +112,11 @@ Notifications and Repositories are not drawn empty; they come with the work that
 
 The column of the selected commit has a button in the header (on at first, as on macOS). Its state is kept under `[window]` in the
 settings file. On a window narrower than 1000 px the column starts hidden and opens over the graph; that choice is not saved.
+
+Open at login holds the path of the program that wrote the entry, so turn it on from the installed app (`~/.local/bin/git-atlas`) and
+not from a build in `target/`. The session starts it through systemd's autostart generator, as it does the other entries in that
+folder. Whether the account is still signed in when it starts at login depends on the keyring being unlocked by then, which was not
+checked. With no window no repository is watched, so the feed has none; the pull requests and the notifications go on.
 
 Diff colours: nothing is picked at first, so a diff keeps the Omarchy theme's green and red (the macOS app's colours without a theme),
 and a picker shows the colour its appearance has now. A pick applies to the appearance it was made for and replaces only that colour;

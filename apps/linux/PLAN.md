@@ -207,8 +207,14 @@ different on Linux.
      as a heartbeat, so that a reader can tell an app that is quiet from one that is gone (older than 3 minutes); a normal quit writes
      `running: false` at the end. Checked against `snapshot-tests.swift` (the same fixtures, the same expected numbers) and by
      reading the file in a headless sway against the stand-in server. Done 2026-12-23.
-  2. Background mode: the app keeps running when its last window closes, and starts at login (two rows in Settings; the defaults are his
-     to say). Without it the plugin and the notices only work while a window is open.
+  2. Background mode: the app keeps running when its last window closes, and starts at login. Two rows in General, both off at first
+     (his decision, 2026-12-23): "Keep running when the last window closes" (`keep_running` under `[general]`) and "Open at login",
+     which is the file `~/.config/autostart/dev.gitatlas.GitAtlas.desktop` itself (the row reads it, so a file removed or disabled by
+     hand shows as off) with `Exec=<this program> --background`. `--background` opens no window and restores nothing, the app stays up
+     until Quit or until a window has come and gone (then the setting decides), and a second `--background` while it runs does
+     nothing. Quit (Ctrl+Q, the menu, `gapplication action dev.gitatlas.GitAtlas quit`) ends the app even when held, and SIGTERM, SIGINT
+     and SIGHUP do the same, once: a login session ends with SIGTERM, and the feed then says `running: false`. A closed window leaves the
+     registry, so a repository opened again gets a new window. Done 2026-12-23.
   3. The notices: the five of `notification-plan.swift` (operation stopped, review requested, checks failed, merged, push finished)
      through GLib's notification, which the shell's daemon takes with its buttons; skipped when the window is in front; a click opens the
      pull request or the repository in the running app (which needs `git-atlas` to accept a pull request, item 14 below).
@@ -298,7 +304,7 @@ L6 (packaging).
     cheat sheet (Ctrl+?), as Settings does since the cheat sheet was built.
 14. **`gitatlas://` links** that widgets, controls and the Live Activity use to open a repository or a pull request. The Linux
     counterpart is a URL scheme in the launcher entry.
-15. **Settings the plan has no row for:** open at login, a menu bar item, notifications (whether to send), Live Activities, the notch
+15. **Settings the plan has no row for:** (open at login is built, step 4.2) a menu bar item, notifications (whether to send), Live Activities, the notch
     (layout, hiding until something needs him, where there is no notch) and the Appearance choice. The read only Shortcuts pane is built as
     the cheat sheet, a dialog and not a pane.
 16. **The notch, Live Activities, the menu bar item, the widgets' snapshot and the notification engine** (five notices). L4 is one line
@@ -331,7 +337,8 @@ L6 (packaging).
     Linux had one `AdwPreferencesDialog` page with seven groups. Decided for Linux: a sidebar of my own, an `AdwNavigationSplitView` in an
     `AdwDialog`, because `AdwPreferencesDialog` has no sidebar (several pages give a switcher on top); it folds to one column under
     500 sp. A pane shows only when it has rows, so none is empty:
-    - General: Gravatar pictures. Open at login and the tray icon join it in L4 (4.2, 4.5); Appearance waits for item 20.
+    - General: Gravatar pictures, and since step 4.2 Keep running when the last window closes and Open at login. The tray icon joins
+      it in 4.5; Appearance waits for item 20.
     - Git: Diff first, as on macOS, then Graph and Changes, which are Linux-only rows here because the graph has no toolbar yet (they
       move when item 8 is built). Hover cards (9), Copilot (10) and pull and push (1) join it.
     - Accounts: the account (the account dialog's own page, so there is one place that knows how to sign out; signed out, a row with
