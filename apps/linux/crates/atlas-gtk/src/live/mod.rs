@@ -14,9 +14,10 @@ use adw::prelude::*;
 use atlas_core::diff_model::DiffTarget;
 use atlas_core::read_diff::read_diff;
 use atlas_core::{CancelToken, Failure, Git, RepoWatcher, Snapshot, read_snapshot};
+use atlas_github::feed_build::RepoInput;
 use gtk::{gio, glib};
 
-use crate::settings;
+use crate::{feed, settings};
 use crate::window::Ui;
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -60,6 +61,21 @@ struct Live {
     commit_diff_asked: Cell<u64>,
 }
 
+/// Calls `build` with the repositories that have a window, in the order they were opened, as the feed needs them.
+pub fn with_repos<T>(build: impl FnOnce(&[RepoInput]) -> T) -> T {
+    let mut all: Vec<(u64, Rc<Live>)> = ALL.with(|all| all.borrow().iter().map(|(id, live)| (*id, live.clone())).collect());
+    all.sort_by_key(|(id, _)| *id);
+    let paths: Vec<String> = all.iter().map(|(_, live)| live.root.to_string_lossy().into_owned()).collect();
+    let shown: Vec<_> = all.iter().map(|(_, live)| live.shown.borrow()).collect();
+    let inputs: Vec<RepoInput> = all
+        .iter()
+        .zip(&paths)
+        .zip(&shown)
+        .map(|(((_, live), path), shown)| RepoInput { name: &live.name, path, graph: Some(&shown.0.graph), status: Some(&shown.0.status) })
+        .collect();
+    build(&inputs)
+}
+
 fn find(id: u64) -> Option<Rc<Live>> {
     ALL.with(|all| all.borrow().get(&id).cloned())
 }
@@ -73,6 +89,7 @@ fn forget(id: u64) {
         }
     }
     drop(live);
+    feed::poke();
 }
 
 // How many commits one page holds, from the settings.
@@ -106,6 +123,7 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
         commit_diff_asked: Cell::new(0),
     });
     ALL.with(|all| all.borrow_mut().insert(id, live.clone()));
+    feed::poke();
     ui.window.connect_close_request(move |_| {
         forget(id);
         glib::Propagation::Proceed
@@ -225,6 +243,7 @@ fn reload(live: &Rc<Live>) {
                 if changed && !live.cancel.is_cancelled() {
                     live.ui.show(&live.name, &snapshot, note);
                     live.shown.replace((snapshot.clone(), note));
+                    feed::poke();
                 }
                 commits::sync_selection(&live, &snapshot.graph);
                 // The open diff is read again whether or not the status differs: a file can change without its counts changing.

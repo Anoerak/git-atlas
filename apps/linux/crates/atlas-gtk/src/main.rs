@@ -6,6 +6,7 @@ mod conversation;
 mod cursor;
 mod details;
 mod diff;
+mod feed;
 mod github;
 mod graph;
 mod icons;
@@ -116,6 +117,7 @@ fn main() -> gtk::glib::ExitCode {
             // The model follows the account from here on; then the token an earlier sign-in kept is picked up.
             pulls::start(&ctx);
             inbox::start();
+            feed::start(app);
             github::session().restore();
             shortcuts::register(app);
         }
