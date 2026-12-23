@@ -1,5 +1,6 @@
-//! The pull request window: the four scopes on the left, the filter bar and the table, and a status line in the header that starts with the
-//! counts. One window for the process; the pull requests themselves are read by the model.
+//! The pull requests and the inbox, as a page of a repository window: the filter bar and the table, the inspector and the conversation,
+//! and a status line for the header that starts with the counts. The lists and the inbox are rows of the window's sidebar, which also
+//! carries their counts. The pull requests themselves are read by the model, one for the process.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -25,21 +26,10 @@ use crate::inbox::{self, InboxPage};
 use crate::open::{Ctx, open};
 use crate::poll::now_secs;
 use crate::pull_detail::{self, Inspector, Subject};
-
-// Narrower than this the scopes cover the table instead of sitting beside it. The least width with the scopes beside the table is
-// about 764 px; the condition is above that, or a window held at its least width would never be narrow enough for it.
-const COLLAPSE_BELOW: &str = "max-width: 800px";
-// Narrower than this the status line drops the age of the list and the host.
-const SHORTEN_BELOW: &str = "max-width: 900px";
-// Narrower than this the details cover the table instead of sitting beside it.
-const DETAILS_BELOW: &str = "max-width: 1000px";
+use crate::sidebar::{Place, Sidebar};
 
 const PULL_HINT: &str = "Select a pull request to see its details here.";
 const THREAD_HINT: &str = "Select a notification to read it here.";
-
-thread_local! {
-    static OPEN: RefCell<Option<glib::WeakRef<adw::ApplicationWindow>>> = const { RefCell::new(None) };
-}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Offer {
@@ -48,9 +38,13 @@ enum Offer {
     TryAgain,
 }
 
-struct Parts {
+pub struct Parts {
+    // The window that holds the page.
     window: adw::ApplicationWindow,
     ctx: Ctx,
+    sidebar: Sidebar,
+    // Whether the page is on screen. Off screen it keeps the counts of the sidebar and nothing else.
+    active: Cell<bool>,
     model: Model,
     inbox_model: inbox::model::Model,
     inbox: InboxPage,
@@ -61,16 +55,18 @@ struct Parts {
     // The conversation under the table of the pull requests or the inbox.
     dock: Dock,
     inbox_open: Cell<bool>,
-    inbox_count: gtk::Label,
     stack: gtk::Stack,
     message: adw::StatusPage,
     action: gtk::Button,
     offer: Cell<Offer>,
-    // The counts, then what a narrow window drops: when the list was read and from where.
+    // The status line of the header: the counts, then what a narrow window drops, when the list was read and from where.
+    status: gtk::Box,
     core: gtk::Box,
     tail: gtk::Box,
-    scopes: gtk::ListBox,
-    counts: Vec<(PullsScope, gtk::Label)>,
+    // The inspector right of the table or the inbox.
+    details: adw::OverlaySplitView,
+    details_toggle: gtk::ToggleButton,
+    convo_toggle: gtk::ToggleButton,
     bar: FilterBar,
     table: PullTable,
     pages: gtk::Stack,
@@ -83,13 +79,13 @@ struct Parts {
 }
 
 #[derive(Clone)]
-struct Ui(Rc<Parts>);
+pub struct PullsPage(Rc<Parts>);
 
 type Slot = Rc<RefCell<Weak<Parts>>>;
 
-fn with(slot: &Slot, run: impl FnOnce(&Ui)) {
+fn with(slot: &Slot, run: impl FnOnce(&PullsPage)) {
     if let Some(parts) = slot.borrow().upgrade() {
-        run(&Ui(parts));
+        run(&PullsPage(parts));
     }
 }
 
@@ -97,29 +93,6 @@ fn clear(container: &gtk::Box) {
     while let Some(child) = container.first_child() {
         container.remove(&child);
     }
-}
-
-fn sidebar_row(list: &gtk::ListBox, title: &str) -> gtk::Label {
-    let title = gtk::Label::builder().label(title).xalign(0.0).hexpand(true).build();
-    let number = gtk::Label::builder().label("0").css_classes(["dim-label"]).build();
-    let line = gtk::Box::builder().spacing(8).margin_top(4).margin_bottom(4).margin_start(4).margin_end(4).build();
-    line.append(&title);
-    line.append(&number);
-    list.append(&gtk::ListBoxRow::builder().child(&line).build());
-    number
-}
-
-/// The four pull request lists, then the inbox under a line of its own. The inbox is the row after the lists.
-fn sidebar(counts: &mut Vec<(PullsScope, gtk::Label)>) -> (gtk::ListBox, gtk::Label) {
-    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::Single).css_classes(["navigation-sidebar"]).build();
-    for scope in PullsScope::ALL {
-        counts.push((scope, sidebar_row(&list, scope.title())));
-    }
-    let inbox = sidebar_row(&list, "Inbox");
-    list.set_header_func(|row, _| {
-        row.set_header(if row.index() == PullsScope::ALL.len() as i32 { Some(gtk::Separator::new(gtk::Orientation::Horizontal)) } else { None::<gtk::Separator> }.as_ref());
-    });
-    (list, inbox)
 }
 
 fn none_text(scope: PullsScope, filtering: bool) -> (&'static str, &'static str) {
@@ -134,19 +107,17 @@ fn none_text(scope: PullsScope, filtering: bool) -> (&'static str, &'static str)
     }
 }
 
-impl Ui {
-    fn build(ctx: &Ctx) -> Self {
+impl PullsPage {
+    pub fn new(ctx: &Ctx, window: &adw::ApplicationWindow, sidebar: &Sidebar) -> Self {
         let slot: Slot = Rc::default();
         let model = super::model::shared();
         let (message, action) = (adw::StatusPage::builder().vexpand(true).build(), gtk::Button::builder().halign(gtk::Align::Center).css_classes(["pill", "suggested-action"]).build());
         message.set_child(Some(&action));
-        let mut counts = Vec::new();
-        let (scopes, inbox_count) = sidebar(&mut counts);
         let inbox = InboxPage::new();
         let inbox_model = inbox::shared();
         let changed: Rc<dyn Fn()> = Rc::new({
             let slot = slot.clone();
-            move || with(&slot, Ui::update)
+            move || with(&slot, PullsPage::update)
         });
         let bar = FilterBar::new(changed);
         let callbacks = Callbacks {
@@ -177,17 +148,17 @@ impl Ui {
             }),
             selected: Rc::new({
                 let slot = slot.clone();
-                move || with(&slot, Ui::inspect)
+                move || with(&slot, PullsPage::inspect)
             }),
         };
         inbox.connect_selected({
             let slot = slot.clone();
-            move || with(&slot, Ui::inspect)
+            move || with(&slot, PullsPage::inspect)
         });
         let inspector = Inspector::new(pull_detail::Callbacks {
             open: Rc::new({
                 let slot = slot.clone();
-                move || with(&slot, Ui::open_selected)
+                move || with(&slot, PullsPage::open_selected)
             }),
             can_show: Rc::new({
                 let slot = slot.clone();
@@ -215,7 +186,7 @@ impl Ui {
         let body = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         body.add_named(&content, Some("pulls"));
         body.add_named(inbox.widget(), Some("inbox"));
-        let convo_toggle = gtk::ToggleButton::builder().icon_name(icons::PANEL_BOTTOM).tooltip_text("Show or hide the conversation").build();
+        let convo_toggle = gtk::ToggleButton::builder().icon_name(icons::PANEL_BOTTOM).tooltip_text("Show or hide the conversation").visible(false).build();
         let focus_slot = slot.clone();
         let dock = Dock::new(body.upcast_ref(), &convo_toggle, move || with(&focus_slot, |ui| if ui.inbox_open.get() { ui.inbox.focus() } else { ui.table.focus() }));
         dock.connect_file({
@@ -230,63 +201,24 @@ impl Ui {
             .max_sidebar_width(480.0)
             .sidebar_width_fraction(0.32)
             .build();
-        let split = adw::OverlaySplitView::builder().sidebar(&scopes).content(&details).min_sidebar_width(180.0).max_sidebar_width(240.0).build();
         // The least width is the visible page's. By default a stack asks for the widest of all its pages, and the sign-in message is wide.
-        let stack = gtk::Stack::builder().hhomogeneous(false).build();
-        stack.add_named(&split, Some("content"));
+        let stack = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
+        stack.add_named(&details, Some("content"));
         stack.add_named(&message, Some("message"));
 
         let status = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).css_classes(["status-line"]).build();
         let (core, tail) = (gtk::Box::builder().spacing(8).build(), gtk::Box::builder().spacing(8).build());
         status.append(&core);
         status.append(&tail);
-        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Pull request lists").active(true).visible(false).build();
-        let details_toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the pull request details").build();
-        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text("Refresh").action_name("win.refresh").build();
-        let menu = gio::Menu::new();
-        menu.append(Some("GitHub account…"), Some("app.github-account"));
-        menu.append(Some("Settings"), Some("app.settings"));
-        let header = adw::HeaderBar::builder().title_widget(&status).build();
-        header.pack_start(&toggle);
-        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main menu").build());
-        header.pack_end(&refresh);
-        header.pack_end(&details_toggle);
-        header.pack_end(&convo_toggle);
-        let view = adw::ToolbarView::new();
-        view.add_top_bar(&header);
-        view.set_content(Some(&stack));
-        let window = adw::ApplicationWindow::builder().application(&ctx.app).title("Pull requests").default_width(1280).default_height(680).content(&view).build();
-        toggle.bind_property("active", &split, "show-sidebar").bidirectional().sync_create().build();
+        let details_toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the pull request details").visible(false).build();
+        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text("Refresh").action_name("win.refresh").visible(false).build();
         crate::pane::bind(&details_toggle, &details, "pull-details");
-        split.bind_property("collapsed", &toggle, "visible").sync_create().build();
-        // Only the last breakpoint whose condition holds applies, and they do not add up: the narrower one repeats what the wider one does.
-        let cover = |breakpoint: &adw::Breakpoint| {
-            breakpoint.add_setter(&details, "collapsed", Some(&true.to_value()));
-            breakpoint.add_setter(&details, "show-sidebar", Some(&false.to_value()));
-        };
-        if let Ok(condition) = adw::BreakpointCondition::parse(DETAILS_BELOW) {
-            let middle = adw::Breakpoint::new(condition);
-            cover(&middle);
-            window.add_breakpoint(middle);
-        }
-        if let Ok(condition) = adw::BreakpointCondition::parse(SHORTEN_BELOW) {
-            let short = adw::Breakpoint::new(condition);
-            short.add_setter(&tail, "visible", Some(&false.to_value()));
-            cover(&short);
-            window.add_breakpoint(short);
-        }
-        if let Ok(condition) = adw::BreakpointCondition::parse(COLLAPSE_BELOW) {
-            let narrow = adw::Breakpoint::new(condition);
-            narrow.add_setter(&tail, "visible", Some(&false.to_value()));
-            narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
-            narrow.add_setter(&split, "show-sidebar", Some(&false.to_value()));
-            cover(&narrow);
-            window.add_breakpoint(narrow);
-        }
 
-        let ui = Ui(Rc::new(Parts {
-            window,
+        let ui = PullsPage(Rc::new(Parts {
+            window: window.clone(),
             ctx: ctx.clone(),
+            sidebar: sidebar.clone(),
+            active: Cell::new(false),
             model,
             inbox_model,
             inbox,
@@ -294,15 +226,16 @@ impl Ui {
             inspector,
             dock,
             inbox_open: Cell::new(false),
-            inbox_count,
             stack,
             message,
             action,
             offer: Cell::new(Offer::Nothing),
+            status,
             core,
             tail,
-            scopes,
-            counts,
+            details,
+            details_toggle,
+            convo_toggle,
             bar,
             table,
             pages,
@@ -315,7 +248,58 @@ impl Ui {
         }));
         slot.replace(Rc::downgrade(&ui.0));
         ui.wire(&slot);
+        ui.update();
         ui
+    }
+
+    /// What the page puts in the window: its content, the status line, and the buttons of the header (hidden until the page shows).
+    pub fn widget(&self) -> &gtk::Stack {
+        &self.stack
+    }
+
+    pub fn status_widget(&self) -> &gtk::Box {
+        &self.status
+    }
+
+    pub fn header_buttons(&self) -> [&gtk::Widget; 3] {
+        [self.refresh.upcast_ref(), self.details_toggle.upcast_ref(), self.convo_toggle.upcast_ref()]
+    }
+
+    /// What a narrow window folds: the inspector, which then covers the table, and the end of the status line.
+    pub fn narrow_parts(&self) -> (&adw::OverlaySplitView, &gtk::Box) {
+        (&self.details, &self.tail)
+    }
+
+    /// Shows a list or the inbox. Any other place takes the page off the screen.
+    pub fn show(&self, place: Place) {
+        match place {
+            Place::Pulls(scope) => {
+                self.inbox_open.set(false);
+                self.scope.set(scope);
+            }
+            Place::Inbox => self.inbox_open.set(true),
+            Place::Graph | Place::Changes => return self.set_active(false),
+        }
+        self.set_active(true);
+        self.update();
+        self.inspect();
+    }
+
+    fn set_active(&self, active: bool) {
+        self.active.set(active);
+        for button in self.header_buttons() {
+            button.set_visible(active);
+        }
+        if let Some(action) = self.window.lookup_action("refresh").and_then(|action| action.downcast::<gio::SimpleAction>().ok()) {
+            action.set_enabled(active);
+        }
+    }
+
+    /// The keyboard goes to the list of the inbox, which is what its shortcut is for.
+    pub fn focus_inbox(&self) {
+        if self.inbox_open.get() {
+            self.inbox.focus();
+        }
     }
 
     fn wire(&self, slot: &Slot) {
@@ -330,31 +314,21 @@ impl Ui {
                 }
             })
             .build();
-        let go = |name: &str, index: i32| {
-            let slot = slot.clone();
-            gio::ActionEntry::builder(name)
-                .activate(move |_: &adw::ApplicationWindow, _, _| {
-                    with(&slot, |ui| {
-                        if let Some(row) = ui.scopes.row_at_index(index) {
-                            ui.scopes.select_row(Some(&row));
-                        }
-                        // The shortcut is for working in the inbox, so the keyboard goes to its list.
-                        if ui.inbox_open.get() {
-                            ui.inbox.focus();
-                        }
-                    })
-                })
-                .build()
-        };
         let filter = gio::ActionEntry::builder("filter")
             .activate({
                 let slot = slot.clone();
                 move |_: &adw::ApplicationWindow, _, _| {
-                    with(&slot, |ui| if ui.inbox_open.get() { ui.inbox.focus_search() } else { ui.bar.focus_search() })
+                    with(&slot, |ui| {
+                        if ui.active.get() {
+                            if ui.inbox_open.get() { ui.inbox.focus_search() } else { ui.bar.focus_search() }
+                        }
+                    })
                 }
             })
             .build();
-        self.window.add_action_entries([refresh, filter, go("go-needs-you", 0), go("go-inbox", PullsScope::ALL.len() as i32)]);
+        self.window.add_action_entries([refresh, filter]);
+        // The refresh button and its shortcut are for the page, and off while it is not shown.
+        self.set_active(false);
         self.action.connect_clicked({
             let slot = slot.clone();
             move |_| {
@@ -365,34 +339,19 @@ impl Ui {
                 })
             }
         });
-        self.scopes.connect_row_selected({
-            let slot = slot.clone();
-            move |_, row| {
-                let Some(row) = row else { return };
-                let index = row.index() as usize;
-                with(&slot, |ui| {
-                    ui.inbox_open.set(index >= PullsScope::ALL.len());
-                    if let Some(scope) = PullsScope::ALL.get(index).copied() {
-                        ui.scope.set(scope);
-                    }
-                    ui.update();
-                    ui.inspect();
-                });
-            }
-        });
         // The listeners hold the window weakly and are taken off when it goes.
         let ids = (
             self.model.connect({
                 let slot = slot.clone();
-                move || with(&slot, Ui::update)
+                move || with(&slot, PullsPage::update)
             }),
             github::session().connect({
                 let slot = slot.clone();
-                move |_| with(&slot, Ui::update)
+                move |_| with(&slot, PullsPage::update)
             }),
             self.inbox_model.connect({
                 let slot = slot.clone();
-                move || with(&slot, Ui::update)
+                move || with(&slot, PullsPage::update)
             }),
         );
         let ticker = glib::timeout_add_seconds_local(30, {
@@ -401,7 +360,7 @@ impl Ui {
                 if slot.borrow().upgrade().is_none() {
                     return glib::ControlFlow::Break;
                 }
-                with(&slot, Ui::status_line);
+                with(&slot, PullsPage::status_line);
                 glib::ControlFlow::Continue
             }
         });
@@ -418,9 +377,6 @@ impl Ui {
             }
             drop(keep.borrow_mut().take());
         });
-        if let Some(row) = self.scopes.row_at_index(0) {
-            self.scopes.select_row(Some(&row));
-        }
     }
 
     fn toggle_group(&self, title: &str) {
@@ -501,17 +457,21 @@ impl Ui {
 
     fn update(&self) {
         let state = github::session().state();
-        self.refresh.set_sensitive(matches!(state, State::SignedIn(_)) && !self.model.loading() && !self.inbox_model.loading());
-        self.inbox_count.set_label(&self.inbox_model.summary().unread.to_string());
-        match (&state, self.model.sections()) {
+        let signed_in = matches!(state, State::SignedIn(_));
+        let sections = self.model.sections();
+        self.refresh.set_sensitive(signed_in && !self.model.loading() && !self.inbox_model.loading());
+        // The counts are the sidebar's, so they follow the lists whether or not the page is shown.
+        self.sidebar.set_unread(if signed_in { self.inbox_model.summary().unread } else { 0 });
+        for scope in PullsScope::ALL {
+            self.sidebar.set_pulls(scope, sections.as_deref().filter(|_| signed_in).map_or(0, |sections| count(sections, scope)));
+        }
+        if !self.active.get() {
+            return;
+        }
+        match (&state, sections) {
             // The inbox is shown whether or not the pull requests have been read.
-            (State::SignedIn(_), sections) if self.inbox_open.get() => {
+            (State::SignedIn(_), _) if self.inbox_open.get() => {
                 self.stack.set_visible_child_name("content");
-                if let Some(sections) = &sections {
-                    for (scope, label) in &self.counts {
-                        label.set_label(&count(sections, *scope).to_string());
-                    }
-                }
                 self.body.set_visible_child_name("inbox");
                 self.inbox.update();
             }
@@ -534,9 +494,6 @@ impl Ui {
     }
 
     fn draw(&self, sections: &Rc<SectionMap>) {
-        for (scope, label) in &self.counts {
-            label.set_label(&count(sections, *scope).to_string());
-        }
         let all = all_pulls(sections);
         self.bar.offer(&all);
         let (view, text) = (self.bar.view(), self.bar.text());
@@ -564,6 +521,9 @@ impl Ui {
 
     // The counts from what the model holds, then when it was read and from where.
     fn status_line(&self) {
+        if !self.active.get() {
+            return;
+        }
         clear(&self.core);
         clear(&self.tail);
         let State::SignedIn(account) = github::session().state() else {
@@ -597,22 +557,10 @@ impl Ui {
     }
 }
 
-impl std::ops::Deref for Ui {
+impl std::ops::Deref for PullsPage {
     type Target = Parts;
 
     fn deref(&self) -> &Parts {
         &self.0
     }
-}
-
-/// Shows the window, or brings the one that is open forward.
-pub fn present(ctx: &Ctx) {
-    if let Some(window) = OPEN.with(|open| open.borrow().as_ref().and_then(glib::WeakRef::upgrade)) {
-        window.present();
-        return;
-    }
-    let ui = Ui::build(ctx);
-    OPEN.with(|open| *open.borrow_mut() = Some(ui.window.downgrade()));
-    ui.update();
-    ui.window.present();
 }
