@@ -184,7 +184,7 @@ different on Linux.
      - 5.3 A file of the pull request opened in the diff panel (the REST patches, up to five pages of 100). The panel under the table
        shows the patch in place of the conversation, with a "Conversation" button to go back. Done 2026-12-23.
      - 5.4 The SSO action in the note and the main menu, and the device flow (an OAuth app client ID in Settings, as on macOS; the button
-       appears only when one is set; the stand-in server answers the flow, so it is tested without an ID).
+       appears only when one is set; the stand-in server answers the flow, so it is tested without an ID). Done 2026-12-23.
 - **L4, the Omarchy surface.** The Quickshell plugin and its feed, notifications. (Theme following moved to L1 step 2.)
 - **L5, write actions** as on macOS: branches, merge, rebase, release notes, where did this go, continuing and aborting an operation;
   Copilot commit messages through the `copilot` command line tool. (Stage, unstage and commit were done in L2 step 4.)
@@ -212,7 +212,8 @@ different on Linux.
   differs from the open file. Dragging the panel's handle was not run either.
 - The CSS variables the stylesheet reads need libadwaita 1.6 or newer, which defines them. The README names GTK 4.14 as the minimum for
   the path drawing; the theme following and the colours of Changes already read `var(--accent-bg-color)`, so the real minimum is higher
-  than the README says. Not checked on a machine with an older libadwaita.
+  than the README says. Not checked on a machine with an older libadwaita. The cheat sheet (see "What was run for the cheat sheet") raised
+  the minimum to libadwaita 1.8, where `AdwShortcutsDialog` starts; the Fedora step has to check that its release has it.
 - The commit box and the stage buttons were seen on headless sway only (cairo), through a throwaway hook that emitted `clicked` on the
   buttons and called the handlers of S, U and Ctrl+Enter. No real key press or pointer click reached them, so the key controllers
   themselves are untested (gtk4-rs 0.11 has no `test_widget_send_key`), and nothing was seen on Hyprland. `--pathspec-from-file` with
@@ -234,7 +235,7 @@ colour pickers, the commit details, the theme, Gravatar, part of Settings, the s
 inspector, the conversation and a file of a pull request, Go to the lists (Ctrl+1) and the inbox (Ctrl+2), and now the open repositories
 restored at start.
 
-**In the plan, not built:** L3 step 5.4 (the SSO action and the device flow with a client ID setting); L4 (the Quickshell plugin, its feed,
+**In the plan, not built:** L4 (the Quickshell plugin, its feed,
 notifications); L5 (branches, merge, rebase, release notes, where did this go, continuing or aborting an operation, the Copilot message);
 L6 (packaging).
 
@@ -263,13 +264,44 @@ L6 (packaging).
     switch between the repositories that are open except the compositor.
 12. **Go to Compare** (macOS Command 5) and **Open a repository** (Command O). Go to the lists, the inbox, the graph and the changes exist
     here (Ctrl+1 to Ctrl+4); the Open button has no shortcut.
-13. **The Welcome guide**, a first-run tour that opens again from the Help menu.
+13. **The Welcome guide**, a first-run tour that opens again from the Help menu. Asked for by him, 2026-12-23: the tour mentions the
+    cheat sheet (Ctrl+?), as Settings does since the cheat sheet was built.
 14. **`gitatlas://` links** that widgets, controls and the Live Activity use to open a repository or a pull request. The Linux
     counterpart is a URL scheme in the launcher entry.
 15. **Settings the plan has no row for:** open at login, a menu bar item, notifications (whether to send), Live Activities, the notch
-    (layout, hiding until something needs him, where there is no notch), the Appearance choice, and a read only Shortcuts pane.
+    (layout, hiding until something needs him, where there is no notch) and the Appearance choice. The read only Shortcuts pane is built as
+    the cheat sheet, a dialog and not a pane.
 16. **The notch, Live Activities, the menu bar item, the widgets' snapshot and the notification engine** (five notices). L4 is one line
     for the Quickshell plugin and notifications; what the plugin shows (the notch has five tabs, among them the commit box) is not decided.
+17. **Other hosts: GitLab, Bitbucket, Gitea, Codeberg, Sourcehut.** Asked for by him, 2026-12-23 ("keep in mind that we will add"); he
+    wrote GitBucket, which is another product, so Bitbucket is assumed until he says otherwise. Neither the macOS app nor the extension
+    has an account layer for another host, so this is new work on all three. What is true in the Linux code today: the token is found in
+    the Secret Service by two attributes, the app and the host, so another host needs no change of the key; nothing stores which kind of
+    host it is (the settings keep `[github] host` and `client_id`); the crate `atlas-github`, the session, the account dialog and its
+    wording, and the models of the pull request list and the inbox are GitHub's. When the second host comes, the account layer is split
+    in two: what every host answers (who is signed in, the requests that need attention, the notifications, how a token is obtained) and
+    one crate for each host. Not verified for any of the five: which sign-in each one offers (a device flow, an OAuth redirect, a
+    personal token), whether it has a notification feed, and what its pull requests are called (GitLab has merge requests). Nothing here
+    is decided before those are read from their documentation. The wording is GitHub's as well, and not only the code: at least 26
+    strings in 20 files of `atlas-gtk` say GitHub (counted 2026-12-23 from the user-visible strings, tests and comments left out), and
+    so do the error sentences of `atlas-github`. They are the main menu "GitHub account...", the account dialog and its title, "Sign in to
+    GitHub", "Sign in with github.com in the browser", "Open GitHub", the Settings group "GitHub" and the captions of its rows, "Open on
+    GitHub" on a pull request, a thread and the detail, the failures "Could not reach GitHub", "GitHub rate limit reached", "GitHub
+    rejected the token" and "GitHub has no such pull request", and the single sign-on sentence. Each becomes the name of the host that is
+    signed in ("Open on Codeberg"), or a neutral word where the text is about the account itself ("Account"). The words of the lists
+    change too: GitLab calls a pull request a merge request.
+19. **The Settings window in the macOS layout.** Asked for by him, 2026-12-23: easier to use and to find things in. Read in the code:
+    macOS has a sidebar of panes (General, Notch, Notifications, Git, Accounts, Repositories, Shortcuts) with the chosen pane beside
+    it; Linux has one `AdwPreferencesDialog` with one page of seven groups (graph, Changes, diff, GitHub, sign in with the browser,
+    pictures, keyboard). Not read yet: which rows each macOS pane holds, so the mapping of the Linux rows onto the panes is not made.
+    The panes for the Notch and the Notifications wait for L4. Whether libadwaita's own pages in a preferences dialog or a sidebar of
+    my own gives the macOS look is not checked.
+18. **Icon variants, chosen in Settings.** Asked for by him, 2026-12-23: several icons so the app fits each interface and distribution,
+    an Omarchy one for instance. Read in the code: one icon, `data/dev.gitatlas.GitAtlas.svg`, installed by `tools/install-user.sh` under
+    the app id in the user's icon folder, and named by the launcher entry. Not verified, and to be checked before anything is built: what
+    the Quickshell bar and the Hyprland window rules show for a window (the launcher entry's icon, or the icon of the window), whether a
+    change made while the app runs reaches them, and whether a packaged install, which cannot write under `/usr/share`, can switch at
+    all. The artwork of the variants is his to supply or to approve.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer

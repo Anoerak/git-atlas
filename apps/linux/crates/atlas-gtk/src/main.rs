@@ -14,6 +14,7 @@ mod live;
 mod lock;
 mod open;
 mod pane;
+mod panels;
 mod poll;
 mod pull_cache;
 mod pull_detail;
@@ -21,6 +22,7 @@ mod pulls;
 mod registry;
 mod session;
 mod settings;
+mod shortcuts;
 mod sidebar;
 mod splice;
 mod status_line;
@@ -80,6 +82,13 @@ fn main() -> gtk::glib::ExitCode {
                     }
                 })
                 .build();
+            let cheat_sheet = gio::ActionEntry::builder("shortcuts")
+                .activate(|app: &adw::Application, _, _| {
+                    if let Some(window) = app.active_window() {
+                        shortcuts::present(&window);
+                    }
+                })
+                .build();
             let account = gio::ActionEntry::builder("github-account")
                 .activate(|app: &adw::Application, _, _| {
                     if let Some(window) = app.active_window() {
@@ -93,20 +102,22 @@ fn main() -> gtk::glib::ExitCode {
                     move |_: &adw::Application, _, _| ctx.session.quit(&ctx.app)
                 })
                 .build();
-            app.add_action_entries([settings, account, quit]);
+            app.add_action_entries([settings, cheat_sheet, account, quit]);
+            // "Authorize Token for SSO…" is in the main menu only while the token needs it.
+            let authorize = gio::SimpleAction::new("authorize-sso", None);
+            authorize.set_enabled(false);
+            authorize.connect_activate(|_, _| {
+                if let Some(url) = github::session().sso_url() {
+                    github::open_uri(&url);
+                }
+            });
+            app.add_action(&authorize);
+            github::session().connect(move |_| authorize.set_enabled(github::session().needs_sso()));
             // The model follows the account from here on; then the token an earlier sign-in kept is picked up.
             pulls::start(&ctx);
             inbox::start();
             github::session().restore();
-            app.set_accels_for_action("app.settings", &["<Primary>comma"]);
-            app.set_accels_for_action("app.quit", &["<Primary>q"]);
-            app.set_accels_for_action("win.refresh", &["F5", "<Primary>r"]);
-            // The same places as the macOS app's Go menu: the first pull request list, the inbox, the graph and the changes.
-            app.set_accels_for_action("win.go-needs-you", &["<Primary>1"]);
-            app.set_accels_for_action("win.go-inbox", &["<Primary>2"]);
-            app.set_accels_for_action("win.go-graph", &["<Primary>3"]);
-            app.set_accels_for_action("win.go-changes", &["<Primary>4"]);
-            app.set_accels_for_action("win.filter", &["<Primary>f"]);
+            shortcuts::register(app);
         }
     });
     app.connect_activate({

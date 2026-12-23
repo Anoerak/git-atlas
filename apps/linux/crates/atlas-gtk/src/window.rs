@@ -8,6 +8,8 @@ use atlas_core::diff_model::change_count;
 use atlas_core::{GraphData, RefRecord, RefsData, Snapshot};
 use gtk::{gio, glib};
 
+mod keys;
+
 use crate::changes::ChangesPage;
 use crate::graph::{GraphPage, GraphTable};
 use crate::open::Ctx;
@@ -79,7 +81,11 @@ impl Ui {
         header.pack_start(&toggle);
         let menu = gio::Menu::new();
         menu.append(Some("GitHub account…"), Some("app.github-account"));
+        let sso = gio::MenuItem::new(Some("Authorize Token for SSO…"), Some("app.authorize-sso"));
+        sso.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+        menu.append_item(&sso);
         menu.append(Some("Settings"), Some("app.settings"));
+        menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
         menu.append(Some("Quit"), Some("app.quit"));
         header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main menu").build());
         let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the commit details").visible(false).build();
@@ -203,6 +209,7 @@ impl Ui {
                 .build()
         };
         ui.window.add_action_entries([go("go-needs-you", Place::Pulls(PullsScope::NeedsYou)), go("go-inbox", Place::Inbox), go("go-graph", Place::Graph), go("go-changes", Place::Changes)]);
+        keys::register(&ui);
         // The uncommitted row of the graph leads to the files it stands for.
         ui.table.connect_open_changes(move || {
             if let Some(ui) = weak.upgrade() {

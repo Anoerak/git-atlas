@@ -145,6 +145,15 @@ impl Inspector {
         self.0.root.upcast_ref()
     }
 
+    /// Puts the keyboard on the rows of the details.
+    pub fn focus(&self) -> bool {
+        // Only the files of a pull request can be highlighted: a thread's details take the keyboard as they are.
+        let opens = self.0.subject.borrow().as_ref().is_some_and(|subject| subject.pull && subject.number.is_some());
+        crate::panels::focus_first_row(&self.0.list, &self.0.selection, move |object| {
+            opens && object.downcast_ref::<glib::BoxedAnyObject>().is_some_and(|boxed| matches!(*boxed.borrow::<Row>(), Row::File(Line::File { .. })))
+        })
+    }
+
     fn wire(&self, factory: &gtk::SignalListItemFactory) {
         let weak = Rc::downgrade(&self.0);
         let on_view: OnView = Rc::new({

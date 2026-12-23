@@ -219,6 +219,14 @@ impl Sidebar {
         count_on(&self.inbox_badge, count);
     }
 
+    /// Puts the keyboard on the page that shows, in the list of places.
+    pub fn focus(&self) -> bool {
+        match self.nav.selected_row() {
+            Some(row) => row.grab_focus(),
+            None => self.nav.grab_focus(),
+        }
+    }
+
     pub fn widget(&self) -> &gtk::Widget {
         &self.widget
     }

@@ -133,6 +133,7 @@
 .detail-title { font-size: 14px; font-weight: 600; }
 .detail-line, .detail-value, .detail-key { font-size: 12px; }
 .detail-mono { font-family: monospace; }
+.device-code { font-family: monospace; font-size: 26px; font-weight: 700; letter-spacing: 0.08em; }
 .detail-check { min-height: 26px; font-size: 12px; }
 .detail-time { font-size: 11px; color: alpha(currentColor, 0.45); font-feature-settings: "tnum"; }
 .inbox-dot { border-radius: 50%; min-width: 8px; min-height: 8px; background: var(--accent-bg-color); }

@@ -5,6 +5,7 @@ pub mod account;
 pub mod attention;
 pub mod client;
 pub mod conversation_view;
+pub mod device_flow;
 pub mod endpoints;
 pub mod error;
 pub mod fetch_notifications;

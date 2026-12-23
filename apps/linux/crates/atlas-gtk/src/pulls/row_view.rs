@@ -52,7 +52,8 @@ mod imp {
             let group = text(0, &["group-title"]);
             group.set_hexpand(true);
             let count = text(0, &["dim-label", "group-count"]);
-            let heading = gtk::Box::builder().spacing(6).margin_start(12).margin_end(12).css_classes(["pull-heading"]).build();
+            // The line is a vertical box, so what is in it takes the height of its row (vexpand) and its parts centre inside.
+            let heading = gtk::Box::builder().spacing(6).margin_start(12).margin_end(12).vexpand(true).css_classes(["pull-heading"]).build();
             for child in [chevron.clone().upcast::<gtk::Widget>(), group.clone().upcast(), count.clone().upcast()] {
                 heading.append(&child);
             }
@@ -73,7 +74,7 @@ mod imp {
             checks.append(&checks_text);
             let updated = text(UPDATED_WIDTH, &["dim-label", "pull-updated"]);
             updated.set_xalign(1.0);
-            let pull = gtk::Box::builder().spacing(8).margin_end(12).css_classes(["pull-row"]).build();
+            let pull = gtk::Box::builder().spacing(8).margin_end(12).vexpand(true).css_classes(["pull-row"]).build();
             for child in [
                 number.clone().upcast::<gtk::Widget>(),
                 avatar.widget().clone().upcast(),
