@@ -1,0 +1,83 @@
+//! The top of the diff panel: what file it is, where it comes from, how many lines changed, and the buttons.
+
+use atlas_core::diff_model::{DiffTarget, FileDiff};
+use gtk::prelude::*;
+
+use super::entries::Layout;
+use crate::changes::chip::{line_stats, status_chip};
+
+pub struct Header {
+    pub widget: gtk::Box,
+    middle: gtk::Box,
+    inline: gtk::ToggleButton,
+    pub split: gtk::ToggleButton,
+    pub copy: gtk::Button,
+    pub close: gtk::Button,
+}
+
+fn origin(target: &DiffTarget) -> &'static str {
+    match target {
+        DiffTarget::Staged(_) => "Staged",
+        DiffTarget::Unstaged(_) => "Working tree",
+        DiffTarget::Untracked(_) => "Untracked",
+        DiffTarget::Conflicted(_) => "Conflict",
+    }
+}
+
+impl Header {
+    pub fn new() -> Self {
+        let widget = gtk::Box::builder().spacing(8).margin_start(12).margin_end(8).build();
+        widget.add_css_class("diff-header");
+        let middle = gtk::Box::builder().spacing(8).hexpand(true).build();
+        let inline = gtk::ToggleButton::builder().label("Inline").active(true).build();
+        let split = gtk::ToggleButton::builder().label("Side by side").group(&inline).build();
+        let layout = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
+        layout.append(&inline);
+        layout.append(&split);
+        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text("Copy the path").css_classes(["flat"]).valign(gtk::Align::Center).build();
+        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text("Close (Esc)").css_classes(["flat"]).valign(gtk::Align::Center).build();
+        widget.append(&middle);
+        widget.append(&layout);
+        widget.append(&copy);
+        widget.append(&close);
+        Header { widget, middle, inline, split, copy, close }
+    }
+
+    /// The buttons are radio buttons: the one wanted is switched on, and the other goes off with it.
+    pub fn set_layout(&self, layout: Layout) {
+        match layout {
+            Layout::Inline => self.inline.set_active(true),
+            Layout::Split => self.split.set_active(true),
+        }
+    }
+
+    pub fn layout(&self) -> Layout {
+        if self.split.is_active() { Layout::Split } else { Layout::Inline }
+    }
+
+    /// `diff` is None while it is being read: the counts then come from the status.
+    pub fn set(&self, target: &DiffTarget, diff: Option<&FileDiff>) {
+        while let Some(child) = self.middle.first_child() {
+            self.middle.remove(&child);
+        }
+        let file = target.file();
+        let (folder, name) = file.path.rsplit_once('/').unwrap_or(("", &file.path));
+        self.middle.append(&status_chip(file.status));
+        self.middle.append(&gtk::Label::builder().label(name).css_classes(["heading"]).ellipsize(gtk::pango::EllipsizeMode::Middle).build());
+        let place = match &file.old_path {
+            Some(old) => format!("from {old}"),
+            None => folder.to_string(),
+        };
+        if !place.is_empty() {
+            self.middle.append(&gtk::Label::builder().label(place).css_classes(["dim-label"]).ellipsize(gtk::pango::EllipsizeMode::Start).build());
+        }
+        self.middle.append(&gtk::Label::builder().label(origin(target)).css_classes(["origin-chip"]).build());
+        let (additions, deletions) = match diff {
+            Some(diff) => (Some(diff.additions), Some(diff.deletions)),
+            None => (file.additions, file.deletions),
+        };
+        if let Some(stats) = line_stats(additions, deletions) {
+            self.middle.append(&stats);
+        }
+    }
+}

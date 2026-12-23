@@ -1,0 +1,97 @@
+//! Stage and unstage requests from the Changes list: a button on a row, "Stage all" on a group header, S and U on the list.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use atlas_core::diff_model::ChangeGroup;
+use atlas_core::status::FileChange;
+
+/// What the person asked for. A staged rename names both its paths, so that unstaging puts both sides back.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Request {
+    pub stage: bool,
+    pub paths: Vec<String>,
+}
+
+/// What a row's button was pressed for; the page turns it into a request from the status it holds.
+#[derive(Clone)]
+pub enum Ask {
+    File(ChangeGroup, FileChange),
+    Group(ChangeGroup),
+}
+
+pub type Callback = Rc<RefCell<Option<Box<dyn Fn(Ask)>>>>;
+
+pub fn ask(callback: &Callback, ask: Ask) {
+    if let Some(f) = callback.borrow().as_ref() {
+        f(ask);
+    }
+}
+
+fn unstage_paths(file: &FileChange) -> Vec<String> {
+    file.old_path.iter().chain([&file.path]).cloned().collect()
+}
+
+/// The request that moves one file to the other side: a staged file is unstaged, any other is staged.
+pub fn toggle(group: ChangeGroup, file: &FileChange) -> Request {
+    if group == ChangeGroup::Staged { Request { stage: false, paths: unstage_paths(file) } } else { Request { stage: true, paths: vec![file.path.clone()] } }
+}
+
+/// The request for a whole group; conflicts have none, they are staged one by one once resolved.
+pub fn all(group: ChangeGroup, files: &[FileChange]) -> Option<Request> {
+    match group {
+        ChangeGroup::Conflicted => None,
+        ChangeGroup::Staged => Some(Request { stage: false, paths: files.iter().flat_map(unstage_paths).collect() }),
+        ChangeGroup::Changed | ChangeGroup::Untracked => Some(Request { stage: true, paths: files.iter().map(|file| file.path.clone()).collect() }),
+    }
+}
+
+/// S stages and U unstages the selected file; the key that matches where it already is does nothing.
+pub fn by_key(group: ChangeGroup, file: &FileChange, stage: bool) -> Option<Request> {
+    ((group == ChangeGroup::Staged) != stage).then(|| toggle(group, file))
+}
+
+pub fn has_all(group: ChangeGroup) -> bool {
+    group != ChangeGroup::Conflicted
+}
+
+pub fn label(group: ChangeGroup) -> &'static str {
+    if group == ChangeGroup::Staged { "Unstage all" } else { "Stage all" }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use atlas_core::status::ChangeStatus;
+
+    fn file(path: &str, old: Option<&str>) -> FileChange {
+        FileChange { path: path.into(), old_path: old.map(String::from), status: ChangeStatus::R, additions: None, deletions: None }
+    }
+
+    #[test]
+    fn unstaging_a_rename_names_both_paths_and_staging_only_the_new_one() {
+        let renamed = file("b.txt", Some("a.txt"));
+        assert_eq!(toggle(ChangeGroup::Staged, &renamed), Request { stage: false, paths: vec!["a.txt".into(), "b.txt".into()] });
+        assert_eq!(toggle(ChangeGroup::Changed, &renamed), Request { stage: true, paths: vec!["b.txt".into()] });
+        assert!(toggle(ChangeGroup::Conflicted, &renamed).stage, "a resolved file is staged");
+    }
+
+    #[test]
+    fn a_group_stages_all_of_its_files_and_conflicts_have_no_such_button() {
+        let files = [file("a", None), file("c", Some("b"))];
+        assert_eq!(all(ChangeGroup::Untracked, &files).unwrap().paths, ["a", "c"]);
+        assert_eq!(all(ChangeGroup::Staged, &files).unwrap(), Request { stage: false, paths: vec!["a".into(), "b".into(), "c".into()] });
+        assert_eq!(all(ChangeGroup::Conflicted, &files), None);
+        assert_eq!(label(ChangeGroup::Staged), "Unstage all");
+        assert_eq!(label(ChangeGroup::Changed), "Stage all");
+    }
+
+    #[test]
+    fn a_key_that_matches_where_the_file_already_is_does_nothing() {
+        let f = file("a", None);
+        assert_eq!(by_key(ChangeGroup::Staged, &f, true), None);
+        assert_eq!(by_key(ChangeGroup::Changed, &f, false), None);
+        assert!(by_key(ChangeGroup::Changed, &f, true).unwrap().stage);
+        assert!(!by_key(ChangeGroup::Staged, &f, false).unwrap().stage);
+    }
+}

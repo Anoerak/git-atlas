@@ -1,0 +1,117 @@
+//! The rows of the sidebar: a ref with what it is ahead of or behind, and a stash.
+
+use atlas_core::{RefKind, RefRecord};
+use atlas_core::stash::StashRecord;
+use gtk::prelude::*;
+
+use crate::icons;
+
+fn label(text: &str, classes: &[&str]) -> gtk::Label {
+    let label = gtk::Label::builder().label(text).xalign(0.0).build();
+    for class in classes {
+        label.add_css_class(class);
+    }
+    label
+}
+
+fn row(indent: i32) -> gtk::Box {
+    let row = gtk::Box::builder().spacing(6).margin_start(12 + indent).margin_end(12).build();
+    row.add_css_class("sidebar-row");
+    row
+}
+
+// The icon in front of a row. The current branch has it in the accent colour.
+fn icon(name: &str, current: bool) -> gtk::Image {
+    let image = icons::image(name, 14);
+    image.set_width_request(16);
+    image.add_css_class("row-icon");
+    if current {
+        image.add_css_class("current");
+    }
+    image
+}
+
+fn name(text: &str, current: bool) -> gtk::Label {
+    let name = label(text, &[]);
+    name.set_hexpand(true);
+    name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+    name.set_tooltip_text(Some(text));
+    if current {
+        name.add_css_class("current");
+    }
+    name
+}
+
+/// A branch, remote branch or tag. `strip` is the remote's name when the row sits under it: the row then shows the name without it.
+pub fn ref_row(record: &RefRecord, strip: Option<&str>) -> gtk::Box {
+    let shown = strip.and_then(|remote| record.name.strip_prefix(remote)).and_then(|rest| rest.strip_prefix('/')).unwrap_or(&record.name);
+    let row = row(if strip.is_some() { 14 } else { 0 });
+    row.append(&icon(
+        match record.kind {
+            RefKind::Branch => icons::BRANCH,
+            RefKind::Remote => icons::CLOUD,
+            RefKind::Tag => icons::TAG,
+        },
+        record.current,
+    ));
+    row.append(&name(shown, record.current));
+    if record.ahead > 0 {
+        row.append(&label(&format!("\u{2191}{}", record.ahead), &["success", "sync"]));
+    }
+    if record.behind > 0 {
+        row.append(&label(&format!("\u{2193}{}", record.behind), &["warning", "sync"]));
+    }
+    if record.merged && !record.current {
+        row.append(&label("merged", &["merged"]));
+    }
+    row
+}
+
+/// The title of a remote above its branches.
+pub fn remote_row(remote: &str) -> gtk::Box {
+    let row = row(0);
+    row.append(&icon(icons::CLOUD, false));
+    row.append(&label(remote, &["dim-label"]));
+    row
+}
+
+/// A stash message without git's "WIP on <branch>: " or "On <branch>: " in front.
+pub fn stash_label(message: &str) -> &str {
+    let rest = match message.get(..4) {
+        Some(head) if head.eq_ignore_ascii_case("wip ") => &message[4..],
+        _ => message,
+    };
+    let Some(after) = rest.get(..3).filter(|head| head.eq_ignore_ascii_case("on ")).map(|_| &rest[3..]) else { return message };
+    match after.find(':') {
+        Some(colon) if colon > 0 && after[colon..].starts_with(": ") => &after[colon + 2..],
+        _ => message,
+    }
+}
+
+pub fn stash_row(stash: &StashRecord) -> gtk::Box {
+    let row = row(0);
+    row.append(&icon(icons::ARCHIVE, false));
+    let text = name(stash_label(&stash.message), false);
+    text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    row.append(&text);
+    row.append(&label(&stash.reference, &["dim-label", "caption", "monospace"]));
+    row
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_stash_loses_the_branch_prefix_git_puts_in_front() {
+        assert_eq!(stash_label("WIP on main: abc1234 Fix the thing"), "abc1234 Fix the thing");
+        assert_eq!(stash_label("On feature/x: half done"), "half done");
+        assert_eq!(stash_label("wip ON main: x"), "x");
+        assert_eq!(stash_label("custom message"), "custom message");
+        assert_eq!(stash_label("On : nothing"), "On : nothing");
+        assert_eq!(stash_label("On main:no space"), "On main:no space");
+        assert_eq!(stash_label("On"), "On");
+        assert_eq!(stash_label(""), "");
+        assert_eq!(stash_label("WIP on d\u{e9}j\u{e0}: caf\u{e9}"), "caf\u{e9}");
+    }
+}

@@ -1,0 +1,94 @@
+/* What the graph table needs beyond libadwaita: the rows, the badges and the avatars. Colours come from libadwaita's names, so the
+   theme's palette reaches them; the lane colours of the badges are written by theme::graph_colors. */
+.graph-header label { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
+.graph-header { border-bottom: 1px solid alpha(currentColor, 0.1); }
+.graph-list { background: transparent; }
+.graph-list > row { padding: 0; min-height: 28px; border-radius: 0; }
+.graph-list > row:selected { background: alpha(var(--accent-bg-color), 0.28); box-shadow: inset 2px 0 var(--accent-bg-color); }
+.graph-author { font-size: 12px; }
+.graph-hash, .graph-date { font-size: 11.5px; }
+.badge { padding: 0 6px; min-height: 16px; border-radius: 5px; border: 1px solid; font-size: 11px; font-weight: 600; }
+.badge.head { background: var(--accent-bg-color); color: var(--accent-fg-color); border-color: var(--accent-bg-color); }
+.badge.tag { color: var(--warning-color); border-color: alpha(var(--warning-color), 0.45); }
+.badge.remote { color: alpha(var(--window-fg-color), 0.7); border-color: alpha(var(--window-fg-color), 0.55); }
+.badge.stash { color: alpha(var(--window-fg-color), 0.6); border-color: alpha(var(--window-fg-color), 0.3); border-style: dashed; }
+.changes-badge { padding: 0 4px; min-width: 17px; min-height: 16px; border-radius: 8px; font-size: 10.5px; color: var(--window-fg-color); }
+.wip-badge { padding: 0 6px; min-height: 16px; border-radius: 5px; border: 1px dashed alpha(var(--window-fg-color), 0.3); color: alpha(var(--window-fg-color), 0.7); font-size: 11px; font-weight: 600; }
+.avatar { border-radius: 9px; color: white; font-size: 8.5px; font-weight: 700; }
+.avatar-0 { background: #4f7fe0; }
+.avatar-1 { background: #c9822b; }
+.avatar-2 { background: #1f9d8a; }
+.avatar-3 { background: #a45bd0; }
+.avatar-4 { background: #d0577a; }
+.avatar-5 { background: #5a9e3a; }
+.avatar-6 { background: #3a8fb7; }
+.avatar-7 { background: #b5651d; }
+.refs-pane { background: alpha(currentColor, 0.03); }
+.sidebar-header { padding: 2px 12px; min-height: 28px; border-radius: 0; }
+.sidebar-title { font-size: 12px; font-weight: 600; color: alpha(currentColor, 0.6); }
+.group-title { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: alpha(currentColor, 0.6); }
+.sidebar-row { min-height: 26px; }
+.sidebar-row .current { font-weight: 600; }
+.row-icon { color: alpha(currentColor, 0.62); }
+.row-icon.current { color: var(--accent-color); }
+.sidebar-row .merged { font-size: 11px; color: var(--atlas-merged-color); }
+.refs-pane list row { padding: 0; min-height: 26px; }
+.focus-bar { min-height: 28px; border-top: 1px solid alpha(currentColor, 0.1); background: alpha(currentColor, 0.04); font-size: 12px; }
+.sidebar-row .sync { font-size: 11px; font-weight: 600; }
+
+/* The Changes page and the diff panel. Added, removed and moved take the theme's green, red and blue. */
+.changes-bar { min-height: 32px; border-bottom: 1px solid alpha(currentColor, 0.1); }
+.changes-list { background: transparent; }
+.changes-list > row { padding: 0; min-height: 28px; border-radius: 0; }
+.changes-list > row:selected { background: alpha(var(--accent-bg-color), 0.28); box-shadow: inset 2px 0 var(--accent-bg-color); }
+.change-row { min-height: 28px; }
+.folder-name { font-size: 12px; }
+.status-chip { min-width: 15px; min-height: 15px; border-radius: 4px; font-size: 9.5px; font-weight: 700; }
+.status-chip.modified { color: var(--warning-color); background: alpha(var(--warning-bg-color), 0.2); }
+.status-chip.added { color: var(--success-color); background: alpha(var(--success-bg-color), 0.2); }
+.status-chip.removed { color: var(--destructive-color); background: alpha(var(--destructive-bg-color), 0.2); }
+.status-chip.moved { color: var(--atlas-moved-color, var(--blue-3)); background: alpha(var(--atlas-moved-color, var(--blue-3)), 0.2); }
+.line-stat { font-size: 11px; font-weight: 600; font-feature-settings: "tnum"; }
+.stat-added { color: var(--success-color); }
+.stat-removed { color: var(--destructive-color); }
+.origin-chip { padding: 0 7px; min-height: 18px; border-radius: 9px; font-size: 11px; }
+.diff-header { min-height: 36px; border-top: 1px solid alpha(currentColor, 0.1); border-bottom: 1px solid alpha(currentColor, 0.1); }
+.diff-list { background: transparent; }
+.diff-list > row { padding: 0; }
+.diff-text, .diff-sign, .diff-number, .diff-hunk { font-size: 12px; }
+.diff-text { padding: 1px 8px 1px 0; }
+.diff-number { padding: 1px 8px 1px 0; color: alpha(currentColor, 0.45); }
+.diff-sign { padding: 1px 0; color: alpha(currentColor, 0.6); }
+.diff-hunk { padding: 3px 12px; color: alpha(currentColor, 0.7); background: alpha(var(--atlas-moved-color, var(--blue-3)), 0.12); }
+.diff-added .diff-sign { color: var(--success-color); }
+.diff-removed .diff-sign { color: var(--destructive-color); }
+.diff-sample { border-radius: 6px; border: 1px solid alpha(currentColor, 0.15); margin-top: 6px; }
+.diff-sample label { font-size: 10.5px; }
+.diff-sample-row { min-height: 18px; }
+.diff-sample .diff-number { padding: 0 3px; }
+.diff-sample .diff-sign { padding: 0 3px; }
+.diff-sample .diff-text { padding: 0 3px; }
+.sample-light { background: #ffffff; color: #1f2328; }
+.sample-dark { background: #0d1117; color: #e6edf3; }
+.diff-conflict { background: alpha(var(--warning-bg-color), 0.22); }
+.diff-note .diff-text { font-style: italic; color: alpha(currentColor, 0.6); }
+.commit-box { border-top: 1px solid alpha(currentColor, 0.1); background: alpha(currentColor, 0.03); }
+.commit-message { border-radius: 10px; }
+.commit-message textview, .commit-message text { background: transparent; font-size: 13px; }
+.commit-placeholder { font-size: 13px; color: alpha(currentColor, 0.5); }
+.commit-context { font-size: 11px; color: alpha(currentColor, 0.6); }
+.operation-title { font-weight: 600; color: var(--warning-color); }
+.failure-text { color: var(--destructive-color); }
+.failure-box { border-radius: 8px; background: alpha(currentColor, 0.06); padding: 6px 8px; }
+.failure-output { font-size: 11px; color: alpha(currentColor, 0.7); }
+.row-action { min-width: 22px; min-height: 22px; padding: 0; opacity: 0; }
+.changes-list > row:hover .row-action, .changes-list > row:selected .row-action, .row-action:focus-visible { opacity: 1; }
+.group-action { min-height: 22px; padding: 0 8px; font-size: 11px; color: alpha(currentColor, 0.6); }
+
+/* The status line in the middle of the header. Name and branch carry the weight, the rest is secondary. */
+.status-line { font-size: 12px; }
+.status-line label { color: alpha(currentColor, 0.62); }
+.status-line .status-name, .status-line .status-branch { color: var(--window-fg-color); font-weight: 600; }
+.status-line .status-ahead { color: var(--success-color); }
+.status-line .status-behind, .status-line .status-operation, .status-line .status-caution { color: var(--warning-color); }
+.status-dot { min-width: 3px; min-height: 3px; border-radius: 50%; background: alpha(currentColor, 0.3); }
