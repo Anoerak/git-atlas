@@ -58,7 +58,7 @@ check script asked: a Secret Service runs on his machine (1b).
 | Screenshots | `grim`, `slurp` and `wtype` are installed, `hyprshot` is not. `grim -g "x,y WxH"` takes one window, whose geometry `hyprctl clients -j` gives. |
 | Shell | `quickshell -n -p /usr/share/omarchy/shell` is running (quickshell 0.3.2, qt6-base 6.12.1). The shell's source sits in `/usr/share/omarchy/shell`, so the plugin interface can be read there. |
 | Toolkits | gtk4 4.24.2, libadwaita 1.10.0 (the same as the container), gtk4-layer-shell 1.3.0, libsecret 0.21.8.2, gnome-keyring 51.1 and libnotify 0.8.9 are installed. |
-| Notifications | `org.freedesktop.Notifications` is on the session bus, so libnotify and `notify-send` have a daemon. Its owner process was not checked (probably the shell). |
+| Notifications | `org.freedesktop.Notifications` is on the session bus, so libnotify and `notify-send` have a daemon. Its owner is the `quickshell` process, the shell's own daemon (checked 2026-12-23 with `busctl --user status`); it lists the capabilities `actions`, `body`, `body-markup`, `body-hyperlinks`, `persistence` and `icon-static`. |
 | Tray | `org.kde.StatusNotifierWatcher` is there and a StatusNotifierHost is owned by the quickshell process: a tray icon (StatusNotifierItem) will show in the bar. |
 | Secrets | `org.freedesktop.secrets`, `org.gnome.keyring` and `org.freedesktop.impl.portal.Secret` are on the bus: a Secret Service exists, so tokens go to libsecret. Whether it is unlocked at login was not checked. |
 | Theme | gsettings `color-scheme` is `prefer-dark`, `gtk-theme` `Adwaita-dark`, `icon-theme` `Adwaita`: a libadwaita window comes up dark with no work. A theme switch does change them: `omarchy-theme-set-gnome` sets them from the theme's mode (read in the script, section 1c, not run). `~/.config/omarchy/hooks/theme-set.d` holds the hooks; each gets the theme slug as `$1` (read in `omarchy-hook`). |
@@ -67,8 +67,8 @@ check script asked: a Secret Service runs on his machine (1b).
 | Packaging | Flatpak 1.18.6 with its portal, and `yay`, are installed. |
 | Toolchains | `cargo` and `rustc` in `/usr/bin` (pacman), Python 3, Node through mise. No Swift, no Go. `tools/install-user.sh` can run there as it is if gcc and pkgconf are present (not checked). |
 
-Still open: the plugin interface (placement, talking to an
-outside process), the owner of the Notifications name, whether the keyring is unlocked at login. All of them can be read on his machine from
+Still open: the plugin interface (placement; for an outside process, a JSON file under `~/.local/state/<name>/` watched with `FileView` is
+the pattern the agents plugin uses, read 2026-12-23), whether the keyring is unlocked at login. All of them can be read on his machine from
 `/usr/share/omarchy` when the Omarchy surface (L4) starts.
 
 ## 1c. The theme, read in `/usr/share/omarchy` and `~/.local/state/omarchy` (2026-12-22)
