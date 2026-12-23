@@ -16,6 +16,11 @@ impl Registry {
         self.0.borrow().iter().find(|(path, _)| path == root).and_then(|(_, window)| window.upgrade())
     }
 
+    /// The repositories that have a window.
+    pub fn paths(&self) -> Vec<PathBuf> {
+        self.0.borrow().iter().filter(|(_, window)| window.upgrade().is_some()).map(|(path, _)| path.clone()).collect()
+    }
+
     pub fn holds(&self, window: &adw::ApplicationWindow) -> bool {
         self.0.borrow().iter().any(|(_, held)| held.upgrade().as_ref() == Some(window))
     }

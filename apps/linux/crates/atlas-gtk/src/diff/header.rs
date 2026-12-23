@@ -9,6 +9,8 @@ use crate::changes::chip::{line_stats, status_chip};
 
 pub struct Header {
     pub widget: gtk::Box,
+    // Shown only where the panel shares its place with something it goes back to, as the pull request panel does.
+    pub back: gtk::Button,
     middle: gtk::Box,
     inline: gtk::ToggleButton,
     pub split: gtk::ToggleButton,
@@ -39,11 +41,19 @@ impl Header {
         layout.append(&split);
         let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text("Copy the path").css_classes(["flat"]).valign(gtk::Align::Center).build();
         let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text("Close (Esc)").css_classes(["flat"]).valign(gtk::Align::Center).build();
+        let back = gtk::Button::builder()
+            .child(&adw::ButtonContent::builder().icon_name("go-previous-symbolic").label("Conversation").build())
+            .tooltip_text("Back to the conversation")
+            .css_classes(["flat"])
+            .valign(gtk::Align::Center)
+            .visible(false)
+            .build();
+        widget.append(&back);
         widget.append(&middle);
         widget.append(&layout);
         widget.append(&copy);
         widget.append(&close);
-        Header { widget, middle, inline, split, copy, close }
+        Header { widget, back, middle, inline, split, copy, close }
     }
 
     /// The buttons are radio buttons: the one wanted is switched on, and the other goes off with it.
