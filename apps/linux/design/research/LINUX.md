@@ -64,6 +64,7 @@ check script asked: a Secret Service runs on his machine (1b).
 | Theme | gsettings `color-scheme` is `prefer-dark`, `gtk-theme` `Adwaita-dark`, `icon-theme` `Adwaita`: a libadwaita window comes up dark with no work. A theme switch does change them: `omarchy-theme-set-gnome` sets them from the theme's mode (read in the script, section 1c, not run). `~/.config/omarchy/hooks/theme-set.d` holds the hooks; each gets the theme slug as `$1` (read in `omarchy-hook`). |
 | Plugins | `~/.config/omarchy/plugins` holds one plugin; `shell.json`, `themed` and `themes` exist next to it. |
 | Launcher | `~/.local/share/applications` holds the web apps Omarchy installed, and `/usr/share/applications` has 82 entries. The launcher lists and starts an app installed there (verified by his install, section 5). |
+| Autostart | `~/.config/autostart/*.desktop` entries are started by `systemd-xdg-autostart-generator` as `app-<name>@autostart.service` (Bitwarden and Proton Mail Bridge run that way, 2026-12-23). The generator, run into a throwaway folder on a Git Atlas entry, gave `Type=exec`, `Restart=no`, `TimeoutStopSec=5s` and `Slice=app.slice`, and skips an entry that has `Hidden=true` or a `TryExec` that is not there. |
 | Packaging | Flatpak 1.18.6 with its portal, and `yay`, are installed. |
 | Toolchains | `cargo` and `rustc` in `/usr/bin` (pacman), Python 3, Node through mise. No Swift, no Go. `tools/install-user.sh` can run there as it is if gcc and pkgconf are present (not checked). |
 
