@@ -304,6 +304,17 @@ impl PullsPage {
         }
     }
 
+    /// Locks the pull request with this address in the list that is shown. When a filter or a closed group hides it, they are cleared.
+    pub fn reveal(&self, url: &str) -> bool {
+        if self.table.lock_url(url) {
+            return true;
+        }
+        self.bar.reset();
+        self.collapsed.borrow_mut().clear();
+        self.update();
+        self.table.lock_url(url)
+    }
+
     /// Puts the keyboard on the list the page shows.
     pub fn focus_main(&self) {
         if self.inbox_open.get() {

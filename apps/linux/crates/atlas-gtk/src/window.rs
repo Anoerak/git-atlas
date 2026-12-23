@@ -209,6 +209,22 @@ impl Ui {
                 .build()
         };
         ui.window.add_action_entries([go("go-needs-you", Place::Pulls(PullsScope::NeedsYou)), go("go-inbox", Place::Inbox), go("go-graph", Place::Graph), go("go-changes", Place::Changes)]);
+        // A click on a notice: the pull request in the list that holds it, or its page on GitHub when no list does (it was merged).
+        let show_pull = gio::ActionEntry::builder("show-pull")
+            .parameter_type(Some(glib::VariantTy::STRING))
+            .activate({
+                let weak = ui.downgrade();
+                move |_: &adw::ApplicationWindow, _, url| {
+                    let Some(url) = url.and_then(|url| url.str().map(String::from)) else { return };
+                    if let Some(ui) = weak.upgrade()
+                        && !ui.show_pull(&url)
+                    {
+                        crate::github::open_uri(&url);
+                    }
+                }
+            })
+            .build();
+        ui.window.add_action_entries([show_pull]);
         keys::register(&ui);
         // The uncommitted row of the graph leads to the files it stands for.
         ui.table.connect_open_changes(move || {
@@ -273,6 +289,14 @@ impl Ui {
         if self.split.is_collapsed() {
             self.split.set_show_sidebar(false);
         }
+    }
+
+    /// Shows the pull request locked, in the first list that holds it. False when none does: it left the open lists, or they are not read.
+    pub fn show_pull(&self, url: &str) -> bool {
+        let Some(sections) = crate::pulls::shared().sections() else { return false };
+        let Some(scope) = atlas_github::scopes::scope_of(&sections, url) else { return false };
+        self.go(Place::Pulls(scope));
+        self.pulls.reveal(url)
     }
 
     // The window holds no repository: the rows of its pages are not there, and `page` is what the Git places show.

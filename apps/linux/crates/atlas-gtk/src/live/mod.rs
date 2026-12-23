@@ -99,6 +99,8 @@ fn page() -> usize {
 
 /// Starts following the repository shown in `ui`, whose current content is `graph` and `refs`.
 pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot: Snapshot) {
+    // The first sight of a repository: an operation that is stopped already is not news.
+    crate::notices::status_read(&name, &root, &snapshot.status);
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
     let live = Rc::new(Live {
         ui: ui.clone(),
@@ -239,6 +241,9 @@ fn reload(live: &Rc<Live>) {
         match read {
             Ok(Ok(snapshot)) => {
                 let note = live.note.get();
+                if !live.cancel.is_cancelled() {
+                    crate::notices::status_read(&live.name, &live.root, &snapshot.status);
+                }
                 let changed = *live.shown.borrow() != (snapshot.clone(), note);
                 if changed && !live.cancel.is_cancelled() {
                     live.ui.show(&live.name, &snapshot, note);
