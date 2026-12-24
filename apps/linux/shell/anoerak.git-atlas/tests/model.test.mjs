@@ -174,3 +174,24 @@ test("every icon the feed can name has a path and an unknown name falls back to 
   }
   assert.equal(icons.exports.path("bogus"), icons.exports.path("app"))
 })
+
+test("the lines of a graph row are read as short lists, and what is not one is dropped", () => {
+  const commit = (lanes) => M.parseFeed(feedText({ repos: [{ name: "r", path: "/r", commits: [{ hash: "h", lanes }] }] })).repos[0].commits[0].lanes
+  same(commit([[0, 1, 1, 2, 0], [1, 2, 0, 3, 1], [2, 0, 3, 1, 0]]), [
+    { kind: 0, from: 1, to: 1, color: 2, dashed: false },
+    { kind: 1, from: 2, to: 0, color: 3, dashed: true },
+    { kind: 2, from: 0, to: 3, color: 1, dashed: false },
+  ])
+  same(commit("no"), [])
+  same(commit([["x"], null, [0, 1, 1], "a"]), [])
+  same(commit([[9, 500, -4, -1, 0]]), [{ kind: 0, from: 40, to: 0, color: 0, dashed: false }])
+  assert.equal(commit(Array.from({ length: 30 }, () => [0, 0, 0, 0, 0])).length, 12, "a row has as many pieces as the feed caps")
+})
+
+test("a feed that says the widget is off hides it, and a feed without the key does not", () => {
+  const state = (extra) => M.barState(M.parseFeed(feedText(extra)), true)
+  assert.equal(state({ widget: false }).mode, "hidden")
+  assert.equal(state({}).mode, "rest")
+  assert.equal(state({ widget: true }).mode, "rest")
+  assert.equal(M.barState(M.parseFeed(feedText({ widget: false })), false).mode, "away", "an app that is gone is away, off or not")
+})

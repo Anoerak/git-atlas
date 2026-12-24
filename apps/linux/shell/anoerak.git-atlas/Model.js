@@ -8,7 +8,7 @@ var APP = "dev.gitatlas.GitAtlas"
 var MAX_TEXT = 300
 var MAX_MESSAGE = 20000
 var STALE_MS = 150000
-var CAPS = { pulls: 8, threads: 6, repos: 8, files: 40, commits: 30, activities: 8, refs: 4, conflicts: 40 }
+var CAPS = { pulls: 8, threads: 6, repos: 8, files: 40, commits: 30, activities: 8, refs: 4, conflicts: 40, lanes: 12 }
 var TINTS = ["alert", "running", "info", "success"]
 var GROUPS = [
   { key: "conflicted", label: "Conflicted" },
@@ -94,10 +94,25 @@ function repo(item) {
         refs: Array.isArray(commit.refs) ? commit.refs.slice(0, CAPS.refs).map(function (ref) { return text(ref, 60) }) : [],
         column: count(commit.column),
         color: count(commit.color),
-        merge: commit.merge === true
+        merge: commit.merge === true,
+        lanes: lanes(commit.lanes)
       }
     })
   }
+}
+
+/// The lines of a graph row as [kind, from, to, color, dashed] lists: kind 0 runs through, 1 comes into the dot, 2 leaves it.
+function lanes(value) {
+  if (!Array.isArray(value)) return []
+  return value.slice(0, CAPS.lanes).filter(function (piece) { return Array.isArray(piece) && piece.length >= 4 }).map(function (piece) {
+    return {
+      kind: piece[0] === 1 || piece[0] === 2 ? piece[0] : 0,
+      from: count(piece[1]) > 40 ? 40 : count(piece[1]),
+      to: count(piece[2]) > 40 ? 40 : count(piece[2]),
+      color: typeof piece[3] === "number" && piece[3] >= 0 ? Math.floor(piece[3]) : 0,
+      dashed: piece[4] === 1
+    }
+  })
 }
 
 /// The feed as the views read it, or null when the text is not a feed this widget knows (another version, not JSON).
@@ -109,6 +124,8 @@ function parseFeed(raw) {
   var inbox = data.inbox || {}
   return {
     running: data.running === true,
+    // The user turned the widget off in the app's Settings: it hides itself while the app says so.
+    widget: data.widget !== false,
     signedIn: data.signedIn === true,
     login: optional(data.login),
     generatedAt: typeof data.generatedAt === "string" ? Date.parse(data.generatedAt) || 0 : 0,
@@ -141,6 +158,7 @@ function isLive(feed, nowMs) {
 /// urgent activities (the left one speaks, the right one is only an icon and a count).
 function barState(feed, live) {
   if (!feed || !live) return { mode: "away", count: 0, left: null, right: null, text: "", alert: false }
+  if (!feed.widget) return { mode: "hidden", count: 0, left: null, right: null, text: "", alert: false }
   var found = feed.activities
   if (found.length === 0) return { mode: "rest", count: feed.needs.total, left: null, right: null, text: "", alert: false }
   var left = found[0]
