@@ -6,6 +6,7 @@ use atlas_core::graph_model::{GraphData, GraphRow, RowLane};
 use atlas_core::operation::OperationKind;
 use atlas_core::rebase_progress::{RebaseProgress, RebaseReason};
 use atlas_core::status::{ChangeStatus, FileChange, ParsedStatus};
+use atlas_github::activity::ALL_KINDS;
 use atlas_github::feed::{Feed, VERSION};
 use atlas_github::feed_build::{FeedInput, RepoInput, make_feed};
 use atlas_github::feed_write::write_feed;
@@ -63,7 +64,7 @@ fn thread(id: &str, reason: &str, unread: bool, at: &str) -> Notification {
 }
 
 fn input<'a>(signed_in: bool, sections: Option<&'a atlas_github::sections::SectionMap>, inbox: &'a [Notification], repos: &'a [RepoInput<'a>]) -> FeedInput<'a> {
-    FeedInput { running: true, signed_in, login: signed_in.then_some("mira"), sections, inbox, repos, now_ms: now() }
+    FeedInput { running: true, signed_in, login: signed_in.then_some("mira"), sections, inbox, repos, held: &[], kinds: &ALL_KINDS, now_ms: now() }
 }
 
 fn row(hash: &str, subject: &str) -> GraphRow {
@@ -86,7 +87,7 @@ fn change(path: &str, status: ChangeStatus) -> FileChange {
 
 #[test]
 fn signed_out_is_empty_but_keeps_the_repositories() {
-    let repos = [RepoInput { name: "r", path: "/r", graph: None, status: None }];
+    let repos = [RepoInput { name: "r", path: "/r", graph: None, status: None, failure: None }];
     let feed = make_feed(&input(false, None, &[], &repos));
     assert!(!feed.signed_in && feed.pulls.is_empty() && feed.needs.total == 0 && feed.login.is_none());
     assert_eq!(feed.repos.iter().map(|repo| repo.name.as_str()).collect::<Vec<_>>(), ["r"]);
@@ -150,7 +151,7 @@ fn a_repository_carries_its_branch_head_and_linked_pull_request() {
         fetched_at: Some(1_800_000_000_000),
         ..ParsedStatus::default()
     };
-    let repos = [RepoInput { name: "work", path: "/home/u/work", graph: Some(&graph), status: Some(&status) }];
+    let repos = [RepoInput { name: "work", path: "/home/u/work", graph: Some(&graph), status: Some(&status), failure: None }];
     let feed = make_feed(&input(true, Some(&sections), &[], &repos));
     let repo = &feed.repos[0];
     assert_eq!(repo.branch.as_deref(), Some("feature/x"));
@@ -161,7 +162,7 @@ fn a_repository_carries_its_branch_head_and_linked_pull_request() {
     assert_eq!(repo.operation, None);
 
     // Another repository of the same pull request's slug but a different folder name is not linked to it.
-    let other = [RepoInput { name: "elsewhere", path: "/e", graph: None, status: Some(&status) }];
+    let other = [RepoInput { name: "elsewhere", path: "/e", graph: None, status: Some(&status), failure: None }];
     assert_eq!(make_feed(&input(true, Some(&sections), &[], &other)).repos[0].pr_number, None);
 }
 
@@ -183,7 +184,7 @@ fn a_stopped_rebase_keeps_its_branch_and_conflicts() {
         conflicted: vec![change("c.txt", ChangeStatus::X)],
         ..ParsedStatus::default()
     };
-    let repos = [RepoInput { name: "r", path: "/r", graph: None, status: Some(&status) }];
+    let repos = [RepoInput { name: "r", path: "/r", graph: None, status: Some(&status), failure: None }];
     let feed = make_feed(&input(false, None, &[], &repos));
     let repo = &feed.repos[0];
     assert_eq!((repo.operation, repo.branch.as_deref(), repo.step, repo.total), (Some("rebase"), Some("other"), Some(1), Some(3)));
@@ -196,7 +197,7 @@ fn sample() -> Feed {
     let sections = group_pull_requests(&mine, &[], 30, false, now());
     let inbox = [thread("1", "mention", true, "2026-12-15T11:00:00Z")];
     let status = ParsedStatus { branch: Some("main".into()), ..ParsedStatus::default() };
-    let repos = [RepoInput { name: "r", path: "/r", graph: None, status: Some(&status) }];
+    let repos = [RepoInput { name: "r", path: "/r", graph: None, status: Some(&status), failure: None }];
     make_feed(&input(true, Some(&sections), &inbox, &repos))
 }
 
@@ -208,7 +209,7 @@ fn the_text_is_sorted_versioned_and_holds_no_secret() {
     let mut sorted = keys.clone();
     sorted.sort();
     assert_eq!(keys, sorted);
-    assert_eq!(keys, ["generatedAt", "inbox", "login", "needs", "pulls", "repos", "running", "signedIn", "threads", "version"]);
+    assert_eq!(keys, ["activities", "generatedAt", "inbox", "login", "needs", "pulls", "repos", "running", "signedIn", "threads", "version"]);
     assert_eq!(value["version"], VERSION);
     assert_eq!(value["pulls"][0]["checks"], "failure");
     assert_eq!(value["needs"]["changesRequested"], 0);

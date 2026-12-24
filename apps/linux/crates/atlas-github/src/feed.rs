@@ -1,8 +1,11 @@
-//! What the shell reads of the app: a small JSON file with what needs the user and the state of the open repositories. It is the macOS
-//! widget snapshot (version 1, the same key names, sorted) with `running` added. Nothing in it is a secret: no token, no diff, no message.
+//! What the shell reads of the app: a small JSON file with what needs the user, the live activities and the state of the open
+//! repositories. It is the macOS widget snapshot (version 1, the same key names, sorted) with `running`, `activities` and, for each
+//! repository, `files` and `commits` added. No token, no diff and no message body is in it; the file names of the changes and the subjects
+//! of the latest commits are, with a cap on each list, and the file is private to the user.
 
 use serde_json::{Map, Value, json};
 
+use crate::activity::Activity;
 use crate::pull_request::{CheckCounts, ChecksState, ReviewState};
 
 pub const VERSION: u32 = 1;
@@ -49,6 +52,30 @@ pub struct Thread {
     pub url: String,
 }
 
+/// One changed file: `group` is "conflicted", "staged", "changed" or "untracked", `status` the letter git gives it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RepoFile {
+    pub path: String,
+    pub group: &'static str,
+    pub status: char,
+    pub additions: Option<u32>,
+    pub deletions: Option<u32>,
+}
+
+/// One commit of the graph, newest first: `column` and `color` are where and in what palette index its dot is drawn.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RepoCommit {
+    pub hash: String,
+    pub subject: String,
+    pub author: String,
+    /// Seconds since the epoch.
+    pub time: i64,
+    pub refs: Vec<String>,
+    pub column: usize,
+    pub color: i32,
+    pub merge: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Repo {
     pub name: String,
@@ -67,6 +94,9 @@ pub struct Repo {
     pub step: Option<u32>,
     pub total: Option<u32>,
     pub conflicts: Vec<String>,
+    pub files: Vec<RepoFile>,
+    pub commits: Vec<RepoCommit>,
+    pub failure: Option<String>,
     pub pr_number: Option<i64>,
     pub pr_checks: Option<CheckCounts>,
     pub pr_review: Option<ReviewState>,
@@ -83,6 +113,7 @@ pub struct Feed {
     pub pulls: Vec<Pull>,
     pub inbox: Inbox,
     pub threads: Vec<Thread>,
+    pub activities: Vec<Activity>,
     pub repos: Vec<Repo>,
 }
 
@@ -110,6 +141,27 @@ impl Thread {
     }
 }
 
+impl RepoFile {
+    fn to_json(&self) -> Value {
+        let mut map = Map::new();
+        map.insert("path".into(), json!(self.path));
+        map.insert("group".into(), json!(self.group));
+        map.insert("status".into(), json!(self.status.to_string()));
+        put(&mut map, "additions", self.additions);
+        put(&mut map, "deletions", self.deletions);
+        Value::Object(map)
+    }
+}
+
+impl RepoCommit {
+    fn to_json(&self) -> Value {
+        json!({
+            "hash": self.hash, "subject": self.subject, "author": self.author, "time": self.time, "refs": self.refs,
+            "column": self.column, "color": self.color, "merge": self.merge,
+        })
+    }
+}
+
 impl Repo {
     fn to_json(&self) -> Value {
         let mut map = Map::new();
@@ -120,10 +172,13 @@ impl Repo {
         map.insert("changes".into(), json!(self.changes));
         map.insert("staged".into(), json!(self.staged));
         map.insert("conflicts".into(), json!(self.conflicts));
+        map.insert("files".into(), Value::Array(self.files.iter().map(RepoFile::to_json).collect()));
+        map.insert("commits".into(), Value::Array(self.commits.iter().map(RepoCommit::to_json).collect()));
         put(&mut map, "branch", self.branch.as_deref());
         put(&mut map, "headHash", self.head_hash.as_deref());
         put(&mut map, "headSubject", self.head_subject.as_deref());
         put(&mut map, "fetchedAt", self.fetched_at);
+        put(&mut map, "failure", self.failure.as_deref());
         put(&mut map, "operation", self.operation);
         put(&mut map, "step", self.step);
         put(&mut map, "total", self.total);
@@ -156,6 +211,7 @@ impl Feed {
             json!({ "unread": self.inbox.unread, "reviewRequested": self.inbox.review_requested, "ciFailures": self.inbox.ci_failures }),
         );
         map.insert("threads".into(), Value::Array(self.threads.iter().map(Thread::to_json).collect()));
+        map.insert("activities".into(), Value::Array(self.activities.iter().map(Activity::to_json).collect()));
         map.insert("repos".into(), Value::Array(self.repos.iter().map(Repo::to_json).collect()));
         Value::Object(map)
     }

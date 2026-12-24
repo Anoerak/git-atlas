@@ -14,7 +14,7 @@ use atlas_github::feed_write::write_feed;
 use gtk::glib;
 
 use crate::github::{self, State};
-use crate::{inbox, live, pulls, session};
+use crate::{activities, inbox, live, pulls, session, settings};
 
 const HEARTBEAT_SECONDS: u32 = 60;
 const SETTLE: Duration = Duration::from_secs(1);
@@ -37,8 +37,19 @@ fn current(running: bool) -> Feed {
     };
     let sections = pulls::shared().sections();
     let inbox = inbox::shared().items();
+    let (held, kinds) = (activities::held(), settings::shared().shown_kinds());
     live::with_repos(|repos| {
-        make_feed(&FeedInput { running, signed_in, login: login.as_deref(), sections: sections.as_deref(), inbox: &inbox, repos, now_ms: glib::real_time() / 1000 })
+        make_feed(&FeedInput {
+            running,
+            signed_in,
+            login: login.as_deref(),
+            sections: sections.as_deref(),
+            inbox: &inbox,
+            repos,
+            held: &held,
+            kinds: &kinds,
+            now_ms: glib::real_time() / 1000,
+        })
     })
 }
 
