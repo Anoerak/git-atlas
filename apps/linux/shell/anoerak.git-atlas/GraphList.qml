@@ -29,6 +29,19 @@ Item {
     font.pixelSize: Style.font.body
   }
 
+  // The lines of the graph run in a gutter of as many columns as the newest commits use, six at most.
+  readonly property real lane: Style.space(11)
+  readonly property int columns: {
+    var most = 0
+    var commits = root.repo ? root.repo.commits : []
+    for (var i = 0; i < commits.length; i++) {
+      most = Math.max(most, commits[i].column)
+      for (var j = 0; j < commits[i].lanes.length; j++) most = Math.max(most, commits[i].lanes[j].from, commits[i].lanes[j].to)
+    }
+    return Math.min(most, 5) + 1
+  }
+  readonly property real gutter: columns * lane + Style.space(10)
+
   ListView {
     id: view
     anchors.fill: parent
@@ -39,34 +52,72 @@ Item {
     onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
     delegate: ListRow {
+      id: row
       required property var modelData
       required property int index
       width: view.width
       selected: index === root.cursor
       onClicked: { root.cursor = index; root.open() }
 
-      Rectangle {
-        id: dot
-        anchors.left: parent.left
-        anchors.leftMargin: Style.space(10) + Math.min(modelData.column, 5) * Style.space(8)
-        anchors.verticalCenter: parent.verticalCenter
-        width: Style.space(8)
-        height: width
-        radius: width / 2
-        color: root.lanes[modelData.color % root.lanes.length]
-        border.width: modelData.merge ? 2 : 0
-        border.color: pal.text
+      readonly property int shown: Math.min(1, modelData.refs.length)
+      readonly property int extra: modelData.refs.length - shown
+      readonly property real budget: Math.floor(width * 0.38)
+
+      Canvas {
+        id: gutter
+        x: 0
+        width: root.gutter
+        height: row.height
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+          var ctx = getContext("2d")
+          ctx.reset()
+          var h = height, mid = h / 2, w = root.lane
+          function x(column) { return Style.space(5) + Math.min(column, 5) * w + w / 2 }
+          function tone(color) { return root.lanes[Math.abs(color) % root.lanes.length] }
+          ctx.lineWidth = 1.5
+          ctx.lineCap = "round"
+          var segs = modelData.lanes
+          var node = x(modelData.column)
+          for (var i = 0; i < segs.length; i++) {
+            var s = segs[i], a = x(s.from), b = x(s.to)
+            ctx.strokeStyle = tone(s.color)
+            ctx.setLineDash(s.dashed ? [3, 3] : [])
+            ctx.beginPath()
+            if (s.kind === 0) { ctx.moveTo(a, 0); ctx.lineTo(a, h) }
+            else if (s.kind === 1) {
+              ctx.moveTo(a, 0)
+              if (a === b) ctx.lineTo(a, mid); else ctx.bezierCurveTo(a, mid, node, 0, node, mid)
+            } else {
+              ctx.moveTo(a, mid)
+              if (a === b) ctx.lineTo(a, h); else ctx.bezierCurveTo(a, h, b, mid, b, h)
+            }
+            ctx.stroke()
+          }
+          ctx.setLineDash([])
+          ctx.beginPath()
+          ctx.arc(node, mid, modelData.merge ? 3.5 : 4, 0, Math.PI * 2)
+          if (modelData.merge) { ctx.fillStyle = pal.ground; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = tone(modelData.color); ctx.stroke() }
+          else { ctx.fillStyle = tone(modelData.color); ctx.fill() }
+        }
       }
       Row {
         id: refs
         anchors.left: parent.left
-        anchors.leftMargin: Style.space(64)
+        anchors.leftMargin: root.gutter
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.space(4)
         Repeater {
-          model: modelData.refs
-          delegate: Chip { required property string modelData; text: modelData; tint: pal.accent }
+          model: row.shown
+          delegate: Chip {
+            required property int index
+            text: row.modelData.refs[index]
+            tint: pal.accent
+            limit: Math.floor(row.budget / row.shown) - Style.space(4)
+          }
         }
+        Chip { visible: row.extra > 0; text: "+" + row.extra; tint: pal.dim }
       }
       Text {
         anchors.left: refs.right

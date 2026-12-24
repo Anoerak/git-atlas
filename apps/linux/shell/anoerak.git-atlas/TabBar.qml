@@ -37,24 +37,13 @@ Row {
           font.pixelSize: Style.font.body
           font.bold: on
         }
-        Rectangle {
+        CountDot {
           id: badge
           visible: modelData.badge > 0
           anchors.verticalCenter: parent.verticalCenter
-          width: Math.max(Style.space(16), count.implicitWidth + Style.space(8))
-          height: Style.space(16)
-          radius: height / 2
+          value: modelData.badge > 99 ? "99+" : String(modelData.badge)
           color: pal.accent
-          Text {
-            id: count
-            anchors.centerIn: parent
-            textFormat: Text.PlainText
-            text: modelData.badge > 99 ? "99+" : String(modelData.badge)
-            color: Commons.Color.background
-            font.family: Style.font.family
-            font.pixelSize: Style.font.caption
-            font.bold: true
-          }
+          ink: Commons.Color.background
         }
       }
 

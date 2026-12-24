@@ -39,4 +39,17 @@ feed = {
     {"name": "billing", "path": "/work/billing", "branch": "main", "ahead": 0, "behind": 3, "changes": 0, "staged": 0, "headHash": "5be11c0a9d2", "headSubject": "Cache the plan lookups", "fetchedAt": (now - 60) * 1000, "files": [], "commits": []},
   ],
 }
+# The lines of a graph with a branch off and a merge back, and the long names of a repository with bots, as a real one has them.
+T, I, O = 0, 1, 2
+def c(hash, subject, author, ago, refs, column, color, merge, lanes):
+    return {"hash": hash, "subject": subject, "author": author, "time": now - ago, "refs": refs, "column": column, "color": color, "merge": merge, "lanes": lanes}
+feed["repos"][0]["commits"] = [
+    c("70fce41aa01", "Merge branch 'main' into feature/linux/graph-changes-and-settings", "Anorak", 200, ["feature/linux/graph-changes-and-settings", "origin/feature/linux/graph-changes-and-settings", "HEAD"], 0, 0, True, [[O, 0, 0, 0, 0], [O, 0, 1, 1, 0]]),
+    c("a5bf5a2b3c4", "Document the shell widget and what was run for it", "Anorak", 240, [], 0, 0, False, [[I, 0, 0, 0, 0], [T, 1, 1, 1, 0], [O, 0, 0, 0, 0]]),
+    c("cc127c5d5e6", "Add the Omarchy shell widget with its card, checks and install script", "Anorak", 300, [], 0, 0, False, [[I, 0, 0, 0, 0], [T, 1, 1, 1, 0], [O, 0, 0, 0, 0]]),
+    c("d308e14f7a8", "Let the shell start the app through D-Bus", "Anorak", 600, [], 0, 0, False, [[I, 0, 0, 0, 0], [T, 1, 1, 1, 0], [O, 0, 0, 0, 0]]),
+    c("5c01d3a9b10", "Bump sass from 1.89.2 to 1.90.0 in /apps/vscode", "dependabot[bot]", 5 * 3600, ["origin/dependabot/npm_and_yarn/apps/vscode/sass-2.2.0", "origin/dependabot/npm_and_yarn/apps/vscode/types/node-26.6.0", "origin/dependabot/npm_and_yarn/apps/vscode/npm-minor-and-patch"], 2, 2, False, [[T, 0, 0, 0, 0], [T, 1, 1, 1, 0], [O, 2, 2, 2, 0]]),
+    c("bbcbc36e0f1", "Merge pull request #1 from Anoerak/anorak/chore/internal/repository-ci", "Anørak", 5 * 3600, ["main"], 0, 0, True, [[I, 1, 0, 1, 0], [O, 0, 0, 0, 0], [T, 2, 2, 2, 0]]),
+    c("00cde97a1b2", "Pin the time zone of the notification grouping test", "Anorak", 6 * 3600, [], 0, 0, False, [[I, 0, 0, 0, 0], [O, 0, 0, 0, 0]]),
+]
 json.dump(feed, sys.stdout)
