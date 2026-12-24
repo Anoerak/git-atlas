@@ -30,6 +30,14 @@ pub fn diff_text(git: &Git, target: &DiffTarget) -> Result<Option<String>, GitEr
     let mut args = vec!["-c", "core.quotepath=off"];
     match target {
         DiffTarget::Untracked(_) | DiffTarget::Conflicted(_) | DiffTarget::Remote { .. } => return Ok(None),
+        DiffTarget::Range { base, head, .. } => {
+            if !is_revision(base) || head.as_deref().is_some_and(|head| !is_revision(head)) {
+                return Err(refused("diff", base));
+            }
+            args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", base]);
+            args.extend(head.as_deref());
+            args.push("--");
+        }
         DiffTarget::Staged(_) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--cached", "--"]),
         DiffTarget::Unstaged(_) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--"]),
         DiffTarget::Commit { hash, parent, .. } => {

@@ -3,6 +3,8 @@
 //! started with GIT_TERMINAL_PROMPT=0 by `Git`, so a remote that needs a password fails instead of waiting for one.
 
 use crate::action_error::ActionError;
+pub use crate::action_support::current_branch;
+use crate::action_support::{guard_conflicts, network, require_branch, said};
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
 
@@ -28,48 +30,12 @@ pub enum CombineHow {
     Rebase,
 }
 
-// No timeout: a connection, a hook or a large pack may take as long as it takes, and closing the window cancels the run. The
-// messages are English because the code reads them (a conflict, a rejected push).
-fn network() -> RunOptions {
-    RunOptions { timeout: None, english: true, ..RunOptions::default() }
-}
-
-fn said(error: &GitError, needles: &[&str]) -> bool {
-    let text = format!("{}\n{}", error.stderr, error.stdout).to_lowercase();
-    needles.iter().any(|needle| text.contains(needle))
-}
-
 // A line such as " ! [rejected]        main -> main (fetch first)" in what the push printed.
 fn rejected(error: &GitError) -> bool {
     [error.stderr.as_str(), error.stdout.as_str()]
         .iter()
         .flat_map(|text| text.lines())
         .any(|line| line.trim_start().strip_prefix('!').is_some_and(|rest| rest.trim_start().starts_with("[rejected]")))
-}
-
-// Merge, rebase, cherry-pick and revert report conflicts on stdout with a non-zero exit.
-fn is_conflict(error: &GitError) -> bool {
-    said(error, &["conflict", "automatic merge failed", "could not apply"])
-}
-
-fn guard_conflicts<T>(label: &str, step: impl FnOnce() -> Result<T, GitError>) -> Result<T, ActionError> {
-    step().map_err(|error| {
-        if is_conflict(&error) {
-            ActionError::refused(format!(
-                "{label} stopped on conflicts. Resolve them in the Changes page and commit; to give up, run git merge --abort or git rebase --abort in a terminal."
-            ))
-        } else {
-            error.into()
-        }
-    })
-}
-
-pub fn current_branch(git: &Git) -> Option<String> {
-    git.probe(&["symbolic-ref", "--short", "-q", "HEAD"]).map(|name| name.trim().to_string()).filter(|name| !name.is_empty())
-}
-
-fn require_branch(git: &Git, doing: &str) -> Result<String, ActionError> {
-    current_branch(git).ok_or_else(|| ActionError::refused(format!("Check out a branch before {doing}.")))
 }
 
 /// The upstream of the branch checked out, such as `origin/main`.
