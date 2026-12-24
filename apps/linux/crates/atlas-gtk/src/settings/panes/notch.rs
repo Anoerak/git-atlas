@@ -1,5 +1,5 @@
-//! The Notch pane: what the Git Atlas widget in the Omarchy bar shows. The widget is a plugin of the shell that reads the feed Git
-//! Atlas writes (see `crate::feed`); this pane only chooses which live activities go into that feed.
+//! The Notch pane: what the Git Atlas widget in the bar shows. The widget (a plugin of the Omarchy shell, a Plasma widget or a GNOME
+//! Shell extension) reads the feed Git Atlas writes (see `crate::feed`); this pane only chooses which live activities go into that feed.
 
 use adw::prelude::*;
 use atlas_github::activity::Kind;
@@ -15,7 +15,7 @@ const KINDS: [(Kind, &str, &str); 5] = [
     (Kind::ReviewRequested, "Review requested", "Shows for 6 seconds"),
 ];
 
-const WIDGET: &str = "The widget is a plugin of the Omarchy shell, in shell/anoerak.git-atlas in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.";
+const WIDGET: &str = "The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.";
 
 pub fn page(settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
     let widget = adw::PreferencesGroup::builder().title("Bar widget").description(WIDGET).build();

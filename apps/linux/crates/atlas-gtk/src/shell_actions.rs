@@ -67,5 +67,15 @@ pub fn register(ctx: &Ctx) {
             move |_: &adw::Application, _, _| some_window(&ctx).present()
         })
         .build();
-    ctx.app.add_action_entries([stage, commit, thread, open_settings, open_repository]);
+    let page = |name: &'static str, window_action: &'static str| {
+        let ctx = ctx.clone();
+        gio::ActionEntry::builder(name)
+            .activate(move |_: &adw::Application, _, _| {
+                let window = some_window(&ctx);
+                window.present();
+                gio::prelude::ActionGroupExt::activate_action(&window, window_action, None);
+            })
+            .build()
+    };
+    ctx.app.add_action_entries([stage, commit, thread, open_settings, open_repository, page("open-pulls", "go-needs-you"), page("open-inbox", "go-inbox")]);
 }
