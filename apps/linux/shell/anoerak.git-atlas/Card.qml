@@ -1,0 +1,255 @@
+import QtQuick
+import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
+import "Model.js" as Model
+
+// The card: the repository and its state at the top, what is going on, four tabs, and the keys at the foot. Every change it asks
+// for goes to Git Atlas as a `gapplication action`, so the app stays the one that does the work and checks what it is asked.
+PanelKeyCatcher {
+  id: root
+
+  property var feed: null
+  property bool live: false
+  property string tab: "Changes"
+  property string repoPath: ""
+  property bool menuOpen: false
+  property double now: Date.now()
+  property bool returned: false
+
+  readonly property var repo: Model.pickRepo(feed, repoPath)
+  readonly property bool away: !live || !feed
+  readonly property var tabs: Model.TABS.map(function (name) { return { name: name, badge: Model.badge(feed, name, repo) } })
+  // The lists, for tests that drive the card without a keyboard.
+  readonly property alias changesView: changes
+  readonly property var list: tab === "Graph" ? graph : tab === "Changes" ? changes : tab === "Pulls" ? pulls : inbox
+
+  signal run(var argv)
+  signal dismissed()
+
+  blocked: changes.typing
+  implicitWidth: Style.space(600)
+  implicitHeight: Style.space(500)
+
+  function cycleTab(step) {
+    var at = Model.TABS.indexOf(tab)
+    tab = Model.TABS[(at + step + Model.TABS.length) % Model.TABS.length]
+  }
+  function nextRepo() {
+    if (!feed || feed.repos.length < 2) return
+    var at = 0
+    for (var i = 0; i < feed.repos.length; i++) if (repo && feed.repos[i].path === repo.path) at = i
+    repoPath = feed.repos[(at + 1) % feed.repos.length].path
+  }
+  // Something shown in the app: the card has done its part and gets out of the way.
+  function show(argv) {
+    if (!argv) return
+    root.run(argv)
+    root.dismissed()
+  }
+  function pickedFromMenu(name) {
+    menuOpen = false
+    if (name === "quit") root.run(Model.plainArgs("quit"))
+    else if (name === "settings") show(Model.plainArgs("open-settings"))
+    else if (name === "repository") show(Model.plainArgs("open-repository"))
+    else show(Model.startArgs())
+  }
+
+  Tones { id: pal }
+
+  Timer {
+    interval: 30000
+    repeat: true
+    running: root.visible && !root.away
+    onTriggered: root.now = Date.now()
+  }
+
+  onMoveRequested: function(dx, dy) {
+    if (menuOpen) return
+    if (dx !== 0) cycleTab(dx)
+    else if (list.count > 0) list.cursor = Math.max(0, Math.min(list.count - 1, list.cursor + dy))
+  }
+  onTabRequested: function(direction) { cycleTab(direction) }
+  onCloseRequested: { if (menuOpen) menuOpen = false; else dismissed() }
+  onReturnRequested: returned = true
+  onActivateRequested: function(modifiers) {
+    var enter = returned
+    returned = false
+    if (away || menuOpen) return
+    if (tab === "Changes" && !enter) changes.toggle()
+    else list.open()
+  }
+  onTextKey: function(text, modifiers) {
+    if (modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || away) return
+    if (text >= "1" && text <= "4") tab = Model.TABS[Number(text) - 1]
+    else if (text === "c") { tab = "Changes"; Qt.callLater(changes.focusMessage) }
+    else if (text === "s" && tab === "Changes") changes.toggle()
+    else if (text === "a" && tab === "Changes") changes.stageAll(true)
+    else if (text === "A" && tab === "Changes") changes.stageAll(false)
+    else if (text === "d" && tab === "Inbox") inbox.done(false)
+    else if (text === "m" && tab === "Inbox") inbox.done(true)
+    else if (text === "r") nextRepo()
+    else if (text === "o") list.open()
+  }
+
+  Column {
+    id: top
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    spacing: Style.space(8)
+
+    Item {
+      width: parent.width
+      height: Style.space(26)
+
+      Chip {
+        id: repoChip
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "app"
+        tint: root.away ? pal.muted : pal.accent
+        text: root.away ? "Git Atlas" : (root.repo ? root.repo.name + (root.repo.branch ? " · " + root.repo.branch : "") : "Git Atlas")
+        onClicked: root.nextRepo()
+      }
+      Text {
+        anchors.left: repoChip.right
+        anchors.leftMargin: Style.space(8)
+        anchors.verticalCenter: parent.verticalCenter
+        visible: !root.away && !!root.feed && root.feed.repos.length > 1
+        textFormat: Text.PlainText
+        text: root.feed ? root.feed.repos.length + " repositories · r switches" : ""
+        color: pal.faint
+        font.family: Style.font.family
+        font.pixelSize: Style.font.caption
+      }
+      Chip {
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "more"
+        strong: root.menuOpen
+        tint: pal.dim
+        onClicked: root.menuOpen = !root.menuOpen
+      }
+    }
+
+    Text {
+      width: parent.width
+      textFormat: Text.PlainText
+      text: root.away ? "Git Atlas is not running" : Model.statusLine(root.tab, root.feed, root.repo, root.now)
+      elide: Text.ElideRight
+      color: pal.dim
+      font.family: Style.font.family
+      font.pixelSize: Style.font.bodySmall
+    }
+
+    Flow {
+      width: parent.width
+      spacing: Style.space(6)
+      visible: !root.away && !!root.feed && root.feed.activities.length > 0
+      Repeater {
+        model: root.feed ? root.feed.activities : []
+        delegate: Chip {
+          required property var modelData
+          strong: true
+          icon: modelData.icon
+          count: modelData.count
+          tint: pal.tint(modelData.tint)
+          text: modelData.title + (modelData.subtitle ? " · " + modelData.subtitle : "")
+          onClicked: root.show(Model.activityArgs(modelData))
+        }
+      }
+    }
+
+    TabBar {
+      visible: !root.away
+      tabs: root.tabs
+      current: root.tab
+      onPicked: function(name) { root.tab = name }
+    }
+  }
+
+  Item {
+    id: body
+    anchors.top: top.bottom
+    anchors.topMargin: Style.space(8)
+    anchors.bottom: hints.top
+    anchors.bottomMargin: Style.space(4)
+    anchors.left: parent.left
+    anchors.right: parent.right
+    clip: true
+
+    Column {
+      visible: root.away
+      anchors.centerIn: parent
+      spacing: Style.space(10)
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        textFormat: Text.PlainText
+        text: "Start Git Atlas to see its repositories here"
+        color: pal.dim
+        font.family: Style.font.family
+        font.pixelSize: Style.font.body
+      }
+      Chip {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: "Start Git Atlas"
+        strong: true
+        tint: pal.accent
+        onClicked: root.run(Model.startArgs())
+      }
+    }
+
+    GraphList {
+      id: graph
+      visible: !root.away && root.tab === "Graph"
+      anchors.fill: parent
+      repo: root.repo
+      now: root.now
+      onRun: function(argv) { root.run(argv) }
+      onShow: function(argv) { root.show(argv) }
+    }
+    ChangesList {
+      id: changes
+      visible: !root.away && root.tab === "Changes"
+      anchors.fill: parent
+      repo: root.repo
+      onRun: function(argv) { root.run(argv) }
+      onShow: function(argv) { root.show(argv) }
+      onLeave: root.forceActiveFocus()
+    }
+    PullsList {
+      id: pulls
+      visible: !root.away && root.tab === "Pulls"
+      anchors.fill: parent
+      feed: root.feed
+      onRun: function(argv) { root.run(argv) }
+      onShow: function(argv) { root.show(argv) }
+    }
+    InboxList {
+      id: inbox
+      visible: !root.away && root.tab === "Inbox"
+      anchors.fill: parent
+      feed: root.feed
+      onRun: function(argv) { root.run(argv) }
+      onShow: function(argv) { root.show(argv) }
+    }
+  }
+
+  Hints {
+    id: hints
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    tab: root.tab
+    away: root.away
+  }
+
+  OptionsMenu {
+    visible: root.menuOpen
+    z: 10
+    anchors.top: parent.top
+    anchors.topMargin: Style.space(30)
+    anchors.right: parent.right
+    onPicked: function(name) { root.pickedFromMenu(name) }
+  }
+}
