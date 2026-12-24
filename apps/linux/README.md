@@ -7,7 +7,11 @@ Omarchy, started from the launcher like any app. Fedora second. [PLAN.md](PLAN.m
 **Status: early, not the app.** A window that shows the first 100 commits of one repository as a graph table ("Show more commits" adds
 500): lanes and nodes, branch, tag and stash badges, author, hash and age, and the uncommitted row first, in the colours of the current
 Omarchy theme. A sidebar lists the branches, remotes, tags and stashes; pressing one shows its commit, and a branch can be kept in
-focus so that the rest of the graph fades. The lanes and the focus are compared with the VS Code extension's own code. The window
+focus so that the rest of the graph fades. Branch, remote branch and tag names are a tree cut at their slashes (`anørak`, `feature`,
+`linux`, then the name): a folder opens and closes with a click, Return or Space, or with Right and Left on the keyboard, Left on a name goes
+up to its folder, and a folder that holds the branch checked out carries the accent so that a closed one still says where it is. The
+folders you closed stay closed when the list is read again. The eye at the end of the Branches heading leaves out the branches merged into the one
+checked out (kept in the settings, and the heading says "1 of 4" while some are hidden). The lanes and the focus are compared with the VS Code extension's own code. The window
 follows the repository: it reads it again about 0.3 s after a file, a commit or a branch changes. The Changes page lists the files that
 differ in four groups (conflicts, staged, changes, untracked) as a folder tree or a flat list, and a panel under it shows the diff of
 the file you open, inline or side by side, and stays on that file as the repository changes. Files are staged and unstaged (a button
@@ -80,12 +84,17 @@ tools/private-keyring.sh cargo test -p atlas-gtk github::secret -- --include-ign
 ```
 
 The window follows the current Omarchy theme (palette and light or dark) and changes live when the theme is switched; without
-Omarchy's state folder it takes the colours of the macOS app on libadwaita's backgrounds. One process and one window per repository. `git-atlas /path` opens that repository, or brings its window forward when it is already open
-(a folder inside a repository counts as that repository). Started again without an argument it brings a window forward; started first
-without one, it opens the repositories that were open before and the current folder when that is a repository root, and with none of
-them it asks for a folder. The repositories that have a window are kept in `$XDG_STATE_HOME/git-atlas/session` (usually
-`~/.local/state/git-atlas/session`): closing a window takes its repository out of the list while another one is open, the last one closed
-stays, and Quit (Ctrl+Q, or in the main menu) keeps all of them. A folder that is no longer a repository is dropped at the next start.
+Omarchy's state folder it takes the colours of the macOS app on libadwaita's backgrounds. One process, and a window holds several repositories: the sidebar lists them under "Repositories" with their number of changes, and each
+one keeps its own graph, changes, commit message, selection and reader while another is shown. `git-atlas /path` opens that repository in
+the window you are in, or shows it when a window has it already (a folder inside a repository counts as that repository). Ctrl+O asks
+for a folder, Ctrl+N opens another window, Ctrl+Page Down and Ctrl+Page Up go to the next and the previous repository of the window, and
+a right click, the Menu key or Shift+F10 on a row of the list offers "Remove from Git Atlas", which leaves the folder alone. Started
+again without an argument it brings a window forward; started first without one, it opens the windows that were open before with their
+repositories and the current folder when that is a repository root, and with none of them it asks for a folder. They are kept in
+`$XDG_STATE_HOME/git-atlas/session` (usually `~/.local/state/git-atlas/session`): one block of paths per window, a blank line between
+them, a star on the repository that was shown. Closing a window takes it out of the file while another window is open, the last one
+closed stays, and Quit (Ctrl+Q, or in the main menu) keeps all of them. A folder that is no longer a repository is dropped at the next
+start. A file written before windows held several repositories reads as one window.
 
 The app ends with its last window, unless Settings, General has "Keep running when the last window closes" on. `git-atlas --background`
 starts without a window and restores nothing; it stays up until Quit, or until a window has been opened and closed (then that setting
@@ -161,7 +170,13 @@ the one of the desktop it runs on (Omarchy, KDE, GNOME), unless it is given `--n
   status line, the activities, and four tabs: Graph (the lanes, the branch labels), Changes (stage, unstage, a commit box with Amend),
   Pulls and Inbox (Done, Mute). Keys in the card: arrows or j and k to move, h and l or Tab to change tab, 1 to 4 for a tab, Space to
   stage or unstage, Return to open the row in Git Atlas, a and A to stage and unstage all, c for the commit box, d and m in the inbox, r
-  for the next repository, Esc to close. A right click on the widget starts Git Atlas. `install.sh` copies the plugin into
+  for the next repository, Esc to close. A repository and branch name that is too long is cut in the middle, and rolls sideways while the
+  pointer is over it, as the macOS notch does. Resting the pointer on a part of a row gives a tooltip: on a pull request row the checks
+  icon (the state of the checks and of the review), the number (the repository), the title (the whole title, who opened it, when it was
+  updated) and the repository with its author; on an inbox row the dot, the title and the reason; on a pill its icon, its count (files in
+  conflict, or checks finished of all) and its text; the menu button, the Done and Mute buttons (with their keys) and the repository chip
+  have one too. The pills of the activities (a rebase, checks running on a pull request) keep to the card
+  in the same way, however long the title of the pull request is. A right click on the widget starts Git Atlas. `install.sh` copies the plugin into
   `~/.config/omarchy/plugins` and, the first time, puts it on the bar next to the clock; later runs leave the bar alone.
 - **Plasma 6** (`shell/plasma/dev.gitatlas.widget`, Bazzite and Fedora KDE). A panel icon with the count and a popup with the same four
   tabs and the same actions. `shell/plasma/install.sh` uses `kpackagetool6`; adding it to a panel is Add Widgets in Plasma.
@@ -198,7 +213,10 @@ Plasma modules, and the extension is read and parsed, not run. The text of all t
 ## Updating
 
 A new version is installed by running `tools/install-user.sh` again, or by the package manager once there is a package. Nothing is left
-stale: the install asks the Omarchy shell to reload its plugins, and a running Git Atlas notices that its file was replaced (Linux marks
+stale: the install updates the Omarchy plugin file by file and, when it changed a widget the shell already runs, restarts the shell with
+Omarchy's own `omarchy-restart-shell` (a running shell keeps the QML files it loaded, and its plugin reload does not refresh a file that
+another file imports, so only a new shell shows the update; with nothing changed nothing restarts, and `--no-restart` leaves the shell
+running and says the command). A running Git Atlas notices that its file was replaced (Linux marks
 the running binary as deleted). With no window open it starts the new version by itself, within about 35 seconds, in the same mode, which
 brings the tray icon and the feed back as the new version's. With a window open it does not close anything: each window shows "Git Atlas
 was updated. Restart to use the new version." with a Restart button, and `gapplication action dev.gitatlas.GitAtlas restart` does the same
