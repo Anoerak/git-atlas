@@ -30,7 +30,7 @@ ShellRoot {
 
   FloatingWindow {
     implicitWidth: 1260
-    implicitHeight: 1700
+    implicitHeight: 2200
     color: Commons.Color.background
     Rectangle { id: canvas; anchors.fill: parent; color: Commons.Color.background }
   }
@@ -90,11 +90,22 @@ ShellRoot {
       { tab: "Changes" }, { tab: "Graph" },
       { tab: "Pulls" }, { tab: "Inbox" },
       { tab: "Changes", away: true }, { tab: "Changes", menuOpen: true },
+      // The menu of a row: on a pull request, and on a file (opened a moment later, when the rows are there).
+      { tab: "Pulls", rowMenu: 1 }, { tab: "Changes", rowMenu: 1 },
     ]
+    root.withMenu = []
     for (var i = 0; i < shown.length; i++) {
       var f = frame.createObject(canvas, { x: 20 + (i % 2) * 540, y: 240 + Math.floor(i / 2) * 460 })
       var props = { width: Style.space(600), height: Style.space(500), feed: shown[i].away ? null : root.parsed, live: !shown[i].away, tab: shown[i].tab, menuOpen: !!shown[i].menuOpen }
-      make("file://__PLUGIN__/Card.qml", f.slot, props)
+      var card = make("file://__PLUGIN__/Card.qml", f.slot, props)
+      if (shown[i].rowMenu !== undefined) root.withMenu.push({ card: card, row: shown[i].rowMenu })
+    }
+  }
+  property var withMenu: []
+  function menus() {
+    for (var i = 0; i < withMenu.length; i++) {
+      withMenu[i].card.list.cursor = withMenu[i].row
+      withMenu[i].card.openMenuOfCursor()
     }
   }
 
@@ -104,6 +115,7 @@ ShellRoot {
     running: true
     onTriggered: {
       if (root.step === 0) { root.bars(); root.cards() }
+      else if (root.step === 2) root.menus()
       else if (root.step === 3) root.checks()
       else if (root.step === 4) {
         canvas.grabToImage(function(result) {

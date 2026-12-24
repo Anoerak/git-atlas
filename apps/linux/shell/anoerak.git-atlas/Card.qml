@@ -14,14 +14,26 @@ PanelKeyCatcher {
   property string tab: "Changes"
   property string repoPath: ""
   property bool menuOpen: false
+  // The menu of a row: the entries it was opened with and where the row is, in the card's own coordinates.
+  property bool rowMenuOpen: false
+  property var rowMenuEntries: []
+  property real rowMenuTop: 0
+  property real rowMenuBottom: 0
   property double now: Date.now()
   property bool returned: false
 
   readonly property var repo: Model.pickRepo(feed, repoPath)
+  readonly property var operation: Model.operationView(feed, repo)
+  // The pills of what is going on, without the stopped operation of the repository shown: the block below says all of it.
+  readonly property var lead: Model.leadView(pills)
+  readonly property var pills: feed ? feed.activities.filter(function (item) { return !(item.kind === "operation" && operation && item.repoPath === repo.path) }) : []
   readonly property bool away: !live || !feed
   readonly property var tabs: Model.TABS.map(function (name) { return { name: name, badge: Model.badge(feed, name, repo) } })
   // The lists, for tests that drive the card without a keyboard.
   readonly property alias changesView: changes
+  readonly property alias operationBlock: opBlock
+  readonly property alias activityBlock: leadBlock
+  readonly property alias rowMenu: rowMenu
   readonly property var list: tab === "Graph" ? graph : tab === "Changes" ? changes : tab === "Pulls" ? pulls : inbox
 
   signal run(var argv)
@@ -29,7 +41,8 @@ PanelKeyCatcher {
 
   blocked: changes.typing
   implicitWidth: Style.space(600)
-  implicitHeight: Style.space(500)
+  // The lists keep their room when a block shows above the tabs: the card grows by the height of the blocks, up to a limit.
+  implicitHeight: Math.min(Style.space(780), Style.space(500) + opBlock.implicitHeight + leadBlock.implicitHeight + (opBlock.visible ? Style.space(8) : 0) + (leadBlock.visible ? Style.space(8) : 0))
 
   function cycleTab(step) {
     var at = Model.TABS.indexOf(tab)
@@ -47,6 +60,28 @@ PanelKeyCatcher {
     root.run(argv)
     root.dismissed()
   }
+  function openRowMenu(entries, top, bottom) {
+    if (away || !entries || !entries.length) return
+    menuOpen = false
+    rowMenuEntries = entries
+    rowMenuTop = top
+    rowMenuBottom = bottom
+    rowMenuOpen = true
+  }
+  function closeRowMenu() { rowMenuOpen = false }
+  // The menu of the row under the cursor of the tab on show.
+  function openMenuOfCursor() {
+    if (away) return
+    if (rowMenuOpen) { closeRowMenu(); return }
+    list.openMenu()
+  }
+  // What an entry does: something shown in the app gets the card out of the way, the rest runs and the card stays.
+  function pickedFromRow(entry) {
+    closeRowMenu()
+    if (!entry || !entry.argv) return
+    if (entry.show) root.show(entry.argv)
+    else root.run(entry.argv)
+  }
   function pickedFromMenu(name) {
     menuOpen = false
     if (name === "quit") root.run(Model.plainArgs("quit"))
@@ -57,6 +92,13 @@ PanelKeyCatcher {
 
   Tones { id: pal }
 
+  onVisibleChanged: if (!visible) { rowMenuOpen = false; menuOpen = false }
+  // The Menu key: the specific key signal comes before the catcher's own `pressed`, so this does not touch its keys.
+  Keys.onMenuPressed: function(event) {
+    if (blocked || away) { event.accepted = false; return }
+    openMenuOfCursor()
+  }
+
   Timer {
     interval: 30000
     repeat: true
@@ -65,23 +107,27 @@ PanelKeyCatcher {
   }
 
   onMoveRequested: function(dx, dy) {
+    if (rowMenuOpen) { if (dy !== 0) rowMenu.move(dy); return }
     if (menuOpen) return
     if (dx !== 0) cycleTab(dx)
     else if (list.count > 0) list.cursor = Math.max(0, Math.min(list.count - 1, list.cursor + dy))
   }
-  onTabRequested: function(direction) { cycleTab(direction) }
-  onCloseRequested: { if (menuOpen) menuOpen = false; else dismissed() }
+  onTabRequested: function(direction) { if (!rowMenuOpen) cycleTab(direction) }
+  onCloseRequested: { if (rowMenuOpen) closeRowMenu(); else if (menuOpen) menuOpen = false; else dismissed() }
   onReturnRequested: returned = true
   onActivateRequested: function(modifiers) {
     var enter = returned
     returned = false
+    if (rowMenuOpen) { rowMenu.pick(); return }
     if (away || menuOpen) return
     if (tab === "Changes" && !enter) changes.toggle()
     else list.open()
   }
   onTextKey: function(text, modifiers) {
     if (modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || away) return
-    if (text >= "1" && text <= "4") tab = Model.TABS[Number(text) - 1]
+    if (rowMenuOpen) { if (text === ".") closeRowMenu(); return }
+    if (text === ".") openMenuOfCursor()
+    else if (text >= "1" && text <= "4") tab = Model.TABS[Number(text) - 1]
     else if (text === "c") { tab = "Changes"; Qt.callLater(changes.focusMessage) }
     else if (text === "s" && tab === "Changes") changes.toggle()
     else if (text === "a" && tab === "Changes") changes.stageAll(true)
@@ -177,9 +223,9 @@ PanelKeyCatcher {
       id: activityFlow
       width: parent.width
       spacing: Style.space(6)
-      visible: !root.away && !!root.feed && root.feed.activities.length > 0
+      visible: !root.away && root.pills.length > 0
       Repeater {
-        model: root.feed ? root.feed.activities : []
+        model: root.pills
         // A pull request's title can be as long as it likes: the pill keeps to the card and rolls while the pointer is on it.
         delegate: Chip {
           required property var modelData
@@ -198,6 +244,23 @@ PanelKeyCatcher {
           onClicked: root.show(Model.activityArgs(modelData))
         }
       }
+    }
+
+    OperationBlock {
+      id: opBlock
+      objectName: "operationBlock"
+      width: parent.width
+      view: root.away ? null : root.operation
+      onContinueRequested: root.run(Model.continueArgs(root.operation.repoPath))
+      onAbortRequested: root.show(Model.abortArgs(root.operation.repoPath))
+    }
+
+    ActivityBlock {
+      id: leadBlock
+      objectName: "activityBlock"
+      width: parent.width
+      view: root.away ? null : root.lead
+      onOpened: function(argv) { root.show(argv) }
     }
 
     TabBar {
@@ -250,6 +313,7 @@ PanelKeyCatcher {
       now: root.now
       onRun: function(argv) { root.run(argv) }
       onShow: function(argv) { root.show(argv) }
+      onMenuRequested: function(entries, top, bottom) { root.openRowMenu(entries, body.y + top, body.y + bottom) }
     }
     ChangesList {
       id: changes
@@ -258,6 +322,7 @@ PanelKeyCatcher {
       repo: root.repo
       onRun: function(argv) { root.run(argv) }
       onShow: function(argv) { root.show(argv) }
+      onMenuRequested: function(entries, top, bottom) { root.openRowMenu(entries, body.y + top, body.y + bottom) }
       onLeave: root.forceActiveFocus()
     }
     PullsList {
@@ -267,6 +332,7 @@ PanelKeyCatcher {
       feed: root.feed
       onRun: function(argv) { root.run(argv) }
       onShow: function(argv) { root.show(argv) }
+      onMenuRequested: function(entries, top, bottom) { root.openRowMenu(entries, body.y + top, body.y + bottom) }
     }
     InboxList {
       id: inbox
@@ -275,6 +341,7 @@ PanelKeyCatcher {
       feed: root.feed
       onRun: function(argv) { root.run(argv) }
       onShow: function(argv) { root.show(argv) }
+      onMenuRequested: function(entries, top, bottom) { root.openRowMenu(entries, body.y + top, body.y + bottom) }
     }
   }
 
@@ -285,6 +352,32 @@ PanelKeyCatcher {
     anchors.right: parent.right
     tab: root.tab
     away: root.away
+    menu: root.rowMenuOpen
+  }
+
+  // A press anywhere but on the menu closes it, and goes no further: the press is taken here and the menu closes on its release, so
+  // that what is under the pointer never sees the click.
+  MouseArea {
+    visible: root.rowMenuOpen
+    anchors.fill: parent
+    z: 9
+    acceptedButtons: Qt.AllButtons
+    onReleased: root.closeRowMenu()
+  }
+  RowMenu {
+    id: rowMenu
+    objectName: "rowMenu"
+    visible: root.rowMenuOpen
+    z: 10
+    entries: root.rowMenuEntries
+    x: Math.max(Style.space(8), Math.min(root.width - width - Style.space(8), Style.space(56)))
+    // Under the row, or over it when the foot of the card would cut the menu.
+    y: {
+      var below = root.rowMenuBottom + Style.space(2)
+      if (below + height <= hints.y - Style.space(2)) return below
+      return Math.max(Style.space(4), root.rowMenuTop - height - Style.space(2))
+    }
+    onPicked: function(entry) { root.pickedFromRow(entry) }
   }
 
   OptionsMenu {

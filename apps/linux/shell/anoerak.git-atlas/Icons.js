@@ -14,6 +14,8 @@ var PATHS = {
   failed: circle(12, 12, 9) + "M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6",
   dotted: "M12 3h.6M18.4 5.6h.6M21 12h-.6M18.4 18.4h.6M12 21h.6M5.6 18.4h.6M3 12h.6M5.6 5.6h.6",
   push: "M12 19V5M5 12l7-7 7 7",
+  pull: "M12 5v14M5 12l7 7 7-7",
+  fetch: "M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4",
   review: circle(12, 8, 4) + "M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5",
   merged: circle(18, 18, 3) + circle(6, 6, 3) + "M6 21V9a9 9 0 0 0 9 9",
   more: circle(5, 12, 1) + circle(12, 12, 1) + circle(19, 12, 1),

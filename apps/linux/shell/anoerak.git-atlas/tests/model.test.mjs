@@ -169,7 +169,7 @@ test("a click on an activity asks for the changes, the graph or an https page, a
 test("every icon the feed can name has a path and an unknown name falls back to the app's", () => {
   const icons = { exports: {} }
   vm.runInNewContext(readFileSync(join(here, "..", "Icons.js"), "utf8").replace(/^\.pragma library\n/, ""), { module: icons })
-  for (const name of ["app", "operation", "checks", "passed", "failed", "dotted", "push", "review", "merged", "more", "check", "mute"]) {
+  for (const name of ["app", "operation", "checks", "passed", "failed", "dotted", "push", "pull", "fetch", "review", "merged", "more", "check", "mute"]) {
     assert.ok(icons.exports.path(name).length > 10, name)
   }
   assert.equal(icons.exports.path("bogus"), icons.exports.path("app"))
@@ -254,4 +254,174 @@ test("the tooltips of a pill say what its icon and count mean", () => {
   assert.equal(stopped.text, "Rebase stopped")
   assert.equal(M.activityTips({ kind: "push", title: "Pushing", subtitle: "main", repo: "r", count: undefined, body: {} }).count, "")
   assert.equal(M.activityTips({ kind: "unknown", title: "Something", subtitle: "", repo: "", body: {} }).icon, "Something")
+})
+
+const stoppedRepo = (extra = {}) => ({ name: "harbor", path: "/work/harbor", operation: "rebase", step: 2, total: 5, conflicts: ["src/client.rs", "README.md"], ...extra })
+const stoppedFeed = (repo, body = {}) => M.parseFeed(feedText({
+  repos: [repo],
+  activities: [{ id: "op", kind: "operation", repoPath: repo.path, title: "Rebase stopped", body: { onto: "main", stoppedHash: "f05b48d", stoppedSubject: "Add the retry budget", ...body } }],
+}))
+
+test("the card shows nothing for a repository where nothing is stopped", () => {
+  const feed = M.parseFeed(feedText({ repos: [{ name: "r", path: "/r" }] }))
+  assert.equal(M.operationView(feed, feed.repos[0]), null)
+  assert.equal(M.operationView(null, null), null)
+})
+
+test("a rebase stopped on a conflict shows its steps, the commit, the files and no way to continue", () => {
+  const feed = stoppedFeed(stoppedRepo())
+  const view = M.operationView(feed, feed.repos[0])
+  assert.equal(view.title, "A rebase is in progress")
+  same(view.segments, ["done", "stuck", "todo", "todo", "todo"])
+  assert.equal(view.stuck, true)
+  assert.equal(view.canContinue, false)
+  assert.equal(view.stoppedHash, "f05b48d")
+  assert.equal(view.stoppedSubject, "Add the retry budget")
+  assert.equal(view.detail, "Step 2 of 5, onto main. 2 files in conflict. Resolve them in your editor, then stage them.")
+  same(view.files, [{ path: "src/client.rs", name: "client.rs", dir: "src" }, { path: "README.md", name: "README.md", dir: "" }])
+  assert.equal(view.more, 0)
+})
+
+test("once the files are staged the step is the current one and Continue is open", () => {
+  const feed = stoppedFeed(stoppedRepo({ conflicts: [] }))
+  const view = M.operationView(feed, feed.repos[0])
+  same(view.segments, ["done", "now", "todo", "todo", "todo"])
+  assert.equal(view.canContinue, true)
+  assert.equal(view.detail, "Step 2 of 5, onto main. No file is in conflict.")
+})
+
+test("only five files show and the rest are counted; a merge has no steps", () => {
+  const paths = Array.from({ length: 9 }, (_, n) => "f" + n + ".txt")
+  const feed = stoppedFeed(stoppedRepo({ operation: "merge", step: 0, total: 0, conflicts: paths }))
+  const view = M.operationView(feed, feed.repos[0])
+  assert.equal(view.files.length, 5)
+  assert.equal(view.more, 4)
+  same(view.segments, [])
+  assert.equal(view.fraction, 0)
+  assert.equal(view.title, "A merge is in progress")
+  assert.equal(view.detail, "9 files in conflict. Resolve them in your editor, then stage them.")
+})
+
+test("a long rebase is one bar, and a bad body is cut or ignored", () => {
+  const feed = stoppedFeed(stoppedRepo({ step: 61, total: 120 }), { onto: 5, stoppedSubject: "s".repeat(400), stoppedHash: { no: 1 } })
+  const view = M.operationView(feed, feed.repos[0])
+  same(view.segments, [])
+  assert.equal(view.fraction, 0.5)
+  assert.equal(view.stoppedHash, "")
+  assert.ok(view.stoppedSubject.length <= 120)
+  assert.ok(!view.detail.includes("onto"))
+})
+
+test("Continue and Abort ask the app by action with the folder as plain data", () => {
+  same(M.continueArgs("/work/har bor"), ["gapplication", "action", "dev.gitatlas.GitAtlas", "continue-operation", '"/work/har bor"'])
+  assert.equal(M.abortArgs('/w/"x"')[3], "abort-operation")
+  assert.equal(M.abortArgs('/w/"x"')[4], '"/w/\\"x\\""')
+})
+
+test("a stopped step is told from a done one by its word", () => {
+  same(M.segmentStates(1, 3, false), ["now", "todo", "todo"])
+  same(M.segmentStates(3, 3, true), ["done", "done", "stuck"])
+})
+
+test("how long a run has gone on is told in seconds, minutes and hours, and not before it began", () => {
+  assert.equal(M.elapsedText(1000, 13000), "12 s")
+  assert.equal(M.elapsedText(0, 13000), "")
+  assert.equal(M.elapsedText(5000, 1000), "")
+  assert.equal(M.elapsedText(0 + 1, 65001), "1 min 05 s")
+  assert.equal(M.elapsedText(1, 3723001), "1 h 02 min")
+})
+
+const lead = (activities) => M.leadView(M.parseFeed(feedText({ activities })).activities)
+
+test("the lead is the first activity that is not a stopped operation", () => {
+  assert.equal(lead([]), null)
+  assert.equal(lead([{ id: "o", kind: "operation", title: "Rebase stopped" }]), null)
+  const view = lead([{ id: "o", kind: "operation", title: "Rebase stopped" }, { id: "p", kind: "push", title: "Pushing", subtitle: "main to origin", icon: "push", tint: "info", body: { startedAt: 5000, branch: "main", remote: "origin" } }])
+  assert.equal(view.kind, "push")
+  same(view.lines, ["main to origin"])
+  assert.equal(view.startedAt, 5000)
+})
+
+test("checks show their number, title, repository and a bar by outcome", () => {
+  const view = lead([{ id: "c", kind: "checks", title: "Checks running", icon: "checks", tint: "running", body: { number: 7, title: "Add it", repo: "o/r", url: "https://github.com/o/r/pull/7", passed: 3, failed: 1, pending: 2 } }])
+  same(view.lines, ["#7 Add it", "o/r"])
+  same(view.bar, [{ tint: "success", n: 3 }, { tint: "alert", n: 1 }, { tint: "running", n: 2 }])
+  assert.equal(view.words, "4 of 6 checks finished, 1 failed")
+  assert.equal(view.startedAt, 0)
+  assert.equal(view.args[4], '"pull|https://github.com/o/r/pull/7"')
+  const passed = lead([{ id: "c", kind: "checks", title: "Checks passed", icon: "passed", tint: "success", body: { number: 7, title: "Add it", repo: "o/r", passed: 5, failed: 0, pending: 0 } }])
+  assert.equal(passed.words, "5 of 5 checks passed")
+  assert.equal(passed.tint, "success")
+})
+
+test("a merged or requested pull request names its author, branch and repository; bad values are dropped", () => {
+  const view = lead([{ id: "m", kind: "merged", title: "Merged", icon: "merged", tint: "success", body: { number: 9, title: "Fix it", repo: "o/r", author: "devon", branch: "fix" } }])
+  same(view.lines, ["#9 Fix it", "by devon · fix · o/r"])
+  const bad = lead([{ id: "m", kind: "reviewRequested", title: "Review", body: { number: "x", title: 5, author: { a: 1 } } }])
+  same(bad.lines, [])
+  assert.equal(bad.args, null)
+})
+
+const pullRow = { number: 12, title: "Add the views", repo: "octo/harbor", url: "https://github.com/octo/harbor/pull/12", author: "mira", section: "review", checks: "success", review: "none", updatedAt: "2026-12-16T00:00:00Z" }
+const threadRow = { id: "t1", repo: "octo/harbor", title: "A thread", reason: "mention", unread: true, url: "https://github.com/octo/harbor/issues/3" }
+const repoRow = { name: "harbor", path: "/work/harbor" }
+const labelsOf = (menu) => plain(menu).map((item) => (item.separator ? "---" : item.label))
+
+test("the menu of a pull request is the app's, as far as a card can do it", () => {
+  const menu = M.pullMenu(pullRow)
+  same(labelsOf(menu), ["Open on GitHub", "Show in Git Atlas", "---", "Copy Link", "Copy Reference"])
+  same(menu[0].argv, M.noticeArgs("web", pullRow.url))
+  same(menu[1].argv, M.noticeArgs("pull", pullRow.url))
+  same(menu[3].argv, ["wl-copy", "--", pullRow.url])
+  same(menu[4].argv, ["wl-copy", "--", "octo/harbor#12"])
+  same(menu.map((item) => !!item.show), [true, true, false, false, false])
+  same(M.pullMenu(null), [])
+})
+
+test("the menu of an inbox thread opens it, settles it and copies its link", () => {
+  const menu = M.threadMenu(threadRow)
+  same(labelsOf(menu), ["Open on GitHub", "---", "Done", "Mute", "---", "Copy Link"])
+  same(menu[2].argv, M.threadArgs("t1", false))
+  same(menu[3].argv, M.threadArgs("t1", true))
+  same(menu[5].argv, ["wl-copy", "--", threadRow.url])
+  same(labelsOf(M.threadMenu({ ...threadRow, url: "" })), ["Done", "Mute"])
+  same(M.threadMenu({ ...threadRow, id: "" }).filter((item) => item.label === "Done"), [])
+})
+
+test("the menu of a commit shows it in the graph and copies its hash or subject", () => {
+  const menu = M.commitMenu({ hash: "abc123", subject: "Fix the thing" }, repoRow)
+  same(labelsOf(menu), ["Show in Graph", "---", "Copy Commit Hash", "Copy Subject"])
+  same(menu[0].argv, M.noticeArgs("graph", "/work/harbor"))
+  same(menu[2].argv, ["wl-copy", "--", "abc123"])
+  same(menu[3].argv, ["wl-copy", "--", "Fix the thing"])
+  same(M.commitMenu(null, repoRow), [])
+  same(labelsOf(M.commitMenu({ hash: "a", subject: "" }, repoRow)), ["Show in Graph", "---", "Copy Commit Hash"])
+})
+
+test("the menu of a file stages or unstages it, except one in conflict, and copies its path", () => {
+  const stage = (group) => M.fileMenu({ path: "src/a.rs", group }, repoRow)
+  same(labelsOf(stage("changed")), ["Stage", "Show in Git Atlas", "---", "Copy Path"])
+  same(labelsOf(stage("untracked"))[0], "Stage")
+  same(labelsOf(stage("staged"))[0], "Unstage")
+  same(labelsOf(stage("conflicted")), ["Show in Git Atlas", "---", "Copy Path"])
+  same(stage("changed")[0].argv, M.stageArgs("/work/harbor", "src/a.rs", true))
+  same(stage("staged")[0].argv, M.stageArgs("/work/harbor", "src/a.rs", false))
+  same(stage("changed")[3].argv, ["wl-copy", "--", "src/a.rs"])
+  assert.equal(stage("changed")[1].show, true)
+})
+
+test("only an https address is opened, and an address that is not one leaves nothing to open or copy", () => {
+  for (const url of ["http://github.com/o/r/pull/1", "javascript:alert(1)", "file:///etc/passwd", "", undefined, `https://${"a".repeat(600)}`]) {
+    const menu = M.pullMenu({ ...pullRow, url })
+    assert.ok(!menu.some((item) => item.label === "Open on GitHub" || item.label === "Show in Git Atlas" || item.label === "Copy Link"), String(url).slice(0, 30))
+  }
+  same(labelsOf(M.pullMenu({ ...pullRow, url: "ftp://x" })), ["Copy Reference"])
+})
+
+test("the text to copy is one word of the command: a dash, a quote, a newline or a NUL in it stays text", () => {
+  same(M.copyArgs("--help"), ["wl-copy", "--", "--help"])
+  same(M.copyArgs("it's \"a\"\n$(x) `y`"), ["wl-copy", "--", "it's \"a\"\n$(x) `y`"])
+  same(M.copyArgs("a\u0000b"), ["wl-copy", "--", "ab"])
+  assert.equal(M.copyArgs("x".repeat(9000))[2].length, 2000)
+  same(M.fileMenu({ path: "", group: "changed" }, repoRow).filter((item) => item.label === "Copy Path"), [])
 })
