@@ -91,6 +91,7 @@ impl Ui {
         let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the commit details").visible(false).build();
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
+        view.add_top_bar(&crate::restart::banner());
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&view));
         let window = adw::ApplicationWindow::builder().application(&ctx.app).title("Git Atlas").default_width(1180).default_height(700).content(&toasts).build();

@@ -25,6 +25,7 @@ mod pull_cache;
 mod pull_detail;
 mod pulls;
 mod registry;
+mod restart;
 mod session;
 mod shell_actions;
 mod settings;
@@ -134,6 +135,7 @@ fn main() -> gtk::glib::ExitCode {
                 .build();
             app.add_action_entries([settings, cheat_sheet, account, quit]);
             shell_actions::register(&ctx);
+            restart::register(&ctx);
             // "Authorize Token for SSO…" is in the main menu only while the token needs it.
             let authorize = gio::SimpleAction::new("authorize-sso", None);
             authorize.set_enabled(false);
@@ -151,6 +153,7 @@ fn main() -> gtk::glib::ExitCode {
             activities::start();
             feed::start(app);
             tray::start(app);
+            restart::watch(&ctx);
             github::session().restore();
             shortcuts::register(app);
             hold.follow();
