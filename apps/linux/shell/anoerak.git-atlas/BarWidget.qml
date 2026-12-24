@@ -26,8 +26,10 @@ BarWidget {
   readonly property string family: bar ? bar.fontFamily : Style.font.family
   readonly property int maxTitle: Style.space(190)
 
-  implicitHeight: barSize
-  implicitWidth: (pill ? pillBox.width : restRow.implicitWidth) + Style.space(16)
+  readonly property bool hidden: view.mode === "hidden"
+  visible: !hidden
+  implicitHeight: hidden ? 0 : barSize
+  implicitWidth: hidden ? 0 : (pill ? pillBox.width : restRow.implicitWidth) + Style.space(16)
 
   Feed { id: store; preview: root.preview }
   Tones { id: pal; text: root.fg }
