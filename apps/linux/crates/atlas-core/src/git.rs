@@ -21,15 +21,20 @@ fn english_messages(command: &mut Command) {
 /// The variables that point git at a repository, its index or its objects. git sets some of them for its own hooks, and a shell can
 /// carry the rest. A handle names its repository by its folder, so a run does not inherit them: an index path left in the
 /// environment would send a linked worktree, or another repository, to the wrong index.
-pub const REPO_ENV: [&str; 8] = [
+pub const REPO_ENV: [&str; 13] = [
     "GIT_DIR",
     "GIT_WORK_TREE",
+    "GIT_IMPLICIT_WORK_TREE",
     "GIT_INDEX_FILE",
     "GIT_PREFIX",
     "GIT_COMMON_DIR",
     "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
     "GIT_NAMESPACE",
+    "GIT_GRAFT_FILE",
+    "GIT_NO_REPLACE_OBJECTS",
+    "GIT_REPLACE_REF_BASE",
+    "GIT_SHALLOW_FILE",
 ];
 
 /// Takes `REPO_ENV` out of the environment `command` will start with. For a git a test starts by hand.
