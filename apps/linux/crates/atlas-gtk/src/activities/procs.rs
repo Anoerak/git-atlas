@@ -79,7 +79,9 @@ mod tests {
         assert!(!folder.exists(), "the test folder is new");
         fs::create_dir_all(&folder).expect("a folder to run in");
         let git = |args: &[&str]| {
-            let done = std::process::Command::new("git").args(args).current_dir(&folder).output().expect("git to run");
+            let mut command = std::process::Command::new("git");
+            atlas_core::git::without_repo_env(&mut command);
+            let done = command.args(args).current_dir(&folder).output().expect("git to run");
             assert!(done.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&done.stderr));
         };
         git(&["init", "-q", "-b", "main"]);
@@ -87,7 +89,9 @@ mod tests {
         git(&["remote", "add", "origin", "ssh://nowhere.invalid/x.git"]);
         // The refspec needs a commit to resolve before git connects. The ssh program is a sleep, so the push waits on its connection.
         // In a group of its own, so that the sleep the ssh program starts goes with it when the test is done.
-        let mut child = std::process::Command::new("git")
+        let mut push = std::process::Command::new("git");
+        atlas_core::git::without_repo_env(&mut push);
+        let mut child = push
             .args(["push", "origin", "main"])
             .process_group(0)
             .current_dir(&folder)
