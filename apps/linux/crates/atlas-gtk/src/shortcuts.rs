@@ -21,8 +21,8 @@ const fn bound(title: &'static str, keys: &'static str, action: &'static str) ->
     Item { title, keys, action: Some(action) }
 }
 
-// The sections follow the Shortcuts pane of the macOS app; what the Linux build does not have yet (Compare, Fetch, Pull, Push,
-// Open with a key, Pin) is not listed.
+// The sections follow the Shortcuts pane of the macOS app; what the Linux build does not have yet (Compare, Open with a key, Pin)
+// is not listed. Fetch, Pull and Push take Ctrl+Shift where macOS takes Option+Command, because Ctrl+Alt+L locks the screen on KDE.
 const SECTIONS: &[(&str, &[Item])] = &[
     (
         "Go",
@@ -44,6 +44,14 @@ const SECTIONS: &[(&str, &[Item])] = &[
             bound("Details of the commit, pull request or thread", "<Primary>i", "win.panel-details"),
             bound("Diff or conversation under the list", "<Primary>j", "win.panel-bottom"),
             bound("Commit message box", "<Primary>m", "win.focus-commit"),
+        ],
+    ),
+    (
+        "Git",
+        &[
+            bound("Fetch", "<Primary><Shift>f", "win.fetch"),
+            bound("Pull", "<Primary><Shift>l", "win.pull"),
+            bound("Push", "<Primary><Shift>p", "win.push"),
         ],
     ),
     (

@@ -1,5 +1,5 @@
-//! The icons Adwaita does not have, drawn for the app and bundled in the binary: branch, cloud, tag, archive, changes and the bottom panel. They are
-//! symbolic, so they take the colour of the text around them.
+//! The icons Adwaita does not have, drawn for the app and bundled in the binary: branch, cloud, tag, archive, changes, the bottom panel and
+//! the arrows of fetch, pull and push. They are symbolic, so they take the colour of the text around them.
 
 use gtk::{gdk, gio, glib};
 
@@ -7,7 +7,10 @@ pub const ARCHIVE: &str = "atlas-archive-symbolic";
 pub const BRANCH: &str = "atlas-branch-symbolic";
 pub const CHANGES: &str = "atlas-changes-symbolic";
 pub const CLOUD: &str = "atlas-cloud-symbolic";
+pub const FETCH: &str = "atlas-fetch-symbolic";
 pub const PANEL_BOTTOM: &str = "atlas-panel-bottom-symbolic";
+pub const PULL: &str = "atlas-pull-symbolic";
+pub const PUSH: &str = "atlas-push-symbolic";
 pub const TAG: &str = "atlas-tag-symbolic";
 
 const BUNDLE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icons.gresource"));
@@ -35,7 +38,7 @@ mod tests {
     #[test]
     fn every_icon_name_has_its_file_in_the_bundle() {
         let resource = gio::Resource::from_data(&glib::Bytes::from_static(BUNDLE)).expect("the bundle is a resource");
-        for name in [ARCHIVE, BRANCH, CHANGES, CLOUD, PANEL_BOTTOM, TAG] {
+        for name in [ARCHIVE, BRANCH, CHANGES, CLOUD, FETCH, PANEL_BOTTOM, PULL, PUSH, TAG] {
             let bytes = resource.lookup_data(&format!("{PATH}/scalable/actions/{name}.svg"), gio::ResourceLookupFlags::NONE);
             let text = bytes.unwrap_or_else(|error| panic!("{name}: {error}"));
             assert!(std::str::from_utf8(&text).unwrap().contains("<svg"), "{name} is not an svg");

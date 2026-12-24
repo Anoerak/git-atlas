@@ -4,6 +4,7 @@
 mod actions;
 mod commits;
 mod remote;
+mod sync;
 
 pub use remote::{commit_for, stage_for};
 
@@ -111,6 +112,13 @@ pub fn forget(id: u64) {
 // How many commits one page holds, from the settings.
 fn page() -> usize {
     settings::shared().page_size() as usize
+}
+
+/// Fetches, pulls or pushes the repository whose reader is `id`, as the buttons of the header do.
+pub fn sync(id: u64, kind: crate::remote_bar::Kind) {
+    if let Some(live) = find(id) {
+        sync::start(&live, kind);
+    }
 }
 
 /// Shows a commit of the repository whose reader is `id` in its graph, as a press on a ref of the sidebar does.
