@@ -86,8 +86,9 @@ Item {
           width: Style.space(30)
           height: parent.height
           Icon {
+            objectName: "pulls-checks-icon"
             anchors.centerIn: parent
-            name: "checks"
+            name: modelData.header ? "dotted" : Model.checksIcon(modelData.pull.checks)
             size: Style.space(13)
             color: modelData.header ? pal.dim : (modelData.pull.checks === "failure" ? pal.alert : (modelData.pull.checks === "pending" ? pal.running : (modelData.pull.checks === "success" ? pal.ok : pal.faint)))
           }

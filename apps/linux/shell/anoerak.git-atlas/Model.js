@@ -207,6 +207,14 @@ function checksWords(state) {
   return "No checks on this pull request"
 }
 
+// The glyph of a pull request's checks. The state is in its shape as well as its colour: a tick, a cross, or a ring of dots while they
+// run or when there are none, as the macOS app draws them.
+function checksIcon(state) {
+  if (state === "success") return "passed"
+  if (state === "failure") return "failed"
+  return "dotted"
+}
+
 function reviewWords(state) {
   if (state === "approved") return "Approved"
   if (state === "changesRequested") return "Changes requested"
@@ -385,7 +393,7 @@ function startArgs() { return ["gapplication", "launch", APP] }
 
 var exported = {
   parseFeed: parseFeed, isLive: isLive, barState: barState, tooltip: tooltip, ago: ago, pickRepo: pickRepo, badge: badge,
-  checksWords: checksWords, reviewWords: reviewWords, reasonWords: reasonWords, pullTips: pullTips, threadTips: threadTips, activityTips: activityTips,
+  checksWords: checksWords, checksIcon: checksIcon, reviewWords: reviewWords, reasonWords: reasonWords, pullTips: pullTips, threadTips: threadTips, activityTips: activityTips,
   statusLine: statusLine, commitReason: commitReason, groupedFiles: groupedFiles, gv: gv, stageArgs: stageArgs,
   commitArgs: commitArgs, threadArgs: threadArgs, noticeArgs: noticeArgs, plainArgs: plainArgs, startArgs: startArgs, activityArgs: activityArgs,
   TABS: TABS, GROUPS: GROUPS, STALE_MS: STALE_MS, CAPS: CAPS

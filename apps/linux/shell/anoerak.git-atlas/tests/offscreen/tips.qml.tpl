@@ -93,6 +93,9 @@ ShellRoot {
     var want = order.map(function (p) { return Model.pullTips(p, now) })
     var texts = function (name) { return tips(root.pulls, name).map(function (tip) { return tip.text }) }
     expect("the checks icon of each pull request row", texts("pulls-checks"), want.map(function (t) { return t.checks }))
+    expect("the glyph of the checks of each pull request row", findAll(root.pulls, "pulls-checks-icon", []).filter(function (icon) { return icon.visible }).map(function (icon) { return icon.name }),
+           order.map(function (p) { return Model.checksIcon(p.checks) }))
+    expect("the four states of checks draw three different glyphs", ["success", "failure", "pending", "none"].map(Model.checksIcon).filter(function (name, at, all) { return all.indexOf(name) === at }).length, 3)
     expect("the number of each pull request row", texts("pulls-number"), want.map(function (t) { return t.number }))
     expect("the title of each pull request row", texts("pulls-title"), want.map(function (t) { return t.title }))
     expect("the repository and author of each pull request row", texts("pulls-meta"), want.map(function (t) { return t.meta }))
