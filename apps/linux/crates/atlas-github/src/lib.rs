@@ -2,6 +2,8 @@
 //! search. No UI and no network code of its own; a [`Transport`] sends the requests, and the window brings the real one.
 
 pub mod account;
+pub mod activity;
+pub mod activity_build;
 pub mod attention;
 pub mod client;
 pub mod conversation_view;
@@ -30,6 +32,7 @@ pub mod pull_file_patch;
 pub mod pull_request;
 pub mod pull_request_mapper;
 pub mod pull_request_state;
+pub mod push_process;
 pub mod repo_names;
 pub mod rest;
 pub mod scopes;

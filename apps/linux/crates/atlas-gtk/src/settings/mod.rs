@@ -3,6 +3,7 @@
 mod choices;
 mod dialog;
 mod file;
+mod kinds;
 mod panes;
 mod rows;
 
@@ -41,6 +42,11 @@ mod imp {
         // Whether the notices are sent.
         #[property(get, set = Self::set_notifications, explicit_notify)]
         pub notifications: Cell<bool>,
+        // Whether the shell widget shows the live activities, and which kinds of them (see `kinds`).
+        #[property(get, set = Self::set_activities, explicit_notify)]
+        pub activities: Cell<bool>,
+        #[property(name = "activity-kinds", get, set = Self::set_activity_kinds, explicit_notify)]
+        pub activity_kinds: RefCell<String>,
         // What the graph includes. First-parent only hides what was merged in.
         #[property(get, set = Self::set_remotes, explicit_notify)]
         pub remotes: Cell<bool>,
@@ -94,6 +100,8 @@ mod imp {
                 gravatar: Cell::new(defaults.gravatar),
                 keep_running: Cell::new(defaults.keep_running),
                 notifications: Cell::new(defaults.notifications),
+                activities: Cell::new(defaults.activities),
+                activity_kinds: RefCell::new(defaults.activity_kinds),
                 remotes: Cell::new(defaults.remotes),
                 tags: Cell::new(defaults.tags),
                 stashes: Cell::new(defaults.stashes),
@@ -175,6 +183,18 @@ mod imp {
             self.assign(&self.notifications, value, "notifications");
         }
 
+        fn set_activities(&self, value: bool) {
+            self.assign(&self.activities, value, "activities");
+        }
+
+        fn set_activity_kinds(&self, value: String) {
+            let value = super::kinds::normalize(&value);
+            if *self.activity_kinds.borrow() != value {
+                self.activity_kinds.replace(value);
+                self.obj().notify("activity-kinds");
+            }
+        }
+
         fn set_remotes(&self, value: bool) {
             self.assign(&self.remotes, value, "remotes");
         }
@@ -249,6 +269,8 @@ impl Settings {
         settings.set_gravatar(prefs.gravatar);
         settings.set_keep_running(prefs.keep_running);
         settings.set_notifications(prefs.notifications);
+        settings.set_activities(prefs.activities);
+        settings.set_activity_kinds(prefs.activity_kinds);
         settings.set_remotes(prefs.remotes);
         settings.set_tags(prefs.tags);
         settings.set_stashes(prefs.stashes);
@@ -271,12 +293,19 @@ impl Settings {
         settings
     }
 
+    /// The kinds of activity the widget shows: none while the master switch is off.
+    pub fn shown_kinds(&self) -> Vec<atlas_github::activity::Kind> {
+        if self.activities() { kinds::parse(&self.activity_kinds()) } else { Vec::new() }
+    }
+
     /// Writes what is set now. The values stay in force for the session when this fails.
     pub fn save(&self) -> Result<(), String> {
         let prefs = file::Prefs {
             gravatar: self.gravatar(),
             keep_running: self.keep_running(),
             notifications: self.notifications(),
+            activities: self.activities(),
+            activity_kinds: self.activity_kinds(),
             remotes: self.remotes(),
             tags: self.tags(),
             stashes: self.stashes(),
@@ -387,6 +416,31 @@ mod tests {
         assert_eq!(heard.get(), 1, "one change, one notice");
         settings.save().expect("saved");
         assert!(!Settings::open(&path).notifications(), "a later start reads it back");
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn every_kind_of_activity_is_shown_at_first_and_the_choice_is_remembered_and_heard_once() {
+        use atlas_github::activity::{ALL_KINDS, Kind};
+
+        let path = scratch("activities");
+        let settings = Settings::open(&path);
+        assert_eq!(settings.shown_kinds(), ALL_KINDS);
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_activity_kinds_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.set_activity_kinds(kinds::with(&settings.activity_kinds(), Kind::Push, false).as_str());
+        settings.set_activity_kinds("operation,checks,merged,reviewRequested,bogus");
+        assert_eq!(heard.get(), 1, "one change, one notice; a name that is not a kind changes nothing");
+        settings.save().expect("saved");
+        let later = Settings::open(&path);
+        assert!(!later.shown_kinds().contains(&Kind::Push) && later.shown_kinds().contains(&Kind::Checks));
+        later.set_activities(false);
+        assert!(later.shown_kinds().is_empty(), "the master switch hides them all and keeps the choice");
+        later.set_activities(true);
+        assert_eq!(later.shown_kinds().len(), 4);
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

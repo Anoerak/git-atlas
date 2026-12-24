@@ -1,0 +1,296 @@
+//! The five activities from what the app holds, ported from the macOS Kit (`operation-activity.swift`, `checks-activity.swift`,
+//! `push-processes.swift`). Pure: the same inputs give the same activities.
+
+use atlas_core::operation::OperationKind;
+use atlas_core::rebase_progress::RebaseReason;
+use atlas_core::status::ParsedStatus;
+
+use crate::activity::{Activity, Body, ChecksBody, Kind, OperationBody, PullBody, PushBody, Tint};
+use crate::notice_plan::short_repo;
+use crate::pull_detail::PullRequestDetail;
+use crate::pull_request::{ChecksState, PullRequest};
+use crate::push_process::PushProcess;
+
+fn operation_name(kind: OperationKind) -> &'static str {
+    match kind {
+        OperationKind::Merge => "Merge",
+        OperationKind::Rebase => "Rebase",
+        OperationKind::CherryPick => "Cherry-pick",
+        OperationKind::Revert => "Revert",
+    }
+}
+
+/// A rebase, merge, cherry-pick or revert that git has stopped. It lasts until the operation is finished, whatever the files say.
+pub fn operation_activity(repo_name: &str, repo_path: &str, status: &ParsedStatus) -> Option<Activity> {
+    let kind = status.operation?;
+    let files: Vec<String> = status.conflicted.iter().map(|file| file.path.clone()).collect();
+    let rebase = status.rebase.as_ref();
+    let stopped = match rebase.map(|rebase| rebase.reason) {
+        Some(RebaseReason::Failed) => "failed",
+        Some(RebaseReason::Edit) => "waiting for an edit",
+        _ if files.is_empty() => "ready to continue",
+        _ => "stopped",
+    };
+    // During a rebase HEAD is detached; the branch being rebased is in git's own state files.
+    let branch = status.branch.clone().or_else(|| rebase.and_then(|rebase| rebase.branch.clone()));
+    let onto = rebase.map(|rebase| rebase.onto.clone()).filter(|onto| !onto.is_empty());
+    let subtitle = match (kind, &branch, &onto) {
+        (OperationKind::Rebase, Some(branch), Some(onto)) => format!("{branch} onto {onto}"),
+        _ => branch.clone().unwrap_or_else(|| "detached HEAD".to_string()),
+    };
+    let body = OperationBody {
+        kind,
+        step: rebase.map(|rebase| rebase.step),
+        total: rebase.map(|rebase| rebase.total),
+        branch,
+        onto,
+        stopped_hash: rebase.and_then(|rebase| rebase.stopped_hash.clone()),
+        stopped_subject: rebase.map(|rebase| rebase.stopped_subject.clone()).filter(|subject| !subject.is_empty()),
+        files: files.clone(),
+        reason: rebase.map(|rebase| rebase.reason),
+    };
+    Some(Activity {
+        id: format!("operation:{repo_path}"),
+        kind: Kind::Operation,
+        repo_name: repo_name.to_string(),
+        repo_path: Some(repo_path.to_string()),
+        title: format!("{} {stopped}", operation_name(kind)),
+        subtitle,
+        icon: "operation",
+        count: (!files.is_empty()).then(|| files.len().to_string()),
+        tint: if files.is_empty() { Tint::Running } else { Tint::Alert },
+        urgency: 100,
+        lasts: None,
+        until_ms: None,
+        body: Body::Operation(body),
+    })
+}
+
+/// Checks that are still running on a pull request of yours.
+pub fn checks_activity(pr: &PullRequest) -> Option<Activity> {
+    if pr.checks != ChecksState::Pending {
+        return None;
+    }
+    let counts = pr.check_counts;
+    let failed = counts.is_some_and(|counts| counts.failed > 0);
+    Some(Activity {
+        id: format!("checks:{}", pr.url),
+        kind: Kind::Checks,
+        repo_name: short_repo(&pr.repo).to_string(),
+        repo_path: None,
+        title: if failed { "Checks failing" } else { "Checks running" }.to_string(),
+        subtitle: format!("#{} {}", pr.number, pr.title),
+        icon: "checks",
+        count: counts.map(|counts| format!("{}/{}", counts.passed + counts.failed, counts.passed + counts.failed + counts.pending)),
+        tint: if failed { Tint::Alert } else { Tint::Running },
+        urgency: if failed { 70 } else { 60 },
+        lasts: None,
+        until_ms: None,
+        body: Body::Checks(ChecksBody { number: pr.number, title: pr.title.clone(), repo: pr.repo.clone(), url: pr.url.clone(), counts }),
+    })
+}
+
+pub fn merged_activity(detail: &PullRequestDetail) -> Activity {
+    Activity {
+        id: format!("merged:{}", detail.url),
+        kind: Kind::Merged,
+        repo_name: short_repo(&detail.repo).to_string(),
+        repo_path: None,
+        title: "Merged".to_string(),
+        subtitle: format!("#{} into {}", detail.number, detail.base),
+        icon: "merged",
+        count: None,
+        tint: Tint::Success,
+        urgency: 20,
+        lasts: Some(6),
+        until_ms: None,
+        body: Body::Pull(PullBody {
+            number: detail.number,
+            title: detail.title.clone(),
+            repo: detail.repo.clone(),
+            url: detail.url.clone(),
+            author: Some(detail.author.clone()),
+            branch: Some(detail.branch.clone()),
+        }),
+    }
+}
+
+pub fn review_requested_activity(pr: &PullRequest) -> Activity {
+    Activity {
+        id: format!("review:{}", pr.url),
+        kind: Kind::ReviewRequested,
+        repo_name: short_repo(&pr.repo).to_string(),
+        repo_path: None,
+        title: "Review requested".to_string(),
+        subtitle: format!("{} asked for #{}", pr.author, pr.number),
+        icon: "review",
+        count: None,
+        tint: Tint::Info,
+        urgency: 30,
+        lasts: Some(6),
+        until_ms: None,
+        body: Body::Pull(PullBody {
+            number: pr.number,
+            title: pr.title.clone(),
+            repo: pr.repo.clone(),
+            url: pr.url.clone(),
+            author: Some(pr.author.clone()),
+            branch: Some(pr.branch.clone()),
+        }),
+    }
+}
+
+pub fn push_activity(process: &PushProcess, repo_name: &str, repo_path: Option<&str>, branch: Option<&str>, now_ms: i64) -> Activity {
+    let pushed = process.branch.as_deref().or(branch);
+    let target = [pushed.map(str::to_string), process.remote.as_ref().map(|remote| format!("to {remote}"))]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let started = now_ms - i64::try_from(process.seconds).unwrap_or(0) * 1000;
+    Activity {
+        id: format!("push:{}", repo_path.map_or_else(|| process.pid.to_string(), str::to_string)),
+        kind: Kind::Push,
+        repo_name: repo_name.to_string(),
+        repo_path: repo_path.map(str::to_string),
+        title: "Pushing".to_string(),
+        subtitle: target,
+        icon: "push",
+        count: None,
+        tint: Tint::Info,
+        urgency: 40,
+        lasts: None,
+        until_ms: None,
+        body: Body::Push(PushBody {
+            branch: pushed.map(str::to_string),
+            remote: process.remote.clone(),
+            started_ms: started - started.rem_euclid(5000),
+        }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use atlas_core::rebase_progress::RebaseProgress;
+    use atlas_core::status::{ChangeStatus, FileChange};
+
+    use super::*;
+    use crate::activity::compact_pair;
+    use crate::notice_events::tests::pull;
+    use crate::pull_detail::Lifecycle;
+    use crate::pull_request::{CheckCounts, MergeableState, ReviewState};
+
+    fn status(operation: Option<OperationKind>, conflicted: &[&str], rebase: Option<RebaseProgress>, branch: Option<&str>) -> ParsedStatus {
+        ParsedStatus {
+            branch: branch.map(str::to_string),
+            operation,
+            rebase,
+            conflicted: conflicted
+                .iter()
+                .map(|path| FileChange { path: path.to_string(), old_path: None, status: ChangeStatus::U, additions: None, deletions: None })
+                .collect(),
+            ..ParsedStatus::default()
+        }
+    }
+
+    fn progress() -> RebaseProgress {
+        RebaseProgress {
+            step: 2,
+            total: 4,
+            branch: Some("feature/x".into()),
+            onto: "main".into(),
+            stopped_hash: Some("f05b48d".into()),
+            stopped_subject: "Add bucket".into(),
+            reason: RebaseReason::Conflict,
+            autostash: false,
+        }
+    }
+
+    #[test]
+    fn a_rebase_in_conflict_is_the_urgent_activity_until_it_is_finished() {
+        let stopped = operation_activity("harbor-api", "/r", &status(Some(OperationKind::Rebase), &["a.ts", "b.ts"], Some(progress()), Some("feature/x"))).unwrap();
+        assert_eq!((stopped.title.as_str(), stopped.count.as_deref(), stopped.tint), ("Rebase stopped", Some("2"), Tint::Alert));
+        assert_eq!(stopped.subtitle, "feature/x onto main");
+        let resolved = operation_activity("harbor-api", "/r", &status(Some(OperationKind::Rebase), &[], Some(progress()), Some("feature/x"))).unwrap();
+        assert_eq!((resolved.title.as_str(), resolved.count.as_deref(), resolved.tint), ("Rebase ready to continue", None, Tint::Running));
+        // A rebase has no current branch: the branch being rebased comes from the rebase state.
+        let detached = operation_activity("harbor-api", "/r", &status(Some(OperationKind::Rebase), &["a.ts"], Some(progress()), None)).unwrap();
+        assert_eq!(detached.subtitle, "feature/x onto main");
+        let Body::Operation(body) = &detached.body else { panic!("not an operation body") };
+        assert_eq!(body.branch.as_deref(), Some("feature/x"));
+        assert!(operation_activity("harbor-api", "/r", &status(None, &[], None, Some("main"))).is_none());
+        let merge = operation_activity("h", "/r", &status(Some(OperationKind::Merge), &["a"], None, Some("main"))).unwrap();
+        assert_eq!(merge.title, "Merge stopped");
+        let failed = RebaseProgress { reason: RebaseReason::Failed, ..progress() };
+        assert_eq!(operation_activity("h", "/r", &status(Some(OperationKind::Rebase), &["a"], Some(failed), None)).unwrap().title, "Rebase failed");
+    }
+
+    #[test]
+    fn checks_show_only_while_they_are_running() {
+        assert!(checks_activity(&pull(1, ChecksState::Success)).is_none());
+        let mut running = pull(2, ChecksState::Pending);
+        running.check_counts = Some(CheckCounts { passed: 2, failed: 0, pending: 3 });
+        let running = checks_activity(&running).unwrap();
+        assert_eq!((running.title.as_str(), running.count.as_deref(), running.tint), ("Checks running", Some("2/5"), Tint::Running));
+        let mut failing = pull(3, ChecksState::Pending);
+        failing.check_counts = Some(CheckCounts { passed: 1, failed: 1, pending: 2 });
+        let failing = checks_activity(&failing).unwrap();
+        assert_eq!((failing.title.as_str(), failing.tint), ("Checks failing", Tint::Alert));
+        assert!(failing.urgency > running.urgency);
+        assert_eq!(running.subtitle, "#2 Title 2");
+    }
+
+    #[test]
+    fn the_toasts_say_what_happened_and_end_after_six_seconds() {
+        let detail = crate::pull_detail::PullRequestDetail {
+            number: 41,
+            repo: "o/r".into(),
+            title: "Add the bucket".into(),
+            url: "https://github.com/o/r/pull/41".into(),
+            lifecycle: Lifecycle::Merged,
+            is_draft: false,
+            author: "me".into(),
+            created_at: "2026-12-15T10:00:00Z".into(),
+            branch: "feature/bucket".into(),
+            base: "main".into(),
+            additions: 1,
+            deletions: 0,
+            changed_files: 1,
+            review: ReviewState::None,
+            mergeable: MergeableState::Unknown,
+            requested_reviewers: vec![],
+            checks: vec![],
+            files: vec![],
+        };
+        let merged = merged_activity(&detail).expiring(10_000);
+        assert_eq!((merged.title.as_str(), merged.subtitle.as_str(), merged.tint, merged.until_ms), ("Merged", "#41 into main", Tint::Success, Some(16_000)));
+        let review = review_requested_activity(&pull(7, ChecksState::Success)).expiring(1_000);
+        assert_eq!((review.title.as_str(), review.subtitle.as_str(), review.until_ms), ("Review requested", "devon asked for #7", Some(7_000)));
+        let checks = checks_activity(&pull(5, ChecksState::Pending)).unwrap().expiring(1_000);
+        assert_eq!(checks.until_ms, None);
+    }
+
+    #[test]
+    fn a_push_names_its_branch_and_remote_and_keeps_a_steady_start() {
+        let process = PushProcess { pid: 9, seconds: 12, remote: Some("origin".into()), branch: None, directory: None };
+        let push = push_activity(&process, "harbor-api", Some("/r"), Some("main"), 100_000);
+        assert_eq!((push.title.as_str(), push.subtitle.as_str(), push.tint, push.urgency), ("Pushing", "main to origin", Tint::Info, 40));
+        let Body::Push(body) = &push.body else { panic!("not a push body") };
+        assert_eq!(body.started_ms, 85_000);
+        let again = push_activity(&PushProcess { seconds: 14, ..process.clone() }, "harbor-api", Some("/r"), Some("main"), 102_100);
+        let Body::Push(next) = &again.body else { panic!("not a push body") };
+        assert_eq!(next.started_ms, 85_000);
+        assert_eq!(push_activity(&process, "git", None, None, 100_000).id, "push:9");
+    }
+
+    #[test]
+    fn the_compact_pair_is_the_urgent_one_then_the_next() {
+        let operation = operation_activity("r", "/r", &status(Some(OperationKind::Merge), &["a"], None, Some("main"))).unwrap();
+        let checks = checks_activity(&pull(2, ChecksState::Pending)).unwrap();
+        let review = review_requested_activity(&pull(3, ChecksState::Success));
+        let all = [review, checks, operation];
+        let (left, right) = compact_pair(&all);
+        assert_eq!((left.map(|a| a.kind), right.map(|a| a.kind)), (Some(Kind::Operation), Some(Kind::Checks)));
+        assert_eq!(compact_pair(&[]), (None, None));
+    }
+}

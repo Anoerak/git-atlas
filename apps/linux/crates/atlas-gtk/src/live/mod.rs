@@ -3,6 +3,9 @@
 
 mod actions;
 mod commits;
+mod remote;
+
+pub use remote::{commit_for, stage_for};
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -53,6 +56,8 @@ struct Live {
     working: Cell<bool>,
     // Counts the ticks of Amend, so that only the last one fills the message field.
     amend_asked: Cell<u64>,
+    // The last failure of a stage, unstage or commit, for the feed; cleared when the next one starts.
+    failure: RefCell<Option<String>>,
     // The commit locked, by its hash, and the one the details column shows or is reading. Counts the reads asked for, so that
     // only the answer to the last one is shown; the diffs of commit files are counted apart from those of the working tree.
     locked: RefCell<Option<String>>,
@@ -67,11 +72,19 @@ pub fn with_repos<T>(build: impl FnOnce(&[RepoInput]) -> T) -> T {
     all.sort_by_key(|(id, _)| *id);
     let paths: Vec<String> = all.iter().map(|(_, live)| live.root.to_string_lossy().into_owned()).collect();
     let shown: Vec<_> = all.iter().map(|(_, live)| live.shown.borrow()).collect();
+    let failures: Vec<Option<String>> = all.iter().map(|(_, live)| live.failure.borrow().clone()).collect();
     let inputs: Vec<RepoInput> = all
         .iter()
         .zip(&paths)
         .zip(&shown)
-        .map(|(((_, live), path), shown)| RepoInput { name: &live.name, path, graph: Some(&shown.0.graph), status: Some(&shown.0.status) })
+        .zip(&failures)
+        .map(|((((_, live), path), shown), failure)| RepoInput {
+            name: &live.name,
+            path,
+            graph: Some(&shown.0.graph),
+            status: Some(&shown.0.status),
+            failure: failure.as_deref(),
+        })
         .collect();
     build(&inputs)
 }
@@ -119,6 +132,7 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
         jobs: RefCell::default(),
         working: Cell::new(false),
         amend_asked: Cell::new(0),
+        failure: RefCell::default(),
         locked: RefCell::default(),
         commit_shown: RefCell::default(),
         commit_asked: Cell::new(0),

@@ -48,6 +48,9 @@ fn pump(live: &Rc<Live>) {
     let commit_box = live.ui.changes.commit_box().clone();
     commit_box.set_running(Some(job.label()));
     commit_box.set_failure(None);
+    if live.failure.replace(None).is_some() {
+        crate::feed::poke();
+    }
     let live = live.clone();
     glib::spawn_future_local(async move {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
@@ -66,7 +69,11 @@ fn pump(live: &Rc<Live>) {
             }
             // The window was closed.
             Err(error) if error.is_cancelled() => return,
-            Err(error) => commit_box.set_failure(Some((&error.message(), error.output().as_deref()))),
+            Err(error) => {
+                live.failure.replace(Some(super::remote::short_failure(&error.message())));
+                crate::feed::poke();
+                commit_box.set_failure(Some((&error.message(), error.output().as_deref())));
+            }
         }
         if live.jobs.borrow().is_empty() {
             commit_box.set_running(None);

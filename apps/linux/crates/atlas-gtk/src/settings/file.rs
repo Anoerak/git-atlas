@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use atlas_core::read_graph::PAGE_SIZE;
 use gtk::glib;
 
+use super::kinds;
 use super::choices::{DiffLayout, FileView, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh};
 use crate::theme::diff_colors::normalize;
 
@@ -15,6 +16,7 @@ const DIFF: &str = "diff";
 const WINDOW: &str = "window";
 const GITHUB: &str = "github";
 const NOTIFICATIONS: &str = "notifications";
+const ACTIVITIES: &str = "activities";
 
 // The four colours of the diff, as `#rrggbb`; an empty text is no pick, and the theme's own green or red stays.
 const DIFF_KEYS: [&str; 4] = ["added_light", "removed_light", "added_dark", "removed_dark"];
@@ -26,6 +28,9 @@ pub struct Prefs {
     pub keep_running: bool,
     // Whether the notices of step 4.3 are sent.
     pub notifications: bool,
+    // Whether the shell widget shows the live activities, and which kinds (comma separated, see `kinds`).
+    pub activities: bool,
+    pub activity_kinds: String,
     pub remotes: bool,
     pub tags: bool,
     pub stashes: bool,
@@ -56,6 +61,8 @@ impl Default for Prefs {
             gravatar: true,
             keep_running: false,
             notifications: true,
+            activities: true,
+            activity_kinds: kinds::all(),
             remotes: true,
             tags: true,
             stashes: true,
@@ -89,6 +96,8 @@ pub fn read(path: &Path) -> Prefs {
         gravatar: flag(GENERAL, "gravatar", defaults.gravatar),
         keep_running: flag(GENERAL, "keep_running", defaults.keep_running),
         notifications: flag(NOTIFICATIONS, "send", defaults.notifications),
+        activities: flag(ACTIVITIES, "show", defaults.activities),
+        activity_kinds: keys.string(ACTIVITIES, "kinds").map(|text| kinds::normalize(&text)).unwrap_or(defaults.activity_kinds),
         remotes: flag(GRAPH, "remotes", defaults.remotes),
         tags: flag(GRAPH, "tags", defaults.tags),
         stashes: flag(GRAPH, "stashes", defaults.stashes),
@@ -113,6 +122,8 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     keys.set_boolean(GENERAL, "gravatar", prefs.gravatar);
     keys.set_boolean(GENERAL, "keep_running", prefs.keep_running);
     keys.set_boolean(NOTIFICATIONS, "send", prefs.notifications);
+    keys.set_boolean(ACTIVITIES, "show", prefs.activities);
+    keys.set_string(ACTIVITIES, "kinds", &prefs.activity_kinds);
     keys.set_boolean(GRAPH, "remotes", prefs.remotes);
     keys.set_boolean(GRAPH, "tags", prefs.tags);
     keys.set_boolean(GRAPH, "stashes", prefs.stashes);
@@ -177,6 +188,8 @@ mod tests {
             gravatar: false,
             keep_running: true,
             notifications: false,
+            activities: false,
+            activity_kinds: "operation,checks".into(),
             remotes: false,
             tags: false,
             stashes: false,
