@@ -209,8 +209,9 @@ fn the_text_is_sorted_versioned_and_holds_no_secret() {
     let mut sorted = keys.clone();
     sorted.sort();
     assert_eq!(keys, sorted);
-    assert_eq!(keys, ["activities", "generatedAt", "inbox", "login", "needs", "pulls", "repos", "running", "signedIn", "threads", "version"]);
+    assert_eq!(keys, ["activities", "generatedAt", "inbox", "login", "needs", "pulls", "repos", "running", "signedIn", "threads", "version", "widget"]);
     assert_eq!(value["version"], VERSION);
+    assert_eq!(value["widget"], true, "the widgets show unless the app says to hide them");
     assert_eq!(value["pulls"][0]["checks"], "failure");
     assert_eq!(value["needs"]["changesRequested"], 0);
     assert!(!text.to_lowercase().contains("token"), "nothing of the sign-in is in the file");

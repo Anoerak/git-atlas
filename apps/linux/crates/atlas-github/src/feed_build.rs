@@ -1,6 +1,6 @@
 //! The feed from what the app holds: the same rules and caps as the macOS `makeSnapshot`.
 
-use atlas_core::graph_model::{GraphData, WIP_HASH};
+use atlas_core::graph_model::{GraphData, SegmentKind, WIP_HASH};
 use atlas_core::status::ParsedStatus;
 
 use atlas_core::status::{ChangeStatus, FileChange};
@@ -8,7 +8,7 @@ use atlas_core::status::{ChangeStatus, FileChange};
 use crate::activity::{Activity, Kind};
 use crate::activity_build::{checks_activity, operation_activity};
 use crate::attention::{summarize_attention, unread_threads};
-use crate::feed::{Feed, Inbox, Needs, Pull, Repo, RepoCommit, RepoFile, Thread};
+use crate::feed::{Feed, Inbox, Needs, Pull, Repo, RepoCommit, RepoFile, RepoLane, Thread};
 use crate::notification::{Notification, newest_first};
 use crate::pull_request::{ChecksState, PullRequest, ReviewState};
 use crate::sections::{SectionId, SectionMap};
@@ -19,6 +19,7 @@ const MAX_THREADS: usize = 6;
 const MAX_FILES: usize = 40;
 const MAX_COMMITS: usize = 30;
 const MAX_REFS: usize = 4;
+const MAX_LANES: usize = 12;
 const MAX_ACTIVITIES: usize = 8;
 
 /// What the builder needs of one open repository.
@@ -67,6 +68,7 @@ pub fn make_feed(input: &FeedInput) -> Feed {
         let activities = activities(input, &[]);
         return Feed {
             running: input.running,
+            widget: true,
             generated_at,
             signed_in: false,
             login: None,
@@ -121,6 +123,7 @@ pub fn make_feed(input: &FeedInput) -> Feed {
     let activities = activities(input, &mine);
     Feed {
         running: input.running,
+        widget: true,
         generated_at,
         signed_in: true,
         login: input.login.map(str::to_string),
@@ -224,6 +227,23 @@ fn repo_entry(input: &RepoInput, mine: &[&PullRequest]) -> Repo {
                 column: row.lane.column,
                 color: row.lane.color,
                 merge: row.lane.merge,
+                lanes: row
+                    .lane
+                    .segments
+                    .iter()
+                    .take(MAX_LANES)
+                    .map(|segment| RepoLane {
+                        kind: match segment.kind {
+                            SegmentKind::Through => 0,
+                            SegmentKind::Into => 1,
+                            SegmentKind::Out => 2,
+                        },
+                        from: segment.from,
+                        to: segment.to,
+                        color: segment.color,
+                        dashed: segment.dashed,
+                    })
+                    .collect(),
             })
             .collect(),
         failure: input.failure.map(str::to_string),
