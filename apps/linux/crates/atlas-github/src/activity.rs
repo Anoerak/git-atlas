@@ -11,6 +11,8 @@ use crate::pull_request::CheckCounts;
 pub enum Kind {
     Operation,
     Push,
+    /// A fetch or a pull while it runs.
+    Sync,
     Checks,
     Merged,
     ReviewRequested,
@@ -21,6 +23,7 @@ impl Kind {
         match self {
             Self::Operation => "operation",
             Self::Push => "push",
+            Self::Sync => "sync",
             Self::Checks => "checks",
             Self::Merged => "merged",
             Self::ReviewRequested => "reviewRequested",
@@ -28,7 +31,7 @@ impl Kind {
     }
 }
 
-pub const ALL_KINDS: [Kind; 5] = [Kind::Operation, Kind::Push, Kind::Checks, Kind::Merged, Kind::ReviewRequested];
+pub const ALL_KINDS: [Kind; 6] = [Kind::Operation, Kind::Push, Kind::Sync, Kind::Checks, Kind::Merged, Kind::ReviewRequested];
 
 impl Kind {
     /// The name the settings file uses for it.

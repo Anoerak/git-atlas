@@ -1,16 +1,18 @@
-//! The live activities the app holds for the shell widget (L4 step 4.4): the pushes found in the process list and the toasts of a
-//! review asked or a pull request merged. The operations and the checks still running are made by the feed from the repositories and
+//! The live activities the app holds for the shell widget (L4 step 4.4): the pushes, fetches and pulls found in the process list and the
+//! toasts of a review asked, a pull request merged or checks passed. The operations and the checks still running are made by the feed from the repositories and
 //! the pulls, so nothing of them is kept here.
 
 mod procs;
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use std::path::Path;
+use std::time::Duration;
 
 use atlas_github::activity::{Activity, Kind};
-use atlas_github::activity_build::{merged_activity, push_activity, review_requested_activity};
+use atlas_github::activity_build::{checks_passed_activity, merged_activity, remote_activity, review_requested_activity};
 use atlas_github::notice_events::NoticeEvent;
-use atlas_github::push_process::PushProcess;
+use atlas_github::remote_process::{RemoteProcess, Verb};
 use gtk::{gio, glib};
 
 use crate::{feed, live, pulls, settings};
@@ -19,6 +21,8 @@ const POLL_SECONDS: u32 = 2;
 
 #[derive(Default)]
 struct Held {
+    /// The runs of the app's own, held from the moment git starts and not from the next look at the process list.
+    runs: RefCell<Vec<Activity>>,
     pushes: RefCell<Vec<Activity>>,
     toasts: RefCell<Vec<Activity>>,
     reading: Cell<bool>,
@@ -32,13 +36,43 @@ fn now_ms() -> i64 {
     glib::real_time() / 1000
 }
 
-/// What is held and has not ended: the pushes, then the toasts.
+/// What is held and has not ended: the runs of the app, the pushes, fetches and pulls seen in the process list (a run of the app is
+/// seen there too, under the same id: it is listed once), then the toasts.
 pub fn held() -> Vec<Activity> {
     HELD.with(|held| {
         let now = now_ms();
         held.toasts.borrow_mut().retain(|toast| toast.until_ms.is_none_or(|until| until > now));
-        held.pushes.borrow().iter().chain(held.toasts.borrow().iter()).cloned().collect()
+        let runs = held.runs.borrow();
+        let seen = held.pushes.borrow().iter().filter(|seen| !runs.iter().any(|run| run.id == seen.id)).cloned().collect::<Vec<_>>();
+        runs.iter().cloned().chain(seen).chain(held.toasts.borrow().iter().cloned()).collect()
     })
+}
+
+/// A fetch, pull or push of the app's own begins in the repository at `root`: it shows at once.
+pub fn run_started(root: &Path, name: &str, verb: Verb, branch: Option<&str>) {
+    let directory = root.to_string_lossy().into_owned();
+    let process = RemoteProcess { pid: 0, verb, seconds: 0, remote: None, branch: None, directory: Some(directory.clone()) };
+    let run = remote_activity(&process, name, Some(&directory), branch, now_ms());
+    HELD.with(|held| {
+        let mut runs = held.runs.borrow_mut();
+        runs.retain(|old| old.repo_path != run.repo_path);
+        runs.push(run);
+    });
+    feed::poke();
+}
+
+/// The run in the repository at `root` has ended, or waits for an answer: git is not running.
+pub fn run_ended(root: &Path) {
+    let directory = root.to_string_lossy();
+    let removed = HELD.with(|held| {
+        let mut runs = held.runs.borrow_mut();
+        let before = runs.len();
+        runs.retain(|old| old.repo_path.as_deref() != Some(directory.as_ref()));
+        runs.len() != before
+    });
+    if removed {
+        feed::poke();
+    }
 }
 
 /// A toast for what happened: shown for a few seconds, and only for the kinds the user wants.
@@ -47,6 +81,7 @@ pub fn from_event(event: &NoticeEvent) {
     let toast = match event {
         NoticeEvent::Merged(detail) => merged_activity(detail),
         NoticeEvent::ReviewRequested(pr) => review_requested_activity(pr),
+        NoticeEvent::ChecksPassed(pr) => checks_passed_activity(pr),
         _ => return,
     };
     if !settings::shared().shown_kinds().contains(&toast.kind) {
@@ -61,7 +96,7 @@ pub fn from_event(event: &NoticeEvent) {
     });
     feed::poke();
     // The feed drops it when it has ended, but only a write says so: one is asked for just after.
-    glib::timeout_add_seconds_local_once(seconds + 1, feed::poke);
+    glib::timeout_add_local_once(Duration::from_millis(u64::from(seconds) * 1000 + 150), feed::poke);
 }
 
 pub fn start() {
@@ -85,17 +120,18 @@ fn repository_of(directory: &str) -> Option<(String, String, Option<String>)> {
     })
 }
 
-fn activity_of(process: &PushProcess, now: i64) -> Activity {
+fn activity_of(process: &RemoteProcess, now: i64) -> Activity {
     let found = process.directory.as_deref().and_then(repository_of);
     let fallback = process.directory.as_deref().and_then(|directory| Path::new(directory).file_name()).map(|name| name.to_string_lossy().into_owned());
     match found {
-        Some((name, path, branch)) => push_activity(process, &name, Some(&path), branch.as_deref(), now),
-        None => push_activity(process, fallback.as_deref().unwrap_or("git"), None, None, now),
+        Some((name, path, branch)) => remote_activity(process, &name, Some(&path), branch.as_deref(), now),
+        None => remote_activity(process, fallback.as_deref().unwrap_or("git"), None, None, now),
     }
 }
 
 fn poll() {
-    let wanted = settings::shared().shown_kinds().contains(&Kind::Push);
+    let shown = settings::shared().shown_kinds();
+    let wanted = shown.contains(&Kind::Push) || shown.contains(&Kind::Sync);
     HELD.with(|held| {
         if !wanted {
             // Switched off: what was held goes, once.
@@ -110,7 +146,14 @@ fn poll() {
         glib::spawn_future_local(async {
             let found = gio::spawn_blocking(procs::read).await.unwrap_or_default();
             let now = now_ms();
-            let items: Vec<Activity> = found.iter().map(|process| activity_of(process, now)).collect();
+            let shown = settings::shared().shown_kinds();
+            let mut seen = HashSet::new();
+            // A pull and the fetch it started share an id; the list has the pull first.
+            let items: Vec<Activity> = found
+                .iter()
+                .map(|process| activity_of(process, now))
+                .filter(|activity| shown.contains(&activity.kind) && seen.insert(activity.id.clone()))
+                .collect();
             let finished = HELD.with(|held| {
                 held.reading.set(false);
                 let finished = held.pushes.borrow().iter().any(|old| !items.iter().any(|new| new.id == old.id));

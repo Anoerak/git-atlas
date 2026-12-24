@@ -4,7 +4,7 @@ use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
-use atlas_github::push_process::{PushProcess, parse_command};
+use atlas_github::remote_process::{RemoteProcess, Verb, parse_command};
 
 /// The clock tick count of the start of a process, from its `stat` text. The name in it may hold spaces and brackets, so the fields
 /// are counted from the last closing bracket.
@@ -21,7 +21,7 @@ fn uptime() -> Option<f64> {
     fs::read_to_string("/proc/uptime").ok()?.split_whitespace().next()?.parse().ok()
 }
 
-fn one(pid: u32, uptime: f64, hz: u64) -> Option<PushProcess> {
+fn one(pid: u32, uptime: f64, hz: u64) -> Option<RemoteProcess> {
     let folder = Path::new("/proc").join(pid.to_string());
     // Only the programs of this user: another user's push is none of this window's business.
     if fs::metadata(&folder).ok()?.uid() != unsafe { libc::getuid() } {
@@ -42,13 +42,14 @@ fn one(pid: u32, uptime: f64, hz: u64) -> Option<PushProcess> {
     Some(found)
 }
 
-/// Runs on a worker: a few hundred small reads.
-pub fn read() -> Vec<PushProcess> {
+/// The pushes, fetches and pulls of this user. Runs on a worker: a few hundred small reads.
+pub fn read() -> Vec<RemoteProcess> {
     let (Some(uptime), Ok(entries)) = (uptime(), fs::read_dir("/proc")) else { return Vec::new() };
     let hz = u64::try_from(unsafe { libc::sysconf(libc::_SC_CLK_TCK) }).unwrap_or(100);
-    let mut found: Vec<PushProcess> =
+    let mut found: Vec<RemoteProcess> =
         entries.flatten().filter_map(|entry| entry.file_name().to_str()?.parse::<u32>().ok()).filter_map(|pid| one(pid, uptime, hz)).collect();
-    found.sort_by_key(|process| process.pid);
+    // The pull first: it starts a fetch of its own, and of the two the pull is the one to show.
+    found.sort_by_key(|process| (process.verb != Verb::Pull, process.pid));
     found
 }
 

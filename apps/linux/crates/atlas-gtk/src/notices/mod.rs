@@ -89,15 +89,59 @@ fn look_up(pr: PullRequest) {
     });
 }
 
+/// Whether an event becomes a notification: only when they are on, and never for checks that passed, whose tick in the notch is all they
+/// get.
+fn delivers(event: &NoticeEvent, enabled: bool) -> bool {
+    enabled && !matches!(event, NoticeEvent::ChecksPassed(_))
+}
+
 fn announce(event: &NoticeEvent) {
     // The toast of the widget does not depend on the banner: each has its own setting.
     activities::from_event(event);
-    if !settings::shared().notifications() {
+    if !delivers(event, settings::shared().notifications()) {
         return;
     }
     let Some(ctx) = NOTICES.with(|notices| notices.ctx.borrow().clone()) else { return };
     let front = ctx.app.windows().iter().any(|window| window.is_active());
     if should_present(front) {
         send::deliver(&ctx.app, &plan_for(event));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use atlas_github::pull_request::{ChecksState, MergeableState, PullRequest, ReviewState};
+
+    use super::*;
+
+    fn pull() -> PullRequest {
+        PullRequest {
+            number: 7,
+            title: "Title".into(),
+            url: "https://github.com/o/r/pull/7".into(),
+            repo: "o/r".into(),
+            is_draft: false,
+            created_at: "2026-12-15T10:00:00Z".into(),
+            updated_at: "2026-12-15T10:00:00Z".into(),
+            author: "mira".into(),
+            author_is_bot: false,
+            branch: "b".into(),
+            is_cross_repository: false,
+            labels: vec![],
+            mergeable: MergeableState::Unknown,
+            checks: ChecksState::Success,
+            check_counts: None,
+            review: ReviewState::None,
+            has_pending_review_requests: false,
+            author_avatar: None,
+        }
+    }
+
+    #[test]
+    fn checks_that_passed_are_never_a_notification_and_the_rest_follow_the_setting() {
+        assert!(!delivers(&NoticeEvent::ChecksPassed(pull()), true), "the tick in the notch is all they get");
+        assert!(delivers(&NoticeEvent::ChecksFailed(pull()), true));
+        assert!(delivers(&NoticeEvent::ReviewRequested(pull()), true));
+        assert!(!delivers(&NoticeEvent::ChecksFailed(pull()), false), "off is off");
     }
 }
