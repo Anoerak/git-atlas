@@ -3,6 +3,7 @@
 pub(crate) mod filter_bar;
 pub(crate) mod look;
 mod model;
+mod pace;
 pub(crate) mod row_view;
 mod rows;
 pub(crate) mod status;
