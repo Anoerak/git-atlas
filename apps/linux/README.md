@@ -35,7 +35,10 @@ its time, the files as a tree or a list), with Open on GitHub, Show in Graph and
 panels have keys: Ctrl+B or F9 for the sidebar, Ctrl+I for the details beside the list (commit, pull request or thread), Ctrl+J for the
 diff or conversation under it, and Ctrl+M for the commit message box, from any page. A key shows the panel and puts the keyboard in it;
 pressed again with the keyboard inside, it hides the panel and goes back to the list. The app writes a small feed of what needs you and of the state of its open repositories to `feed.json` in its state folder
-(`~/.local/state/git-atlas/`), for the Omarchy shell to read; it holds no token. A launcher entry and an icon.
+(`~/.local/state/git-atlas/`), for the Omarchy shell to read; it holds no token. The Omarchy shell widget in `shell/` reads it: in the bar
+the count of what needs you, and while something runs a pill with the live activity (a stopped rebase or merge, a push, checks, a merge,
+a review asked); a click opens a card with the graph, the changes with a commit box, the pull requests and the inbox, and every change it
+makes goes through the app. A launcher entry and an icon.
 
 ## Layout
 
@@ -48,7 +51,10 @@ pressed again with the keyboard inside, it hides the panel and goes back to the 
   the detail of one pull request (reviewers, checks, files), its conversation (comments, reviews, threads, the merge box), with GitHub's
   cleaned HTML read into blocks, and the patch of each file.
 - `crates/atlas-gtk`: the `git-atlas` binary, GTK4 and libadwaita (libadwaita follows the system light or dark setting).
-- `data/`: the `.desktop` launcher entry and the icon, both named by the app id `dev.gitatlas.GitAtlas`.
+- `data/`: the `.desktop` launcher entry, the D-Bus service file that lets a call from the shell start the app, and the icon, all named by
+  the app id `dev.gitatlas.GitAtlas`.
+- `shell/`: the plugin for the Omarchy shell (`anoerak.git-atlas`, QML and one script of logic), `check.sh` for its checks and `install.sh`
+  to link it into `~/.config/omarchy/plugins`. See "The Omarchy shell widget" below.
 - `tools/private-keyring.sh`: runs a command on a private session bus with a keyring of its own, for the tests of the token store. The bus
   starts the secrets service and nothing else from `/usr/share/dbus-1/services`: the desktop portal and its file chooser are out of reach
   of a test, so a test cannot start the desktop's own programs.
@@ -100,14 +106,16 @@ The menu button in the header opens Settings (Ctrl+comma). They are kept in `$XD
 
 The window is laid out as the macOS app's: a sidebar of panes on the left, the chosen pane on the right. The arrows in the sidebar switch
 the pane at once, Tab goes from the sidebar into the pane and back, and Escape closes the window. Under about 500 px wide the sidebar and the
-pane take turns (Return or a click opens a pane, Escape goes back to the list). A pane is there when it has rows, so the macOS panes Notch
-and Repositories are not drawn empty; they come with the work that fills them.
+pane take turns (Return or a click opens a pane, Escape goes back to the list). A pane is there when it has rows, so the macOS pane
+Repositories is not drawn empty; it comes with the work that fills it.
 
 | Pane | Setting | Does | Default |
 |---|---|---|---|
 | General | Gravatar pictures | See below | on |
 | General | Keep running when the last window closes | The pull requests, notifications and feed stay current with no window; see above | off |
 | General | Open at login | Writes `~/.config/autostart/dev.gitatlas.GitAtlas.desktop` with `--background`, or removes it. The switch shows whether that file is there and enabled, so it follows a file changed by hand | off |
+| Notch | Show live activities | Whether the feed carries the live activities, which the shell widget shows in the bar | on |
+| Notch | the five kinds | A stopped rebase, merge or cherry-pick; a push in progress; checks running on my pull requests; a merged pull request and a review requested (those two show for 6 seconds). Greyed out while the master switch is off, and they keep their choice | all on |
 | Notifications | Send notifications | The banners of the notices above | on |
 | Git | Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
 | Git | Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
@@ -136,3 +144,28 @@ They are kept under `[diff]` in the settings file, and "Reset the colours" remov
 Gravatar: for each author the app asks `https://gravatar.com/avatar/<SHA-256 of the author's address, lower case>?s=<size>&d=404`.
 The address itself never leaves the machine, only that hash and the size, with no cookie and no sign-in. Nothing is asked while the
 setting is off, and the initials show instead. Pictures are kept in memory for the session only.
+
+## The Omarchy shell widget
+
+`shell/anoerak.git-atlas` is a plugin for the Omarchy shell (Quickshell), the Linux counterpart of the macOS notch. In the bar it is the
+Git Atlas glyph (dim while the app is not running, bright with an amber dot and the number of things that need you), and while something
+runs a pill with the most urgent activity, its title scrolling when it is long, and the second one as an icon and a count. A click opens a
+card with the repository, a status line, the activities, and four tabs: Graph, Changes (stage, unstage, a commit box with Amend), Pulls
+and Inbox (Done, Mute). Keys in the card: arrows or j and k to move, h and l or Tab to change tab, 1 to 4 for a tab, Space to stage or
+unstage, Return to open the row in Git Atlas, a and A to stage and unstage all, c for the commit box, d and m in the inbox, r for the next
+repository, Esc to close. A right click on the widget starts Git Atlas.
+
+It reads `feed.json` (the app writes it) and never writes to it. What it changes it asks of the running app with
+`gapplication action dev.gitatlas.GitAtlas ...`, with the arguments passed as a list, never through a shell; the app starts through the
+D-Bus service file if it is not running, and only acts on repositories it has open and files it has just read. Nothing in it is a secret:
+the feed holds file names and the latest commit subjects of the open repositories, in a file only your user can read.
+
+```bash
+shell/check.sh        # the logic under node, the kit's validation, and the card and its panel drawn offscreen
+shell/install.sh      # links the plugin into ~/.config/omarchy/plugins and prints the line that puts it on the bar
+tools/install-user.sh # also installs the D-Bus service file, so that the shell can start the app
+```
+
+Not checked: the plugin in a running bar, and the card's real panel (it needs the layer shell, which an offscreen run does not have). The
+plugin's text is in English only. It exists for the Omarchy shell; other desktops have the same feed, the notices and the app's actions,
+and no widget yet.
