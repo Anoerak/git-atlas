@@ -1,8 +1,6 @@
 name-template: 'Git Atlas for macOS $RESOLVED_VERSION'
 tag-template: 'macos-v$RESOLVED_VERSION'
 tag-prefix: 'macos-v'
-prerelease: true
-prerelease-identifier: beta
 template: |
   $CHANGES
 change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE)'
