@@ -232,9 +232,34 @@ different on Linux.
      pull requests page with that pull request locked, `code <folder>` for the editor, or the link. One row, "Send notifications", in a
      new Notifications pane, on at first as on macOS (his call, since the 4.2 rows were off at first). Not built: "Quiet for 1 hour", the
      push notice and the `gitatlas://` link (item 14), which only a click from another process needs.
-  4. The Quickshell plugin: a bar widget with the count (urgent when something needs him) and a card with what needs him; first checked
-     with `omarchy plugin validate` and `omarchy agent look plugin`, put on his bar only when he says so. Reopened by him on 2026-12-23 (item 16): he wants a notch-like widget with live
-     activities, so what it holds is settled with him before it is built.
+  4. The Quickshell plugin, a notch-like bar widget (scope written 2026-12-24 after his request for live activities and a notch;
+     built the same day). Read for it: the plugin kit (a `bar-widget` plugin is a manifest and a `BarWidget.qml` with a `WidgetButton`; a
+     card is a `PopupCard`, or a `KeyboardPanel` when it needs the keyboard; the clock, network and tailscale panels use a `TextField`
+     inside a `KeyboardPanel`, so a commit box fits; a file is read with a `FileView` that watches changes, as the weather plugin does),
+     the bar here (top, 22 px reserved, glassy; `centerEnd` holds elsewhen, weather, media and system-update), the theme (Interstellar:
+     amber accent, popups take the accent as their border, the compositor rounds 6 px with 2 px borders, Roboto) and the macOS notch
+     (activities on two flanks; the open view with a repository chip, a status line, an activity strip, four tabs and a footer of keys;
+     the commit box beside the changes). The device tree names a 2020 MacBook Air, which has no camera cutout (from the model, not
+     measured); the shell has notch support for panels that do, so the widget lives in the bar and draws no shape of its own.
+     The pieces, each of which works alone:
+     a. In `atlas-github`: the Activity model and its builders ported from `activity.swift` (operation, push, checks, merged, review
+        requested; the compact pair, urgency, how long a toast lasts) with the macOS cases as tests, and an `activities` key added to the
+        feed (an added key, so the macOS snapshot stays a subset and a reader that does not know it ignores it). The push needs the process
+        list macOS reads (`push-processes.swift`), so it comes last of the five.
+     b. The plugin in this repository (`shell/`), read only at first. Collapsed: the glyph and the attention count at rest; the urgent
+        activity's symbol and count with a title that scrolls while it is longer than its slot; the second activity's symbol on the other
+        side; dim while the app is not running. Opened: the header, the status line, the activity strip and the Pulls and Inbox tabs, all
+        from the feed. A click on a row asks the running app through `gapplication action ... notice`, the targets the notices already use.
+     c. The tabs that need more than the feed holds: Changes (the file list, stage, unstage), Graph (the rows) and the commit box. They
+        need file names and commit subjects in the feed, or a way to ask the app and get an answer, and new application actions (stage,
+        unstage, commit with a message). A message and a path would go through `Util.execArgv`, which uses no shell, and the action
+        would parse a GVariant string; that is to be tested with quotes, newlines and `%`.
+     d. The macOS Notch settings that apply here: where activities show, and the options menu.
+     Decided by him on 2026-12-24: the id and its namespace were left to me (`anoerak.git-atlas`, the folder name the kit asks for),
+     the place on the bar too (`centerEnd`, first slot, beside the clock where the media and weather widgets are), the feed may carry
+     file names and commit subjects (capped, in a file only he can read), `DBusActivatable` goes in the launcher entry, and the order of
+     the pieces is a, b, c, d. He asked for all of it in one go and for the commits at the end. Rust formatting is not part of this: see
+     item 22.
   5. Later: a tray icon for desktops without the Omarchy shell (needs a D-Bus crate, so his OK first).
 - **L5, write actions** as on macOS: branches, merge, rebase, release notes, where did this go, continuing and aborting an operation;
   Copilot commit messages through the `copilot` command line tool. (Stage, unstage and commit were done in L2 step 4.)
@@ -327,8 +352,8 @@ L6 (packaging).
     cheat sheet (Ctrl+?), as Settings does since the cheat sheet was built.
 14. **`gitatlas://` links** that widgets, controls and the Live Activity use to open a repository or a pull request. The Linux
     counterpart is a URL scheme in the launcher entry.
-15. **Settings the plan has no row for:** (open at login is built, step 4.2; whether to send notifications, step 4.3) a menu bar item, Live Activities, the notch
-    (layout, hiding until something needs him, where there is no notch) and the Appearance choice. The read only Shortcuts pane is built as
+15. **Settings the plan has no row for:** (open at login is built, step 4.2; whether to send notifications, step 4.3; the Notch pane with
+    the live activities, step 4.4) a menu bar item, the layout of the widget, hiding it until something needs him, and the Appearance choice. The read only Shortcuts pane is built as
     the cheat sheet, a dialog and not a pane.
 16. **The notch, Live Activities, the menu bar item, the widgets' snapshot and the notification engine** (four of the five notices are built, step 4.3). L4 is one line
     for the Quickshell plugin and notifications; what the plugin shows (the notch has five tabs, among them the commit box) is not decided. The widgets' snapshot exists since
@@ -350,7 +375,9 @@ L6 (packaging).
     So a widget with live text, icons and a card is the kind of thing that kit builds. Not checked: whether a card can hold what the
     notch holds (a commit box with a text field, lists with menus, tabs) in the shell's `PopupCard` or `KeyboardPanel`. It also needs a way
     to send a command to the running app: `gapplication action` reaches the app's actions (it quit the app in 4.2), and a command with
-    text in it, such as a commit message, would be a new action. This reopens step 4.4 and is put to him before it is built.
+    text in it, such as a commit message, would be a new action. This reopened step 4.4, which he decided on 2026-12-24 and which is built: the widget is a plugin of the Omarchy shell in `shell/`,
+    its card has the notch's four tabs, the commit box and an options menu, and a command with text goes in as one argument of
+    `gapplication action` that the app parses as a GVariant string.
 17. **Other hosts: GitLab, Bitbucket, Gitea, Codeberg, Sourcehut.** Asked for by him, 2026-12-23 ("keep in mind that we will add"); he
     wrote GitBucket, which is another product, and confirmed on 2026-12-23 that he means Bitbucket. Neither the macOS app nor the extension
     has an account layer for another host, so this is new work on all three. What is true in the Linux code today: the token is found in
@@ -385,7 +412,10 @@ L6 (packaging).
     - Accounts: the account (the account dialog's own page, so there is one place that knows how to sign out; signed out, a row with
       "Sign in..." that opens that dialog), Refresh (the two intervals and "Local repositories: automatic"), sign in with the browser.
     - Shortcuts: the table of the cheat sheet, read only, from the same list, so the two cannot differ.
-    - Not shown yet: Notch (there is none on Linux; the Omarchy shell rows come with L4), Repositories (item 11); Notifications has its pane since 4.3.
+    - Notch (since 4.4): the master switch for the live activities and one switch for each of the five kinds, as the macOS pane has
+      them; no display choice, no hover delay, because the bar widget opens on a click. The kinds grey out while the master switch is off
+      and keep their choice.
+    - Not shown yet: Repositories (item 11); Notifications has its pane since 4.3.
     The arrows in the sidebar switch the pane at once, as on macOS; the lock rule is for lists that open something. Not checked: the
     look under the Omarchy theme next to the macOS board, which I cannot see.
 18. **Icon variants, chosen in Settings.** Asked for by him, 2026-12-23: several icons so the app fits each interface and distribution,
@@ -414,6 +444,13 @@ L6 (packaging).
     badges (items 3 and 4), the menu of a pinned commit in the sidebar (macOS: Edit Note, Unpin Commit), the rows of Changes (macOS has
     expand and collapse for the folders of the tree; other entries not read), and Compare and the search hits (Show in Graph, Copy Hash).
     The keyboard way in is a small change to propose first.
+
+22. **Rust formatting, later.** Asked for by him, 2026-12-24, and not for the branch that holds the shell widget. Order: merge the
+    pull request that is open, finish and merge the Linux feature branch, then one small follow-up that adds
+    `apps/linux/rustfmt.toml` (`max_width = 120`, `use_small_heuristics = "Max"`, close to how the code is written now), one commit that
+    only reformats and is listed in `.git-blame-ignore-revs` so `git blame` skips it (the merged commit's id is added afterwards if the
+    merge is a squash), and `cargo fmt --check` in the Linux CI job. Not run: formatting now would rewrite most of the Rust files
+    (194 of 237 files, from the note he pasted), which is why it waits.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer

@@ -69,9 +69,24 @@ check script asked: a Secret Service runs on his machine (1b).
 | Packaging | Flatpak 1.18.6 with its portal, and `yay`, are installed. |
 | Toolchains | `cargo` and `rustc` in `/usr/bin` (pacman), Python 3, Node through mise. No Swift, no Go. `tools/install-user.sh` can run there as it is if gcc and pkgconf are present (not checked). |
 
-Still open: the plugin interface (placement; for an outside process, a JSON file under `~/.local/state/<name>/` watched with `FileView` is
-the pattern the agents plugin uses, read 2026-12-23), whether the keyring is unlocked at login. All of them can be read on his machine from
-`/usr/share/omarchy` when the Omarchy surface (L4) starts.
+## 1d. The plugin kit and D-Bus activation, read and run on 2026-12-24
+
+| Item | Result |
+|---|---|
+| Plugin folder | `~/.config/omarchy/plugins/<username>.<name>/` with `manifest.json` (`schemaVersion` 1, `id`, `kinds: ["bar-widget"]`, `entryPoints.barWidget`, a `barWidget` block with `defaultSection`); `omarchy plugin validate <dir>` checks it (exit 0 for ours). Read in `/usr/share/omarchy/shell` and the kit's skill. |
+| Widget | A `BarWidget` (`bar`, `barSize`, `underFullscreen`); the media widget's pattern is a glyph and a clipped title with a `NumberAnimation on x`, and `bar.showTooltip` and `hideTooltip` for the tooltip. Used as is. |
+| Card with a keyboard | The weather plugin's pattern: a `KeyboardPanel` whose content is a `PanelKeyCatcher` (signals for moves, Return, Esc, Tab, and every other key as `textKey`), with `blocked` set while a field has the focus. A `Ui/TextField` inside it takes typing. Used for the card and its commit box. |
+| Offscreen | `KeyboardPanel` is a layer shell window: offscreen Quickshell stops with "No PanelWindow backend loaded", and a widget that names it statically does not compile there. The widget loads its panel by file name for that reason, and a stand-in with the same properties is used to test the glue. The real panel's focus and placement were not seen. |
+| Look command | `omarchy agent look plugin` draws the widget in a floating window on the Hyprland screen when the display is on; its offscreen branch (`QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software quickshell -p <dir> --no-color`) was reproduced with a config of our own for the card, the keys and the panel. |
+| Scale | `Style.space(600)` is 500 here: sizes written with it shrink by a sixth. The card is 500 wide. |
+| Names | A component named `Palette` is shadowed by QtQuick's own `Palette`; every property then reads undefined. |
+| `gapplication` | `gapplication action APP NAME PARAM` parses PARAM as GVariant text: a string needs quotes and escapes, and JSON's escapes are GVariant's. A parameter of another type than the action's is refused by GLib and the app keeps running. |
+| D-Bus activation | With `DBusActivatable=true` and a service file (`Exec=git-atlas --background`), `gapplication action` on an app that is not running starts it through the bus. The app inherits the bus daemon's environment, not the caller's. Measured on a private bus; the service file is not on his live bus until `tools/install-user.sh` is run there. |
+| Bus | His session bus is `dbus-broker`, with a user services folder `~/.local/share/dbus-1/services` (it has fcitx5's). |
+
+Still open: whether the keyring is unlocked at login, the real `KeyboardPanel` under our card (placement, keyboard focus, width), and how a
+widget for the other desktops (Plasma, GNOME Shell) would read the same feed. The plugin kit itself is read, and an Omarchy update can
+rename what it uses.
 
 ## 1c. The theme, read in `/usr/share/omarchy` and `~/.local/state/omarchy` (2026-12-22)
 
