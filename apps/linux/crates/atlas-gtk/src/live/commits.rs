@@ -20,10 +20,10 @@ pub(super) fn sync_selection(live: &Rc<Live>, graph: &GraphData) {
         // A repository with no commit yet.
         live.commit_shown.replace(None);
         live.commit_asked.set(live.commit_asked.get() + 1);
-        live.ui.graph.clear_commit();
+        live.view.graph.clear_commit();
         return;
     };
-    live.ui.table.set_locked(&hash);
+    live.view.table.set_locked(&hash);
     show(live, &hash);
 }
 
@@ -52,16 +52,16 @@ fn request_commit(live: &Rc<Live>, hash: String) {
             return;
         }
         match read {
-            Ok(Ok(view)) => live.ui.graph.show_commit(view),
+            Ok(Ok(view)) => live.view.graph.show_commit(view),
             Ok(Err(error)) if error.failure == Failure::Cancelled => {}
             // Forgotten, so that the next read of the repository tries again.
             Ok(Err(error)) => {
                 live.commit_shown.replace(None);
-                live.ui.graph.fail_commit(&error.message());
+                live.view.graph.fail_commit(&error.message());
             }
             Err(_) => {
                 live.commit_shown.replace(None);
-                live.ui.graph.fail_commit("The read stopped unexpectedly.");
+                live.view.graph.fail_commit("The read stopped unexpectedly.");
             }
         }
     });
@@ -84,6 +84,6 @@ pub(super) fn request_diff(live: &Rc<Live>, target: DiffTarget) {
             Ok(Err(error)) => Err(error.message()),
             Err(_) => Err("The read stopped unexpectedly.".to_string()),
         };
-        live.ui.graph.diff_ready(&target, result);
+        live.view.graph.diff_ready(&target, result);
     });
 }

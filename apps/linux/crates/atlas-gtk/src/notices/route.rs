@@ -19,7 +19,7 @@ pub fn go(ctx: &Ctx, target: &Target) {
     }
 }
 
-// The repository's own window, a new one when it was closed since, then the page.
+// The window that holds the repository, a new one when it was closed since, then the page.
 fn show_repository(ctx: &Ctx, path: &str, action: &str) {
     let path = Path::new(path);
     if !path.is_absolute() {
@@ -27,9 +27,9 @@ fn show_repository(ctx: &Ctx, path: &str, action: &str) {
     }
     let key = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     open::open(ctx, &key, None);
-    if let Some(window) = ctx.registry.find(&key) {
-        window.present();
-        gio::prelude::ActionGroupExt::activate_action(&window, action, None);
+    if let Some(ui) = ctx.registry.find(&key) {
+        ui.window.present();
+        gio::prelude::ActionGroupExt::activate_action(&ui.window, action, None);
     }
 }
 

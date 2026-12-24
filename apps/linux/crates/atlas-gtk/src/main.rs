@@ -46,7 +46,7 @@ use gtk::gio;
 use gtk::glib::{self, ExitCode};
 
 use crate::background::Hold;
-use crate::open::{Ctx, new_window, open};
+use crate::open::{Ctx, canonical, new_window, open};
 use crate::registry::Registry;
 use crate::session::Session;
 use crate::theme::Theme;
@@ -59,12 +59,19 @@ fn activate(ctx: &Ctx) {
         window.present();
         return;
     }
-    // The first start: the repositories that were open, then the current folder when it is a repository root; with neither, a window
-    // that asks for one. A folder given on the command line goes through `open` instead, and restores nothing.
+    // The first start: the windows that were open with their repositories, then the current folder when it is a repository root; with
+    // neither, a window that asks for one. A folder given on the command line goes through `open` instead, and restores nothing.
     let mut opened = 0;
-    for path in ctx.session.saved() {
-        open(ctx, &path, None);
-        opened += 1;
+    for group in ctx.session.saved() {
+        let ui = new_window(ctx);
+        for path in &group.paths {
+            open(ctx, path, Some(ui.clone()));
+            opened += 1;
+        }
+        // The one that was shown, else the first: opening each of them showed it in turn.
+        if let Some(shown) = group.selected.as_ref().or(group.paths.first()) {
+            ui.select(&canonical(shown));
+        }
     }
     if let Some(dir) = std::env::current_dir().ok().filter(|dir| dir.join(".git").exists()) {
         open(ctx, &dir, None);
@@ -127,13 +134,19 @@ fn main() -> gtk::glib::ExitCode {
                     }
                 })
                 .build();
+            let new_window_action = gio::ActionEntry::builder("new-window")
+                .activate({
+                    let ctx = ctx.clone();
+                    move |_: &adw::Application, _, _| new_window(&ctx).window.present()
+                })
+                .build();
             let quit = gio::ActionEntry::builder("quit")
                 .activate({
                     let ctx = ctx.clone();
                     move |_: &adw::Application, _, _| ctx.session.quit(&ctx.app)
                 })
                 .build();
-            app.add_action_entries([settings, cheat_sheet, account, quit]);
+            app.add_action_entries([settings, cheat_sheet, account, new_window_action, quit]);
             shell_actions::register(&ctx);
             restart::register(&ctx);
             // "Authorize Token for SSO…" is in the main menu only while the token needs it.

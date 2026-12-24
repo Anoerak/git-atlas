@@ -21,7 +21,7 @@ use atlas_github::feed_build::RepoInput;
 use gtk::{gio, glib};
 
 use crate::{feed, settings};
-use crate::window::Ui;
+use crate::window::{RepoView, Ui};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -34,7 +34,9 @@ thread_local! {
 }
 
 struct Live {
+    // The window, for what is said to the user; and the view of this repository, for everything it shows.
     ui: Ui,
+    view: RepoView,
     name: String,
     root: PathBuf,
     cancel: CancelToken,
@@ -93,7 +95,8 @@ fn find(id: u64) -> Option<Rc<Live>> {
     ALL.with(|all| all.borrow().get(&id).cloned())
 }
 
-fn forget(id: u64) {
+/// Lets go of the reader of a repository that left its window or whose window was closed.
+pub fn forget(id: u64) {
     // The watcher stops when its owner is dropped, here, after the borrow has ended.
     let live = ALL.with(|all| all.borrow_mut().remove(&id));
     if let Some(live) = &live {
@@ -110,13 +113,21 @@ fn page() -> usize {
     settings::shared().page_size() as usize
 }
 
-/// Starts following the repository shown in `ui`, whose current content is `graph` and `refs`.
-pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot: Snapshot) {
+/// Shows a commit of the repository whose reader is `id` in its graph, as a press on a ref of the sidebar does.
+pub fn reveal_in(id: u64, hash: &str) {
+    if let Some(live) = find(id) {
+        reveal(&live, hash);
+    }
+}
+
+/// Starts following the repository shown in `view`, whose current content is `snapshot`.
+pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: CancelToken, snapshot: Snapshot) {
     // The first sight of a repository: an operation that is stopped already is not news.
     crate::notices::status_read(&name, &root, &snapshot.status);
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
     let live = Rc::new(Live {
         ui: ui.clone(),
+        view: view.clone(),
         name,
         root: root.clone(),
         cancel: cancel.clone(),
@@ -139,12 +150,9 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
         commit_diff_asked: Cell::new(0),
     });
     ALL.with(|all| all.borrow_mut().insert(id, live.clone()));
+    view.set_live(id);
     feed::poke();
-    ui.window.connect_close_request(move |_| {
-        forget(id);
-        glib::Propagation::Proceed
-    });
-    ui.table.connect_show_more(move || {
+    view.table.connect_show_more(move || {
         if let Some(live) = find(id) {
             live.limit.set(live.limit.get() + page());
             reload(&live);
@@ -160,51 +168,40 @@ pub fn start(ui: &Ui, name: String, root: PathBuf, cancel: CancelToken, snapshot
         }
     });
     live.handlers.replace(handlers);
-    ui.changes.connect_open(move |target| {
+    view.changes.connect_open(move |target| {
         if let Some(live) = find(id) {
             request_diff(&live, target.clone());
         }
     });
-    ui.table.connect_picked(move |hash| {
+    view.table.connect_picked(move |hash| {
         if let Some(live) = find(id) {
             commits::picked(&live, hash);
         }
     });
-    ui.graph.connect_open(move |target| {
+    view.graph.connect_open(move |target| {
         if let Some(live) = find(id) {
             commits::request_diff(&live, target.clone());
         }
     });
     // A commit that was locked before the window followed its repository (a capture does this) stays locked.
-    if let Some(hash) = ui.table.locked_hash() {
+    if let Some(hash) = view.table.locked_hash() {
         live.locked.replace(Some(hash));
     }
     let first = live.shown.borrow().0.graph.clone();
     commits::sync_selection(&live, &first);
-    ui.changes.connect_stage(move |request| {
+    view.changes.connect_stage(move |request| {
         if let Some(live) = find(id) {
             actions::enqueue(&live, actions::Job::Stage(request));
         }
     });
-    ui.changes.commit_box().connect_commit(move |message, amend| {
+    view.changes.commit_box().connect_commit(move |message, amend| {
         if let Some(live) = find(id) {
             actions::enqueue(&live, actions::Job::Commit { message, amend });
         }
     });
-    ui.changes.commit_box().connect_amend(move |on| {
+    view.changes.commit_box().connect_amend(move |on| {
         if let Some(live) = find(id) {
             actions::amend_toggled(&live, on);
-        }
-    });
-    ui.sidebar.connect_reveal(move |hash| {
-        if let Some(live) = find(id) {
-            reveal(&live, hash);
-        }
-    });
-    ui.sidebar.connect_focus(move |record| {
-        if let Some(live) = find(id) {
-            live.ui.focus_on(record);
-            reveal(&live, &record.hash);
         }
     });
     glib::spawn_future_local(async move {
@@ -260,13 +257,13 @@ fn reload(live: &Rc<Live>) {
                 }
                 let changed = *live.shown.borrow() != (snapshot.clone(), note);
                 if changed && !live.cancel.is_cancelled() {
-                    live.ui.show(&live.name, &snapshot, note);
+                    live.view.show(&snapshot, note);
                     live.shown.replace((snapshot.clone(), note));
                     feed::poke();
                 }
                 commits::sync_selection(&live, &snapshot.graph);
                 // The open diff is read again whether or not the status differs: a file can change without its counts changing.
-                if let Some(target) = live.ui.changes.current() {
+                if let Some(target) = live.view.changes.current() {
                     request_diff(&live, target);
                 }
                 settle(&live, snapshot.graph.has_more);
@@ -300,13 +297,13 @@ fn request_diff(live: &Rc<Live>, target: DiffTarget) {
             Ok(Err(error)) => Err(error.message()),
             Err(_) => Err("The read stopped unexpectedly.".to_string()),
         };
-        live.ui.changes.diff_ready(&target, result);
+        live.view.changes.diff_ready(&target, result);
     });
 }
 
 /// Shows a commit in the graph, reading older pages until it is there or a few pages have gone by.
 fn reveal(live: &Rc<Live>, hash: &str) {
-    if live.ui.table.select(hash) {
+    if live.view.table.select(hash) {
         live.wanted.take();
         return;
     }
@@ -318,7 +315,7 @@ fn reveal(live: &Rc<Live>, hash: &str) {
 // After a read: the wanted commit is shown if it arrived, else one more page is asked for, else the search ends.
 fn settle(live: &Rc<Live>, has_more: bool) {
     let Some((hash, pages)) = live.wanted.take() else { return };
-    if live.ui.table.select(&hash) {
+    if live.view.table.select(&hash) {
         return;
     }
     if has_more && pages > 0 {
@@ -326,7 +323,7 @@ fn settle(live: &Rc<Live>, has_more: bool) {
         live.limit.set(live.limit.get() + page());
         reload(live);
     } else {
-        live.ui.give_up(&hash);
+        live.view.give_up(&hash);
         live.ui.toast("That commit is not among the commits loaded.");
     }
 }
