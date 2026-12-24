@@ -14,6 +14,9 @@ fn label(text: &str, classes: &[&str]) -> gtk::Label {
     label
 }
 
+/// How far each level of a tree of names is moved in.
+pub const INDENT: i32 = 14;
+
 fn row(indent: i32) -> gtk::Box {
     let row = gtk::Box::builder().spacing(6).margin_start(12 + indent).margin_end(12).build();
     row.add_css_class("sidebar-row");
@@ -31,21 +34,21 @@ fn icon(name: &str, current: bool) -> gtk::Image {
     image
 }
 
-fn name(text: &str, current: bool) -> gtk::Label {
+fn name(text: &str, tip: &str, current: bool) -> gtk::Label {
     let name = label(text, &[]);
     name.set_hexpand(true);
     name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-    name.set_tooltip_text(Some(text));
+    name.set_tooltip_text(Some(tip));
     if current {
         name.add_css_class("current");
     }
     name
 }
 
-/// A branch, remote branch or tag. `strip` is the remote's name when the row sits under it: the row then shows the name without it.
-pub fn ref_row(record: &RefRecord, strip: Option<&str>) -> gtk::Box {
-    let shown = strip.and_then(|remote| record.name.strip_prefix(remote)).and_then(|rest| rest.strip_prefix('/')).unwrap_or(&record.name);
-    let row = row(if strip.is_some() { 14 } else { 0 });
+/// A branch, remote branch or tag. `shown` is the part of its name that is left once the folders above it and the remote have
+/// taken theirs, and `indent` how far in it sits; the tooltip has the whole name.
+pub fn ref_row(record: &RefRecord, shown: &str, indent: i32) -> gtk::Box {
+    let row = row(indent);
     row.append(&icon(
         match record.kind {
             RefKind::Branch => icons::BRANCH,
@@ -54,7 +57,7 @@ pub fn ref_row(record: &RefRecord, strip: Option<&str>) -> gtk::Box {
         },
         record.current,
     ));
-    row.append(&name(shown, record.current));
+    row.append(&name(shown, &record.name, record.current));
     if record.ahead > 0 {
         row.append(&label(&format!("\u{2191}{}", record.ahead), &["success", "sync"]));
     }
@@ -65,6 +68,22 @@ pub fn ref_row(record: &RefRecord, strip: Option<&str>) -> gtk::Box {
         row.append(&label("merged", &["merged"]));
     }
     row
+}
+
+/// A folder of a tree of names: an arrow that says whether it is open, its name and how many names are in it. The accent marks a folder
+/// that holds the branch checked out, so that a closed one still says where it is.
+pub fn folder_row(folder: &str, path: &str, indent: i32, leaves: usize, open: bool, holds_current: bool) -> (gtk::Box, gtk::Image) {
+    let row = row(indent);
+    let arrow = gtk::Image::from_icon_name(if open { "pan-down-symbolic" } else { "pan-end-symbolic" });
+    arrow.set_width_request(16);
+    arrow.add_css_class("row-icon");
+    if holds_current {
+        arrow.add_css_class("current");
+    }
+    row.append(&arrow);
+    row.append(&name(folder, path, holds_current));
+    row.append(&label(&leaves.to_string(), &["dim-label", "caption"]));
+    (row, arrow)
 }
 
 /// The title of a remote above its branches.
@@ -91,7 +110,7 @@ pub fn stash_label(message: &str) -> &str {
 pub fn stash_row(stash: &StashRecord) -> gtk::Box {
     let row = row(0);
     row.append(&icon(icons::ARCHIVE, false));
-    let text = name(stash_label(&stash.message), false);
+    let text = name(stash_label(&stash.message), &stash.message, false);
     text.set_ellipsize(gtk::pango::EllipsizeMode::End);
     row.append(&text);
     row.append(&label(&stash.reference, &["dim-label", "caption", "monospace"]));

@@ -1,9 +1,10 @@
-//! The keys of the panels: the sidebar, the details beside the list, the diff or conversation under it, and the commit box.
+//! The keys of the panels: the sidebar, the details beside the list, the diff or conversation under it, and the commit box; and the
+//! keys that go from one repository of the window to the next.
 
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::gio;
 
 use super::Ui;
 use crate::panels::{Panel, focus_body, focus_soon, holds_focus};
@@ -25,30 +26,22 @@ pub(super) fn register(ui: &Ui) {
         entry("panel-details", Ui::press_details),
         entry("panel-bottom", Ui::press_bottom),
         entry("focus-commit", Ui::focus_commit),
+        entry("open-repository", |ui| crate::open::choose(&ui.ctx, ui)),
+        entry("next-repository", |ui| ui.select_step(1)),
+        entry("previous-repository", |ui| ui.select_step(-1)),
     ]);
-    // Escape in the commit box gives the keyboard back to the files.
-    let keys = gtk::EventControllerKey::new();
-    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-    keys.connect_key_pressed({
-        let weak = ui.downgrade();
-        move |_, key, _, _| match (key == gdk::Key::Escape, weak.upgrade()) {
-            (true, Some(ui)) => {
-                ui.changes.focus_list();
-                glib::Propagation::Stop
-            }
-            _ => glib::Propagation::Proceed,
-        }
-    });
-    ui.changes.commit_box().widget().add_controller(keys);
 }
 
 impl Ui {
     /// Puts the keyboard back on the list of the page that shows.
     fn home(&self) {
-        match self.place.get() {
-            Place::Graph => self.table.focus(),
-            Place::Changes => self.changes.focus_list(),
-            Place::Pulls(_) | Place::Inbox => self.pulls.focus_main(),
+        match (self.place.get(), self.current()) {
+            (Place::Graph, Some(view)) => view.table.focus(),
+            (Place::Changes, Some(view)) => view.changes.focus_list(),
+            (Place::Pulls(_) | Place::Inbox, _) => self.pulls.focus_main(),
+            (Place::Graph | Place::Changes, None) => {
+                self.sidebar.focus();
+            }
         }
     }
 
@@ -58,32 +51,31 @@ impl Ui {
     }
 
     fn press_details(&self) {
-        let panel = match self.place.get() {
-            Place::Graph => self.graph.details_panel(&self.details),
-            Place::Pulls(_) | Place::Inbox => self.pulls.details_panel(),
+        let panel = match (self.place.get(), self.current()) {
+            (Place::Graph, Some(view)) => view.graph.details_panel(&self.details),
+            (Place::Pulls(_) | Place::Inbox, _) => self.pulls.details_panel(),
             // The Changes page has no column of details: its file is shown under the list.
-            Place::Changes => return,
+            (Place::Graph | Place::Changes, _) => return,
         };
         panel.press(|| self.home());
     }
 
     fn press_bottom(&self) {
-        let panel = match self.place.get() {
-            Place::Graph => self.graph.bottom_panel(),
-            Place::Changes => self.changes.bottom_panel(),
-            Place::Pulls(_) | Place::Inbox => self.pulls.bottom_panel(),
+        let panel = match (self.place.get(), self.current()) {
+            (Place::Graph, Some(view)) => view.graph.bottom_panel(),
+            (Place::Changes, Some(view)) => view.changes.bottom_panel(),
+            (Place::Pulls(_) | Place::Inbox, _) => self.pulls.bottom_panel(),
+            (Place::Graph | Place::Changes, None) => return,
         };
         panel.press(|| self.home());
     }
 
     /// Goes to the Changes page and puts the cursor in the message; with the cursor there already, back to the files.
     fn focus_commit(&self) {
-        if !self.loaded.get() {
-            return;
-        }
-        let commit = self.changes.commit_box().widget().clone();
+        let Some(view) = self.current().filter(|view| view.loaded()) else { return };
+        let commit = view.changes.commit_box().widget().clone();
         if self.place.get() == Place::Changes && holds_focus(&commit) {
-            return self.changes.focus_list();
+            return view.changes.focus_list();
         }
         self.go(Place::Changes);
         focus_soon(Rc::new(move || focus_body(&commit)));

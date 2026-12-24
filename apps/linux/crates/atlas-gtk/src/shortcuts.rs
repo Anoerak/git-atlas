@@ -31,6 +31,8 @@ const SECTIONS: &[(&str, &[Item])] = &[
             bound("Inbox", "<Primary>2", "win.go-inbox"),
             bound("Graph", "<Primary>3", "win.go-graph"),
             bound("Changes", "<Primary>4", "win.go-changes"),
+            bound("Next repository of the window", "<Primary>Page_Down", "win.next-repository"),
+            bound("Previous repository of the window", "<Primary>Page_Up", "win.previous-repository"),
             bound("Refresh pull requests and inbox", "F5|<Primary>r", "win.refresh"),
             bound("Filter pull requests or inbox", "<Primary>f", "win.filter"),
         ],
@@ -49,6 +51,7 @@ const SECTIONS: &[(&str, &[Item])] = &[
         &[
             plain("Move the highlight", "Up|Down"),
             plain("Lock the highlighted row, open a file, fold a folder", "Return"),
+            plain("Close or open a folder of branches; from a branch, go up to its folder", "Left|Right"),
             plain("Move between the parts of the window", "Tab|<Shift>Tab"),
             plain("Close the diff or the conversation", "Escape"),
         ],
@@ -76,6 +79,8 @@ const SECTIONS: &[(&str, &[Item])] = &[
     (
         "General",
         &[
+            bound("Open a repository", "<Primary>o", "win.open-repository"),
+            bound("New window", "<Primary>n", "app.new-window"),
             bound("Keyboard shortcuts", "<Primary>question", "app.shortcuts"),
             bound("Settings", "<Primary>comma", "app.settings"),
             plain("Open the main menu", "F10"),

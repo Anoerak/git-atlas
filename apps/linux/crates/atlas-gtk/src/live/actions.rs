@@ -45,7 +45,7 @@ fn pump(live: &Rc<Live>) {
     }
     let Some(job) = live.jobs.borrow_mut().pop_front() else { return };
     live.working.set(true);
-    let commit_box = live.ui.changes.commit_box().clone();
+    let commit_box = live.view.changes.commit_box().clone();
     commit_box.set_running(Some(job.label()));
     commit_box.set_failure(None);
     if live.failure.replace(None).is_some() {
@@ -87,7 +87,7 @@ fn pump(live: &Rc<Live>) {
 pub(super) fn amend_toggled(live: &Rc<Live>, on: bool) {
     let asked = live.amend_asked.get() + 1;
     live.amend_asked.set(asked);
-    let commit_box = live.ui.changes.commit_box().clone();
+    let commit_box = live.view.changes.commit_box().clone();
     if !on || !commit_box.message().trim().is_empty() {
         return;
     }
