@@ -8,6 +8,7 @@ use gtk::gio;
 
 use super::Ui;
 use crate::panels::{Panel, focus_body, focus_soon, holds_focus};
+use crate::remote_bar::Kind;
 use crate::sidebar::Place;
 
 pub(super) fn register(ui: &Ui) {
@@ -26,6 +27,9 @@ pub(super) fn register(ui: &Ui) {
         entry("panel-details", Ui::press_details),
         entry("panel-bottom", Ui::press_bottom),
         entry("focus-commit", Ui::focus_commit),
+        entry("fetch", |ui| ui.remote_run(Kind::Fetch)),
+        entry("pull", |ui| ui.remote_run(Kind::Pull)),
+        entry("push", |ui| ui.remote_run(Kind::Push)),
         entry("open-repository", |ui| crate::open::choose(&ui.ctx, ui)),
         entry("next-repository", |ui| ui.select_step(1)),
         entry("previous-repository", |ui| ui.select_step(-1)),
@@ -33,6 +37,13 @@ pub(super) fn register(ui: &Ui) {
 }
 
 impl Ui {
+    /// Fetch, Pull or Push for the repository shown, on the pages of a repository.
+    fn remote_run(&self, kind: Kind) {
+        if let Some(view) = self.current().filter(|view| view.loaded() && self.place.get().is_git()) {
+            crate::live::sync(view.live_id(), kind);
+        }
+    }
+
     /// Puts the keyboard back on the list of the page that shows.
     fn home(&self) {
         match (self.place.get(), self.current()) {

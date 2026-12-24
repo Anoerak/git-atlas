@@ -17,6 +17,7 @@ use super::UiWeak;
 use crate::changes::ChangesPage;
 use crate::graph::{GraphPage, GraphTable};
 use crate::sidebar::Place;
+use crate::remote_bar::{Kind, State as RemoteState};
 use crate::status_line::{self, Plan};
 
 /// The name a repository goes by: the last part of its folder.
@@ -36,6 +37,9 @@ pub struct ViewParts {
     // The pages of the repository, and a blank one while it is being read.
     pages: gtk::Stack,
     loaded: Cell<bool>,
+    // The commits ahead of and behind the upstream, and the run of Fetch, Pull or Push in progress, for the buttons of the header.
+    ahead_behind: Cell<(u32, u32)>,
+    syncing: Cell<Option<Kind>>,
     // What the status line says about it, and its count of changes, for when it is the one shown.
     plan: RefCell<Plan>,
     count: Cell<usize>,
@@ -94,6 +98,8 @@ impl RepoView {
             cancel,
             pages,
             loaded: Cell::new(false),
+            ahead_behind: Cell::new((0, 0)),
+            syncing: Cell::new(None),
             count: Cell::new(0),
             live: Cell::new(0),
             shown: RefCell::default(),
@@ -171,6 +177,18 @@ impl RepoView {
         self.shown.borrow().as_ref().map(|(_, refs)| refs.clone())
     }
 
+    /// What the Fetch, Pull and Push buttons show for this repository.
+    pub fn remote_state(&self) -> RemoteState {
+        let (ahead, behind) = self.ahead_behind.get();
+        RemoteState { ahead, behind, running: self.syncing.get() }
+    }
+
+    /// A run of Fetch, Pull or Push starts or ends: the buttons follow.
+    pub fn set_syncing(&self, kind: Option<Kind>) {
+        self.syncing.set(kind);
+        self.changed();
+    }
+
     pub fn live_id(&self) -> u64 {
         self.live.get()
     }
@@ -219,6 +237,7 @@ impl RepoView {
         let commits = graph.has_more.then(|| graph.rows.iter().filter(|row| row.wip.is_none()).count());
         self.plan.replace(status_line::repository(&self.name(), &snapshot.status, commits, note, glib::real_time() / 1000));
         self.count.set(change_count(&snapshot.status));
+        self.ahead_behind.set((snapshot.status.ahead, snapshot.status.behind));
         self.table.set(graph);
         self.changes.set_status(&snapshot.status);
         self.shown.replace(Some((graph.clone(), refs.clone())));
