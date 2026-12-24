@@ -60,6 +60,8 @@ pub enum DiffTarget {
     /// A file of something git here cannot read, such as a pull request on a host, whose patch comes from the host. `origin` is what the
     /// header of the panel names it by.
     Remote { origin: String, file: FileChange },
+    /// A file between two commits that a comparison names, or between `base` and the working tree when `head` is None. Both are hashes.
+    Range { base: String, head: Option<String>, file: FileChange },
 }
 
 /// The four lists of the Changes page.
@@ -105,7 +107,7 @@ impl ChangeGroup {
 impl DiffTarget {
     pub fn file(&self) -> &FileChange {
         match self {
-            Self::Staged(file) | Self::Unstaged(file) | Self::Untracked(file) | Self::Conflicted(file) | Self::Commit { file, .. } | Self::Remote { file, .. } => file,
+            Self::Staged(file) | Self::Unstaged(file) | Self::Untracked(file) | Self::Conflicted(file) | Self::Commit { file, .. } | Self::Remote { file, .. } | Self::Range { file, .. } => file,
         }
     }
 
@@ -115,6 +117,7 @@ impl DiffTarget {
         match (self, other) {
             (Self::Commit { hash: a, .. }, Self::Commit { hash: b, .. }) => a == b && same_path,
             (Self::Remote { origin: a, .. }, Self::Remote { origin: b, .. }) => a == b && same_path,
+            (Self::Range { base: a, head: x, .. }, Self::Range { base: b, head: y, .. }) => a == b && x == y && same_path,
             _ => self.group().is_some() && self.group() == other.group() && same_path,
         }
     }
@@ -126,7 +129,7 @@ impl DiffTarget {
             Self::Staged(_) => Some(ChangeGroup::Staged),
             Self::Unstaged(_) => Some(ChangeGroup::Changed),
             Self::Untracked(_) => Some(ChangeGroup::Untracked),
-            Self::Commit { .. } | Self::Remote { .. } => None,
+            Self::Commit { .. } | Self::Remote { .. } | Self::Range { .. } => None,
         }
     }
 }
@@ -135,7 +138,7 @@ impl DiffTarget {
 /// an unstage, and gone (None) once the file has no change left.
 pub fn refresh_target(status: &ParsedStatus, current: &DiffTarget) -> Option<DiffTarget> {
     // A commit or a pull request does not change under a status read.
-    if matches!(current, DiffTarget::Commit { .. } | DiffTarget::Remote { .. }) {
+    if matches!(current, DiffTarget::Commit { .. } | DiffTarget::Remote { .. } | DiffTarget::Range { .. }) {
         return Some(current.clone());
     }
     let path = &current.file().path;

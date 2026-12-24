@@ -3,7 +3,7 @@
 use crate::graph_filter::{BranchFilter, GraphFilter};
 use crate::parse_log::LOG_FORMAT;
 
-fn revision_args(filter: &GraphFilter) -> Vec<String> {
+pub(crate) fn revision_args(filter: &GraphFilter) -> Vec<String> {
     if let BranchFilter::Only(names) = &filter.branches {
         return if names.is_empty() { vec!["HEAD".into()] } else { names.clone() };
     }

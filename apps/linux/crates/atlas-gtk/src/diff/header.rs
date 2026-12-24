@@ -26,6 +26,8 @@ fn origin(target: &DiffTarget) -> String {
         DiffTarget::Conflicted(_) => "Conflict".into(),
         DiffTarget::Commit { hash, .. } => format!("Commit {}", short_hash(hash)),
         DiffTarget::Remote { origin, .. } => origin.clone(),
+        DiffTarget::Range { head: Some(head), .. } => format!("Comparison, up to {}", short_hash(head)),
+        DiffTarget::Range { head: None, .. } => "Comparison with the working tree".into(),
     }
 }
 
