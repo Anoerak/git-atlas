@@ -9,6 +9,8 @@ Rectangle {
   property bool lit: false
   readonly property bool hovered: hover.hovered
   signal clicked()
+  // A right press: the menu of the row.
+  signal menuRequested()
 
   height: Style.space(30)
   radius: Style.space(5)
@@ -19,4 +21,5 @@ Rectangle {
   Tones { id: pal }
   HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
   TapHandler { onTapped: root.clicked() }
+  TapHandler { acceptedButtons: Qt.RightButton; onTapped: root.menuRequested() }
 }
