@@ -27,9 +27,30 @@ Item {
   }
   signal run(var argv)
   signal show(var argv)
+  signal menuRequested(var entries, real top, real bottom)
   onCountChanged: if (cursor >= count) cursor = Math.max(0, count - 1)
+  onCursorChanged: { var at = rowIndex(); if (at >= 0) view.positionViewAtIndex(at, ListView.Contain) }
 
   function open() { if (current) root.show(Model.noticeArgs("pull", current.url)) }
+  // The place of the cursor among the rows, which hold the headings too.
+  function rowIndex() {
+    for (var i = 0; i < rows.length; i++) if (!rows[i].header && rows[i].at === cursor) return i
+    return -1
+  }
+  // The menu of the pull request under the cursor, under `item`, the row it is in.
+  function openMenuAt(item) {
+    var entries = Model.pullMenu(current)
+    if (!item || !entries.length) return
+    var top = item.mapToItem(root, 0, 0).y
+    root.menuRequested(entries, top, top + item.height)
+  }
+  function openMenu() {
+    var at = rowIndex()
+    if (at < 0) return
+    view.positionViewAtIndex(at, ListView.Contain)
+    view.forceLayout()
+    openMenuAt(view.itemAtIndex(at))
+  }
 
   Tones { id: pal }
 
@@ -52,6 +73,7 @@ Item {
     model: root.rows
 
     delegate: Item {
+      id: cell
       required property var modelData
       width: view.width
       height: modelData.header ? Style.space(28) : Style.space(32)
@@ -72,6 +94,7 @@ Item {
 
       ListRow {
         id: line
+        objectName: "pullRow"
         visible: !modelData.header
         anchors.fill: parent
         height: parent.height
@@ -79,6 +102,7 @@ Item {
         // What each part is, in words, made when the row is.
         readonly property var tips: modelData.header ? null : Model.pullTips(modelData.pull, Date.now())
         onClicked: if (!modelData.header) { root.cursor = modelData.at; root.open() }
+        onMenuRequested: if (!modelData.header) { root.cursor = modelData.at; root.openMenuAt(cell) }
 
         Item {
           id: checkSlot

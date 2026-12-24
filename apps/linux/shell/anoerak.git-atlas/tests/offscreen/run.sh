@@ -34,7 +34,8 @@ for item in "$shell_dir"/Ui/*; do
   fi
 done
 
-python3 -I "$here/sample_feed.py" > "$work/feed.json"
+# ATLAS_FEED names another script that prints a feed (the marketplace screenshots use one).
+python3 -I "${ATLAS_FEED:-$here/sample_feed.py}" > "$work/feed.json"
 case $mode in look) template=look.qml.tpl ;; title) template=title.qml.tpl ;; tips) template=tips.qml.tpl ;; keys) template=keys.qml.tpl ;; panel) template=panel.qml.tpl ;; *) echo "unknown mode $mode" >&2; exit 2 ;; esac
 python3 -I - "$here/$template" "$work" "$plugin" "$work/shot.png" << 'PY'
 import sys

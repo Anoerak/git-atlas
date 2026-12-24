@@ -262,7 +262,7 @@ function threadTips(thread, nowMs) {
 }
 
 var KIND_WORDS = {
-  operation: "Git stopped half way and waits for you to finish it", push: "A push is running", checks: "Checks on one of your pull requests",
+  operation: "Git stopped half way and waits for you to finish it", push: "A push is running", sync: "A fetch or a pull is running", checks: "Checks on one of your pull requests",
   merged: "A pull request was merged", reviewRequested: "Someone asked you to review a pull request"
 }
 
@@ -279,6 +279,102 @@ function activityTips(activity) {
     icon: KIND_WORDS[activity.kind] || activity.title,
     count: count,
     text: activity.title + (activity.subtitle ? "\n" + activity.subtitle : "") + (activity.repo ? "\nIn " + activity.repo : "")
+  }
+}
+
+/// "12 s", "1 min 05 s" or "1 h 02 min": how long something has run, from when it began.
+function elapsedText(startedMs, nowMs) {
+  if (!(startedMs > 0) || !(nowMs >= startedMs)) return ""
+  var seconds = Math.floor((nowMs - startedMs) / 1000)
+  if (seconds < 60) return seconds + " s"
+  var minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return minutes + " min " + (seconds % 60 < 10 ? "0" : "") + (seconds % 60) + " s"
+  return Math.floor(minutes / 60) + " h " + (minutes % 60 < 10 ? "0" : "") + (minutes % 60) + " min"
+}
+
+/// What the card shows under the pills for the most urgent activity that is not a stopped operation (that one has a block of its own):
+/// its icon and tint, up to three lines, a bar of the checks by outcome, and when it began if it runs and counts up.
+function leadView(activities) {
+  var item = null
+  for (var i = 0; i < activities.length && !item; i++) if (activities[i].kind !== "operation") item = activities[i]
+  if (!item) return null
+  var body = item.body || {}
+  var view = { id: item.id, kind: item.kind, icon: item.icon, tint: item.tint, title: item.title, lines: [], bar: [], startedAt: 0, args: activityArgs(item), words: "" }
+  var number = typeof body.number === "number" ? "#" + body.number + " " : ""
+  if (item.kind === "checks") {
+    view.lines.push(number + text(body.title, 120))
+    view.lines.push(text(body.repo, 80))
+    if (typeof body.passed === "number") {
+      var done = body.passed + (body.failed || 0)
+      view.bar = [{ tint: "success", n: body.passed }, { tint: "alert", n: body.failed || 0 }, { tint: "running", n: body.pending || 0 }]
+      view.words = item.title === "Checks passed" ? body.passed + " of " + body.passed + " checks passed" : done + " of " + (done + (body.pending || 0)) + " checks finished" + (body.failed ? ", " + body.failed + " failed" : "")
+    }
+  } else if (item.kind === "push" || item.kind === "sync") {
+    var from = text(body.branch, 120)
+    var remote = text(body.remote, 80)
+    view.lines.push(item.subtitle || (from + (remote ? (item.kind === "push" ? " to " : " from ") + remote : "")))
+    view.startedAt = typeof body.startedAt === "number" ? body.startedAt : 0
+  } else {
+    view.lines.push(number + text(body.title, 120))
+    var who = text(body.author, 60)
+    var branch = text(body.branch, 80)
+    var detail = [who ? "by " + who : "", branch, text(body.repo, 80)].filter(function (word) { return word !== "" })
+    view.lines.push(detail.join(" · "))
+  }
+  view.lines = view.lines.filter(function (line) { return line !== "" })
+  return view
+}
+
+var OPERATION_FILES = 5
+var OPERATION_SEGMENTS = 40
+
+/// One word for each step of a rebase: done, the one git stopped at (stuck while files are in conflict), and the ones to come.
+function segmentStates(step, total, stuck) {
+  var out = []
+  for (var i = 1; i <= total; i++) out.push(i < step ? "done" : i === step ? (stuck ? "stuck" : "now") : "todo")
+  return out
+}
+
+function baseName(path) {
+  var at = path.lastIndexOf("/")
+  return at < 0 ? path : path.slice(at + 1)
+}
+
+/// What the card shows for the operation git is stopped in, in the repository it shows, cut to sizes the card can hold; null when
+/// nothing is stopped there. The steps come as segments for a rebase of up to 40 steps and as one bar beyond that.
+function operationView(feed, repoItem) {
+  if (!feed || !repoItem || !repoItem.operation) return null
+  var body = {}
+  for (var i = 0; i < feed.activities.length; i++) {
+    var item = feed.activities[i]
+    if (item.kind === "operation" && item.repoPath === repoItem.path && item.body) body = item.body
+  }
+  var conflicts = repoItem.conflicts
+  var stuck = conflicts.length > 0
+  var step = repoItem.step
+  var total = repoItem.total
+  var onto = text(body.onto, 80)
+  var parts = []
+  if (total > 1) parts.push("Step " + step + " of " + total + (onto ? ", onto " + onto : ""))
+  parts.push(stuck ? plural(conflicts.length >= CAPS.conflicts ? CAPS.conflicts : conflicts.length, "file", "files") + (conflicts.length >= CAPS.conflicts ? " or more" : "") + " in conflict" : "No file is in conflict")
+  return {
+    kind: repoItem.operation,
+    title: "A " + repoItem.operation + " is in progress",
+    repoPath: repoItem.path,
+    step: step,
+    total: total,
+    segments: total > 1 && total <= OPERATION_SEGMENTS ? segmentStates(step, total, stuck) : [],
+    fraction: total > OPERATION_SEGMENTS ? Math.max(0, Math.min(1, (step - 1) / total)) : 0,
+    stuck: stuck,
+    stoppedHash: text(body.stoppedHash, 12),
+    stoppedSubject: text(body.stoppedSubject, 120),
+    detail: parts.join(". ") + (stuck ? ". Resolve them in your editor, then stage them." : "."),
+    files: conflicts.slice(0, OPERATION_FILES).map(function (path) {
+      var name = baseName(path)
+      return { path: path, name: name, dir: path.slice(0, path.length - name.length).replace(/\/$/, "") }
+    }),
+    more: Math.max(0, conflicts.length - OPERATION_FILES),
+    canContinue: !stuck
   }
 }
 
@@ -374,6 +470,8 @@ function stageArgs(repoPath, file, stage) { return action("repo-stage", "(" + gv
 function commitArgs(repoPath, message, amend) {
   return action("repo-commit", "(" + gv(repoPath) + ", " + gv(String(message).slice(0, MAX_MESSAGE)) + ", " + (amend ? "true" : "false") + ")")
 }
+function continueArgs(repoPath) { return action("continue-operation", gv(repoPath)) }
+function abortArgs(repoPath) { return action("abort-operation", gv(repoPath)) }
 function threadArgs(id, mute) { return action("thread-done", "(" + gv(id) + ", " + (mute ? "true" : "false") + ")") }
 // What a click asks the app to show: a kind and a value, as one line the app splits at the first bar.
 function noticeArgs(kind, value) { return action("notice", gv(kind + "|" + value)) }
@@ -391,11 +489,71 @@ function activityArgs(item) {
 }
 function startArgs() { return ["gapplication", "launch", APP] }
 
+// The menu of a row: what the app's own menu of that row offers, as far as a card can do it without a window of its own. An entry is
+// a label and the command it runs; `show` says it shows something in the app, so the card gets out of the way. A separator is an
+// entry with nothing else. Nothing here is ever run by a shell: every command is a list of words.
+var SEPARATOR = { separator: true }
+var MAX_COPY = 2000
+
+function httpsUrl(url) { return typeof url === "string" && url.indexOf("https://") === 0 && url.length <= 500 }
+function entry(label, argv, show) { return { label: label, argv: argv, show: !!show } }
+// `wl-copy` takes the text as the word after `--`, so a text that starts with a dash is still text; a NUL cannot be in a word.
+function copyArgs(text) { return ["wl-copy", "--", String(text).replace(/\u0000/g, "").slice(0, MAX_COPY)] }
+function copyEntry(label, text) { return text === undefined || text === null || String(text) === "" ? null : entry(label, copyArgs(text), false) }
+function menuOf(groups) {
+  var out = []
+  for (var i = 0; i < groups.length; i++) {
+    var group = groups[i].filter(function (item) { return item !== null })
+    if (!group.length) continue
+    if (out.length) out.push(SEPARATOR)
+    out = out.concat(group)
+  }
+  return out
+}
+
+function pullMenu(pull) {
+  if (!pull) return []
+  var web = httpsUrl(pull.url)
+  return menuOf([
+    [web ? entry("Open on GitHub", noticeArgs("web", pull.url), true) : null, web ? entry("Show in Git Atlas", noticeArgs("pull", pull.url), true) : null],
+    [web ? copyEntry("Copy Link", pull.url) : null, copyEntry("Copy Reference", pull.repo && pull.number ? pull.repo + "#" + pull.number : "")]
+  ])
+}
+
+function threadMenu(thread) {
+  if (!thread) return []
+  var web = httpsUrl(thread.url)
+  return menuOf([
+    [web ? entry("Open on GitHub", noticeArgs("web", thread.url), true) : null],
+    [thread.id ? entry("Done", threadArgs(thread.id, false), false) : null, thread.id ? entry("Mute", threadArgs(thread.id, true), false) : null],
+    [web ? copyEntry("Copy Link", thread.url) : null]
+  ])
+}
+
+function commitMenu(commit, repoItem) {
+  if (!commit || !repoItem) return []
+  return menuOf([
+    [entry("Show in Graph", noticeArgs("graph", repoItem.path), true)],
+    [copyEntry("Copy Commit Hash", commit.hash), copyEntry("Copy Subject", commit.subject)]
+  ])
+}
+
+// A file in conflict is staged once it is resolved, from its own row in the app: no Stage here either.
+function fileMenu(file, repoItem) {
+  if (!file || !repoItem) return []
+  var staged = file.group === "staged"
+  return menuOf([
+    [file.group === "conflicted" ? null : entry(staged ? "Unstage" : "Stage", stageArgs(repoItem.path, file.path, !staged), false), entry("Show in Git Atlas", noticeArgs("changes", repoItem.path), true)],
+    [copyEntry("Copy Path", file.path)]
+  ])
+}
+
 var exported = {
   parseFeed: parseFeed, isLive: isLive, barState: barState, tooltip: tooltip, ago: ago, pickRepo: pickRepo, badge: badge,
-  checksWords: checksWords, checksIcon: checksIcon, reviewWords: reviewWords, reasonWords: reasonWords, pullTips: pullTips, threadTips: threadTips, activityTips: activityTips,
+  checksWords: checksWords, checksIcon: checksIcon, reviewWords: reviewWords, reasonWords: reasonWords, pullTips: pullTips, threadTips: threadTips, activityTips: activityTips, leadView: leadView, elapsedText: elapsedText, operationView: operationView, segmentStates: segmentStates, continueArgs: continueArgs, abortArgs: abortArgs,
   statusLine: statusLine, commitReason: commitReason, groupedFiles: groupedFiles, gv: gv, stageArgs: stageArgs,
   commitArgs: commitArgs, threadArgs: threadArgs, noticeArgs: noticeArgs, plainArgs: plainArgs, startArgs: startArgs, activityArgs: activityArgs,
+  copyArgs: copyArgs, pullMenu: pullMenu, threadMenu: threadMenu, commitMenu: commitMenu, fileMenu: fileMenu, SEPARATOR: SEPARATOR,
   TABS: TABS, GROUPS: GROUPS, STALE_MS: STALE_MS, CAPS: CAPS
 }
 if (typeof module !== "undefined") module.exports = exported

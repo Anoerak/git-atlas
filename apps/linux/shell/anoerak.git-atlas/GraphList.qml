@@ -12,9 +12,24 @@ Item {
   readonly property int count: repo ? repo.commits.length : 0
   signal run(var argv)
   signal show(var argv)
+  signal menuRequested(var entries, real top, real bottom)
+  readonly property var current: repo && cursor >= 0 && cursor < repo.commits.length ? repo.commits[cursor] : null
   onCountChanged: if (cursor >= count) cursor = Math.max(0, count - 1)
 
   function open() { if (repo) root.show(Model.noticeArgs("graph", repo.path)) }
+  // The menu of the commit under the cursor, under `item`, the row it is in.
+  function openMenuAt(item) {
+    var entries = Model.commitMenu(current, repo)
+    if (!item || !entries.length) return
+    var top = item.mapToItem(root, 0, 0).y
+    root.menuRequested(entries, top, top + item.height)
+  }
+  function openMenu() {
+    if (count === 0) return
+    view.positionViewAtIndex(cursor, ListView.Contain)
+    view.forceLayout()
+    openMenuAt(view.itemAtIndex(cursor))
+  }
 
   Tones { id: pal }
   readonly property var lanes: [pal.accent, "#7aa2f7", pal.ok, pal.running, "#c099ff", "#7dcfff"]
@@ -53,11 +68,13 @@ Item {
 
     delegate: ListRow {
       id: row
+      objectName: "commitRow"
       required property var modelData
       required property int index
       width: view.width
       selected: index === root.cursor
       onClicked: { root.cursor = index; root.open() }
+      onMenuRequested: { root.cursor = index; root.openMenuAt(row) }
 
       readonly property int shown: Math.min(1, modelData.refs.length)
       readonly property int extra: modelData.refs.length - shown

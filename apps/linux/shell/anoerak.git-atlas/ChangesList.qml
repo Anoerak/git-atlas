@@ -31,10 +31,31 @@ Item {
   readonly property string reason: Model.commitReason(repo, message.text, amending)
   signal run(var argv)
   signal show(var argv)
+  signal menuRequested(var entries, real top, real bottom)
   onCountChanged: if (cursor >= count) cursor = Math.max(0, count - 1)
+  onCursorChanged: { var at = rowIndex(); if (at >= 0) view.positionViewAtIndex(at, ListView.Contain) }
   signal leave()
 
   function open() { if (repo) root.show(Model.noticeArgs("changes", repo.path)) }
+  // The place of the cursor among the rows, which hold the group headings too.
+  function rowIndex() {
+    for (var i = 0; i < rows.length; i++) if (!rows[i].header && rows[i].at === cursor) return i
+    return -1
+  }
+  // The menu of the file under the cursor, under `item`, the row it is in.
+  function openMenuAt(item) {
+    var entries = Model.fileMenu(current, repo)
+    if (!item || !entries.length) return
+    var top = item.mapToItem(root, 0, 0).y
+    root.menuRequested(entries, top, top + item.height)
+  }
+  function openMenu() {
+    var at = rowIndex()
+    if (at < 0) return
+    view.positionViewAtIndex(at, ListView.Contain)
+    view.forceLayout()
+    openMenuAt(view.itemAtIndex(at))
+  }
   function stage(on) {
     if (!repo || !current) return
     if (on && current.group === "staged") return
@@ -79,6 +100,7 @@ Item {
     model: root.rows
 
     delegate: Item {
+      id: cell
       required property var modelData
       width: view.width
       height: modelData.header ? Style.space(28) : Style.space(26)
@@ -116,11 +138,13 @@ Item {
       }
 
       ListRow {
+        objectName: "fileRow"
         visible: !modelData.header
         anchors.fill: parent
         height: parent.height
         selected: !modelData.header && modelData.at === root.cursor
         onClicked: if (!modelData.header) { root.cursor = modelData.at; root.open() }
+        onMenuRequested: if (!modelData.header) { root.cursor = modelData.at; root.openMenuAt(cell) }
 
         Text {
           anchors.left: parent.left

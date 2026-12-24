@@ -15,8 +15,8 @@ feed = {
     {"id": "3", "repo": "acme/harbor", "title": "Flaky snapshot test on arm", "reason": "mention", "subjectType": "Issue", "unread": False, "updatedAt": "2026-12-22T09:30:00Z", "url": "https://github.com/acme/harbor/issues/402"},
   ],
   "activities": [
-    {"id": "op:harbor", "kind": "operation", "repo": "harbor", "repoPath": "/work/harbor", "title": "Rebase stopped", "subtitle": "retry-budget onto main", "icon": "operation", "count": "1", "tint": "alert", "urgency": 100, "body": {}},
-    {"id": "checks:421", "kind": "checks", "repo": "billing", "title": "Checks running", "subtitle": "#421 Retry budget for the billing client", "icon": "checks", "count": "3/5", "tint": "running", "urgency": 60, "body": {"url": "https://github.com/acme/billing/pull/421"}},
+    {"id": "op:harbor", "kind": "operation", "repo": "harbor", "repoPath": "/work/harbor", "title": "Rebase stopped", "subtitle": "retry-budget onto main", "icon": "operation", "count": "1", "tint": "alert", "urgency": 100, "body": {"operation": "rebase", "files": ["src/client.rs"], "step": 2, "total": 5, "branch": "retry-budget", "onto": "main", "stoppedHash": "f05b48d", "stoppedSubject": "Add the retry budget", "reason": "conflict"}},
+    {"id": "checks:421", "kind": "checks", "repo": "billing", "title": "Checks running", "subtitle": "#421 Retry budget for the billing client", "icon": "checks", "count": "3/5", "tint": "running", "urgency": 60, "body": {"number": 421, "title": "Retry budget for the billing client", "repo": "acme/billing", "url": "https://github.com/acme/billing/pull/421", "passed": 3, "failed": 1, "pending": 1}},
   ],
   "repos": [
     {"name": "harbor", "path": "/work/harbor", "branch": "retry-budget", "ahead": 2, "behind": 0, "changes": 6, "staged": 2, "headHash": "f05b48d99aa", "headSubject": "Add the retry budget", "fetchedAt": (now - 300) * 1000,
