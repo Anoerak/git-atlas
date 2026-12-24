@@ -55,8 +55,34 @@ ShellRoot {
     for (var i = 0; i < states.length; i++) {
       var row = strip.createObject(canvas, { x: 20, y: 20 + i * 48 })
       var w = make("file://__PLUGIN__/BarWidget.qml", row, { moduleName: "preview", height: Style.bar.sizeHorizontal, preview: states[i].preview, withPanel: false })
-      if (w) { w.anchors.verticalCenter = row.verticalCenter; w.anchors.right = row.right; w.anchors.rightMargin = 40 }
+      if (w) { w.anchors.verticalCenter = row.verticalCenter; w.anchors.right = row.right; w.anchors.rightMargin = 40; root.widgets.push(w) }
     }
+  }
+
+  property var widgets: []
+
+  function findAll(item, name, out) {
+    if (item.objectName === name) out.push(item)
+    for (var i = 0; i < item.children.length; i++) findAll(item.children[i], name, out)
+    return out
+  }
+
+  function expect(label, got, want) {
+    var a = JSON.stringify(got), b = JSON.stringify(want)
+    console.log(a === b ? "CHECK ok " + label : "CHECK FAIL " + label + ": got " + a + " want " + b)
+  }
+
+  // At rest the bar draws the number of things that need the user; away it draws none. (While an activity runs the pill takes its
+  // place, as in the macOS notch.)
+  function checks() {
+    var counts = function (w) {
+      var out = []
+      findAll(w, "rest-attention-count", []).forEach(function (text) { if (text.visible) out.push(text.text) })
+      return out
+    }
+    var total = String(root.parsed.needs.total)
+    expect("the bar widget draws no count while the app is away", counts(root.widgets[0]), [])
+    expect("the bar widget draws the count at rest", counts(root.widgets[1]), [total])
   }
 
   function cards() {
@@ -78,6 +104,7 @@ ShellRoot {
     running: true
     onTriggered: {
       if (root.step === 0) { root.bars(); root.cards() }
+      else if (root.step === 3) root.checks()
       else if (root.step === 4) {
         canvas.grabToImage(function(result) {
           result.saveToFile("__SHOT__")
