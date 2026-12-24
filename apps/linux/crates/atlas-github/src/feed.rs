@@ -62,6 +62,17 @@ pub struct RepoFile {
     pub deletions: Option<u32>,
 }
 
+/// One piece of the lines of a graph row, as the graph of the app draws it: `kind` 0 runs through the row, 1 comes into the dot from
+/// the row above, 2 leaves it for the row below; `from` and `to` are columns.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RepoLane {
+    pub kind: u8,
+    pub from: usize,
+    pub to: usize,
+    pub color: i32,
+    pub dashed: bool,
+}
+
 /// One commit of the graph, newest first: `column` and `color` are where and in what palette index its dot is drawn.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RepoCommit {
@@ -74,6 +85,7 @@ pub struct RepoCommit {
     pub column: usize,
     pub color: i32,
     pub merge: bool,
+    pub lanes: Vec<RepoLane>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -106,6 +118,8 @@ pub struct Repo {
 pub struct Feed {
     /// False in the last write of an app that is quitting.
     pub running: bool,
+    /// False when the user has turned the widget off in Settings: a widget that reads this hides itself.
+    pub widget: bool,
     pub generated_at: String,
     pub signed_in: bool,
     pub login: Option<String>,
@@ -158,6 +172,7 @@ impl RepoCommit {
         json!({
             "hash": self.hash, "subject": self.subject, "author": self.author, "time": self.time, "refs": self.refs,
             "column": self.column, "color": self.color, "merge": self.merge,
+            "lanes": self.lanes.iter().map(|lane| json!([lane.kind, lane.from, lane.to, lane.color, u8::from(lane.dashed)])).collect::<Vec<_>>(),
         })
     }
 }
@@ -195,6 +210,7 @@ impl Feed {
         let mut map = Map::new();
         map.insert("version".into(), json!(VERSION));
         map.insert("running".into(), json!(self.running));
+        map.insert("widget".into(), json!(self.widget));
         map.insert("generatedAt".into(), json!(self.generated_at));
         map.insert("signedIn".into(), json!(self.signed_in));
         put(&mut map, "login", self.login.as_deref());
