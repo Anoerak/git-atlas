@@ -35,6 +35,7 @@ pub mod read_graph;
 pub mod read_refs;
 pub mod rebase_progress;
 pub mod refs;
+pub mod remote_actions;
 pub mod repo_watcher;
 pub mod revision;
 mod sha256;
