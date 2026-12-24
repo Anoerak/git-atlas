@@ -315,7 +315,7 @@ in it is scheduled until he says so.
 **Done on Linux:** the graph with lanes and branch focus, the sidebar refs, Changes with stage, unstage, commit and amend, the diff with its
 colour pickers, the commit details, the theme, Gravatar, part of Settings, the sign-in, the four pull request lists, the inbox, the
 inspector, the conversation and a file of a pull request, Go to the lists (Ctrl+1) and the inbox (Ctrl+2), and now the open repositories
-restored at start.
+restored at start, and Fetch, Pull and Push.
 
 **In the plan, not built:** L4 (the feed is built; background mode, the notices, the
 Quickshell plugin and the tray icon are not); L5 (branches, merge, rebase, release notes, where did this go, continuing or aborting an operation, the Copilot message);
@@ -323,8 +323,8 @@ L6 (packaging).
 
 **In no milestone** (each is in the macOS app):
 
-1. **Fetch, Pull, Push.** A toolbar with the counts, Git menu entries with shortcuts, and the setting "Allow force push (with lease)".
-   L5 says "write actions" and does not name them.
+1. **Fetch, Pull, Push.** Built on 2026-12-24: the buttons with the counts, the keys, and the
+   setting "Allow force push (with lease)". Not built: the Git menu entries, because Linux has no menu bar.
 2. **Undo and Reflog, and Branch Health.** Two dialogs from the Tools menu of the graph.
 3. **The commit menu.** 22 entries: checkout detached, cherry-pick (and onto another branch), revert, reset soft, mixed or hard, create
    branch or tag here, move the branch here, merge, rebase and interactive rebase, compare, copy the hash or the message, open on the
