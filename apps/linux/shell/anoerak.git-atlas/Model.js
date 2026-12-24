@@ -197,6 +197,83 @@ function ago(seconds) {
   return Math.floor(seconds / 86400) + " d ago"
 }
 
+// The words of the tooltips. Each says what the thing under the pointer is, from what the feed holds: nothing is made up, and a
+// value the feed does not give leaves its line out.
+
+function checksWords(state) {
+  if (state === "success") return "All checks passed"
+  if (state === "failure") return "Some checks failed"
+  if (state === "pending") return "Checks are running"
+  return "No checks on this pull request"
+}
+
+function reviewWords(state) {
+  if (state === "approved") return "Approved"
+  if (state === "changesRequested") return "Changes requested"
+  if (state === "required") return "Review required"
+  return ""
+}
+
+var REASONS = {
+  review_requested: "You were asked to review it", mention: "You were mentioned", team_mention: "Your team was mentioned",
+  assign: "It was assigned to you", author: "You opened it", comment: "Someone commented", ci_activity: "A check run finished",
+  state_change: "Its state changed", subscribed: "You are watching it", manual: "You subscribed to it", invitation: "You were invited",
+  security_alert: "A security alert", security_advisory_credit: "You were credited in a security advisory"
+}
+
+function reasonWords(reason) { return REASONS[reason] || String(reason || "").replace(/_/g, " ") }
+
+var SUBJECTS = { PullRequest: "Pull request", Issue: "Issue", Commit: "Commit", Release: "Release", Discussion: "Discussion", CheckSuite: "Check suite" }
+
+function updated(iso, nowMs) {
+  var at = Date.parse(iso)
+  return isNaN(at) ? "" : "updated " + ago(Math.max(0, (nowMs - at) / 1000))
+}
+
+/// The four tooltips of a row of the Pulls tab: the checks icon, the number, the title and the repository with its author.
+function pullTips(pull, nowMs) {
+  var review = reviewWords(pull.review)
+  var when = updated(pull.updatedAt, nowMs)
+  return {
+    checks: checksWords(pull.checks) + (review ? "\n" + review : ""),
+    number: "Pull request #" + pull.number + (pull.repo ? " in " + pull.repo : ""),
+    title: pull.title + (pull.author || when ? "\n" + [pull.author ? "By " + pull.author : "", when].filter(Boolean).join(", ") : ""),
+    meta: (pull.repo ? "Repository " + pull.repo : "") + (pull.author ? "\nOpened by " + pull.author : "")
+  }
+}
+
+/// The tooltips of a row of the Inbox tab: the dot, the title and the repository with the reason.
+function threadTips(thread, nowMs) {
+  var kind = SUBJECTS[thread.subjectType] || ""
+  var when = updated(thread.updatedAt, nowMs)
+  return {
+    dot: thread.unread ? "Unread" : "Read",
+    title: thread.title + (kind ? "\n" + kind + (thread.repo ? " in " + thread.repo : "") : ""),
+    meta: reasonWords(thread.reason) + (when ? "\n" + when.charAt(0).toUpperCase() + when.slice(1) : "")
+  }
+}
+
+var KIND_WORDS = {
+  operation: "Git stopped half way and waits for you to finish it", push: "A push is running", checks: "Checks on one of your pull requests",
+  merged: "A pull request was merged", reviewRequested: "Someone asked you to review a pull request"
+}
+
+/// The tooltips of a pill of the card: its icon, its count and its text.
+function activityTips(activity) {
+  var count = ""
+  var body = activity.body || {}
+  if (activity.count && activity.kind === "operation") count = activity.count + (activity.count === "1" ? " file" : " files") + " in conflict"
+  else if (activity.count && activity.kind === "checks" && typeof body.passed === "number") {
+    var done = body.passed + (body.failed || 0)
+    count = done + " of " + (done + (body.pending || 0)) + " checks finished" + (body.failed ? ", " + body.failed + " failed" : "")
+  }
+  return {
+    icon: KIND_WORDS[activity.kind] || activity.title,
+    count: count,
+    text: activity.title + (activity.subtitle ? "\n" + activity.subtitle : "") + (activity.repo ? "\nIn " + activity.repo : "")
+  }
+}
+
 /// The repository the card shows: the one that was asked for by path, else the first with an operation stopped, else the first.
 function pickRepo(feed, path) {
   if (!feed || feed.repos.length === 0) return null
@@ -308,6 +385,7 @@ function startArgs() { return ["gapplication", "launch", APP] }
 
 var exported = {
   parseFeed: parseFeed, isLive: isLive, barState: barState, tooltip: tooltip, ago: ago, pickRepo: pickRepo, badge: badge,
+  checksWords: checksWords, reviewWords: reviewWords, reasonWords: reasonWords, pullTips: pullTips, threadTips: threadTips, activityTips: activityTips,
   statusLine: statusLine, commitReason: commitReason, groupedFiles: groupedFiles, gv: gv, stageArgs: stageArgs,
   commitArgs: commitArgs, threadArgs: threadArgs, noticeArgs: noticeArgs, plainArgs: plainArgs, startArgs: startArgs, activityArgs: activityArgs,
   TABS: TABS, GROUPS: GROUPS, STALE_MS: STALE_MS, CAPS: CAPS

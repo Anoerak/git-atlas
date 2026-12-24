@@ -71,32 +71,53 @@ Item {
       }
 
       ListRow {
+        id: line
         visible: !modelData.header
         anchors.fill: parent
         height: parent.height
         selected: !modelData.header && modelData.at === root.cursor
+        // What each part is, in words, made when the row is.
+        readonly property var tips: modelData.header ? null : Model.pullTips(modelData.pull, Date.now())
         onClicked: if (!modelData.header) { root.cursor = modelData.at; root.open() }
 
-        Icon {
+        Item {
+          id: checkSlot
           anchors.left: parent.left
-          anchors.leftMargin: Style.space(10)
-          anchors.verticalCenter: parent.verticalCenter
-          name: "checks"
-          size: Style.space(13)
-          color: modelData.header ? pal.dim : (modelData.pull.checks === "failure" ? pal.alert : (modelData.pull.checks === "pending" ? pal.running : (modelData.pull.checks === "success" ? pal.ok : pal.faint)))
+          width: Style.space(30)
+          height: parent.height
+          Icon {
+            anchors.centerIn: parent
+            name: "checks"
+            size: Style.space(13)
+            color: modelData.header ? pal.dim : (modelData.pull.checks === "failure" ? pal.alert : (modelData.pull.checks === "pending" ? pal.running : (modelData.pull.checks === "success" ? pal.ok : pal.faint)))
+          }
+          Tip { objectName: "pulls-checks"; text: line.tips ? line.tips.checks : "" }
         }
         Text {
-          anchors.left: parent.left
-          anchors.leftMargin: Style.space(32)
+          id: number
+          anchors.left: checkSlot.right
+          anchors.leftMargin: Style.space(2)
+          anchors.verticalCenter: parent.verticalCenter
+          textFormat: Text.PlainText
+          text: modelData.header ? "" : "#" + modelData.pull.number
+          color: pal.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.body
+          Tip { objectName: "pulls-number"; text: line.tips ? line.tips.number : "" }
+        }
+        Text {
+          anchors.left: number.right
+          anchors.leftMargin: Style.space(8)
           anchors.right: meta.left
           anchors.rightMargin: Style.space(8)
           anchors.verticalCenter: parent.verticalCenter
           textFormat: Text.PlainText
-          text: modelData.header ? "" : "#" + modelData.pull.number + "  " + modelData.pull.title
+          text: modelData.header ? "" : modelData.pull.title
           elide: Text.ElideRight
           color: pal.text
           font.family: Style.font.family
           font.pixelSize: Style.font.body
+          Tip { objectName: "pulls-title"; text: line.tips ? line.tips.title : "" }
         }
         Text {
           id: meta
@@ -108,6 +129,7 @@ Item {
           color: pal.dim
           font.family: Style.font.family
           font.pixelSize: Style.font.bodySmall
+          Tip { objectName: "pulls-meta"; text: line.tips ? line.tips.meta : "" }
         }
       }
     }
