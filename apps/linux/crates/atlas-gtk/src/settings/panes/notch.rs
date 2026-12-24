@@ -1,0 +1,55 @@
+//! The Notch pane: what the Git Atlas widget in the Omarchy bar shows. The widget is a plugin of the shell that reads the feed Git
+//! Atlas writes (see `crate::feed`); this pane only chooses which live activities go into that feed.
+
+use adw::prelude::*;
+use atlas_github::activity::Kind;
+
+use crate::settings::rows::{Persist, switch};
+use crate::settings::{Settings, kinds};
+
+const KINDS: [(Kind, &str, &str); 5] = [
+    (Kind::Operation, "Rebase, merge or cherry-pick stopped", "Stays in the bar while it waits for you"),
+    (Kind::Push, "Push in progress", ""),
+    (Kind::Checks, "Checks running on my pull requests", ""),
+    (Kind::Merged, "Pull request merged", "Shows for 6 seconds"),
+    (Kind::ReviewRequested, "Review requested", "Shows for 6 seconds"),
+];
+
+const WIDGET: &str = "The widget is a plugin of the Omarchy shell, in shell/anoerak.git-atlas in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.";
+
+pub fn page(settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
+    let widget = adw::PreferencesGroup::builder().title("Bar widget").description(WIDGET).build();
+    widget.add(&switch(
+        "Show live activities",
+        "A stopped rebase or merge, a push, checks running and a review asked of you, in the bar beside the count of what needs you.",
+        settings.activities(),
+        { let s = settings.clone(); move |on| s.set_activities(on) },
+        persist,
+    ));
+
+    let group = adw::PreferencesGroup::builder().title("Live activities").build();
+    for (kind, title, hint) in KINDS {
+        group.add(&switch(
+            title,
+            hint,
+            kinds::has(&settings.activity_kinds(), kind),
+            { let s = settings.clone(); move |on| s.set_activity_kinds(kinds::with(&s.activity_kinds(), kind, on).as_str()) },
+            persist,
+        ));
+    }
+    // The kinds keep their choice while the master switch is off, and show greyed out.
+    group.set_sensitive(settings.activities());
+    settings.connect_activities_notify({
+        let group = group.downgrade();
+        move |settings| {
+            if let Some(group) = group.upgrade() {
+                group.set_sensitive(settings.activities());
+            }
+        }
+    });
+
+    let page = adw::PreferencesPage::new();
+    page.add(&widget);
+    page.add(&group);
+    page
+}
