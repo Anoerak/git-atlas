@@ -1,12 +1,14 @@
-//! The menu of the tray icon, as the dbusmenu protocol the hosts speak: a flat list of entries under a root, each of which runs an
-//! action of the app. The words are the view's, so the counts in them follow what needs the user.
+//! The menu of the tray icon, as the dbusmenu protocol the hosts speak: entries under a root, each of which runs an action of the app,
+//! and the pull requests and threads that need the user, each with a submenu of the entries its row has in the app. The words are the
+//! view's, so the counts in them follow what needs the user.
 
 use std::collections::HashMap;
 
+use atlas_github::notice_plan::Target;
 use gtk::gio::{self, prelude::*};
 use gtk::glib::{self, Variant};
 
-use super::view::View;
+use super::view::{PullItem, ThreadItem, View};
 
 pub const XML: &str = r#"<node>
   <interface name="com.canonical.dbusmenu">
@@ -65,72 +67,171 @@ pub const XML: &str = r#"<node>
   </interface>
 </node>"#;
 
+/// What a click on an entry does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Run {
+    /// An action of the app that takes nothing.
+    Action(&'static str),
+    /// Something shown or opened, as a click on a notice does it: the `notice` action with `kind|value`.
+    Notice(Target),
+    /// An inbox thread done, or muted.
+    Thread { id: String, mute: bool },
+    /// Text for the clipboard.
+    Copy(String),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub id: i32,
     pub label: String,
-    /// The action of the app it runs; none for a separator.
-    pub action: Option<&'static str>,
+    /// What it runs; none for a separator and for an entry that only opens its submenu.
+    pub run: Option<Run>,
+    pub children: Vec<Entry>,
+}
+
+impl Entry {
+    fn separator(id: i32) -> Self {
+        Self { id, label: String::new(), run: None, children: Vec::new() }
+    }
+
+    fn is_separator(&self) -> bool {
+        self.run.is_none() && self.children.is_empty()
+    }
+}
+
+const FIRST_ITEM: i32 = 0x1000;
+const ITEM_SLOTS: u32 = 0x4_0000;
+/// Each item has eight ids: its own and up to seven for its submenu.
+const ITEM_SPAN: i32 = 8;
+
+/// The id of an item from what it is, not from where it stands: when the list moves between a host reading the menu and a click, the
+/// click names an item that is no longer there and does nothing, rather than marking another thread done.
+fn item_id(key: &str, taken: &mut Vec<i32>) -> i32 {
+    let hash = key.bytes().fold(0x811c_9dc5_u32, |hash, byte| (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193));
+    let mut id = FIRST_ITEM + (hash % ITEM_SLOTS) as i32 * ITEM_SPAN;
+    while taken.contains(&id) {
+        id += ITEM_SPAN;
+    }
+    taken.push(id);
+    id
+}
+
+fn leaf(id: i32, label: &str, run: Run) -> Entry {
+    Entry { id, label: label.to_string(), run: Some(run), children: Vec::new() }
+}
+
+/// What a pull request's row offers in the app that a menu can do without a window of its own.
+fn pull_entry(item: &PullItem, taken: &mut Vec<i32>) -> Entry {
+    let id = item_id(&item.url, taken);
+    let children = vec![
+        leaf(id + 1, "Open on GitHub", Run::Notice(Target::Web(item.url.clone()))),
+        leaf(id + 2, "Show in Git Atlas", Run::Notice(Target::Pull(item.url.clone()))),
+        Entry::separator(id + 3),
+        leaf(id + 4, "Copy Link", Run::Copy(item.url.clone())),
+        leaf(id + 5, "Copy Reference", Run::Copy(item.reference.clone())),
+    ];
+    Entry { id, label: item.label.clone(), run: None, children }
+}
+
+/// What an inbox row offers: open it, settle it, copy its link. A thread with no address has no way to open or copy.
+fn thread_entry(item: &ThreadItem, taken: &mut Vec<i32>) -> Entry {
+    let id = item_id(&item.id, taken);
+    let mut children = Vec::new();
+    if !item.url.is_empty() {
+        children.push(leaf(id + 1, "Open on GitHub", Run::Notice(Target::Web(item.url.clone()))));
+        children.push(Entry::separator(id + 2));
+    }
+    children.push(leaf(id + 3, "Done", Run::Thread { id: item.id.clone(), mute: false }));
+    children.push(leaf(id + 4, "Mute", Run::Thread { id: item.id.clone(), mute: true }));
+    if !item.url.is_empty() {
+        children.push(Entry::separator(id + 5));
+        children.push(leaf(id + 6, "Copy Link", Run::Copy(item.url.clone())));
+    }
+    Entry { id, label: item.label.clone(), run: None, children }
 }
 
 pub fn entries(view: &View) -> Vec<Entry> {
-    let item = |id, label: &str, action| Entry { id, label: label.to_string(), action: Some(action) };
-    vec![
-        item(1, "Open Git Atlas", "open-repository"),
-        item(2, &view.pulls, "open-pulls"),
-        item(3, &view.inbox, "open-inbox"),
-        Entry { id: 4, label: String::new(), action: None },
-        item(5, "Settings", "open-settings"),
-        item(6, "Quit Git Atlas", "quit"),
-    ]
+    let mut all = vec![
+        leaf(1, "Open Git Atlas", Run::Action("open-repository")),
+        leaf(2, &view.pulls, Run::Action("open-pulls")),
+        leaf(3, &view.inbox, Run::Action("open-inbox")),
+        Entry::separator(4),
+    ];
+    let mut taken = Vec::new();
+    all.extend(view.pull_items.iter().map(|item| pull_entry(item, &mut taken)));
+    all.extend(view.thread_items.iter().map(|item| thread_entry(item, &mut taken)));
+    if !view.pull_items.is_empty() || !view.thread_items.is_empty() {
+        all.push(Entry::separator(7));
+    }
+    all.push(leaf(5, "Settings", Run::Action("open-settings")));
+    all.push(leaf(6, "Quit Git Atlas", Run::Action("quit")));
+    all
 }
 
 type Props = HashMap<String, Variant>;
 type Node = (i32, Props, Vec<Variant>);
 
+/// A `_` in a label marks the key of the entry, as in a menu bar: a literal one is written twice.
+fn plain(label: &str) -> String {
+    label.replace('_', "__")
+}
+
 fn props(entry: &Entry) -> Props {
     let mut map = Props::new();
-    if entry.action.is_none() {
+    if entry.is_separator() {
         map.insert("type".into(), "separator".to_variant());
     } else {
-        map.insert("label".into(), entry.label.to_variant());
+        map.insert("label".into(), plain(&entry.label).to_variant());
         map.insert("enabled".into(), true.to_variant());
+        if !entry.children.is_empty() {
+            map.insert("children-display".into(), "submenu".to_variant());
+        }
     }
     map
 }
 
-fn root(entries: &[Entry]) -> Node {
-    let mut map = Props::new();
-    map.insert("children-display".into(), "submenu".to_variant());
-    let children = entries.iter().map(|entry| (entry.id, props(entry), Vec::<Variant>::new()).to_variant()).collect();
-    (0, map, children)
+/// The node of an entry and, down to `depth` levels (all of them when it is negative), what is under it.
+fn node(id: i32, props: Props, below: &[Entry], depth: i32) -> Node {
+    let children = if depth == 0 { Vec::new() } else { below.iter().map(|entry| node(entry.id, self::props(entry), &entry.children, depth - 1).to_variant()).collect() };
+    (id, props, children)
 }
 
-/// The layout under `parent`: the whole menu for the root, a lone entry for an entry, nothing for an id that is not one.
-pub fn layout(entries: &[Entry], parent: i32) -> Option<Variant> {
+fn find(entries: &[Entry], id: i32) -> Option<&Entry> {
+    entries.iter().find_map(|entry| if entry.id == id { Some(entry) } else { find(&entry.children, id) })
+}
+
+fn flat(entries: &[Entry]) -> Vec<&Entry> {
+    entries.iter().flat_map(|entry| std::iter::once(entry).chain(flat(&entry.children))).collect()
+}
+
+/// The layout under `parent`, `depth` levels of it (all when negative): the whole menu for the root, an entry and what is under it for
+/// an entry, nothing for an id that is not one.
+pub fn layout(entries: &[Entry], parent: i32, depth: i32) -> Option<Variant> {
     if parent == 0 {
-        return Some(root(entries).to_variant());
+        let mut map = Props::new();
+        map.insert("children-display".into(), "submenu".to_variant());
+        return Some(node(0, map, entries, depth).to_variant());
     }
-    entries.iter().find(|entry| entry.id == parent).map(|entry| (entry.id, props(entry), Vec::<Variant>::new()).to_variant())
+    find(entries, parent).map(|entry| node(entry.id, props(entry), &entry.children, depth).to_variant())
 }
 
 fn group(entries: &[Entry], ids: &[i32]) -> Vec<(i32, Props)> {
-    entries.iter().filter(|entry| ids.is_empty() || ids.contains(&entry.id)).map(|entry| (entry.id, props(entry))).collect()
+    flat(entries).into_iter().filter(|entry| ids.is_empty() || ids.contains(&entry.id)).map(|entry| (entry.id, props(entry))).collect()
 }
 
-/// The action a click on an entry runs.
-pub fn action_of(entries: &[Entry], id: i32, event: &str) -> Option<&'static str> {
+/// What a click on an entry runs.
+pub fn action_of(entries: &[Entry], id: i32, event: &str) -> Option<Run> {
     if event != "clicked" {
         return None;
     }
-    entries.iter().find(|entry| entry.id == id).and_then(|entry| entry.action)
+    find(entries, id).and_then(|entry| entry.run.clone())
 }
 
 pub fn register(
     connection: &gio::DBusConnection,
     view: impl Fn() -> View + 'static,
     revision: impl Fn() -> u32 + 'static,
-    run: impl Fn(&'static str) + 'static,
+    run: impl Fn(Run) + 'static,
 ) -> Result<gio::RegistrationId, glib::Error> {
     let info = gio::DBusNodeInfo::for_xml(XML)?;
     let interface = info.lookup_interface("com.canonical.dbusmenu").expect("the interface is in the XML");
@@ -143,7 +244,8 @@ pub fn register(
             match method {
                 "GetLayout" => {
                     let parent = params.child_value(0).get::<i32>().unwrap_or(0);
-                    match layout(&entries, parent) {
+                    let depth = params.child_value(1).get::<i32>().unwrap_or(-1);
+                    match layout(&entries, parent, depth) {
                         Some(layout) => invocation.return_value(Some(&Variant::tuple_from_iter([revision().to_variant(), layout]))),
                         None => invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", "no such menu entry"),
                     }
@@ -154,7 +256,7 @@ pub fn register(
                 }
                 "GetProperty" => {
                     let (id, name) = params.get::<(i32, String)>().unwrap_or((0, String::new()));
-                    match entries.iter().find(|entry| entry.id == id).and_then(|entry| props(entry).remove(&name)) {
+                    match find(&entries, id).and_then(|entry| props(entry).remove(&name)) {
                         Some(value) => invocation.return_value(Some(&Variant::tuple_from_iter([Variant::from_variant(&value)]))),
                         None => invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", "no such property"),
                     }
@@ -162,8 +264,8 @@ pub fn register(
                 "Event" => {
                     let id = params.child_value(0).get::<i32>().unwrap_or(-1);
                     let event = params.child_value(1).get::<String>().unwrap_or_default();
-                    if let Some(action) = action_of(&entries, id, &event) {
-                        run(action);
+                    if let Some(call) = action_of(&entries, id, &event) {
+                        run(call);
                     }
                     invocation.return_value(None);
                 }
@@ -171,8 +273,8 @@ pub fn register(
                     for event in params.child_value(0).iter() {
                         let id = event.child_value(0).get::<i32>().unwrap_or(-1);
                         let name = event.child_value(1).get::<String>().unwrap_or_default();
-                        if let Some(action) = action_of(&entries, id, &name) {
-                            run(action);
+                        if let Some(call) = action_of(&entries, id, &name) {
+                            run(call);
                         }
                     }
                     invocation.return_value(Some(&Variant::tuple_from_iter([Vec::<i32>::new().to_variant()])));
@@ -194,52 +296,4 @@ pub fn register(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn all() -> Vec<Entry> {
-        entries(&View::nothing())
-    }
-
-    #[test]
-    fn the_xml_parses_and_the_layout_has_the_shape_the_protocol_names() {
-        gio::DBusNodeInfo::for_xml(XML).expect("the XML parses");
-        let whole = layout(&all(), 0).expect("the root");
-        assert_eq!(whole.type_().as_str(), "(ia{sv}av)");
-        assert_eq!(whole.child_value(2).n_children(), 6, "six entries under the root");
-        let one = layout(&all(), 5).expect("an entry");
-        assert_eq!(one.type_().as_str(), "(ia{sv}av)");
-        assert!(layout(&all(), 99).is_none());
-    }
-
-    #[test]
-    fn a_click_runs_the_action_of_the_entry_and_nothing_else_does() {
-        let menu = all();
-        assert_eq!(action_of(&menu, 1, "clicked"), Some("open-repository"));
-        assert_eq!(action_of(&menu, 2, "clicked"), Some("open-pulls"));
-        assert_eq!(action_of(&menu, 3, "clicked"), Some("open-inbox"));
-        assert_eq!(action_of(&menu, 5, "clicked"), Some("open-settings"));
-        assert_eq!(action_of(&menu, 6, "clicked"), Some("quit"));
-        assert_eq!(action_of(&menu, 4, "clicked"), None, "a separator does nothing");
-        assert_eq!(action_of(&menu, 1, "hovered"), None);
-        assert_eq!(action_of(&menu, 77, "clicked"), None);
-    }
-
-    #[test]
-    fn the_labels_carry_the_counts_of_the_view() {
-        let mut view = View::nothing();
-        view.pulls = "Pull requests (2 need you)".into();
-        view.inbox = "Inbox (3 unread)".into();
-        let labels: Vec<String> = entries(&view).into_iter().map(|entry| entry.label).collect();
-        assert_eq!(labels[1..3], ["Pull requests (2 need you)", "Inbox (3 unread)"]);
-    }
-
-    #[test]
-    fn the_group_of_properties_answers_for_the_ids_asked_or_for_all() {
-        assert_eq!(group(&all(), &[]).len(), 6);
-        let two = group(&all(), &[2, 99]);
-        assert_eq!(two.len(), 1);
-        assert_eq!(two[0].0, 2);
-        assert_eq!(group(&all(), &[]).to_variant().type_().as_str(), "a(ia{sv})");
-    }
-}
+mod tests;
