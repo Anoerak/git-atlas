@@ -287,7 +287,7 @@ impl PullsPage {
                 self.scope.set(scope);
             }
             Place::Inbox => self.inbox_open.set(true),
-            Place::Graph | Place::Changes => return self.set_active(false),
+            Place::Graph | Place::Changes | Place::Compare | Place::Search => return self.set_active(false),
         }
         self.set_active(true);
         self.update();
@@ -364,13 +364,18 @@ impl PullsPage {
                 }
             })
             .build();
+        // On the pages of a repository the same key looks for a commit: it goes to the Search page.
         let filter = gio::ActionEntry::builder("filter")
             .activate({
                 let slot = slot.clone();
-                move |_: &adw::ApplicationWindow, _, _| {
+                move |window: &adw::ApplicationWindow, _, _| {
                     with(&slot, |ui| {
-                        if ui.active.get() {
-                            if ui.inbox_open.get() { ui.inbox.focus_search() } else { ui.bar.focus_search() }
+                        if !ui.active.get() {
+                            gio::prelude::ActionGroupExt::activate_action(window, "go-search", None);
+                        } else if ui.inbox_open.get() {
+                            ui.inbox.focus_search()
+                        } else {
+                            ui.bar.focus_search()
                         }
                     })
                 }

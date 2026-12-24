@@ -11,6 +11,7 @@ use super::look::{AVATAR_SIDE, CHECKS_WIDTH, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WI
 use super::row_view::{PullRow, text};
 use super::rows::{Entry, Order, Sort};
 use crate::lock::{self, Views};
+use crate::menu;
 use crate::splice::splice_store;
 
 /// What the table asks the window to do.
@@ -194,6 +195,17 @@ impl PullTable {
         });
         // A press on a line, or Return on it, locks it: the inspector shows that pull request.
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).css_classes(["pull-list"]).build();
+        // The Menu key opens the menu of the highlighted line, just under it, near its left edge.
+        menu::on_menu_key(&list, {
+            let (list, can_show, target) = (list.downgrade(), callbacks.can_show.clone(), target.clone());
+            move || {
+                let Some(list) = list.upgrade() else { return };
+                let Some(row) = menu::selected_row(&list).and_then(|wrapper| wrapper.first_child()).and_downcast::<PullRow>() else { return };
+                if let Some(Entry::Pull { pr, .. }) = row.entry() {
+                    popup(&row, &pr, can_show(&pr), &target, 120.0, f64::from(row.height()));
+                }
+            }
+        });
         list.connect_activate({
             let (shown, locked, views, changed) = (shown.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
             move |_, position| {

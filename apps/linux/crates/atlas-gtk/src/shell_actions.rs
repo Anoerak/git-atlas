@@ -1,6 +1,6 @@
-//! The actions the shell widget calls through `gapplication action`: stage, unstage and commit in an open repository, an inbox thread
-//! done or muted, Settings and a window that asks for a folder. The values come as GVariants, so a quote, a newline or a `%` in a
-//! message or a file name is data and never part of a command.
+//! The actions the shell widget calls through `gapplication action`: stage, unstage and commit in an open repository, continue or abort
+//! a stopped operation, an inbox thread done or muted, Settings and a window that asks for a folder. The values come as GVariants, so a
+//! quote, a newline or a `%` in a message or a file name is data and never part of a command.
 
 use adw::prelude::*;
 use gtk::{gio, glib};
@@ -41,6 +41,16 @@ pub fn register(ctx: &Ctx) {
             }
         })
         .build();
+    let operation = |name: &'static str, abort: bool| {
+        gio::ActionEntry::builder(name)
+            .parameter_type(Some(glib::VariantTy::STRING))
+            .activate(move |_: &adw::Application, _, parameter| {
+                if let Some(root) = parameter.and_then(|value| value.get::<String>()) {
+                    said(live::operation_for(&root, abort));
+                }
+            })
+            .build()
+    };
     let thread = gio::ActionEntry::builder("thread-done")
         .parameter_type(Some(glib::VariantTy::new("(sb)").expect("a tuple type")))
         .activate(|_: &adw::Application, _, parameter| {
@@ -77,5 +87,5 @@ pub fn register(ctx: &Ctx) {
             })
             .build()
     };
-    ctx.app.add_action_entries([stage, commit, thread, open_settings, open_repository, page("open-pulls", "go-needs-you"), page("open-inbox", "go-inbox")]);
+    ctx.app.add_action_entries([stage, commit, operation("continue-operation", false), operation("abort-operation", true), thread, open_settings, open_repository, page("open-pulls", "go-needs-you"), page("open-inbox", "go-inbox")]);
 }

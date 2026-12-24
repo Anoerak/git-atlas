@@ -3,6 +3,7 @@
 
 pub mod chip;
 mod entries;
+mod file_menu;
 pub(crate) mod placement;
 pub(crate) mod row;
 pub mod staging;
@@ -21,6 +22,7 @@ use crate::cursor::Cursor;
 use crate::diff::DiffPanel;
 use crate::graph::MAX_WIDTH;
 use crate::lock::Marks;
+use crate::menu;
 use crate::panels::Panel;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
@@ -248,6 +250,18 @@ impl ChangesPage {
             }
         });
         list.add_controller(letters);
+        // Menu or Shift+F10 opens the menu of the highlighted file, at its row.
+        menu::on_menu_key(list, {
+            let page = self.clone();
+            move || page.open_menu()
+        });
+    }
+
+    fn open_menu(&self) {
+        let inner = &self.0;
+        let entry = inner.shown.borrow().get(inner.selection.selected() as usize).cloned();
+        let (Some(Entry::File { group, file, .. }), Some(row)) = (entry, menu::selected_row(&inner.list)) else { return };
+        file_menu::open(&row, group, &file, &inner.asks, None);
     }
 
     /// Called with what the person stages or unstages: the buttons on the rows and S and U end here.

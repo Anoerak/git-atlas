@@ -3,10 +3,13 @@
 
 mod actions;
 mod commits;
+mod compare;
+mod refs;
 mod remote;
+mod search;
 mod sync;
 
-pub use remote::{commit_for, stage_for};
+pub use remote::{commit_for, operation_for, stage_for};
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -67,6 +70,10 @@ struct Live {
     commit_shown: RefCell<Option<String>>,
     commit_asked: Cell<u64>,
     commit_diff_asked: Cell<u64>,
+    // The same for the Compare page (its reads and its diffs) and for the Search page.
+    compare_asked: Cell<u64>,
+    compare_diff_asked: Cell<u64>,
+    search_asked: Cell<u64>,
 }
 
 /// Calls `build` with the repositories that have a window, in the order they were opened, as the feed needs them.
@@ -121,11 +128,38 @@ pub fn sync(id: u64, kind: crate::remote_bar::Kind) {
     }
 }
 
+/// Continues the operation git is stopped in, or asks to abort it, in the repository whose reader is `id`; nothing when none is stopped.
+pub fn operation(id: u64, abort: bool) {
+    if let Some(live) = find(id) {
+        remote::operation_in(&live, abort).ok();
+    }
+}
+
+/// Runs what a menu of a commit or of a ref chose, in the repository whose reader is `id`.
+pub fn pick(id: u64, pick: crate::pick::Pick) {
+    if let Some(live) = find(id) {
+        refs::pick(&live, pick);
+    }
+}
+
 /// Shows a commit of the repository whose reader is `id` in its graph, as a press on a ref of the sidebar does.
 pub fn reveal_in(id: u64, hash: &str) {
     if let Some(live) = find(id) {
         reveal(&live, hash);
     }
+}
+
+/// Reads the two refs of the Compare page again, when the page is entered.
+pub fn refresh_compare(id: u64) {
+    if let Some(live) = find(id) {
+        compare::refresh(&live);
+    }
+}
+
+// A commit chosen on another page: the graph is shown, and the commit in it.
+fn show_in_graph(live: &Rc<Live>, hash: &str) {
+    live.ui.go(crate::sidebar::Place::Graph);
+    reveal(live, hash);
 }
 
 /// Starts following the repository shown in `view`, whose current content is `snapshot`.
@@ -156,6 +190,9 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
         commit_shown: RefCell::default(),
         commit_asked: Cell::new(0),
         commit_diff_asked: Cell::new(0),
+        compare_asked: Cell::new(0),
+        compare_diff_asked: Cell::new(0),
+        search_asked: Cell::new(0),
     });
     ALL.with(|all| all.borrow_mut().insert(id, live.clone()));
     view.set_live(id);
@@ -186,6 +223,36 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
             commits::picked(&live, hash);
         }
     });
+    view.table.connect_pick(move |pick| {
+        if let Some(live) = find(id) {
+            refs::pick(&live, pick);
+        }
+    });
+    view.compare.connect_changed(move |choice| {
+        if let Some(live) = find(id) {
+            compare::ask(&live, choice);
+        }
+    });
+    view.compare.connect_open(move |target| {
+        if let Some(live) = find(id) {
+            compare::request_diff(&live, target.clone());
+        }
+    });
+    view.compare.connect_reveal(move |hash| {
+        if let Some(live) = find(id) {
+            show_in_graph(&live, &hash);
+        }
+    });
+    view.search.connect_ask(move |query| {
+        if let Some(live) = find(id) {
+            search::ask(&live, query);
+        }
+    });
+    view.search.connect_reveal(move |hash| {
+        if let Some(live) = find(id) {
+            show_in_graph(&live, &hash);
+        }
+    });
     view.graph.connect_open(move |target| {
         if let Some(live) = find(id) {
             commits::request_diff(&live, target.clone());
@@ -205,6 +272,16 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
     view.changes.commit_box().connect_commit(move |message, amend| {
         if let Some(live) = find(id) {
             actions::enqueue(&live, actions::Job::Commit { message, amend });
+        }
+    });
+    view.changes.commit_box().connect_continue(move |kind| {
+        if let Some(live) = find(id) {
+            actions::enqueue(&live, actions::Job::Continue(kind));
+        }
+    });
+    view.changes.commit_box().connect_abort(move |kind| {
+        if let Some(live) = find(id) {
+            actions::abort(&live, kind);
         }
     });
     view.changes.commit_box().connect_amend(move |on| {
@@ -267,6 +344,10 @@ fn reload(live: &Rc<Live>) {
                 if changed && !live.cancel.is_cancelled() {
                     live.view.show(&snapshot, note);
                     live.shown.replace((snapshot.clone(), note));
+                    // The refs of a comparison on screen moved with the repository.
+                    if live.view.compare.widget().is_mapped() {
+                        compare::refresh(&live);
+                    }
                     feed::poke();
                 }
                 commits::sync_selection(&live, &snapshot.graph);

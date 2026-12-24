@@ -15,10 +15,17 @@ use gtk::{gdk, glib};
 use super::Ui;
 use super::UiWeak;
 use crate::changes::ChangesPage;
+use crate::compare::ComparePage;
 use crate::graph::{GraphPage, GraphTable};
+use crate::search::SearchPage;
 use crate::sidebar::Place;
 use crate::remote_bar::{Kind, State as RemoteState};
 use crate::status_line::{self, Plan};
+
+/// The names the two drop-downs of Compare offer: the branches, then the remote branches, then the tags.
+fn ref_names(refs: &RefsData) -> Vec<String> {
+    refs.branches.iter().chain(&refs.remotes).chain(&refs.tags).map(|record| record.name.clone()).collect()
+}
 
 /// The name a repository goes by: the last part of its folder.
 pub fn name_of(path: &Path) -> String {
@@ -32,6 +39,8 @@ pub struct ViewParts {
     pub table: GraphTable,
     pub graph: GraphPage,
     pub changes: ChangesPage,
+    pub compare: ComparePage,
+    pub search: SearchPage,
     // Stops what git is doing for this repository when it is taken out of the window or the window is closed.
     pub cancel: CancelToken,
     // The pages of the repository, and a blank one while it is being read.
@@ -84,6 +93,9 @@ impl RepoView {
         let pages = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         pages.add_named(graph.widget(), Some("graph"));
         pages.add_named(changes.widget(), Some("changes"));
+        let (compare, search) = (ComparePage::new(), SearchPage::new());
+        pages.add_named(compare.widget(), Some("compare"));
+        pages.add_named(search.widget(), Some("search"));
         pages.add_named(&gtk::Box::new(gtk::Orientation::Vertical, 0), Some("blank"));
         pages.set_visible_child_name("blank");
         let name = name_of(root);
@@ -95,6 +107,8 @@ impl RepoView {
             table,
             graph,
             changes,
+            compare,
+            search,
             cancel,
             pages,
             loaded: Cell::new(false),
@@ -215,9 +229,15 @@ impl RepoView {
         let page = match place {
             Place::Graph if self.loaded.get() => "graph",
             Place::Changes if self.loaded.get() => "changes",
+            Place::Compare if self.loaded.get() => "compare",
+            Place::Search if self.loaded.get() => "search",
             _ => "blank",
         };
         self.pages.set_visible_child_name(page);
+        // The refs may have moved since the page was left.
+        if place == Place::Compare && self.loaded.get() {
+            crate::live::refresh_compare(self.live.get());
+        }
     }
 
     /// A narrow window folds the column of the commit's details over the list, and a wide one gives it back.
@@ -240,6 +260,8 @@ impl RepoView {
         self.ahead_behind.set((snapshot.status.ahead, snapshot.status.behind));
         self.table.set(graph);
         self.changes.set_status(&snapshot.status);
+        self.compare.set_names(&ref_names(refs));
+        self.search.set_loaded(graph.rows.iter().filter(|row| row.wip.is_none()).count());
         self.shown.replace(Some((graph.clone(), refs.clone())));
         self.refocus();
         self.loaded.set(true);

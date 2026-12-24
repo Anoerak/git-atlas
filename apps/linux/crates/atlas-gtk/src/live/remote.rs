@@ -4,6 +4,7 @@
 use std::path::Path;
 use std::rc::Rc;
 
+use adw::prelude::*;
 use atlas_core::diff_model::ChangeGroup;
 use atlas_core::status::ParsedStatus;
 
@@ -44,6 +45,23 @@ pub fn stage_for(root: &str, file: &str, stage: bool) -> Result<(), &'static str
     let request = request_for(&live.shown.borrow().0.status, file, stage).ok_or("There is nothing to move.")?;
     actions::enqueue(&live, actions::Job::Stage(request));
     Ok(())
+}
+
+/// Continues the operation git is stopped in, or asks whether to abort it. The question shows on the window of the repository, which
+/// comes forward so that it is seen; Continue is queued, and the core refuses it while files are in conflict.
+pub(super) fn operation_in(live: &Rc<Live>, abort: bool) -> Result<(), &'static str> {
+    let kind = live.shown.borrow().0.status.operation.ok_or("Nothing is stopped there.")?;
+    if abort {
+        live.ui.window.present();
+        actions::abort(live, kind);
+    } else {
+        actions::enqueue(live, actions::Job::Continue(kind));
+    }
+    Ok(())
+}
+
+pub fn operation_for(root: &str, abort: bool) -> Result<(), &'static str> {
+    operation_in(&open_at(root).ok_or("That repository is not open.")?, abort)
 }
 
 pub fn commit_for(root: &str, message: String, amend: bool) -> Result<(), &'static str> {

@@ -2,6 +2,7 @@
 //! or revert is stopped, a note takes the place of the message and the button.
 
 mod notes;
+mod operation;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -10,7 +11,8 @@ use adw::prelude::*;
 use atlas_core::commit::short_hash;
 use atlas_core::status::ParsedStatus;
 use gtk::gdk;
-use notes::{FailureNote, OperationNote};
+use notes::FailureNote;
+use operation::OperationPanel;
 
 use crate::graph::MAX_WIDTH;
 
@@ -30,9 +32,11 @@ struct Inner {
     running: gtk::Box,
     running_label: gtk::Label,
     submit: gtk::Button,
-    operation: OperationNote,
+    operation: OperationPanel,
     failure: FailureNote,
     staged: Cell<usize>,
+    // The files in conflict as of the last status: a refusal to continue is out of date once they change.
+    conflicts: Cell<usize>,
     busy: Cell<bool>,
     // While the box changes the Amend check itself, its handler stays quiet.
     silent: Cell<bool>,
@@ -74,7 +78,7 @@ impl CommitBox {
         message.append(&overlay);
         message.append(&footer);
 
-        let (operation, failure) = (OperationNote::new(), FailureNote::new());
+        let (operation, failure) = (OperationPanel::new(), FailureNote::new());
         let form = gtk::Stack::builder().hhomogeneous(true).vhomogeneous(false).build();
         form.add_named(&message, Some("message"));
         form.add_named(operation.widget(), Some("operation"));
@@ -99,6 +103,7 @@ impl CommitBox {
             operation,
             failure,
             staged: Cell::new(0),
+            conflicts: Cell::new(0),
             busy: Cell::new(false),
             silent: Cell::new(false),
             on_commit: Rc::default(),
@@ -158,6 +163,14 @@ impl CommitBox {
     }
 
     /// Called when Amend is ticked or cleared by the person.
+    pub fn connect_continue(&self, f: impl Fn(atlas_core::operation::OperationKind) + 'static) {
+        self.0.operation.connect_continue(f);
+    }
+
+    pub fn connect_abort(&self, f: impl Fn(atlas_core::operation::OperationKind) + 'static) {
+        self.0.operation.connect_abort(f);
+    }
+
     pub fn connect_amend(&self, f: impl Fn(bool) + 'static) {
         *self.0.on_amend.borrow_mut() = Some(Box::new(f));
     }
@@ -185,6 +198,9 @@ impl CommitBox {
             None => self.set_amend_quietly(false),
         }
         inner.amend.set_visible(status.head_hash.is_some());
+        if inner.conflicts.replace(status.conflicted.len()) != status.conflicted.len() {
+            inner.failure.clear();
+        }
         match status.operation {
             Some(kind) => {
                 inner.operation.set(kind, status);
@@ -205,6 +221,7 @@ impl CommitBox {
     pub fn set_running(&self, what: Option<&str>) {
         let inner = &self.0;
         inner.busy.set(what.is_some());
+        inner.operation.set_busy(what.is_some());
         inner.running.set_visible(what.is_some());
         inner.running_label.set_label(&what.map(|text| format!("{text}\u{2026}")).unwrap_or_default());
         self.refresh();

@@ -6,6 +6,7 @@ use gtk::prelude::*;
 
 use super::chip::{line_stats, status_chip};
 use super::entries::Entry;
+use super::file_menu;
 use super::staging::{self, Ask, Callback};
 
 const INDENT: i32 = 14;
@@ -96,7 +97,17 @@ fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, cal
     let row = plain_file_row(file, depth, tree);
     let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", "Unstage") } else { ("list-add-symbolic", "Stage") };
     let (callback, file) = (callback.clone(), file.clone());
-    row.append(&action(icon, tip, move || staging::ask(&callback, Ask::File(group, file.clone()))));
+    row.append(&action(icon, tip, {
+        let (callback, file) = (callback.clone(), file.clone());
+        move || staging::ask(&callback, Ask::File(group, file.clone()))
+    }));
+    // A right click on the file opens its menu where the pointer is.
+    let weak = row.downgrade();
+    crate::menu::on_right_click(&row, move |x, y| {
+        if let Some(row) = weak.upgrade() {
+            file_menu::open(&row, group, &file, &callback, Some((x, y)));
+        }
+    });
     row
 }
 
