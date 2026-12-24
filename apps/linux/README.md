@@ -35,7 +35,8 @@ its time, the files as a tree or a list), with Open on GitHub, Show in Graph and
 panels have keys: Ctrl+B or F9 for the sidebar, Ctrl+I for the details beside the list (commit, pull request or thread), Ctrl+J for the
 diff or conversation under it, and Ctrl+M for the commit message box, from any page. A key shows the panel and puts the keyboard in it;
 pressed again with the keyboard inside, it hides the panel and goes back to the list. The app writes a small feed of what needs you and of the state of its open repositories to `feed.json` in its state folder
-(`~/.local/state/git-atlas/`), for the Omarchy shell to read; it holds no token. The Omarchy shell widget in `shell/` reads it: in the bar
+(`~/.local/state/git-atlas/`), for the shell to read; it holds no token. The widget in `shell/` reads it (a plugin of the Omarchy shell, a
+Plasma widget, a GNOME Shell extension): in the bar
 the count of what needs you, and while something runs a pill with the live activity (a stopped rebase or merge, a push, checks, a merge,
 a review asked); a click opens a card with the graph, the changes with a commit box, the pull requests and the inbox, and every change it
 makes goes through the app. A launcher entry and an icon.
@@ -53,8 +54,10 @@ makes goes through the app. A launcher entry and an icon.
 - `crates/atlas-gtk`: the `git-atlas` binary, GTK4 and libadwaita (libadwaita follows the system light or dark setting).
 - `data/`: the `.desktop` launcher entry, the D-Bus service file that lets a call from the shell start the app, and the icon, all named by
   the app id `dev.gitatlas.GitAtlas`.
-- `shell/`: the plugin for the Omarchy shell (`anoerak.git-atlas`, QML and one script of logic), `check.sh` for its checks and `install.sh`
-  to link it into `~/.config/omarchy/plugins`. See "The Omarchy shell widget" below.
+- `shell/`: the widget of each shell, all reading the same feed: the Omarchy plugin (`anoerak.git-atlas`, QML and one script of logic, which
+  the other two reuse), `plasma/` (a Plasma 6 widget) and `gnome/` (a GNOME Shell extension), `build.sh` that makes the Plasma and GNOME
+  packages from them, `check.sh` for the checks and an `install.sh` for each. See "The shell widgets" below.
+- `crates/atlas-gtk/src/tray/`: the tray icon, which works on any desktop with a StatusNotifier host. See "The tray icon" below.
 - `tools/private-keyring.sh`: runs a command on a private session bus with a keyring of its own, for the tests of the token store. The bus
   starts the secrets service and nothing else from `/usr/share/dbus-1/services`: the desktop portal and its file chooser are out of reach
   of a test, so a test cannot start the desktop's own programs.
@@ -67,7 +70,7 @@ makes goes through the app. A launcher entry and an icon.
 
 ## Build and run
 
-Needs Rust, git, and the GTK4 (4.14 or newer, for the path drawing) and libadwaita (1.8 or newer: the keyboard shortcuts dialog is new in 1.8, and 1.6 defines the CSS colour variables the theme following uses) development packages, libsoup 3 (Gravatar and GitHub), libsecret (the token store) and `glib-compile-resources`, which bundles the app's own icons into the binary (Arch: `pacman -S rust gtk4 libadwaita libsoup3 libsecret`, the tool comes with glib2; Fedora: `dnf install rust cargo gtk4-devel libadwaita-devel libsoup3-devel libsecret-devel glib2-devel`). At run time https needs glib-networking (it is installed with GTK on Arch and Fedora desktops); without it the pictures stay initials. A token needs a Secret Service on the session bus (gnome-keyring on Omarchy); without one the sign-in says so and nothing is kept.
+Needs Rust, git, and the GTK4 (4.14 or newer, for the path drawing) and libadwaita (1.8 or newer: the keyboard shortcuts dialog is new in 1.8, and 1.6 defines the CSS colour variables the theme following uses) development packages, libsoup 3 (Gravatar and GitHub), libsecret (the token store) and `glib-compile-resources`, which bundles the app's own icons into the binary (Arch: `pacman -S rust gtk4 libadwaita libsoup3 libsecret`, the tool comes with glib2; Fedora: `dnf install rust cargo gtk4-devel libadwaita-devel libsoup3-devel libsecret-devel glib2-devel`; Ubuntu 26.04, as the CI job does: `apt install libgtk-4-dev libadwaita-1-dev libsoup-3.0-dev libsecret-1-dev`). At run time https needs glib-networking (it is installed with GTK on Arch and Fedora desktops); without it the pictures stay initials. A token needs a Secret Service on the session bus (gnome-keyring on Omarchy); without one the sign-in says so and nothing is kept.
 
 ```bash
 cargo test -p atlas-core          # the git logic, runs anywhere
@@ -90,7 +93,7 @@ decides), and a second `--background` while it runs does nothing. Quit ends the 
 SIGINT and SIGHUP: the feed then says `running: false` and the open repositories are kept. With no window, `gapplication action
 dev.gitatlas.GitAtlas quit` ends it, and `git-atlas` again brings a window back.
 
-Notices: with Settings, Notifications, Send notifications on (it is at first), the app hands a banner to GLib, which gives it to the
+Notices: with Settings, Notifications, System notifications on (it is at first), the app hands a banner to GLib, which gives it to the
 desktop's notification service (the Omarchy shell's own daemon takes it, with its buttons). Four things send one: a merge, rebase,
 cherry-pick or revert that stops with files in conflict, a review asked of you, the checks of a pull request of yours turning failing,
 and a pull request of yours that was merged. None is sent while a Git Atlas window has the focus, and the first read after a start or a
@@ -114,9 +117,11 @@ Repositories is not drawn empty; it comes with the work that fills it.
 | General | Gravatar pictures | See below | on |
 | General | Keep running when the last window closes | The pull requests, notifications and feed stay current with no window; see above | off |
 | General | Open at login | Writes `~/.config/autostart/dev.gitatlas.GitAtlas.desktop` with `--background`, or removes it. The switch shows whether that file is there and enabled, so it follows a file changed by hand | off |
+| Notifications | Bar widget | Whether the widget of the shell shows at all; off hides it (the feed says so, the widget goes) | on |
+| Notifications | Tray icon | Whether the tray icon is there | on |
 | Notch | Show live activities | Whether the feed carries the live activities, which the shell widget shows in the bar | on |
 | Notch | the five kinds | A stopped rebase, merge or cherry-pick; a push in progress; checks running on my pull requests; a merged pull request and a review requested (those two show for 6 seconds). Greyed out while the master switch is off, and they keep their choice | all on |
-| Notifications | Send notifications | The banners of the notices above | on |
+| Notifications | System notifications | The banners of the notices above | on |
 | Git | Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
 | Git | Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
 | Git | Remote branches, Tags, Stashes | Whether the graph reads and shows them | on |
@@ -145,27 +150,66 @@ Gravatar: for each author the app asks `https://gravatar.com/avatar/<SHA-256 of 
 The address itself never leaves the machine, only that hash and the size, with no cookie and no sign-in. Nothing is asked while the
 setting is off, and the initials show instead. Pictures are kept in memory for the session only.
 
-## The Omarchy shell widget
+## The shell widgets
 
-`shell/anoerak.git-atlas` is a plugin for the Omarchy shell (Quickshell), the Linux counterpart of the macOS notch. In the bar it is the
-Git Atlas glyph (dim while the app is not running, bright with an amber dot and the number of things that need you), and while something
-runs a pill with the most urgent activity, its title scrolling when it is long, and the second one as an icon and a count. A click opens a
-card with the repository, a status line, the activities, and four tabs: Graph, Changes (stage, unstage, a commit box with Amend), Pulls
-and Inbox (Done, Mute). Keys in the card: arrows or j and k to move, h and l or Tab to change tab, 1 to 4 for a tab, Space to stage or
-unstage, Return to open the row in Git Atlas, a and A to stage and unstage all, c for the commit box, d and m in the inbox, r for the next
-repository, Esc to close. A right click on the widget starts Git Atlas.
+One widget per shell, all reading the same `feed.json` and asking the app for every change the same way. `tools/install-user.sh` installs
+the one of the desktop it runs on (Omarchy, KDE, GNOME), unless it is given `--no-shell`.
 
-It reads `feed.json` (the app writes it) and never writes to it. What it changes it asks of the running app with
-`gapplication action dev.gitatlas.GitAtlas ...`, with the arguments passed as a list, never through a shell; the app starts through the
-D-Bus service file if it is not running, and only acts on repositories it has open and files it has just read. Nothing in it is a secret:
-the feed holds file names and the latest commit subjects of the open repositories, in a file only your user can read.
+- **Omarchy** (`shell/anoerak.git-atlas`, a plugin of the shell, Quickshell). In the bar it is the Git Atlas glyph (dim while the app is not
+  running, bright with an amber dot and the number of things that need you), and while something runs a pill with the most urgent
+  activity, its title scrolling when it is long, and the second one as an icon and a count. A click opens a card with the repository, a
+  status line, the activities, and four tabs: Graph (the lanes, the branch labels), Changes (stage, unstage, a commit box with Amend),
+  Pulls and Inbox (Done, Mute). Keys in the card: arrows or j and k to move, h and l or Tab to change tab, 1 to 4 for a tab, Space to
+  stage or unstage, Return to open the row in Git Atlas, a and A to stage and unstage all, c for the commit box, d and m in the inbox, r
+  for the next repository, Esc to close. A right click on the widget starts Git Atlas. `install.sh` copies the plugin into
+  `~/.config/omarchy/plugins` and, the first time, puts it on the bar next to the clock; later runs leave the bar alone.
+- **Plasma 6** (`shell/plasma/dev.gitatlas.widget`, Bazzite and Fedora KDE). A panel icon with the count and a popup with the same four
+  tabs and the same actions. `shell/plasma/install.sh` uses `kpackagetool6`; adding it to a panel is Add Widgets in Plasma.
+- **GNOME Shell** (`shell/gnome/git-atlas@gitatlas.dev`, Bazzite and Fedora Workstation, GNOME 45 to 50). An icon with the count in the top
+  bar and a menu with the same four tabs. `shell/gnome/install.sh` copies it into `~/.local/share/gnome-shell/extensions`; GNOME finds a
+  new extension at the next login, then `gnome-extensions enable git-atlas@gitatlas.dev`.
+
+The Plasma widget and the GNOME extension do not have their own logic: `shell/build.sh` makes their packages from `Model.js` of the Omarchy
+plugin (a copy for Plasma, a module for GNOME), so the three read the feed and build their commands the same way.
+
+They read `feed.json` (the app writes it) and never write to it. What they change they ask of the running app with
+`gapplication action dev.gitatlas.GitAtlas ...`, with the arguments passed as a list on Omarchy and GNOME and as one fully quoted line on
+Plasma (its engine takes a line), never as text from the feed; the app starts through the D-Bus service file if it is not running, and
+only acts on repositories it has open and files it has just read. Nothing in the feed is a secret: it holds file names and the latest
+commit subjects of the open repositories, in a file only your user can read. The widgets hold no token and talk to no server: the app is
+the only GitHub client, so a widget is as current as the app, and only while the app runs (Settings, General, Keep running keeps it
+running with no window).
+
+Settings, Notifications chooses where the app shows what needs you: the bar widget, the tray icon, system notifications, in any
+combination.
 
 ```bash
-shell/check.sh        # the logic under node, the kit's validation, and the card and its panel drawn offscreen
-shell/install.sh      # links the plugin into ~/.config/omarchy/plugins and prints the line that puts it on the bar
-tools/install-user.sh # also installs the D-Bus service file, so that the shell can start the app
+shell/check.sh                  # the logic under node, the kit's validation, the card drawn offscreen, the install scripts, the Plasma and GNOME packages
+shell/install.sh                # Omarchy: copies the plugin (--link to link the source instead) and puts it on the bar once
+shell/plasma/install.sh         # Plasma 6
+shell/gnome/install.sh          # GNOME Shell
+tools/install-user.sh           # builds the app, installs it, the D-Bus service file, the icons and the widget of this desktop
 ```
 
-Not checked: the plugin in a running bar, and the card's real panel (it needs the layer shell, which an offscreen run does not have). The
-plugin's text is in English only. It exists for the Omarchy shell; other desktops have the same feed, the notices and the app's actions,
-and no widget yet.
+Not checked: the Omarchy plugin in a running bar, and the card's real panel (it needs the layer shell, which an offscreen run does not
+have). The Plasma widget and the GNOME extension have not run on Plasma or GNOME at all: the Plasma QML is loaded over stand-ins for the
+Plasma modules, and the extension is read and parsed, not run. The text of all three is in English only.
+
+## Updating
+
+A new version is installed by running `tools/install-user.sh` again, or by the package manager once there is a package. Nothing is left
+stale: the install asks the Omarchy shell to reload its plugins, and a running Git Atlas notices that its file was replaced (Linux marks
+the running binary as deleted). With no window open it starts the new version by itself, within about 35 seconds, in the same mode, which
+brings the tray icon and the feed back as the new version's. With a window open it does not close anything: each window shows "Git Atlas
+was updated. Restart to use the new version." with a Restart button, and `gapplication action dev.gitatlas.GitAtlas restart` does the same
+from a terminal. The windows that were open come back. A debug build never does this by itself (a rebuild would restart every test run),
+unless `GIT_ATLAS_WATCH_EXE=1` is set. Plasma keeps the widget it has loaded until its shell restarts, and GNOME Shell loads an extension
+once per session; the install scripts say so.
+
+## The tray icon
+
+The app puts an icon in the tray of any desktop that has a StatusNotifier host (Omarchy's bar, Waybar, KDE, GNOME with the AppIndicator
+extension). It is the Git Atlas icon, with an amber dot when something needs you; the tooltip says what, as the widget's tooltip does.
+A click opens the app, a middle click the pull requests; the menu has Open, Pull requests, Inbox, Settings and Quit. It is written
+with `gio` and needs no D-Bus crate, and Settings, Notifications, Tray icon turns it off at once. Plain GNOME shows no tray without the
+AppIndicator extension; that is GNOME's choice, and the GNOME extension above is the way there.
