@@ -27,6 +27,8 @@ pub(super) fn register(ui: &Ui) {
         entry("panel-details", Ui::press_details),
         entry("panel-bottom", Ui::press_bottom),
         entry("focus-commit", Ui::focus_commit),
+        entry("continue-operation", |ui| ui.operation_run(false)),
+        entry("abort-operation", |ui| ui.operation_run(true)),
         entry("fetch", |ui| ui.remote_run(Kind::Fetch)),
         entry("pull", |ui| ui.remote_run(Kind::Pull)),
         entry("push", |ui| ui.remote_run(Kind::Push)),
@@ -44,13 +46,26 @@ impl Ui {
         }
     }
 
+    /// Continues or aborts the stopped merge, rebase, cherry-pick or revert of the repository shown.
+    fn operation_run(&self, abort: bool) {
+        if let Some(view) = self.current().filter(|view| view.loaded() && self.place.get().is_git()) {
+            crate::live::operation(view.live_id(), abort);
+        }
+    }
+
     /// Puts the keyboard back on the list of the page that shows.
     fn home(&self) {
         match (self.place.get(), self.current()) {
             (Place::Graph, Some(view)) => view.table.focus(),
             (Place::Changes, Some(view)) => view.changes.focus_list(),
+            (Place::Compare, Some(view)) => {
+                view.compare.focus();
+            }
+            (Place::Search, Some(view)) => {
+                view.search.focus();
+            }
             (Place::Pulls(_) | Place::Inbox, _) => self.pulls.focus_main(),
-            (Place::Graph | Place::Changes, None) => {
+            (Place::Graph | Place::Changes | Place::Compare | Place::Search, None) => {
                 self.sidebar.focus();
             }
         }
@@ -65,8 +80,8 @@ impl Ui {
         let panel = match (self.place.get(), self.current()) {
             (Place::Graph, Some(view)) => view.graph.details_panel(&self.details),
             (Place::Pulls(_) | Place::Inbox, _) => self.pulls.details_panel(),
-            // The Changes page has no column of details: its file is shown under the list.
-            (Place::Graph | Place::Changes, _) => return,
+            // The other pages of a repository have no column of details: a file is shown under the list.
+            (Place::Graph | Place::Changes | Place::Compare | Place::Search, _) => return,
         };
         panel.press(|| self.home());
     }
@@ -75,8 +90,9 @@ impl Ui {
         let panel = match (self.place.get(), self.current()) {
             (Place::Graph, Some(view)) => view.graph.bottom_panel(),
             (Place::Changes, Some(view)) => view.changes.bottom_panel(),
+            (Place::Compare, Some(view)) => view.compare.bottom_panel(),
             (Place::Pulls(_) | Place::Inbox, _) => self.pulls.bottom_panel(),
-            (Place::Graph | Place::Changes, None) => return,
+            (Place::Search, _) | (Place::Graph | Place::Changes | Place::Compare, None) => return,
         };
         panel.press(|| self.home());
     }

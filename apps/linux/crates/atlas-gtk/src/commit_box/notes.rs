@@ -1,8 +1,7 @@
-//! The two notes of the commit box: what a merge or rebase that stopped needs, and why an action failed.
+//! The texts for a stopped operation, and the note that says why an action failed.
 
 use atlas_core::operation::OperationKind;
 use atlas_core::rebase_progress::RebaseProgress;
-use atlas_core::status::ParsedStatus;
 use gtk::prelude::*;
 
 pub fn operation_title(kind: OperationKind) -> String {
@@ -27,31 +26,6 @@ pub fn operation_detail(conflicted: usize, rebase: Option<&RebaseProgress>) -> S
 
 fn label(classes: &[&str]) -> gtk::Label {
     gtk::Label::builder().xalign(0.0).wrap(true).selectable(true).css_classes(classes.to_vec()).build()
-}
-
-pub struct OperationNote {
-    widget: gtk::Box,
-    title: gtk::Label,
-    detail: gtk::Label,
-}
-
-impl OperationNote {
-    pub fn new() -> Self {
-        let widget = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
-        let (title, detail) = (label(&["operation-title"]), label(&["dim-label"]));
-        widget.append(&title);
-        widget.append(&detail);
-        Self { widget, title, detail }
-    }
-
-    pub fn widget(&self) -> &gtk::Widget {
-        self.widget.upcast_ref()
-    }
-
-    pub fn set(&self, kind: OperationKind, status: &ParsedStatus) {
-        self.title.set_label(&operation_title(kind));
-        self.detail.set_label(&operation_detail(status.conflicted.len(), status.rebase.as_ref()));
-    }
 }
 
 pub struct FailureNote {

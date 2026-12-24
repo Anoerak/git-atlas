@@ -13,6 +13,7 @@ use super::rows::{Entry, Order, Sort};
 use crate::pulls::look::{REPO_WIDTH, UPDATED_WIDTH};
 use crate::pulls::row_view::text;
 use crate::lock::{self, Views};
+use crate::menu;
 use crate::splice::splice_store;
 
 /// What the table asks the window to do.
@@ -196,6 +197,17 @@ impl InboxTable {
                 _ => None,
             }
         };
+        // The Menu key opens the menu of the highlighted line, just under it, near its left edge.
+        menu::on_menu_key(&list, {
+            let (list, target) = (list.downgrade(), target.clone());
+            move || {
+                let Some(list) = list.upgrade() else { return };
+                let Some(row) = menu::selected_row(&list).and_then(|wrapper| wrapper.first_child()).and_downcast::<InboxRow>() else { return };
+                if let Some(Entry::Thread { item, .. }) = row.entry() {
+                    popup(&row, &item, &target, 120.0, f64::from(row.height()));
+                }
+            }
+        });
         list.connect_activate({
             let (thread_at, locked, views, changed) = (thread_at.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
             move |_, position| {

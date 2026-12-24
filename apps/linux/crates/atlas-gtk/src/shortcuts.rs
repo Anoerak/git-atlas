@@ -21,7 +21,7 @@ const fn bound(title: &'static str, keys: &'static str, action: &'static str) ->
     Item { title, keys, action: Some(action) }
 }
 
-// The sections follow the Shortcuts pane of the macOS app; what the Linux build does not have yet (Compare, Open with a key, Pin)
+// The sections follow the Shortcuts pane of the macOS app; what the Linux build does not have yet (Open with a key, Pin)
 // is not listed. Fetch, Pull and Push take Ctrl+Shift where macOS takes Option+Command, because Ctrl+Alt+L locks the screen on KDE.
 const SECTIONS: &[(&str, &[Item])] = &[
     (
@@ -31,10 +31,12 @@ const SECTIONS: &[(&str, &[Item])] = &[
             bound("Inbox", "<Primary>2", "win.go-inbox"),
             bound("Graph", "<Primary>3", "win.go-graph"),
             bound("Changes", "<Primary>4", "win.go-changes"),
+            bound("Compare two refs", "<Primary>5", "win.go-compare"),
+            bound("Search the history", "<Primary>6", "win.go-search"),
             bound("Next repository of the window", "<Primary>Page_Down", "win.next-repository"),
             bound("Previous repository of the window", "<Primary>Page_Up", "win.previous-repository"),
             bound("Refresh pull requests and inbox", "F5|<Primary>r", "win.refresh"),
-            bound("Filter pull requests or inbox", "<Primary>f", "win.filter"),
+            bound("Filter pull requests or inbox; search the history on the other pages", "<Primary>f", "win.filter"),
         ],
     ),
     (
@@ -60,6 +62,7 @@ const SECTIONS: &[(&str, &[Item])] = &[
             plain("Move the highlight", "Up|Down"),
             plain("Lock the highlighted row, open a file, fold a folder", "Return"),
             plain("Close or open a folder of branches; from a branch, go up to its folder", "Left|Right"),
+            plain("Open the menu of the highlighted row", "Menu|<Shift>F10"),
             plain("Move between the parts of the window", "Tab|<Shift>Tab"),
             plain("Close the diff or the conversation", "Escape"),
         ],

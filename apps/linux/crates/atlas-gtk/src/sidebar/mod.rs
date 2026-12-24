@@ -2,6 +2,7 @@
 //! remotes, tags and stashes, as in the macOS sidebar. Pressing a ref shows its commit in the graph, and a right click on a branch
 //! offers to keep it in focus; a right click on a repository offers to take it out of the list.
 
+mod ref_menu;
 mod rows;
 mod tree;
 
@@ -14,6 +15,8 @@ use atlas_core::{RefKind, RefRecord, RefsData};
 use atlas_github::scopes::PullsScope;
 
 use crate::icons;
+use crate::menu;
+use crate::pick::Pick;
 use gtk::glib;
 use gtk::pango;
 use gtk::prelude::*;
@@ -25,6 +28,8 @@ type Callback<T> = Rc<RefCell<Option<Box<dyn Fn(&T)>>>>;
 pub enum Place {
     Graph,
     Changes,
+    Compare,
+    Search,
     Pulls(PullsScope),
     Inbox,
 }
@@ -38,7 +43,7 @@ impl Place {
         match self {
             Place::Pulls(scope) => Some(PullsScope::ALL.iter().position(|each| *each == scope).unwrap_or(0) as i32),
             Place::Inbox => Some(INBOX_ROW),
-            Place::Graph | Place::Changes => None,
+            Place::Graph | Place::Changes | Place::Compare | Place::Search => None,
         }
     }
 
@@ -46,7 +51,19 @@ impl Place {
         match self {
             Place::Graph => Some(0),
             Place::Changes => Some(1),
+            Place::Compare => Some(2),
+            Place::Search => Some(3),
             Place::Pulls(_) | Place::Inbox => None,
+        }
+    }
+
+    // The place a row of the second list stands for.
+    fn at_git(row: i32) -> Self {
+        match row {
+            0 => Place::Graph,
+            1 => Place::Changes,
+            2 => Place::Compare,
+            _ => Place::Search,
         }
     }
 
@@ -59,7 +76,7 @@ impl Place {
     }
 
     pub fn is_git(self) -> bool {
-        matches!(self, Place::Graph | Place::Changes)
+        matches!(self, Place::Graph | Place::Changes | Place::Compare | Place::Search)
     }
 }
 
@@ -182,6 +199,8 @@ pub struct Sidebar {
     open: Rc<RefCell<HashMap<String, bool>>>,
     reveal: Callback<str>,
     focus: Callback<RefRecord>,
+    chose: Callback<Pick>,
+    linked: Linked,
 }
 
 fn badge() -> gtk::Label {
@@ -243,6 +262,8 @@ fn git_pages() -> (gtk::ListBox, gtk::Label) {
     let changes = badge();
     git.append(&nav_row("Graph", Some(icons::BRANCH), None));
     git.append(&nav_row("Changes", Some(icons::CHANGES), Some(&changes)));
+    git.append(&nav_row("Compare", Some(icons::COMPARE), None));
+    git.append(&nav_row("Search", Some("system-search-symbolic"), None));
     git.set_header_func(|row, _| row.set_header((row.index() == 0).then(|| caption("Git")).as_ref()));
     (git, changes)
 }
@@ -270,53 +291,60 @@ fn call<T: ?Sized>(callback: &Callback<T>, value: &T) {
 }
 
 // The lists are one column to the eye: Up from the first row of a list goes to the last row of the list above, Down from the last
-// goes to the first of the one below. A list that is hidden or empty is passed over.
-fn link_lists(lists: &[&gtk::ListBox]) {
-    let rows = |list: &gtk::ListBox| -> Vec<gtk::ListBoxRow> {
-        let mut found = Vec::new();
-        let mut index = 0;
-        while let Some(row) = list.row_at_index(index) {
-            if row.is_visible() && row.is_focusable() {
-                found.push(row);
-            }
-            index += 1;
+// goes to the first of the one below. A list that is hidden or empty is passed over. The lists of branches, remotes and tags are
+// added as they are made and taken off when they are drawn again.
+type Linked = Rc<RefCell<Vec<gtk::ListBox>>>;
+
+// The lists that never change: the pull request lists, the repositories and the pages of the repository.
+const FIXED_LISTS: usize = 3;
+
+fn visible_rows(list: &gtk::ListBox) -> Vec<gtk::ListBoxRow> {
+    let mut found = Vec::new();
+    let mut index = 0;
+    while let Some(row) = list.row_at_index(index) {
+        if row.is_visible() && row.is_focusable() {
+            found.push(row);
         }
-        found
-    };
-    let all: Vec<gtk::ListBox> = lists.iter().map(|list| (*list).clone()).collect();
-    for (at, list) in all.iter().enumerate() {
-        let keys = gtk::EventControllerKey::new();
-        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-        keys.connect_key_pressed({
-            let (all, list) = (all.clone(), list.clone());
-            move |_, key, _, state| {
-                let down = match key {
-                    gtk::gdk::Key::Down => true,
-                    gtk::gdk::Key::Up => false,
-                    _ => return glib::Propagation::Proceed,
-                };
-                if state.intersects(gtk::gdk::ModifierType::CONTROL_MASK | gtk::gdk::ModifierType::ALT_MASK | gtk::gdk::ModifierType::SHIFT_MASK) {
-                    return glib::Propagation::Proceed;
-                }
-                let own = rows(&list);
-                let Some(focused) = list.focus_child() else { return glib::Propagation::Proceed };
-                let edge = if down { own.last() } else { own.first() };
-                if edge.map(|row| row.upcast_ref::<gtk::Widget>()) != Some(&focused) {
-                    return glib::Propagation::Proceed;
-                }
-                let others: Vec<&gtk::ListBox> = if down { all[at + 1..].iter().collect() } else { all[..at].iter().rev().collect() };
-                for other in others.into_iter().filter(|other| other.is_visible()) {
-                    let rows = rows(other);
-                    if let Some(row) = if down { rows.first() } else { rows.last() } {
-                        row.grab_focus();
-                        return glib::Propagation::Stop;
-                    }
-                }
-                glib::Propagation::Proceed
-            }
-        });
-        list.add_controller(keys);
+        index += 1;
     }
+    found
+}
+
+fn link_list(list: &gtk::ListBox, linked: &Linked) {
+    linked.borrow_mut().push(list.clone());
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    keys.connect_key_pressed({
+        let (linked, list) = (linked.clone(), list.clone());
+        move |_, key, _, state| {
+            let down = match key {
+                gtk::gdk::Key::Down => true,
+                gtk::gdk::Key::Up => false,
+                _ => return glib::Propagation::Proceed,
+            };
+            if state.intersects(gtk::gdk::ModifierType::CONTROL_MASK | gtk::gdk::ModifierType::ALT_MASK | gtk::gdk::ModifierType::SHIFT_MASK) {
+                return glib::Propagation::Proceed;
+            }
+            let own = visible_rows(&list);
+            let Some(focused) = list.focus_child() else { return glib::Propagation::Proceed };
+            let edge = if down { own.last() } else { own.first() };
+            if edge.map(|row| row.upcast_ref::<gtk::Widget>()) != Some(&focused) {
+                return glib::Propagation::Proceed;
+            }
+            let all = linked.borrow();
+            let Some(at) = all.iter().position(|each| *each == list) else { return glib::Propagation::Proceed };
+            let others: Vec<&gtk::ListBox> = if down { all[at + 1..].iter().collect() } else { all[..at].iter().rev().collect() };
+            for other in others.into_iter().filter(|other| other.is_visible()) {
+                let rows = visible_rows(other);
+                if let Some(row) = if down { rows.first() } else { rows.last() } {
+                    row.grab_focus();
+                    return glib::Propagation::Stop;
+                }
+            }
+            glib::Propagation::Proceed
+        }
+    });
+    list.add_controller(keys);
 }
 
 impl Sidebar {
@@ -354,6 +382,8 @@ impl Sidebar {
             open: Rc::default(),
             reveal: Rc::default(),
             focus: Rc::default(),
+            chose: Rc::default(),
+            linked: Rc::default(),
         };
         // A press, or Return on a row. The mark alone is not a choice: the list marks the first row when it takes the focus.
         sidebar.top.connect_row_activated({
@@ -366,7 +396,7 @@ impl Sidebar {
         });
         sidebar.git_list.connect_row_activated({
             let go = sidebar.go.clone();
-            move |_, row| call(&go, &if row.index() == 0 { Place::Graph } else { Place::Changes })
+            move |_, row| call(&go, &Place::at_git(row.index()))
         });
         sidebar.repos.connect_row_activated({
             let (rows, pick) = (sidebar.repo_rows.clone(), sidebar.pick.clone());
@@ -377,7 +407,9 @@ impl Sidebar {
                 }
             }
         });
-        link_lists(&[&sidebar.top, &sidebar.repos, &sidebar.git_list]);
+        for list in [&sidebar.top, &sidebar.repos, &sidebar.git_list] {
+            link_list(list, &sidebar.linked);
+        }
         // The branches follow the choice to leave out the merged ones, which another window can change too.
         let settings = crate::settings::shared();
         let id = settings.connect_hide_merged_notify({
@@ -568,6 +600,7 @@ impl Sidebar {
         while let Some(child) = self.content.first_child() {
             self.content.remove(&child);
         }
+        self.linked.borrow_mut().truncate(FIXED_LISTS);
         self.shown.replace(None);
     }
 
@@ -601,6 +634,11 @@ impl Sidebar {
         *self.reveal.borrow_mut() = Some(Box::new(f));
     }
 
+    /// Called with what the user chose in the menu of a branch, a remote branch or a tag.
+    pub fn connect_pick(&self, f: impl Fn(&Pick) + 'static) {
+        *self.chose.borrow_mut() = Some(Box::new(f));
+    }
+
     /// Called with the branch a user asked to keep in focus.
     pub fn connect_focus(&self, f: impl Fn(&RefRecord) + 'static) {
         *self.focus.borrow_mut() = Some(Box::new(f));
@@ -617,6 +655,7 @@ impl Sidebar {
         while let Some(child) = self.content.first_child() {
             self.content.remove(&child);
         }
+        self.linked.borrow_mut().truncate(FIXED_LISTS);
         let mut branches: Vec<&RefRecord> = refs.branches.iter().collect();
         // The branches merged into the one checked out can be left out. The one checked out is never merged, and never left out.
         let merged = branches.iter().filter(|record| record.merged && !record.current).count();
@@ -667,11 +706,10 @@ impl Sidebar {
                 }
                 tree::Item::Leaf { index, name } => {
                     let record = records[index];
-                    let focusable = record.kind != RefKind::Tag;
                     entries.push(Entry {
                         content: rows::ref_row(record, &name, indent),
                         action: Action::Reveal(record.hash.clone()),
-                        record: focusable.then(|| record.clone()),
+                        record: Some(record.clone()),
                         above: above.clone(),
                         arrow: None,
                     });
@@ -688,6 +726,7 @@ impl Sidebar {
         let count = entries.iter().filter(|entry| matches!(entry.action, Action::Reveal(_))).count();
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).visible(open).build();
         list.add_css_class("navigation-sidebar");
+        link_list(&list, &self.linked);
         let mut actions = Vec::new();
         let mut rows = Vec::new();
         for entry in entries {
@@ -782,31 +821,37 @@ impl Sidebar {
         self.content.append(&list);
     }
 
-    // A right click on a branch row opens a one item menu.
+    // A right click on a ref, or the menu key on its row, opens what can be done with it. The branch checked out is looked up when the
+    // menu opens, because a checkout changes it.
     fn menu(&self, row: &gtk::ListBoxRow, record: RefRecord) {
-        let click = gtk::GestureClick::builder().button(3).build();
-        click.connect_pressed({
-            let (row, focus) = (row.downgrade(), self.focus.clone());
-            move |_, _, x, y| {
-                let Some(row) = row.upgrade() else { return };
-                let item = gtk::Button::builder().label("Focus the graph on this branch").css_classes(["flat"]).build();
-                let popover = gtk::Popover::builder().child(&item).has_arrow(false).build();
-                popover.set_parent(&row);
-                popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-                item.connect_clicked({
-                    let (popover, focus, record) = (popover.clone(), focus.clone(), record.clone());
-                    move |_| {
-                        popover.popdown();
-                        call(&focus, &record);
-                    }
-                });
-                popover.connect_closed(|popover| {
-                    let popover = popover.clone();
-                    glib::idle_add_local_once(move || popover.unparent());
-                });
-                popover.popup();
+        let (shown, focus, chose) = (self.shown.clone(), self.focus.clone(), self.chose.clone());
+        let open = Rc::new(move |row: &gtk::ListBoxRow, at: Option<(f64, f64)>| {
+            let head = shown.borrow().as_ref().and_then(|refs| refs.branches.iter().find(|branch| branch.current).map(|branch| branch.name.clone()));
+            let send: Rc<dyn Fn(Pick)> = Rc::new({
+                let chose = chose.clone();
+                move |pick| call(&chose, &pick)
+            });
+            let keep: Option<Rc<dyn Fn()>> = (record.kind != RefKind::Tag).then(|| {
+                let (focus, record) = (focus.clone(), record.clone());
+                Rc::new(move || call(&focus, &record)) as Rc<dyn Fn()>
+            });
+            menu::show(row, ref_menu::sections(&record, head.as_deref(), row.upcast_ref(), send, keep), at);
+        });
+        menu::on_right_click(row, {
+            let (row, open) = (row.downgrade(), open.clone());
+            move |x, y| {
+                if let Some(row) = row.upgrade() {
+                    open(&row, Some((x, y)));
+                }
             }
         });
-        row.add_controller(click);
+        menu::on_menu_key(row, {
+            let (row, open) = (row.downgrade(), open.clone());
+            move || {
+                if let Some(row) = row.upgrade() {
+                    open(&row, None);
+                }
+            }
+        });
     }
 }
