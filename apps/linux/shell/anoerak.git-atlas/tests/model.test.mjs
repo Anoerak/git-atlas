@@ -195,3 +195,50 @@ test("a feed that says the widget is off hides it, and a feed without the key do
   assert.equal(state({ widget: true }).mode, "rest")
   assert.equal(M.barState(M.parseFeed(feedText({ widget: false })), false).mode, "away", "an app that is gone is away, off or not")
 })
+
+test("the tooltips of a pull request row say what each part is, from what the feed holds", () => {
+  const pull = { number: 6, title: "Document the feed", repo: "Anoerak/git-atlas", author: "anoerak", checks: "pending", review: "changesRequested", updatedAt: "2026-12-16T00:00:00Z" }
+  const tips = M.pullTips(pull, NOW)
+  assert.equal(tips.checks, "Checks are running\nChanges requested")
+  assert.equal(tips.number, "Pull request #6 in Anoerak/git-atlas")
+  assert.equal(tips.title, "Document the feed\nBy anoerak, updated just now")
+  assert.equal(tips.meta, "Repository Anoerak/git-atlas\nOpened by anoerak")
+})
+
+test("a pull request with no review, no time and no author leaves those lines out", () => {
+  const tips = M.pullTips({ number: 2, title: "T", repo: "", author: "", checks: "none", review: "none", updatedAt: "not a time" }, NOW)
+  assert.equal(tips.checks, "No checks on this pull request")
+  assert.equal(tips.number, "Pull request #2")
+  assert.equal(tips.title, "T")
+  assert.equal(tips.meta, "")
+})
+
+test("every state of the checks and the review has words", () => {
+  for (const state of ["success", "failure", "pending", "none", "", "other"]) assert.ok(M.checksWords(state).length > 0)
+  assert.equal(M.reviewWords("approved"), "Approved")
+  assert.equal(M.reviewWords("required"), "Review required")
+  assert.equal(M.reviewWords("none"), "")
+})
+
+test("the tooltips of an inbox row use GitHub's reason in plain words", () => {
+  const thread = { title: "Fix the build", repo: "a/b", reason: "review_requested", subjectType: "PullRequest", unread: true, updatedAt: "2026-12-15T21:00:30Z" }
+  const tips = M.threadTips(thread, NOW)
+  assert.equal(tips.dot, "Unread")
+  assert.equal(tips.title, "Fix the build\nPull request in a/b")
+  assert.equal(tips.meta, "You were asked to review it\nUpdated 3 h ago")
+  assert.equal(M.reasonWords("some_new_reason"), "some new reason")
+  assert.equal(M.threadTips({ ...thread, unread: false, subjectType: "Weird" }, NOW).dot, "Read")
+})
+
+test("the tooltips of a pill say what its icon and count mean", () => {
+  const checks = { kind: "checks", title: "Checks running", subtitle: "#6 Document", repo: "git-atlas", count: "3/5", body: { passed: 2, failed: 1, pending: 2 } }
+  const tips = M.activityTips(checks)
+  assert.equal(tips.icon, "Checks on one of your pull requests")
+  assert.equal(tips.count, "3 of 5 checks finished, 1 failed")
+  assert.equal(tips.text, "Checks running\n#6 Document\nIn git-atlas")
+  const stopped = M.activityTips({ kind: "operation", title: "Rebase stopped", subtitle: "", repo: "", count: "1", body: {} })
+  assert.equal(stopped.count, "1 file in conflict")
+  assert.equal(stopped.text, "Rebase stopped")
+  assert.equal(M.activityTips({ kind: "push", title: "Pushing", subtitle: "main", repo: "r", count: undefined, body: {} }).count, "")
+  assert.equal(M.activityTips({ kind: "unknown", title: "Something", subtitle: "", repo: "", body: {} }).icon, "Something")
+})

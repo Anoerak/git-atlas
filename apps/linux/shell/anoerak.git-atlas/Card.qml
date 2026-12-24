@@ -104,31 +104,62 @@ PanelKeyCatcher {
       height: Style.space(26)
 
       Chip {
-        id: repoChip
-        anchors.verticalCenter: parent.verticalCenter
-        icon: "app"
-        tint: root.away ? pal.muted : pal.accent
-        text: root.away ? "Git Atlas" : (root.repo ? root.repo.name + (root.repo.branch ? " · " + root.repo.branch : "") : "Git Atlas")
-        onClicked: root.nextRepo()
-      }
-      Text {
-        anchors.left: repoChip.right
-        anchors.leftMargin: Style.space(8)
-        anchors.verticalCenter: parent.verticalCenter
-        visible: !root.away && !!root.feed && root.feed.repos.length > 1
-        textFormat: Text.PlainText
-        text: root.feed ? root.feed.repos.length + " repositories · r switches" : ""
-        color: pal.faint
-        font.family: Style.font.family
-        font.pixelSize: Style.font.caption
-      }
-      Chip {
+        id: menuChip
+        objectName: "menuChip"
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         icon: "more"
+        tip: root.menuOpen ? "" : "Options"
         strong: root.menuOpen
         tint: pal.dim
         onClicked: root.menuOpen = !root.menuOpen
+      }
+
+      // Everything left of the menu button, in a box of its own that clips: the name of the repository and the branch can be long, and
+      // nothing in here can paint over the button or past the card. The chip keeps to the room the hint leaves, the hint gives way
+      // before the chip does, and a cut name rolls while the pointer is over it.
+      Item {
+        id: lead
+        anchors.left: parent.left
+        anchors.right: menuChip.left
+        anchors.rightMargin: Style.space(8)
+        height: parent.height
+        clip: true
+
+        Chip {
+          id: repoChip
+          objectName: "repoChip"
+          anchors.verticalCenter: parent.verticalCenter
+          icon: "app"
+          rolls: true
+          tip: root.feed && root.feed.repos.length > 1 ? "Show the next repository (r)" : ""
+          limit: Math.max(Style.space(80), lead.width - (hint.visible ? hint.implicitWidth + Style.space(8) : 0))
+          tint: root.away ? pal.muted : pal.accent
+          text: root.away ? "Git Atlas" : (root.repo ? root.repo.name + (root.repo.branch ? " · " + root.repo.branch : "") : "Git Atlas")
+          onClicked: root.nextRepo()
+        }
+        Text {
+          id: hint
+          objectName: "hint"
+          anchors.left: repoChip.right
+          anchors.leftMargin: Style.space(8)
+          anchors.verticalCenter: parent.verticalCenter
+          // Only when the chip, whole, and the hint both fit.
+          visible: !root.away && !!root.feed && root.feed.repos.length > 1 && fits
+          readonly property bool fits: wholeChip.implicitWidth + Style.space(8) + implicitWidth <= lead.width
+          textFormat: Text.PlainText
+          text: root.feed ? root.feed.repos.length + " repositories · r switches" : ""
+          color: pal.faint
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
+        }
+        // The chip as wide as its whole text, to tell whether the hint has room. Never shown.
+        Chip {
+          id: wholeChip
+          visible: false
+          icon: repoChip.icon
+          text: repoChip.text
+        }
       }
     }
 
@@ -143,24 +174,36 @@ PanelKeyCatcher {
     }
 
     Flow {
+      id: activityFlow
       width: parent.width
       spacing: Style.space(6)
       visible: !root.away && !!root.feed && root.feed.activities.length > 0
       Repeater {
         model: root.feed ? root.feed.activities : []
+        // A pull request's title can be as long as it likes: the pill keeps to the card and rolls while the pointer is on it.
         delegate: Chip {
           required property var modelData
+          limit: activityFlow.width
+          rolls: true
           strong: true
           icon: modelData.icon
           count: modelData.count
           tint: pal.tint(modelData.tint)
           text: modelData.title + (modelData.subtitle ? " · " + modelData.subtitle : "")
+          // What the icon, the count and the text are; the text is also cut, and rolls, so the whole of it is here.
+          readonly property var tips: Model.activityTips(modelData)
+          iconTip: tips.icon
+          countTip: tips.count
+          textTip: tips.text
           onClicked: root.show(Model.activityArgs(modelData))
         }
       }
     }
 
     TabBar {
+      // Four tabs need about 270 pixels; a card narrower than that cuts the last one instead of painting outside itself.
+      width: parent.width
+      clip: true
       visible: !root.away
       tabs: root.tabs
       current: root.tab
