@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { middleShorten } from '../src/core/format/shorten.ts'
 
-const BRANCH = 'mk/feature/dashboard/#128_report-api-query-service-refactor'
+const BRANCH = 'ab/feature/dashboard/#42_example-api-query-service-refactor'
 
 test('a text that already fits is returned as it is', () => {
   assert.equal(middleShorten('main', 4), 'main')
@@ -13,7 +13,7 @@ test('a long name keeps its start and a longer end around one ellipsis', () => {
   const short = middleShorten(BRANCH, 30)
   assert.equal(short.length, 31)
   assert.equal([...short].filter((char) => char === '…').length, 1)
-  assert.ok(short.startsWith('mk/feature/d'))
+  assert.ok(short.startsWith('ab/feature/d'))
   assert.ok(short.endsWith('query-service-refactor'.slice(-18)))
   assert.ok(short.indexOf('…') < short.length - short.indexOf('…') - 1)
 })
