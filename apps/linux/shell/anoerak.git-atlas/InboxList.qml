@@ -43,16 +43,21 @@ Item {
       width: view.width
       height: Style.space(34)
       selected: index === root.cursor
+      readonly property var tips: Model.threadTips(modelData, Date.now())
       onClicked: { root.cursor = index; root.open() }
 
-      Rectangle {
+      Item {
         anchors.left: parent.left
-        anchors.leftMargin: Style.space(10)
-        anchors.verticalCenter: parent.verticalCenter
-        width: Style.space(7)
-        height: width
-        radius: width / 2
-        color: modelData.unread ? pal.accent : "transparent"
+        width: Style.space(26)
+        height: parent.height
+        Rectangle {
+          anchors.centerIn: parent
+          width: Style.space(7)
+          height: width
+          radius: width / 2
+          color: modelData.unread ? pal.accent : "transparent"
+        }
+        Tip { objectName: "inbox-dot"; text: tips.dot }
       }
       Column {
         anchors.left: parent.left
@@ -68,6 +73,7 @@ Item {
           color: pal.text
           font.family: Style.font.family
           font.pixelSize: Style.font.body
+          Tip { objectName: "inbox-title"; text: tips.title }
         }
         Text {
           width: parent.width
@@ -77,6 +83,7 @@ Item {
           color: pal.dim
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
+          Tip { objectName: "inbox-meta"; text: tips.meta }
         }
       }
       Row {
@@ -85,8 +92,8 @@ Item {
         anchors.rightMargin: Style.space(6)
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.space(4)
-        Chip { icon: "check"; text: "Done"; onClicked: { root.cursor = index; root.done(false) } }
-        Chip { icon: "mute"; text: "Mute"; onClicked: { root.cursor = index; root.done(true) } }
+        Chip { icon: "check"; text: "Done"; tip: "Mark this thread as done (d)"; onClicked: { root.cursor = index; root.done(false) } }
+        Chip { icon: "mute"; text: "Mute"; tip: "Mute this thread (m)"; onClicked: { root.cursor = index; root.done(true) } }
       }
     }
   }

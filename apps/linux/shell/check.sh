@@ -58,6 +58,16 @@ echo "== the card's keys and commit box, offscreen"
 echo "== the widget and its panel, offscreen"
 "$plugin/tests/offscreen/run.sh" panel
 
+echo "== the card with a long repository, branch and pull request title at fifteen widths, offscreen"
+title=$(mktemp -d)
+"$plugin/tests/offscreen/run.sh" title "$title/title.png"
+rm -r "$title"
+
+echo "== the tooltips of the rows and the pills, offscreen"
+tips=$(mktemp -d)
+"$plugin/tests/offscreen/run.sh" tips "$tips/tips.png"
+rm -r "$tips"
+
 echo "== the Plasma and GNOME install scripts, in folders of their own, with stand-ins for kpackagetool6 and gnome-extensions"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
