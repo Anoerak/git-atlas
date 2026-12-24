@@ -5,7 +5,7 @@ pub mod chip;
 mod entries;
 pub(crate) mod placement;
 pub(crate) mod row;
-mod staging;
+pub mod staging;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

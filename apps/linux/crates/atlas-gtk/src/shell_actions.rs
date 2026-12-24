@@ -1,0 +1,71 @@
+//! The actions the shell widget calls through `gapplication action`: stage, unstage and commit in an open repository, an inbox thread
+//! done or muted, Settings and a window that asks for a folder. The values come as GVariants, so a quote, a newline or a `%` in a
+//! message or a file name is data and never part of a command.
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+
+use crate::open::{Ctx, new_window};
+use crate::{inbox, live, settings};
+
+fn said(result: Result<(), &'static str>) {
+    if let Err(why) = result {
+        eprintln!("git-atlas: the shell asked for something that was refused: {why}");
+    }
+}
+
+// Any window will do; with none open (the app is running in the background) one is made.
+fn some_window(ctx: &Ctx) -> adw::ApplicationWindow {
+    let open = ctx.app.active_window().or_else(|| ctx.app.windows().into_iter().next()).and_then(|window| window.downcast::<adw::ApplicationWindow>().ok());
+    open.unwrap_or_else(|| {
+        let ui = new_window(ctx);
+        ui.empty();
+        ui.window.clone()
+    })
+}
+
+pub fn register(ctx: &Ctx) {
+    let stage = gio::ActionEntry::builder("repo-stage")
+        .parameter_type(Some(glib::VariantTy::new("(ssb)").expect("a tuple type")))
+        .activate(|_: &adw::Application, _, parameter| {
+            if let Some((root, file, stage)) = parameter.and_then(|value| value.get::<(String, String, bool)>()) {
+                said(live::stage_for(&root, &file, stage));
+            }
+        })
+        .build();
+    let commit = gio::ActionEntry::builder("repo-commit")
+        .parameter_type(Some(glib::VariantTy::new("(ssb)").expect("a tuple type")))
+        .activate(|_: &adw::Application, _, parameter| {
+            if let Some((root, message, amend)) = parameter.and_then(|value| value.get::<(String, String, bool)>()) {
+                said(live::commit_for(&root, message, amend));
+            }
+        })
+        .build();
+    let thread = gio::ActionEntry::builder("thread-done")
+        .parameter_type(Some(glib::VariantTy::new("(sb)").expect("a tuple type")))
+        .activate(|_: &adw::Application, _, parameter| {
+            if let Some((id, mute)) = parameter.and_then(|value| value.get::<(String, bool)>())
+                && !id.is_empty()
+            {
+                inbox::shared().done(&[id], mute);
+            }
+        })
+        .build();
+    let open_settings = gio::ActionEntry::builder("open-settings")
+        .activate({
+            let ctx = ctx.clone();
+            move |_: &adw::Application, _, _| {
+                let window = some_window(&ctx);
+                window.present();
+                settings::present(&window);
+            }
+        })
+        .build();
+    let open_repository = gio::ActionEntry::builder("open-repository")
+        .activate({
+            let ctx = ctx.clone();
+            move |_: &adw::Application, _, _| some_window(&ctx).present()
+        })
+        .build();
+    ctx.app.add_action_entries([stage, commit, thread, open_settings, open_repository]);
+}

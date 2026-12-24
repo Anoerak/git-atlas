@@ -20,7 +20,7 @@ use gtk::{gio, glib};
 
 use crate::github::{self, State};
 use crate::open::Ctx;
-use crate::{pulls, settings};
+use crate::{activities, pulls, settings};
 
 #[derive(Default)]
 struct Notices {
@@ -90,6 +90,8 @@ fn look_up(pr: PullRequest) {
 }
 
 fn announce(event: &NoticeEvent) {
+    // The toast of the widget does not depend on the banner: each has its own setting.
+    activities::from_event(event);
     if !settings::shared().notifications() {
         return;
     }
