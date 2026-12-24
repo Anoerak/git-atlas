@@ -3,7 +3,7 @@
 use gtk::glib;
 
 /// How often the clock is looked at. A change of an interval in Settings is noticed within this.
-pub const TICK_SECONDS: u32 = 15;
+pub const TICK_SECONDS: u32 = 5;
 
 pub fn now_secs() -> i64 {
     glib::real_time() / 1_000_000
