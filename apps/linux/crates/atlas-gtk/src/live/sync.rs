@@ -1,0 +1,96 @@
+//! Fetch, Pull and Push of a repository. Git runs off the UI thread; the questions between its steps (how to combine, which remote,
+//! whether to force) are asked on it. A run holds the repository's job slot, so that it does not meet a stage or a commit on the index.
+
+use std::rc::Rc;
+
+use atlas_core::remote_actions::{PullOutcome, PushOutcome, combine_with_upstream, fetch_all, force_push_with_lease, publish, pull, push};
+use atlas_core::{ActionError, Git};
+use gtk::{gio, glib};
+
+use super::{Live, actions, reload};
+use crate::remote_bar::Kind;
+use crate::{feed, prompts, settings};
+
+async fn step<T: Send + 'static>(live: &Live, work: impl FnOnce(&Git) -> Result<T, ActionError> + Send + 'static) -> Result<T, ActionError> {
+    let (root, cancel) = (live.root.clone(), live.cancel.clone());
+    gio::spawn_blocking(move || work(&Git::new(root).with_cancel(cancel))).await.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly.")))
+}
+
+// The text of the toast for a run that ended well, or None when the user backed out of a question.
+async fn run(live: &Rc<Live>, kind: Kind) -> Result<Option<&'static str>, ActionError> {
+    let branch = live.shown.borrow().0.status.branch.clone().unwrap_or_default();
+    match kind {
+        Kind::Fetch => {
+            step(live, fetch_all).await?;
+            Ok(Some("Fetched every remote."))
+        }
+        Kind::Pull => match step(live, pull).await? {
+            PullOutcome::Done => Ok(Some("Pulled.")),
+            PullOutcome::Diverged => {
+                let Some(how) = prompts::combine(&live.ui, &branch).await else { return Ok(None) };
+                if live.cancel.is_cancelled() {
+                    return Ok(None);
+                }
+                step(live, move |git| combine_with_upstream(git, how)).await?;
+                Ok(Some("Pulled."))
+            }
+        },
+        Kind::Push => match step(live, push).await? {
+            PushOutcome::Done => Ok(Some("Pushed.")),
+            PushOutcome::NeedsRemote(remotes) => {
+                let Some(remote) = prompts::remote(&live.ui, &branch, &remotes).await else { return Ok(None) };
+                if live.cancel.is_cancelled() {
+                    return Ok(None);
+                }
+                step(live, move |git| publish(git, &remote)).await?;
+                Ok(Some("Published."))
+            }
+            PushOutcome::Rewritten => {
+                if !settings::shared().allow_force_push() {
+                    return Err(ActionError::refused(format!(
+                        "{branch} was rewritten here, so pushing it needs a force push, which is off. Turn on \"Allow force push\" in Settings, then push again."
+                    )));
+                }
+                if !prompts::force(&live.ui, &branch).await || live.cancel.is_cancelled() {
+                    return Ok(None);
+                }
+                step(live, force_push_with_lease).await?;
+                Ok(Some("Pushed with force."))
+            }
+        },
+    }
+}
+
+pub(super) fn start(live: &Rc<Live>, kind: Kind) {
+    if live.cancel.is_cancelled() {
+        return;
+    }
+    if live.working.get() {
+        live.ui.toast("Another action is running in this repository. Try again when it is done.");
+        return;
+    }
+    live.working.set(true);
+    live.view.set_syncing(Some(kind));
+    if live.failure.replace(None).is_some() {
+        feed::poke();
+    }
+    let live = live.clone();
+    glib::spawn_future_local(async move {
+        let outcome = run(&live, kind).await;
+        live.working.set(false);
+        live.view.set_syncing(None);
+        match outcome {
+            Ok(Some(text)) => live.ui.toast(text),
+            Ok(None) => {}
+            // The window was closed.
+            Err(error) if error.is_cancelled() => return,
+            Err(error) => {
+                live.failure.replace(Some(super::remote::short_failure(&error.message())));
+                feed::poke();
+                prompts::failed(&live.ui, &format!("Could not {}", kind.verb()), &error.message(), error.output().as_deref());
+            }
+        }
+        reload(&live);
+        actions::pump(&live);
+    });
+}

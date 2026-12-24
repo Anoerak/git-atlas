@@ -17,13 +17,14 @@ use crate::pane::Pane;
 use crate::pulls::PullsPage;
 use crate::session::should_forget;
 use crate::sidebar::{Place, Sidebar};
+use crate::remote_bar::RemoteBar;
 use crate::status_line::{self, StatusLine};
 use atlas_github::scopes::PullsScope;
 
 // Only the last breakpoint whose condition holds applies, and they do not add up: each one repeats what the wider ones do. In order,
 // from the widest: the inspector of a pull request covers its table instead of sitting beside it and starts hidden (the column of the
 // selected commit does the same, in each repository's view, told by `set_narrow`); the end of the status line of the pull requests
-// goes; the sidebar covers the page instead of sitting beside it; the status line of the repository drops the name and the fetch age.
+// goes; the sidebar covers the page instead of sitting beside it; the status line of the repository drops the name and the fetch age, and Fetch, Pull and Push keep their icons and lose their words.
 const NARROW: [&str; 4] = ["max-width: 1000px", "max-width: 900px", "max-width: 860px", "max-width: 820px"];
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
@@ -46,6 +47,8 @@ pub struct Parts {
     // The status line of the repository and the one of the pull requests.
     title: gtk::Stack,
     status: StatusLine,
+    // Fetch, Pull and Push, for the repository shown.
+    remote: RemoteBar,
     split: adw::OverlaySplitView,
     details: gtk::ToggleButton,
     pane: Rc<Pane>,
@@ -95,6 +98,8 @@ impl Ui {
         let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Pull requests, inbox, repositories, pages, branches, remotes, tags and stashes").active(true).build();
         header.pack_start(&open);
         header.pack_start(&toggle);
+        let remote = RemoteBar::new();
+        header.pack_start(remote.widget());
         let menu = gio::Menu::new();
         menu.append(Some("New Window"), Some("app.new-window"));
         menu.append(Some("GitHub account…"), Some("app.github-account"));
@@ -155,6 +160,9 @@ impl Ui {
                 for part in status.narrow_parts() {
                     fold(part.upcast_ref(), "visible", false);
                 }
+                for word in remote.words() {
+                    fold(word.upcast_ref(), "visible", false);
+                }
             }
             window.add_breakpoint(breakpoint);
         }
@@ -169,6 +177,7 @@ impl Ui {
             repos,
             title,
             status,
+            remote,
             split,
             details,
             pane,
@@ -526,6 +535,7 @@ impl Ui {
             view.arrange(place);
         }
         self.title.set_visible_child_name(if git { "repo" } else { "pulls" });
+        self.remote.set(current.as_ref().filter(|view| git && view.loaded()).map(|view| view.remote_state()));
         self.details.set_visible(place == Place::Graph && current.is_some_and(|view| view.loaded()));
         self.pulls.show(place);
         self.retitle();

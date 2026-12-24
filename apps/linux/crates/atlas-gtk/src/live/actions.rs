@@ -39,7 +39,7 @@ pub(super) fn enqueue(live: &Rc<Live>, job: Job) {
     pump(live);
 }
 
-fn pump(live: &Rc<Live>) {
+pub(super) fn pump(live: &Rc<Live>) {
     if live.working.get() || live.cancel.is_cancelled() {
         return;
     }
