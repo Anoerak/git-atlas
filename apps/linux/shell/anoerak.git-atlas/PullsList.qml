@@ -1,0 +1,115 @@
+import QtQuick
+import qs.Commons
+import "Model.js" as Model
+
+// The pull requests that wait for my review and mine, as the app's table groups them.
+Item {
+  id: root
+
+  property var feed: null
+  property int cursor: 0
+  readonly property var rows: {
+    var out = []
+    var at = 0
+    var groups = [{ key: "review", label: "Waiting for my review" }, { key: "mine", label: "My pull requests" }]
+    for (var g = 0; g < groups.length; g++) {
+      var found = feed ? feed.pulls.filter(function (pull) { return pull.section === groups[g].key }) : []
+      if (!found.length) continue
+      out.push({ header: true, label: groups[g].label, count: found.length })
+      for (var i = 0; i < found.length; i++) out.push({ header: false, pull: found[i], at: at++ })
+    }
+    return out
+  }
+  readonly property int count: feed ? feed.pulls.length : 0
+  readonly property var current: {
+    for (var i = 0; i < rows.length; i++) if (!rows[i].header && rows[i].at === cursor) return rows[i].pull
+    return null
+  }
+  signal run(var argv)
+  signal show(var argv)
+  onCountChanged: if (cursor >= count) cursor = Math.max(0, count - 1)
+
+  function open() { if (current) root.show(Model.noticeArgs("pull", current.url)) }
+
+  Tones { id: pal }
+
+  Text {
+    visible: root.count === 0
+    anchors.horizontalCenter: parent.horizontalCenter
+    y: Style.space(40)
+    textFormat: Text.PlainText
+    text: !root.feed ? "" : (root.feed.signedIn ? "No pull requests need you" : "Sign in to GitHub in Git Atlas")
+    color: pal.dim
+    font.family: Style.font.family
+    font.pixelSize: Style.font.body
+  }
+
+  ListView {
+    id: view
+    anchors.fill: parent
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    model: root.rows
+
+    delegate: Item {
+      required property var modelData
+      width: view.width
+      height: modelData.header ? Style.space(28) : Style.space(32)
+
+      Text {
+        visible: modelData.header
+        anchors.left: parent.left
+        anchors.leftMargin: Style.space(8)
+        anchors.verticalCenter: parent.verticalCenter
+        textFormat: Text.PlainText
+        text: modelData.header ? modelData.label.toUpperCase() + "  " + modelData.count : ""
+        color: pal.dim
+        font.family: Style.font.family
+        font.pixelSize: Style.font.caption
+        font.letterSpacing: 1
+        font.bold: true
+      }
+
+      ListRow {
+        visible: !modelData.header
+        anchors.fill: parent
+        height: parent.height
+        selected: !modelData.header && modelData.at === root.cursor
+        onClicked: if (!modelData.header) { root.cursor = modelData.at; root.open() }
+
+        Icon {
+          anchors.left: parent.left
+          anchors.leftMargin: Style.space(10)
+          anchors.verticalCenter: parent.verticalCenter
+          name: "checks"
+          size: Style.space(13)
+          color: modelData.header ? pal.dim : (modelData.pull.checks === "failure" ? pal.alert : (modelData.pull.checks === "pending" ? pal.running : (modelData.pull.checks === "success" ? pal.ok : pal.faint)))
+        }
+        Text {
+          anchors.left: parent.left
+          anchors.leftMargin: Style.space(32)
+          anchors.right: meta.left
+          anchors.rightMargin: Style.space(8)
+          anchors.verticalCenter: parent.verticalCenter
+          textFormat: Text.PlainText
+          text: modelData.header ? "" : "#" + modelData.pull.number + "  " + modelData.pull.title
+          elide: Text.ElideRight
+          color: pal.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.body
+        }
+        Text {
+          id: meta
+          anchors.right: parent.right
+          anchors.rightMargin: Style.space(10)
+          anchors.verticalCenter: parent.verticalCenter
+          textFormat: Text.PlainText
+          text: modelData.header ? "" : modelData.pull.repo.split("/").pop() + " · " + modelData.pull.author
+          color: pal.dim
+          font.family: Style.font.family
+          font.pixelSize: Style.font.bodySmall
+        }
+      }
+    }
+  }
+}

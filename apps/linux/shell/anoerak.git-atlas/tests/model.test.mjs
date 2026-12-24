@@ -1,0 +1,176 @@
+// Runs the logic of the widget under node: `node --test shell/anoerak.git-atlas/tests` from apps/linux.
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import vm from "node:vm"
+import { fileURLToPath } from "node:url"
+import { dirname, join } from "node:path"
+
+const here = dirname(fileURLToPath(import.meta.url))
+const context = { module: { exports: {} } }
+vm.runInNewContext(readFileSync(join(here, "..", "Model.js"), "utf8").replace(/^\.pragma library\n/, ""), context)
+const M = context.module.exports
+// The logic runs in a context of its own, so its arrays and objects have other prototypes: compare what they hold.
+const plain = (value) => JSON.parse(JSON.stringify(value))
+const same = (actual, expected) => assert.deepStrictEqual(plain(actual), plain(expected))
+
+const feedText = (extra = {}) => JSON.stringify({
+  version: 1, running: true, signedIn: true, login: "mira", generatedAt: "2026-12-16T00:00:00Z",
+  needs: { total: 4, reviews: 2, failing: 1, changesRequested: 0 }, inbox: { unread: 3, reviewRequested: 1, ciFailures: 0 },
+  pulls: [], threads: [], activities: [], repos: [], ...extra,
+})
+const NOW = Date.parse("2026-12-16T00:00:30Z")
+
+test("a feed of another version or a text that is not JSON is not read", () => {
+  assert.equal(M.parseFeed("not json"), null)
+  assert.equal(M.parseFeed(""), null)
+  assert.equal(M.parseFeed(JSON.stringify({ version: 2 })), null)
+  assert.equal(M.parseFeed("[]"), null)
+  assert.notEqual(M.parseFeed(feedText()), null)
+})
+
+test("every value is checked, cut to a length and given a default", () => {
+  const feed = M.parseFeed(feedText({
+    needs: { total: -3, reviews: "many", failing: 1.9 },
+    pulls: [{ number: "7", title: "x".repeat(900), section: "bogus" }, null, "text"],
+    activities: [{ id: 5, kind: "checks", tint: "purple", title: "T", body: "no" }],
+    repos: [{ name: "r", path: "/r", files: [{ path: "a", group: "bogus", status: "MM" }], commits: [{ hash: "h", refs: ["a", "b", "c", "d", "e"] }], conflicts: "no" }],
+  }))
+  same(feed.needs, { total: 0, reviews: 0, failing: 1, changesRequested: 0 })
+  assert.equal(feed.pulls.length, 1)
+  assert.equal(feed.pulls[0].number, 0)
+  assert.equal(feed.pulls[0].title.length, 200)
+  assert.equal(feed.pulls[0].section, "mine")
+  assert.equal(feed.activities[0].tint, "info")
+  assert.equal(feed.activities[0].id, "")
+  same(feed.activities[0].body, {})
+  assert.equal(feed.repos[0].files[0].group, "changed")
+  assert.equal(feed.repos[0].files[0].status, "M")
+  assert.equal(feed.repos[0].commits[0].refs.length, 4)
+  same(feed.repos[0].conflicts, [])
+})
+
+test("the lists are capped whatever the file holds", () => {
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i))
+  const feed = M.parseFeed(feedText({
+    pulls: many(50, (i) => ({ number: i })), threads: many(50, (i) => ({ id: String(i) })), activities: many(50, (i) => ({ id: String(i) })),
+    repos: many(50, (i) => ({ name: String(i), files: many(500, (n) => ({ path: String(n) })), commits: many(500, (n) => ({ hash: String(n) })) })),
+  }))
+  same([feed.pulls.length, feed.threads.length, feed.activities.length, feed.repos.length], [8, 6, 8, 8])
+  same([feed.repos[0].files.length, feed.repos[0].commits.length], [40, 30])
+})
+
+test("the app counts as there only while it says so and has written lately", () => {
+  const feed = M.parseFeed(feedText())
+  assert.equal(M.isLive(feed, NOW), true)
+  assert.equal(M.isLive(feed, NOW + 200000), false, "a crash leaves running true and the time stops")
+  assert.equal(M.isLive(M.parseFeed(feedText({ running: false })), NOW), false)
+  assert.equal(M.isLive(null, NOW), false)
+})
+
+test("the bar is away, at rest with a count, or a pill with the two most urgent activities", () => {
+  const feed = M.parseFeed(feedText())
+  assert.equal(M.barState(feed, false).mode, "away")
+  assert.equal(M.barState(null, true).mode, "away")
+  const rest = M.barState(feed, true)
+  same([rest.mode, rest.count, rest.alert], ["rest", 4, false])
+  const busy = M.parseFeed(feedText({ activities: [
+    { id: "o", kind: "operation", title: "Rebase stopped", subtitle: "retry-budget onto main", tint: "alert", count: "1" },
+    { id: "c", kind: "checks", title: "Checks running", subtitle: "#421", tint: "running", count: "3/5" },
+  ] }))
+  const pill = M.barState(busy, true)
+  assert.equal(pill.mode, "pill")
+  assert.equal(pill.text, "Rebase stopped · retry-budget onto main")
+  same([pill.left.count, pill.right.count, pill.alert], ["1", "3/5", true])
+})
+
+test("the tooltip says what needs the user, in the words of the apps", () => {
+  const feed = M.parseFeed(feedText())
+  assert.equal(M.tooltip(feed, M.barState(feed, false)), "Git Atlas is not running")
+  assert.equal(M.tooltip(feed, M.barState(feed, true)), "4 things need you: 2 reviews asked, 1 pull request failing, 3 unread")
+  const none = M.parseFeed(feedText({ needs: { total: 0 }, inbox: {} }))
+  assert.equal(M.tooltip(none, M.barState(none, true)), "Nothing needs you")
+  const one = M.parseFeed(feedText({ needs: { total: 1, reviews: 1 }, inbox: {} }))
+  assert.equal(M.tooltip(one, M.barState(one, true)), "1 thing needs you: 1 review asked")
+})
+
+test("the commit button says why it is off", () => {
+  const repo = { staged: 0 }
+  assert.equal(M.commitReason(null, "m", false), "No repository is open.")
+  assert.equal(M.commitReason(repo, "  ", false), "Enter a commit message.")
+  assert.equal(M.commitReason(repo, "m", false), "Nothing is staged. Stage some changes first.")
+  assert.equal(M.commitReason({ staged: 1 }, "m", false), "")
+  assert.equal(M.commitReason(repo, "", true), "", "an amend keeps the old message and needs nothing staged")
+  assert.equal(M.commitReason({ staged: 1 }, "x".repeat(20001), false), "The message is too long.")
+})
+
+test("a repository is picked by path, then by a stopped operation, then the first", () => {
+  const feed = M.parseFeed(feedText({ repos: [{ name: "a", path: "/a" }, { name: "b", path: "/b", operation: "merge" }, { name: "c", path: "/c" }] }))
+  assert.equal(M.pickRepo(feed, "/c").name, "c")
+  assert.equal(M.pickRepo(feed, "/nowhere").name, "b")
+  assert.equal(M.pickRepo(M.parseFeed(feedText({ repos: [{ name: "a", path: "/a" }] })), "").name, "a")
+  assert.equal(M.pickRepo(M.parseFeed(feedText()), ""), null)
+})
+
+test("the files are grouped as the Changes list has them and an empty group is left out", () => {
+  const repo = M.parseFeed(feedText({ repos: [{ name: "r", path: "/r", files: [
+    { path: "u", group: "untracked", status: "?" }, { path: "s", group: "staged", status: "M" }, { path: "x", group: "conflicted", status: "U" },
+  ] }] })).repos[0]
+  same(M.groupedFiles(repo).map((g) => g.key), ["conflicted", "staged", "untracked"])
+  same(M.groupedFiles(null), [])
+})
+
+test("a string becomes GVariant text that keeps quotes, newlines, percent signs and what a shell would use", () => {
+  assert.equal(M.gv("a"), '"a"')
+  assert.equal(M.gv('say "hi"\nnext'), '"say \\"hi\\"\\nnext"')
+  assert.equal(M.gv("100%s %d $HOME `date` \\n"), '"100%s %d $HOME `date` \\\\n"')
+  assert.equal(M.gv("a\u0000b"), '"ab"', "NUL cannot be in a GVariant string")
+  assert.equal(M.gv("lone \ud800 and \udc00 end"), '"lone  and  end"')
+  assert.equal(M.gv("pair \ud83d\ude00 ok"), '"pair \ud83d\ude00 ok"')
+})
+
+test("a command is an argument list, so what the user typed is never part of a shell line", () => {
+  const message = 'It "works"; $(rm -rf ~) `x`\n%s'
+  const argv = M.commitArgs("/work/my repo", message, false)
+  same(argv.slice(0, 4), ["gapplication", "action", "dev.gitatlas.GitAtlas", "repo-commit"])
+  assert.equal(argv.length, 5)
+  assert.equal(argv[4], '("/work/my repo", ' + JSON.stringify(message) + ", false)")
+  assert.equal(M.stageArgs("/r", "sp ace;x.txt", true)[4], '("/r", "sp ace;x.txt", true)')
+  assert.equal(M.stageArgs("/r", "", false)[4], '("/r", "", false)')
+  assert.equal(M.threadArgs("123", true)[4], '("123", true)')
+  same(M.noticeArgs("changes", "/r"), ["gapplication", "action", "dev.gitatlas.GitAtlas", "notice", '"changes|/r"'])
+  same(M.plainArgs("open-settings"), ["gapplication", "action", "dev.gitatlas.GitAtlas", "open-settings"])
+  assert.equal(M.commitArgs("/r", "x".repeat(30000), false)[4].length < 20100, true, "a message is cut to a length")
+})
+
+test("the status line says the numbers before the table, per tab", () => {
+  const feed = M.parseFeed(feedText({ repos: [{ name: "r", path: "/r", branch: "main", changes: 3, staged: 1, ahead: 2, headHash: "f05b48d99", headSubject: "Add bucket", fetchedAt: NOW - 300000 }] }))
+  const repo = feed.repos[0]
+  assert.equal(M.statusLine("Changes", feed, repo, NOW), "3 changes · 1 staged · 2 ahead · fetched 5 min ago")
+  assert.equal(M.statusLine("Graph", feed, repo, NOW), "main · f05b48d Add bucket")
+  assert.equal(M.statusLine("Pulls", feed, repo, NOW), "2 waiting for your review · 1 of yours failing")
+  assert.equal(M.statusLine("Inbox", feed, repo, NOW), "3 unread · 1 review request")
+  assert.equal(M.statusLine("Changes", feed, null, NOW), "No repository is open in Git Atlas")
+  const out = M.parseFeed(feedText({ signedIn: false }))
+  assert.equal(M.statusLine("Pulls", out, null, NOW), "Sign in to GitHub in Git Atlas to see pull requests")
+})
+
+test("a click on an activity asks for the changes, the graph or an https page, and for nothing else", () => {
+  const to = (kind, extra) => M.activityArgs({ kind, repoPath: "/r", body: {}, ...extra })
+  assert.equal(to("operation")[4], '"changes|/r"')
+  assert.equal(to("push")[4], '"graph|/r"')
+  assert.equal(to("checks", { body: { url: "https://github.com/o/r/pull/4" } })[4], '"pull|https://github.com/o/r/pull/4"')
+  assert.equal(to("merged", { body: { url: "javascript:alert(1)" } }), null)
+  assert.equal(to("reviewRequested", { body: { url: "https://x/" + "a".repeat(600) } }), null)
+  assert.equal(to("operation", { repoPath: "" }), null)
+  assert.equal(M.activityArgs(null), null)
+})
+
+test("every icon the feed can name has a path and an unknown name falls back to the app's", () => {
+  const icons = { exports: {} }
+  vm.runInNewContext(readFileSync(join(here, "..", "Icons.js"), "utf8").replace(/^\.pragma library\n/, ""), { module: icons })
+  for (const name of ["app", "operation", "checks", "push", "review", "merged", "more", "check", "mute"]) {
+    assert.ok(icons.exports.path(name).length > 10, name)
+  }
+  assert.equal(icons.exports.path("bogus"), icons.exports.path("app"))
+})
