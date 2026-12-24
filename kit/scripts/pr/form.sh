@@ -205,13 +205,14 @@ choose_milestone() {
         problem "Could not read the milestones from GitHub, see the error above."
         return
     }
-    milestones=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' <<< "$milestones" | sort -V)
+    milestones=$(sort -V <<< "$milestones")
     if [[ -z $milestones ]]; then
         [[ $KIT_MILESTONE == required ]] && problem "The repository has no open milestone, and one is required."
         return
     fi
-    # shellcheck disable=SC2086
-    MENU_DEFAULT=1 menu "Which milestone?" $milestones
+    local titles=() title
+    while IFS= read -r title; do titles+=("$title"); done <<< "$milestones"
+    MENU_DEFAULT=1 menu "Which milestone?" "${titles[@]}"
     MILESTONE=$MENU_ANSWER
 }
 

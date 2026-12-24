@@ -10,7 +10,7 @@ KIT_TOOLS=(
     "swift::swift --version::Darwin"
 )
 KIT_MODULES=(VSCode macOS Linux Internal)
-KIT_MILESTONE=off
+KIT_MILESTONE=required
 KIT_RELEASES=("vscode-v|apps/vscode/CHANGELOG.md" "macos-v|" "linux-v|")
 KIT_CHECKS=(
     "VS Code build::cd apps/vscode && npm run build::^apps/vscode/"
