@@ -35,6 +35,7 @@ mod splice;
 mod status_line;
 mod style;
 mod theme;
+mod tray;
 mod window;
 
 use std::ops::ControlFlow;
@@ -149,6 +150,7 @@ fn main() -> gtk::glib::ExitCode {
             inbox::start();
             activities::start();
             feed::start(app);
+            tray::start(app);
             github::session().restore();
             shortcuts::register(app);
             hold.follow();

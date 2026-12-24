@@ -42,6 +42,11 @@ mod imp {
         // Whether the notices are sent.
         #[property(get, set = Self::set_notifications, explicit_notify)]
         pub notifications: Cell<bool>,
+        // Whether the shell widget (the notch) is shown, and the tray icon.
+        #[property(get, set = Self::set_widget, explicit_notify)]
+        pub widget: Cell<bool>,
+        #[property(get, set = Self::set_tray, explicit_notify)]
+        pub tray: Cell<bool>,
         // Whether the shell widget shows the live activities, and which kinds of them (see `kinds`).
         #[property(get, set = Self::set_activities, explicit_notify)]
         pub activities: Cell<bool>,
@@ -100,6 +105,8 @@ mod imp {
                 gravatar: Cell::new(defaults.gravatar),
                 keep_running: Cell::new(defaults.keep_running),
                 notifications: Cell::new(defaults.notifications),
+                widget: Cell::new(defaults.widget),
+                tray: Cell::new(defaults.tray),
                 activities: Cell::new(defaults.activities),
                 activity_kinds: RefCell::new(defaults.activity_kinds),
                 remotes: Cell::new(defaults.remotes),
@@ -181,6 +188,14 @@ mod imp {
 
         fn set_notifications(&self, value: bool) {
             self.assign(&self.notifications, value, "notifications");
+        }
+
+        fn set_widget(&self, value: bool) {
+            self.assign(&self.widget, value, "widget");
+        }
+
+        fn set_tray(&self, value: bool) {
+            self.assign(&self.tray, value, "tray");
         }
 
         fn set_activities(&self, value: bool) {
@@ -269,6 +284,8 @@ impl Settings {
         settings.set_gravatar(prefs.gravatar);
         settings.set_keep_running(prefs.keep_running);
         settings.set_notifications(prefs.notifications);
+        settings.set_widget(prefs.widget);
+        settings.set_tray(prefs.tray);
         settings.set_activities(prefs.activities);
         settings.set_activity_kinds(prefs.activity_kinds);
         settings.set_remotes(prefs.remotes);
@@ -304,6 +321,8 @@ impl Settings {
             gravatar: self.gravatar(),
             keep_running: self.keep_running(),
             notifications: self.notifications(),
+            widget: self.widget(),
+            tray: self.tray(),
             activities: self.activities(),
             activity_kinds: self.activity_kinds(),
             remotes: self.remotes(),
@@ -398,6 +417,32 @@ mod tests {
         assert_eq!(heard.get(), 1, "one change, one notice");
         settings.save().expect("saved");
         assert!(!Settings::open(&path).gravatar(), "a later start reads it back");
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn the_bar_widget_and_the_tray_icon_are_on_at_first_and_turning_each_off_is_remembered_and_heard_once() {
+        let path = scratch("surfaces");
+        let settings = Settings::open(&path);
+        assert!(settings.widget() && settings.tray(), "both on when there is no file");
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_widget_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.connect_tray_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 10)
+        });
+        settings.set_widget(false);
+        settings.set_widget(false);
+        settings.set_tray(false);
+        settings.set_tray(false);
+        assert_eq!(heard.get(), 11, "one change each, one notice each");
+        settings.save().expect("saved");
+        let again = Settings::open(&path);
+        assert!(!again.widget() && !again.tray(), "a later start reads both back");
+        assert!(again.notifications(), "the third surface is its own setting");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

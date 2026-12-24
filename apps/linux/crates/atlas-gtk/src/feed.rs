@@ -38,7 +38,7 @@ fn current(running: bool) -> Feed {
     let sections = pulls::shared().sections();
     let inbox = inbox::shared().items();
     let (held, kinds) = (activities::held(), settings::shared().shown_kinds());
-    live::with_repos(|repos| {
+    let mut feed = live::with_repos(|repos| {
         make_feed(&FeedInput {
             running,
             signed_in,
@@ -50,7 +50,9 @@ fn current(running: bool) -> Feed {
             kinds: &kinds,
             now_ms: glib::real_time() / 1000,
         })
-    })
+    });
+    feed.widget = settings::shared().widget();
+    feed
 }
 
 impl Feeder {
@@ -86,9 +88,15 @@ fn write(force: bool) {
         if !force && feeder.last.borrow().as_ref().is_some_and(|last| last.same_content(&feed)) {
             return;
         }
+        crate::tray::update(&feed);
         feeder.send(&feed);
         feeder.last.replace(Some(feed));
     });
+}
+
+/// The tray icon has just been put up: it is told what the feed says now.
+pub fn tray_now() {
+    crate::tray::update(&current(true));
 }
 
 /// Something the feed says may have changed: it is looked at once things have settled.
@@ -120,6 +128,7 @@ pub fn start(app: &adw::Application) {
     pulls::shared().connect(poke);
     inbox::shared().connect(poke);
     github::session().connect(|_| poke());
+    settings::shared().connect_widget_notify(|_| poke());
     glib::timeout_add_seconds_local(HEARTBEAT_SECONDS, || {
         write(true);
         glib::ControlFlow::Continue
