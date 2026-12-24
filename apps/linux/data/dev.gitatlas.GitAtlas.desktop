@@ -6,6 +6,7 @@ Comment=Git graph, changes and pull requests
 Exec=git-atlas
 Icon=dev.gitatlas.GitAtlas
 Terminal=false
+DBusActivatable=true
 Categories=Development;RevisionControl;
 Keywords=git;graph;branch;commit;pull request;
 StartupNotify=true
