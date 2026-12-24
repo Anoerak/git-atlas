@@ -1,4 +1,4 @@
-//! The five activities from what the app holds, ported from the macOS Kit (`operation-activity.swift`, `checks-activity.swift`,
+//! The six activities from what the app holds, ported from the macOS Kit (`operation-activity.swift`, `checks-activity.swift`,
 //! `push-processes.swift`). Pure: the same inputs give the same activities.
 
 use atlas_core::operation::OperationKind;
@@ -9,7 +9,7 @@ use crate::activity::{Activity, Body, ChecksBody, Kind, OperationBody, PullBody,
 use crate::notice_plan::short_repo;
 use crate::pull_detail::PullRequestDetail;
 use crate::pull_request::{ChecksState, PullRequest};
-use crate::push_process::PushProcess;
+use crate::remote_process::{RemoteProcess, Verb};
 
 fn operation_name(kind: OperationKind) -> &'static str {
     match kind {
@@ -90,6 +90,27 @@ pub fn checks_activity(pr: &PullRequest) -> Option<Activity> {
     })
 }
 
+/// Every check of a pull request of his has passed: a tick and a short message, for 5 seconds.
+pub fn checks_passed_activity(pr: &PullRequest) -> Activity {
+    let counts = pr.check_counts;
+    Activity {
+        id: format!("checks-passed:{}", pr.url),
+        kind: Kind::Checks,
+        repo_name: short_repo(&pr.repo).to_string(),
+        repo_path: None,
+        title: "Checks passed".to_string(),
+        subtitle: format!("#{} {}", pr.number, pr.title),
+        icon: "passed",
+        count: counts.filter(|counts| counts.passed > 0).map(|counts| format!("{0}/{0}", counts.passed)),
+        tint: Tint::Success,
+        // Above the checks that were running and the push, below a stopped operation: the success is what he is waiting to see.
+        urgency: 80,
+        lasts: Some(5),
+        until_ms: None,
+        body: Body::Checks(ChecksBody { number: pr.number, title: pr.title.clone(), repo: pr.repo.clone(), url: pr.url.clone(), counts }),
+    }
+}
+
 pub fn merged_activity(detail: &PullRequestDetail) -> Activity {
     Activity {
         id: format!("merged:{}", detail.url),
@@ -140,29 +161,37 @@ pub fn review_requested_activity(pr: &PullRequest) -> Activity {
     }
 }
 
-pub fn push_activity(process: &PushProcess, repo_name: &str, repo_path: Option<&str>, branch: Option<&str>, now_ms: i64) -> Activity {
-    let pushed = process.branch.as_deref().or(branch);
-    let target = [pushed.map(str::to_string), process.remote.as_ref().map(|remote| format!("to {remote}"))]
+/// A push, a fetch or a pull while it runs (the macOS app shows the push only). A fetch and a pull in one repository share an id: the
+/// pull starts a fetch of its own, and the one that is shown is the pull.
+pub fn remote_activity(process: &RemoteProcess, repo_name: &str, repo_path: Option<&str>, branch: Option<&str>, now_ms: i64) -> Activity {
+    let (prefix, kind, title, icon, joint, urgency) = match process.verb {
+        Verb::Push => ("push", Kind::Push, "Pushing", "push", "to", 40),
+        Verb::Fetch => ("sync", Kind::Sync, "Fetching", "fetch", "from", 35),
+        Verb::Pull => ("sync", Kind::Sync, "Pulling", "pull", "from", 36),
+    };
+    // A fetch is of a remote and not of a branch: the branch of the window is not what it brings.
+    let named = if process.verb == Verb::Fetch { process.branch.as_deref() } else { process.branch.as_deref().or(branch) };
+    let target = [named.map(str::to_string), process.remote.as_ref().map(|remote| format!("{joint} {remote}"))]
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
         .join(" ");
     let started = now_ms - i64::try_from(process.seconds).unwrap_or(0) * 1000;
     Activity {
-        id: format!("push:{}", repo_path.map_or_else(|| process.pid.to_string(), str::to_string)),
-        kind: Kind::Push,
+        id: format!("{prefix}:{}", repo_path.map_or_else(|| process.pid.to_string(), str::to_string)),
+        kind,
         repo_name: repo_name.to_string(),
         repo_path: repo_path.map(str::to_string),
-        title: "Pushing".to_string(),
+        title: title.to_string(),
         subtitle: target,
-        icon: "push",
+        icon,
         count: None,
         tint: Tint::Info,
-        urgency: 40,
+        urgency,
         lasts: None,
         until_ms: None,
         body: Body::Push(PushBody {
-            branch: pushed.map(str::to_string),
+            branch: named.map(str::to_string),
             remote: process.remote.clone(),
             started_ms: started - started.rem_euclid(5000),
         }),
@@ -272,15 +301,28 @@ mod tests {
 
     #[test]
     fn a_push_names_its_branch_and_remote_and_keeps_a_steady_start() {
-        let process = PushProcess { pid: 9, seconds: 12, remote: Some("origin".into()), branch: None, directory: None };
-        let push = push_activity(&process, "harbor-api", Some("/r"), Some("main"), 100_000);
+        let process = RemoteProcess { pid: 9, verb: Verb::Push, seconds: 12, remote: Some("origin".into()), branch: None, directory: None };
+        let push = remote_activity(&process, "harbor-api", Some("/r"), Some("main"), 100_000);
         assert_eq!((push.title.as_str(), push.subtitle.as_str(), push.tint, push.urgency), ("Pushing", "main to origin", Tint::Info, 40));
         let Body::Push(body) = &push.body else { panic!("not a push body") };
         assert_eq!(body.started_ms, 85_000);
-        let again = push_activity(&PushProcess { seconds: 14, ..process.clone() }, "harbor-api", Some("/r"), Some("main"), 102_100);
+        let again = remote_activity(&RemoteProcess { seconds: 14, ..process.clone() }, "harbor-api", Some("/r"), Some("main"), 102_100);
         let Body::Push(next) = &again.body else { panic!("not a push body") };
         assert_eq!(next.started_ms, 85_000);
-        assert_eq!(push_activity(&process, "git", None, None, 100_000).id, "push:9");
+        assert_eq!(remote_activity(&process, "git", None, None, 100_000).id, "push:9");
+    }
+
+    #[test]
+    fn a_fetch_and_a_pull_are_sync_activities_that_share_an_id_per_repository() {
+        let fetch = RemoteProcess { pid: 3, verb: Verb::Fetch, seconds: 2, remote: Some("origin".into()), branch: None, directory: None };
+        let shown = remote_activity(&fetch, "harbor-api", Some("/r"), Some("main"), 100_000);
+        assert_eq!((shown.kind, shown.title.as_str(), shown.subtitle.as_str(), shown.icon, shown.id.as_str()), (Kind::Sync, "Fetching", "from origin", "fetch", "sync:/r"));
+        let pull = RemoteProcess { verb: Verb::Pull, branch: Some("main".into()), ..fetch.clone() };
+        let pulling = remote_activity(&pull, "harbor-api", Some("/r"), None, 100_000);
+        assert_eq!((pulling.kind, pulling.title.as_str(), pulling.subtitle.as_str(), pulling.icon, pulling.id.as_str()), (Kind::Sync, "Pulling", "main from origin", "pull", "sync:/r"));
+        assert!(pulling.urgency > shown.urgency, "the pull is the one that shows when both run");
+        let all = RemoteProcess { remote: None, ..fetch };
+        assert_eq!(remote_activity(&all, "r", Some("/r"), Some("main"), 0).subtitle, "", "a fetch of every remote names none");
     }
 
     #[test]

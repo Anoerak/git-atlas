@@ -132,6 +132,15 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
                 actions: vec![Action { id: "checks", title: "Open checks", target: Target::Web(format!("{}/checks", pr.url)) }],
             }
         }
+        // Never delivered (the notch shows it for a few seconds), but the plan is what a settings preview or a test can read.
+        NoticeEvent::ChecksPassed(pr) => Plan {
+            id: format!("checks-passed:{}", pr.url),
+            title: format!("Checks passed on #{}", pr.number),
+            body: format!("{}: {}", short_repo(&pr.repo), pr.title),
+            level: Level::Passive,
+            open: Target::Pull(pr.url.clone()),
+            actions: vec![],
+        },
         NoticeEvent::Merged(detail) => Plan {
             id: format!("merged:{}", detail.url),
             title: format!("#{} merged into {}", detail.number, detail.base),

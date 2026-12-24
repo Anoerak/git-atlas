@@ -497,7 +497,7 @@ mod tests {
             move |_| heard.set(heard.get() + 1)
         });
         settings.set_activity_kinds(kinds::with(&settings.activity_kinds(), Kind::Push, false).as_str());
-        settings.set_activity_kinds("operation,checks,merged,reviewRequested,bogus");
+        settings.set_activity_kinds("operation,sync,checks,merged,reviewRequested,bogus");
         assert_eq!(heard.get(), 1, "one change, one notice; a name that is not a kind changes nothing");
         settings.save().expect("saved");
         let later = Settings::open(&path);
@@ -505,7 +505,7 @@ mod tests {
         later.set_activities(false);
         assert!(later.shown_kinds().is_empty(), "the master switch hides them all and keeps the choice");
         later.set_activities(true);
-        assert_eq!(later.shown_kinds().len(), 4);
+        assert_eq!(later.shown_kinds().len(), 5);
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

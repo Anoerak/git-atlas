@@ -7,10 +7,11 @@ use atlas_github::activity::Kind;
 use crate::settings::rows::{Persist, switch};
 use crate::settings::{Settings, kinds};
 
-const KINDS: [(Kind, &str, &str); 5] = [
+const KINDS: [(Kind, &str, &str); 6] = [
     (Kind::Operation, "Rebase, merge or cherry-pick stopped", "Stays in the bar while it waits for you"),
     (Kind::Push, "Push in progress", ""),
-    (Kind::Checks, "Checks running on my pull requests", ""),
+    (Kind::Sync, "Fetch or pull in progress", ""),
+    (Kind::Checks, "Checks on my pull requests", "Running, and a tick for 5 seconds when they pass"),
     (Kind::Merged, "Pull request merged", "Shows for 6 seconds"),
     (Kind::ReviewRequested, "Review requested", "Shows for 6 seconds"),
 ];

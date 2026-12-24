@@ -1,13 +1,21 @@
-//! A `git push` found in the process list, ported from the macOS Kit (`push-processes.swift`). The list has no working directory, so the
-//! caller looks that up (on Linux, `/proc/<pid>/cwd`).
+//! A `git push`, `git fetch` or `git pull` found in the process list, ported from the macOS Kit (`push-processes.swift`, which knows
+//! the push only). The list has no working directory, so the caller looks that up (on Linux, `/proc/<pid>/cwd`).
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Verb {
+    Push,
+    Fetch,
+    Pull,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PushProcess {
+pub struct RemoteProcess {
     pub pid: u32,
+    pub verb: Verb,
     pub seconds: u64,
     pub remote: Option<String>,
     pub branch: Option<String>,
-    /// From `git -C <path> push`; none when the command did not say.
+    /// From `git -C <path> push`, fetch or pull; none when the command did not say.
     pub directory: Option<String>,
 }
 
@@ -27,11 +35,11 @@ pub fn parse_elapsed(text: &str) -> Option<u64> {
 }
 
 /// Reads `ps -axo pid=,etime=,command=`. Only the git program itself counts: its helpers (git-remote-https, ssh) have other names.
-pub fn parse_push_processes(output: &str) -> Vec<PushProcess> {
+pub fn parse_remote_processes(output: &str) -> Vec<RemoteProcess> {
     output.lines().filter_map(parse_line).collect()
 }
 
-fn parse_line(line: &str) -> Option<PushProcess> {
+fn parse_line(line: &str) -> Option<RemoteProcess> {
     let words: Vec<&str> = line.split_whitespace().collect();
     if words.len() < 4 {
         return None;
@@ -40,7 +48,7 @@ fn parse_line(line: &str) -> Option<PushProcess> {
 }
 
 /// A command line as words, for the caller that reads it from the process itself.
-pub fn parse_command(pid: u32, seconds: u64, command: &[&str]) -> Option<PushProcess> {
+pub fn parse_command(pid: u32, seconds: u64, command: &[&str]) -> Option<RemoteProcess> {
     if command.first()?.rsplit('/').next() != Some("git") {
         return None;
     }
@@ -56,12 +64,15 @@ pub fn parse_command(pid: u32, seconds: u64, command: &[&str]) -> Option<PushPro
         }
         index += 1;
     }
-    if command.get(index) != Some(&"push") {
-        return None;
-    }
+    let verb = match *command.get(index)? {
+        "push" => Verb::Push,
+        "fetch" => Verb::Fetch,
+        "pull" => Verb::Pull,
+        _ => return None,
+    };
     let arguments: Vec<&str> = command[index + 1..].iter().copied().filter(|word| !word.starts_with('-')).collect();
     let branch = arguments.get(1).map(|word| word.rsplit(':').next().unwrap_or(word).to_string());
-    Some(PushProcess { pid, seconds, remote: arguments.first().map(|word| word.to_string()), branch, directory })
+    Some(RemoteProcess { pid, verb, seconds, remote: arguments.first().map(|word| word.to_string()), branch, directory })
 }
 
 #[cfg(test)]
@@ -78,7 +89,7 @@ mod tests {
     }
 
     #[test]
-    fn only_git_push_counts_as_a_push() {
+    fn only_git_push_fetch_and_pull_count() {
         let output = "\
   101 00:07 git push origin feature/rate-limiter
   102 00:09 /usr/lib/git-core/git-remote-https origin https://example.test/r.git
@@ -87,13 +98,24 @@ mod tests {
   105 00:01 ssh git@example.test
   106 00:02 git push
   107 not a line
+  108 00:04 git fetch --all
+  109 00:05 git -C /work/r pull --ff-only origin main
+  110 00:01 git fetch --update-head-ok origin
+  111 00:01 git commit -m push
 ";
-        let found = parse_push_processes(output);
-        assert_eq!(found.iter().map(|p| p.pid).collect::<Vec<_>>(), [101, 103, 106]);
-        assert_eq!(found[0], PushProcess { pid: 101, seconds: 7, remote: Some("origin".into()), branch: Some("feature/rate-limiter".into()), directory: None });
+        let found = parse_remote_processes(output);
+        assert_eq!(found.iter().map(|p| p.pid).collect::<Vec<_>>(), [101, 103, 106, 108, 109, 110]);
+        assert_eq!(
+            found[0],
+            RemoteProcess { pid: 101, verb: Verb::Push, seconds: 7, remote: Some("origin".into()), branch: Some("feature/rate-limiter".into()), directory: None }
+        );
         assert_eq!(found[1].directory.as_deref(), Some("/work/harbor-api"));
         assert_eq!(found[1].remote.as_deref(), Some("origin"));
         assert_eq!(found[1].branch.as_deref(), Some("refs/heads/topic"));
         assert!(found[2].remote.is_none() && found[2].branch.is_none());
+        assert_eq!((found[3].verb, found[3].remote.as_deref()), (Verb::Fetch, None), "a flag is not a remote");
+        assert_eq!((found[4].verb, found[4].remote.as_deref(), found[4].branch.as_deref()), (Verb::Pull, Some("origin"), Some("main")));
+        assert_eq!(found[4].directory.as_deref(), Some("/work/r"));
+        assert_eq!((found[5].verb, found[5].remote.as_deref()), (Verb::Fetch, Some("origin")), "the fetch a pull starts is one too");
     }
 }

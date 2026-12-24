@@ -15,6 +15,8 @@ pub enum NoticeEvent {
     OperationStopped { repo_name: String, repo_path: String, kind: OperationKind, files: usize, step: Option<u32>, total: Option<u32>, branch: Option<String> },
     ReviewRequested(PullRequest),
     ChecksFailed(PullRequest),
+    /// Every check of a pull request of his has passed. Shown in the notch for a few seconds; it is not announced as a notification.
+    ChecksPassed(PullRequest),
     Merged(PullRequestDetail),
     PushFinished { repo_name: String, repo_path: Option<String>, branch: Option<String>, remote: Option<String>, commits: usize },
 }
@@ -50,8 +52,12 @@ impl PullTracker {
         }
         let mut events: Vec<NoticeEvent> = review.iter().filter(|pr| !before_review.contains(&pr.url)).map(|pr| NoticeEvent::ReviewRequested(pr.clone())).collect();
         for pr in mine {
-            if before_mine.get(&pr.url).is_some_and(|before| before.checks != ChecksState::Failure) && pr.checks == ChecksState::Failure {
+            let before = before_mine.get(&pr.url).map(|before| before.checks);
+            if before.is_some_and(|before| before != ChecksState::Failure) && pr.checks == ChecksState::Failure {
                 events.push(NoticeEvent::ChecksFailed(pr.clone()));
+            }
+            if before.is_some_and(|before| before != ChecksState::Success) && pr.checks == ChecksState::Success {
+                events.push(NoticeEvent::ChecksPassed(pr.clone()));
             }
         }
         let mut gone: Vec<PullRequest> = before_mine.into_values().filter(|pr| !self.mine.contains_key(&pr.url)).collect();
@@ -149,6 +155,24 @@ pub(crate) mod tests {
         tracker.update(&[pull(1, ChecksState::Pending)], &[]);
         assert_eq!(tracker.update(&[pull(1, ChecksState::Failure)], &[]).events, vec![NoticeEvent::ChecksFailed(pull(1, ChecksState::Failure))]);
         assert!(tracker.update(&[pull(1, ChecksState::Failure)], &[]).events.is_empty());
+    }
+
+    #[test]
+    fn checks_turning_green_are_an_event_once_whether_they_were_running_or_failing() {
+        let mut tracker = PullTracker::default();
+        tracker.update(&[pull(1, ChecksState::Pending), pull(2, ChecksState::Failure), pull(3, ChecksState::None)], &[]);
+        let events = tracker.update(&[pull(1, ChecksState::Success), pull(2, ChecksState::Success), pull(3, ChecksState::Success)], &[]).events;
+        let numbers: Vec<i64> = events.iter().map(|event| if let NoticeEvent::ChecksPassed(pr) = event { pr.number } else { 0 }).collect();
+        assert_eq!(numbers, [1, 2, 3]);
+        let again = tracker.update(&[pull(1, ChecksState::Success), pull(2, ChecksState::Success), pull(3, ChecksState::Success)], &[]).events;
+        assert!(again.is_empty(), "green stays green without a second event");
+    }
+
+    #[test]
+    fn a_pull_request_that_appears_green_or_stays_green_is_not_an_event() {
+        let mut tracker = PullTracker::default();
+        tracker.update(&[pull(1, ChecksState::Success)], &[]);
+        assert!(tracker.update(&[pull(1, ChecksState::Success), pull(2, ChecksState::Success)], &[]).events.is_empty());
     }
 
     #[test]

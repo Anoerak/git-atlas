@@ -112,7 +112,7 @@ pub fn read(path: &Path) -> Prefs {
         widget: flag(SURFACES, "widget", defaults.widget),
         tray: flag(SURFACES, "tray", defaults.tray),
         activities: flag(ACTIVITIES, "show", defaults.activities),
-        activity_kinds: keys.string(ACTIVITIES, "kinds").map(|text| kinds::normalize(&text)).unwrap_or(defaults.activity_kinds),
+        activity_kinds: keys.string(ACTIVITIES, "kinds").map(|text| kinds::upgrade(&text)).unwrap_or(defaults.activity_kinds),
         remotes: flag(GRAPH, "remotes", defaults.remotes),
         tags: flag(GRAPH, "tags", defaults.tags),
         stashes: flag(GRAPH, "stashes", defaults.stashes),
