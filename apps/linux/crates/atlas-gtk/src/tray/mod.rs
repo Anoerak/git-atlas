@@ -2,6 +2,7 @@
 //! extension for app indicators speak. It is drawn by gio, with no crate for it: the item and its menu are two objects on the app's
 //! own connection, and the icon is announced to whichever watcher is on the bus, now or later. What it says follows the feed.
 
+mod copy;
 mod item;
 mod menu;
 mod view;
@@ -14,6 +15,7 @@ use gtk::gio::{self};
 use gtk::glib;
 
 use crate::settings;
+use menu::Run;
 use view::View;
 
 const WATCHER: &str = "org.kde.StatusNotifierWatcher";
@@ -49,12 +51,16 @@ fn current() -> View {
     TRAY.with(|tray| tray.view.borrow().clone())
 }
 
-fn run(action: &str) {
-    TRAY.with(|tray| {
-        if let Some(app) = tray.app.borrow().as_ref() {
-            gio::prelude::ActionGroupExt::activate_action(app, action, None);
-        }
-    });
+/// What a click on an entry of the menu does: an action of the app, with the parameter the shell's widget gives the same action.
+fn run(call: Run) {
+    let Some(app) = TRAY.with(|tray| tray.app.borrow().clone()) else { return };
+    let action = |name: &str, parameter: Option<glib::Variant>| gio::prelude::ActionGroupExt::activate_action(&app, name, parameter.as_ref());
+    match call {
+        Run::Action(name) => action(name, None),
+        Run::Notice(target) => action("notice", Some(target.encode().to_variant())),
+        Run::Thread { id, mute } => action("thread-done", Some((id, mute).to_variant())),
+        Run::Copy(text) => copy::text(&app, &text),
+    }
 }
 
 /// Follows the switch in Settings: the icon is there while it is on and the app runs.
@@ -88,7 +94,7 @@ fn bring_up() {
 }
 
 fn publish(connection: gio::DBusConnection) {
-    let item = item::register(&connection, current, |call| run(if call == item::Call::Pulls { "open-pulls" } else { "open-repository" }));
+    let item = item::register(&connection, current, |call| run(Run::Action(if call == item::Call::Pulls { "open-pulls" } else { "open-repository" })));
     let menu = menu::register(&connection, current, || TRAY.with(|tray| tray.revision.get()), run);
     let (item, menu) = match (item, menu) {
         (Ok(item), Ok(menu)) => (item, menu),
