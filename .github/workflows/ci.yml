@@ -95,10 +95,10 @@ jobs:
           cache-dependency-path: apps/vscode/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: apps/vscode
-      - name: Install GTK and libadwaita
+      - name: Install GTK, libadwaita, libsoup and libsecret
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev libsoup-3.0-dev libsecret-1-dev
       - name: Update Rust
         run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
