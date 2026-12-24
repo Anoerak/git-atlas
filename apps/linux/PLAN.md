@@ -260,7 +260,12 @@ different on Linux.
      file names and commit subjects (capped, in a file only he can read), `DBusActivatable` goes in the launcher entry, and the order of
      the pieces is a, b, c, d. He asked for all of it in one go and for the commits at the end. Rust formatting is not part of this: see
      item 22.
-  5. Later: a tray icon for desktops without the Omarchy shell (needs a D-Bus crate, so his OK first).
+  5. After the first run of 4.4 on his bar (2026-12-24; done the same day): the card's Graph tab
+     with the lanes and one branch label per row; the count in the dot centred; the pull requests read every 20 seconds while one of
+     his has checks running and for ten minutes after a push (it was every 300 seconds); the plugin installed by `tools/install-user.sh`
+     and put on the bar the first time; a tray icon with no D-Bus crate (`gio` does the protocol); Settings, Notifications chooses the
+     bar widget, the tray icon and the system notifications, each on its own; the CI Linux job told to install `libsoup-3.0-dev` and
+     `libsecret-1-dev`; and the Plasma 6 widget and the GNOME Shell extension for Fedora and Bazzite, which read the same feed.
 - **L5, write actions** as on macOS: branches, merge, rebase, release notes, where did this go, continuing and aborting an operation;
   Copilot commit messages through the `copilot` command line tool. (Stage, unstage and commit were done in L2 step 4.)
 - **L6, packaging.** A `PKGBUILD` for Arch (binary and source variants), an RPM and a Flatpak for Fedora, the same icon set as macOS in
@@ -405,8 +410,8 @@ L6 (packaging).
     Linux had one `AdwPreferencesDialog` page with seven groups. Decided for Linux: a sidebar of my own, an `AdwNavigationSplitView` in an
     `AdwDialog`, because `AdwPreferencesDialog` has no sidebar (several pages give a switcher on top); it folds to one column under
     500 sp. A pane shows only when it has rows, so none is empty:
-    - General: Gravatar pictures, and since step 4.2 Keep running when the last window closes and Open at login. The tray icon joins
-      it in 4.5; Appearance waits for item 20.
+    - General: Gravatar pictures, and since step 4.2 Keep running when the last window closes and Open at login. The tray icon went to
+      Notifications with the other places things show, in step 4.5; Appearance waits for item 20.
     - Git: Diff first, as on macOS, then Graph and Changes, which are Linux-only rows here because the graph has no toolbar yet (they
       move when item 8 is built). Hover cards (9), Copilot (10) and pull and push (1) join it.
     - Accounts: the account (the account dialog's own page, so there is one place that knows how to sign out; signed out, a row with
@@ -451,6 +456,28 @@ L6 (packaging).
     only reformats and is listed in `.git-blame-ignore-revs` so `git blame` skips it (the merged commit's id is added afterwards if the
     merge is a squash), and `cargo fmt --check` in the Linux CI job. Not run: formatting now would rewrite most of the Rust files
     (194 of 237 files, from the note he pasted), which is why it waits.
+23. **Updates: nothing stale after an install (built, step 4.6) and an update button with settings (not built, decision needed).**
+    Asked for by him, 2026-12-24, after the card on his bar kept the old look once the new plugin and app were installed. The first half
+    is local and built. The second half, "an update button and a setting to download updates when
+    they are detected and install them automatically", downloads and replaces code, so it is written down here and not started.
+    Read: macOS has no updater (no Sparkle or appcast in `apps/macos`), the extension is updated by the Marketplace, and there is no
+    release, tag or signed artifact for Linux yet (L6 is packaging). What I would build, and what it needs from him:
+    - *Which install can update itself.* A package manager (pacman, dnf) and Flatpak update the app themselves; an updater inside the app
+      must not replace files it does not own, so for those it can at most say that a newer version exists. Only the user install of
+      `install-user.sh` (a binary in `~/.local/bin`) or a downloaded tarball could replace itself. The app cannot always tell which it is:
+      a file under `/usr` is a package's, one under the user's own folders is not, and `FLATPAK_ID` says Flatpak.
+    - *Check only (no downloads).* "Check for updates" in the main menu and Settings, General, Updates with three choices: Never check,
+      Check and tell me, Download and install. A check is one request to GitHub's releases API (ETag, at most once a day, never faster)
+      that carries the user's IP and the running version, so it is disclosed in the setting and off until chosen. This part needs no new
+      crate and could be built now, but there is nothing to find: no release exists, and the repository is private, so the request would
+      need a token (or the repository public).
+    - *Install.* Download over HTTPS, verify a signature against a public key embedded in the app (needs a crate such as `minisign-verify`,
+      his OK first, and a signing key that only he holds and that never goes in the repository), refuse a version that is not newer,
+      write beside the old file and rename over it. The app then does what step 4.6 built: it sees its file replaced and starts again.
+      Without a signature check an "install automatically" would run whatever the network returns, so it is not built unsigned.
+    - *To decide:* where releases come from (GitHub Releases of this repository, public or with a token), whether the app may ever replace
+      its own binary (I would say only for the user install and only signed), who makes and keeps the signing key, and whether a
+      package for Arch and a Flatpak come first (L6), since those bring their own updates.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer
