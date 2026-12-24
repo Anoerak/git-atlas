@@ -55,6 +55,7 @@ BarWidget {
       color: pal.accent
     }
     Text {
+      objectName: "rest-attention-count"
       visible: !root.away && root.view.count > 0
       anchors.verticalCenter: parent.verticalCenter
       textFormat: Text.PlainText
