@@ -17,7 +17,10 @@ differ in four groups (conflicts, staged, changes, untracked) as a folder tree o
 the file you open, inline or side by side, and stays on that file as the repository changes. Files are staged and unstaged (a button
 on a row, "Stage all" on a group, S and U on the list) and committed from a box under the list, with Amend and the message of a hook
 that refused; a merge, rebase, cherry-pick or revert that stopped shows a note in its place. The header carries one status line
-(repository, branch and how far it is from its remote, what git is in the middle of, the changes, the age of the last fetch). Without an
+(repository, branch and how far it is from its remote, what git is in the middle of, the changes, the age of the last fetch). Next to the sidebar button the header has Fetch, Pull and Push for the repository shown, each with its word beside the icon until
+the window is narrower than 820 px (Ctrl+Shift+F, Ctrl+Shift+L and Ctrl+Shift+P): Pull carries the commits behind and Push the commits ahead. A pull of two histories asks whether to merge or rebase, a
+branch with no upstream is published to the only remote or to the one you pick, and a branch rewritten here needs a force push, which asks first
+and is off until "Allow force push (with lease)" is on in Settings; git's own output is shown when a run stops. Without an
 Omarchy theme the window takes the colours of the macOS app. Commit authors have their Gravatar picture, over their initials (see
 Settings below). The graph locks a commit (the head one at first) and a column on its right shows the message, the author with the
 date, the parents and the files of that commit as a folder tree or a list; a file opens its diff against the first parent in a panel
@@ -136,6 +139,7 @@ Repositories is not drawn empty; it comes with the work that fills it.
 | Git | Remote branches, Tags, Stashes | Whether the graph reads and shows them | on |
 | Git | First-parent only | Hides commits that were merged in from other branches | off |
 | Git | Commits per page | The first read, and each press of "Show more commits" (50 to 5000) | 500 |
+| Git | Allow force push (with lease) | After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch. | off |
 | Git | Changed files | List or tree on the Changes page (its own button changes it too) | tree |
 | Accounts | GitHub account | The account page of the sign-in dialog (who, host, when the token ends, the single sign-on link, Sign out); signed out, "Sign in..." opens the dialog | signed out |
 | Accounts | Refresh pull requests, Refresh notifications | How often GitHub is asked again (1 to 30 minutes, 1 to 10) | 5 minutes, 1 minute |
