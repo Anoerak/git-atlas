@@ -1,4 +1,4 @@
-//! One run of a child process: its own process group, output read on threads, a supervisor loop that applies the timeout,
+//! One run of a child process: its own session and process group, output read on threads, a supervisor loop that applies the timeout,
 //! the cancel token and the output cap, and a bounded wait for the readers.
 //!
 //! Stopping sends SIGTERM to the whole group so git can remove its lock files, then SIGKILL if the group is still there after
@@ -39,7 +39,7 @@ pub struct Finished {
     pub stop: Option<Failure>,
 }
 
-fn signal_group(pid: libc::pid_t, signal: libc::c_int) {
+pub(crate) fn signal_group(pid: libc::pid_t, signal: libc::c_int) {
     // SAFETY: kill has no memory effects. The leader is waited for with WNOWAIT and reaped only by `execute`, so the pid, and with
     // it the group id, cannot have been reused while this runs.
     unsafe { libc::kill(-pid, signal) };
@@ -145,9 +145,17 @@ pub fn execute(mut command: Command, input: Option<Vec<u8>>, timeout: Option<Dur
         return Ok(Finished { code: None, stdout: Vec::new(), stderr: Vec::new(), stop: Some(Failure::Cancelled) });
     }
     command.stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() });
-    command.stdout(Stdio::piped()).stderr(Stdio::piped()).process_group(0);
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    // A session of its own, which is also a group of its own. With no controlling terminal a prompt on /dev/tty (an ssh passphrase, a
+    // hook) fails at once; in the group of a program started from a terminal it would stop the run with SIGTTIN and nothing would end it.
+    // SAFETY: setsid is async-signal-safe and allocates nothing, which is all that may run between fork and exec.
+    unsafe {
+        command.pre_exec(|| if libc::setsid() < 0 { Err(io::Error::last_os_error()) } else { Ok(()) });
+    }
     let mut child = command.spawn()?;
     let pid = child.id() as libc::pid_t;
+    // From here a cancel signals the group itself; the guard is released before the leader is reaped.
+    let mut listed = cancel.map(|token| token.enlist(pid));
 
     let (tx, rx) = mpsc::channel();
     pump(child.stdout.take().expect("piped"), Stream::Out, tx.clone());
@@ -186,6 +194,14 @@ pub fn execute(mut command: Command, input: Option<Vec<u8>>, timeout: Option<Dur
             Err(RecvTimeoutError::Disconnected) => break,
         }
     }
+    if let Some(listed) = listed.as_mut() {
+        listed.release();
+    }
     let code = if run.exited { child.wait().ok().and_then(|status| status.code()) } else { None };
-    Ok(Finished { code, stdout: run.out, stderr: run.err, stop: run.stop })
+    // A cancel signals the group itself, so the run can end before the loop looks at the flag. One that did not succeed was stopped by it.
+    let stop = match run.stop {
+        None if code != Some(0) && cancel.is_some_and(CancelToken::is_cancelled) => Some(Failure::Cancelled),
+        other => other,
+    };
+    Ok(Finished { code, stdout: run.out, stderr: run.err, stop })
 }
