@@ -125,7 +125,7 @@ fn poll() {
             }
             // A push that has ended is usually followed by checks: the pull requests are asked for now rather than at the next beat.
             if finished.1 {
-                pulls::shared().refresh();
+                pulls::shared().pushed();
             }
         });
     });
