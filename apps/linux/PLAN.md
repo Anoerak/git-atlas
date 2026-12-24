@@ -41,8 +41,9 @@ different on Linux.
 - **L1, the core.** Done in steps, each verified before the next.
   - Step 1, the runner (2026-12-22): threads and a channel, no async runtime. Timeout (60 s default), cancel token, 64 MiB cap, stdin, its
     own process group stopped with SIGTERM then SIGKILL after 2 s, a reader wait bounded to 1 s, `GitError` with stdout, exit code and
-    reason. The refs read runs on a worker with "Reading" in the status line. One process, one window per repository. The repositories
-    that have a window are opened again at start (2026-12-23).
+    reason. The refs read runs on a worker with "Reading" in the status line. One process. The repositories that were open are opened
+    again at start (2026-12-23). It was one window per repository until
+    2026-12-24: a window now holds several.
   - Step 2, the theme, before the log and graph (2026-12-22): the palette of the current theme is read from `colors.toml` with Omarchy's own
     cascade, turned into the libadwaita colour variables of one display wide CSS provider, and reloaded when `theme.generation` changes.
     The theme's mode forces libadwaita light or dark. Nothing existed to reuse (LINUX.md section 1c). The 16 terminal colours colour the
@@ -349,8 +350,8 @@ L6 (packaging).
     process, and the pull requests and the inbox are pages of each window. So the work is to split the window from the view of one
     repository (a sidebar list as on macOS, or tabs), with the reader and watcher of a repository bound to its view and not to the window,
     and to give the keys, the status line, the restore (it stores one folder per window) and the notice clicks a meaning for a window
-    that holds several. Not checked: how much of `Ui` is the window and how much the view beyond what is said here. A step of its own,
-    to propose after 4.3.
+    that holds several. **Built 2026-12-24**; what is left: "scan a folder"
+    (three levels) and a keyboard route to Remove other than the menu key.
 12. **Go to Compare** (macOS Command 5) and **Open a repository** (Command O). Go to the lists, the inbox, the graph and the changes exist
     here (Ctrl+1 to Ctrl+4); the Open button has no shortcut.
 13. **The Welcome guide**, a first-run tour that opens again from the Help menu. Asked for by him, 2026-12-23: the tour mentions the
@@ -478,6 +479,21 @@ L6 (packaging).
     - *To decide:* where releases come from (GitHub Releases of this repository, public or with a token), whether the app may ever replace
       its own binary (I would say only for the user install and only signed), who makes and keeps the signing key, and whether a
       package for Arch and a Flatpak come first (L6), since those bring their own updates.
+24. **Hide merged branches in the sidebar.** Asked for by him, 2026-12-24: a quick way to hide the "merged" branches in the left panel.
+    What is true in the code: both apps label a branch "merged" (macOS `sidebar-refs.swift` line 112, Linux `sidebar/rows.rs`), and the
+    Linux core sets the flag in `read_refs.rs` with `git for-each-ref --merged=HEAD refs/heads`: local branches only, never the one
+    checked out, and "merged" means merged into what is checked out, so a different checkout changes what is hidden. macOS has the label
+    and no way to hide. **Built 2026-12-24**: a switch at the end of the Branches
+    heading, kept in the settings, with "1 of 4" in the heading while some are hidden. Not decided: whether it should
+    compare with the default branch (main) instead of the checked out one, which is what a person usually means by "merged"; that
+    needs the default branch from the remote's HEAD and is a change to the flag for both apps, so it is his call.
+25. **Branches, remote branches and tags as a tree.** Asked for by him, 2026-12-24: collapse and expand at each segment of the
+    names (`anørak`, `feature`, `bugfix`, `chore`). **Built 2026-12-24**. Names are cut at
+    their slashes by a pure function (`sidebar/tree.rs`, five tests); a folder row shows an arrow, its name and how many names are
+    below it; the rows are opened and closed in place (hidden, not rebuilt) so that the keyboard and the scroll position stay; the
+    state is kept by section and path, so a list read again keeps the folders as they were. Git does not allow a name to be both a
+    branch and a folder of branches, so a name is one or the other. Not built: a switch for a flat list, the branches of the remote
+    under a remote's own name only (they follow the same tree below it), and folders for stashes (they are not names with slashes).
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer
