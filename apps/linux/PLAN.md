@@ -326,15 +326,19 @@ L6 (packaging).
 1. **Fetch, Pull, Push.** Built on 2026-12-24: the buttons with the counts, the keys, and the
    setting "Allow force push (with lease)". Not built: the Git menu entries, because Linux has no menu bar.
 2. **Undo and Reflog, and Branch Health.** Two dialogs from the Tools menu of the graph.
-3. **The commit menu.** 22 entries: checkout detached, cherry-pick (and onto another branch), revert, reset soft, mixed or hard, create
-   branch or tag here, move the branch here, merge, rebase and interactive rebase, compare, copy the hash or the message, open on the
-   remote, where did this go. L5 names merge, rebase and where did this go only.
+3. **The commit menu.** 22 entries on macOS. Built on 2026-12-24: checkout
+   detached, create branch or tag, select for compare and compare with, merge, cherry-pick, revert, reset soft, mixed and hard, copy the
+   hash and the subject, open on the remote. Not built: cherry-pick onto another branch, move the branch here, rebase and interactive
+   rebase, where did this go.
 4. **The menu of a badge** (branch, remote branch, tag, stash): checkout three ways, rename, delete a branch, a remote branch or a tag,
-   push a tag, apply, pop or drop a stash, copy the name, release notes since here, compare, focus. Linux has "Focus the graph on this
-   branch" only.
-5. **Compare.** A page with two refs, their files, a swap, a merge banner, and "Select for compare" on a commit (Go 5).
-6. **Search.** Kinds of search, case and regular expression switches, author, path and date filters, a list of hits with "Copy hash" and
-   "Show in graph".
+   push a tag, apply, pop or drop a stash, copy the name, release notes since here, compare, focus. Built on 2026-12-24 for branches,
+   remote branches and tags: checkout (a remote branch as a local one, a tag detached), merge, delete a branch or a tag, compare with
+   the checked out branch, focus, copy the name. Not built: rename, delete a remote branch, push a tag, release notes, and the menu of
+   a stash (apply, pop, drop).
+5. **Compare.** Built on 2026-12-24 (Ctrl+5): two refs, the commits on each side, the files as a tree or a list with their diff, a swap,
+   three modes and the merge banner.
+6. **Search.** Built on 2026-12-24 (Ctrl+6): five kinds, case and regular expression switches, author, path and date filters, a
+   list of hits with "Show in Graph" and "Copy Hash". See the same section.
 7. **Pins and hidden branches.** Commits set aside with a note (key P, in the app's settings and never in git), and the eye on a branch.
 8. **View options of the graph.** Collapse plain commits, fold runs of N or more, date headings, and the Branches menu ("All branches"
    or one).
@@ -446,10 +450,10 @@ L6 (packaging).
     Mute, Copy Link, Only This Repository). A right click opened both with a real pointer (`xdotool` through Xwayland, the app on its X11
     backend, 2026-12-23) and a left click locked the row. On Wayland no pointer could be injected here (the headless sway has no
     pointer device, and `wlrctl` and `ydotool` are not installed), so a right click on Hyprland has not been seen; if it does nothing
-    there, that is a bug. The menus are mouse only: the Menu key and Shift+F10 open nothing. Missing: the commit menu and the menus of the
-    badges (items 3 and 4), the menu of a pinned commit in the sidebar (macOS: Edit Note, Unpin Commit), the rows of Changes (macOS has
-    expand and collapse for the folders of the tree; other entries not read), and Compare and the search hits (Show in Graph, Copy Hash).
-    The keyboard way in is a small change to propose first.
+    there, that is a bug. On 2026-12-24 the Menu key and Shift+F10 were added for every
+    menu, and the commit menu, the menus of branches and tags, the rows of Changes, and Compare and the search hits got theirs (see
+    the section on the batch). Still missing: the menu of a pinned commit in the sidebar (macOS: Edit Note, Unpin Commit) and, in Changes,
+    expand and collapse for the folders of the tree and Discard Changes.
 
 22. **Rust formatting, later.** Asked for by him, 2026-12-24, and not for the branch that holds the shell widget. Order: merge the
     pull request that is open, finish and merge the Linux feature branch, then one small follow-up that adds

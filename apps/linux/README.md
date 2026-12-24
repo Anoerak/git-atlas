@@ -40,7 +40,17 @@ search; a thread is opened, finished (D) or muted (M), and the unread count show
 tables shows the locked pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
 its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. Every shortcut is in one list, the cheat sheet: Ctrl+? , Keyboard Shortcuts in the main menu, or the Shortcuts pane of Settings. The
 panels have keys: Ctrl+B or F9 for the sidebar, Ctrl+I for the details beside the list (commit, pull request or thread), Ctrl+J for the
-diff or conversation under it, and Ctrl+M for the commit message box, from any page. A key shows the panel and puts the keyboard in it;
+diff or conversation under it, and Ctrl+M for the commit message box, from any page. Two pages are
+read only. Compare (Ctrl+5) puts two refs side by side, from a branch, a tag or a commit: the commits only on each side, the files that
+differ (a tree or a list, with the diff of a file in the panel under it), three ways to read it (tips, since the branches split, or the
+base against the working tree) and, for tips, whether merging the second into the first would conflict, checked with `git merge-tree`
+without touching the repository or the working tree. The menu of a branch offers "Compare with" the checked out one, and the menu of a
+commit offers "Select for Compare" and then "Compare with" on another commit. Search (Ctrl+6, or Ctrl+F on a repository page) looks in
+the whole history, not only the commits the graph has loaded (the branches, remotes and tags of the graph's filter), for a message,
+an author, a hash, a changed line or a file name, with a case switch, a regular expression switch, an author, a path and a date range;
+a result shows its matching line, and Return on it shows the commit in the graph. A regular expression in Content finds the right commits
+and names the file but does not mark the line, because git does not say which line matched. The menu key (Menu or Shift+F10), or a right
+click, opens the menu of a commit, a branch, a remote branch, a tag or a file in the graph, the sidebar and the Changes list. A key shows the panel and puts the keyboard in it;
 pressed again with the keyboard inside, it hides the panel and goes back to the list. The app writes a small feed of what needs you and of the state of its open repositories to `feed.json` in its state folder
 (`~/.local/state/git-atlas/`), for the shell to read; it holds no token. The widget in `shell/` reads it (a plugin of the Omarchy shell, a
 Plasma widget, a GNOME Shell extension): in the bar
@@ -174,7 +184,11 @@ the one of the desktop it runs on (Omarchy, KDE, GNOME), unless it is given `--n
   status line, the activities, and four tabs: Graph (the lanes, the branch labels), Changes (stage, unstage, a commit box with Amend),
   Pulls and Inbox (Done, Mute). Keys in the card: arrows or j and k to move, h and l or Tab to change tab, 1 to 4 for a tab, Space to
   stage or unstage, Return to open the row in Git Atlas, a and A to stage and unstage all, c for the commit box, d and m in the inbox, r
-  for the next repository, Esc to close. A repository and branch name that is too long is cut in the middle, and rolls sideways while the
+  for the next repository, Esc to close. A right click on a row, the Menu key or a dot opens the menu of that row, inside the card:
+  a pull request has Open on GitHub, Show in Git Atlas, Copy Link and Copy Reference; an inbox thread Open on GitHub, Done, Mute and
+  Copy Link; a commit Show in Graph, Copy Commit Hash and Copy Subject; a file Stage or Unstage (not in conflict), Show in Git Atlas
+  and Copy Path. In a menu the arrows move, Return runs the entry, Esc or a click elsewhere closes it. What the app asks a question
+  about (checkout, reset, discard) stays in the app's own menus. Copying uses `wl-copy`, which Omarchy has. A repository and branch name that is too long is cut in the middle, and rolls sideways while the
   pointer is over it, as the macOS notch does. Resting the pointer on a part of a row gives a tooltip: on a pull request row the checks
   icon (a tick, a cross or a ring of dots, as on macOS; its tooltip gives the state of the checks and of the review), the number (the repository), the title (the whole title, who opened it, when it was
   updated) and the repository with its author; on an inbox row the dot, the title and the reason; on a pill its icon, its count (files in
@@ -232,6 +246,9 @@ once per session; the install scripts say so.
 
 The app puts an icon in the tray of any desktop that has a StatusNotifier host (Omarchy's bar, Waybar, KDE, GNOME with the AppIndicator
 extension). It is the Git Atlas icon, with an amber dot when something needs you; the tooltip says what, as the widget's tooltip does.
-A click opens the app, a middle click the pull requests; the menu has Open, Pull requests, Inbox, Settings and Quit. It is written
+A click opens the app, a middle click the pull requests; the menu has Open, Pull requests, Inbox, Settings and Quit, and between
+them the pull requests and inbox threads that need you (five of each at most), each with a submenu of what its row's menu offers in
+the app: for a pull request Open on GitHub, Show in Git Atlas, Copy Link and Copy Reference, for a thread Open on GitHub, Done, Mute and
+Copy Link. A pull request is listed when a review is asked of you, or when one of yours has failing checks or changes requested. It is written
 with `gio` and needs no D-Bus crate, and Settings, Notifications, Tray icon turns it off at once. Plain GNOME shows no tray without the
 AppIndicator extension; that is GNOME's choice, and the GNOME extension above is the way there.
