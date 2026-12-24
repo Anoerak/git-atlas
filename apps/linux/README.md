@@ -172,7 +172,7 @@ the one of the desktop it runs on (Omarchy, KDE, GNOME), unless it is given `--n
   stage or unstage, Return to open the row in Git Atlas, a and A to stage and unstage all, c for the commit box, d and m in the inbox, r
   for the next repository, Esc to close. A repository and branch name that is too long is cut in the middle, and rolls sideways while the
   pointer is over it, as the macOS notch does. Resting the pointer on a part of a row gives a tooltip: on a pull request row the checks
-  icon (the state of the checks and of the review), the number (the repository), the title (the whole title, who opened it, when it was
+  icon (a tick, a cross or a ring of dots, as on macOS; its tooltip gives the state of the checks and of the review), the number (the repository), the title (the whole title, who opened it, when it was
   updated) and the repository with its author; on an inbox row the dot, the title and the reason; on a pill its icon, its count (files in
   conflict, or checks finished of all) and its text; the menu button, the Done and Mute buttons (with their keys) and the repository chip
   have one too. The pills of the activities (a rebase, checks running on a pull request) keep to the card

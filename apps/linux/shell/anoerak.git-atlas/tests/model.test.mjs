@@ -169,10 +169,23 @@ test("a click on an activity asks for the changes, the graph or an https page, a
 test("every icon the feed can name has a path and an unknown name falls back to the app's", () => {
   const icons = { exports: {} }
   vm.runInNewContext(readFileSync(join(here, "..", "Icons.js"), "utf8").replace(/^\.pragma library\n/, ""), { module: icons })
-  for (const name of ["app", "operation", "checks", "push", "review", "merged", "more", "check", "mute"]) {
+  for (const name of ["app", "operation", "checks", "passed", "failed", "dotted", "push", "review", "merged", "more", "check", "mute"]) {
     assert.ok(icons.exports.path(name).length > 10, name)
   }
   assert.equal(icons.exports.path("bogus"), icons.exports.path("app"))
+})
+
+test("the checks icon of a pull request shows its state by shape: tick, cross, dots", () => {
+  assert.equal(M.checksIcon("success"), "passed")
+  assert.equal(M.checksIcon("failure"), "failed")
+  assert.equal(M.checksIcon("pending"), "dotted")
+  assert.equal(M.checksIcon("none"), "dotted")
+  assert.equal(M.checksIcon(undefined), "dotted")
+  const icons = { exports: {} }
+  vm.runInNewContext(readFileSync(join(here, "..", "Icons.js"), "utf8").replace(/^\.pragma library\n/, ""), { module: icons })
+  const drawn = ["passed", "failed", "dotted"].map((name) => icons.exports.path(name))
+  assert.equal(new Set(drawn).size, 3, "three shapes")
+  assert.ok(drawn.every((d) => d !== icons.exports.path("app")), "none of them is the fallback")
 })
 
 test("the lines of a graph row are read as short lists, and what is not one is dropped", () => {
