@@ -7,13 +7,31 @@ use atlas_core::remote_actions::{PullOutcome, PushOutcome, combine_with_upstream
 use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
 
+use atlas_github::remote_process::Verb;
+
 use super::{Live, actions, reload};
 use crate::remote_bar::Kind;
-use crate::{feed, prompts, settings};
+use crate::{activities, feed, prompts, settings};
 
-async fn step<T: Send + 'static>(live: &Live, work: impl FnOnce(&Git) -> Result<T, ActionError> + Send + 'static) -> Result<T, ActionError> {
+// One run of git, shown in the bar for as long as it lasts: not while a question waits for its answer.
+async fn step<T: Send + 'static>(live: &Live, kind: Kind, work: impl FnOnce(&Git) -> Result<T, ActionError> + Send + 'static) -> Result<T, ActionError> {
     let (root, cancel) = (live.root.clone(), live.cancel.clone());
-    gio::spawn_blocking(move || work(&Git::new(root).with_cancel(cancel))).await.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly.")))
+    let (name, branch) = (live.name.clone(), live.shown.borrow().0.status.branch.clone());
+    let verb = match kind {
+        Kind::Fetch => Verb::Fetch,
+        Kind::Pull => Verb::Pull,
+        Kind::Push => Verb::Push,
+    };
+    activities::run_started(&root, &name, verb, branch.as_deref());
+    let done = root.clone();
+    let result = gio::spawn_blocking(move || work(&Git::new(root).with_cancel(cancel))).await.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly.")));
+    activities::run_ended(&done);
+    // Checks and a pull request follow a push: they are asked for now, and again every 20 seconds for a while, even when the push was too
+    // quick to be seen in the process list.
+    if verb == Verb::Push && result.is_ok() {
+        crate::pulls::shared().pushed();
+    }
+    result
 }
 
 // The text of the toast for a run that ended well, or None when the user backed out of a question.
@@ -21,28 +39,28 @@ async fn run(live: &Rc<Live>, kind: Kind) -> Result<Option<&'static str>, Action
     let branch = live.shown.borrow().0.status.branch.clone().unwrap_or_default();
     match kind {
         Kind::Fetch => {
-            step(live, fetch_all).await?;
+            step(live, kind, fetch_all).await?;
             Ok(Some("Fetched every remote."))
         }
-        Kind::Pull => match step(live, pull).await? {
+        Kind::Pull => match step(live, kind, pull).await? {
             PullOutcome::Done => Ok(Some("Pulled.")),
             PullOutcome::Diverged => {
                 let Some(how) = prompts::combine(&live.ui, &branch).await else { return Ok(None) };
                 if live.cancel.is_cancelled() {
                     return Ok(None);
                 }
-                step(live, move |git| combine_with_upstream(git, how)).await?;
+                step(live, kind, move |git| combine_with_upstream(git, how)).await?;
                 Ok(Some("Pulled."))
             }
         },
-        Kind::Push => match step(live, push).await? {
+        Kind::Push => match step(live, kind, push).await? {
             PushOutcome::Done => Ok(Some("Pushed.")),
             PushOutcome::NeedsRemote(remotes) => {
                 let Some(remote) = prompts::remote(&live.ui, &branch, &remotes).await else { return Ok(None) };
                 if live.cancel.is_cancelled() {
                     return Ok(None);
                 }
-                step(live, move |git| publish(git, &remote)).await?;
+                step(live, kind, move |git| publish(git, &remote)).await?;
                 Ok(Some("Published."))
             }
             PushOutcome::Rewritten => {
@@ -54,7 +72,7 @@ async fn run(live: &Rc<Live>, kind: Kind) -> Result<Option<&'static str>, Action
                 if !prompts::force(&live.ui, &branch).await || live.cancel.is_cancelled() {
                     return Ok(None);
                 }
-                step(live, force_push_with_lease).await?;
+                step(live, kind, force_push_with_lease).await?;
                 Ok(Some("Pushed with force."))
             }
         },

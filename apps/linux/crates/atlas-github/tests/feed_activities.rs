@@ -167,3 +167,33 @@ fn signed_out_keeps_the_operations_of_the_repositories() {
     assert_eq!(feed.activities.len(), 1);
     assert!(feed.pulls.is_empty());
 }
+
+#[test]
+fn checks_that_all_passed_show_as_a_tick_for_five_seconds_and_lead_the_running_ones() {
+    use atlas_github::activity_build::checks_passed_activity;
+    let passed = mine(7, ChecksState::Success, Some(CheckCounts { passed: 4, failed: 0, pending: 0 }));
+    let toast = checks_passed_activity(&passed);
+    assert_eq!((toast.kind, toast.tint, toast.lasts, toast.icon), (Kind::Checks, Tint::Success, Some(5), "passed"));
+    assert_eq!((toast.title.as_str(), toast.count.as_deref()), ("Checks passed", Some("4/4")));
+    assert_eq!(toast.until_ms, None, "it only has a time once it is held");
+
+    let held = [toast.expiring(now())];
+    let running = mine(8, ChecksState::Pending, Some(CheckCounts { passed: 1, failed: 0, pending: 2 }));
+    let sections = group_pull_requests(&[running], &[], 30, false, now());
+    let feed = feed_with(&[], Some(&sections), &held, &ALL_KINDS);
+    let json = feed.to_json();
+    assert_eq!(json["activities"][0]["title"], "Checks passed", "above the checks that are still running");
+    assert_eq!(json["activities"][0]["until"], now() + 5_000);
+    assert_eq!(json["activities"][1]["title"], "Checks running");
+
+    let later = make_feed(&FeedInput { running: true, signed_in: true, login: Some("mira"), sections: None, inbox: &[], repos: &[], held: &held, kinds: &ALL_KINDS, now_ms: now() + 5_000 });
+    assert!(later.activities.is_empty(), "gone after the five seconds");
+    assert!(feed_with(&[], None, &held, &[Kind::Push]).activities.is_empty(), "hidden when the Checks kind is switched off");
+}
+
+#[test]
+fn a_run_without_counts_has_no_count_on_its_tick() {
+    use atlas_github::activity_build::checks_passed_activity;
+    assert_eq!(checks_passed_activity(&mine(9, ChecksState::Success, None)).count, None);
+    assert_eq!(checks_passed_activity(&mine(9, ChecksState::Success, Some(CheckCounts { passed: 0, failed: 0, pending: 0 }))).count, None);
+}
