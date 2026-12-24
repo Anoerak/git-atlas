@@ -1,14 +1,17 @@
 #!/bin/bash
 # Builds the release binary and installs it for the current user with its launcher entry and icon. No root needed. On an Omarchy desktop
 # it also installs the widget of the desktop it runs on: the Omarchy shell's (shell/install.sh), Plasma's (shell/plasma/install.sh) or
-# GNOME Shell's (shell/gnome/install.sh), unless --no-shell is given.
+# GNOME Shell's (shell/gnome/install.sh), unless --no-shell is given. The Omarchy shell is restarted when its widget changed, as a running
+# shell cannot load a changed widget otherwise; --no-restart leaves it running.
 set -euo pipefail
 
 shell=yes
+shell_args=()
 for arg in "$@"; do
   case $arg in
     --no-shell) shell=no ;;
-    *) echo "usage: install-user.sh [--no-shell]" >&2; exit 2 ;;
+    --no-restart) shell_args+=(--no-restart) ;;
+    *) echo "usage: install-user.sh [--no-shell] [--no-restart]" >&2; exit 2 ;;
   esac
 done
 
@@ -48,7 +51,7 @@ fi
 if [ "$shell" = yes ]; then
   desktop=":${XDG_CURRENT_DESKTOP:-}:"
   if command -v omarchy >/dev/null && [ -d "${OMARCHY_PATH:-/usr/share/omarchy}/shell" ]; then
-    bash shell/install.sh
+    bash shell/install.sh "${shell_args[@]}"
   elif [[ $desktop == *:KDE:* ]] && command -v kpackagetool6 >/dev/null; then
     bash shell/plasma/install.sh
   elif [[ $desktop == *:GNOME:* ]]; then
