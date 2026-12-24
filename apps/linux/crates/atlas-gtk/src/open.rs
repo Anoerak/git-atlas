@@ -8,7 +8,7 @@ use gtk::{gio, glib};
 use crate::live;
 use crate::registry::Registry;
 use crate::session::Session;
-use crate::window::Ui;
+use crate::window::{RepoView, Ui, name_of};
 
 #[derive(Clone)]
 pub struct Ctx {
@@ -19,61 +19,59 @@ pub struct Ctx {
 
 type Loaded = Result<(PathBuf, Snapshot), GitError>;
 
-fn canonical(path: &Path) -> PathBuf {
+/// The folder as the registry keys it: symbolic links followed.
+pub fn canonical(path: &Path) -> PathBuf {
     path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
 }
 
-fn name_of(path: &Path) -> String {
-    path.file_name().map_or_else(|| path.display().to_string(), |name| name.to_string_lossy().into_owned())
-}
-
 pub fn new_window(ctx: &Ctx) -> Ui {
-    let ctx = ctx.clone();
-    Ui::new(&ctx.clone(), move |ui| choose(&ctx, ui))
+    Ui::new(ctx)
 }
 
-fn choose(ctx: &Ctx, ui: &Ui) {
+/// Asks for a folder and opens it in `ui`, the window the question came from.
+pub fn choose(ctx: &Ctx, ui: &Ui) {
     let dialog = gtk::FileDialog::builder().title("Open a repository").build();
     let (ctx, ui) = (ctx.clone(), ui.clone());
     dialog.clone().select_folder(Some(&ui.window.clone()), gio::Cancellable::NONE, move |result| {
         if let Some(path) = result.ok().and_then(|file| file.path()) {
-            // A window that shows a repository keeps it: the chosen one opens in a window of its own.
-            let into = (!ctx.registry.holds(&ui.window)).then(|| ui.clone());
-            open(&ctx, &path, into);
+            open(&ctx, &path, Some(ui));
         }
     });
 }
 
-// Off the UI thread. The window's token stops git when the window is closed.
+/// Takes a repository out of the window and out of the list that is kept for the next start. The folder itself is not touched.
+pub fn remove(ctx: &Ctx, ui: &Ui, path: &Path) {
+    ctx.registry.remove(path);
+    ui.remove_view(path);
+    if ui.views().is_empty() {
+        ui.empty();
+    }
+    ui.save_session();
+}
+
+// Off the UI thread. The view's token stops git when the repository leaves the window or the window is closed.
 fn load(start: &Path, cancel: &CancelToken, filter: &GraphFilter, limit: usize) -> Loaded {
     let root = Git::new(start).with_cancel(cancel.clone()).toplevel()?;
     let snapshot = read_snapshot(&Git::new(&root).with_cancel(cancel.clone()), filter, limit)?;
     Ok((root, snapshot))
 }
 
-/// Shows the repository at `path`: in the window already showing it, else in `into` (an empty window), else in a new one.
+/// Shows the repository at `path`: in the window already showing it, else in `into` (the window it was asked from), else in the
+/// window the user is in, else in a new one.
 pub fn open(ctx: &Ctx, path: &Path, into: Option<Ui>) {
     let key = canonical(path);
-    if let Some(window) = ctx.registry.find(&key) {
-        window.present();
+    if let Some(ui) = ctx.registry.find(&key) {
+        ui.select(&key);
+        ui.window.present();
         return;
     }
-    let created = into.is_none();
-    let ui = into.unwrap_or_else(|| new_window(ctx));
-    ctx.registry.set(&ui.window, key.clone());
-    ctx.session.remember(&key);
-    ui.reading(&name_of(&key));
+    let existing = into.or_else(|| Ui::active(&ctx.app));
+    let created = existing.is_none();
+    let ui = existing.unwrap_or_else(|| new_window(ctx));
     let cancel = CancelToken::new();
-    ui.window.connect_close_request({
-        let (ctx, cancel) = (ctx.clone(), cancel.clone());
-        move |window| {
-            cancel.cancel();
-            ctx.session.closing(&ctx.registry, window);
-            // A closed window is not a window that shows the repository: with the app kept running, the next open must make a new one.
-            ctx.registry.clear(window);
-            glib::Propagation::Proceed
-        }
-    });
+    let view = ui.add_view(&key, cancel.clone());
+    ctx.registry.add(&ui, key.clone());
+    ui.select(&key);
     ui.window.present();
 
     // The hold keeps the process alive until the stopped git run has been cleaned up, if the last window was just closed.
@@ -89,45 +87,65 @@ pub fn open(ctx: &Ctx, path: &Path, into: Option<Ui>) {
             let (key, cancel) = (key.clone(), cancel.clone());
             move || load(&key, &cancel, &filter, limit)
         });
-        finish(&ctx, &ui, created, &key, &cancel, job.await);
+        finish(&ctx, &ui, &view, created, &key, job.await);
         drop(hold);
     });
 }
 
-fn finish(ctx: &Ctx, ui: &Ui, created: bool, key: &Path, cancel: &CancelToken, result: Result<Loaded, Box<dyn std::any::Any + Send>>) {
+// A window that was made for a repository that did not stay goes with it; one that was there before asks for another.
+fn settle(ui: &Ui, created: bool) {
+    if !ui.views().is_empty() {
+        return;
+    }
+    if created {
+        ui.window.close();
+    } else {
+        ui.empty();
+    }
+}
+
+fn finish(ctx: &Ctx, ui: &Ui, view: &RepoView, created: bool, key: &Path, result: Result<Loaded, Box<dyn std::any::Any + Send>>) {
+    // The repository was taken out of the window while it was being read.
+    if view.cancel.is_cancelled() {
+        return;
+    }
     match result {
         Ok(Ok((root, snapshot))) => {
             let root = canonical(&root);
             if root != key {
-                // The folder was inside a repository that has a window already.
-                if let Some(other) = ctx.registry.find(&root).filter(|other| other != &ui.window) {
-                    ctx.registry.clear(&ui.window);
-                    ctx.session.forget(key);
-                    if created {
-                        ui.window.close();
-                    } else {
-                        ui.empty();
-                    }
-                    other.present();
+                // The folder was inside a repository that is open already, here or in another window: that one is shown.
+                if let Some(other) = ctx.registry.find(&root) {
+                    ctx.registry.remove(key);
+                    ui.remove_view(key);
+                    settle(ui, created);
+                    ui.save_session();
+                    other.select(&root);
+                    other.window.present();
                     return;
                 }
-                ctx.registry.set(&ui.window, root.clone());
-                ctx.session.forget(key);
-                ctx.session.remember(&root);
+                ctx.registry.rekey(key, root.clone());
+                ui.rekey_view(key, &root);
+                ui.save_session();
             }
-            ui.show(&name_of(&root), &snapshot, None);
-            live::start(ui, name_of(&root), root, cancel.clone(), snapshot);
+            view.show(&snapshot, None);
+            ui.focus_graph(view);
+            live::start(ui, view, name_of(&root), root, view.cancel.clone(), snapshot);
         }
         Ok(Err(error)) if error.failure == Failure::Cancelled => {}
-        Ok(Err(error)) => {
-            ctx.registry.clear(&ui.window);
-            ctx.session.forget(key);
-            ui.fail(&name_of(key), &error.message());
-        }
-        Err(_) => {
-            ctx.registry.clear(&ui.window);
-            ctx.session.forget(key);
-            ui.fail(&name_of(key), "The read stopped unexpectedly.");
-        }
+        Ok(Err(error)) => failed(ctx, ui, key, &error.message()),
+        Err(_) => failed(ctx, ui, key, "The read stopped unexpectedly."),
     }
+}
+
+// The folder could not be read: it leaves the list, and the window says why.
+fn failed(ctx: &Ctx, ui: &Ui, key: &Path, message: &str) {
+    let name = name_of(key);
+    ctx.registry.remove(key);
+    ui.remove_view(key);
+    if ui.views().is_empty() {
+        ui.fail(&name, message);
+    } else {
+        ui.toast(&glib::markup_escape_text(&format!("Cannot open {name}: {message}")));
+    }
+    ui.save_session();
 }

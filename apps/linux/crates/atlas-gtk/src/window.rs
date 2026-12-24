@@ -1,61 +1,77 @@
 use std::cell::{Cell, RefCell};
 use std::ops::Deref;
+use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use adw::prelude::*;
-use atlas_core::focus::plan_focus_for;
-use atlas_core::diff_model::change_count;
-use atlas_core::{GraphData, RefRecord, RefsData, Snapshot};
 use gtk::{gio, glib};
 
 mod keys;
+mod view;
 
-use crate::changes::ChangesPage;
-use crate::graph::{GraphPage, GraphTable};
+pub use view::{RepoView, name_of};
+
 use crate::open::Ctx;
+use crate::pane::Pane;
 use crate::pulls::PullsPage;
+use crate::session::should_forget;
 use crate::sidebar::{Place, Sidebar};
 use crate::status_line::{self, StatusLine};
 use atlas_github::scopes::PullsScope;
 
 // Only the last breakpoint whose condition holds applies, and they do not add up: each one repeats what the wider ones do. In order,
-// from the widest: the column of the selected commit and the inspector of a pull request cover their table instead of sitting beside
-// it and start hidden; the end of the status line of the pull requests goes; the sidebar covers the page instead of sitting beside
-// it; the status line of the repository drops the name and the fetch age.
+// from the widest: the inspector of a pull request covers its table instead of sitting beside it and starts hidden (the column of the
+// selected commit does the same, in each repository's view, told by `set_narrow`); the end of the status line of the pull requests
+// goes; the sidebar covers the page instead of sitting beside it; the status line of the repository drops the name and the fetch age.
 const NARROW: [&str; 4] = ["max-width: 1000px", "max-width: 900px", "max-width: 860px", "max-width: 820px"];
 
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+
+thread_local! {
+    // Every window, so that a window can be found from the application's list of them.
+    static ALL: RefCell<Vec<UiWeak>> = const { RefCell::new(Vec::new()) };
+}
+
 pub struct Parts {
+    ctx: Ctx,
+    id: u64,
     pub window: adw::ApplicationWindow,
-    pub table: GraphTable,
-    pub graph: GraphPage,
-    pub changes: ChangesPage,
     pub sidebar: Sidebar,
     pub pulls: PullsPage,
-    // The pages of the repository, the pull requests, and what stands in for the repository's while there is none.
+    // What the window shows: the repository views, the pull requests, and the page that stands in while no repository is open.
     pages: gtk::Stack,
+    // The views of the repositories, one shown at a time.
+    repos: gtk::Stack,
     // The status line of the repository and the one of the pull requests.
     title: gtk::Stack,
     status: StatusLine,
     split: adw::OverlaySplitView,
     details: gtk::ToggleButton,
-    // The message or the blank page that stands in for the repository's pages, until a repository is shown.
+    pane: Rc<Pane>,
     message: adw::StatusPage,
-    idle: Cell<&'static str>,
     place: Cell<Place>,
-    loaded: Cell<bool>,
     name: RefCell<String>,
     toasts: adw::ToastOverlay,
-    // What the window shows, so that a branch can be put in focus without reading the repository again.
-    shown: RefCell<Option<(GraphData, RefsData)>>,
-    // The branch kept in focus, by its full ref name: its commits change with every read.
-    target: RefCell<Option<String>>,
+    views: RefCell<Vec<RepoView>>,
+    current: RefCell<Option<RepoView>>,
+    // The one shown before, which takes its place if the shown one goes: a folder that did not open, or a repository taken out.
+    before: RefCell<Option<RepoView>>,
+    narrow: Cell<bool>,
 }
 
-/// One repository window: a header with the open button, the repository name and a status line, and the content below.
+/// One window: a header with the open button and a status line, a sidebar that lists the repositories it holds, and the page of the
+/// one shown, or the pull requests, or the inbox.
 #[derive(Clone)]
 pub struct Ui(Rc<Parts>);
 
 pub struct UiWeak(Weak<Parts>);
+
+impl Clone for UiWeak {
+    fn clone(&self) -> Self {
+        UiWeak(self.0.clone())
+    }
+}
 
 impl Deref for Ui {
     type Target = Parts;
@@ -72,14 +88,15 @@ impl UiWeak {
 }
 
 impl Ui {
-    pub fn new(ctx: &Ctx, on_open: impl Fn(&Ui) + 'static) -> Self {
+    pub fn new(ctx: &Ctx) -> Self {
         let status = StatusLine::new();
         let header = adw::HeaderBar::new();
         let open = gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text("Open a repository").build();
-        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Pull requests, inbox, pages, branches, remotes, tags and stashes").active(true).build();
+        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Pull requests, inbox, repositories, pages, branches, remotes, tags and stashes").active(true).build();
         header.pack_start(&open);
         header.pack_start(&toggle);
         let menu = gio::Menu::new();
+        menu.append(Some("New Window"), Some("app.new-window"));
         menu.append(Some("GitHub account…"), Some("app.github-account"));
         let sso = gio::MenuItem::new(Some("Authorize Token for SSO…"), Some("app.authorize-sso"));
         sso.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
@@ -96,7 +113,7 @@ impl Ui {
         toasts.set_child(Some(&view));
         let window = adw::ApplicationWindow::builder().application(&ctx.app).title("Git Atlas").default_width(1180).default_height(700).content(&toasts).build();
 
-        let (table, changes, sidebar) = (GraphTable::new(), ChangesPage::new(), Sidebar::new());
+        let sidebar = Sidebar::new();
         let pulls = PullsPage::new(ctx, &window, &sidebar);
         // The same buttons for each page, right to left: the pull requests' refresh, inspector and conversation, or the commit details.
         for button in pulls.header_buttons() {
@@ -110,26 +127,23 @@ impl Ui {
 
         // The least width is the visible page's: by default a stack asks for the widest of its pages.
         let pages = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
-        let graph = GraphPage::new(table.widget());
+        let repos = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         let message = adw::StatusPage::new();
-        pages.add_named(graph.widget(), Some("graph"));
-        pages.add_named(changes.widget(), Some("changes"));
+        pages.add_named(&repos, Some("repos"));
         pages.add_named(pulls.widget(), Some("pulls"));
-        pages.add_named(&message, Some("message"));
-        pages.add_named(&gtk::Box::new(gtk::Orientation::Vertical, 0), Some("blank"));
+        pages.add_named(&message, Some("empty"));
+        pages.set_visible_child_name("empty");
         let split = adw::OverlaySplitView::builder().sidebar(sidebar.widget()).content(&pages).min_sidebar_width(200.0).max_sidebar_width(300.0).build();
         view.set_content(Some(&split));
         toggle.bind_property("active", &split, "show-sidebar").bidirectional().sync_create().build();
-        crate::pane::bind(&details, graph.split(), "commit-details");
+        let pane = Pane::new(&details, "commit-details");
         let (inspector, tail) = pulls.narrow_parts();
         for (level, condition) in NARROW.iter().enumerate() {
             let Ok(condition) = adw::BreakpointCondition::parse(condition) else { continue };
             let breakpoint = adw::Breakpoint::new(condition);
             let fold = |widget: &gtk::Widget, property: &str, value: bool| breakpoint.add_setter(widget, property, Some(&value.to_value()));
-            for details in [graph.split().upcast_ref::<gtk::Widget>(), inspector.upcast_ref()] {
-                fold(details, "collapsed", true);
-                fold(details, "show-sidebar", false);
-            }
+            fold(inspector.upcast_ref(), "collapsed", true);
+            fold(inspector.upcast_ref(), "show-sidebar", false);
             if level >= 1 {
                 fold(tail.upcast_ref(), "visible", false);
             }
@@ -146,44 +160,48 @@ impl Ui {
         }
 
         let ui = Ui(Rc::new(Parts {
+            ctx: ctx.clone(),
+            id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             window,
-            table,
-            graph,
-            changes,
             sidebar,
             pulls,
             pages,
+            repos,
             title,
             status,
             split,
             details,
+            pane,
             message,
-            idle: Cell::new("blank"),
             place: Cell::new(Place::Graph),
-            loaded: Cell::new(false),
             name: RefCell::default(),
             toasts,
-            shown: RefCell::default(),
-            target: RefCell::default(),
+            views: RefCell::default(),
+            current: RefCell::default(),
+            before: RefCell::default(),
+            narrow: Cell::new(false),
         }));
         // The widgets must not keep their own window alive, so their handlers hold it weakly. Something has to hold it
         // strongly, or a window nobody else keeps (an empty one, a failed read) loses its handlers at once: until it is destroyed.
         let keep = Rc::new(RefCell::new(Some(ui.clone())));
         ui.window.connect_destroy(move |_| drop(keep.borrow_mut().take()));
-        let weak = ui.downgrade();
+        ALL.with(|all| {
+            let mut all = all.borrow_mut();
+            all.retain(|known| known.upgrade().is_some());
+            all.push(ui.downgrade());
+        });
+        ui.wire(&open);
+        ui.empty();
+        ui
+    }
+
+    fn wire(&self, open: &gtk::Button) {
+        let ui = self;
         open.connect_clicked({
             let weak = ui.downgrade();
             move |_| {
                 if let Some(ui) = weak.upgrade() {
-                    on_open(&ui);
-                }
-            }
-        });
-        ui.table.connect_clear_focus({
-            let weak = ui.downgrade();
-            move || {
-                if let Some(ui) = weak.upgrade() {
-                    ui.clear_focus();
+                    crate::open::choose(&ui.ctx, &ui);
                 }
             }
         });
@@ -192,6 +210,41 @@ impl Ui {
             move |place| {
                 if let Some(ui) = weak.upgrade() {
                     ui.go(*place);
+                }
+            }
+        });
+        // A press on a repository of the list shows it, on the page that was showing.
+        ui.sidebar.connect_repo({
+            let weak = ui.downgrade();
+            move |path| {
+                if let Some(ui) = weak.upgrade() {
+                    ui.select(path);
+                }
+            }
+        });
+        ui.sidebar.connect_remove({
+            let weak = ui.downgrade();
+            move |path| {
+                if let Some(ui) = weak.upgrade() {
+                    crate::open::remove(&ui.ctx, &ui, path);
+                }
+            }
+        });
+        // A pressed ref or stash, and a branch put in focus, are for the repository that is shown.
+        ui.sidebar.connect_reveal({
+            let weak = ui.downgrade();
+            move |hash| {
+                if let Some(view) = weak.upgrade().and_then(|ui| ui.current()) {
+                    crate::live::reveal_in(view.live_id(), hash);
+                }
+            }
+        });
+        ui.sidebar.connect_focus({
+            let weak = ui.downgrade();
+            move |record| {
+                if let Some(view) = weak.upgrade().and_then(|ui| ui.current()) {
+                    view.focus_on(record);
+                    crate::live::reveal_in(view.live_id(), &record.hash);
                 }
             }
         });
@@ -226,29 +279,223 @@ impl Ui {
             })
             .build();
         ui.window.add_action_entries([show_pull]);
-        keys::register(&ui);
-        // The uncommitted row of the graph leads to the files it stands for.
-        ui.table.connect_open_changes(move || {
-            if let Some(ui) = weak.upgrade() {
-                ui.go(Place::Changes);
+        keys::register(ui);
+        // The columns of the commits' details fold in a narrow window, whichever repository they belong to.
+        ui.window.connect_current_breakpoint_notify({
+            let weak = ui.downgrade();
+            move |window| {
+                if let Some(ui) = weak.upgrade() {
+                    ui.set_narrow(window.current_breakpoint().is_some());
+                }
             }
         });
-        ui.arrange();
-        ui
+        ui.window.connect_close_request({
+            let weak = ui.downgrade();
+            move |_| {
+                if let Some(ui) = weak.upgrade() {
+                    ui.closing();
+                }
+                glib::Propagation::Proceed
+            }
+        });
     }
 
     pub fn downgrade(&self) -> UiWeak {
         UiWeak(Rc::downgrade(&self.0))
     }
 
-    fn headline(&self, name: &str, plan: &status_line::Plan) {
-        self.name.replace(name.to_string());
-        self.retitle();
-        self.status.set(plan);
+    pub fn same(&self, other: &Ui) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
     }
 
-    fn say(&self, name: &str, text: &str) {
-        self.headline(name, &status_line::plain(if name.is_empty() { "Git Atlas" } else { name }, text));
+    pub fn id(&self) -> u64 {
+        self.id
+    }
+
+    /// The window object that shows `window`, if it is one of ours.
+    pub fn of(window: &gtk::Window) -> Option<Ui> {
+        ALL.with(|all| all.borrow().iter().filter_map(UiWeak::upgrade).find(|ui| ui.window.upcast_ref::<gtk::Window>() == window))
+    }
+
+    /// The window the user is in, else the one made last that is still open.
+    pub fn active(app: &adw::Application) -> Option<Ui> {
+        if let Some(ui) = app.active_window().and_then(|window| Ui::of(&window)) {
+            return Some(ui);
+        }
+        let open = app.windows();
+        ALL.with(|all| all.borrow().iter().rev().filter_map(UiWeak::upgrade).find(|ui| open.contains(ui.window.upcast_ref())))
+    }
+
+    pub fn views(&self) -> Vec<RepoView> {
+        self.views.borrow().clone()
+    }
+
+    pub fn current(&self) -> Option<RepoView> {
+        self.current.borrow().clone()
+    }
+
+    pub fn current_root(&self) -> Option<PathBuf> {
+        self.current().map(|view| view.root())
+    }
+
+    pub fn view_of(&self, root: &Path) -> Option<RepoView> {
+        self.views.borrow().iter().find(|view| view.root() == root).cloned()
+    }
+
+    fn is_current(&self, view: &RepoView) -> bool {
+        self.current.borrow().as_ref().is_some_and(|current| current.same(view))
+    }
+
+    /// Adds a repository to the window and shows it. It is blank until it has been read.
+    pub fn add_view(&self, root: &Path, cancel: atlas_core::CancelToken) -> RepoView {
+        let view = RepoView::new(self, root, cancel);
+        view.set_narrow(self.narrow.get());
+        self.repos.add_child(view.widget());
+        self.views.borrow_mut().push(view.clone());
+        self.sidebar.add_repo(root, &view.name());
+        self.set_current(&view);
+        view
+    }
+
+    /// Takes a repository out of the window. The one next to it in the list is shown instead, and with none left the window asks for one.
+    pub fn remove_view(&self, root: &Path) {
+        let Some(view) = self.view_of(root) else { return };
+        view.stop();
+        let index = self.views.borrow().iter().position(|each| each.same(&view)).unwrap_or(0);
+        self.views.borrow_mut().retain(|each| !each.same(&view));
+        self.repos.remove(view.widget());
+        self.sidebar.remove_repo(root);
+        if self.before.borrow().as_ref().is_some_and(|before| before.same(&view)) {
+            self.before.take();
+        }
+        if self.is_current(&view) {
+            let views = self.views();
+            let back = self.before.take().filter(|before| views.iter().any(|each| each.same(before)));
+            match back.as_ref().or(views.get(index)).or(views.last()) {
+                Some(next) => self.set_current(next),
+                None => {
+                    self.current.replace(None);
+                    self.sync();
+                }
+            }
+        }
+    }
+
+    /// The folder was inside a repository: the view and its row stand for the repository.
+    pub fn rekey_view(&self, from: &Path, to: &Path) {
+        let Some(view) = self.view_of(from) else { return };
+        view.rekey(to.to_path_buf());
+        self.sidebar.rekey_repo(from, to, &view.name());
+        if self.is_current(&view) {
+            self.sync();
+        }
+    }
+
+    fn set_current(&self, view: &RepoView) {
+        let held = |shown: &RepoView| self.views.borrow().iter().any(|each| each.same(shown));
+        if let Some(shown) = self.current.replace(Some(view.clone())).filter(|shown| !shown.same(view) && held(shown)) {
+            self.before.replace(Some(shown));
+        }
+        self.repos.set_visible_child(view.widget());
+        self.pane.attach(view.graph.split());
+        self.sidebar.choose_repo(Some(&view.root()));
+        self.sync();
+    }
+
+    /// Shows a repository of the window. Leaving the pull requests or the inbox for it goes to its graph; a page of a repository stays.
+    pub fn select(&self, root: &Path) -> bool {
+        let Some(view) = self.view_of(root) else { return false };
+        if !self.is_current(&view) {
+            self.set_current(&view);
+        }
+        let place = if self.place.get().is_git() { self.place.get() } else { Place::Graph };
+        self.go(place);
+        self.save_session();
+        true
+    }
+
+    /// The next repository of the list, or the one before it: `step` is one or minus one, and the list goes round.
+    pub fn select_step(&self, step: isize) {
+        let views = self.views();
+        let Some(at) = views.iter().position(|view| self.is_current(view)) else { return };
+        let next = (at as isize + step).rem_euclid(views.len() as isize) as usize;
+        if next != at {
+            self.select(&views[next].root());
+        }
+    }
+
+    pub fn save_session(&self) {
+        self.ctx.session.save(&self.ctx.registry.groups());
+    }
+
+    // The window is closed: what git is doing for its repositories stops, and the file keeps them for the next start unless another
+    // window is open to carry on.
+    fn closing(&self) {
+        for view in self.views() {
+            view.stop();
+        }
+        let (registry, session) = (&self.ctx.registry, &self.ctx.session);
+        let forget = should_forget(session.quitting(), registry.others(self, &self.ctx.app.windows()));
+        // A closed window is not a window that shows its repositories: with the app kept running, the next open must make a new one.
+        registry.clear(self);
+        if forget {
+            session.save(&registry.groups());
+        }
+    }
+
+    /// A repository has just been read and is the one shown on the graph: the keyboard goes to its commits, not to the sidebar where
+    /// a window starts out.
+    pub fn focus_graph(&self, view: &RepoView) {
+        if self.is_current(view) && self.place.get() == Place::Graph {
+            let view = view.clone();
+            glib::idle_add_local_once(move || view.table.focus());
+        }
+    }
+
+    /// A narrow window folds the commit details of each repository; a wide one gives them back.
+    fn set_narrow(&self, narrow: bool) {
+        self.narrow.set(narrow);
+        for view in self.views() {
+            view.set_narrow(narrow);
+        }
+    }
+
+    /// A repository of the window changed what it shows: its row follows, and the window follows if it is the one shown.
+    fn view_changed(&self, view: &RepoView) {
+        self.sidebar.set_repo_count(&view.root(), view.count());
+        if self.is_current(view) {
+            self.sync();
+        }
+    }
+
+    // The window's own parts follow the repository shown: the status line, the title, the pages and branches in the sidebar.
+    fn sync(&self) {
+        match self.current() {
+            Some(view) => {
+                self.status.set(&view.plan());
+                self.name.replace(view.name());
+                self.sidebar.set_git(view.loaded());
+                match view.refs().filter(|_| view.loaded()) {
+                    Some(refs) => {
+                        self.sidebar.set(&refs);
+                        self.sidebar.set_change_count(view.count());
+                    }
+                    None => {
+                        self.sidebar.clear_refs();
+                        self.sidebar.set_change_count(0);
+                    }
+                }
+            }
+            None => {
+                self.status.set(&status_line::plain("Git Atlas", ""));
+                self.name.replace(String::new());
+                self.sidebar.set_git(false);
+                self.sidebar.clear_refs();
+                self.sidebar.set_change_count(0);
+                self.sidebar.choose_repo(None);
+            }
+        }
+        self.arrange();
     }
 
     // The window's title is the repository's name, or the page of the pull requests that shows.
@@ -263,20 +510,23 @@ impl Ui {
         self.window.set_title(Some(title));
     }
 
-    /// Puts on screen what the place and the repository call for: a page of the repository once one is shown, else the message or the
-    /// blank page; the pull requests need no repository.
+    /// Puts on screen what the place and the repository call for: a page of the repository once one is shown, else the message; the pull
+    /// requests need no repository.
     fn arrange(&self) {
         let place = self.place.get();
-        let loaded = self.loaded.get();
-        let git = matches!(place, Place::Graph | Place::Changes);
-        self.pages.set_visible_child_name(match place {
-            Place::Pulls(_) | Place::Inbox => "pulls",
-            Place::Graph if loaded => "graph",
-            Place::Changes if loaded => "changes",
-            _ => self.idle.get(),
+        let current = self.current();
+        let git = place.is_git();
+        self.pages.set_visible_child_name(match (git, current.is_some()) {
+            (false, _) => "pulls",
+            (true, true) => "repos",
+            (true, false) => "empty",
         });
+        if let Some(view) = &current {
+            self.repos.set_visible_child(view.widget());
+            view.arrange(place);
+        }
         self.title.set_visible_child_name(if git { "repo" } else { "pulls" });
-        self.details.set_visible(place == Place::Graph && loaded);
+        self.details.set_visible(place == Place::Graph && current.is_some_and(|view| view.loaded()));
         self.pulls.show(place);
         self.retitle();
     }
@@ -300,98 +550,26 @@ impl Ui {
         self.pulls.reveal(url)
     }
 
-    // The window holds no repository: the rows of its pages are not there, and `page` is what the Git places show.
-    fn without_repository(&self, page: &'static str) {
-        self.loaded.set(false);
-        self.idle.set(page);
-        self.sidebar.set_git(false);
-        self.arrange();
-    }
-
     fn message(&self, icon: &str, title: &str, description: &str) {
         self.message.set_icon_name(Some(icon));
         self.message.set_title(title);
         self.message.set_description(Some(description));
-        self.without_repository("message");
     }
 
+    /// The window holds no repository: it asks for one.
     pub fn empty(&self) {
-        self.say("", "");
         self.message("folder-symbolic", "Open a repository", "Choose a folder that holds a git repository, or start Git Atlas with its path.");
+        self.sync();
     }
 
-    pub fn reading(&self, name: &str) {
-        self.say(name, "Reading");
-        self.without_repository("blank");
-    }
-
-    /// `note` is a caution for the status line, such as that changes are not followed.
-    pub fn show(&self, name: &str, snapshot: &Snapshot, note: Option<&str>) {
-        let (graph, refs) = (&snapshot.graph, &snapshot.refs);
-        let count = change_count(&snapshot.status);
-        let commits = graph.has_more.then(|| graph.rows.iter().filter(|row| row.wip.is_none()).count());
-        let plan = status_line::repository(name, &snapshot.status, commits, note, glib::real_time() / 1000);
-        self.headline(name, &plan);
-        self.table.set(graph);
-        self.sidebar.set(refs);
-        self.sidebar.set_change_count(count);
-        self.changes.set_status(&snapshot.status);
-        self.shown.replace(Some((graph.clone(), refs.clone())));
-        self.refocus();
-        if !self.loaded.replace(true) {
-            self.sidebar.set_git(true);
-            self.arrange();
-        }
-    }
-
-    /// The record of the branch in focus, as the refs say now.
-    fn target_record(&self) -> Option<(RefRecord, GraphData, RefsData)> {
-        let target = self.target.borrow();
-        let (graph, refs) = self.shown.borrow().clone()?;
-        let record = refs.branches.iter().chain(&refs.remotes).find(|record| Some(record.full_name.as_str()) == target.as_deref())?.clone();
-        Some((record, graph, refs))
-    }
-
-    /// Keeps the branch in focus across reads: its commits are planned again, and the focus ends when the branch is gone. A
-    /// branch whose tip is older than the commits loaded waits for them: nothing fades before they are there.
-    fn refocus(&self) {
-        let Some((record, graph, refs)) = self.target_record() else {
-            self.target.take();
-            return self.table.set_focus(None);
-        };
-        if graph.has_more && !graph.rows.iter().any(|row| row.hash == record.hash) {
-            return self.table.set_focus(None);
-        }
-        let plan = plan_focus_for(&graph.rows, &refs, &record);
-        if plan.is_none() {
-            self.target.take();
-        }
-        self.table.set_focus(plan);
-    }
-
-    /// The search for a commit ended without it: a focus that was waiting for it ends too.
-    pub fn give_up(&self, hash: &str) {
-        if self.target_record().is_some_and(|(record, ..)| record.hash == hash) {
-            self.clear_focus();
-        }
-    }
-
-    pub fn focus_on(&self, record: &RefRecord) {
-        self.target.replace(Some(record.full_name.clone()));
-        self.refocus();
-    }
-
-    pub fn clear_focus(&self) {
-        self.target.take();
-        self.table.set_focus(None);
+    /// A folder could not be opened and the window holds nothing else.
+    pub fn fail(&self, name: &str, message: &str) {
+        self.message("dialog-warning-symbolic", "Cannot open this folder", &glib::markup_escape_text(message));
+        self.sync();
+        self.status.set(&status_line::plain(name, ""));
     }
 
     pub fn toast(&self, text: &str) {
         self.toasts.add_toast(adw::Toast::new(text));
-    }
-
-    pub fn fail(&self, name: &str, message: &str) {
-        self.say(name, "");
-        self.message("dialog-warning-symbolic", "Cannot open this folder", &glib::markup_escape_text(message));
     }
 }
