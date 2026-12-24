@@ -6,8 +6,11 @@ use atlas_core::GraphData;
 use atlas_core::focus::BranchFocus;
 use gtk::{gdk, gio, glib};
 
+use super::commit_menu::{self, Commit};
 use super::row_view::{RowView, text};
 use crate::lock::Views;
+use crate::menu;
+use crate::pick::Pick;
 use crate::splice::splice_store;
 use super::{AUTHOR_WIDTH, AVATAR_SIZE, DATE_WIDTH, Entry, HASH_WIDTH, Handler, Item, MAX_WIDTH};
 
@@ -44,6 +47,36 @@ pub struct GraphTable {
     clear_focus: Handler,
     open_changes: Handler,
     lock: Lock,
+    menu: MenuContext,
+}
+
+type Chosen = Rc<RefCell<Option<Rc<dyn Fn(Pick)>>>>;
+
+// What the menu of a commit needs when it opens: the rows, to find the commit by its hash, the branch checked out, and who is told
+// what was chosen.
+#[derive(Clone)]
+struct MenuContext {
+    shown: Rc<RefCell<Vec<Entry>>>,
+    head: Rc<RefCell<Option<String>>>,
+    // The commit chosen for Compare, which the next menu offers to compare with.
+    selected: Rc<RefCell<Option<String>>>,
+    chosen: Chosen,
+    selection: gtk::SingleSelection,
+}
+
+impl MenuContext {
+    // The highlight goes to the row the menu is about, as a press would put it.
+    fn open(&self, parent: &gtk::Widget, hash: &str, at: Option<(f64, f64)>) {
+        let found = self.shown.borrow().iter().enumerate().find_map(|(index, entry)| match entry {
+            Entry::Row(item) if item.row.hash == hash && item.row.wip.is_none() => Some((index, Commit { hash: item.row.hash.clone(), subject: item.row.subject.clone(), is_merge: item.row.parents.len() > 1 })),
+            _ => None,
+        });
+        let (Some((index, commit)), Some(chosen)) = (found, self.chosen.borrow().clone()) else { return };
+        self.selection.set_selected(index as u32);
+        let head = self.head.borrow().clone();
+        let selected = self.selected.borrow().clone();
+        menu::show(parent, commit_menu::sections(&commit, head.as_deref(), selected.as_deref(), parent, chosen), at);
+    }
 }
 
 type Picked = Rc<RefCell<Option<Box<dyn Fn(&str)>>>>;
@@ -80,13 +113,21 @@ impl GraphTable {
         let views: Views<RowView> = Views::default();
         let (show_more, clear_focus, open_changes) = (Handler::default(), Handler::default(), Handler::default());
         let lock = Lock { hash: Rc::default(), views: views.clone(), picked: Rc::default() };
+        let menu = MenuContext { shown: shown.clone(), head: Rc::default(), selected: Rc::default(), chosen: Rc::default(), selection: selection.clone() };
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_setup({
-            let (views, show_more) = (views.clone(), show_more.clone());
+            let (views, show_more, menu) = (views.clone(), show_more.clone(), menu.clone());
             move |_, item| {
                 if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
                     let view = RowView::new(show_more.clone());
                     views.add(&view);
+                    // A right click on a commit opens its menu where the pointer is.
+                    let (weak, menu) = (view.downgrade(), menu.clone());
+                    menu::on_right_click(&view, move |x, y| {
+                        if let Some(view) = weak.upgrade() {
+                            menu.open(view.upcast_ref(), &view.hash(), Some((x, y)));
+                        }
+                    });
                     item.set_child(Some(&view));
                 }
             }
@@ -136,6 +177,25 @@ impl GraphTable {
             }
         });
         column.add_controller(keys);
+        // Menu or Shift+F10 opens the menu of the highlighted commit, at its row.
+        menu::on_menu_key(&list, {
+            let (menu, views, selection) = (menu.clone(), views.clone(), selection.clone());
+            move || {
+                let hash = match menu.shown.borrow().get(selection.selected() as usize) {
+                    Some(Entry::Row(item)) => item.row.hash.clone(),
+                    _ => return,
+                };
+                let row = std::cell::RefCell::new(None);
+                views.each(|view| {
+                    if view.hash() == hash {
+                        row.replace(Some(view.clone()));
+                    }
+                });
+                if let Some(row) = row.take() {
+                    menu.open(row.upcast_ref(), &hash, None);
+                }
+            }
+        });
         list.connect_activate({
             let (shown, open_changes, lock) = (shown.clone(), open_changes.clone(), lock.clone());
             move |_, position| {
@@ -164,7 +224,13 @@ impl GraphTable {
             clear_focus,
             open_changes,
             lock,
+            menu,
         }
+    }
+
+    /// Called with what the user chose in the menu of a commit.
+    pub fn connect_pick(&self, f: impl Fn(Pick) + 'static) {
+        self.menu.chosen.replace(Some(Rc::new(f)));
     }
 
     pub fn widget(&self) -> &gtk::Widget {
@@ -198,6 +264,7 @@ impl GraphTable {
 
     /// Shows these rows. Only the rows that differ from the ones shown are replaced.
     pub fn set(&self, graph: &GraphData) {
+        self.menu.head.replace(graph.head_name.clone());
         let mut items: Vec<Entry> = graph.rows.iter().map(|row| Entry::Row(Box::new(Item { row: row.clone(), lane_count: graph.lane_count }))).collect();
         if graph.has_more {
             items.push(Entry::More);
@@ -251,6 +318,11 @@ impl GraphTable {
             self.selection.set_selected(index as u32);
         }
         true
+    }
+
+    /// The commit chosen for Compare, or None once the comparison has been opened.
+    pub fn set_compare_selected(&self, hash: Option<String>) {
+        self.menu.selected.replace(hash);
     }
 
     /// The branch kept in focus, or None. The rows shown are redrawn at once.

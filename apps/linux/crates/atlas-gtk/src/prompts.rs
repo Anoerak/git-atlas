@@ -2,6 +2,8 @@
 //! text in them comes from git, so it is shown as plain text and never as markup.
 
 use adw::prelude::*;
+use atlas_core::operation::OperationKind;
+use atlas_core::operation_actions::abort_warning;
 use atlas_core::remote_actions::CombineHow;
 
 use crate::window::Ui;
@@ -58,6 +60,15 @@ pub async fn force(ui: &Ui, branch: &str) -> bool {
     dialog.add_response("force", "Force push");
     dialog.set_response_appearance("force", adw::ResponseAppearance::Destructive);
     answer(ui, &dialog).await == "force"
+}
+
+/// Whether to give up a merge, rebase, cherry-pick or revert that git stopped in. What was resolved so far is lost, so it asks.
+pub async fn abort(ui: &Ui, kind: OperationKind) -> bool {
+    let word = kind.name();
+    let dialog = alert(&format!("Abort the {word}?"), abort_warning(kind));
+    dialog.add_response("abort", &format!("Abort {word}"));
+    dialog.set_response_appearance("abort", adw::ResponseAppearance::Destructive);
+    answer(ui, &dialog).await == "abort"
 }
 
 /// A run that stopped: what Git Atlas says about it, and below it what git printed when that is more than one line.

@@ -85,6 +85,13 @@
 .commit-placeholder { font-size: 13px; color: alpha(currentColor, 0.5); }
 .commit-context { font-size: 11px; color: alpha(currentColor, 0.6); }
 .operation-title { font-weight: 600; color: var(--warning-color); }
+.op-step { min-height: 4px; border-radius: 2px; background: alpha(currentColor, 0.14); }
+.op-step.step-done { background: var(--success-color); }
+.op-step.step-now { background: var(--warning-color); }
+.op-step.step-stuck { background: var(--destructive-color); }
+.op-file { min-height: 26px; }
+.op-file-name { font-weight: 600; }
+.op-file-badge { font-size: 10px; font-weight: 700; min-width: 16px; min-height: 16px; border-radius: 4px; color: var(--destructive-color); background: alpha(var(--destructive-color), 0.18); }
 .failure-text { color: var(--destructive-color); }
 .failure-box { border-radius: 8px; background: alpha(currentColor, 0.06); padding: 6px 8px; }
 .failure-output { font-size: 11px; color: alpha(currentColor, 0.7); }
@@ -186,3 +193,8 @@
 .convo-merge-row { padding: 6px 12px; }
 /* The file of the pull request whose patch is open in the panel. */
 
+.merge-banner { padding: 10px; border-radius: 10px; }
+.merge-banner.clean { background: alpha(var(--success-bg-color), 0.14); }
+.merge-banner.warns { background: alpha(var(--warning-bg-color), 0.16); }
+.merge-banner.clean image { color: var(--success-color); }
+.merge-banner.warns image { color: var(--warning-color); }

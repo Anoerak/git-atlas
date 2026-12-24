@@ -3,6 +3,9 @@
 
 use std::rc::Rc;
 
+use atlas_core::operation::OperationKind;
+use atlas_core::operation_actions::{abort_operation, continue_operation};
+use atlas_core::ref_actions::RefAction;
 use atlas_core::worktree_actions::{commit, commit_message, stage, unstage};
 use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
@@ -13,6 +16,10 @@ use crate::changes::Request;
 pub(super) enum Job {
     Stage(Request),
     Commit { message: String, amend: bool },
+    Continue(OperationKind),
+    Abort(OperationKind),
+    /// What a menu of a commit or of a ref asked for.
+    Ref(RefAction),
 }
 
 impl Job {
@@ -22,6 +29,9 @@ impl Job {
             Job::Stage(_) => "Unstaging",
             Job::Commit { amend: true, .. } => "Amending",
             Job::Commit { .. } => "Committing",
+            Job::Continue(_) => "Continuing",
+            Job::Abort(_) => "Aborting",
+            Job::Ref(action) => action.label(),
         }
     }
 
@@ -30,6 +40,9 @@ impl Job {
             Job::Stage(request) if request.stage => Ok(stage(git, &request.paths)?),
             Job::Stage(request) => Ok(unstage(git, &request.paths)?),
             Job::Commit { message, amend } => commit(git, message, *amend),
+            Job::Continue(kind) => continue_operation(git, *kind),
+            Job::Abort(kind) => abort_operation(git, *kind),
+            Job::Ref(action) => action.run(git),
         }
     }
 }
@@ -37,6 +50,16 @@ impl Job {
 pub(super) fn enqueue(live: &Rc<Live>, job: Job) {
     live.jobs.borrow_mut().push_back(job);
     pump(live);
+}
+
+/// Gives up a stopped operation once the user has said yes to the question.
+pub(super) fn abort(live: &Rc<Live>, kind: OperationKind) {
+    let live = live.clone();
+    glib::spawn_future_local(async move {
+        if crate::prompts::abort(&live.ui, kind).await && !live.cancel.is_cancelled() {
+            enqueue(&live, Job::Abort(kind));
+        }
+    });
 }
 
 pub(super) fn pump(live: &Rc<Live>) {
@@ -56,7 +79,12 @@ pub(super) fn pump(live: &Rc<Live>) {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
         let committing = match &job {
             Job::Commit { message, .. } => Some(message.clone()),
-            Job::Stage(_) => None,
+            Job::Stage(_) | Job::Continue(_) | Job::Abort(_) | Job::Ref(_) => None,
+        };
+        // A menu of the graph or the sidebar runs while the Changes page, where the note is, is not shown: its failure is also said in a dialog.
+        let noun = match &job {
+            Job::Ref(action) => Some(action.noun()),
+            _ => None,
         };
         let done = gio::spawn_blocking(move || job.run(&Git::new(root).with_cancel(cancel))).await;
         live.working.set(false);
@@ -73,6 +101,9 @@ pub(super) fn pump(live: &Rc<Live>) {
                 live.failure.replace(Some(super::remote::short_failure(&error.message())));
                 crate::feed::poke();
                 commit_box.set_failure(Some((&error.message(), error.output().as_deref())));
+                if let Some(noun) = noun {
+                    crate::prompts::failed(&live.ui, &format!("{noun} did not finish"), &error.message(), error.output().as_deref());
+                }
             }
         }
         if live.jobs.borrow().is_empty() {

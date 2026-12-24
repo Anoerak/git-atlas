@@ -248,6 +248,14 @@ impl Ui {
                 }
             }
         });
+        ui.sidebar.connect_pick({
+            let weak = ui.downgrade();
+            move |pick| {
+                if let Some(view) = weak.upgrade().and_then(|ui| ui.current()) {
+                    crate::live::pick(view.live_id(), pick.clone());
+                }
+            }
+        });
         ui.sidebar.connect_focus({
             let weak = ui.downgrade();
             move |record| {
@@ -264,14 +272,17 @@ impl Ui {
                 .activate(move |_: &adw::ApplicationWindow, _, _| {
                     if let Some(ui) = weak.upgrade() {
                         ui.go(place);
-                        if place == Place::Inbox {
-                            ui.pulls.focus_inbox();
+                        match (place, ui.current()) {
+                            (Place::Inbox, _) => ui.pulls.focus_inbox(),
+                            (Place::Compare, Some(view)) => crate::panels::focus_soon(Rc::new(move || view.compare.focus())),
+                            (Place::Search, Some(view)) => crate::panels::focus_soon(Rc::new(move || view.search.focus())),
+                            _ => {}
                         }
                     }
                 })
                 .build()
         };
-        ui.window.add_action_entries([go("go-needs-you", Place::Pulls(PullsScope::NeedsYou)), go("go-inbox", Place::Inbox), go("go-graph", Place::Graph), go("go-changes", Place::Changes)]);
+        ui.window.add_action_entries([go("go-needs-you", Place::Pulls(PullsScope::NeedsYou)), go("go-inbox", Place::Inbox), go("go-graph", Place::Graph), go("go-changes", Place::Changes), go("go-compare", Place::Compare), go("go-search", Place::Search)]);
         // A click on a notice: the pull request in the list that holds it, or its page on GitHub when no list does (it was merged).
         let show_pull = gio::ActionEntry::builder("show-pull")
             .parameter_type(Some(glib::VariantTy::STRING))
@@ -513,8 +524,8 @@ impl Ui {
         let title = match self.place.get() {
             Place::Pulls(_) => "Pull requests",
             Place::Inbox => "Inbox",
-            Place::Graph | Place::Changes if name.is_empty() => "Git Atlas",
-            Place::Graph | Place::Changes => name.as_str(),
+            Place::Graph | Place::Changes | Place::Compare | Place::Search if name.is_empty() => "Git Atlas",
+            Place::Graph | Place::Changes | Place::Compare | Place::Search => name.as_str(),
         };
         self.window.set_title(Some(title));
     }

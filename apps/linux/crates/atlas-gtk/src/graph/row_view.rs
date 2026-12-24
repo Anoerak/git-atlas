@@ -202,6 +202,11 @@ impl RowView {
         self.apply_focus(focus);
     }
 
+    /// The hash of the commit the row shows; empty for the uncommitted row and for the button that reads more.
+    pub(super) fn hash(&self) -> String {
+        self.imp().hash_of_row.borrow().clone()
+    }
+
     /// The row of the locked commit keeps a border.
     pub(super) fn mark_locked(&self, locked: Option<&str>) {
         let hash = self.imp().hash_of_row.borrow();

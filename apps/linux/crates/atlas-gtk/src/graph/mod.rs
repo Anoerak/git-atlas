@@ -1,5 +1,6 @@
 //! The graph table: a header and a list of rows, each with its lanes drawn.
 
+mod commit_menu;
 mod lane_cell;
 mod page;
 mod row_view;
