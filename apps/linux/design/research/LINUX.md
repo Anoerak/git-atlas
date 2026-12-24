@@ -59,7 +59,8 @@ check script asked: a Secret Service runs on his machine (1b).
 | Shell | `quickshell -n -p /usr/share/omarchy/shell` is running (quickshell 0.3.2, qt6-base 6.12.1). The shell's source sits in `/usr/share/omarchy/shell`, so the plugin interface can be read there. |
 | Toolkits | gtk4 4.24.2, libadwaita 1.10.0 (the same as the container), gtk4-layer-shell 1.3.0, libsecret 0.21.8.2, gnome-keyring 51.1 and libnotify 0.8.9 are installed. |
 | Notifications | `org.freedesktop.Notifications` is on the session bus, so libnotify and `notify-send` have a daemon. Its owner is the `quickshell` process, the shell's own daemon (checked 2026-12-23 with `busctl --user status`); it lists the capabilities `actions`, `body`, `body-markup`, `body-hyperlinks`, `persistence` and `icon-static`. |
-| Tray | `org.kde.StatusNotifierWatcher` is there and a StatusNotifierHost is owned by the quickshell process: a tray icon (StatusNotifierItem) will show in the bar. |
+| Tray | `org.kde.StatusNotifierWatcher` is there and a StatusNotifierHost is owned by the quickshell process: a tray icon (StatusNotifierItem) will show in the bar. Checked 2026-12-24 with Quickshell 0.3.2's own `SystemTray` as the host, on a private bus: an item the app registered with `RegisterStatusNotifierItem` appeared with its id, title, status, tooltip and `com.canonical.dbusmenu` menu, and `Activate`, `SecondaryActivate` and a menu click reached the app. Not checked: Omarchy's real bar drawing it, Waybar, Plasma, GNOME with the AppIndicator extension. |
+| Plasma and GNOME widgets | Not on this machine: no `plasmashell`, `kpackagetool6`, `gnome-shell`, `gjs` or `gnome-extensions`, and none of the `org.kde.plasma*` QML modules (2026-12-24). Only `node` and `qml6` exist, so the Plasma widget is loaded over stand-in modules and the GNOME extension is parsed, not run. |
 | Secrets | `org.freedesktop.secrets`, `org.gnome.keyring` and `org.freedesktop.impl.portal.Secret` are on the bus: a Secret Service exists, so tokens go to libsecret. Whether it is unlocked at login was not checked. |
 | Theme | gsettings `color-scheme` is `prefer-dark`, `gtk-theme` `Adwaita-dark`, `icon-theme` `Adwaita`: a libadwaita window comes up dark with no work. A theme switch does change them: `omarchy-theme-set-gnome` sets them from the theme's mode (read in the script, section 1c, not run). `~/.config/omarchy/hooks/theme-set.d` holds the hooks; each gets the theme slug as `$1` (read in `omarchy-hook`). |
 | Plugins | `~/.config/omarchy/plugins` holds one plugin; `shell.json`, `themed` and `themes` exist next to it. |
@@ -86,7 +87,7 @@ check script asked: a Secret Service runs on his machine (1b).
 
 Still open: whether the keyring is unlocked at login, the real `KeyboardPanel` under our card (placement, keyboard focus, width), and how a
 widget for the other desktops (Plasma, GNOME Shell) would read the same feed. The plugin kit itself is read, and an Omarchy update can
-rename what it uses.
+rename what it uses. Those two widgets are written now (L4 step 4.5) and have not run on Plasma or GNOME.
 
 ## 1c. The theme, read in `/usr/share/omarchy` and `~/.local/state/omarchy` (2026-12-22)
 
