@@ -14,6 +14,7 @@ const GRAPH: &str = "graph";
 const CHANGES: &str = "changes";
 const DIFF: &str = "diff";
 const WINDOW: &str = "window";
+const GIT: &str = "git";
 const GITHUB: &str = "github";
 const NOTIFICATIONS: &str = "notifications";
 const ACTIVITIES: &str = "activities";
@@ -50,6 +51,8 @@ pub struct Prefs {
     pub pull_details: bool,
     // The sidebar leaves out the branches that are merged into the one checked out.
     pub hide_merged: bool,
+    // Whether a branch rewritten here may be pushed over its remote copy, with a lease. Off until the user turns it on.
+    pub allow_force_push: bool,
     // The host the token belongs to, as typed; empty means github.com.
     pub github_host: String,
     // The client ID of an OAuth app with the device flow on, for signing in with the browser; empty means that is not offered.
@@ -82,6 +85,7 @@ impl Default for Prefs {
             commit_details: true,
             pull_details: true,
             hide_merged: false,
+            allow_force_push: false,
             github_host: String::new(),
             github_client_id: String::new(),
             pulls_refresh: PULLS_REFRESH_DEFAULT,
@@ -120,6 +124,7 @@ pub fn read(path: &Path) -> Prefs {
         commit_details: flag(WINDOW, "commit_details", defaults.commit_details),
         pull_details: flag(WINDOW, "pull_details", defaults.pull_details),
         hide_merged: flag(WINDOW, "hide_merged", defaults.hide_merged),
+        allow_force_push: flag(GIT, "allow_force_push", defaults.allow_force_push),
         github_host: keys.string(GITHUB, "host").map(|text| text.trim().to_string()).unwrap_or_default(),
         github_client_id: keys.string(GITHUB, "client_id").map(|text| text.trim().to_string()).unwrap_or_default(),
         pulls_refresh: keys.integer(GITHUB, "pulls_refresh").map_or(defaults.pulls_refresh, |seconds| clamp_pulls_refresh(i64::from(seconds))),
@@ -148,6 +153,7 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     keys.set_boolean(WINDOW, "commit_details", prefs.commit_details);
     keys.set_boolean(WINDOW, "pull_details", prefs.pull_details);
     keys.set_boolean(WINDOW, "hide_merged", prefs.hide_merged);
+    keys.set_boolean(GIT, "allow_force_push", prefs.allow_force_push);
     if prefs.github_host.is_empty() {
         let _ = keys.remove_key(GITHUB, "host");
     } else {
@@ -218,6 +224,7 @@ mod tests {
             commit_details: false,
             pull_details: false,
             hide_merged: true,
+            allow_force_push: true,
             github_host: "ghe.example.com".into(),
             github_client_id: "Iv1.abc".into(),
             pulls_refresh: 600,
