@@ -47,10 +47,23 @@ fn changes_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
     group
 }
 
+fn sync_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder().title("Pull and push").build();
+    group.add(&switch(
+        "Allow force push (with lease)",
+        "After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch.",
+        settings.allow_force_push(),
+        { let s = settings.clone(); move |on| s.set_allow_force_push(on) },
+        persist,
+    ));
+    group
+}
+
 pub fn page(dialog: &adw::Dialog, settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::new();
     page.add(&diff::group(dialog, settings, persist));
     page.add(&graph_group(settings, persist));
     page.add(&changes_group(settings, persist));
+    page.add(&sync_group(settings, persist));
     page
 }

@@ -86,6 +86,9 @@ mod imp {
         // Whether the sidebar leaves out the branches that are merged into the one checked out.
         #[property(name = "hide-merged", get, set = Self::set_hide_merged, explicit_notify)]
         pub hide_merged: Cell<bool>,
+        // Whether a branch rewritten here may be force pushed, with a lease.
+        #[property(name = "allow-force-push", get, set = Self::set_allow_force_push, explicit_notify)]
+        pub allow_force_push: Cell<bool>,
         // The host the saved token belongs to; empty text is github.com. The token itself is in the Secret Service, never here.
         #[property(name = "github-host", get, set = Self::set_github_host, explicit_notify)]
         pub github_host: RefCell<String>,
@@ -125,6 +128,7 @@ mod imp {
                 diff_removed_dark: RefCell::default(),
                 commit_details: Cell::new(defaults.commit_details),
                 hide_merged: Cell::new(defaults.hide_merged),
+                allow_force_push: Cell::new(defaults.allow_force_push),
                 pull_details: Cell::new(defaults.pull_details),
                 github_host: RefCell::default(),
                 github_client_id: RefCell::default(),
@@ -258,6 +262,10 @@ mod imp {
             self.assign(&self.hide_merged, value, "hide-merged");
         }
 
+        fn set_allow_force_push(&self, value: bool) {
+            self.assign(&self.allow_force_push, value, "allow-force-push");
+        }
+
         fn set_pull_details(&self, value: bool) {
             self.assign(&self.pull_details, value, "pull-details");
         }
@@ -306,6 +314,7 @@ impl Settings {
         settings.set_commit_details(prefs.commit_details);
         settings.set_pull_details(prefs.pull_details);
         settings.set_hide_merged(prefs.hide_merged);
+        settings.set_allow_force_push(prefs.allow_force_push);
         settings.set_github_host(prefs.github_host);
         settings.set_github_client_id(prefs.github_client_id);
         settings.set_pulls_refresh(prefs.pulls_refresh);
@@ -345,6 +354,7 @@ impl Settings {
             commit_details: self.commit_details(),
             pull_details: self.pull_details(),
             hide_merged: self.hide_merged(),
+            allow_force_push: self.allow_force_push(),
             github_host: self.github_host(),
             github_client_id: self.github_client_id(),
             pulls_refresh: self.pulls_refresh(),
@@ -539,6 +549,10 @@ mod tests {
         settings.set_hide_merged(true);
         settings.save().expect("saved");
         assert!(Settings::open(&path).hide_merged(), "and the choice is remembered");
+        assert!(!settings.allow_force_push(), "a force push is off at first");
+        settings.set_allow_force_push(true);
+        settings.save().expect("saved");
+        assert!(Settings::open(&path).allow_force_push(), "and the choice is remembered");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 
