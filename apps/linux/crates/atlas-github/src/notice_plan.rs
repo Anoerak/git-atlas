@@ -5,6 +5,7 @@
 use atlas_core::operation::OperationKind;
 
 use crate::notice_events::NoticeEvent;
+use crate::hosts::open_on;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Level {
@@ -52,7 +53,7 @@ impl Target {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Action {
     pub id: &'static str,
-    pub title: &'static str,
+    pub title: String,
     pub target: Target,
 }
 
@@ -102,8 +103,8 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
                 level: Level::TimeSensitive,
                 open: Target::Changes(repo_path.clone()),
                 actions: vec![
-                    Action { id: "editor", title: "Open in VS Code", target: Target::Editor(repo_path.clone()) },
-                    Action { id: "graph", title: "Show in graph", target: Target::Graph(repo_path.clone()) },
+                    Action { id: "editor", title: "Open in VS Code".into(), target: Target::Editor(repo_path.clone()) },
+                    Action { id: "graph", title: "Show in graph".into(), target: Target::Graph(repo_path.clone()) },
                 ],
             }
         }
@@ -114,8 +115,8 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
             level: Level::Active,
             open: Target::Pull(pr.url.clone()),
             actions: vec![
-                Action { id: "open", title: "Open", target: Target::Pull(pr.url.clone()) },
-                Action { id: "web", title: "Open on GitHub", target: Target::Web(pr.url.clone()) },
+                Action { id: "open", title: "Open".into(), target: Target::Pull(pr.url.clone()) },
+                Action { id: "web", title: open_on(), target: Target::Web(pr.url.clone()) },
             ],
         },
         NoticeEvent::ChecksFailed(pr) => {
@@ -129,7 +130,7 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
                 body: format!("{}: {how}", short_repo(&pr.repo)),
                 level: Level::Active,
                 open: Target::Pull(pr.url.clone()),
-                actions: vec![Action { id: "checks", title: "Open checks", target: Target::Web(format!("{}/checks", pr.url)) }],
+                actions: vec![Action { id: "checks", title: "Open checks".into(), target: Target::Web(format!("{}/checks", pr.url)) }],
             }
         }
         // Never delivered (the notch shows it for a few seconds), but the plan is what a settings preview or a test can read.
@@ -212,7 +213,7 @@ mod tests {
         assert_eq!(plan.level, Level::TimeSensitive);
         assert_eq!(plan.title, "Rebase stopped on a conflict");
         assert_eq!(plan.body, "feature/x in harbor-api. 2 files in conflict at step 2 of 4.");
-        assert_eq!(plan.actions.iter().map(|action| action.title).collect::<Vec<_>>(), ["Open in VS Code", "Show in graph"]);
+        assert_eq!(plan.actions.iter().map(|action| action.title.as_str()).collect::<Vec<_>>(), ["Open in VS Code", "Show in graph"]);
         assert!(plan.actions.iter().all(|action| !action.title.to_lowercase().contains("abort") && !action.title.to_lowercase().contains("merge")));
         assert_eq!(plan.open, Target::Changes("/r".into()));
         assert_eq!(plan.id, "operation:/r");
@@ -237,7 +238,7 @@ mod tests {
         let plan = plan_for(&NoticeEvent::ReviewRequested(pull(231, ChecksState::Success)));
         assert_eq!((plan.level, plan.title.as_str(), plan.body.as_str()), (Level::Active, "devon requested your review", "r #231: Title 231"));
         assert_eq!(plan.open, Target::Pull("https://github.com/o/r/pull/231".into()));
-        assert_eq!(plan.actions.iter().map(|action| action.title).collect::<Vec<_>>(), ["Open", "Open on GitHub"]);
+        assert_eq!(plan.actions.iter().map(|action| action.title.as_str()).collect::<Vec<_>>(), ["Open", "Open on GitHub"]);
         assert_eq!(plan.actions[1].target, Target::Web("https://github.com/o/r/pull/231".into()));
     }
 
