@@ -6,6 +6,7 @@ use atlas_core::status::{ChangeStatus, FileChange};
 use serde_json::Value;
 
 use crate::json::Lenient;
+use crate::hosts::service;
 
 /// A hundred files a page, up to this many pages. GitHub returns at most 3000 files for a pull request.
 pub const MAX_PATCH_PAGES: usize = 5;
@@ -62,14 +63,12 @@ impl PullFilePatch {
             let mut empty = FileDiff::new(&self.path, self.old_path.clone());
             empty.additions = self.additions;
             empty.deletions = self.deletions;
-            empty.note = Some(
-                if self.additions + self.deletions == 0 {
-                    "This file has no line changes, or it is binary."
-                } else {
-                    "GitHub does not send the diff of this file, because it is too large. Open the pull request on GitHub to see it."
-                }
-                .into(),
-            );
+            empty.note = Some(if self.additions + self.deletions == 0 {
+                "This file has no line changes, or it is binary.".to_string()
+            } else {
+                let service = service();
+                format!("{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it.")
+            });
             return empty;
         };
         let mut parsed = parse_diff(patch, &self.path, self.old_path.as_deref(), MAX_DIFF_LINES);

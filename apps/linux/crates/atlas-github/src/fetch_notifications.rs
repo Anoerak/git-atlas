@@ -46,7 +46,7 @@ pub fn poll_notifications(client: &Client, etag: Option<&str>) -> Result<Poll, G
 }
 
 // Like encodeURIComponent: a slash in an id must not become a path separator.
-fn escaped(text: &str) -> String {
+pub(crate) fn escaped(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for byte in text.bytes() {
         if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {

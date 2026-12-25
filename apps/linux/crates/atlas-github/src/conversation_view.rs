@@ -4,6 +4,7 @@ use crate::html_body::{Body, parse_body};
 use crate::pull_conversation::{ConversationComment, PullConversation, PullReview, ReviewThread, ReviewVerdict};
 use crate::pull_detail::{CheckItem, CheckStatus, Lifecycle};
 use crate::pull_request::{MergeableState, ReviewState};
+use crate::hosts::service;
 
 /// A conversation with each of its `bodyHTML` already read into blocks, so that the window does no parsing. `comments`, `reviews` and `threads`
 /// run in the order of the same lists in `conversation`, and each thread has one body for each of its comments.
@@ -58,7 +59,7 @@ pub fn hidden_note(conversation: &PullConversation) -> Option<String> {
     let hidden = (conversation.comment_count - conversation.comments.len() as i64).max(0)
         + (conversation.review_count - conversation.reviews.len() as i64).max(0)
         + (conversation.thread_count - conversation.threads.len() as i64).max(0);
-    (hidden > 0).then(|| format!("{hidden} more {} on GitHub.", if hidden == 1 { "item is" } else { "items are" }))
+    (hidden > 0).then(|| format!("{hidden} more {} on {}.", if hidden == 1 { "item is" } else { "items are" }, service()))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
