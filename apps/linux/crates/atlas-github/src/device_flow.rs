@@ -16,6 +16,14 @@ use crate::hosts::service;
 /// The scopes the app reads with, as for a classic token.
 pub const SCOPE: &str = "repo read:org";
 
+/// What reading and changing the projects of a pull request needs on top of it. Asked for only when the person turns it on, because
+/// it lets the token read and change their projects and not only their repositories.
+pub const PROJECT_SCOPE: &str = "project";
+
+pub fn scope(projects: bool) -> String {
+    if projects { format!("{SCOPE} {PROJECT_SCOPE}") } else { SCOPE.to_string() }
+}
+
 /// The code to type on GitHub and where to type it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeviceCode {

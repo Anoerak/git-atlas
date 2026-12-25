@@ -14,13 +14,20 @@ pub struct Request {
     pub paths: Vec<String>,
 }
 
-/// What a row's button was pressed for; the page turns it into a request from the status it holds.
+/// What a row's button or menu entry was pressed for; the page turns it into a request from the status it holds.
+/// A folder is named by its path with the trailing slash, as the tree gives it.
 #[derive(Clone)]
 pub enum Ask {
     File(ChangeGroup, FileChange),
     Group(ChangeGroup),
+    Folder(ChangeGroup, String),
     DiscardFile(ChangeGroup, FileChange),
     DiscardGroup(ChangeGroup),
+    DiscardFolder(ChangeGroup, String),
+    /// Opens a closed folder and closes an open one.
+    Fold(ChangeGroup, String),
+    /// Closes every folder (true) or opens every folder (false), in each group.
+    FoldAll(bool),
 }
 
 pub type Callback = Rc<RefCell<Option<Box<dyn Fn(Ask)>>>>;
@@ -47,6 +54,11 @@ pub fn all(group: ChangeGroup, files: &[FileChange]) -> Option<Request> {
         ChangeGroup::Staged => Some(Request { stage: false, paths: files.iter().flat_map(unstage_paths).collect() }),
         ChangeGroup::Changed | ChangeGroup::Untracked => Some(Request { stage: true, paths: files.iter().map(|file| file.path.clone()).collect() }),
     }
+}
+
+/// The files of a group that are inside a folder, at any depth.
+pub fn in_folder(files: &[FileChange], dir: &str) -> Vec<FileChange> {
+    files.iter().filter(|file| file.path.starts_with(dir)).cloned().collect()
 }
 
 /// S stages and U unstages the selected file; the key that matches where it already is does nothing.
@@ -111,6 +123,16 @@ mod tests {
         assert_eq!(changed.iter().map(|target| (target.path.as_str(), target.untracked)).collect::<Vec<_>>(), [("a", false), ("b", false)]);
         assert!(discard_targets(ChangeGroup::Untracked, &files).iter().all(|target| target.untracked));
         assert!(can_discard(ChangeGroup::Changed) && !can_discard(ChangeGroup::Staged));
+    }
+
+    #[test]
+    fn a_folder_takes_the_files_below_it_and_not_a_sibling_that_starts_with_the_same_letters() {
+        let files = [file("src/a.rs", None), file("src/deep/b.rs", None), file("src2/c.rs", None), file("z.rs", None)];
+        let inside: Vec<String> = in_folder(&files, "src/").into_iter().map(|f| f.path).collect();
+        assert_eq!(inside, ["src/a.rs", "src/deep/b.rs"]);
+        assert_eq!(all(ChangeGroup::Changed, &in_folder(&files, "src/deep/")).unwrap().paths, ["src/deep/b.rs"]);
+        assert_eq!(discard_targets(ChangeGroup::Untracked, &in_folder(&files, "src/")).len(), 2);
+        assert!(in_folder(&files, "nothing/").is_empty());
     }
 
     #[test]

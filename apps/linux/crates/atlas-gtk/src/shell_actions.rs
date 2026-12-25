@@ -71,6 +71,9 @@ pub fn register(ctx: &Ctx) {
             }
         })
         .build();
+    let quiet_hour = gio::ActionEntry::builder("quiet-hour")
+        .activate(|_: &adw::Application, _, _| crate::notices::quiet::toggle())
+        .build();
     let open_repository = gio::ActionEntry::builder("open-repository")
         .activate({
             let ctx = ctx.clone();
@@ -87,5 +90,5 @@ pub fn register(ctx: &Ctx) {
             })
             .build()
     };
-    ctx.app.add_action_entries([stage, commit, operation("continue-operation", false), operation("abort-operation", true), thread, open_settings, open_repository, page("open-pulls", "go-needs-you"), page("open-inbox", "go-inbox")]);
+    ctx.app.add_action_entries([stage, commit, operation("continue-operation", false), operation("abort-operation", true), thread, open_settings, quiet_hour, open_repository, page("open-pulls", "go-needs-you"), page("open-inbox", "go-inbox")]);
 }

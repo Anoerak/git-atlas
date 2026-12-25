@@ -7,6 +7,7 @@ use gtk::glib;
 use gtk::prelude::*;
 
 use crate::menu::{self, Item, Sections};
+use crate::i18n::tr;
 use crate::pick::Pick;
 
 pub fn sections(pin: &Pin, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)>) -> Sections {
@@ -16,14 +17,14 @@ pub fn sections(pin: &Pin, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)>) -> Sect
     };
     let copy = {
         let (parent, text): (glib::WeakRef<gtk::Widget>, String) = (parent.downgrade(), pin.hash.clone());
-        Item::new("Copy Commit Hash", move || {
+        Item::new(tr("Copy Commit Hash"), move || {
             if let Some(parent) = parent.upgrade() {
                 menu::copy(&parent, &text);
             }
         })
     };
     vec![
-        vec![item("Edit Note…", Pick::EditPinNote { hash: pin.hash.clone() }).into(), item("Unpin Commit", Pick::UnpinCommit { hash: pin.hash.clone() }).into()],
+        vec![item(&tr("Edit Note…"), Pick::EditPinNote { hash: pin.hash.clone() }).into(), item(&tr("Unpin Commit"), Pick::UnpinCommit { hash: pin.hash.clone() }).into()],
         vec![copy.into()],
     ]
 }

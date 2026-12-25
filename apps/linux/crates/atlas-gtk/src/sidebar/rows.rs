@@ -6,6 +6,7 @@ use atlas_core::stash::StashRecord;
 use gtk::prelude::*;
 
 use crate::icons;
+use crate::i18n::tr;
 
 fn label(text: &str, classes: &[&str]) -> gtk::Label {
     let label = gtk::Label::builder().label(text).xalign(0.0).build();
@@ -66,7 +67,7 @@ pub fn ref_row(record: &RefRecord, shown: &str, indent: i32) -> gtk::Box {
         row.append(&label(&format!("\u{2193}{}", record.behind), &["warning", "sync"]));
     }
     if record.merged && !record.current {
-        row.append(&label("merged", &["merged"]));
+        row.append(&label(&tr("merged"), &["merged"]));
     }
     row
 }
@@ -87,12 +88,16 @@ pub fn folder_row(folder: &str, path: &str, indent: i32, leaves: usize, open: bo
     (row, arrow)
 }
 
+fn eye_text(visible: bool) -> String {
+    if visible { tr("Hide the branch from the graph") } else { tr("Show the branch in the graph") }
+}
+
 /// The eye at the end of a branch: it hides the branch from the graph, or shows it again. It is seen when the pointer is on the row,
 /// when it has the keyboard, and always while the branch is hidden.
 pub fn eye(visible: bool, press: impl Fn() + 'static) -> gtk::Button {
     let button = gtk::Button::builder()
         .icon_name(if visible { "view-reveal-symbolic" } else { "view-conceal-symbolic" })
-        .tooltip_text(if visible { "Hide the branch from the graph" } else { "Show the branch in the graph" })
+        .tooltip_text(eye_text(visible))
         .valign(gtk::Align::Center)
         .focus_on_click(false)
         .css_classes(["flat", "circular", "eye"])
@@ -100,7 +105,7 @@ pub fn eye(visible: bool, press: impl Fn() + 'static) -> gtk::Button {
     if !visible {
         button.add_css_class("off");
     }
-    button.update_property(&[gtk::accessible::Property::Label(if visible { "Hide the branch from the graph" } else { "Show the branch in the graph" })]);
+    button.update_property(&[gtk::accessible::Property::Label(&eye_text(visible))]);
     button.connect_clicked(move |_| press());
     button
 }

@@ -5,6 +5,7 @@
 //! colours file in the format of an Omarchy theme and decides light or dark itself.
 
 use super::{AUTOMATIC, Look};
+use crate::i18n::n_;
 use crate::theme::{Sheets, Source};
 
 const GNOME_CSS: &str = include_str!("../../looks/gnome.css");
@@ -36,37 +37,37 @@ pub fn all() -> Vec<Look> {
     vec![
         Look {
             id: AUTOMATIC.into(),
-            name: "Automatic".into(),
-            about: "The Omarchy theme when there is one, else the system's light or dark".into(),
+            name: n_("Automatic").into(),
+            about: n_("The Omarchy theme when there is one, else the system's light or dark").into(),
             source: Source::Omarchy,
             sheets: Sheets::default(),
         },
-        desktop("gnome", "GNOME", "libadwaita's own accent and status colours, on the system's light or dark", gnome(), GNOME_DARK_CSS),
+        desktop("gnome", "GNOME", n_("libadwaita's own accent and status colours, on the system's light or dark"), gnome(), GNOME_DARK_CSS),
         desktop(
             "fedora",
             "Fedora",
-            "The blue of the Fedora logo, on the GNOME look, with its dark blue in the header bar when the system is dark",
+            n_("The blue of the Fedora logo, on the GNOME look, with its dark blue in the header bar when the system is dark"),
             format!("{}{}", gnome(), FEDORA_CSS),
             &format!("{GNOME_DARK_CSS}{FEDORA_DARK_CSS}"),
         ),
         desktop(
             "bazzite",
             "Bazzite",
-            "The blue to violet of the Bazzite logo, the violet as the accent, on the system's light or dark",
+            n_("The blue to violet of the Bazzite logo, the violet as the accent, on the system's light or dark"),
             BAZZITE_CSS.into(),
             BAZZITE_DARK_CSS,
         ),
         desktop(
             "windows",
             "Windows",
-            "Flat greys, a blue accent and Fluent's corner radii of 4 and 8 pixels, on the system's light or dark",
+            n_("Flat greys, a blue accent and Fluent's corner radii of 4 and 8 pixels, on the system's light or dark"),
             WINDOWS_CSS.into(),
             WINDOWS_DARK_CSS,
         ),
-        palette("catppuccin-mocha", "Catppuccin Mocha", "Soft dark, with a pastel blue accent", CATPPUCCIN_MOCHA),
-        palette("catppuccin-latte", "Catppuccin Latte", "The light flavour of Catppuccin", CATPPUCCIN_LATTE),
-        palette("nord", "Nord", "Cool arctic blues and greys, dark", NORD),
-        palette("dracula", "Dracula", "Dark purple with a violet accent", DRACULA),
-        palette("gruvbox", "Gruvbox", "Warm dark browns with an orange accent", GRUVBOX),
+        palette("catppuccin-mocha", "Catppuccin Mocha", n_("Soft dark, with a pastel blue accent"), CATPPUCCIN_MOCHA),
+        palette("catppuccin-latte", "Catppuccin Latte", n_("The light flavour of Catppuccin"), CATPPUCCIN_LATTE),
+        palette("nord", "Nord", n_("Cool arctic blues and greys, dark"), NORD),
+        palette("dracula", "Dracula", n_("Dark purple with a violet accent"), DRACULA),
+        palette("gruvbox", "Gruvbox", n_("Warm dark browns with an orange accent"), GRUVBOX),
     ]
 }

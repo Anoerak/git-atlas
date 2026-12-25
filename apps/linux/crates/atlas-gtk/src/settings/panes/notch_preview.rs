@@ -10,6 +10,7 @@ use adw::prelude::*;
 use gtk::glib;
 
 use super::notch_sample::{self, Bar, Sample};
+use crate::i18n::tr;
 use crate::icon_variants;
 use crate::settings::Settings;
 
@@ -96,7 +97,7 @@ impl State {
         clear(&self.strip);
         let middle = gtk::Box::builder().hexpand(true).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
         match &bar {
-            Bar::Hidden => middle.append(&gtk::Label::builder().label("The bar widget is off").css_classes(["dim-label"]).build()),
+            Bar::Hidden => middle.append(&gtk::Label::builder().label(tr("The bar widget is off")).css_classes(["dim-label"]).build()),
             Bar::Rest => middle.append(&rest_widget()),
             Bar::Pill { left, right } => middle.append(&pill(left, *right)),
         }
@@ -172,11 +173,11 @@ impl State {
 
 pub fn group(settings: &Settings) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
-        .title("Preview")
-        .description("The bar with the choices below, going through sample activities. The real widget draws them in the font and colours of the bar.")
+        .title(tr("Preview"))
+        .description(tr("The bar with the choices below, going through sample activities. The real widget draws them in the font and colours of the bar."))
         .build();
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
-    column.update_property(&[gtk::accessible::Property::Label("Preview of the bar widget")]);
+    column.update_property(&[gtk::accessible::Property::Label(&tr("Preview of the bar widget"))]);
     let strip = gtk::Box::builder().css_classes(["notch-strip"]).build();
     let banner = gtk::Box::builder().spacing(10).css_classes(["notch-banner"]).build();
     column.append(&strip);

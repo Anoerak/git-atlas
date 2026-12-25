@@ -35,6 +35,18 @@ pub enum Pick {
     PinCommit { hash: String, subject: String },
     UnpinCommit { hash: String },
     EditPinNote { hash: String },
+    /// A pull request from this local branch, opened on the host.
+    OpenPullRequest { name: String },
     /// The eye on a branch: hides it from the graph, or shows it again.
     ToggleBranch { name: String },
+    /// The branch that is checked out, replayed on top of `onto`; `name` is how the question shows it.
+    Rebase { onto: String, name: String },
+    /// A local branch moved to a commit: a dialog says what that does before anything moves.
+    MoveBranchHere { branch: String, hash: String },
+    /// A commit put on another local branch on a copy, after a dialog that shows the result.
+    PickOnto { hash: String, target: String },
+    /// Where a commit went, read-only.
+    WhereWent { hash: String },
+    /// The commits of a ref up to the branch that is checked out, as Markdown.
+    ReleaseNotes { from: String },
 }

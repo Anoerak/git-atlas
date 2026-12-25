@@ -1,0 +1,362 @@
+//! Running an assistant: the command line tool of a service the person has signed in to (Claude, OpenAI, Gemini or Copilot), or a command
+//! of their own that reads the prompt on its standard input and prints the answer. One run per prompt, in an empty folder of its own that
+//! is deleted afterwards, so that no file of a repository is in reach. Nothing here talks to a service: the tool does.
+
+use std::fs;
+use std::os::unix::fs::DirBuilderExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Duration;
+
+use crate::assist_tools::{ARGUMENT_LIMIT, call};
+pub use crate::assist_tools::Provider;
+use crate::cancel::CancelToken;
+use crate::git_error::Failure;
+use crate::process::execute;
+
+pub const TIMEOUT: Duration = Duration::from_secs(120);
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AssistConfig {
+    pub provider: Provider,
+    /// The path of the provider's tool; empty looks for it.
+    pub tool_path: String,
+    pub model: String,
+    /// The command of "Other": a program and its arguments, as words.
+    pub command: String,
+}
+
+impl AssistConfig {
+    /// Who gets the text, short enough for the heading of the question before it is sent.
+    pub fn who(&self) -> &'static str {
+        match self.provider {
+            Provider::Copilot => "a GitHub Copilot model",
+            Provider::Claude => "a Claude model",
+            Provider::OpenAi => "an OpenAI model",
+            Provider::Gemini => "a Gemini model",
+            Provider::Custom => "the command you set",
+        }
+    }
+
+    /// Who gets the text, in full, for the body of that question.
+    pub fn destination(&self) -> String {
+        match self.provider.tool() {
+            Some(tool) => format!("{} (through the {tool} command line tool, with your own sign-in)", self.who()),
+            None => format!("the command you set ({})", self.command.trim()),
+        }
+    }
+
+    pub fn noun(&self) -> &'static str {
+        match self.provider {
+            Provider::Copilot => "Copilot",
+            Provider::Claude => "Claude",
+            Provider::OpenAi => "OpenAI",
+            Provider::Gemini => "Gemini",
+            Provider::Custom => "The command",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AssistError {
+    NotInstalled(String),
+    Failed(String),
+    TimedOut(&'static str),
+    Empty(&'static str),
+    Cancelled,
+}
+
+impl AssistError {
+    pub fn message(&self) -> String {
+        match self {
+            Self::NotInstalled(text) | Self::Failed(text) => text.clone(),
+            Self::TimedOut(who) => format!("{who} took too long to answer. Try again."),
+            Self::Empty(who) => format!("{who} sent no answer. Try again."),
+            Self::Cancelled => "The window was closed while it ran.".to_string(),
+        }
+    }
+}
+
+fn executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    fs::metadata(path).is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+}
+
+/// The tool: the path the person set, else the usual places and then the folders of PATH (an app started from a launcher can have a
+/// short PATH).
+pub fn find_tool(name: &str, custom: &str) -> Option<PathBuf> {
+    let custom = custom.trim();
+    if !custom.is_empty() {
+        let path = PathBuf::from(custom);
+        return executable(&path).then_some(path);
+    }
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let mut folders: Vec<PathBuf> = ["/usr/local/bin", "/usr/bin"].iter().map(PathBuf::from).collect();
+    if let Some(home) = home {
+        folders.extend([home.join(".local/bin"), home.join("bin")]);
+    }
+    if let Some(path) = std::env::var_os("PATH") {
+        folders.extend(std::env::split_paths(&path));
+    }
+    folders.into_iter().map(|folder| folder.join(name)).find(|path| executable(path))
+}
+
+/// A command line as words, the way a shell reads quotes and backslashes, with nothing expanded and no shell started.
+pub fn split_command(text: &str) -> Result<Vec<String>, String> {
+    let mut words: Vec<String> = Vec::new();
+    let mut word = String::new();
+    let mut started = false;
+    let mut quote: Option<char> = None;
+    let mut chars = text.chars();
+    while let Some(c) = chars.next() {
+        match (quote, c) {
+            (Some(open), c) if c == open => quote = None,
+            (Some('"'), '\\') => match chars.next() {
+                Some(next @ ('"' | '\\' | '$' | '`')) => word.push(next),
+                Some(next) => {
+                    word.push('\\');
+                    word.push(next);
+                }
+                None => return Err("The command ends with a backslash.".into()),
+            },
+            (Some(_), c) => word.push(c),
+            (None, '\'' | '"') => {
+                quote = Some(c);
+                started = true;
+            }
+            (None, '\\') => match chars.next() {
+                Some(next) => {
+                    word.push(next);
+                    started = true;
+                }
+                None => return Err("The command ends with a backslash.".into()),
+            },
+            (None, c) if c.is_whitespace() => {
+                if started || !word.is_empty() {
+                    words.push(std::mem::take(&mut word));
+                    started = false;
+                }
+            }
+            (None, c) => {
+                word.push(c);
+                started = true;
+            }
+        }
+    }
+    if quote.is_some() {
+        return Err("The command has a quote that is never closed.".into());
+    }
+    if started || !word.is_empty() {
+        words.push(word);
+    }
+    Ok(words)
+}
+
+/// A folder only this run can use: empty, private, and gone when the run is over.
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new() -> std::io::Result<Self> {
+        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |time| time.as_nanos());
+        let root = std::env::temp_dir().join(format!("gitatlas-assist-{}-{nanos}", std::process::id()));
+        fs::DirBuilder::new().mode(0o700).create(&root)?;
+        fs::DirBuilder::new().mode(0o700).create(root.join("work"))?;
+        Ok(Self(root))
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn said(stderr: &[u8]) -> String {
+    String::from_utf8_lossy(stderr).lines().map(str::trim).filter(|line| !line.is_empty()).collect::<Vec<_>>().join(" ")
+}
+
+/// Runs one prompt and returns what the tool printed, trimmed. The caller turns it into a message or reads it as data.
+pub fn run_assistant(config: &AssistConfig, prompt: &str, cancel: Option<&CancelToken>) -> Result<String, AssistError> {
+    run_assistant_for(config, prompt, TIMEOUT, cancel)
+}
+
+pub(crate) fn run_assistant_for(config: &AssistConfig, prompt: &str, timeout: Duration, cancel: Option<&CancelToken>) -> Result<String, AssistError> {
+    let provider = config.provider;
+    let (mut command, input) = match (call(provider, prompt, &config.model), provider.tool()) {
+        (Some(call), Some(name)) => {
+            let tool = find_tool(name, &config.tool_path).ok_or_else(|| {
+                AssistError::NotInstalled(format!(
+                    "{} was not found: there is no `{name}` in the usual folders or in PATH. Install it and sign in, or set its path in Settings.",
+                    provider.product()
+                ))
+            })?;
+            if call.input.is_none() && prompt.len() > ARGUMENT_LIMIT {
+                return Err(AssistError::Failed(format!("The text is too long to hand to {} as an argument. Stage fewer files, or pick Claude or Other, which read it on their input.", provider.product())));
+            }
+            let mut command = Command::new(tool);
+            command.args(call.arguments);
+            (command, call.input)
+        }
+        _ => {
+            let words = split_command(&config.command).map_err(AssistError::Failed)?;
+            let Some((program, rest)) = words.split_first() else {
+                return Err(AssistError::NotInstalled("Set the command in Settings first.".into()));
+            };
+            let found = if program.contains('/') { Some(PathBuf::from(program)).filter(|path| executable(path)) } else { find_tool(program, "") };
+            let found = found.ok_or_else(|| AssistError::NotInstalled(format!("The command {program} was not found. Check it in Settings.")))?;
+            let mut command = Command::new(found);
+            command.args(rest);
+            (command, Some(prompt.as_bytes().to_vec()))
+        }
+    };
+    let scratch = Scratch::new().map_err(|error| AssistError::Failed(format!("Could not make a folder for the run: {error}.")))?;
+    command.current_dir(scratch.0.join("work")).env("NO_COLOR", "1");
+    let finished = execute(command, input, Some(timeout), cancel).map_err(|error| AssistError::Failed(format!("Could not start the command: {error}.")))?;
+    let who = config.noun();
+    match finished.stop {
+        Some(Failure::TimedOut) => return Err(AssistError::TimedOut(who)),
+        Some(Failure::Cancelled) => return Err(AssistError::Cancelled),
+        Some(Failure::TooMuchOutput) => return Err(AssistError::Failed(format!("{who} printed more than can be read."))),
+        _ => {}
+    }
+    if finished.code != Some(0) {
+        let text = said(&finished.stderr);
+        let status = finished.code.map_or_else(|| "a signal".to_string(), |code| format!("status {code}"));
+        return Err(AssistError::Failed(if text.is_empty() {
+            match provider.tool() {
+                Some(_) => format!("{} stopped with {status}. If you are not signed in, {}.", provider.product(), provider.sign_in()),
+                None => format!("The command stopped with {status}."),
+            }
+        } else {
+            text
+        }));
+    }
+    let reply = String::from_utf8_lossy(&finished.stdout).trim().to_string();
+    if reply.is_empty() { Err(AssistError::Empty(who)) } else { Ok(reply) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    fn script(dir: &Path, name: &str, body: &str) -> PathBuf {
+        let path = dir.join(name);
+        fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        path
+    }
+
+    fn folder(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("assist-test-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn a_command_line_is_split_like_a_shell_reads_it_without_starting_one() {
+        assert_eq!(split_command("tool -p  'a b' \"c d\" e\\ f").unwrap(), ["tool", "-p", "a b", "c d", "e f"]);
+        assert_eq!(split_command("x \"a \\\" b\" '$HOME' $HOME").unwrap(), ["x", "a \" b", "$HOME", "$HOME"]);
+        assert_eq!(split_command("x '' y").unwrap(), ["x", "", "y"]);
+        assert!(split_command("").unwrap().is_empty() && split_command("   ").unwrap().is_empty());
+        assert!(split_command("x 'open").is_err() && split_command("x \\").is_err());
+    }
+
+    #[test]
+    fn a_custom_command_gets_the_prompt_on_stdin_and_runs_in_an_empty_folder_that_is_removed() {
+        let dir = folder("custom");
+        let tool = script(&dir, "ask", "echo \"cwd=$(pwd)\"; ls -A | wc -l; cat");
+        let config = AssistConfig { provider: Provider::Custom, command: format!("{} --flag", tool.display()), ..AssistConfig::default() };
+        let reply = run_assistant(&config, "hello prompt", None).unwrap();
+        let lines: Vec<&str> = reply.lines().collect();
+        assert!(lines[0].contains("gitatlas-assist-") && lines[0].ends_with("/work"), "{reply}");
+        assert_eq!(lines[1].trim(), "0", "the folder is empty");
+        assert_eq!(lines[2], "hello prompt");
+        let folder_run = lines[0].trim_start_matches("cwd=").trim_end_matches("/work").to_string();
+        assert!(!Path::new(&folder_run).exists(), "the folder is gone afterwards");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    // A tool that prints how it was called: its arguments one to a line, then a marker, then its standard input, and whether the
+    // folder it runs in is empty and COPILOT_HOME is left alone.
+    fn echo_tool(dir: &Path, name: &str) -> PathBuf {
+        script(dir, name, "for a in \"$@\"; do echo \"arg=$a\"; done; echo \"empty=$(ls -A | wc -l)\"; echo \"copilot_home=${COPILOT_HOME-unset}\"; echo ---; cat")
+    }
+
+    #[test]
+    fn each_tool_gets_its_prompt_where_it_takes_it_in_an_empty_folder_and_with_the_home_it_has() {
+        let dir = folder("tools");
+        for (provider, name, in_arguments) in [(Provider::Copilot, "copilot", true), (Provider::Claude, "claude", false), (Provider::OpenAi, "codex", true), (Provider::Gemini, "gemini", true)] {
+            let tool = echo_tool(&dir, name);
+            let config = AssistConfig { provider, tool_path: tool.display().to_string(), ..AssistConfig::default() };
+            let reply = run_assistant(&config, "write it", None).unwrap();
+            let (shown, input) = reply.split_once("---").unwrap();
+            assert_eq!(shown.contains("arg=write it"), in_arguments, "{name}: {reply}");
+            assert_eq!(input.trim() == "write it", !in_arguments, "{name}: {reply}");
+            assert!(shown.contains("empty=0"), "{name}: the folder is empty");
+            assert!(shown.contains("copilot_home=unset"), "{name}: the tool keeps its own home");
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_prompt_too_long_for_an_argument_is_refused_for_the_tools_that_take_it_there_and_not_for_the_one_that_reads_it() {
+        let dir = folder("long");
+        let long = "x".repeat(ARGUMENT_LIMIT + 1);
+        let tool = script(&dir, "t", "echo fine");
+        let on = |provider| AssistConfig { provider, tool_path: tool.display().to_string(), ..AssistConfig::default() };
+        for provider in [Provider::Copilot, Provider::OpenAi, Provider::Gemini] {
+            assert!(matches!(run_assistant(&on(provider), &long, None), Err(AssistError::Failed(text)) if text.contains("too long")), "{provider:?}");
+        }
+        assert_eq!(run_assistant(&on(Provider::Claude), &long, None), Ok("fine".to_string()));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_missing_tool_a_failing_one_a_silent_one_and_a_slow_one_each_say_so() {
+        let dir = folder("errors");
+        let missing = AssistConfig { tool_path: dir.join("nothing").display().to_string(), ..AssistConfig::default() };
+        assert!(matches!(run_assistant(&missing, "x", None), Err(AssistError::NotInstalled(text)) if text.contains("GitHub Copilot was not found") && text.contains("`copilot`")));
+        let claude = AssistConfig { provider: Provider::Claude, tool_path: dir.join("nothing").display().to_string(), ..AssistConfig::default() };
+        assert!(matches!(run_assistant(&claude, "x", None), Err(AssistError::NotInstalled(text)) if text.contains("Claude Code was not found") && text.contains("`claude`")));
+        assert!(matches!(run_assistant(&AssistConfig { provider: Provider::Custom, ..AssistConfig::default() }, "x", None), Err(AssistError::NotInstalled(_))));
+        let bad_quote = AssistConfig { provider: Provider::Custom, command: "ask 'open".into(), ..AssistConfig::default() };
+        assert!(matches!(run_assistant(&bad_quote, "x", None), Err(AssistError::Failed(text)) if text.contains("never closed")));
+
+        let failing = script(&dir, "fail", "echo 'not signed in' >&2; echo more >&2; exit 3");
+        let config = AssistConfig { provider: Provider::Custom, command: failing.display().to_string(), ..AssistConfig::default() };
+        assert_eq!(run_assistant(&config, "x", None), Err(AssistError::Failed("not signed in more".into())));
+        let quiet = script(&dir, "quiet", "exit 4");
+        let config = AssistConfig { provider: Provider::Custom, command: quiet.display().to_string(), ..AssistConfig::default() };
+        assert_eq!(run_assistant(&config, "x", None), Err(AssistError::Failed("The command stopped with status 4.".into())));
+        let silent = script(&dir, "silent", "exit 0");
+        let config = AssistConfig { provider: Provider::Custom, command: silent.display().to_string(), ..AssistConfig::default() };
+        assert_eq!(run_assistant(&config, "x", None), Err(AssistError::Empty("The command")));
+        let slow = script(&dir, "slow", "sleep 30");
+        let config = AssistConfig { provider: Provider::Custom, command: slow.display().to_string(), ..AssistConfig::default() };
+        assert_eq!(run_assistant_for(&config, "x", Duration::from_millis(300), None), Err(AssistError::TimedOut("The command")));
+        assert_eq!(AssistError::TimedOut("Copilot").message(), "Copilot took too long to answer. Try again.");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_destination_names_who_gets_the_text() {
+        let config = |provider| AssistConfig { provider, command: " ask --x ".into(), ..AssistConfig::default() };
+        assert_eq!(AssistConfig::default().destination(), "a GitHub Copilot model (through the copilot command line tool, with your own sign-in)");
+        assert_eq!(config(Provider::Claude).destination(), "a Claude model (through the claude command line tool, with your own sign-in)");
+        assert_eq!(config(Provider::OpenAi).who(), "an OpenAI model");
+        assert_eq!(config(Provider::Gemini).who(), "a Gemini model");
+        assert_eq!(config(Provider::Custom).who(), "the command you set");
+        assert_eq!(config(Provider::Custom).destination(), "the command you set (ask --x)");
+    }
+
+    #[test]
+    fn a_tool_that_stops_without_a_word_says_how_to_sign_in() {
+        let dir = folder("quiet-exit");
+        let tool = script(&dir, "claude", "exit 1");
+        let config = AssistConfig { provider: Provider::Claude, tool_path: tool.display().to_string(), ..AssistConfig::default() };
+        assert_eq!(run_assistant(&config, "x", None), Err(AssistError::Failed("Claude Code stopped with status 1. If you are not signed in, run `claude auth login` in a terminal.".into())));
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

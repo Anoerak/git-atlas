@@ -27,7 +27,7 @@ impl Item {
 
 pub enum Entry {
     Item(Item),
-    /// Items under one label, for the three kinds of reset.
+    /// Items under one label, for the three kinds of reset or a list of branches. With no items the entry is left out.
     Sub(String, Vec<Item>),
 }
 
@@ -75,6 +75,7 @@ pub fn show(parent: &impl IsA<gtk::Widget>, sections: Sections, at: Option<(f64,
         for entry in section {
             match entry {
                 Entry::Item(item) => built.add(&part, item),
+                Entry::Sub(_, items) if items.is_empty() => {}
                 Entry::Sub(label, items) => {
                     let sub = gio::Menu::new();
                     for item in items {

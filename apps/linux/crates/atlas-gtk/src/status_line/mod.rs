@@ -7,12 +7,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use atlas_core::fetch_time::fetched_text;
 use gtk::glib;
 use gtk::prelude::*;
 
 pub use plan::{Plan, changes_label, plain, repository};
-use plan::{Item, Role};
+use plan::{Item, Role, fetched_text};
 
 // How often the age of the last fetch is worded again. It moves in minutes, so a half minute is never more than that late.
 const TICK: Duration = Duration::from_secs(30);

@@ -344,14 +344,22 @@ L6 (packaging).
 6. **Search.** Built on 2026-12-24 (Ctrl+6): five kinds, case and regular expression switches, author, path and date filters, a
    list of hits with "Show in Graph" and "Copy Hash". See the same section.
 7. **Pins and hidden branches.** Commits set aside with a note (key P, in the app's settings and never in git), and the eye on a branch.
-   Built on 2026-12-24. Not built: a mark on a pinned commit in the list.
+   Built on 2026-12-24. The mark on a pinned commit in the list (a pin
+   with the tooltip "Pinned") was added on 2026-12-25.
 8. **View options of the graph.** Collapse plain commits, fold runs of N or more, date headings, and the Branches menu ("All branches"
    or one). Built on 2026-12-24 (same section), with Remote branches, Tags, Stashes and First-parent only in the same menu and in
    Settings, Git.
-9. **Hover cards** with their delay setting, and **dragging a branch label onto a commit** to move the branch.
-10. **Discard changes** (built on 2026-12-24 for a file and for the Changes group, see the section named above; not built for a folder),
-    stage buttons on folders, and the Copilot Write button with its "Ask before sending", model and tool path
-    settings (the message itself is in L5).
+9. **Hover cards** with their delay setting. **Built 2026-12-25**. A card rises on a commit
+   row of the graph and on a branch or remote branch row of the side panel after the pointer has rested for the delay (Settings, Git: a
+   switch and "Card delay", 100 to 2000 ms, 500 by default); tags have none, as on macOS. The reading is in the core (`hover_cards.rs`
+   and `hover_card_text.rs`, 8 unit tests and 3 on real repositories). **Dragging a branch label onto a commit** was built the same
+   day and removed on his word ("not working and not required, remove any code about it"): nothing of it is left, and "Move Branch
+   Here" in the menu of a commit stays the way to move a branch.
+10. **Discard changes** (built on 2026-12-24 for a file and for the Changes group, see the section named above; for a folder on
+    2026-12-25), stage buttons on folders (2026-12-25), and the **assistant**: the Write button of the commit box and of the new pull
+    request form, with "Ask before sending", the provider (Claude, OpenAI, Gemini or Copilot through their own command line tools, or
+    "Other", a command the user types), a model and a tool path for each tool. Built 2026-12-25; the providers were widened the same
+    day (he asked for all of them by name: naming one vendor and not the others was the worse choice).
 11. **Repositories in one place.** macOS lists every repository in its sidebar with its change count, "Remove from Git Atlas", "Open
     Repository" at the foot and "scan a folder" (three levels). Linux has a window for each and the restore; there is no way to see or
     switch between the repositories that are open except the compositor. He asked on 2026-12-23 to open several repositories in the same
@@ -361,8 +369,9 @@ L6 (packaging).
     process, and the pull requests and the inbox are pages of each window. So the work is to split the window from the view of one
     repository (a sidebar list as on macOS, or tabs), with the reader and watcher of a repository bound to its view and not to the window,
     and to give the keys, the status line, the restore (it stores one folder per window) and the notice clicks a meaning for a window
-    that holds several. **Built 2026-12-24**; what is left: "scan a folder"
-    (three levels) and a keyboard route to Remove other than the menu key.
+    that holds several. **Built 2026-12-24**. On 2026-12-25 "Scan a Folder
+    for Repositories…" in the main menu (three levels, `find_repositories`, with its tests) and the Delete key on a repository row (it asks first, as the
+    menu does) were added.
 12. **Go to Compare** (macOS Command 5) and **Open a repository** (Command O). Go to the lists, the inbox, the graph and the changes exist
     here (Ctrl+1 to Ctrl+4), and since the Compare and Search pages Ctrl+5 and Ctrl+6; Open a repository is Ctrl+O (read in
     `shortcuts.rs`, 2026-12-25).
@@ -494,8 +503,8 @@ L6 (packaging).
     pointer device, and `wlrctl` and `ydotool` are not installed), so a right click on Hyprland has not been seen; if it does nothing
     there, that is a bug. On 2026-12-24 the Menu key and Shift+F10 were added for every
     menu, and the commit menu, the menus of branches and tags, the rows of Changes, and Compare and the search hits got theirs (see
-    the section on the batch). Still missing: the menu of a pinned commit in the sidebar (macOS: Edit Note, Unpin Commit) and, in Changes,
-    expand and collapse for the folders of the tree. Discard Changes was added on 2026-12-24 to the file menu.
+    the section on the batch). The menu of a pinned commit in the sidebar (Edit Note, Unpin Commit) and the folding of the folders of
+    the Changes tree exist. Discard Changes was added on 2026-12-24 to the file menu, and on 2026-12-25 to the folder rows.
 
 22. **Rust formatting, later.** Asked for by him, 2026-12-24, and not for the branch that holds the shell widget. Order: merge the
     pull request that is open, finish and merge the Linux feature branch, then one small follow-up that adds
@@ -541,8 +550,8 @@ L6 (packaging).
     their slashes by a pure function (`sidebar/tree.rs`, five tests); a folder row shows an arrow, its name and how many names are
     below it; the rows are opened and closed in place (hidden, not rebuilt) so that the keyboard and the scroll position stay; the
     state is kept by section and path, so a list read again keeps the folders as they were. Git does not allow a name to be both a
-    branch and a folder of branches, so a name is one or the other. Not built: a switch for a flat list, the branches of the remote
-    under a remote's own name only (they follow the same tree below it), and folders for stashes (they are not names with slashes).
+    branch and a folder of branches, so a name is one or the other. A switch for a flat list (Settings, Git, "Flat branch list") was added on 2026-12-25. Not built: the branches of the
+    remote under a remote's own name only (they follow the same tree below it), and folders for stashes (they are not names with slashes).
 26. **Lost and found: commits no branch reaches.** Asked for 2026-12-25 after seeing it in Gittree ("consult the local leftovers to
     restore a git branch hard reset"). Built 2026-12-25. What Gittree says about its own
     (read 2026-12-25 through a page reader, not tried): Lost and Found (Alt+Shift+D) searches the reflog and its own hidden snapshots

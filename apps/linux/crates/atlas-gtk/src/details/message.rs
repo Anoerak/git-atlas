@@ -6,6 +6,7 @@ use atlas_core::person::avatar_color;
 use gtk::glib;
 use gtk::prelude::*;
 
+use crate::i18n::tr;
 use crate::age::absolute_text;
 use crate::avatars::Avatar;
 
@@ -51,10 +52,10 @@ pub fn build(message: &Message) -> gtk::Box {
     if !detail.body.is_empty() {
         column.append(&text(&detail.body, &["commit-body"]));
     }
-    column.append(&pair("Commit", short_hash(&detail.hash)));
+    column.append(&pair(&tr("Commit"), short_hash(&detail.hash)));
     if !detail.parents.is_empty() {
         let parents: Vec<&str> = detail.parents.iter().map(|parent| short_hash(parent)).collect();
-        column.append(&pair(if parents.len() > 1 { "Parents" } else { "Parent" }, &parents.join("  ")));
+        column.append(&pair(&if parents.len() > 1 { tr("Parents") } else { tr("Parent") }, &parents.join("  ")));
     }
     column
 }

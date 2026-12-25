@@ -9,9 +9,10 @@ use atlas_core::list_rows::{ListContext, ListRow, ViewOptions, build_list_rows, 
 use atlas_core::{GraphData, RowLane};
 use gtk::{gdk, gio, glib};
 
-use super::commit_menu::{self, Commit};
+use super::commit_menu::{self, Commit, LocalBranch};
 use super::view_menu::Chips;
 use super::row_view::{RowView, text};
+use crate::i18n::{tr, trc};
 use crate::lock::Views;
 use crate::menu;
 use crate::pick::Pick;
@@ -28,15 +29,16 @@ fn header(chips: &gtk::Widget) -> gtk::Box {
     };
     // The branches drawn and the view options sit at the end of the first cell, so that the columns after it keep their places.
     let first = gtk::Box::builder().spacing(8).hexpand(true).build();
-    let title = label(0, "GRAPH AND SUBJECT");
+    let title = label(0, &tr("Graph and subject").to_uppercase());
     title.set_hexpand(false);
+    title.set_ellipsize(gtk::pango::EllipsizeMode::None);
     first.append(&title);
     first.append(chips);
     row.append(&first);
     row.append(&gtk::Box::builder().width_request(AVATAR_SIZE).build());
-    row.append(&label(AUTHOR_WIDTH, "AUTHOR"));
-    row.append(&label(HASH_WIDTH, "COMMIT"));
-    let date = label(DATE_WIDTH, "DATE");
+    row.append(&label(AUTHOR_WIDTH, &tr("Author").to_uppercase()));
+    row.append(&label(HASH_WIDTH, &trc("column", "Commit").to_uppercase()));
+    let date = label(DATE_WIDTH, &tr("Date").to_uppercase());
     date.set_xalign(1.0);
     row.append(&date);
     row
@@ -57,6 +59,7 @@ pub struct GraphTable {
     open_changes: Handler,
     lock: Lock,
     menu: MenuContext,
+    card: crate::hover::Cards,
     lister: Lister,
     chips: Chips,
 }
@@ -75,6 +78,9 @@ struct MenuContext {
     selection: gtk::SingleSelection,
     // The commits that are pinned, for the entry that pins or unpins.
     listing: Rc<RefCell<Listing>>,
+    head_hash: Rc<RefCell<Option<String>>>,
+    // The local branches and what they point at, for the entries that put a commit on one or move one.
+    branches: Rc<RefCell<Vec<LocalBranch>>>,
 }
 
 impl MenuContext {
@@ -82,7 +88,7 @@ impl MenuContext {
     fn open(&self, parent: &gtk::Widget, hash: &str, at: Option<(f64, f64)>) {
         let pinned = self.listing.borrow().pinned.contains(hash);
         let found = self.shown.borrow().iter().enumerate().find_map(|(index, entry)| match entry {
-            Entry::Row(item) if item.row.hash == hash && item.row.wip.is_none() => Some((index, Commit { hash: item.row.hash.clone(), subject: item.row.subject.clone(), pinned, is_merge: item.row.parents.len() > 1 })),
+            Entry::Row(item) if item.row.hash == hash && item.row.wip.is_none() => Some((index, Commit { hash: item.row.hash.clone(), subject: item.row.subject.clone(), pinned, is_merge: item.row.parents.len() > 1, head_hash: self.head_hash.borrow().clone(), branches: self.branches.borrow().clone() })),
             _ => None,
         });
         let (Some((index, commit)), Some(chosen)) = (found, self.chosen.borrow().clone()) else { return };
@@ -171,7 +177,10 @@ impl Lister {
         let mut entries: Vec<Entry> = list
             .into_iter()
             .map(|row| match row {
-                ListRow::Commit(row) => Entry::Row(Box::new(Item { row, lane_count })),
+                ListRow::Commit(row) => {
+                    let pinned = context.pinned.contains(&row.hash);
+                    Entry::Row(Box::new(Item { row, lane_count, pinned }))
+                }
                 ListRow::Run { id, rows } => Entry::Run(Box::new(RunItem {
                     id,
                     hashes: rows.iter().map(|row| row.hash.clone()).collect(),
@@ -251,14 +260,33 @@ impl GraphTable {
                 }
             }
         });
-        let menu = MenuContext { shown: shown.clone(), head: Rc::default(), selected: Rc::default(), chosen: Rc::default(), selection: selection.clone(), listing: listing.clone() };
+        let menu = MenuContext {
+            shown: shown.clone(),
+            head: Rc::default(),
+            selected: Rc::default(),
+            chosen: Rc::default(),
+            selection: selection.clone(),
+            listing: listing.clone(),
+            head_hash: Rc::default(),
+            branches: Rc::default(),
+        };
+        let card = crate::hover::Cards::default();
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_setup({
-            let (views, show_more, menu) = (views.clone(), show_more.clone(), menu.clone());
+            let (views, show_more, menu, card) = (views.clone(), show_more.clone(), menu.clone(), card.clone());
             move |_, item| {
                 if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
                     let view = RowView::new(show_more.clone());
                     views.add(&view);
+                    // The card of the commit the row shows when the pointer has rested on it; the uncommitted row has none.
+                    let card = card.clone();
+                    crate::hover::attach(&view, false, move |widget| {
+                        let hash = widget.downcast_ref::<RowView>()?.hash();
+                        if hash.is_empty() || hash == atlas_core::graph_model::WIP_HASH {
+                            return None;
+                        }
+                        card.borrow().as_ref().and_then(|f| f(&hash))
+                    });
                     // A right click on a commit opens its menu where the pointer is.
                     let (weak, menu) = (view.downgrade(), menu.clone());
                     menu::on_right_click(&view, move |x, y| {
@@ -290,7 +318,7 @@ impl GraphTable {
         list.add_css_class("graph-list");
         let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
         let focus_label = gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build();
-        let clear = gtk::Button::builder().label("Clear focus").tooltip_text("Show every commit again (Esc)").build();
+        let clear = gtk::Button::builder().label(tr("Clear focus")).tooltip_text(tr("Show every commit again (Esc)")).build();
         clear.add_css_class("flat");
         let focus_bar = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).visible(false).build();
         focus_bar.add_css_class("focus-bar");
@@ -389,6 +417,7 @@ impl GraphTable {
             open_changes,
             lock,
             menu,
+            card,
             lister,
             chips,
         }
@@ -405,6 +434,11 @@ impl GraphTable {
     }
 
     /// Called with what the user chose in the menu of a commit.
+    /// Called with the hash of a commit whose card is to rise; gives the card.
+    pub fn connect_card(&self, f: impl Fn(&str) -> Option<gtk::Widget> + 'static) {
+        *self.card.borrow_mut() = Some(Box::new(f));
+    }
+
     pub fn connect_pick(&self, f: impl Fn(Pick) + 'static) {
         self.menu.chosen.replace(Some(Rc::new(f)));
     }
@@ -438,9 +472,16 @@ impl GraphTable {
         self.clear_focus.set(f);
     }
 
+    /// The local branches the menu of a commit offers to put a commit on or to move.
+    pub fn set_menu_branches(&self, refs: &atlas_core::RefsData) {
+        let branches = refs.branches.iter().map(|record| LocalBranch { name: record.name.clone(), tip: record.hash.clone() }).collect();
+        self.menu.branches.replace(branches);
+    }
+
     /// Shows these rows. Only the rows that differ from the ones shown are replaced.
     pub fn set(&self, graph: &GraphData) {
         self.menu.head.replace(graph.head_name.clone());
+        self.menu.head_hash.replace(graph.head_hash.clone());
         self.lister.graph.replace(Some(graph.clone()));
         #[cfg_attr(not(debug_assertions), allow(unused_variables))]
         let changed = self.lister.rebuild();
@@ -492,15 +533,13 @@ impl GraphTable {
         self.lister.rebuild();
     }
 
-    /// The commits that are pinned: a pinned commit stays out of a run.
+    /// The commits that are pinned: a pinned commit stays out of a run and shows a pin.
     pub fn set_pinned(&self, pinned: HashSet<String>) {
         if self.lister.listing.borrow().pinned == pinned {
             return;
         }
         self.lister.listing.borrow_mut().pinned = pinned;
-        if self.lister.listing.borrow().view.collapse_runs {
-            self.lister.rebuild();
-        }
+        self.lister.rebuild();
     }
 
     /// The hash of the commit that is locked, if one is.

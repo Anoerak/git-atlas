@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use atlas_core::CancelToken;
 use atlas_github::Endpoints;
-use atlas_github::device_flow::{DeviceCode, DeviceFlow, DeviceFlowError, SCOPE};
+use atlas_github::device_flow::{DeviceCode, DeviceFlow, DeviceFlowError, SCOPE, scope};
 use atlas_github::transport::TransportError;
 use support::{Stub, ok};
 
@@ -138,4 +138,11 @@ fn a_stand_in_base_keeps_the_sign_in_on_the_stand_in() {
     let flow = DeviceFlow { endpoints: &endpoints, client_id: "id", transport: &stub };
     flow.start(SCOPE, &CancelToken::new()).unwrap();
     assert_eq!(stub.requests()[0].url, "http://127.0.0.1:1/login/device/code");
+}
+
+#[test]
+fn the_project_scope_is_asked_for_only_when_the_person_turned_it_on() {
+    assert_eq!(scope(false), SCOPE);
+    assert_eq!(scope(true), "repo read:org project");
+    assert!(!SCOPE.contains("project"), "the default token stays as small as it was");
 }

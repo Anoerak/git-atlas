@@ -15,13 +15,14 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use message::Message;
 
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 use crate::changes::row::{dir_row, plain_file_row};
 use crate::cursor::Cursor;
 use crate::lock::Marks;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
 
-const HINT: &str = "Select a commit to see its message and files.";
+const HINT: &str = n_("Select a commit to see its message and files.");
 
 #[derive(Clone, PartialEq, Eq)]
 enum Row {
@@ -56,10 +57,10 @@ struct Inner {
 
 fn heading(count: usize, view: FileView, on_view: impl Fn(FileView) + 'static) -> gtk::Box {
     let row = gtk::Box::builder().spacing(8).margin_start(14).margin_end(12).margin_top(6).margin_bottom(2).build();
-    let title = format!("{count} {} changed", if count == 1 { "file" } else { "files" });
+    let title = tr_nf!("{count} file changed", "{count} files changed", count);
     row.append(&gtk::Label::builder().label(title).xalign(0.0).hexpand(true).css_classes(["commit-files-title"]).build());
-    let tree = gtk::ToggleButton::builder().label("Tree").active(view == FileView::Tree).build();
-    let flat = gtk::ToggleButton::builder().label("List").group(&tree).active(view == FileView::List).build();
+    let tree = gtk::ToggleButton::builder().label(tr("Tree")).active(view == FileView::Tree).build();
+    let flat = gtk::ToggleButton::builder().label(tr("List")).group(&tree).active(view == FileView::List).build();
     let modes = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
     modes.append(&tree);
     modes.append(&flat);
@@ -84,7 +85,7 @@ impl CommitDetails {
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
         list.add_css_class("changes-list");
         let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
-        let note = gtk::Label::builder().css_classes(["dim-label"]).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).label(HINT).build();
+        let note = gtk::Label::builder().css_classes(["dim-label"]).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).label(tr(HINT)).build();
         let widget = gtk::Stack::new();
         widget.add_css_class("commit-details");
         widget.add_named(&scroller, Some("view"));
@@ -183,12 +184,12 @@ impl CommitDetails {
 
     /// Nothing is selected, or the selection is not a commit: the column says so and drops the commit it had.
     pub fn clear(&self) {
-        self.say(HINT);
+        self.say(&tr(HINT));
     }
 
     /// The commit could not be read. The column says why instead of keeping the one before it.
     pub fn fail(&self, reason: &str) {
-        self.say(&format!("The commit could not be read.\n{reason}"));
+        self.say(&tr_f!("The commit could not be read.\n{reason}", reason = reason));
     }
 
     fn say(&self, text: &str) {

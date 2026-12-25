@@ -1,5 +1,5 @@
-//! What can be written to a pull request: a comment, its title and description, labels, reviewers, a review, a merge, draft or ready,
-//! auto-merge and the threads of a review. Each call is made once (a repeat after a lost answer could post twice), and a refusal
+//! What can be written to a pull request: a comment, its title and description, labels, reviewers, assignees, a milestone, reactions,
+//! a review, a merge, draft or ready, auto-merge and the threads of a review, and the opening of a new one. Each call is made once (a repeat after a lost answer could post twice), and a refusal
 //! comes back as GitHub's own sentence. The text a person typed goes in the JSON body as data and nowhere else.
 
 use serde_json::{Value, json};
@@ -111,7 +111,7 @@ pub struct MergeRequest {
     pub head: Option<String>,
 }
 
-fn refused(text: &str) -> GitHubError {
+pub(crate) fn refused(text: &str) -> GitHubError {
     GitHubError::Api(text.to_string())
 }
 
@@ -119,12 +119,17 @@ fn name_ok(text: &str) -> bool {
     !text.is_empty() && text.len() <= 100 && text != "." && text != ".." && text.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_'))
 }
 
-/// `owner/name` of a pull request's repository, checked so that nothing but a name reaches the address.
-fn repo_path(repo: &str, number: i64) -> Result<String, GitHubError> {
+/// `owner/name` of a repository, checked so that nothing but a name reaches the address.
+fn repo_root(repo: &str) -> Option<String> {
     match repo.split_once('/') {
-        Some((owner, name)) if name_ok(owner) && name_ok(name) && number > 0 => Ok(format!("/repos/{owner}/{name}")),
-        _ => Err(refused("That is not a pull request of a repository.")),
+        Some((owner, name)) if name_ok(owner) && name_ok(name) => Some(format!("/repos/{owner}/{name}")),
+        _ => None,
     }
+}
+
+/// The same for a pull request, which also has a number.
+fn repo_path(repo: &str, number: i64) -> Result<String, GitHubError> {
+    repo_root(repo).filter(|_| number > 0).ok_or_else(|| refused("That is not a pull request of a repository."))
 }
 
 fn text_of(text: &str, what: &str) -> Result<String, GitHubError> {
@@ -165,7 +170,7 @@ fn names_of(names: &[String], what: &str, mention: bool) -> Result<Vec<String>, 
     Ok(out)
 }
 
-fn node_ok(id: &str) -> Result<&str, GitHubError> {
+pub(crate) fn node_ok(id: &str) -> Result<&str, GitHubError> {
     if !id.is_empty() && id.len() <= 200 && id.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'=')) {
         Ok(id)
     } else {
@@ -264,7 +269,7 @@ const UNRESOLVE: &str = "mutation($id: ID!) { unresolveReviewThread(input: {thre
 const REPLY: &str = "mutation($id: ID!, $body: String!) { addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $id, body: $body}) { comment { id } } }";
 
 /// Runs one mutation and requires its payload: GraphQL answers 200 with `errors` when it refuses.
-fn mutate(client: &Client, document: &str, name: &str, variables: Value) -> Result<(), GitHubError> {
+pub(crate) fn mutate(client: &Client, document: &str, name: &str, variables: Value) -> Result<(), GitHubError> {
     let response = client.graphql_write(document, variables)?;
     if response.data[name].is_object() {
         return Ok(());
@@ -296,4 +301,182 @@ pub fn resolve_thread(client: &Client, thread_id: &str, resolve: bool) -> Result
 
 pub fn reply_in_thread(client: &Client, thread_id: &str, text: &str) -> Result<(), GitHubError> {
     mutate(client, REPLY, "addPullRequestReviewThreadReply", json!({"id": node_ok(thread_id)?, "body": text_of(text, "reply")?}))
+}
+
+/// The reactions GitHub offers, in the order its own picker shows them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReactionKind {
+    ThumbsUp,
+    ThumbsDown,
+    Laugh,
+    Hooray,
+    Confused,
+    Heart,
+    Rocket,
+    Eyes,
+}
+
+impl ReactionKind {
+    pub const ALL: [ReactionKind; 8] = [
+        ReactionKind::ThumbsUp,
+        ReactionKind::ThumbsDown,
+        ReactionKind::Laugh,
+        ReactionKind::Hooray,
+        ReactionKind::Confused,
+        ReactionKind::Heart,
+        ReactionKind::Rocket,
+        ReactionKind::Eyes,
+    ];
+
+    pub fn graphql(self) -> &'static str {
+        match self {
+            Self::ThumbsUp => "THUMBS_UP",
+            Self::ThumbsDown => "THUMBS_DOWN",
+            Self::Laugh => "LAUGH",
+            Self::Hooray => "HOORAY",
+            Self::Confused => "CONFUSED",
+            Self::Heart => "HEART",
+            Self::Rocket => "ROCKET",
+            Self::Eyes => "EYES",
+        }
+    }
+
+    pub fn from_graphql(text: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.graphql() == text)
+    }
+
+    pub fn emoji(self) -> &'static str {
+        match self {
+            Self::ThumbsUp => "\u{1F44D}",
+            Self::ThumbsDown => "\u{1F44E}",
+            Self::Laugh => "\u{1F604}",
+            Self::Hooray => "\u{1F389}",
+            Self::Confused => "\u{1F615}",
+            Self::Heart => "\u{2764}\u{FE0F}",
+            Self::Rocket => "\u{1F680}",
+            Self::Eyes => "\u{1F440}",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::ThumbsUp => "Thumbs up",
+            Self::ThumbsDown => "Thumbs down",
+            Self::Laugh => "Laugh",
+            Self::Hooray => "Hooray",
+            Self::Confused => "Confused",
+            Self::Heart => "Heart",
+            Self::Rocket => "Rocket",
+            Self::Eyes => "Eyes",
+        }
+    }
+}
+
+/// A comment of the page: one on the pull request itself, or one in a review thread. They are edited and deleted by different calls.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommentKind {
+    Issue,
+    Review,
+}
+
+const EDIT_ISSUE: &str = "mutation($id: ID!, $body: String!) { updateIssueComment(input: {id: $id, body: $body}) { issueComment { id } } }";
+const EDIT_REVIEW: &str = "mutation($id: ID!, $body: String!) { updatePullRequestReviewComment(input: {pullRequestReviewCommentId: $id, body: $body}) { pullRequestReviewComment { id } } }";
+const DELETE_ISSUE: &str = "mutation($id: ID!) { deleteIssueComment(input: {id: $id}) { clientMutationId } }";
+const DELETE_REVIEW: &str = "mutation($id: ID!) { deletePullRequestReviewComment(input: {id: $id}) { clientMutationId } }";
+const REACT: &str = "mutation($id: ID!, $content: ReactionContent!) { addReaction(input: {subjectId: $id, content: $content}) { reaction { content } } }";
+const UNREACT: &str = "mutation($id: ID!, $content: ReactionContent!) { removeReaction(input: {subjectId: $id, content: $content}) { reaction { content } } }";
+
+pub fn edit_comment(client: &Client, id: &str, kind: CommentKind, text: &str) -> Result<(), GitHubError> {
+    let (document, name) = match kind {
+        CommentKind::Issue => (EDIT_ISSUE, "updateIssueComment"),
+        CommentKind::Review => (EDIT_REVIEW, "updatePullRequestReviewComment"),
+    };
+    mutate(client, document, name, json!({"id": node_ok(id)?, "body": text_of(text, "comment")?}))
+}
+
+pub fn delete_comment(client: &Client, id: &str, kind: CommentKind) -> Result<(), GitHubError> {
+    let (document, name) = match kind {
+        CommentKind::Issue => (DELETE_ISSUE, "deleteIssueComment"),
+        CommentKind::Review => (DELETE_REVIEW, "deletePullRequestReviewComment"),
+    };
+    mutate(client, document, name, json!({"id": node_ok(id)?}))
+}
+
+/// Puts a reaction on a comment, a review or the pull request itself (`subject_id` is its node id), or takes the person's own back.
+pub fn set_reaction(client: &Client, subject_id: &str, kind: ReactionKind, on: bool) -> Result<(), GitHubError> {
+    let (document, name) = if on { (REACT, "addReaction") } else { (UNREACT, "removeReaction") };
+    mutate(client, document, name, json!({"id": node_ok(subject_id)?, "content": kind.graphql()}))
+}
+
+pub fn add_assignees(client: &Client, repo: &str, number: i64, logins: &[String]) -> Result<(), GitHubError> {
+    let url = client.resolve(&format!("{}/issues/{number}/assignees", repo_path(repo, number)?));
+    client.rest_write("POST", &url, Some(&json!({"assignees": names_of(logins, "assignee", true)?}))).map(|_| ())
+}
+
+pub fn remove_assignees(client: &Client, repo: &str, number: i64, logins: &[String]) -> Result<(), GitHubError> {
+    let url = client.resolve(&format!("{}/issues/{number}/assignees", repo_path(repo, number)?));
+    client.rest_write("DELETE", &url, Some(&json!({"assignees": names_of(logins, "assignee", true)?}))).map(|_| ())
+}
+
+/// `None` takes the milestone off.
+pub fn set_milestone(client: &Client, repo: &str, number: i64, milestone: Option<i64>) -> Result<(), GitHubError> {
+    if milestone.is_some_and(|milestone| milestone <= 0) {
+        return Err(refused("That is not a milestone."));
+    }
+    let url = client.resolve(&format!("{}/issues/{number}", repo_path(repo, number)?));
+    client.rest_write("PATCH", &url, Some(&json!({"milestone": milestone}))).map(|_| ())
+}
+
+/// What a new pull request is made of. The head is a branch of the same repository; a fork is not offered.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewPull {
+    pub title: String,
+    pub body: String,
+    pub head: String,
+    pub base: String,
+    pub draft: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CreatedPull {
+    pub number: i64,
+    pub url: String,
+    pub node_id: String,
+}
+
+/// A branch name that Git accepts and that cannot be taken for an option or an address.
+pub fn ref_ok(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 255
+        && !name.starts_with(['-', '/'])
+        && !name.ends_with(['/', '.'])
+        && !name.ends_with(".lock")
+        && !name.contains("..")
+        && !name.contains("//")
+        && !name.contains("@{")
+        && name != "@"
+        && name.chars().all(|character| !character.is_control() && !" ~^:?*[\\".contains(character))
+}
+
+/// Opens a pull request. The branch has to be on the remote already; GitHub's own sentence says so when it is not.
+pub fn create_pull(client: &Client, repo: &str, new: &NewPull) -> Result<CreatedPull, GitHubError> {
+    if !ref_ok(&new.head) || !ref_ok(&new.base) {
+        return Err(refused("A branch name is not one Git accepts."));
+    }
+    if new.head == new.base {
+        return Err(refused("The branch and the one it goes into are the same."));
+    }
+    if new.body.chars().count() > MAX_TEXT {
+        return Err(GitHubError::Api(format!("The description is longer than {MAX_TEXT} characters.")));
+    }
+    let root = repo_root(repo).ok_or_else(|| refused("That is not a repository."))?;
+    let url = client.resolve(&format!("{root}/pulls"));
+    let body = json!({"title": title_of(&new.title)?, "body": new.body, "head": new.head, "base": new.base, "draft": new.draft});
+    let answer = client.rest_write("POST", &url, Some(&body))?;
+    let number = answer["number"].as_i64().filter(|number| *number > 0);
+    let url = answer["html_url"].as_str().filter(|url| !url.is_empty());
+    match (number, url) {
+        (Some(number), Some(url)) => Ok(CreatedPull { number, url: url.to_string(), node_id: answer["node_id"].as_str().unwrap_or_default().to_string() }),
+        _ => Err(GitHubError::Api(format!("{} did not say which pull request it made.", service()))),
+    }
 }

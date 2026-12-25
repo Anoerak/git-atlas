@@ -49,8 +49,8 @@ fn frame(extra: &str) -> gtk::Box {
     boxed
 }
 
-/// The description or a comment. `said` is what the head says after the name.
-pub fn comment(ctx: &Ctx, who: &str, said: &str, association: &str, body: &Body, empty: &str) -> gtk::Widget {
+/// The description or a comment. `said` is what the head says after the name; `footer` is what sits under the text.
+pub fn comment(ctx: &Ctx, who: &str, said: &str, association: &str, body: &Body, empty: &str, footer: Option<gtk::Widget>) -> gtk::Widget {
     let boxed = frame("");
     let head = line(who, said, "convo-dim");
     if !association.is_empty() {
@@ -58,12 +58,15 @@ pub fn comment(ctx: &Ctx, who: &str, said: &str, association: &str, body: &Body,
     }
     boxed.append(&head);
     boxed.append(&build(body, &ctx.web_base, empty));
+    if let Some(footer) = footer {
+        boxed.append(&footer);
+    }
     row(circle(who, 28), &boxed)
 }
 
-pub fn issue_comment(ctx: &Ctx, comment_data: &ConversationComment, body: &Body) -> gtk::Widget {
+pub fn issue_comment(ctx: &Ctx, comment_data: &ConversationComment, body: &Body, footer: Option<gtk::Widget>) -> gtk::Widget {
     let said = format!("commented {}", ctx.ago(&comment_data.created_at));
-    comment(ctx, &comment_data.author, said.trim_end(), &comment_data.association, body, "")
+    comment(ctx, &comment_data.author, said.trim_end(), &comment_data.association, body, "", footer)
 }
 
 pub fn review(ctx: &Ctx, review: &PullReview, body: &Body) -> gtk::Widget {
@@ -101,8 +104,8 @@ fn hunk(text: &str) -> gtk::Widget {
     sideways(&lines).upcast()
 }
 
-/// A review thread: where it is, the lines it is about, and its replies.
-pub fn thread(ctx: &Ctx, thread: &ReviewThread, bodies: &[Body]) -> gtk::Widget {
+/// A review thread: where it is, the lines it is about, and its replies. `footer` gives what sits under a reply, from its id.
+pub fn thread(ctx: &Ctx, thread: &ReviewThread, bodies: &[Body], footer: &dyn Fn(&str) -> Option<gtk::Widget>) -> gtk::Widget {
     let boxed = frame("convo-thread");
     let head = gtk::Box::builder().spacing(6).css_classes(["convo-head"]).build();
     head.append(&gtk::Label::builder().label(thread_place(thread)).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::Start).css_classes(["convo-path"]).build());
@@ -124,6 +127,9 @@ pub fn thread(ctx: &Ctx, thread: &ReviewThread, bodies: &[Body]) -> gtk::Widget 
         }
         content.append(&who);
         content.append(&build(body, &ctx.web_base, ""));
+        if let Some(under) = footer(&reply.id) {
+            content.append(&under);
+        }
         let reply_row = gtk::Box::builder().spacing(8).css_classes(["convo-reply"]).build();
         reply_row.append(&circle(&reply.author, 22));
         reply_row.append(&content);

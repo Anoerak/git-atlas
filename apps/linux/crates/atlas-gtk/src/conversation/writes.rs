@@ -47,6 +47,28 @@ impl Writes {
         self.status.add_css_class(if failed { "tone-failing" } else { "convo-dim" });
     }
 
+    /// Reads something for a dialog on a worker with the signed-in client. Nothing is said in the panel and the page is not read again;
+    /// a failure comes back as the sentence to show.
+    pub fn read<T: Send + 'static>(&self, job: impl FnOnce(&Client, &str, i64) -> Result<T, GitHubError> + Send + 'static, done: impl FnOnce(Result<T, String>) + 'static) {
+        let Some(link) = github::session().link() else {
+            return done(Err(format!("Sign in to {} first.", atlas_github::hosts::service())));
+        };
+        let (repo, number) = (self.repo.to_string(), self.number);
+        glib::spawn_future_local(async move {
+            let result = gio::spawn_blocking(move || link.client().and_then(|client| job(&client, &repo, number)))
+                .await
+                .unwrap_or_else(|_| Err(GitHubError::Api("The read stopped unexpectedly.".into())));
+            match result {
+                Ok(value) => done(Ok(value)),
+                Err(GitHubError::Rejected) => {
+                    github::session().reject();
+                    done(Err(GitHubError::Rejected.message()));
+                }
+                Err(error) => done(Err(error.message())),
+            }
+        });
+    }
+
     /// Runs `job` on a worker with the signed-in client, then reads the pull request again. `done` gets Ok, or the sentence to show.
     pub fn run(&self, doing: &str, job: impl FnOnce(&Client, &str, i64) -> Result<(), GitHubError> + Send + 'static, done: impl FnOnce(Result<(), String>) + 'static) {
         if self.busy.get() {

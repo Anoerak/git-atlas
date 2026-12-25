@@ -2,6 +2,7 @@
 
 use adw::prelude::*;
 
+use crate::i18n::{n_, tr, tr_f};
 use crate::icon_variants;
 use crate::looks;
 use crate::settings::Settings;
@@ -16,14 +17,14 @@ struct Entry {
 
 // One radio row for each entry; the one whose id is `chosen` starts selected, and a click saves the choice.
 fn radio_group(title: &str, description: &str, entries: Vec<Entry>, chosen: &str, set: impl Fn(&str) + Clone + 'static, persist: &Persist) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder().title(title).description(description).build();
+    let group = adw::PreferencesGroup::builder().title(tr(title)).description(tr(description)).build();
     let leader = gtk::CheckButton::new();
     // An id that is gone (a deleted look) shows the first row selected, which is what the app uses then.
     let selected = entries.iter().position(|entry| entry.id == chosen).unwrap_or(0);
     for (at, entry) in entries.into_iter().enumerate() {
         let check = if at == 0 { leader.clone() } else { gtk::CheckButton::builder().group(&leader).build() };
         check.set_active(at == selected);
-        let row = adw::ActionRow::builder().title(&entry.name).subtitle(&entry.about).use_markup(false).activatable_widget(&check).build();
+        let row = adw::ActionRow::builder().title(tr(&entry.name)).subtitle(tr(&entry.about)).use_markup(false).activatable_widget(&check).build();
         if let Some(picture) = &entry.picture {
             row.add_prefix(picture);
         }
@@ -53,8 +54,8 @@ fn icon_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
         .collect();
     let settings_for_set = settings.clone();
     radio_group(
-        "App icon",
-        "For the launcher, the window and the tray. A copy is kept in ~/.local/share/icons; the Omarchy one follows the theme.",
+        n_("App icon"),
+        n_("For the launcher, the window and the tray. A copy is kept in ~/.local/share/icons; the Omarchy one follows the theme."),
         entries,
         &settings.app_icon(),
         move |id| settings_for_set.set_app_icon(id),
@@ -72,8 +73,8 @@ fn look_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let entries = looks::all().into_iter().map(|look| Entry { id: look.id, name: look.name, about: look.about, picture: None }).collect();
     let settings_for_set = settings.clone();
     radio_group(
-        "Look",
-        &format!("Colours and shapes. Add your own as a folder with a look.css in {}.", shown(&looks::user::folder())),
+        n_("Look"),
+        &tr_f!("Colours and shapes. Add your own as a folder with a look.css in {folder}.", folder = shown(&looks::user::folder())),
         entries,
         &settings.look(),
         move |id| settings_for_set.set_look(id),

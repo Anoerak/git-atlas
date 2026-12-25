@@ -8,6 +8,7 @@ use gtk::glib;
 pub struct Form {
     dialog: adw::Dialog,
     go: gtk::Button,
+    cancel: gtk::Button,
     error: gtk::Label,
     fields: gtk::Box,
     body: gtk::Box,
@@ -45,7 +46,17 @@ impl Form {
         });
         keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string("<Primary>Return"), Some(action)));
         view.add_controller(keys);
-        Self { dialog, go, error, fields, body }
+        Self { dialog, go, cancel, error, fields, body }
+    }
+
+    /// Whether the main button can be pressed: a dialog that shows a plan switches it off when the plan cannot be carried out.
+    pub fn allow(&self, yes: bool) {
+        self.go.set_sensitive(yes);
+    }
+
+    /// For a dialog that only shows something: its Cancel says Close.
+    pub fn set_cancel_label(&self, label: &str) {
+        self.cancel.set_label(label);
     }
 
     /// A field above the line that shows a refusal.
@@ -59,6 +70,13 @@ impl Form {
     }
 
     /// While the change is on its way nothing can be typed or pressed.
+    /// The fields and the button are usable again, with no error shown.
+    pub fn idle(&self) {
+        self.error.set_visible(false);
+        self.body.set_sensitive(true);
+        self.go.set_sensitive(true);
+    }
+
     pub fn busy(&self) {
         self.error.set_visible(false);
         self.body.set_sensitive(false);
