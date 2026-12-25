@@ -12,6 +12,7 @@
 
 A pull request needs a title starting with `[VSCode]`, `[macOS]`, `[Linux]` or `[Internal]`, and a milestone.
 Update `apps/vscode/CHANGELOG.md` when an extension user can notice the change.
+Update [`FEATURES.md`](FEATURES.md) when a feature is added, removed or changed in any app.
 
 ## Releases
 

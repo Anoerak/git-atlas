@@ -1,0 +1,115 @@
+# Features
+
+What each app does, one row per feature. It is the list to read before building something and the list to update after.
+
+**Keep it current.** When a change adds, removes or changes a feature in any app, edit its row in the same pull request: tick the box
+for the app that now has it, or add a row. A feature that exists in another app but not yours stays unticked: that is the gap list.
+The pull request template asks for it.
+
+How to read it: ☑ the app has it, ☐ it does not (yet), n/a it does not make sense there (for example a notch in an editor).
+A row says a feature exists, not that it was run on every machine: each app's own README and PLAN.md say what was run.
+
+Read on 2026-12-25 from the code and READMEs: VS Code 0.8.0, macOS 0.1.0 beta 10 (`apps/macos/BETA.md`), Linux at branch
+`anørak/feature/linux/graph-changes-and-settings`. The macOS and VS Code columns come from their READMEs and a read of their sources,
+without running them.
+
+## Graph and history
+
+| Feature | VS Code | macOS | Linux | Note |
+| --- | :---: | :---: | :---: | --- |
+| Commit graph with lanes and badges for branches, remotes, tags, stashes | ☑ | ☑ | ☑ | |
+| History loaded in pages as you scroll | ☑ | ☑ | ☑ | |
+| Show or hide remotes, tags and stashes; filter to chosen branches | ☑ | ☑ | ☑ | |
+| Search the whole history | ☑ | ☑ | ☑ | |
+| First parent only, collapse plain commits, date headings | ☑ | ☑ | ☑ | |
+| Focus a branch (the rest fades) | ☑ | ☑ | ☑ | |
+| Select a commit for Compare | ☑ | ☑ | ☑ | |
+| Hover card on a commit | ☑ | ☑ | ☑ | |
+| Pinned commits with a note | ☑ | ☑ | ☑ | |
+| Hide one branch from the graph (the eye) | ☑ | ☑ | ☐ | Linux hides merged branches in the left panel only |
+| Drag a branch label onto a commit to move it | ☑ | ☑ | ☐ | Removed from Linux on request; the menu does the same |
+| Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | |
+
+## Working changes
+
+| Feature | VS Code | macOS | Linux | Note |
+| --- | :---: | :---: | :---: | --- |
+| Staged, unstaged and untracked lists; stage and unstage | ☑ | ☑ | ☑ | |
+| Discard changes of a file or a section | ☑ | ☐ | ☑ | macOS: no entry found in the Changes list, only Reset hard |
+| Commit box with amend | ☑ | ☑ | ☑ | |
+| Create a stash from the Changes page | ☑ | ☐ | ☐ | macOS has it in its Kit, no button |
+| Stash list: apply, pop, drop | ☑ | ☑ | ☑ | |
+| Changed files as a list or a tree | ☑ | ☑ | ☑ | |
+| Diff of a file | ☑ | ☑ | ☑ | VS Code uses its own diff editor; macOS and Linux draw inline or side by side |
+| Continue, skip or abort a stopped rebase, with its progress | ☑ | ☑ | ☑ | |
+
+## Branches, tags and history editing
+
+| Feature | VS Code | macOS | Linux | Note |
+| --- | :---: | :---: | :---: | --- |
+| Checkout; create a branch or a tag at a commit | ☑ | ☑ | ☑ | |
+| Rename a branch | ☑ | ☑ | ☑ | |
+| Delete a branch or a tag | ☑ | ☑ | ☑ | |
+| Delete a remote branch; push a tag | ☑ | ☑ | ☑ | |
+| Merge a branch | ☑ | ☑ | ☑ | |
+| Preview of the merge before it runs (conflicts, files, overlap) | ☑ | ☑ | ☐ | Linux asks for a confirmation only |
+| Rebase onto a commit or a branch | ☑ | ☑ | ☑ | |
+| Interactive rebase editor | ☑ | ☑ | ☐ | Needs a step list editor of its own |
+| Cherry-pick; revert; reset (soft, mixed, hard) | ☑ | ☑ | ☑ | |
+| Cherry-pick onto another branch, built on a copy | ☑ | ☑ | ☑ | |
+| Move a branch here, with a dialog | ☑ | ☑ | ☑ | |
+| Where did this go? | ☑ | ☑ | ☑ | |
+| Release notes since a ref | ☑ | ☑ | ☑ | |
+| Compare two refs (tips, since merge base, working tree) with a conflict banner | ☑ | ☑ | ☑ | |
+| Undo the last action; Reflog | ☑ | ☑ | ☑ | |
+| Branch health | ☑ | ☑ | ☑ | |
+| Fetch, Pull, Push | ☑ | ☑ | ☑ | |
+| Force push with lease after a rewrite, as a setting | ☑ | ☑ | ☑ | |
+| Several repositories in one window | ☑ | ☑ | ☑ | |
+| Add a folder of repositories at once | ☐ | ☑ | ☑ | |
+| Blame, file history | ☐ | ☐ | ☐ | Not planned in any app yet |
+
+## Pull requests and inbox
+
+| Feature | VS Code | macOS | Linux | Note |
+| --- | :---: | :---: | :---: | --- |
+| Lists: mine, review requested, waiting, drafts, old | ☑ | ☑ | ☑ | |
+| Details: reviewers, checks, changed files and their diff | ☑ | ☑ | ☑ | |
+| Conversation page: description, comments, reviews, threads | ☑ | ☑ | ☑ | Read only in VS Code and macOS |
+| A branch in the graph carries its pull request and checks | ☑ | ☐ | ☐ | |
+| Comment or reply | ☐ | ☐ | ☑ | |
+| Submit a review (approve, request changes) | ☐ | ☐ | ☑ | |
+| Merge a pull request, or turn on auto-merge | ☐ | ☐ | ☑ | |
+| Edit title, description, labels, reviewers, draft and open state | ☐ | ☐ | ☑ | |
+| Assignees, milestone, reactions, edit a comment, Projects | ☐ | ☐ | ☑ | |
+| Create a pull request | ☐ | ☐ | ☑ | |
+| Right-click: open on GitHub, copy link, show in graph | ☑ | ☑ | ☑ | |
+| Choose the repositories and organizations the lists cover | ☑ | ☐ | ☐ | The macOS and Linux searches are not narrowed: they list all of your pull requests |
+| GitHub Enterprise host | ☑ | ☑ | ☑ | |
+| Sign in with a token kept in the system keychain | ☐ | ☑ | ☑ | |
+| Sign in with the editor's GitHub account | ☑ | n/a | n/a | |
+| Sign in in the browser (device flow) | n/a | ☑ | ☑ | |
+| Inbox: read, done, mute | ☑ | ☑ | ☑ | |
+| Alerts for a review request, failing checks, requested changes | ☑ | ☑ | ☑ | |
+| System notifications | ☐ | ☑ | ☑ | VS Code uses its own messages |
+| Quiet time | ☐ | ☑ | ☑ | |
+
+## Beyond the window
+
+| Feature | VS Code | macOS | Linux | Note |
+| --- | :---: | :---: | :---: | --- |
+| Count of what needs you in a status area | ☑ | ☑ | ☑ | Status bar, menu bar item, tray icon |
+| Notch panel with tabs | n/a | ☑ | ☑ | Linux: a widget in the Omarchy bar, not a hardware notch |
+| Live activities (rebase, push, checks, merge, review request) | n/a | ☑ | ☑ | |
+| Desktop widgets | n/a | ☑ | ☑ | Linux: Plasma and GNOME packages, not run on those desktops |
+| gitatlas:// links | ☐ | ☑ | ☑ | |
+| Open at login; keep running in the background | n/a | ☑ | ☑ | |
+| Welcome guide | ☑ | ☑ | ☑ | |
+| Settings window | ☑ | ☑ | ☑ | |
+| Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
+| Translations | ☐ | ☐ | ☑ | Linux: 15 languages, machine translated |
+| Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
+| Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
+| Pull request title, description and label suggestions | ☐ | ☐ | ☑ | |
+| Installable package | ☑ | ☑ | ☐ | `.vsix`; a zip signed for one Mac; Linux has an install script only |
+| Several accounts or hosts (GitLab, Codeberg and others) | ☐ | ☐ | ☐ | |
