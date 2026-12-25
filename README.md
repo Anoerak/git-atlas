@@ -12,6 +12,8 @@ It exists on three surfaces. Each one is built on its own and has its own README
 The VS Code extension's TypeScript core is the reference. The macOS and Linux apps port its rules
 and format strings.
 
+[`FEATURES.md`](FEATURES.md) lists what each app does, with a box per app.
+
 No workspace and no shared package. The root `Makefile` holds the git, GitHub and check targets from
 [`kit/`](kit/README.md) and a shortcut per app: run `make help`.
 
