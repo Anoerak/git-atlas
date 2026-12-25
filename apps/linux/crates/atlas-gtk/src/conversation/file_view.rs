@@ -107,7 +107,7 @@ impl FileView {
         match (known.value, known.error) {
             (Some(files), _) => match files.iter().find(|patch| patch.path == file.path) {
                 Some(patch) => self.0.panel.show(&target(patch.change()), Ok(patch.diff())),
-                None => self.0.panel.show(&target(file), Err("GitHub does not list this file in the pull request.".into())),
+                None => self.0.panel.show(&target(file), Err(format!("{} does not list this file in the pull request.", atlas_github::hosts::service()))),
             },
             (None, Some(error)) => self.0.panel.show(&target(file), Err(error)),
             (None, None) => self.0.panel.reading(&target(file)),

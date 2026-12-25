@@ -97,7 +97,7 @@ fn popup(row: &PullRow, pr: &PullRequest, local: bool, target: &Rc<RefCell<Optio
     target.replace(Some(pr.clone()));
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
-    open.append(Some("Open on GitHub"), Some("pr.open"));
+    open.append(Some(&atlas_github::hosts::open_on()), Some("pr.open"));
     if local {
         open.append(Some("Show in Graph"), Some("pr.graph"));
     }

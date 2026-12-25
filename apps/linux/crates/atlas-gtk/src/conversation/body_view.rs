@@ -13,7 +13,9 @@ const MAX_BLOCKS: usize = 400;
 const MAX_CODE_LINES: usize = 300;
 const MAX_CODE_CHARS: usize = 20_000;
 const MAX_TABLE_CELLS: usize = 600;
-const CUT: &str = "The rest of this text is on GitHub.";
+fn cut() -> String {
+    format!("The rest of this text is on {}.", atlas_github::hosts::service())
+}
 
 struct Env<'a> {
     web_base: &'a str,
@@ -41,6 +43,8 @@ pub fn text_label(inlines: &[Inline], web_base: &str, selectable: bool, classes:
     } else {
         label.set_text(&markup::plain(inlines));
     }
+    // A selectable label that can take the focus keeps it against Shift+Tab, which cuts the buttons above it off from the keyboard.
+    label.set_can_focus(false);
     label.connect_activate_link(|_, uri| {
         crate::github::open_uri(uri);
         glib::Propagation::Stop
@@ -59,7 +63,7 @@ pub fn build(body: &Body, web_base: &str, empty: &str) -> gtk::Widget {
     let column = blocks(&body.blocks, &env);
     column.add_css_class("convo-body");
     if body.cut {
-        column.append(&dim(CUT));
+        column.append(&dim(&cut()));
     }
     column.upcast()
 }
@@ -68,7 +72,7 @@ fn blocks(list: &[Block], env: &Env) -> gtk::Box {
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
     for block in list {
         if !env.take() {
-            column.append(&dim(CUT));
+            column.append(&dim(&cut()));
             break;
         }
         column.append(&one(block, env));
@@ -125,9 +129,9 @@ fn code(lang: &str, text: &str) -> gtk::Widget {
         more = more.max(1);
     }
     if more > 0 {
-        shown.push_str("\n… the rest of this code is on GitHub");
+        shown.push_str(&format!("\n… the rest of this code is on {}", atlas_github::hosts::service()));
     }
-    let label = gtk::Label::builder().label(&shown).selectable(true).xalign(0.0).css_classes(["convo-code-text"]).build();
+    let label = gtk::Label::builder().label(&shown).selectable(true).can_focus(false).xalign(0.0).css_classes(["convo-code-text"]).build();
     let scroller = sideways(&label);
     scroller.add_css_class("convo-code");
     if !lang.is_empty() {
@@ -140,7 +144,7 @@ fn list(start: Option<u32>, items: &[Item], env: &Env) -> gtk::Widget {
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
     for (index, item) in items.iter().enumerate() {
         if !env.take() {
-            column.append(&dim(CUT));
+            column.append(&dim(&cut()));
             break;
         }
         let marker: gtk::Widget = match (item.task, start) {
@@ -199,7 +203,7 @@ fn grid(table: &Table, env: &Env) -> gtk::Widget {
     let outer = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
     outer.append(&sideways(&grid));
     if !complete {
-        outer.append(&dim(CUT));
+        outer.append(&dim(&cut()));
     }
     outer.upcast()
 }

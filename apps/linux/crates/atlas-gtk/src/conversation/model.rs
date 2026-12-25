@@ -12,7 +12,7 @@ thread_local! {
         fetch: fetch_rendered_conversation,
         max_age: 60,
         keep: usize::MAX,
-        missing: "GitHub has no such pull request, or the token cannot see it.",
+        missing: crate::pull_cache::missing,
         failed: "Reading the conversation failed unexpectedly.",
     });
 }

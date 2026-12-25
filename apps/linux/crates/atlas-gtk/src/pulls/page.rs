@@ -553,7 +553,7 @@ impl PullsPage {
             (State::Checking, _) => self.say("Checking the account", "", None),
             (State::SignedOut(reason), _) => {
                 let text = reason.as_deref().unwrap_or("Add a token to see the pull requests that are yours or waiting for your review.");
-                self.say("Sign in to GitHub", text, Some(("Sign in…", Offer::SignIn)));
+                self.say(&format!("Sign in to {}", atlas_github::hosts::service()), text, Some(("Sign in…", Offer::SignIn)));
             }
         }
         self.status_line();
