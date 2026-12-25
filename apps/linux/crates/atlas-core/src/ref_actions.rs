@@ -3,7 +3,9 @@
 //! is told as such, the operation being left for the person to continue or abort.
 
 use crate::action_error::ActionError;
-use crate::action_support::{explain_local_changes, guard_conflicts, guard_no_operation, network, require_branch};
+use crate::action_support::{explain_local_changes, guard_conflicts, guard_no_operation, network, require_branch, said};
+use crate::move_plan::move_branch;
+use crate::pick_plan::pick_onto;
 use crate::git::Git;
 use crate::remote_actions::list_remotes;
 use crate::stash_actions::{apply_stash, drop_stash, pop_stash};
@@ -173,6 +175,16 @@ pub fn merge(git: &Git, target: &str) -> Result<(), ActionError> {
     Ok(())
 }
 
+/// Replays the branch that is checked out on top of `onto`. Git refuses when files are changed, which is said in words to act on.
+pub fn rebase(git: &Git, onto: &str) -> Result<(), ActionError> {
+    guard_no_operation(git)?;
+    require_branch(git, "rebasing")?;
+    match guard_conflicts("Rebase", || git.run_with(&["rebase", onto, "--"], network())) {
+        Err(ActionError::Git(error)) if said(&error, &["cannot rebase"]) => Err(ActionError::refused("Rebase needs a clean working tree. Commit or stash your local changes, then try again.")),
+        other => other.map(|_| ()),
+    }
+}
+
 /// A merge commit has two parents; the changes are taken relative to the first.
 pub fn cherry_pick(git: &Git, hash: &str, is_merge: bool) -> Result<(), ActionError> {
     guard_no_operation(git)?;
@@ -216,6 +228,11 @@ pub enum RefAction {
     DeleteRemoteBranch { remote: String, name: String },
     PushTag { remote: String, name: String },
     Merge { target: String },
+    Rebase { onto: String },
+    /// A local branch to a commit; what it would do was shown first.
+    MoveBranch { branch: String, hash: String },
+    /// A commit onto another local branch, built on a copy; `record` adds the line `git cherry-pick -x` adds.
+    PickOnto { hash: String, target: String, record: bool, checkout: bool },
     CherryPick { hash: String, is_merge: bool },
     Revert { hash: String, is_merge: bool },
     Reset { hash: String, mode: ResetMode },
@@ -238,6 +255,9 @@ impl RefAction {
             Self::DeleteRemoteBranch { .. } => "Deleting the remote branch",
             Self::PushTag { .. } => "Pushing the tag",
             Self::Merge { .. } => "Merging",
+            Self::Rebase { .. } => "Rebasing",
+            Self::MoveBranch { .. } => "Moving the branch",
+            Self::PickOnto { .. } => "Cherry-picking",
             Self::CherryPick { .. } => "Cherry-picking",
             Self::Revert { .. } => "Reverting",
             Self::Reset { .. } => "Resetting",
@@ -258,6 +278,9 @@ impl RefAction {
             Self::DeleteRemoteBranch { .. } => "Remote branch deletion",
             Self::PushTag { .. } => "Tag push",
             Self::Merge { .. } => "Merge",
+            Self::Rebase { .. } => "Rebase",
+            Self::MoveBranch { .. } => "Branch move",
+            Self::PickOnto { .. } => "Cherry-pick",
             Self::CherryPick { .. } => "Cherry-pick",
             Self::Revert { .. } => "Revert",
             Self::Reset { .. } => "Reset",
@@ -270,6 +293,7 @@ impl RefAction {
     /// What is worth saying when it worked: the changes of a push or a deletion on a remote show nowhere in the window.
     pub fn done_note(&self) -> Option<String> {
         match self {
+            Self::Rebase { .. } => Some("Rebased. If the branch was already pushed, publishing it needs a force push.".to_string()),
             Self::PushTag { remote, name } => Some(format!("Pushed the tag {name} to {remote}.")),
             Self::DeleteRemoteBranch { remote, name } => Some(format!("Deleted {} from {remote}.", branch_on(remote, name))),
             _ => None,
@@ -287,6 +311,9 @@ impl RefAction {
             Self::DeleteRemoteBranch { remote, name } => delete_remote_branch(git, remote, name),
             Self::PushTag { remote, name } => push_tag(git, remote, name),
             Self::Merge { target } => merge(git, target),
+            Self::Rebase { onto } => rebase(git, onto),
+            Self::MoveBranch { branch, hash } => move_branch(git, branch, hash).map(|_| ()),
+            Self::PickOnto { hash, target, record, checkout } => pick_onto(git, hash, target, *record, *checkout).map(|_| ()),
             Self::CherryPick { hash, is_merge } => cherry_pick(git, hash, *is_merge),
             Self::Revert { hash, is_merge } => revert(git, hash, *is_merge),
             Self::Reset { hash, mode } => reset(git, hash, *mode),

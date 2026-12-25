@@ -56,7 +56,13 @@ impl Endpoints {
 
     /// The page where a classic token with the scopes the app reads is created.
     pub fn new_token_page(&self) -> String {
-        format!("https://{}/settings/tokens/new?scopes=repo,read:org&description=Git%20Atlas", self.host)
+        self.new_token_page_for(false)
+    }
+
+    /// The same, with the scope for projects ticked when the person asked for it.
+    pub fn new_token_page_for(&self, projects: bool) -> String {
+        let scopes = if projects { "repo,read:org,project" } else { "repo,read:org" };
+        format!("https://{}/settings/tokens/new?scopes={scopes}&description=Git%20Atlas", self.host)
     }
 }
 
@@ -89,5 +95,6 @@ mod tests {
         assert_eq!((local.graphql.as_str(), local.rest.as_str(), local.login.as_str()), ("http://127.0.0.1:9/graphql", "http://127.0.0.1:9", "http://127.0.0.1:9"));
         assert_eq!(local.tokens_page(), "https://github.com/settings/tokens");
         assert!(local.new_token_page().ends_with("scopes=repo,read:org&description=Git%20Atlas"));
+        assert!(local.new_token_page_for(true).ends_with("scopes=repo,read:org,project&description=Git%20Atlas"));
     }
 }

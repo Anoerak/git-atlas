@@ -222,6 +222,18 @@ pub fn merge_rows(conversation: &PullConversation, checks: &[CheckItem], review:
     rows
 }
 
+/// Who it is assigned to and its milestone, as one line, or nothing when it has neither.
+pub fn assigned_line(conversation: &PullConversation) -> Option<String> {
+    let mut parts: Vec<String> = Vec::new();
+    if !conversation.assignees.is_empty() {
+        parts.push(format!("Assigned to {}", conversation.assignees.join(", ")));
+    }
+    if let Some(milestone) = &conversation.milestone {
+        parts.push(format!("Milestone {milestone}"));
+    }
+    (!parts.is_empty()).then(|| parts.join("  \u{b7}  "))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -359,5 +371,14 @@ mod tests {
         assert_eq!(review_said(ReviewVerdict::Dismissed), "had a review dismissed");
         assert_eq!(review_said(ReviewVerdict::Pending), "has a pending review");
         assert_eq!(review_said(ReviewVerdict::Commented), "reviewed");
+    }
+
+    #[test]
+    fn who_it_is_assigned_to_and_the_milestone_are_one_line_or_nothing() {
+        assert_eq!(assigned_line(&conversation(json!({}))), None);
+        let both = conversation(json!({"assignees": {"nodes": [{"login": "priya-n"}, {"login": "mira-k"}]}, "milestone": {"title": "v0.2"}}));
+        assert_eq!(assigned_line(&both).as_deref(), Some("Assigned to priya-n, mira-k  \u{b7}  Milestone v0.2"));
+        assert_eq!(assigned_line(&conversation(json!({"milestone": {"title": "v0.2"}}))).as_deref(), Some("Milestone v0.2"));
+        assert_eq!(assigned_line(&conversation(json!({"milestone": {"title": ""}}))), None);
     }
 }

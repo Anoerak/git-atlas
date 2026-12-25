@@ -1,12 +1,14 @@
 // node mock-github-writes.mts [port]
 // The stand-in server of apps/macos/tools with the writes to a pull request added: comments, title and description, labels, reviewers,
-// reviews, merge, close, draft, auto-merge and the threads of a review. It starts that server on a port of its own and hands it every
+// reviews, merge, close, draft, auto-merge, the threads of a review, assignees, milestone, projects, reactions, editing and deleting a comment
+// and the opening of a pull request (a head named "missing" is refused as having no commits). It starts that server on a port of its own and hands it every
 // request it does not answer, so the lists, the inbox and the sign-in are the same. What it keeps is in memory. Every write is recorded
 // at GET /__mock/writes (method, path, body; no token).
 //   MOCK_PERMISSION=READ|TRIAGE|WRITE|ADMIN   what the viewer may do (default WRITE)
 //   MOCK_ADMIN=1                              the viewer may merge past a blocked branch
-//   MOCK_FAIL=comment|merge|edit|labels|resolve   makes that write answer with a refusal
+//   MOCK_FAIL=comment|merge|edit|labels|resolve|create   makes that write answer with a refusal
 //   MOCK_LOCKED_HEAD=1                        a merge that names the head is told the head moved
+//   MOCK_PROJECTS=noscope                     the projects are refused the way a token without the project scope is refused
 //   MOCK_TRACE=1                              prints each request (method, path, whether a token came) on stdout
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
@@ -21,6 +23,30 @@ const REPO_LABELS = [
   { name: 'docs', color: '0075ca', description: 'Documentation' },
   { name: 'needs review', color: 'fbca04', description: '' },
   { name: 'perf', color: 'a2eeef', description: 'Speed and memory' },
+]
+const MILESTONES = [
+  { number: 3, title: 'v0.2' },
+  { number: 4, title: 'Linux beta' },
+]
+type ProjectRow = { id: string; number: number; title: string; closed?: boolean; canUpdate?: boolean }
+const LINKED_PROJECTS: ProjectRow[] = [
+  { id: 'PVT_roadmap', number: 1, title: 'Roadmap' },
+  { id: 'PVT_locked', number: 5, title: 'Locked board' },
+]
+const OWNER_PROJECTS: ProjectRow[] = [
+  { id: 'PVT_roadmap', number: 1, title: 'Roadmap' },
+  { id: 'PVT_sprint', number: 2, title: 'Sprint board' },
+  { id: 'PVT_backlog', number: 3, title: 'Backlog' },
+  { id: 'PVT_old', number: 4, title: 'Old board', closed: true },
+  { id: 'PVT_readonly', number: 6, title: 'Read only board', canUpdate: false },
+]
+// The cards of the pull requests in the projects, by "name#number". harbor-api#421 is in the sprint board at first.
+const projectItems = new Map<string, { id: string; project: string; status: string | null }[]>([['harbor-api#421', [{ id: 'PVTI_sprint_421', project: 'PVT_sprint', status: 'In progress' }]]])
+let itemCounter = 100
+const PEOPLE = [
+  { login: 'mira-k', name: 'Mira K' },
+  { login: 'priya-n', name: 'Priya N' },
+  { login: 'devon-t', name: 'Devon T' },
 ]
 const permission = process.env.MOCK_PERMISSION ?? 'WRITE'
 const admin = process.env.MOCK_ADMIN === '1'
@@ -48,22 +74,31 @@ type Pull = {
   draft?: boolean
   labels?: string[]
   reviewers: string[]
+  assignees: string[]
+  milestone?: number | null
   comments: Json[]
   autoMerge: string | null
   reviews: Json[]
 }
 // The threads of a review have ids of their own across all pull requests.
 const resolved = new Map<string, boolean>()
+// Comments are edited, deleted and reacted to by their node id, which is unique across pull requests.
+const edited = new Map<string, string>()
+const gone = new Set<string>()
+const raw = new Map<string, string>()
+const reactions = new Map<string, Map<string, { count: number; mine: boolean }>>()
+let created = 0
 const replies = new Map<string, Json[]>()
 const pulls = new Map<string, Pull>()
 const writes: { method: string; path: string; body: unknown }[] = []
 const pullOf = (key: string): Pull => {
   let pull = pulls.get(key)
-  if (!pull) pulls.set(key, (pull = { reviewers: ['priya-n'], comments: [], autoMerge: null, reviews: [] }))
+  if (!pull) pulls.set(key, (pull = { reviewers: ['priya-n'], assignees: ['priya-n'], comments: [], autoMerge: null, reviews: [] }))
   return pull
 }
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const html = (text: string) => text.split(/\n{2,}/).map((part) => `<p>${escape(part).replace(/\n/g, '<br>')}</p>`).join('')
+const strip = (text: string) => text.replace(/<br\s*\/?>/g, '\n').replace(/<\/p>\s*<p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 const now = () => new Date().toISOString()
 let counter = 9000
 const person = { login: ME, avatarUrl: '' }
@@ -90,8 +125,12 @@ function overlay(key: string, node: Json): Json {
   if (pull.prState === 'CLOSED') out.closedAt = now()
   if (pull.draft !== undefined) out.isDraft = pull.draft
   if (pull.labels) out.labels = { nodes: pull.labels.map((name) => ({ name, color: REPO_LABELS.find((label) => label.name === name)?.color ?? 'ededed' })) }
+  out.assignees = { nodes: pull.assignees.map((login) => ({ login })) }
+  if (pull.milestone !== undefined) out.milestone = pull.milestone === null ? null : { title: MILESTONES.find((known) => known.number === pull.milestone)?.title ?? 'milestone' }
+  const fix = (comment: Json): Json => (edited.has(comment.id) ? { ...comment, bodyHTML: html(edited.get(comment.id) as string) } : comment)
+  const live = (list: Json[]): Json[] => list.filter((comment) => !gone.has(comment.id)).map(fix)
   const comments = { ...(out.comments ?? { nodes: [] }) }
-  comments.nodes = [...(comments.nodes ?? []), ...pull.comments]
+  comments.nodes = live([...(comments.nodes ?? []), ...pull.comments])
   comments.totalCount = comments.nodes.length
   out.comments = comments
   const reviews = { ...(out.reviews ?? { nodes: [] }) }
@@ -104,7 +143,7 @@ function overlay(key: string, node: Json): Json {
       nodes: out.reviewThreads.nodes.map((thread: Json) => ({
         ...thread,
         isResolved: resolved.get(thread.id) ?? thread.isResolved,
-        comments: { nodes: [...(thread.comments?.nodes ?? []), ...(replies.get(thread.id) ?? [])] },
+        comments: { nodes: live([...(thread.comments?.nodes ?? []), ...(replies.get(thread.id) ?? [])]) },
       })),
     }
   }
@@ -116,14 +155,22 @@ function actionsOf(key: string, name: string, number: number, conversation: Json
   const write = ['WRITE', 'ADMIN', 'MAINTAIN'].includes(permission)
   const state = pull.prState ?? conversation?.state ?? 'OPEN'
   const open = state === 'OPEN'
-  const threads = (conversation?.reviewThreads?.nodes ?? []).map((thread: Json) => {
+  const shown = conversation ? overlay(key, conversation) : null
+  const groupsOf = (id: string) => [...(reactions.get(id) ?? new Map()).entries()].map(([content, one]) => ({ content, viewerHasReacted: one.mine, reactors: { totalCount: one.count } }))
+  const accessOf = (comment: Json): Json => {
+    const may = comment.author?.login === ME || write
+    return { id: comment.id, body: edited.get(comment.id) ?? raw.get(comment.id) ?? strip(String(comment.bodyHTML ?? '')), viewerCanUpdate: may, viewerCanDelete: may, viewerCanReact: true, reactionGroups: groupsOf(comment.id) }
+  }
+  const threads = (shown?.reviewThreads?.nodes ?? []).map((thread: Json) => {
     const done = resolved.get(thread.id) ?? thread.isResolved
-    return { id: thread.id, viewerCanResolve: write && !done, viewerCanUnresolve: write && done }
+    return { id: thread.id, viewerCanResolve: write && !done, viewerCanUnresolve: write && done, comments: { nodes: (thread.comments?.nodes ?? []).map(accessOf) } }
   })
   return {
     mergeCommitAllowed: true, squashMergeAllowed: true, rebaseMergeAllowed: false, autoMergeAllowed: true, deleteBranchOnMerge: false,
     viewerPermission: permission,
     labels: { nodes: REPO_LABELS },
+    assignableUsers: { nodes: PEOPLE },
+    milestones: { nodes: MILESTONES },
     pullRequest: {
       id: `PR_${name}_${number}`, state, isDraft: pull.draft ?? conversation?.isDraft ?? false,
       title: pull.title ?? conversation?.title ?? '', body: pull.body ?? `The description of ${name}#${number}, as written.\n\n- one\n- two\n`,
@@ -131,6 +178,9 @@ function actionsOf(key: string, name: string, number: number, conversation: Json
       viewerCanDisableAutoMerge: write && open && !!pull.autoMerge, viewerCanMergeAsAdmin: admin && open,
       autoMergeRequest: pull.autoMerge ? { mergeMethod: pull.autoMerge } : null,
       reviewRequests: { nodes: pull.reviewers.map((login) => ({ requestedReviewer: { __typename: 'User', login } })) },
+      viewerCanReact: true, reactionGroups: groupsOf(`PR_${name}_${number}`),
+      milestone: shown?.milestone ?? null, assignees: shown?.assignees ?? { nodes: [] },
+      comments: { nodes: (shown?.comments?.nodes ?? []).map(accessOf) },
       reviewThreads: { nodes: threads },
     },
   }
@@ -149,6 +199,35 @@ const server = createServer(async (req, res) => {
 
     if (url.pathname === '/graphql' && req.method === 'POST' && authorised) {
       const { query, variables } = body as { query: string; variables: Json }
+      if (query.includes('projectsV2')) {
+        if (process.env.MOCK_PROJECTS === 'noscope') {
+          return send(res, 200, { data: { repository: { projectsV2: null, owner: null, pullRequest: { id: `PR_${variables.name}_${variables.number}`, projectItems: null } } }, errors: [{ type: 'INSUFFICIENT_SCOPES', path: ['repository', 'projectsV2'], message: "Your token has not been granted the required scopes to execute this query. The 'projectsV2' field requires one of the following scopes: ['read:project'], but your token has only been granted the: ['repo', 'read:org'] scopes." }] })
+        }
+        const all = [...LINKED_PROJECTS, ...OWNER_PROJECTS]
+        const node = (project: ProjectRow) => ({ id: project.id, number: project.number, title: project.title, url: `https://github.com/orgs/lumen-labs/projects/${project.number}`, closed: project.closed ?? false, viewerCanUpdate: project.canUpdate ?? true })
+        const items = (projectItems.get(`${variables.name}#${variables.number}`) ?? []).map((item) => ({ id: item.id, project: node(all.find((project) => project.id === item.project) as ProjectRow), fieldValueByName: item.status ? { name: item.status } : null }))
+        return send(res, 200, { data: { repository: { projectsV2: { nodes: LINKED_PROJECTS.map(node) }, owner: { projectsV2: { nodes: OWNER_PROJECTS.map(node) } }, pullRequest: { id: `PR_${variables.name}_${variables.number}`, projectItems: { nodes: items } } } } })
+      }
+      if (query.includes('addProjectV2ItemById') || query.includes('deleteProjectV2Item')) {
+        writes.push({ method: 'GRAPHQL', path: query.includes('addProjectV2ItemById') ? 'addProjectV2ItemById' : 'deleteProjectV2Item', body: variables })
+        if (process.env.MOCK_PROJECTS === 'noscope' || variables.project === 'PVT_locked') {
+          return send(res, 200, { data: { [query.includes('addProjectV2ItemById') ? 'addProjectV2ItemById' : 'deleteProjectV2Item']: null }, errors: [{ message: 'Resource not accessible by personal access token' }] })
+        }
+        const match = /^PR_(.+)_(\d+)$/.exec(String(variables.content ?? ''))
+        if (query.includes('addProjectV2ItemById')) {
+          const key = match ? `${match[1]}#${match[2]}` : ''
+          const list = projectItems.get(key) ?? []
+          const known = list.find((item) => item.project === variables.project)
+          const id = known?.id ?? `PVTI_${++itemCounter}`
+          if (!known) projectItems.set(key, [...list, { id, project: String(variables.project), status: null }])
+          return send(res, 200, { data: { addProjectV2ItemById: { item: { id } } } })
+        }
+        for (const [key, list] of projectItems) projectItems.set(key, list.filter((item) => item.id !== variables.item))
+        return send(res, 200, { data: { deleteProjectV2Item: { deletedItemId: String(variables.item) } } })
+      }
+      if (query.includes('defaultBranchRef')) {
+        return send(res, 200, { data: { repository: { viewerPermission: permission, defaultBranchRef: { name: 'main' }, labels: { nodes: REPO_LABELS }, assignableUsers: { nodes: PEOPLE }, milestones: { nodes: MILESTONES } } } })
+      }
       if (query.includes('viewerCanUpdate')) {
         const key = `${variables.name}#${variables.number}`
         const conversationAnswer = await fetch(upstream + '/graphql', {
@@ -175,6 +254,25 @@ const server = createServer(async (req, res) => {
           resolved.set(id, !unresolve)
           return done(unresolve ? 'unresolveReviewThread' : 'resolveReviewThread', { thread: { id } })
         }
+        if (query.includes('updateIssueComment') || query.includes('updatePullRequestReviewComment')) {
+          edited.set(id, String(variables.body))
+          return done(query.includes('updateIssueComment') ? 'updateIssueComment' : 'updatePullRequestReviewComment', { id })
+        }
+        if (query.includes('deleteIssueComment') || query.includes('deletePullRequestReviewComment')) {
+          gone.add(id)
+          return done(query.includes('deleteIssueComment') ? 'deleteIssueComment' : 'deletePullRequestReviewComment', { clientMutationId: null })
+        }
+        if (query.includes('addReaction') || query.includes('removeReaction')) {
+          const on = query.includes('addReaction')
+          const mine = reactions.get(id) ?? new Map<string, { count: number; mine: boolean }>()
+          const one = mine.get(String(variables.content)) ?? { count: 0, mine: false }
+          if (on && !one.mine) Object.assign(one, { count: one.count + 1, mine: true })
+          if (!on && one.mine) Object.assign(one, { count: one.count - 1, mine: false })
+          if (one.count > 0) mine.set(String(variables.content), one)
+          else mine.delete(String(variables.content))
+          reactions.set(id, mine)
+          return done(on ? 'addReaction' : 'removeReaction', { reaction: { content: variables.content } })
+        }
         if (query.includes('addPullRequestReviewThreadReply')) {
           const reply = { id: `RC_${++counter}`, bodyHTML: html(String(variables.body)), createdAt: now(), url: 'https://github.com/lumen-labs/harbor-api/pull/421#r1', diffHunk: '', authorAssociation: 'MEMBER', author: person }
           replies.set(id, [...(replies.get(id) ?? []), reply])
@@ -191,6 +289,15 @@ const server = createServer(async (req, res) => {
       }
     }
 
+    const open = /^\/repos\/([^/]+)\/([^/]+)\/pulls$/.exec(url.pathname)
+    if (open && req.method === 'POST' && authorised) {
+      writes.push({ method: 'POST', path: url.pathname, body })
+      if (fail === 'create') return send(res, 403, { message: 'Resource not accessible by personal access token' })
+      if (body.head === 'missing') return send(res, 422, { message: 'Validation Failed', errors: [{ resource: 'PullRequest', code: 'custom', message: `No commits between ${body.base} and missing` }] })
+      const number = 900 + ++created
+      return send(res, 201, { number, html_url: `https://github.com/${open[1]}/${open[2]}/pull/${number}`, node_id: `PR_${open[2]}_${number}` })
+    }
+
     const rest = /^\/repos\/([^/]+)\/([^/]+)\/(pulls|issues)\/(\d+)(\/.*)?$/.exec(url.pathname)
     if (rest && req.method !== 'GET' && authorised) {
       const [, , name, , numberText, tail = ''] = rest as string[]
@@ -205,6 +312,7 @@ const server = createServer(async (req, res) => {
       if (tail === '/comments' && req.method === 'POST') {
         if (fail === 'comment') return refuse(422, 'Validation Failed', [{ resource: 'IssueComment', code: 'custom', message: 'Comment is too long' }])
         const comment = { id: `IC_${++counter}`, bodyHTML: html(String(body.body ?? '')), createdAt: now(), url: `https://github.com/lumen-labs/${name}/pull/${number}#issuecomment-1`, authorAssociation: 'MEMBER', author: person }
+        raw.set(comment.id, String(body.body ?? ''))
         pull.comments.push(comment)
         return send(res, 201, { id: counter, body: body.body })
       }
@@ -212,6 +320,7 @@ const server = createServer(async (req, res) => {
         if (fail === 'edit') return refuse(422, 'Validation Failed', [{ resource: 'PullRequest', code: 'custom', message: 'A pull request already exists for this branch' }])
         if (typeof body.title === 'string') pull.title = body.title
         if (typeof body.body === 'string') pull.body = body.body
+        if ('milestone' in body) pull.milestone = body.milestone === null ? null : Number(body.milestone)
         if (body.state === 'closed') pull.prState = 'CLOSED'
         if (body.state === 'open') {
           if (pull.prState === 'MERGED') return refuse(422, 'Validation Failed')
@@ -230,6 +339,12 @@ const server = createServer(async (req, res) => {
         const gone = decodeURIComponent(label[1] as string)
         pull.labels = (pull.labels ?? ['bug', 'needs review']).filter((known) => known !== gone)
         return send(res, 200, pull.labels.map((known) => ({ name: known })))
+      }
+      if (tail === '/assignees') {
+        const logins = (body.assignees ?? []) as string[]
+        if (req.method === 'POST') pull.assignees = [...new Set([...pull.assignees, ...logins])]
+        else pull.assignees = pull.assignees.filter((login) => !logins.includes(login))
+        return send(res, req.method === 'POST' ? 201 : 200, { number })
       }
       if (tail === '/requested_reviewers') {
         const logins = (body.reviewers ?? []) as string[]

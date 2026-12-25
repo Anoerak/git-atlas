@@ -18,6 +18,7 @@ use crate::graph::MAX_WIDTH;
 
 type OnCommit = Rc<RefCell<Option<Box<dyn Fn(String, bool)>>>>;
 type OnAmend = Rc<RefCell<Option<Box<dyn Fn(bool)>>>>;
+type OnWrite = Rc<RefCell<Option<Box<dyn Fn(bool)>>>>;
 
 #[derive(Clone)]
 pub struct CommitBox(Rc<Inner>);
@@ -32,6 +33,8 @@ struct Inner {
     running: gtk::Box,
     running_label: gtk::Label,
     submit: gtk::Button,
+    write: gtk::Button,
+    writing: Cell<bool>,
     operation: OperationPanel,
     failure: FailureNote,
     staged: Cell<usize>,
@@ -42,6 +45,7 @@ struct Inner {
     silent: Cell<bool>,
     on_commit: OnCommit,
     on_amend: OnAmend,
+    on_write: OnWrite,
 }
 
 fn field() -> (gtk::Overlay, gtk::TextView, gtk::Label) {
@@ -70,9 +74,11 @@ impl CommitBox {
         running.append(&spinner);
         running.append(&running_label);
         let submit = gtk::Button::builder().label("Commit").valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
+        let write = gtk::Button::builder().child(&adw::ButtonContent::builder().label("Write").icon_name("document-edit-symbolic").build()).valign(gtk::Align::Center).build();
         let footer = gtk::Box::builder().spacing(12).build();
         footer.append(&left);
         footer.append(&running);
+        footer.append(&write);
         footer.append(&submit);
         let message = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).build();
         message.append(&overlay);
@@ -100,6 +106,8 @@ impl CommitBox {
             running,
             running_label,
             submit,
+            write,
+            writing: Cell::new(false),
             operation,
             failure,
             staged: Cell::new(0),
@@ -108,6 +116,7 @@ impl CommitBox {
             silent: Cell::new(false),
             on_commit: Rc::default(),
             on_amend: Rc::default(),
+            on_write: Rc::default(),
         }));
         this.wire(&view);
         this.refresh();
@@ -124,6 +133,16 @@ impl CommitBox {
             let this = self.clone();
             move |_| this.submit()
         });
+        inner.write.connect_clicked({
+            let this = self.clone();
+            move |_| {
+                if let Some(f) = this.0.on_write.borrow().as_ref() {
+                    f(this.amending());
+                }
+            }
+        });
+        // The button is there while the assistant is on in the settings.
+        crate::settings::shared().bind_property("assist-enabled", &inner.write, "visible").sync_create().build();
         inner.amend.connect_toggled({
             let this = self.clone();
             move |check| {
@@ -169,6 +188,29 @@ impl CommitBox {
 
     pub fn connect_abort(&self, f: impl Fn(atlas_core::operation::OperationKind) + 'static) {
         self.0.operation.connect_abort(f);
+    }
+
+    /// Called with whether Amend is ticked, when the person asks the assistant for a message.
+    pub fn connect_write(&self, f: impl Fn(bool) + 'static) {
+        *self.0.on_write.borrow_mut() = Some(Box::new(f));
+    }
+
+    /// The assistant is writing: the button and the commit are off meanwhile, and the bar says so.
+    pub fn set_writing(&self, on: bool) {
+        self.0.writing.set(on);
+        self.set_running(on.then_some("Writing the message"));
+    }
+
+    /// As the Write button: nothing happens when it is hidden or cannot be used now.
+    pub fn write(&self) {
+        let button = &self.0.write;
+        if button.is_visible() && button.is_sensitive() {
+            button.emit_clicked();
+        }
+    }
+
+    pub fn writing(&self) -> bool {
+        self.0.writing.get()
     }
 
     pub fn connect_amend(&self, f: impl Fn(bool) + 'static) {
@@ -266,6 +308,15 @@ impl CommitBox {
             "Stage some changes first"
         } else {
             "Enter a commit message"
+        }));
+        let can_write = !inner.busy.get() && !inner.writing.get() && (staged > 0 || amending);
+        inner.write.set_sensitive(can_write);
+        inner.write.set_tooltip_text(Some(if inner.writing.get() {
+            "The assistant is writing the message"
+        } else if staged == 0 && !amending {
+            "Stage some changes first"
+        } else {
+            "Write the commit message with the assistant"
         }));
         inner.amend.set_sensitive(!inner.busy.get());
         inner.placeholder.set_visible(inner.buffer.char_count() == 0);

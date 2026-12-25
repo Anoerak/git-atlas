@@ -34,6 +34,30 @@ fn sections(group: ChangeGroup, file: &FileChange, asks: &Callback, parent: &gtk
     sections
 }
 
+fn folder_sections(group: ChangeGroup, path: &str, folded: bool, asks: &Callback) -> Sections {
+    let ask = |what: Ask| {
+        let asks = asks.clone();
+        move || staging::ask(&asks, what.clone())
+    };
+    let mut first = Vec::new();
+    if staging::has_all(group) {
+        let label = if group == ChangeGroup::Staged { "Unstage Folder" } else { "Stage Folder" };
+        first.push(Item::new(label, ask(Ask::Folder(group, path.to_string()))).into());
+    }
+    first.push(Item::new(if folded { "Expand Folder" } else { "Collapse Folder" }, ask(Ask::Fold(group, path.to_string()))).into());
+    let folds = vec![Item::new("Collapse All Folders", ask(Ask::FoldAll(true))).into(), Item::new("Expand All Folders", ask(Ask::FoldAll(false))).into()];
+    let mut sections = vec![first, folds];
+    if staging::can_discard(group) {
+        sections.push(vec![Item::new("Discard Changes…", ask(Ask::DiscardFolder(group, path.to_string()))).into()]);
+    }
+    sections
+}
+
+/// Opens the menu of the folder `path` of a group: at `at` for a click, or along the row for the menu key.
+pub fn open_folder(parent: &impl IsA<gtk::Widget>, group: ChangeGroup, path: &str, folded: bool, asks: &Callback, at: Option<(f64, f64)>) {
+    menu::show(parent, folder_sections(group, path, folded, asks), at);
+}
+
 /// Opens the menu of `file` on `parent`: at `at` for a click, or along the row for the menu key.
 pub fn open(parent: &impl IsA<gtk::Widget>, group: ChangeGroup, file: &FileChange, asks: &Callback, at: Option<(f64, f64)>) {
     menu::show(parent, sections(group, file, asks, parent.upcast_ref()), at);

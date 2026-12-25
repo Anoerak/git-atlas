@@ -2,6 +2,9 @@
 //! repository is read again and the window shows it if the answer differs.
 
 mod actions;
+mod assist;
+mod cards;
+mod assist_pull;
 mod commits;
 mod compare;
 mod health;
@@ -9,7 +12,14 @@ mod health_row;
 mod pins;
 mod refs;
 mod lost_found;
+mod move_dialog;
+mod notes_dialog;
+mod pick_dialog;
+mod plan_view;
+mod where_dialog;
 mod lost_found_dialog;
+mod open_pull;
+mod open_pull_form;
 mod reflog;
 mod reflog_dialog;
 mod remote;
@@ -179,11 +189,30 @@ pub fn health(id: u64) {
     }
 }
 
+/// Opens the form of a pull request from the branch that is checked out, in the repository whose reader is `id`.
+pub fn open_pull(id: u64) {
+    if let Some(live) = find(id) {
+        open_pull::start(&live, None);
+    }
+}
+
+/// Opens the release notes since the newest tag, in the repository whose reader is `id`.
+pub fn release_notes(id: u64) {
+    if let Some(live) = find(id) {
+        notes_dialog::start_latest(&live);
+    }
+}
+
 /// Runs what a menu of a commit or of a ref chose, in the repository whose reader is `id`.
 pub fn pick(id: u64, pick: crate::pick::Pick) {
     if let Some(live) = find(id) {
         refs::pick(&live, pick);
     }
+}
+
+/// The card of a branch of the repository whose reader is `id`, for the side panel.
+pub fn branch_card(id: u64, name: &str) -> Option<gtk::Widget> {
+    cards::branch(id, name)
 }
 
 /// Shows a commit of the repository whose reader is `id` in its graph, as a press on a ref of the sidebar does.
@@ -286,6 +315,7 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
             refs::pick(&live, pick);
         }
     });
+    view.table.connect_card(move |hash| cards::commit(id, hash));
     view.compare.connect_changed(move |choice| {
         if let Some(live) = find(id) {
             compare::ask(&live, choice);
@@ -335,6 +365,11 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
     view.changes.commit_box().connect_commit(move |message, amend| {
         if let Some(live) = find(id) {
             actions::enqueue(&live, actions::Job::Commit { message, amend });
+        }
+    });
+    view.changes.commit_box().connect_write(move |amend| {
+        if let Some(live) = find(id) {
+            assist::write_message(&live, amend);
         }
     });
     view.changes.commit_box().connect_continue(move |kind| {

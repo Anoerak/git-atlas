@@ -7,7 +7,7 @@ mod kinds;
 mod panes;
 mod rows;
 
-pub use choices::{DiffLayout, FileView, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH, RUN_MAX, RUN_MIN};
+pub use choices::{DiffLayout, FileView, HOVER_DELAY_MAX, HOVER_DELAY_MIN, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH, RUN_MAX, RUN_MIN};
 pub use dialog::present;
 
 use std::path::Path;
@@ -19,13 +19,16 @@ use gtk::subclass::prelude::*;
 
 mod imp {
     use std::cell::{Cell, RefCell};
+    use std::collections::BTreeMap;
     use std::path::PathBuf;
+
+    use atlas_core::assist_tools::Provider;
 
     use gtk::glib;
     use gtk::glib::prelude::*;
     use gtk::subclass::prelude::*;
 
-    use super::choices::{DiffLayout, FileView, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
+    use super::choices::{DiffLayout, FileView, clamp_hover_delay, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
     use super::file::Prefs;
     use crate::theme::diff_colors::normalize;
 
@@ -93,9 +96,33 @@ mod imp {
         // Whether the sidebar leaves out the branches that are merged into the one checked out.
         #[property(name = "hide-merged", get, set = Self::set_hide_merged, explicit_notify)]
         pub hide_merged: Cell<bool>,
+        #[property(name = "flat-branches", get, set = Self::set_flat_branches, explicit_notify)]
+        pub flat_branches: Cell<bool>,
+        #[property(name = "quiet-until", get, set = Self::set_quiet_until, explicit_notify)]
+        pub quiet_until: Cell<i64>,
         // Whether a branch rewritten here may be force pushed, with a lease.
         #[property(name = "allow-force-push", get, set = Self::set_allow_force_push, explicit_notify)]
         pub allow_force_push: Cell<bool>,
+        // Whether signing in asks for the project scope as well.
+        #[property(name = "github-projects", get, set = Self::set_github_projects, explicit_notify)]
+        pub github_projects: Cell<bool>,
+        // The assistant that writes commit messages and the text of pull requests: shown or not, asked about before it sends, and which
+        // tool runs it. The provider is the id of one of the four tools, or "custom" for a command of the person's own. The model and the
+        // path are the person's own for each tool, so switching the provider never hands one tool another's model name.
+        #[property(name = "hover-cards", get, set = Self::set_hover_cards, explicit_notify)]
+        pub hover_cards: Cell<bool>,
+        #[property(name = "hover-delay", get, set = Self::set_hover_delay, explicit_notify)]
+        pub hover_delay: Cell<u32>,
+        #[property(name = "assist-enabled", get, set = Self::set_assist_enabled, explicit_notify)]
+        pub assist_enabled: Cell<bool>,
+        #[property(name = "assist-confirm", get, set = Self::set_assist_confirm, explicit_notify)]
+        pub assist_confirm: Cell<bool>,
+        #[property(name = "assist-provider", get, set = Self::set_assist_provider, explicit_notify)]
+        pub assist_provider: RefCell<String>,
+        pub assist_models: RefCell<BTreeMap<String, String>>,
+        pub assist_paths: RefCell<BTreeMap<String, String>>,
+        #[property(name = "assist-command", get, set = Self::set_assist_command, explicit_notify)]
+        pub assist_command: RefCell<String>,
         #[property(name = "guide-seen", get, set = Self::set_guide_seen, explicit_notify)]
         pub guide_seen: Cell<bool>,
         // The host the saved token belongs to; empty text is github.com. The token itself is in the Secret Service, never here.
@@ -145,7 +172,18 @@ mod imp {
                 diff_removed_dark: RefCell::default(),
                 commit_details: Cell::new(defaults.commit_details),
                 hide_merged: Cell::new(defaults.hide_merged),
+                flat_branches: Cell::new(defaults.flat_branches),
+                quiet_until: Cell::new(defaults.quiet_until),
                 allow_force_push: Cell::new(defaults.allow_force_push),
+                github_projects: Cell::new(defaults.github_projects),
+                hover_cards: Cell::new(defaults.hover_cards),
+                hover_delay: Cell::new(defaults.hover_delay),
+                assist_enabled: Cell::new(defaults.assist_enabled),
+                assist_confirm: Cell::new(defaults.assist_confirm),
+                assist_provider: RefCell::default(),
+                assist_models: RefCell::default(),
+                assist_paths: RefCell::default(),
+                assist_command: RefCell::default(),
                 guide_seen: Cell::new(defaults.guide_seen),
                 pull_details: Cell::new(defaults.pull_details),
                 github_host: RefCell::default(),
@@ -310,8 +348,52 @@ mod imp {
             self.assign(&self.hide_merged, value, "hide-merged");
         }
 
+        fn set_quiet_until(&self, value: i64) {
+            self.assign(&self.quiet_until, value.max(0), "quiet-until");
+        }
+
+        fn set_flat_branches(&self, value: bool) {
+            self.assign(&self.flat_branches, value, "flat-branches");
+        }
+
         fn set_allow_force_push(&self, value: bool) {
             self.assign(&self.allow_force_push, value, "allow-force-push");
+        }
+
+        fn set_github_projects(&self, value: bool) {
+            self.assign(&self.github_projects, value, "github-projects");
+        }
+
+        fn set_hover_cards(&self, value: bool) {
+            self.assign(&self.hover_cards, value, "hover-cards");
+        }
+
+        fn set_hover_delay(&self, value: u32) {
+            self.assign(&self.hover_delay, clamp_hover_delay(i64::from(value)), "hover-delay");
+        }
+
+        fn set_assist_enabled(&self, value: bool) {
+            self.assign(&self.assist_enabled, value, "assist-enabled");
+        }
+
+        fn set_assist_confirm(&self, value: bool) {
+            self.assign(&self.assist_confirm, value, "assist-confirm");
+        }
+
+        fn assign_trimmed(&self, cell: &RefCell<String>, value: &str, name: &str) {
+            let value = value.trim().to_string();
+            if *cell.borrow() != value {
+                cell.replace(value);
+                self.obj().notify(name);
+            }
+        }
+
+        fn set_assist_provider(&self, value: String) {
+            self.assign_trimmed(&self.assist_provider, Provider::from_id(&value).id(), "assist-provider");
+        }
+
+        fn set_assist_command(&self, value: String) {
+            self.assign_trimmed(&self.assist_command, &value, "assist-command");
         }
 
         fn set_guide_seen(&self, value: bool) {
@@ -346,7 +428,35 @@ pub fn shared() -> Settings {
     SHARED.with(Settings::clone)
 }
 
+/// A value of a provider's own, trimmed; an empty one is removed, so the tool's own default is used again.
+fn put(values: &std::cell::RefCell<std::collections::BTreeMap<String, String>>, provider: &str, value: &str) {
+    let value = value.trim();
+    if value.is_empty() {
+        values.borrow_mut().remove(provider);
+    } else {
+        values.borrow_mut().insert(provider.to_string(), value.to_string());
+    }
+}
+
 impl Settings {
+    /// The model set for a provider, by its id; empty means the tool's own.
+    pub fn assist_model(&self, provider: &str) -> String {
+        self.imp().assist_models.borrow().get(provider).cloned().unwrap_or_default()
+    }
+
+    pub fn set_assist_model(&self, provider: &str, value: &str) {
+        put(&self.imp().assist_models, provider, value);
+    }
+
+    /// The path set for a provider's tool, by its id; empty means it is looked for.
+    pub fn assist_path(&self, provider: &str) -> String {
+        self.imp().assist_paths.borrow().get(provider).cloned().unwrap_or_default()
+    }
+
+    pub fn set_assist_path(&self, provider: &str, value: &str) {
+        put(&self.imp().assist_paths, provider, value);
+    }
+
     fn open(path: &Path) -> Self {
         let (settings, prefs): (Self, _) = (glib::Object::new(), file::read(path));
         settings.set_gravatar(prefs.gravatar);
@@ -369,7 +479,18 @@ impl Settings {
         settings.set_commit_details(prefs.commit_details);
         settings.set_pull_details(prefs.pull_details);
         settings.set_hide_merged(prefs.hide_merged);
+        settings.set_flat_branches(prefs.flat_branches);
+        settings.set_quiet_until(prefs.quiet_until);
         settings.set_allow_force_push(prefs.allow_force_push);
+        settings.set_github_projects(prefs.github_projects);
+        settings.set_hover_cards(prefs.hover_cards);
+        settings.set_hover_delay(prefs.hover_delay);
+        settings.set_assist_enabled(prefs.assist_enabled);
+        settings.set_assist_confirm(prefs.assist_confirm);
+        settings.set_assist_provider(prefs.assist_provider);
+        settings.imp().assist_models.replace(prefs.assist_models);
+        settings.imp().assist_paths.replace(prefs.assist_paths);
+        settings.set_assist_command(prefs.assist_command);
         settings.set_guide_seen(prefs.guide_seen);
         settings.set_github_host(prefs.github_host);
         settings.set_github_client_id(prefs.github_client_id);
@@ -415,7 +536,18 @@ impl Settings {
             commit_details: self.commit_details(),
             pull_details: self.pull_details(),
             hide_merged: self.hide_merged(),
+            flat_branches: self.flat_branches(),
+            quiet_until: self.quiet_until(),
             allow_force_push: self.allow_force_push(),
+            github_projects: self.github_projects(),
+            hover_cards: self.hover_cards(),
+            hover_delay: self.hover_delay(),
+            assist_enabled: self.assist_enabled(),
+            assist_confirm: self.assist_confirm(),
+            assist_provider: self.assist_provider(),
+            assist_models: self.imp().assist_models.borrow().clone(),
+            assist_paths: self.imp().assist_paths.borrow().clone(),
+            assist_command: self.assist_command(),
             guide_seen: self.guide_seen(),
             github_host: self.github_host(),
             github_client_id: self.github_client_id(),
@@ -629,10 +761,48 @@ mod tests {
         settings.set_hide_merged(true);
         settings.save().expect("saved");
         assert!(Settings::open(&path).hide_merged(), "and the choice is remembered");
+        assert_eq!(settings.quiet_until(), 0, "nothing is quiet at first");
+        settings.set_quiet_until(1_800_000_000);
+        settings.save().expect("saved");
+        assert_eq!(Settings::open(&path).quiet_until(), 1_800_000_000, "a quiet outlives a restart");
+        assert!(!settings.flat_branches(), "branches are in folders at first");
+        settings.set_flat_branches(true);
+        settings.save().expect("saved");
+        assert!(Settings::open(&path).flat_branches(), "and the flat list is remembered");
         assert!(!settings.allow_force_push(), "a force push is off at first");
         settings.set_allow_force_push(true);
         settings.save().expect("saved");
         assert!(Settings::open(&path).allow_force_push(), "and the choice is remembered");
+        assert!(!settings.github_projects(), "the token is not asked for the project scope at first");
+        settings.set_github_projects(true);
+        settings.save().expect("saved");
+        assert!(Settings::open(&path).github_projects(), "and the choice is remembered");
+        assert!(settings.assist_enabled() && settings.assist_confirm(), "the assistant is shown and asks first, at first");
+        assert_eq!((settings.assist_provider().as_str(), settings.assist_command().as_str()), ("copilot", ""));
+        settings.set_assist_provider("anything else");
+        assert_eq!(settings.assist_provider(), "copilot", "what is not a provider is the default one");
+        settings.set_assist_provider(" claude ");
+        assert_eq!(settings.assist_provider(), "claude");
+        settings.set_assist_command("  ask --brief  ");
+        settings.set_assist_model("claude", " a-model ");
+        settings.set_assist_model("gemini", "flash");
+        settings.set_assist_path("openai", "/opt/tool/codex");
+        assert_eq!((settings.assist_model("claude").as_str(), settings.assist_model("copilot").as_str()), ("a-model", ""), "a model belongs to its provider");
+        settings.set_assist_confirm(false);
+        settings.set_assist_enabled(false);
+        settings.save().expect("saved");
+        let again = Settings::open(&path);
+        assert_eq!((again.assist_provider().as_str(), again.assist_command().as_str()), ("claude", "ask --brief"));
+        assert_eq!((again.assist_model("claude").as_str(), again.assist_model("gemini").as_str(), again.assist_model("openai").as_str()), ("a-model", "flash", ""));
+        assert_eq!((again.assist_path("openai").as_str(), again.assist_path("claude").as_str()), ("/opt/tool/codex", ""));
+        assert!(!again.assist_enabled() && !again.assist_confirm());
+        settings.set_assist_model("claude", "  ");
+        settings.set_assist_path("openai", "");
+        settings.set_assist_command("");
+        settings.save().expect("saved");
+        let text = std::fs::read_to_string(&path).expect("read");
+        assert!(!text.contains("model_claude") && !text.contains("path_openai") && !text.contains("command="), "an empty text leaves no key: {text}");
+        assert!(text.contains("model_gemini=flash"), "the others stay: {text}");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 
@@ -798,6 +968,24 @@ mod tests {
         assert_eq!(heard.get(), 2, "one colour was picked, so one is reset");
         settings.save().expect("saved");
         assert!(!Settings::open(&path).has_diff_overrides());
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn the_hover_cards_are_on_at_half_a_second_and_the_delay_stays_in_its_range() {
+        let path = scratch("hover");
+        let settings = Settings::open(&path);
+        assert!(settings.hover_cards());
+        assert_eq!(settings.hover_delay(), 500);
+        settings.set_hover_delay(5);
+        assert_eq!(settings.hover_delay(), HOVER_DELAY_MIN);
+        settings.set_hover_delay(90_000);
+        assert_eq!(settings.hover_delay(), HOVER_DELAY_MAX);
+        settings.set_hover_delay(900);
+        settings.set_hover_cards(false);
+        settings.save().expect("saved");
+        let again = Settings::open(&path);
+        assert_eq!((again.hover_cards(), again.hover_delay()), (false, 900));
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

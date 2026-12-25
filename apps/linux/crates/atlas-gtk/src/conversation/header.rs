@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 
-use atlas_github::conversation_view::{StateMark, headline, state_mark};
+use atlas_github::conversation_view::{StateMark, assigned_line, headline, state_mark};
 use atlas_github::html_body::Inline;
 use atlas_github::pull_conversation::{PullConversation, PullLabel};
 use gtk::prelude::*;
@@ -56,6 +56,9 @@ pub fn build(conversation: &PullConversation, web_base: &str) -> gtk::Widget {
     let said = headline(conversation);
     let meta = format!("<b>{}</b> {} {} into <tt>{}</tt> from <tt>{}</tt>", escape(&said.author), said.verb, escape(&said.commits), escape(&said.base), escape(&said.branch));
     top.append(&gtk::Label::builder().use_markup(true).xalign(0.0).wrap(true).label(meta).css_classes(["convo-meta"]).build());
+    if let Some(line) = assigned_line(conversation) {
+        top.append(&gtk::Label::builder().xalign(0.0).wrap(true).label(line).css_classes(["convo-meta"]).build());
+    }
     if !conversation.labels.is_empty() {
         let labels = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(4).row_spacing(4).max_children_per_line(30).homogeneous(false).build();
         for label in &conversation.labels {

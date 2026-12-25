@@ -27,6 +27,13 @@ services="$data/dbus-1/services"
 mkdir -p "$bin" "$apps" "$icons" "$services"
 
 install -m 755 target/release/git-atlas "$bin/git-atlas"
+# The translations, where the program looks for them: share/locale beside the folder of the binary. Without the gettext tools the app
+# stays in English.
+if command -v msgfmt >/dev/null; then
+  bash tools/i18n.sh build "$data/locale"
+else
+  echo "msgfmt not found: install the gettext tools to get the translations." >&2
+fi
 install -m 644 data/dev.gitatlas.GitAtlas.svg "$icons/dev.gitatlas.GitAtlas.svg"
 # The tray icon turns to this one while something needs the user.
 install -m 644 data/dev.gitatlas.GitAtlas-attention.svg "$icons/dev.gitatlas.GitAtlas-attention.svg"

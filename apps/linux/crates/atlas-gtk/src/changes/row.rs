@@ -124,10 +124,46 @@ fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, cal
     row
 }
 
+/// The name a folder row of the Changes list carries, so that the menu key can tell which folder has the keyboard.
+pub(super) const FOLDER_PREFIX: &str = "folder\t";
+
+/// A folder with the buttons that act on all of its files, shown on the row that has the pointer, and its menu.
+fn folder_row(group: ChangeGroup, path: &str, dir: &DirLine, callback: &Callback) -> gtk::Box {
+    let row = dir_row(dir.name, dir.depth, dir.folded, dir.additions, dir.deletions);
+    row.set_widget_name(&format!("{FOLDER_PREFIX}{}\t{path}", group.title()));
+    row.set_tooltip_text(Some(path));
+    if staging::can_discard(group) {
+        let (callback, path) = (callback.clone(), path.to_string());
+        row.append(&action("edit-undo-symbolic", "Discard changes in this folder", move || staging::ask(&callback, Ask::DiscardFolder(group, path.clone()))));
+    }
+    if staging::has_all(group) {
+        let (callback, path) = (callback.clone(), path.to_string());
+        let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", "Unstage this folder") } else { ("list-add-symbolic", "Stage this folder") };
+        row.append(&action(icon, tip, move || staging::ask(&callback, Ask::Folder(group, path.clone()))));
+    }
+    let (weak, callback, path, folded) = (row.downgrade(), callback.clone(), path.to_string(), dir.folded);
+    crate::menu::on_right_click(&row, move |x, y| {
+        if let Some(row) = weak.upgrade() {
+            file_menu::open_folder(&row, group, &path, folded, &callback, Some((x, y)));
+        }
+    });
+    row
+}
+
+struct DirLine<'a> {
+    name: &'a str,
+    depth: usize,
+    folded: bool,
+    additions: Option<u32>,
+    deletions: Option<u32>,
+}
+
 pub fn build(entry: &Entry, callback: &Callback) -> gtk::Box {
     match entry {
         Entry::Group { group, count, open } => group_row(*group, *count, *open, callback),
-        Entry::Dir { name, depth, folded, additions, deletions, .. } => dir_row(name, *depth, *folded, *additions, *deletions),
+        Entry::Dir { group, path, name, depth, folded, additions, deletions } => {
+            folder_row(*group, path, &DirLine { name, depth: *depth, folded: *folded, additions: *additions, deletions: *deletions }, callback)
+        }
         Entry::File { group, file, depth, tree } => file_row(*group, file, *depth, *tree, callback),
     }
 }

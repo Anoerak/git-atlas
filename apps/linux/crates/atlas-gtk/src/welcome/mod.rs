@@ -2,6 +2,7 @@
 
 mod steps;
 
+use crate::i18n::tr;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -19,10 +20,11 @@ fn page(step: &Step, leave: impl Fn(Option<&'static str>) + 'static) -> adw::Cla
     let icon = crate::icons::image(step.icon, 40);
     icon.add_css_class("accent");
     column.append(&icon);
-    column.append(&gtk::Label::builder().label(step.title).css_classes(["title-2"]).build());
+    column.append(&gtk::Label::builder().label(&step.title).css_classes(["title-2"]).build());
     column.append(&gtk::Label::builder().label(&step.text).wrap(true).justify(gtk::Justification::Center).css_classes(["dim-label"]).build());
-    if let Some((label, name)) = step.action {
-        let button = gtk::Button::builder().label(label).halign(gtk::Align::Center).css_classes(["pill"]).build();
+    if let Some((label, name)) = &step.action {
+        let button = gtk::Button::builder().label(label.as_str()).halign(gtk::Align::Center).css_classes(["pill"]).build();
+        let name = *name;
         button.connect_clicked(move |_| leave(Some(name)));
         column.append(&button);
     }
@@ -46,7 +48,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>, mark_seen: bool) {
     if OPEN.with(|open| open.borrow().as_ref().and_then(glib::WeakRef::upgrade)).is_some() {
         return;
     }
-    let dialog = adw::Dialog::builder().title("Welcome").content_width(520).content_height(440).build();
+    let dialog = adw::Dialog::builder().title(tr("Welcome")).content_width(520).content_height(440).build();
     // A stack shows one page at rest, so no part of a neighbour can show beside it, whatever the size of the text or of the screen.
     let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::SlideLeftRight).transition_duration(180).vexpand(true).hexpand(true).build();
     // A button of a step closes the guide and then goes, since the page behind it changes as the guide closes.
@@ -62,9 +64,9 @@ pub fn present(parent: &impl IsA<gtk::Widget>, mark_seen: bool) {
     for (index, step) in all.iter().enumerate() {
         stack.add_named(&page(step, leave.clone()), Some(&index.to_string()));
     }
-    let skip = gtk::Button::builder().label("Skip").css_classes(["flat"]).halign(gtk::Align::End).margin_top(8).margin_end(8).build();
-    let back = gtk::Button::builder().label("Back").build();
-    let next = gtk::Button::builder().label("Next").css_classes(["suggested-action"]).build();
+    let skip = gtk::Button::builder().label(tr("Skip")).css_classes(["flat"]).halign(gtk::Align::End).margin_top(8).margin_end(8).build();
+    let back = gtk::Button::builder().label(tr("Back")).build();
+    let next = gtk::Button::builder().label(tr("Next")).css_classes(["suggested-action"]).build();
     let (dots, marks) = dots(all.len());
     let bar = gtk::CenterBox::builder().margin_start(16).margin_end(16).margin_bottom(16).build();
     bar.set_start_widget(Some(&back));
@@ -95,7 +97,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>, mark_seen: bool) {
             }
             back.set_sensitive(here > 0);
             back.set_opacity(if here > 0 { 1.0 } else { 0.0 });
-            next.set_label(if here >= last { "Get started" } else { "Next" });
+            next.set_label(&if here >= last { tr("Get started") } else { tr("Next") });
         }
     };
     show();

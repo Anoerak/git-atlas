@@ -30,6 +30,8 @@ const ROW_HEIGHT: i32 = 28;
 struct Item {
     row: GraphRow,
     lane_count: usize,
+    // Set aside with a note: a small pin shows before the badges.
+    pinned: bool,
 }
 
 /// A run of plain commits folded into one line: the lane goes straight through it, and a press opens it.

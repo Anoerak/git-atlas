@@ -239,3 +239,136 @@ fn a_missing_flag_reads_as_not_allowed_and_a_missing_id_as_nothing_to_do() {
     assert!(map_pull_actions(&json!({"pullRequest": {"title": "a conversation, not this"}})).is_none());
     assert!(map_pull_actions(&json!({"pullRequest": null})).is_none());
 }
+
+#[test]
+fn a_comment_is_edited_or_deleted_by_the_call_of_its_own_kind() {
+    let stub = Stub::new(|_, _| ok(r#"{"data":{"updateIssueComment":{"issueComment":{"id":"IC_1"}},"updatePullRequestReviewComment":{"pullRequestReviewComment":{"id":"RC_1"}},"deleteIssueComment":{"clientMutationId":null},"deletePullRequestReviewComment":{"clientMutationId":null}}}"#));
+    let github = client(&stub);
+    edit_comment(&github, "IC_1", CommentKind::Issue, "new \"text\"").unwrap();
+    edit_comment(&github, "RC_1", CommentKind::Review, "other").unwrap();
+    delete_comment(&github, "IC_1", CommentKind::Issue).unwrap();
+    delete_comment(&github, "RC_1", CommentKind::Review).unwrap();
+    let queries: Vec<String> = (0..4).map(|at| body_of(&stub, at)["query"].as_str().unwrap().to_string()).collect();
+    assert!(queries[0].contains("updateIssueComment") && queries[1].contains("updatePullRequestReviewComment"));
+    assert!(queries[2].contains("deleteIssueComment") && queries[3].contains("deletePullRequestReviewComment"));
+    assert_eq!(body_of(&stub, 0)["variables"], json!({"id": "IC_1", "body": "new \"text\""}));
+    assert_eq!(body_of(&stub, 3)["variables"], json!({"id": "RC_1"}));
+    // The text is data in the variables and never in the query.
+    assert!(!queries[0].contains("new"));
+    assert!(edit_comment(&github, "IC_1", CommentKind::Issue, "  ").is_err());
+    assert!(edit_comment(&github, "x\"}) { y", CommentKind::Issue, "hi").is_err());
+    assert!(delete_comment(&github, "", CommentKind::Review).is_err());
+    assert_eq!(stub.requests().len(), 4);
+}
+
+#[test]
+fn a_reaction_is_given_and_taken_back_with_the_name_github_uses() {
+    let stub = Stub::new(|_, _| ok(r#"{"data":{"addReaction":{"reaction":{"content":"ROCKET"}},"removeReaction":{"reaction":{"content":"ROCKET"}}}}"#));
+    let github = client(&stub);
+    set_reaction(&github, "IC_1", ReactionKind::Rocket, true).unwrap();
+    set_reaction(&github, "IC_1", ReactionKind::ThumbsUp, false).unwrap();
+    assert!(body_of(&stub, 0)["query"].as_str().unwrap().contains("addReaction"));
+    assert_eq!(body_of(&stub, 0)["variables"], json!({"id": "IC_1", "content": "ROCKET"}));
+    assert!(body_of(&stub, 1)["query"].as_str().unwrap().contains("removeReaction"));
+    assert_eq!(body_of(&stub, 1)["variables"]["content"], json!("THUMBS_UP"));
+    assert!(set_reaction(&github, "", ReactionKind::Eyes, true).is_err());
+    for kind in ReactionKind::ALL {
+        assert_eq!(ReactionKind::from_graphql(kind.graphql()), Some(kind));
+        assert!(!kind.emoji().is_empty() && !kind.label().is_empty());
+    }
+    assert_eq!(ReactionKind::from_graphql("PARTY"), None);
+}
+
+#[test]
+fn assignees_and_the_milestone_go_to_the_issue_of_the_pull_request() {
+    let stub = Stub::new(|_, _| ok("{}"));
+    let github = client(&stub);
+    add_assignees(&github, "o/r", 5, &texts(&["@mira-k", "priya", "mira-k"])).unwrap();
+    remove_assignees(&github, "o/r", 5, &texts(&["priya"])).unwrap();
+    set_milestone(&github, "o/r", 5, Some(3)).unwrap();
+    set_milestone(&github, "o/r", 5, None).unwrap();
+    let requests = stub.requests();
+    assert_eq!((requests[0].method.as_str(), requests[0].url.as_str()), ("POST", "https://api.github.com/repos/o/r/issues/5/assignees"));
+    assert_eq!(body_of(&stub, 0), json!({"assignees": ["mira-k", "priya"]}));
+    assert_eq!((requests[1].method.as_str(), requests[1].url.as_str()), ("DELETE", "https://api.github.com/repos/o/r/issues/5/assignees"));
+    assert_eq!(body_of(&stub, 1), json!({"assignees": ["priya"]}));
+    assert_eq!((requests[2].method.as_str(), requests[2].url.as_str()), ("PATCH", "https://api.github.com/repos/o/r/issues/5"));
+    assert_eq!(body_of(&stub, 2), json!({"milestone": 3}));
+    assert_eq!(body_of(&stub, 3), json!({"milestone": null}));
+    assert!(add_assignees(&github, "o/r", 5, &[]).is_err());
+    assert!(set_milestone(&github, "o/r", 5, Some(0)).is_err());
+    assert!(set_milestone(&github, "o/r", 0, Some(1)).is_err());
+    assert_eq!(stub.requests().len(), 4);
+}
+
+#[test]
+fn a_new_pull_request_is_checked_before_it_is_sent_and_answers_with_its_number() {
+    let stub = Stub::new(|_, _| answer(201, r#"{"number":77,"html_url":"https://github.com/o/r/pull/77","node_id":"PR_77"}"#, &[]));
+    let github = client(&stub);
+    let new = NewPull { title: "  Add the thing ".into(), body: "Why.\n\n\"quoted\" $(x)".into(), head: "feature/x".into(), base: "main".into(), draft: true };
+    let made = create_pull(&github, "o/r", &new).unwrap();
+    assert_eq!(made, CreatedPull { number: 77, url: "https://github.com/o/r/pull/77".into(), node_id: "PR_77".into() });
+    let request = &stub.requests()[0];
+    assert_eq!((request.method.as_str(), request.url.as_str()), ("POST", "https://api.github.com/repos/o/r/pulls"));
+    assert_eq!(body_of(&stub, 0), json!({"title": "Add the thing", "body": "Why.\n\n\"quoted\" $(x)", "head": "feature/x", "base": "main", "draft": true}));
+    for (head, base) in [("feature/x", "feature/x"), ("-x", "main"), ("a b", "main"), ("a..b", "main"), ("x.lock", "main"), ("main", "ref@{1}"), ("", "main"), ("a/", "main")] {
+        let bad = NewPull { head: head.into(), base: base.into(), ..new.clone() };
+        assert!(create_pull(&github, "o/r", &bad).is_err(), "{head} {base}");
+    }
+    assert!(create_pull(&github, "o/r", &NewPull { title: "  ".into(), ..new.clone() }).is_err());
+    assert!(create_pull(&github, "o/r", &NewPull { body: "x".repeat(MAX_TEXT + 1), ..new.clone() }).is_err());
+    assert!(create_pull(&github, "o", &new).is_err());
+    assert_eq!(stub.requests().len(), 1);
+    // An answer without a number is not a success.
+    let stub = Stub::new(|_, _| answer(201, "{}", &[]));
+    assert!(create_pull(&client(&stub), "o/r", &new).is_err());
+    // GitHub's own sentence comes back when the branch is not on the remote.
+    let stub = Stub::new(|_, _| answer(422, r#"{"message":"Validation Failed","errors":[{"message":"No commits between main and feature/x"}]}"#, &[]));
+    assert!(create_pull(&client(&stub), "o/r", &new).is_err());
+}
+
+#[test]
+fn the_actions_read_who_may_do_what_to_each_comment_and_the_reactions_on_it() {
+    let repository = json!({
+        "viewerPermission": "TRIAGE", "assignableUsers": {"nodes": [{"login": "mira-k", "name": "Mira"}, {"login": "", "name": "x"}]},
+        "milestones": {"nodes": [{"number": 4, "title": "v2"}, {"number": 0, "title": "bad"}]},
+        "pullRequest": {
+            "id": "PR_1", "state": "OPEN", "viewerCanReact": true, "reactionGroups": [{"content": "ROCKET", "viewerHasReacted": true, "reactors": {"totalCount": 2}}, {"content": "EYES", "viewerHasReacted": false, "reactors": {"totalCount": 0}}],
+            "milestone": {"number": 4, "title": "v2"}, "assignees": {"nodes": [{"login": "priya"}]},
+            "comments": {"nodes": [{"id": "IC_1", "body": "mine", "viewerCanUpdate": true, "viewerCanDelete": true, "viewerCanReact": true, "reactionGroups": [{"content": "HEART", "viewerHasReacted": false, "reactors": {"totalCount": 1}}]}]},
+            "reviewThreads": {"nodes": [{"id": "T1", "comments": {"nodes": [{"id": "RC_1", "body": "theirs", "viewerCanUpdate": false, "viewerCanDelete": false, "viewerCanReact": true, "reactionGroups": []}]}}]}
+        }
+    });
+    let actions = map_pull_actions(&repository).unwrap();
+    assert_eq!(actions.permission, Permission::Triage);
+    assert!(actions.can_triage() && actions.can_react);
+    assert_eq!(actions.assignees, texts(&["priya"]));
+    assert_eq!(actions.milestone.as_ref().map(|milestone| (milestone.number, milestone.title.as_str())), Some((4, "v2")));
+    assert_eq!(actions.assignable.len(), 1, "a person with no login is left out");
+    assert_eq!(actions.milestones.len(), 1, "a milestone with no number is left out");
+    // A group with nobody in it is not a reaction.
+    assert_eq!(actions.reactions.len(), 1);
+    assert_eq!((actions.reactions[0].kind, actions.reactions[0].count, actions.reactions[0].mine), (ReactionKind::Rocket, 2, true));
+    let mine = actions.comment("IC_1").unwrap();
+    assert!(mine.can_update && mine.can_delete && mine.can_react);
+    assert_eq!((mine.body.as_str(), mine.reactions.len()), ("mine", 1));
+    let theirs = actions.comment("RC_1").unwrap();
+    assert!(!theirs.can_update && !theirs.can_delete && theirs.can_react, "a comment in a review thread is found too");
+    assert!(actions.comment("nope").is_none());
+    // Nothing known reads as not allowed.
+    let bare = map_pull_actions(&json!({"pullRequest": {"id": "PR_2", "state": "OPEN"}})).unwrap();
+    assert!(!bare.can_triage() && !bare.can_react && bare.comments.is_empty() && bare.milestone.is_none());
+}
+
+#[test]
+fn the_choices_for_a_new_pull_request_come_from_the_repository() {
+    use atlas_github::repo_choices::map_repo_choices;
+    let repository = json!({"viewerPermission": "READ", "defaultBranchRef": {"name": "main"}, "labels": {"nodes": [{"name": "bug", "color": "d73a4a", "description": "Broken"}]},
+        "milestones": {"nodes": [{"number": 2, "title": "v1"}]}, "assignableUsers": {"nodes": [{"login": "mira-k"}]}});
+    let choices = map_repo_choices(&repository).unwrap();
+    assert_eq!(choices.default_branch, "main");
+    assert!(!choices.can_triage(), "read access opens a pull request and sets nothing else");
+    assert_eq!((choices.labels.len(), choices.milestones.len(), choices.assignable.len()), (1, 1, 1));
+    assert!(map_repo_choices(&json!(null)).is_none());
+    assert_eq!(map_repo_choices(&json!({})).unwrap().default_branch, "");
+}

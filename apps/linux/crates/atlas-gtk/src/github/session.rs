@@ -8,7 +8,7 @@ use std::sync::Arc;
 use atlas_core::CancelToken;
 use atlas_github::account::{self, Account, Restored};
 use atlas_github::client::sleep_until_cancelled;
-use atlas_github::device_flow::{DeviceFlow, DeviceFlowError, SCOPE};
+use atlas_github::device_flow::{DeviceFlow, DeviceFlowError, scope};
 use atlas_github::{Client, Endpoints, GitHubError, TokenStore};
 use gtk::{gio, glib};
 
@@ -247,13 +247,13 @@ impl Session {
         self.0.device_ids.set(id);
         self.0.device.replace(Some(Running { id, cancel: cancel.clone(), code: None }));
         self.set(self.state());
-        let (base, this) = (self.0.base.clone(), self.clone());
+        let (base, this, scope) = (self.0.base.clone(), self.clone(), scope(crate::settings::shared().github_projects()));
         glib::spawn_future_local(async move {
             let asked = gio::spawn_blocking({
                 let (host, client_id, base, cancel) = (host.clone(), client_id.clone(), base.clone(), cancel.clone());
                 move || {
                     let endpoints = Endpoints::new(&host, base.as_deref());
-                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }.start(SCOPE, &cancel)
+                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }.start(&scope, &cancel)
                 }
             })
             .await;

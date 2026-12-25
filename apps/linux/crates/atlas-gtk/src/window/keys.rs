@@ -34,6 +34,11 @@ pub(super) fn register(ui: &Ui) {
         entry("panel-details", Ui::press_details),
         entry("panel-bottom", Ui::press_bottom),
         entry("focus-commit", Ui::focus_commit),
+        entry("write-message", |ui| {
+            if let Some(view) = ui.current().filter(|view| view.loaded() && ui.place.get() == Place::Changes) {
+                view.changes.commit_box().write();
+            }
+        }),
         entry("continue-operation", |ui| ui.operation_run(false)),
         entry("abort-operation", |ui| ui.operation_run(true)),
         entry("fetch", |ui| ui.remote_run(Kind::Fetch)),
@@ -42,7 +47,18 @@ pub(super) fn register(ui: &Ui) {
         entry("undo-reflog", |ui| ui.tool_run(Tool::Reflog)),
         entry("lost-found", |ui| ui.tool_run(Tool::LostFound)),
         entry("branch-health", |ui| ui.tool_run(Tool::Health)),
+        entry("open-pull-request", |ui| {
+            if let Some(view) = ui.current().filter(|view| view.loaded() && ui.place.get().is_git()) {
+                crate::live::open_pull(view.live_id());
+            }
+        }),
+        entry("release-notes", |ui| {
+            if let Some(view) = ui.current().filter(|view| view.loaded() && ui.place.get().is_git()) {
+                crate::live::release_notes(view.live_id());
+            }
+        }),
         entry("open-repository", |ui| crate::open::choose(&ui.ctx, ui)),
+        entry("scan-folder", |ui| crate::open::scan(&ui.ctx, ui)),
         entry("next-repository", |ui| ui.select_step(1)),
         entry("previous-repository", |ui| ui.select_step(-1)),
     ]);

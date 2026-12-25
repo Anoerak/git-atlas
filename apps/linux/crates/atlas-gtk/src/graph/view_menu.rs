@@ -7,6 +7,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use atlas_core::graph_filter::BranchFilter;
 
+use crate::i18n::{tr, tr_f, trc};
 use crate::icons;
 use crate::settings::{self, RUN_MAX, RUN_MIN};
 
@@ -48,10 +49,10 @@ fn ticked(filter: &BranchFilter, name: &str, on: bool) -> BranchFilter {
 // What the chip says: all of them, the one that is picked, or how many of how many.
 fn chip_text(filter: &BranchFilter, total: usize) -> String {
     match filter {
-        BranchFilter::All => "Branches: All".to_string(),
+        BranchFilter::All => tr("Branches: All"),
         BranchFilter::Only(names) => match names.as_slice() {
-            [one] => format!("Branches: {one}"),
-            many => format!("Branches: {} of {total}", many.len()),
+            [one] => tr_f!("Branches: {name}", name = one),
+            many => tr_f!("Branches: {count} of {total}", count = many.len(), total = total),
         },
     }
 }
@@ -85,14 +86,14 @@ fn column() -> gtk::Box {
 fn options_popover() -> gtk::Popover {
     let settings = settings::shared();
     let body = column();
-    body.append(&heading("SHOW"));
-    body.append(&check("Remote branches", "", settings.remotes(), { let s = settings.clone(); move |on| s.set_remotes(on) }));
-    body.append(&check("Tags", "", settings.tags(), { let s = settings.clone(); move |on| s.set_tags(on) }));
-    body.append(&check("Stashes", "", settings.stashes(), { let s = settings.clone(); move |on| s.set_stashes(on) }));
-    body.append(&check("First-parent only", "Hides commits that were merged in from other branches", settings.first_parent(), { let s = settings.clone(); move |on| s.set_first_parent(on) }));
-    body.append(&heading("LIST"));
+    body.append(&heading(&trc("view options", "Show").to_uppercase()));
+    body.append(&check(&tr("Remote branches"), "", settings.remotes(), { let s = settings.clone(); move |on| s.set_remotes(on) }));
+    body.append(&check(&tr("Tags"), "", settings.tags(), { let s = settings.clone(); move |on| s.set_tags(on) }));
+    body.append(&check(&tr("Stashes"), "", settings.stashes(), { let s = settings.clone(); move |on| s.set_stashes(on) }));
+    body.append(&check(&tr("First-parent only"), &tr("Hides commits that were merged in from other branches"), settings.first_parent(), { let s = settings.clone(); move |on| s.set_first_parent(on) }));
+    body.append(&heading(&trc("view options", "List").to_uppercase()));
     let runs = settings.collapse_runs();
-    body.append(&check("Collapse plain commits", "Folds runs with no branch, tag or merge into one line", runs, { let s = settings.clone(); move |on| s.set_collapse_runs(on) }));
+    body.append(&check(&tr("Collapse plain commits"), &tr("Folds runs with no branch, tag or merge into one line"), runs, { let s = settings.clone(); move |on| s.set_collapse_runs(on) }));
     let spin = gtk::SpinButton::with_range(f64::from(RUN_MIN), f64::from(RUN_MAX), 1.0);
     spin.set_value(f64::from(settings.run_length()));
     spin.set_sensitive(runs);
@@ -105,27 +106,27 @@ fn options_popover() -> gtk::Popover {
     });
     settings.bind_property("collapse-runs", &spin, "sensitive").sync_create().build();
     let row = gtk::Box::builder().spacing(8).margin_start(26).build();
-    row.append(&gtk::Label::builder().label("Fold runs of").xalign(0.0).hexpand(true).build());
+    row.append(&gtk::Label::builder().label(tr("Fold runs of")).xalign(0.0).hexpand(true).build());
     row.append(&spin);
-    row.append(&gtk::Label::new(Some("or more")));
+    row.append(&gtk::Label::new(Some(&tr("or more"))));
     body.append(&row);
-    body.append(&check("Date headings", "Today, Yesterday, Last 7 days, then by month", settings.date_headings(), { let s = settings.clone(); move |on| s.set_date_headings(on) }));
+    body.append(&check(&tr("Date headings"), &tr("Today, Yesterday, Last 7 days, then by month"), settings.date_headings(), { let s = settings.clone(); move |on| s.set_date_headings(on) }));
     gtk::Popover::builder().child(&body).build()
 }
 
 impl Chips {
     pub fn new() -> Self {
         let state = Rc::new(State { names: RefCell::default(), filter: RefCell::default(), changed: Rc::default() });
-        let label = gtk::Label::new(Some("Branches: All"));
+        let label = gtk::Label::new(Some(&tr("Branches: All")));
         let inside = gtk::Box::builder().spacing(6).build();
         inside.append(&icons::image(icons::BRANCH, 12));
         inside.append(&label);
-        let branches = gtk::MenuButton::builder().child(&inside).tooltip_text("The branches the graph draws").css_classes(["flat", "graph-chip"]).build();
+        let branches = gtk::MenuButton::builder().child(&inside).tooltip_text(tr("The branches the graph draws")).css_classes(["flat", "graph-chip"]).build();
         branches.set_create_popup_func({
             let state = state.clone();
             move |button| button.set_popover(Some(&branches_popover(&state)))
         });
-        let options = gtk::MenuButton::builder().icon_name(icons::VIEW_OPTIONS).tooltip_text("View options").css_classes(["flat", "graph-chip"]).build();
+        let options = gtk::MenuButton::builder().icon_name(icons::VIEW_OPTIONS).tooltip_text(tr("View options")).css_classes(["flat", "graph-chip"]).build();
         options.set_create_popup_func(|button| button.set_popover(Some(&options_popover())));
         let widget = gtk::Box::builder().spacing(2).valign(gtk::Align::Center).build();
         widget.append(&branches);
@@ -162,7 +163,7 @@ fn branches_popover(state: &Rc<State>) -> gtk::Popover {
             }
         }
     };
-    let all = gtk::Button::builder().label("All branches").css_classes(["flat"]).halign(gtk::Align::Start).build();
+    let all = gtk::Button::builder().label(tr("All branches")).css_classes(["flat"]).halign(gtk::Align::Start).build();
     // A command, not a tick: it closes the popover, so that no box is left showing a choice that is gone.
     let popover = gtk::Popover::new();
     all.connect_clicked({

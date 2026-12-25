@@ -4,32 +4,33 @@
 use adw::prelude::*;
 use atlas_github::activity::Kind;
 
+use crate::i18n::{n_, tr};
 use crate::settings::rows::{Persist, switch};
 use crate::settings::{Settings, kinds};
 
 const KINDS: [(Kind, &str, &str); 6] = [
-    (Kind::Operation, "Rebase, merge or cherry-pick stopped", "Stays in the bar while it waits for you"),
-    (Kind::Push, "Push in progress", ""),
-    (Kind::Sync, "Fetch or pull in progress", ""),
-    (Kind::Checks, "Checks on my pull requests", "Running, and a tick for 5 seconds when they pass"),
-    (Kind::Merged, "Pull request merged", "Shows for 6 seconds"),
-    (Kind::ReviewRequested, "Review requested", "Shows for 6 seconds"),
+    (Kind::Operation, n_("Rebase, merge or cherry-pick stopped"), n_("Stays in the bar while it waits for you")),
+    (Kind::Push, n_("Push in progress"), ""),
+    (Kind::Sync, n_("Fetch or pull in progress"), ""),
+    (Kind::Checks, n_("Checks on my pull requests"), n_("Running, and a tick for 5 seconds when they pass")),
+    (Kind::Merged, n_("Pull request merged"), n_("Shows for 6 seconds")),
+    (Kind::ReviewRequested, n_("Review requested"), n_("Shows for 6 seconds")),
 ];
 
-const WIDGET: &str = "The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.";
+const WIDGET: &str = n_("The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.");
 
 /// The preview stays at the top while the switches below it scroll, so that it can be watched as they are changed.
 pub fn page(settings: &Settings, persist: &Persist) -> gtk::Widget {
-    let widget = adw::PreferencesGroup::builder().title("Bar widget").description(WIDGET).build();
+    let widget = adw::PreferencesGroup::builder().title(tr("Bar widget")).description(tr(WIDGET)).build();
     widget.add(&switch(
-        "Show live activities",
-        "A stopped rebase or merge, a push, checks running and a review asked of you, in the bar beside the count of what needs you.",
+        n_("Show live activities"),
+        n_("A stopped rebase or merge, a push, checks running and a review asked of you, in the bar beside the count of what needs you."),
         settings.activities(),
         { let s = settings.clone(); move |on| s.set_activities(on) },
         persist,
     ));
 
-    let group = adw::PreferencesGroup::builder().title("Live activities").build();
+    let group = adw::PreferencesGroup::builder().title(tr("Live activities")).build();
     for (kind, title, hint) in KINDS {
         group.add(&switch(
             title,

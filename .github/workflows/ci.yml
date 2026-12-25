@@ -98,7 +98,7 @@ jobs:
       - name: Install GTK, libadwaita, libsoup and libsecret
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev libsoup-3.0-dev libsecret-1-dev
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev libsoup-3.0-dev libsecret-1-dev gettext
       - name: Update Rust
         run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -109,9 +109,17 @@ jobs:
             apps/linux/target
           key: cargo-${{ runner.os }}-${{ hashFiles('apps/linux/Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-
+      # The template matches the sources and every catalog compiles with its placeholders intact.
+      - run: bash tools/i18n.sh check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked -p atlas-gtk
+      # The widgets of the shell: the Omarchy plugin's logic and the Plasma and GNOME packages. The Plasma run needs qml6 and skips itself
+      # without it; the kit's validation and the offscreen runs of the card need an Omarchy install, so shell/check.sh stays a local check.
+      - name: Check the shell widgets
+        run: |
+          node --disable-warning=ExperimentalWarning --test shell/anoerak.git-atlas/tests
+          node --disable-warning=ExperimentalWarning --test shell/tests/widgets.test.mjs
 
   # GitHub's hosted images have no macOS 27 SDK yet. Set the repository variable MACOS_RUNNER to the label of a
   # runner that has one (a self-hosted Mac, or a hosted image once it exists) to turn this job on.

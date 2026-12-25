@@ -3,6 +3,7 @@
 
 mod accounts;
 mod appearance;
+mod assistant;
 mod diff;
 mod general;
 mod git;
@@ -14,6 +15,7 @@ mod shortcuts;
 
 use super::Settings;
 use super::rows::Persist;
+use crate::i18n::n_;
 use crate::icons;
 use gtk::prelude::*;
 
@@ -25,12 +27,12 @@ pub struct Pane {
 
 pub fn all(dialog: &adw::Dialog, settings: &Settings, persist: &Persist) -> Vec<Pane> {
     vec![
-        Pane { title: "General", icon: "preferences-system-symbolic", page: general::page(settings, persist).upcast() },
-        Pane { title: "Appearance", icon: "applications-graphics-symbolic", page: appearance::page(settings, persist).upcast() },
-        Pane { title: "Notch", icon: "video-display-symbolic", page: notch::page(settings, persist) },
-        Pane { title: "Notifications", icon: "preferences-system-notifications-symbolic", page: notifications::page(settings, persist).upcast() },
+        Pane { title: n_("General"), icon: "preferences-system-symbolic", page: general::page(settings, persist).upcast() },
+        Pane { title: n_("Appearance"), icon: "applications-graphics-symbolic", page: appearance::page(settings, persist).upcast() },
+        Pane { title: n_("Notch"), icon: "video-display-symbolic", page: notch::page(settings, persist) },
+        Pane { title: n_("Notifications"), icon: "preferences-system-notifications-symbolic", page: notifications::page(settings, persist).upcast() },
         Pane { title: "Git", icon: icons::BRANCH, page: git::page(dialog, settings, persist).upcast() },
-        Pane { title: "Accounts", icon: "avatar-default-symbolic", page: accounts::page(dialog, settings, persist).upcast() },
-        Pane { title: "Shortcuts", icon: "input-keyboard-symbolic", page: shortcuts::page().upcast() },
+        Pane { title: n_("Accounts"), icon: "avatar-default-symbolic", page: accounts::page(dialog, settings, persist).upcast() },
+        Pane { title: n_("Shortcuts"), icon: "input-keyboard-symbolic", page: shortcuts::page().upcast() },
     ]
 }

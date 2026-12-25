@@ -296,6 +296,7 @@ impl RepoView {
         self.plan.replace(status_line::repository(&self.name(), &snapshot.status, commits, note, glib::real_time() / 1000));
         self.count.set(change_count(&snapshot.status));
         self.ahead_behind.set((snapshot.status.ahead, snapshot.status.behind));
+        self.table.set_menu_branches(refs);
         self.table.set(graph);
         self.show_branches(refs);
         self.changes.set_status(&snapshot.status);

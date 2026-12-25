@@ -13,6 +13,7 @@ use gtk::subclass::prelude::*;
 use gtk::glib;
 
 use super::lane_cell::LaneCell;
+use crate::i18n::{tr, tr_nf};
 use crate::avatars::Avatar;
 use crate::icons;
 use crate::status_line::changes_label;
@@ -81,7 +82,7 @@ mod imp {
             for child in &columns {
                 row.append(child);
             }
-            let more = gtk::Button::builder().label("Show more commits").halign(gtk::Align::Center).hexpand(true).visible(false).build();
+            let more = gtk::Button::builder().label(tr("Show more commits")).halign(gtk::Align::Center).hexpand(true).visible(false).build();
             more.add_css_class("flat");
             row.append(&more);
             let run = gtk::Box::builder().spacing(6).valign(gtk::Align::Center).halign(gtk::Align::Start).hexpand(true).visible(false).build();
@@ -134,8 +135,12 @@ pub(super) fn text(width: i32, label: &str, classes: &[&str]) -> gtk::Label {
 }
 
 fn wip_line(wip: &WipSummary) -> String {
-    let parts = [(wip.staged, "staged"), (wip.changed, "changed"), (wip.untracked, "untracked")];
-    parts.iter().filter(|(count, _)| *count > 0).map(|(count, word)| format!("{count} {word}")).collect::<Vec<_>>().join(" \u{b7} ")
+    let parts = [
+        (wip.staged, tr_nf!("{count} staged", "{count} staged", wip.staged)),
+        (wip.changed, tr_nf!("{count} changed", "{count} changed", wip.changed)),
+        (wip.untracked, tr_nf!("{count} untracked", "{count} untracked", wip.untracked)),
+    ];
+    parts.iter().filter(|(count, _)| *count > 0).map(|(_, text)| text.as_str()).collect::<Vec<_>>().join(" \u{b7} ")
 }
 
 const BADGE_ICON: i32 = 10;
@@ -206,12 +211,16 @@ impl RowView {
             changes.add_css_class("wip-badge");
             badges.append(&changes);
         }
+        if item.pinned {
+            badges.append(&gtk::Image::builder().icon_name("view-pin-symbolic").pixel_size(12).tooltip_text(tr("Pinned")).css_classes(["dim-label"]).build());
+        }
         for item in &row.badges {
             badges.append(&badge(item, row.lane.color));
         }
 
         let subject = imp.subject.get().expect("built");
-        subject.set_label(if wip.is_some() { "Uncommitted changes" } else { &row.subject });
+        let uncommitted = tr("Uncommitted changes");
+        subject.set_label(if wip.is_some() { &uncommitted } else { &row.subject });
         if wip.is_some() {
             subject.add_css_class("dim-label");
         } else {
@@ -242,9 +251,9 @@ impl RowView {
         }
         imp.more.get().expect("built").set_visible(false);
         imp.lane.get().expect("built").set_bare(&item.lane, item.lane_count);
-        imp.run_label.get().expect("built").set_label(&format!("{} commits", item.hashes.len()));
+        imp.run_label.get().expect("built").set_label(&tr_nf!("{count} commit", "{count} commits", item.hashes.len()));
         imp.date.get().expect("built").set_label(&age_text(item.newest_time, now, imp.zone.get().expect("built"), false));
-        self.set_tooltip_text(Some(&format!("Show these {} commits", item.hashes.len())));
+        self.set_tooltip_text(Some(&tr_nf!("Show this {count} commit", "Show these {count} commits", item.hashes.len())));
         imp.run_hashes.replace(item.hashes.clone());
         self.apply_focus(focus);
     }

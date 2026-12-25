@@ -14,6 +14,8 @@ mod diff;
 mod feed;
 mod github;
 mod graph;
+mod hover;
+mod i18n;
 mod icon_variants;
 mod icons;
 mod inbox;
@@ -97,6 +99,7 @@ fn activate(ctx: &Ctx) {
 }
 
 fn main() -> gtk::glib::ExitCode {
+    i18n::init();
     // HANDLES_OPEN makes GApplication carry the folders of a second start over to the running process.
     let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN).build();
     let ctx = Ctx { app: app.clone(), registry: Registry::default(), session: std::rc::Rc::new(Session::new()) };

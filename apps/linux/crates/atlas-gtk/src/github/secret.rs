@@ -38,6 +38,7 @@ unsafe extern "C" {
     fn secret_password_lookup_sync(schema: *const SecretSchema, cancellable: *mut GCancellable, error: *mut *mut GError, ...) -> *mut c_char;
     fn secret_password_clear_sync(schema: *const SecretSchema, cancellable: *mut GCancellable, error: *mut *mut GError, ...) -> gboolean;
     fn secret_password_free(password: *mut c_char);
+    fn secret_service_disconnect();
 }
 
 // The one schema of the process, made on first use and never freed, as a C program keeps a static one. Making it on every call
@@ -73,6 +74,24 @@ fn failure(error: *mut GError, fallback: &str) -> TokenStoreError {
     TokenStoreError(error.message().to_string())
 }
 
+// libsecret keeps the service of its simple calls, and the session it opened with the keyring daemon, for as long as the process
+// runs. When the daemon restarts (a login, a crash, a replacement) the new one has never heard of that session and answers "The
+// session wrapping the secret does not exist" to every call, for good, in an app that stays open in the background. Letting go of
+// the service makes the next call open a session of its own, so that is done once and the call is made again.
+fn stale_session(error: &TokenStoreError) -> bool {
+    error.0.to_lowercase().contains("session")
+}
+
+fn with_a_session<T>(call: impl Fn() -> Result<T, TokenStoreError>) -> Result<T, TokenStoreError> {
+    match call() {
+        Err(error) if stale_session(&error) => {
+            unsafe { secret_service_disconnect() };
+            call()
+        }
+        done => done,
+    }
+}
+
 /// The tokens of one app in the user's default keyring, found by the app's name (`service`) and the host.
 pub struct SecretStore {
     service: CString,
@@ -86,6 +105,20 @@ impl SecretStore {
 
 impl TokenStore for SecretStore {
     fn read(&self, host: &str) -> Result<Option<String>, TokenStoreError> {
+        with_a_session(|| self.read_once(host))
+    }
+
+    fn save(&self, host: &str, token: &str) -> Result<(), TokenStoreError> {
+        with_a_session(|| self.save_once(host, token))
+    }
+
+    fn delete(&self, host: &str) -> Result<(), TokenStoreError> {
+        with_a_session(|| self.delete_once(host))
+    }
+}
+
+impl SecretStore {
+    fn read_once(&self, host: &str) -> Result<Option<String>, TokenStoreError> {
         let (schema, host) = (schema()?, c_text(host, "host")?);
         let mut error = ptr::null_mut();
         let found = unsafe {
@@ -111,7 +144,7 @@ impl TokenStore for SecretStore {
         token.map(Some).map_err(|_| TokenStoreError("The saved token is not readable text".into()))
     }
 
-    fn save(&self, host: &str, token: &str) -> Result<(), TokenStoreError> {
+    fn save_once(&self, host: &str, token: &str) -> Result<(), TokenStoreError> {
         let (schema, host_text, token_text) = (schema()?, c_text(host, "host")?, c_text(token, "token")?);
         let label = c_text(&format!("Git Atlas token for {host}"), "host")?;
         let mut error = ptr::null_mut();
@@ -133,7 +166,7 @@ impl TokenStore for SecretStore {
         if stored == 0 { Err(failure(error, "The Secret Service refused the token")) } else { Ok(()) }
     }
 
-    fn delete(&self, host: &str) -> Result<(), TokenStoreError> {
+    fn delete_once(&self, host: &str) -> Result<(), TokenStoreError> {
         let (schema, host) = (schema()?, c_text(host, "host")?);
         let mut error = ptr::null_mut();
         // False with no error is nothing to remove, which is what was asked for.
@@ -208,6 +241,75 @@ mod tests {
         store.save("github.com", &token).unwrap();
         assert_eq!(store.read("github.com"), Ok(Some(token)));
         store.delete("github.com").unwrap();
+    }
+
+    // The keyring daemon of the private session, found through the bus; it is only touched when its own environment says it was
+    // started by tools/private-keyring.sh, so a daemon of the real session can never be the one.
+    fn private_daemon() -> u32 {
+        let reply = std::process::Command::new("busctl")
+            .args(["--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixProcessID", "s", "org.freedesktop.secrets"])
+            .output()
+            .expect("busctl runs");
+        let pid: u32 = String::from_utf8_lossy(&reply.stdout).split_whitespace().nth(1).and_then(|pid| pid.parse().ok()).expect("the secrets service has an owner");
+        let environment = std::fs::read(format!("/proc/{pid}/environ")).expect("the daemon's environment is readable");
+        assert!(environment.split(|byte| *byte == 0).any(|entry| entry == b"ATLAS_PRIVATE_KEYRING=1"), "that daemon is not the private one");
+        pid
+    }
+
+    // Kills the private daemon and starts another one on the same bus and the same keyring file, which has not heard of any session.
+    // Every test of this process that comes after it uses the new daemon.
+    fn restart_private_daemon() -> std::process::Child {
+        use std::io::Write;
+        let old = private_daemon();
+        let _ = std::process::Command::new("kill").arg(old.to_string()).status();
+        for _ in 0..50 {
+            if !std::path::Path::new(&format!("/proc/{old}")).exists() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let mut daemon = std::process::Command::new("gnome-keyring-daemon")
+            .args(["--foreground", "--login", "--components=secrets"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .spawn()
+            .expect("the keyring daemon starts");
+        daemon.stdin.take().expect("piped").write_all(b"throwaway").expect("the password is written");
+        for _ in 0..50 {
+            let has_owner = std::process::Command::new("busctl")
+                .args(["--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", "s", "org.freedesktop.secrets"])
+                .output()
+                .is_ok_and(|reply| String::from_utf8_lossy(&reply.stdout).contains("true"));
+            if has_owner {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        daemon
+    }
+
+    #[test]
+    #[ignore = "needs tools/private-keyring.sh"]
+    // The daemon it starts is not waited on on purpose: the tests that follow use it, and the private bus ends it.
+    #[allow(clippy::zombie_processes)]
+    fn a_keyring_that_restarted_is_used_again_with_a_new_session() {
+        let store = store("git-atlas-test-restart");
+        store.save("github.com", "before-the-restart").unwrap();
+        // The new daemon is left running for the tests that follow; it goes when the private bus does.
+        let _daemon = restart_private_daemon();
+        // The process still holds the session it opened with the first daemon; the second has never heard of it.
+        store.save("github.com", "after-the-restart").unwrap();
+        assert_eq!(store.read("github.com"), Ok(Some("after-the-restart".into())));
+        store.delete("github.com").unwrap();
+    }
+
+    #[test]
+    fn only_a_lost_session_is_tried_again_not_a_locked_keyring_or_a_dismissed_prompt() {
+        let error = |text: &str| TokenStoreError(text.to_string());
+        assert!(stale_session(&error("The session wrapping the secret does not exist")));
+        assert!(!stale_session(&error("Cannot create an item in a locked collection")));
+        assert!(!stale_session(&error("The prompt was dismissed")));
+        assert!(!stale_session(&error("The Secret Service could not be read")));
     }
 
     #[test]

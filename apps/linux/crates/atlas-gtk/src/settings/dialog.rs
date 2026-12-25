@@ -8,6 +8,7 @@ use gtk::{gdk, glib};
 
 use super::panes::{self, Pane};
 use super::rows::Persist;
+use crate::i18n::{tr, tr_f};
 use crate::icons;
 
 thread_local! {
@@ -20,7 +21,7 @@ const FOLD_AT: &str = "max-width: 500sp";
 fn sidebar_row(pane: &Pane) -> gtk::ListBoxRow {
     let line = gtk::Box::builder().spacing(10).margin_top(8).margin_bottom(8).margin_start(4).margin_end(4).build();
     line.append(&icons::image(pane.icon, 16));
-    line.append(&gtk::Label::builder().label(pane.title).xalign(0.0).build());
+    line.append(&gtk::Label::builder().label(tr(pane.title)).xalign(0.0).build());
     gtk::ListBoxRow::builder().child(&line).build()
 }
 
@@ -67,7 +68,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     if OPEN.with(|open| open.borrow().as_ref().and_then(glib::WeakRef::upgrade)).is_some() {
         return;
     }
-    let dialog = adw::Dialog::builder().title("Settings").content_width(760).content_height(640).width_request(360).height_request(300).build();
+    let dialog = adw::Dialog::builder().title(tr("Settings")).content_width(760).content_height(640).width_request(360).height_request(300).build();
     let toasts = adw::ToastOverlay::new();
     let persist: Persist = {
         let toasts = toasts.downgrade();
@@ -75,7 +76,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
             if let Err(message) = super::shared().save()
                 && let Some(toasts) = toasts.upgrade()
             {
-                toasts.add_toast(adw::Toast::new(&format!("Not saved ({message}). It holds until you quit.")));
+                toasts.add_toast(adw::Toast::new(&tr_f!("Not saved ({message}). It holds until you quit.", message = message)));
             }
         })
     };
@@ -93,8 +94,8 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     let body = adw::ToolbarView::new();
     body.add_top_bar(&adw::HeaderBar::new());
     body.set_content(Some(&stack));
-    let sidebar_page = adw::NavigationPage::builder().title("Settings").child(&side).build();
-    let pane_page = adw::NavigationPage::builder().title(panes[0].title).child(&body).build();
+    let sidebar_page = adw::NavigationPage::builder().title(tr("Settings")).child(&side).build();
+    let pane_page = adw::NavigationPage::builder().title(tr(panes[0].title)).child(&body).build();
     let split = adw::NavigationSplitView::builder()
         .sidebar(&sidebar_page)
         .content(&pane_page)
@@ -115,7 +116,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
         move |_, row| {
             if let Some(title) = row.and_then(|row| titles.get(row.index() as usize)) {
                 stack.set_visible_child_name(title);
-                pane_page.set_title(title);
+                pane_page.set_title(&tr(title));
             }
         }
     });

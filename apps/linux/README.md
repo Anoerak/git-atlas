@@ -55,9 +55,10 @@ tables shows the locked pull request: the table's line at once, then what GitHub
 its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. Every shortcut is in one list, the cheat sheet: Ctrl+? , Keyboard Shortcuts in the main menu, or the Shortcuts pane of Settings. The Welcome Guide in the main menu, six short steps that also open on the first start, says where it is. The
 panels have keys: Ctrl+B or F9 for the sidebar, Ctrl+I for the details beside the list (commit, pull request or thread), Ctrl+J for the
 diff or conversation under it, and Ctrl+M for the commit message box, from any page. The conversation changes the pull request too: a
-comment box (Ctrl+Return sends), Edit for the title and description, Labels, Reviewers, Review (comment, approve or ask for changes),
+comment box (Ctrl+Return sends), Edit for the title and description, Labels, Assignees, Milestone, Projects, Reviewers, Review (comment, approve or ask for changes),
 Merge with the methods the repository allows (or auto-merge, or merging past a blocked branch where the account may), Close and Reopen,
-Convert to draft and Ready for review, and Reply and Resolve on a thread. A button that GitHub would refuse for the account is not drawn,
+Convert to draft and Ready for review, and Reply and Resolve on a thread. A comment carries its reactions (a click gives or takes back
+your own) and, where the account may, Edit and Delete. A button that GitHub would refuse for the account is not drawn,
 and when GitHub refuses a change its own sentence shows with the status. Two pages are
 read only. Compare (Ctrl+5) puts two refs side by side, from a branch, a tag or a commit: the commits only on each side, the files that
 differ (a tree or a list, with the diff of a file in the panel under it), three ways to read it (tips, since the branches split, or the
@@ -75,6 +76,22 @@ Plasma widget, a GNOME Shell extension): in the bar
 the count of what needs you, and while something runs a pill with the live activity (a stopped rebase or merge, a push, checks, a merge,
 a review asked); a click opens a card with the graph, the changes with a commit box, the pull requests and the inbox, and every change it
 makes goes through the app. A launcher entry and an icon.
+
+Also in the window, each read from the code and run against local repositories or a stand-in server (PLAN.md says what was and was not
+run): "Open a Pull Request…" in the main menu, a form with the base branch, a title and a description from the repository's template,
+"Create as a draft", labels, assignees and a milestone. The menu of a commit has "Rebase … onto This…", "Move Branch Here" (a submenu of
+the local branches), "Cherry-pick onto Branch" and "Where Did This Go?…"; the menu of a branch has "Release Notes since Here…", and
+the main menu "Release Notes…". Each shows what it will do (the commits, whether it is a fast-forward, a trial merge) before anything
+moves. A card rises when the pointer rests on a commit or on a branch of the side panel (the last commit, where it stands against
+its upstream and against the main branch, whether a merge would conflict, the commits of the last 14 days); a press, a scroll or
+leaving the row closes it, and Settings, Git has a switch and the delay. The Write button of the commit box (Ctrl+Shift+M) and of the
+new pull request form asks an assistant for a message, a title, a description, labels and a milestone: the command line tool of Claude, OpenAI, Gemini or
+GitHub Copilot, each with its own sign-in, or a command you type ("Other"). It shows what would be sent, and to whom, before it sends
+it, leaves out lock files, minified files and files that may hold secrets, and runs the tool in an empty temporary folder. How far each
+tool is kept to text is said in Settings, Git, Assistant: Claude, Copilot and the sandbox of Codex are; Gemini CLI has no switch for
+it. Copilot and Gemini may keep their own history of a run on this computer. "Scan a Folder for
+Repositories…" (Ctrl+Shift+O) adds every repository up to three levels down, and the Delete key on a repository row takes it out of the
+list after asking. Folders in the Changes tree fold, and can be staged, unstaged and discarded as a whole.
 
 ## Layout
 
@@ -103,7 +120,9 @@ makes goes through the app. A launcher entry and an icon.
   parity test (read only, needs node).
 - `tools/dump-pull-conversation.mts`: the same for the conversations (read only, needs node).
 - `tools/dump-notification-text.mts`: prints the words and filters of the extension notification code, for the parity tests (read only, needs node).
-- `tools/install-user.sh`: builds and installs for the current user (`~/.local/bin`, `~/.local/share/applications`, no root).
+- `tools/install-user.sh`: builds and installs for the current user (`~/.local/bin`, `~/.local/share/applications`, no root), with the translations
+  in `~/.local/share/locale`.
+- `po/` and `tools/i18n.sh`: the texts of the window and their translations. See "Translations" below.
 - `design/research/`: research notes and `omarchy-check.sh`, a read only script to run on the Omarchy machine.
 
 ## Build and run
@@ -145,6 +164,33 @@ list that holds it (its page on GitHub when no list does, as for a merged one); 
 needs VS Code's command in the PATH), the graph, GitHub or the checks. They work with no window open when the app is kept running. A
 push that finishes is not announced, and the macOS app does not announce it either.
 
+## Translations
+
+The window follows the system language: `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` or `LANG`, and only for a language whose locale is generated on the
+machine, as for any GTK program. Dates and ages follow it too (the names of the days and months come from the system's `LC_TIME`).
+Fifteen languages ship in `po/`: French, German, Spanish, Italian, Dutch, Portuguese (Brazil), Russian, Japanese, Korean, Simplified
+Chinese, Danish, Swedish, Norwegian Bokmål, Finnish and Icelandic. They are machine translations, the header of each file says so, and
+they need a read by a native speaker. A text with no translation, and a language with no catalog (plain Portuguese, for one: only the
+Brazilian catalog ships), shows in English.
+
+```bash
+tools/i18n.sh update          # find the texts in the sources and merge them into every po/<language>.po
+tools/i18n.sh check           # the template is current and every catalog compiles with its placeholders intact
+tools/i18n.sh build DIR       # compile into DIR/<language>/LC_MESSAGES/git-atlas.mo
+tools/i18n.sh new sv          # start a language
+```
+
+It needs the gettext tools (`xgettext`, `msgmerge`, `msgattrib`, `msgfmt`, `msginit`). `tools/install-user.sh` compiles the catalogs into
+`~/.local/share/locale` (it warns and leaves the app in English when `msgfmt` is missing); the program looks in `share/locale` beside the folder
+of its binary, then in `$XDG_DATA_HOME/locale`, and a debug build reads `GIT_ATLAS_LOCALE_DIR` first. In the code a text is shown through
+`tr("…")`, a text with a number through `tr_nf!("{count} file", "{count} files", n)` and a sentence with a value through `tr_f!("… {name}", name = x)`
+(`crates/atlas-gtk/src/i18n.rs`), and a text in a table that is shown later is marked with `n_("…")` and translated where it is shown.
+Never glue a sentence from pieces: another language orders the words differently.
+
+What is translated: the sidebar, the header, the graph, the details of a commit, the menus, every pane of Settings, the shortcuts
+sheet and the Welcome guide. Still English: the pull request and inbox pages, the Changes and Compare pages, most dialogs and prompts,
+the conversation window, the toasts, the Omarchy widget, the Plasma and GNOME widgets and the tray menu.
+
 ## Settings
 
 The menu button in the header opens Settings (Ctrl+comma). They are kept in `$XDG_CONFIG_HOME/git-atlas/settings.ini` (usually
@@ -169,6 +215,7 @@ Repositories is not drawn empty; it comes with the work that fills it.
 | Notch | Show live activities | Whether the feed carries the live activities, which the shell widget shows in the bar | on |
 | Notch | the five kinds | A stopped rebase, merge or cherry-pick; a push in progress; checks running on my pull requests; a merged pull request and a review requested (those two show for 6 seconds). Greyed out while the master switch is off, and they keep their choice | all on |
 | Notifications | System notifications | The banners of the notices above | on |
+| Notifications | Quiet for 1 hour | No banner and no toast for an hour; the activities that are running stay in the widget. It is kept as the moment it ends, so a restart does not end it | off |
 | Git | Diff layout | What a diff opens in; the buttons in a diff's header change that one panel only | inline |
 | Git | Added lines, Removed lines | The colour of those lines, their number column and their sign, one pick for a light window and one for a dark one, with a sample of each and "Reset the colours" | the theme's green and red |
 | Git | Remote branches, Tags, Stashes | Whether the graph reads and shows them | on |
@@ -176,9 +223,16 @@ Repositories is not drawn empty; it comes with the work that fills it.
 | Git | Commits per page | The first read, and each press of "Show more commits" (50 to 5000) | 500 |
 | Git | Allow force push (with lease) | After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch. | off |
 | Git | Changed files | List or tree on the Changes page (its own button changes it too) | tree |
+| Git | Flat branch list | One list with the whole name of each branch, remote branch and tag, instead of folders at each slash | off |
+| Git | Show details when the pointer rests on a commit or a branch | The cards of a commit and of a branch | on |
+| Git | Card delay | How long the pointer rests before a card rises (100 to 2000 ms) | 500 ms |
+| Git | Show the Write buttons | The assistant's button in the commit box and in the new pull request form | on |
+| Git | Ask before sending | A dialog that says what is sent, and to whom, each time; "Send, and do not ask again" turns it off | on |
+| Git | Provider, Model, Path, Command | Claude, OpenAI, Gemini or GitHub Copilot (their command line tools, with their own sign-in) or Other, your own command, which gets the prompt on its standard input; the model and the tool path are kept for each tool | GitHub Copilot |
 | Accounts | GitHub account | The account page of the sign-in dialog (who, host, when the token ends, the single sign-on link, Sign out); signed out, "Sign in..." opens the dialog | signed out |
 | Accounts | Refresh pull requests, Refresh notifications | How often GitHub is asked again (1 to 30 minutes, 1 to 10) | 5 minutes, 1 minute |
 | Accounts | OAuth app client ID | Turns on the sign-in with the browser | empty |
+| Accounts | Ask for access to Projects | Adds the project scope when you sign in or make a token, so the Projects button of a pull request works; sign in again after turning it on | off |
 | Shortcuts | the keys | Every key of the app, read only, from the table the cheat sheet uses | |
 
 The column of the selected commit has a button in the header (on at first, as on macOS). Its state is kept under `[window]` in the

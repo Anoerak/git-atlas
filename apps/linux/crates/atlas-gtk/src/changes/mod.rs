@@ -12,6 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use atlas_core::diff_model::{ChangeGroup, DiffTarget, FileDiff, change_count, refresh_target};
+use atlas_core::file_tree::{build_file_tree, dir_paths};
 use atlas_core::status::ParsedStatus;
 use atlas_core::worktree_actions::DiscardTarget;
 use entries::{Closed, Entry, Mode, entries, folder_key};
@@ -47,6 +48,8 @@ struct Inner {
     panel: DiffPanel,
     shown: RefCell<Vec<Entry>>,
     mode: Cell<Mode>,
+    // Closes or opens every folder; its words say which, and it is hidden in the flat list.
+    fold_all: gtk::Button,
     closed: RefCell<Closed>,
     status: RefCell<ParsedStatus>,
     // The file whose diff is open, as the status lists it now.
@@ -64,11 +67,22 @@ struct Inner {
     locked: Rc<RefCell<Option<String>>>,
     // A file that moved to another group is scrolled to once the rows have been laid out.
     reveal: Cell<bool>,
+    // The group or folder row (see `fold_key_of`) that gets the keyboard back once the rows have been laid out.
+    refocus: RefCell<Option<String>>,
 }
 
 // A file of a group, as one string: the same path is in two groups when it is staged and changed again.
 fn file_key(group: ChangeGroup, path: &str) -> String {
     format!("{}\t{path}", group.title())
+}
+
+// A group or a folder row, as one string: the row that has the keyboard stays there when the list is built again.
+fn fold_key_of(entry: &Entry) -> Option<String> {
+    match entry {
+        Entry::Group { group, .. } => Some(format!("group|{}", group.title())),
+        Entry::Dir { group, path, .. } => Some(format!("dir|{}", folder_key(*group, path))),
+        Entry::File { .. } => None,
+    }
 }
 
 fn key_of(entry: &Entry) -> Option<String> {
@@ -78,10 +92,11 @@ fn key_of(entry: &Entry) -> Option<String> {
     }
 }
 
-fn toolbar(tree: &gtk::ToggleButton, list: &gtk::ToggleButton) -> gtk::Box {
-    let bar = gtk::Box::builder().margin_start(12).margin_end(12).build();
+fn toolbar(fold_all: &gtk::Button, tree: &gtk::ToggleButton, list: &gtk::ToggleButton) -> gtk::Box {
+    let bar = gtk::Box::builder().margin_start(12).margin_end(12).spacing(8).build();
     bar.add_css_class("changes-bar");
     bar.append(&gtk::Box::builder().hexpand(true).build());
+    bar.append(fold_all);
     let modes = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
     modes.append(tree);
     modes.append(list);
@@ -131,7 +146,8 @@ impl ChangesPage {
         let commit = CommitBox::new();
         stack.set_size_request(-1, LIST_MIN);
         let top = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        top.append(&toolbar(&tree, &flat));
+        let fold_all = gtk::Button::builder().label("Collapse all").valign(gtk::Align::Center).css_classes(["flat"]).tooltip_text("Closes every folder, or opens them all when none is open").build();
+        top.append(&toolbar(&fold_all, &tree, &flat));
         top.append(&stack);
         top.append(commit.widget());
 
@@ -159,6 +175,7 @@ impl ChangesPage {
             panel,
             shown: RefCell::default(),
             mode: Cell::new(if view == FileView::List { Mode::List } else { Mode::Tree }),
+            fold_all,
             closed: RefCell::default(),
             status: RefCell::default(),
             current: RefCell::default(),
@@ -172,6 +189,7 @@ impl ChangesPage {
             marks,
             locked,
             reveal: Cell::new(false),
+            refocus: RefCell::default(),
         }));
         page.wire(&list, &tree, &flat);
         page
@@ -200,6 +218,13 @@ impl ChangesPage {
         inner.cursor.watch(&inner.selection, {
             let weak = Rc::downgrade(&self.0);
             move |position| weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).and_then(key_of))
+        });
+        inner.fold_all.connect_clicked({
+            let page = self.clone();
+            move |_| {
+                let any_open = page.0.shown.borrow().iter().any(|entry| matches!(entry, Entry::Dir { folded: false, .. }));
+                page.fold_all(any_open);
+            }
         });
         flat.connect_toggled({
             let page = self.clone();
@@ -263,9 +288,30 @@ impl ChangesPage {
 
     fn open_menu(&self) {
         let inner = &self.0;
+        // A folder is never highlighted, so a folder row that has the keyboard comes first: a file highlighted earlier stays selected.
+        if let Some((group, path, row)) = self.folder_with_focus() {
+            let folded = inner.closed.borrow().folders.contains(&folder_key(group, &path));
+            return file_menu::open_folder(&row, group, &path, folded, &inner.asks, None);
+        }
         let entry = inner.shown.borrow().get(inner.selection.selected() as usize).cloned();
-        let (Some(Entry::File { group, file, .. }), Some(row)) = (entry, menu::selected_row(&inner.list)) else { return };
-        file_menu::open(&row, group, &file, &inner.asks, None);
+        if let (Some(Entry::File { group, file, .. }), Some(row)) = (entry, menu::selected_row(&inner.list)) {
+            file_menu::open(&row, group, &file, &inner.asks, None);
+        }
+    }
+
+    fn folder_with_focus(&self) -> Option<(ChangeGroup, String, gtk::Widget)> {
+        let mut child = self.0.list.first_child();
+        while let Some(holder) = child {
+            if holder.state_flags().intersects(gtk::StateFlags::FOCUSED | gtk::StateFlags::FOCUS_WITHIN) {
+                let row = holder.first_child()?;
+                let rest = row.widget_name().strip_prefix(row::FOLDER_PREFIX)?.to_string();
+                let (title, path) = rest.split_once('\t')?;
+                let group = ChangeGroup::ALL.into_iter().find(|group| group.title() == title)?;
+                return Some((group, path.to_string(), row));
+            }
+            child = holder.next_sibling();
+        }
+        None
     }
 
     /// Called with what the person stages or unstages: the buttons on the rows and S and U end here.
@@ -301,12 +347,45 @@ impl ChangesPage {
         let request = match ask {
             Ask::File(group, file) => Some(staging::toggle(group, &file)),
             Ask::Group(group) => staging::all(group, group.files(&self.0.status.borrow())),
+            Ask::Folder(group, path) => staging::all(group, &staging::in_folder(group.files(&self.0.status.borrow()), &path)),
             Ask::DiscardFile(group, file) => return self.send_discard(staging::discard_targets(group, &[file])),
             Ask::DiscardGroup(group) => return self.send_discard(staging::discard_targets(group, group.files(&self.0.status.borrow()))),
+            Ask::DiscardFolder(group, path) => {
+                return self.send_discard(staging::discard_targets(group, &staging::in_folder(group.files(&self.0.status.borrow()), &path)));
+            }
+            Ask::Fold(group, path) => return self.toggle_folder(group, &path),
+            Ask::FoldAll(close) => return self.fold_all(close),
         };
         if let Some(request) = request.filter(|request| !request.paths.is_empty()) {
             self.send(request);
         }
+    }
+
+    fn toggle_folder(&self, group: ChangeGroup, path: &str) {
+        self.0.refocus.replace(Some(format!("dir|{}", folder_key(group, path))));
+        let key = folder_key(group, path);
+        {
+            let mut closed = self.0.closed.borrow_mut();
+            if !closed.folders.remove(&key) {
+                closed.folders.insert(key);
+            }
+        }
+        self.rebuild();
+    }
+
+    /// Closes the folders of every group, or opens them all. Folders that are not on screen now are counted too.
+    fn fold_all(&self, close: bool) {
+        {
+            let status = self.0.status.borrow();
+            let mut closed = self.0.closed.borrow_mut();
+            if !close {
+                closed.folders.clear();
+            }
+            for group in ChangeGroup::ALL.into_iter().filter(|_| close) {
+                closed.folders.extend(dir_paths(&build_file_tree(group.files(&status))).iter().map(|path| folder_key(group, path)));
+            }
+        }
+        self.rebuild();
     }
 
     fn send_discard(&self, targets: Vec<DiscardTarget>) {
@@ -415,6 +494,9 @@ impl ChangesPage {
         // and the focus again when it lays the rows out, after this call: until then no selection counts as the user's, and once
         // the layout is done the highlight is put on its file again.
         self.0.cursor.hush();
+        let any_open = list.iter().any(|entry| matches!(entry, Entry::Dir { folded: false, .. }));
+        self.0.fold_all.set_visible(self.0.mode.get() == Mode::Tree && list.iter().any(|entry| matches!(entry, Entry::Dir { .. })));
+        self.0.fold_all.set_label(if any_open { "Collapse all" } else { "Expand all" });
         splice_store(&self.0.store, &mut self.0.shown.borrow_mut(), list);
         self.restore_cursor();
         let page = self.clone();
@@ -422,6 +504,11 @@ impl ChangesPage {
             page.restore_cursor();
             if page.0.reveal.replace(false) && let Some(index) = page.position_of_current() {
                 page.0.list.scroll_to(index as u32, gtk::ListScrollFlags::NONE, None);
+            }
+            let key = page.0.refocus.take();
+            let at = key.and_then(|key| page.0.shown.borrow().iter().position(|entry| fold_key_of(entry).as_deref() == Some(&key)));
+            if let Some(index) = at {
+                page.0.list.scroll_to(index as u32, gtk::ListScrollFlags::FOCUS, None);
             }
             page.0.cursor.unhush();
         });
@@ -431,6 +518,7 @@ impl ChangesPage {
         let entry = self.0.shown.borrow().get(position as usize).cloned();
         match entry {
             Some(Entry::Group { group, open, .. }) => {
+                self.0.refocus.replace(Some(format!("group|{}", group.title())));
                 let mut closed = self.0.closed.borrow_mut();
                 if open {
                     closed.groups.insert(group.title());
@@ -440,17 +528,7 @@ impl ChangesPage {
                 drop(closed);
                 self.rebuild();
             }
-            Some(Entry::Dir { group, path, folded, .. }) => {
-                let key = folder_key(group, &path);
-                let mut closed = self.0.closed.borrow_mut();
-                if folded {
-                    closed.folders.remove(&key);
-                } else {
-                    closed.folders.insert(key);
-                }
-                drop(closed);
-                self.rebuild();
-            }
+            Some(Entry::Dir { group, path, .. }) => self.toggle_folder(group, &path),
             Some(Entry::File { group, file, .. }) => self.open_file(group.target(file)),
             None => {}
         }

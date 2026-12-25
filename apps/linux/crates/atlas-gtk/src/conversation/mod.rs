@@ -4,18 +4,22 @@
 //! the web and no page engine is involved. Pictures are not fetched: an image shows as a link.
 
 mod actions_model;
+mod assignees_dialog;
 mod body_view;
+mod comment_controls;
 mod compose;
 mod controls;
 mod ctx;
 mod dock;
 mod edit_dialog;
 mod file_view;
-mod form;
+pub(crate) mod form;
 mod header;
 mod items;
 mod labels_dialog;
 mod markup;
+mod milestone_dialog;
+mod projects_dialog;
 mod merge_box;
 mod merge_dialog;
 mod model;

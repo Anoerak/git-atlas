@@ -1,5 +1,7 @@
 //! The four views of the pull request window, as the macOS sidebar lists them, and the rows each one shows.
 
+use atlas_core::text::n_;
+
 use crate::pr_view::PrView;
 use crate::pull_request::PullRequest;
 use crate::pull_request_state::needs_attention;
@@ -20,10 +22,10 @@ impl PullsScope {
 
     pub fn title(self) -> &'static str {
         match self {
-            Self::NeedsYou => "Needs you",
-            Self::Mine => "Mine",
-            Self::Drafts => "Drafts",
-            Self::AllOpen => "All open",
+            Self::NeedsYou => n_("Needs you"),
+            Self::Mine => n_("Mine"),
+            Self::Drafts => n_("Drafts"),
+            Self::AllOpen => n_("All open"),
         }
     }
 }

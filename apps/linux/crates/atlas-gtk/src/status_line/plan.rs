@@ -1,8 +1,9 @@
 //! What the status line says, as in status-line.swift, without any widget: the parts and their order.
 
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 use atlas_core::commit::short_hash;
 use atlas_core::diff_model::change_count;
-use atlas_core::fetch_time::fetched_text;
+use atlas_core::fetch_time::{FetchAge, fetch_age};
 use atlas_core::operation::OperationKind;
 use atlas_core::status::ParsedStatus;
 
@@ -42,26 +43,36 @@ fn item(role: Role, text: impl Into<String>) -> Item {
 
 fn operation_label(kind: OperationKind) -> &'static str {
     match kind {
-        OperationKind::Merge => "merge in progress",
-        OperationKind::Rebase => "rebase in progress",
-        OperationKind::CherryPick => "cherry-pick in progress",
-        OperationKind::Revert => "revert in progress",
+        OperationKind::Merge => n_("merge in progress"),
+        OperationKind::Rebase => n_("rebase in progress"),
+        OperationKind::CherryPick => n_("cherry-pick in progress"),
+        OperationKind::Revert => n_("revert in progress"),
     }
 }
 
 fn branch_label(status: &ParsedStatus) -> String {
     match (&status.branch, &status.head_hash) {
         (Some(name), _) => name.clone(),
-        (None, Some(hash)) => format!("detached at {}", short_hash(hash)),
-        (None, None) => "no commits yet".to_string(),
+        (None, Some(hash)) => tr_f!("detached at {hash}", hash = short_hash(hash)),
+        (None, None) => tr("no commits yet"),
     }
 }
 
 pub fn changes_label(count: usize) -> String {
     match count {
-        0 => "no changes".to_string(),
-        1 => "1 change".to_string(),
-        n => format!("{n} changes"),
+        0 => tr("no changes"),
+        n => tr_nf!("{count} change", "{count} changes", n),
+    }
+}
+
+/// "never fetched", "fetched just now", "fetched 2 min ago", "fetched 3 h ago", "fetched 4 d ago".
+pub fn fetched_text(fetched_at: Option<i64>, now_ms: i64) -> String {
+    match fetch_age(fetched_at, now_ms) {
+        FetchAge::Never => tr("never fetched"),
+        FetchAge::JustNow => tr("fetched just now"),
+        FetchAge::Minutes(count) => tr_f!("fetched {count} min ago", count = count),
+        FetchAge::Hours(count) => tr_f!("fetched {count} h ago", count = count),
+        FetchAge::Days(count) => tr_f!("fetched {count} d ago", count = count),
     }
 }
 
@@ -76,12 +87,12 @@ pub fn repository(name: &str, status: &ParsedStatus, commits: Option<usize>, not
     }
     let mut core = vec![branch];
     if let Some(kind) = status.operation {
-        core.push(vec![item(Role::Operation, operation_label(kind))]);
+        core.push(vec![item(Role::Operation, tr(operation_label(kind)))]);
     }
     core.push(vec![item(Role::Plain, changes_label(change_count(status)))]);
     let mut notes = Vec::new();
     if let Some(count) = commits {
-        notes.push(item(Role::Plain, format!("latest {count} commits")));
+        notes.push(item(Role::Plain, tr_nf!("latest {count} commit", "latest {count} commits", count)));
     }
     if let Some(note) = note {
         notes.push(item(Role::Caution, note));
