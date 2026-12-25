@@ -64,7 +64,7 @@ fn with(slot: &Slot, run: impl FnOnce(&InboxPage)) {
 
 fn thread_buttons() -> (gtk::Button, gtk::Button, gtk::Button) {
     let button = |label: &str, tip: &str| gtk::Button::builder().label(label).tooltip_text(tip).sensitive(false).build();
-    (button("Open", "Open on GitHub. Return does the same."), button("Done", "Take it out of the inbox. D does the same."), button("Mute", "Stop being told about it, and take it out. M does the same."))
+    (button("Open", &format!("{}. Return does the same.", atlas_github::hosts::open_on())), button("Done", "Take it out of the inbox. D does the same."), button("Mute", "Stop being told about it, and take it out. M does the same."))
 }
 
 impl InboxPage {

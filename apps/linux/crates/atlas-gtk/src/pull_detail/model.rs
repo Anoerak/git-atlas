@@ -13,7 +13,7 @@ thread_local! {
         fetch: fetch_pull_request_detail,
         max_age: 30,
         keep: usize::MAX,
-        missing: "GitHub has no such pull request, or the token cannot see it.",
+        missing: crate::pull_cache::missing,
         failed: "Reading the pull request failed unexpectedly.",
     });
 }

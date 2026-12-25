@@ -1,0 +1,86 @@
+//! One write to a pull request, run off the main thread, with what came of it said in the panel. One at a time: a second one while
+//! the first is on its way is refused, so a double click cannot post twice.
+
+use std::cell::Cell;
+use std::rc::Rc;
+
+use atlas_github::{Client, GitHubError};
+use gtk::prelude::*;
+use gtk::{gio, glib};
+
+use crate::github;
+
+#[derive(Clone)]
+pub struct Writes {
+    repo: Rc<str>,
+    number: i64,
+    anchor: gtk::Widget,
+    status: gtk::Label,
+    busy: Rc<Cell<bool>>,
+    reload: Rc<dyn Fn()>,
+}
+
+impl Writes {
+    pub fn new(repo: &str, number: i64, anchor: gtk::Widget, status: gtk::Label, busy: Rc<Cell<bool>>, reload: Rc<dyn Fn()>) -> Self {
+        Self { repo: repo.into(), number, anchor, status, busy, reload }
+    }
+
+    pub fn repo(&self) -> &str {
+        &self.repo
+    }
+
+    pub fn number(&self) -> i64 {
+        self.number
+    }
+
+    /// The widget the dialogs open over.
+    pub fn anchor(&self) -> &gtk::Widget {
+        &self.anchor
+    }
+
+    /// The line under the panel's bar. Empty text hides it.
+    pub fn say(&self, text: &str, failed: bool) {
+        self.status.set_text(text);
+        self.status.set_visible(!text.is_empty());
+        self.status.remove_css_class("tone-failing");
+        self.status.remove_css_class("convo-dim");
+        self.status.add_css_class(if failed { "tone-failing" } else { "convo-dim" });
+    }
+
+    /// Runs `job` on a worker with the signed-in client, then reads the pull request again. `done` gets Ok, or the sentence to show.
+    pub fn run(&self, doing: &str, job: impl FnOnce(&Client, &str, i64) -> Result<(), GitHubError> + Send + 'static, done: impl FnOnce(Result<(), String>) + 'static) {
+        if self.busy.get() {
+            return done(Err("Wait for the last change to finish.".into()));
+        }
+        let Some(link) = github::session().link() else {
+            let text = format!("Sign in to {} first.", atlas_github::hosts::service());
+            self.say(&text, true);
+            return done(Err(text));
+        };
+        self.busy.set(true);
+        self.say(&format!("{doing}…"), false);
+        let (this, repo, number) = (self.clone(), self.repo.to_string(), self.number);
+        glib::spawn_future_local(async move {
+            let result = gio::spawn_blocking(move || link.client().and_then(|client| job(&client, &repo, number)))
+                .await
+                .unwrap_or_else(|_| Err(GitHubError::Api("The change stopped unexpectedly.".into())));
+            this.busy.set(false);
+            match result {
+                Ok(()) => {
+                    this.say("", false);
+                    (this.reload)();
+                    done(Ok(()));
+                }
+                Err(GitHubError::Rejected) => {
+                    this.say("", false);
+                    github::session().reject();
+                    done(Err(GitHubError::Rejected.message()));
+                }
+                Err(error) => {
+                    this.say(&error.message(), true);
+                    done(Err(error.message()));
+                }
+            }
+        });
+    }
+}

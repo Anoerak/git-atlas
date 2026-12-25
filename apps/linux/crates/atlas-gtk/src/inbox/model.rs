@@ -50,7 +50,8 @@ pub fn interval(setting: u32, github_wait: f64) -> u32 {
 
 /// "GitHub did not accept one thread, so it was put back."
 pub fn put_back_text(count: usize) -> String {
-    if count == 1 { "GitHub did not accept one thread, so it was put back.".to_string() } else { format!("GitHub did not accept {count} threads, so they were put back.") }
+    let service = atlas_github::hosts::service();
+    if count == 1 { format!("{service} did not accept one thread, so it was put back.") } else { format!("{service} did not accept {count} threads, so they were put back.") }
 }
 
 impl Model {

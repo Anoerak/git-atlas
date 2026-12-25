@@ -95,7 +95,7 @@ fn popup(row: &InboxRow, item: &Notification, target: &Rc<RefCell<Option<Notific
     target.replace(Some(item.clone()));
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
-    open.append(Some("Open on GitHub"), Some("thread.open"));
+    open.append(Some(&atlas_github::hosts::open_on()), Some("thread.open"));
     let settle = gio::Menu::new();
     settle.append(Some("Done"), Some("thread.done"));
     settle.append(Some("Mute"), Some("thread.mute"));
