@@ -1,0 +1,15 @@
+/* GNOME: libadwaita's own accent and status colours instead of the macOS app's. The dark appearance is in gnome-dark.css. */
+:root {
+  --accent-bg-color: #3584e4;
+  --accent-color: #1c71d8;
+  --success-bg-color: #26a269;
+  --success-color: #1b8553;
+  --warning-bg-color: #cd9309;
+  --warning-color: #9c6e03;
+  --destructive-bg-color: #c01c28;
+  --destructive-color: #c01c28;
+  --error-bg-color: #c01c28;
+  --error-color: #c01c28;
+  --atlas-moved-color: #1c71d8;
+  --atlas-merged-color: #9141ac;
+}

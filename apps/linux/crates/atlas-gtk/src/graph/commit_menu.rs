@@ -13,6 +13,7 @@ use crate::pick::Pick;
 pub struct Commit {
     pub hash: String,
     pub subject: String,
+    pub pinned: bool,
     pub is_merge: bool,
 }
 
@@ -35,7 +36,12 @@ pub fn sections(commit: &Commit, head: Option<&str>, selected: Option<&str>, par
         })
     };
     let hash = commit.hash.clone();
-    let mut compare = vec![item("Select for Compare".into(), Pick::SelectForCompare { hash: hash.clone() }).into()];
+    let pin = if commit.pinned {
+        item("Unpin Commit".into(), Pick::UnpinCommit { hash: hash.clone() })
+    } else {
+        item("Pin Commit…".into(), Pick::PinCommit { hash: hash.clone(), subject: commit.subject.clone() })
+    };
+    let mut compare = vec![pin.into(), item("Select for Compare".into(), Pick::SelectForCompare { hash: hash.clone() }).into()];
     if let Some(selected) = selected.filter(|selected| *selected != hash) {
         compare.push(item(format!("Compare with {}", short_hash(selected)), Pick::CompareWithSelected { selected: selected.to_string(), hash: hash.clone() }).into());
     }

@@ -10,7 +10,7 @@ use crate::settings::{INBOX_REFRESH, PULLS_REFRESH, Settings};
 // a row offers the dialog itself, which has the form.
 fn account_group(dialog: &adw::Dialog) -> adw::PreferencesGroup {
     let session = github::session();
-    let group = adw::PreferencesGroup::builder().title("GitHub account").build();
+    let group = adw::PreferencesGroup::builder().title("Account").build();
     let account = AccountPage::new(&session);
     // The page is made for a dialog of its own, with its margins and a focus of its own. Here it sits in a group.
     let page = account.widget().clone();
@@ -68,7 +68,7 @@ fn refresh_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
     let selected = PULLS_REFRESH.iter().position(|seconds| *seconds == settings.pulls_refresh()).unwrap_or(2) as u32;
     group.add(&choice(
         "Refresh pull requests",
-        "How often the pull request page asks GitHub again.",
+        &format!("How often the pull request page asks {} again.", atlas_github::hosts::service()),
         &words,
         selected,
         { let s = settings.clone(); move |index| s.set_pulls_refresh(PULLS_REFRESH.get(index as usize).copied().unwrap_or(300)) },
@@ -79,7 +79,7 @@ fn refresh_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
     let selected = INBOX_REFRESH.iter().position(|seconds| *seconds == settings.inbox_refresh()).unwrap_or(0) as u32;
     group.add(&choice(
         "Refresh notifications",
-        "How often the inbox asks GitHub again. GitHub may ask for a longer wait, and the app never goes faster.",
+        &format!("How often the inbox asks {0} again. {0} may ask for a longer wait, and the app never goes faster.", atlas_github::hosts::service()),
         &words,
         selected,
         { let s = settings.clone(); move |index| s.set_inbox_refresh(INBOX_REFRESH.get(index as usize).copied().unwrap_or(60)) },
@@ -94,7 +94,7 @@ fn refresh_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
 fn browser_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title("Sign in with the browser")
-        .description("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The GitHub account dialog then offers to sign in with the browser. The token goes to the Secret Service, as a pasted one does.")
+        .description("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The account dialog then offers to sign in with the browser. The token goes to the Secret Service, as a pasted one does.")
         .build();
     let id = adw::EntryRow::builder().title("OAuth app client ID").text(settings.github_client_id()).show_apply_button(true).build();
     id.connect_apply({

@@ -1,6 +1,7 @@
 //! The rows of the sidebar: a ref with what it is ahead of or behind, and a stash.
 
 use atlas_core::{RefKind, RefRecord};
+use atlas_core::pins::Pin;
 use atlas_core::stash::StashRecord;
 use gtk::prelude::*;
 
@@ -84,6 +85,52 @@ pub fn folder_row(folder: &str, path: &str, indent: i32, leaves: usize, open: bo
     row.append(&name(folder, path, holds_current));
     row.append(&label(&leaves.to_string(), &["dim-label", "caption"]));
     (row, arrow)
+}
+
+/// The eye at the end of a branch: it hides the branch from the graph, or shows it again. It is seen when the pointer is on the row,
+/// when it has the keyboard, and always while the branch is hidden.
+pub fn eye(visible: bool, press: impl Fn() + 'static) -> gtk::Button {
+    let button = gtk::Button::builder()
+        .icon_name(if visible { "view-reveal-symbolic" } else { "view-conceal-symbolic" })
+        .tooltip_text(if visible { "Hide the branch from the graph" } else { "Show the branch in the graph" })
+        .valign(gtk::Align::Center)
+        .focus_on_click(false)
+        .css_classes(["flat", "circular", "eye"])
+        .build();
+    if !visible {
+        button.add_css_class("off");
+    }
+    button.update_property(&[gtk::accessible::Property::Label(if visible { "Hide the branch from the graph" } else { "Show the branch in the graph" })]);
+    button.connect_clicked(move |_| press());
+    button
+}
+
+/// A commit set aside: its subject, and under it the note, at most two lines.
+pub fn pin_row(pin: &Pin) -> gtk::Box {
+    let row = row(0);
+    row.set_valign(gtk::Align::Start);
+    let icon = icon("view-pin-symbolic", false);
+    icon.set_valign(gtk::Align::Start);
+    icon.set_margin_top(5);
+    icon.add_css_class("current");
+    row.append(&icon);
+    let text = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
+    let subject = if pin.subject.is_empty() { atlas_core::commit::short_hash(&pin.hash).to_string() } else { pin.subject.clone() };
+    let title = name(&subject, "", false);
+    title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    title.set_margin_top(4);
+    text.append(&title);
+    if !pin.note.is_empty() {
+        let note = label(&pin.note, &["dim-label", "caption"]);
+        note.set_wrap(true);
+        note.set_lines(2);
+        note.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        note.set_margin_bottom(4);
+        text.append(&note);
+    }
+    row.set_tooltip_text(Some(&if pin.note.is_empty() { subject } else { format!("{subject}\n{}", pin.note) }));
+    row.append(&text);
+    row
 }
 
 /// The title of a remote above its branches.

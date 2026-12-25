@@ -308,9 +308,9 @@ impl Session {
         }
     }
 
-    /// GitHub refused the token: it is useless, so it is dropped and the dialog says why.
+    /// The service refused the token: it is useless, so it is dropped and the dialog says why.
     pub fn reject(&self) {
-        self.leave(Some("GitHub rejected the token. Create a new one and sign in again.".into()));
+        self.leave(Some(format!("{} rejected the token. Create a new one and sign in again.", atlas_github::hosts::service())));
     }
 
     fn leave(&self, reason: Option<String>) {

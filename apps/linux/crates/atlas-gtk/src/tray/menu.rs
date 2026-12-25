@@ -124,7 +124,7 @@ fn leaf(id: i32, label: &str, run: Run) -> Entry {
 fn pull_entry(item: &PullItem, taken: &mut Vec<i32>) -> Entry {
     let id = item_id(&item.url, taken);
     let children = vec![
-        leaf(id + 1, "Open on GitHub", Run::Notice(Target::Web(item.url.clone()))),
+        leaf(id + 1, &atlas_github::hosts::open_on(), Run::Notice(Target::Web(item.url.clone()))),
         leaf(id + 2, "Show in Git Atlas", Run::Notice(Target::Pull(item.url.clone()))),
         Entry::separator(id + 3),
         leaf(id + 4, "Copy Link", Run::Copy(item.url.clone())),
@@ -138,7 +138,7 @@ fn thread_entry(item: &ThreadItem, taken: &mut Vec<i32>) -> Entry {
     let id = item_id(&item.id, taken);
     let mut children = Vec::new();
     if !item.url.is_empty() {
-        children.push(leaf(id + 1, "Open on GitHub", Run::Notice(Target::Web(item.url.clone()))));
+        children.push(leaf(id + 1, &atlas_github::hosts::open_on(), Run::Notice(Target::Web(item.url.clone()))));
         children.push(Entry::separator(id + 2));
     }
     children.push(leaf(id + 3, "Done", Run::Thread { id: item.id.clone(), mute: false }));

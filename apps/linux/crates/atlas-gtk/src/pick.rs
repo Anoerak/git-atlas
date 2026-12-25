@@ -16,10 +16,25 @@ pub enum Pick {
     Reset { hash: String, subject: String, mode: ResetMode },
     DeleteBranch { name: String },
     DeleteTag { name: String },
+    RenameBranch { name: String },
+    /// `name` is the branch as the remote knows it or with the remote's name in front.
+    DeleteRemoteBranch { remote: String, name: String },
+    /// The remote is asked for, or taken when there is only one.
+    PushTag { name: String },
+    /// A stash is named by its commit: its number in the list moves when another is made or dropped.
+    ApplyStash { hash: String },
+    PopStash { hash: String },
+    DropStash { hash: String, reference: String },
     OpenOnRemote { hash: String },
     /// Two refs for the Compare page: `base` is what `target` is compared with.
     CompareRefs { base: String, target: String },
     /// A commit kept to be compared with the next one that is chosen.
     SelectForCompare { hash: String },
     CompareWithSelected { selected: String, hash: String },
+    /// A commit set aside to come back to: a note is asked for first. Pins are kept in the app's settings and never in git.
+    PinCommit { hash: String, subject: String },
+    UnpinCommit { hash: String },
+    EditPinNote { hash: String },
+    /// The eye on a branch: hides it from the graph, or shows it again.
+    ToggleBranch { name: String },
 }

@@ -42,7 +42,7 @@ impl AccountPage {
         let scope = gtk::Label::builder().label("The token has no repo scope, so private repositories are missing.").wrap(true).xalign(0.0).css_classes(["warning"]).build();
         let sso_button = gtk::Button::builder().label("Authorize token for SSO…").halign(gtk::Align::Start).css_classes(["flat"]).build();
         let sso = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
-        sso.append(&gtk::Label::builder().label("The token needs SAML single sign-on authorisation on GitHub.").wrap(true).xalign(0.0).css_classes(["warning"]).build());
+        sso.append(&gtk::Label::builder().label(format!("The token needs SAML single sign-on authorisation on {}.", atlas_github::hosts::service())).wrap(true).xalign(0.0).css_classes(["warning"]).build());
         sso.append(&sso_button);
         let out = gtk::Button::builder().label("Sign out").halign(gtk::Align::End).css_classes(["destructive-action", "pill"]).build();
         let foot = gtk::Label::builder().label("The token is kept in the Secret Service of your session. Git Atlas writes none to a file.").wrap(true).xalign(0.0).css_classes(["caption", "dim-label"]).build();

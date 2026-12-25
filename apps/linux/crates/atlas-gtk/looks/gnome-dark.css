@@ -1,0 +1,9 @@
+:root {
+  --accent-color: #78aeed;
+  --success-color: #8ff0a4;
+  --warning-color: #f8e45c;
+  --destructive-color: #ff7b63;
+  --error-color: #ff7b63;
+  --atlas-moved-color: #78aeed;
+  --atlas-merged-color: #dc8add;
+}

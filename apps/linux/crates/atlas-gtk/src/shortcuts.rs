@@ -54,6 +54,7 @@ const SECTIONS: &[(&str, &[Item])] = &[
             bound("Fetch", "<Primary><Shift>f", "win.fetch"),
             bound("Pull", "<Primary><Shift>l", "win.pull"),
             bound("Push", "<Primary><Shift>p", "win.push"),
+            bound("Lost and found: commits no branch reaches", "<Alt><Shift>d", "win.lost-found"),
         ],
     ),
     (
@@ -77,6 +78,14 @@ const SECTIONS: &[(&str, &[Item])] = &[
         ],
     ),
     (
+        "Pull request conversation",
+        &[
+            plain("Send the comment, from the comment box", "<Primary>Return"),
+            plain("Leave the comment box (the text is kept)", "Escape"),
+            plain("Apply the change in a pull request dialog", "<Primary>Return"),
+        ],
+    ),
+    (
         "Inbox",
         &[
             plain("Mark the thread as done", "d"),
@@ -86,7 +95,14 @@ const SECTIONS: &[(&str, &[Item])] = &[
             plain("Participating", "<Alt>p"),
         ],
     ),
-    ("Graph", &[plain("Clear the focus on a branch", "Escape")]),
+    (
+        "Graph",
+        &[
+            plain("Clear the focus on a branch", "Escape"),
+            plain("Pin the highlighted commit, or take its pin off", "p"),
+            plain("Open a run of folded commits", "Return"),
+        ],
+    ),
     (
         "General",
         &[
@@ -149,6 +165,22 @@ mod tests {
         for item in SECTIONS.iter().flat_map(|(_, items)| items.iter()).filter(|item| item.action.is_some()) {
             for key in item.keys.split('|') {
                 assert!(seen.insert(key), "{key} is given twice");
+            }
+        }
+    }
+
+    // GTK's own parser needs a display, so this only checks the shape: known modifiers in angle brackets, then a key name.
+    #[test]
+    fn every_key_of_an_action_is_written_as_modifiers_in_brackets_and_a_key_name() {
+        for item in SECTIONS.iter().flat_map(|(_, items)| items.iter()).filter(|item| item.action.is_some()) {
+            for key in item.keys.split('|') {
+                let mut rest = key;
+                while let Some(after) = rest.strip_prefix('<') {
+                    let (name, tail) = after.split_once('>').unwrap_or_else(|| panic!("{key} of {}: a bracket is not closed", item.title));
+                    assert!(["Primary", "Shift", "Alt"].contains(&name), "{key} of {}: {name} is not a modifier", item.title);
+                    rest = tail;
+                }
+                assert!(!rest.is_empty() && rest.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'), "{key} of {}", item.title);
             }
         }
     }

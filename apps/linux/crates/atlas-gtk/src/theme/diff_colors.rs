@@ -22,6 +22,11 @@ pub fn set_theme_base(dark: bool, added: Rgb, removed: Rgb) {
     THEME.with(|theme| theme.set(Some((dark, added, removed))));
 }
 
+/// No theme: a diff starts from the macOS app's colours again.
+pub fn clear_theme_base() {
+    THEME.with(|theme| theme.set(None));
+}
+
 /// The added and removed colours of an appearance when nothing is picked: the Omarchy theme's, when the theme is in that appearance,
 /// and else the macOS app's.
 pub fn base(dark: bool) -> (String, String) {

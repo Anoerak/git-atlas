@@ -6,7 +6,7 @@ use atlas_core::read_graph::PAGE_SIZE;
 use gtk::glib;
 
 use super::kinds;
-use super::choices::{DiffLayout, FileView, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh};
+use super::choices::{DiffLayout, FileView, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, RUN_MIN, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
 use crate::theme::diff_colors::normalize;
 
 const GENERAL: &str = "general";
@@ -16,6 +16,7 @@ const DIFF: &str = "diff";
 const WINDOW: &str = "window";
 const GIT: &str = "git";
 const GITHUB: &str = "github";
+const APPEARANCE: &str = "appearance";
 const NOTIFICATIONS: &str = "notifications";
 const ACTIVITIES: &str = "activities";
 const SURFACES: &str = "surfaces";
@@ -40,6 +41,10 @@ pub struct Prefs {
     pub tags: bool,
     pub stashes: bool,
     pub first_parent: bool,
+    // The list: plain commits folded into one line (runs of `run_length` or more), and a heading for each day, week and month.
+    pub collapse_runs: bool,
+    pub run_length: u32,
+    pub date_headings: bool,
     pub page_size: u32,
     pub file_view: FileView,
     pub diff_layout: DiffLayout,
@@ -53,6 +58,8 @@ pub struct Prefs {
     pub hide_merged: bool,
     // Whether a branch rewritten here may be pushed over its remote copy, with a lease. Off until the user turns it on.
     pub allow_force_push: bool,
+    // The Welcome guide was shown (and closed) once.
+    pub guide_seen: bool,
     // The host the token belongs to, as typed; empty means github.com.
     pub github_host: String,
     // The client ID of an OAuth app with the device flow on, for signing in with the browser; empty means that is not offered.
@@ -61,6 +68,9 @@ pub struct Prefs {
     pub pulls_refresh: u32,
     // Seconds between two asks for the notifications; GitHub may ask for longer.
     pub inbox_refresh: u32,
+    // The id of the app icon variant and of the look; empty is the first of each.
+    pub app_icon: String,
+    pub look: String,
 }
 
 // The values the macOS app and the extension start from.
@@ -78,6 +88,9 @@ impl Default for Prefs {
             tags: true,
             stashes: true,
             first_parent: false,
+            collapse_runs: false,
+            run_length: RUN_MIN,
+            date_headings: false,
             page_size: PAGE_SIZE as u32,
             file_view: FileView::default(),
             diff_layout: DiffLayout::default(),
@@ -86,8 +99,11 @@ impl Default for Prefs {
             pull_details: true,
             hide_merged: false,
             allow_force_push: false,
+            guide_seen: false,
             github_host: String::new(),
             github_client_id: String::new(),
+            app_icon: String::new(),
+            look: String::new(),
             pulls_refresh: PULLS_REFRESH_DEFAULT,
             inbox_refresh: INBOX_REFRESH_DEFAULT,
         }
@@ -117,6 +133,9 @@ pub fn read(path: &Path) -> Prefs {
         tags: flag(GRAPH, "tags", defaults.tags),
         stashes: flag(GRAPH, "stashes", defaults.stashes),
         first_parent: flag(GRAPH, "first_parent", defaults.first_parent),
+        collapse_runs: flag(GRAPH, "collapse_runs", defaults.collapse_runs),
+        run_length: keys.integer(GRAPH, "run_length").map_or(defaults.run_length, |count| clamp_run_length(i64::from(count))),
+        date_headings: flag(GRAPH, "date_headings", defaults.date_headings),
         page_size: keys.integer(GRAPH, "page_size").map_or(defaults.page_size, |count| clamp_page(i64::from(count))),
         file_view: keys.string(CHANGES, "file_view").ok().and_then(|word| FileView::from_key(&word)).unwrap_or(defaults.file_view),
         diff_layout: keys.string(CHANGES, "diff_layout").ok().and_then(|word| DiffLayout::from_key(&word)).unwrap_or(defaults.diff_layout),
@@ -125,8 +144,11 @@ pub fn read(path: &Path) -> Prefs {
         pull_details: flag(WINDOW, "pull_details", defaults.pull_details),
         hide_merged: flag(WINDOW, "hide_merged", defaults.hide_merged),
         allow_force_push: flag(GIT, "allow_force_push", defaults.allow_force_push),
+        guide_seen: flag(GENERAL, "guide_seen", defaults.guide_seen),
         github_host: keys.string(GITHUB, "host").map(|text| text.trim().to_string()).unwrap_or_default(),
         github_client_id: keys.string(GITHUB, "client_id").map(|text| text.trim().to_string()).unwrap_or_default(),
+        app_icon: keys.string(APPEARANCE, "app_icon").map(|text| text.trim().to_string()).unwrap_or_default(),
+        look: keys.string(APPEARANCE, "look").map(|text| text.trim().to_string()).unwrap_or_default(),
         pulls_refresh: keys.integer(GITHUB, "pulls_refresh").map_or(defaults.pulls_refresh, |seconds| clamp_pulls_refresh(i64::from(seconds))),
         inbox_refresh: keys.integer(GITHUB, "inbox_refresh").map_or(defaults.inbox_refresh, |seconds| clamp_inbox_refresh(i64::from(seconds))),
     }
@@ -147,6 +169,9 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     keys.set_boolean(GRAPH, "tags", prefs.tags);
     keys.set_boolean(GRAPH, "stashes", prefs.stashes);
     keys.set_boolean(GRAPH, "first_parent", prefs.first_parent);
+    keys.set_boolean(GRAPH, "collapse_runs", prefs.collapse_runs);
+    keys.set_integer(GRAPH, "run_length", prefs.run_length as i32);
+    keys.set_boolean(GRAPH, "date_headings", prefs.date_headings);
     keys.set_integer(GRAPH, "page_size", prefs.page_size as i32);
     keys.set_string(CHANGES, "file_view", prefs.file_view.key());
     keys.set_string(CHANGES, "diff_layout", prefs.diff_layout.key());
@@ -154,10 +179,18 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     keys.set_boolean(WINDOW, "pull_details", prefs.pull_details);
     keys.set_boolean(WINDOW, "hide_merged", prefs.hide_merged);
     keys.set_boolean(GIT, "allow_force_push", prefs.allow_force_push);
+    keys.set_boolean(GENERAL, "guide_seen", prefs.guide_seen);
     if prefs.github_host.is_empty() {
         let _ = keys.remove_key(GITHUB, "host");
     } else {
         keys.set_string(GITHUB, "host", &prefs.github_host);
+    }
+    for (key, value) in [("app_icon", &prefs.app_icon), ("look", &prefs.look)] {
+        if value.is_empty() {
+            let _ = keys.remove_key(APPEARANCE, key);
+        } else {
+            keys.set_string(APPEARANCE, key, value);
+        }
     }
     if prefs.github_client_id.is_empty() {
         let _ = keys.remove_key(GITHUB, "client_id");
@@ -217,6 +250,9 @@ mod tests {
             tags: false,
             stashes: false,
             first_parent: true,
+            collapse_runs: true,
+            run_length: 4,
+            date_headings: true,
             page_size: 250,
             file_view: FileView::List,
             diff_layout: DiffLayout::Split,
@@ -225,8 +261,11 @@ mod tests {
             pull_details: false,
             hide_merged: true,
             allow_force_push: true,
+            guide_seen: true,
             github_host: "ghe.example.com".into(),
             github_client_id: "Iv1.abc".into(),
+            app_icon: "gnome".into(),
+            look: "nord".into(),
             pulls_refresh: 600,
             inbox_refresh: 300,
         }
@@ -263,6 +302,18 @@ mod tests {
             std::fs::write(&file, format!("[github]\npulls_refresh={odd}\n")).expect("seeded");
             assert_eq!(read(&file).pulls_refresh, 300, "{odd}");
         }
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn the_run_length_stays_between_two_and_nine() {
+        let folder = folder("runs");
+        let file = folder.join("settings.ini");
+        for (written, read_back) in [("1", 2), ("2", 2), ("9", 9), ("10", 9), ("-4", 2), ("many", 2)] {
+            std::fs::write(&file, format!("[graph]\nrun_length={written}\n")).expect("seeded");
+            assert_eq!(read(&file).run_length, read_back, "{written}");
+        }
+        assert!(!read(&file).collapse_runs && !read(&file).date_headings, "folding and headings are off until they are turned on");
         let _ = std::fs::remove_dir_all(folder);
     }
 

@@ -1,11 +1,11 @@
-//! The Git pane: the diff first, as on macOS, then the graph and the Changes page. Their rows are here because the graph has no toolbar of
-//! its own yet.
+//! The Git pane: the diff first, as on macOS, then the graph and the Changes page. The graph rows are also in the View options menu of its
+//! header; both change the same settings.
 
 use adw::prelude::*;
 
 use super::diff;
 use crate::settings::rows::{Persist, choice, switch};
-use crate::settings::{FileView, PAGE_MAX, PAGE_MIN, Settings};
+use crate::settings::{FileView, PAGE_MAX, PAGE_MIN, RUN_MAX, RUN_MIN, Settings};
 
 fn graph_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title("Graph").build();
@@ -17,6 +17,34 @@ fn graph_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup 
         "Hides commits that were merged in from other branches",
         settings.first_parent(),
         { let s = settings.clone(); move |on| s.set_first_parent(on) },
+        persist,
+    ));
+    group.add(&switch(
+        "Collapse plain commits",
+        "Folds runs with no branch, tag or merge into one line",
+        settings.collapse_runs(),
+        { let s = settings.clone(); move |on| s.set_collapse_runs(on) },
+        persist,
+    ));
+    let run = adw::SpinRow::with_range(f64::from(RUN_MIN), f64::from(RUN_MAX), 1.0);
+    run.set_title("Fold runs of");
+    run.set_subtitle("This many plain commits in a row, or more");
+    run.set_value(f64::from(settings.run_length()));
+    run.set_sensitive(settings.collapse_runs());
+    run.connect_value_notify({
+        let (settings, persist) = (settings.clone(), persist.clone());
+        move |row| {
+            settings.set_run_length(row.value() as u32);
+            persist();
+        }
+    });
+    settings.bind_property("collapse-runs", &run, "sensitive").sync_create().build();
+    group.add(&run);
+    group.add(&switch(
+        "Date headings",
+        "Today, Yesterday, Last 7 days, then by month",
+        settings.date_headings(),
+        { let s = settings.clone(); move |on| s.set_date_headings(on) },
         persist,
     ));
     let page = adw::SpinRow::with_range(f64::from(PAGE_MIN), f64::from(PAGE_MAX), 50.0);

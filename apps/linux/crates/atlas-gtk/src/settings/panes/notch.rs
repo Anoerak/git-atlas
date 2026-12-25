@@ -18,7 +18,8 @@ const KINDS: [(Kind, &str, &str); 6] = [
 
 const WIDGET: &str = "The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.";
 
-pub fn page(settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
+/// The preview stays at the top while the switches below it scroll, so that it can be watched as they are changed.
+pub fn page(settings: &Settings, persist: &Persist) -> gtk::Widget {
     let widget = adw::PreferencesGroup::builder().title("Bar widget").description(WIDGET).build();
     widget.add(&switch(
         "Show live activities",
@@ -49,8 +50,21 @@ pub fn page(settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
         }
     });
 
-    let page = adw::PreferencesPage::new();
+    let page = adw::PreferencesPage::builder().vexpand(true).build();
     page.add(&widget);
     page.add(&group);
-    page
+
+    let preview = adw::Clamp::builder()
+        .maximum_size(600)
+        .margin_top(12)
+        .margin_bottom(6)
+        .margin_start(17)
+        .margin_end(17)
+        .child(&super::notch_preview::group(settings))
+        .build();
+    let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+    column.append(&preview);
+    column.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    column.append(&page);
+    column.upcast()
 }

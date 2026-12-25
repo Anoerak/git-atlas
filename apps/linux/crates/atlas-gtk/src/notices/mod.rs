@@ -2,7 +2,7 @@
 //! `atlas-github`; this feeds them from the pull request model and from the status of each open repository, hands the notice to GLib
 //! (the shell's daemon shows it, with its buttons) and routes a click back into the running app.
 
-mod route;
+pub(crate) mod route;
 mod send;
 
 use std::cell::RefCell;
