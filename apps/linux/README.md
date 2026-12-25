@@ -16,7 +16,21 @@ follows the repository: it reads it again about 0.3 s after a file, a commit or 
 differ in four groups (conflicts, staged, changes, untracked) as a folder tree or a flat list, and a panel under it shows the diff of
 the file you open, inline or side by side, and stays on that file as the repository changes. Files are staged and unstaged (a button
 on a row, "Stage all" on a group, S and U on the list) and committed from a box under the list, with Amend and the message of a hook
-that refused; a merge, rebase, cherry-pick or revert that stopped shows a note in its place. The header carries one status line
+that refused; a merge, rebase, cherry-pick or revert that stopped shows a note in its place. Changes to a file can be thrown away from its
+menu (the Menu key), from the arrow on its row, or all of a group at once with "Discard all" on Changes: the question says what is lost, and
+an untracked file is deleted. A stash has its own menu on the sidebar (Apply, Pop, Drop), a branch can be renamed there, a remote
+branch deleted on its remote and a tag pushed. The main menu opens three dialogs for the
+repository shown: Undo and Reflog (where HEAD has been, with Undo for the newest move, Restore for a branch and Branch for any entry),
+Lost and Found (Alt+Shift+D: commits that no branch, tag, remote branch or stash reaches any more, such as after a hard reset or a
+deleted branch, with their message and files, and Keep as branch to give one a new branch without moving anything else; Search deeper
+reads every object to find what the reflogs forgot) and Branch Health (merged, gone, stale and unmerged branches, local and remote,
+oldest first, to delete together). A commit can be pinned
+with a note (P on the list, or its menu): the pins are kept in the app's own file, never in git, and listed in a Pinned section of the
+sidebar. The eye on a branch row hides it from the graph, the Branches chip above the list picks the ones to draw, and the sliders next to
+it set what the list shows (remote branches, tags, stashes, first-parent only) and how it is folded (plain commits in runs of N or more,
+and Today, Yesterday, Last 7 days and month headings). The launcher entry takes the `gitatlas://` scheme, so a widget or a script can open
+a page (`gitatlas://pulls`, `inbox`), a pull request (`pull?url=`), a repository that is open (`changes?path=`, `graph?path=`,
+`editor?path=`, the path percent-encoded) or fetch every open repository (`fetch-all`), in the window that runs or in one it starts. The header carries one status line
 (repository, branch and how far it is from its remote, what git is in the middle of, the changes, the age of the last fetch). Next to the sidebar button the header has Fetch, Pull and Push for the repository shown, each with its word beside the icon until
 the window is narrower than 820 px (Ctrl+Shift+F, Ctrl+Shift+L and Ctrl+Shift+P): Pull carries the commits behind and Push the commits ahead. A pull of two histories asks whether to merge or rebase, a
 branch with no upstream is published to the only remote or to the one you pick, and a branch rewritten here needs a force push, which asks first
@@ -38,9 +52,13 @@ and the refs of the repository (Graph is Ctrl+3, Changes Ctrl+4). A list shows t
 filter bar and a search, and the header's status line starts with the counts. The inbox (Ctrl+2): the notifications read every minute by default, in three tabs (unread, all by day, participating) with filters and a
 search; a thread is opened, finished (D) or muted (M), and the unread count shows beside the lists. A column at the right of both
 tables shows the locked pull request: the table's line at once, then what GitHub says (the reviewers still waited for, each check with
-its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. Every shortcut is in one list, the cheat sheet: Ctrl+? , Keyboard Shortcuts in the main menu, or the Shortcuts pane of Settings. The
+its time, the files as a tree or a list), with Open on GitHub, Show in Graph and Copy Link. Every shortcut is in one list, the cheat sheet: Ctrl+? , Keyboard Shortcuts in the main menu, or the Shortcuts pane of Settings. The Welcome Guide in the main menu, six short steps that also open on the first start, says where it is. The
 panels have keys: Ctrl+B or F9 for the sidebar, Ctrl+I for the details beside the list (commit, pull request or thread), Ctrl+J for the
-diff or conversation under it, and Ctrl+M for the commit message box, from any page. Two pages are
+diff or conversation under it, and Ctrl+M for the commit message box, from any page. The conversation changes the pull request too: a
+comment box (Ctrl+Return sends), Edit for the title and description, Labels, Reviewers, Review (comment, approve or ask for changes),
+Merge with the methods the repository allows (or auto-merge, or merging past a blocked branch where the account may), Close and Reopen,
+Convert to draft and Ready for review, and Reply and Resolve on a thread. A button that GitHub would refuse for the account is not drawn,
+and when GitHub refuses a change its own sentence shows with the status. Two pages are
 read only. Compare (Ctrl+5) puts two refs side by side, from a branch, a tag or a commit: the commits only on each side, the files that
 differ (a tree or a list, with the diff of a file in the panel under it), three ways to read it (tips, since the branches split, or the
 base against the working tree) and, for tips, whether merging the second into the first would conflict, checked with `git merge-tree`
@@ -78,6 +96,9 @@ makes goes through the app. A launcher entry and an icon.
 - `tools/private-keyring.sh`: runs a command on a private session bus with a keyring of its own, for the tests of the token store. The bus
   starts the secrets service and nothing else from `/usr/share/dbus-1/services`: the desktop portal and its file chooser are out of reach
   of a test, so a test cannot start the desktop's own programs.
+- `tools/mock-github-writes.mts`: the macOS stand-in server with the pull request writes added (comments, edits, labels, reviewers, reviews, merge,
+  close, draft, auto-merge, threads), kept in memory and listed at `/__mock/writes`; `MOCK_PERMISSION`, `MOCK_ADMIN`, `MOCK_FAIL` and `MOCK_TRACE`
+  change what it allows (needs node).
 - `tools/dump-pull-detail.mts`: prints how the extension's mapper reads the stand-in server's pull request details and some odd nodes, for the
   parity test (read only, needs node).
 - `tools/dump-pull-conversation.mts`: the same for the conversations (read only, needs node).
@@ -139,8 +160,12 @@ Repositories is not drawn empty; it comes with the work that fills it.
 | General | Gravatar pictures | See below | on |
 | General | Keep running when the last window closes | The pull requests, notifications and feed stay current with no window; see above | off |
 | General | Open at login | Writes `~/.config/autostart/dev.gitatlas.GitAtlas.desktop` with `--background`, or removes it. The switch shows whether that file is there and enabled, so it follows a file changed by hand | off |
+| General | Welcome guide | A switch that shows the tour at the next start, and a button that shows it now | off |
+| Appearance | Look | Automatic (the Omarchy theme, else the macOS app's colours), GNOME, Fedora, Bazzite, Windows, Catppuccin Mocha and Latte, Nord, Dracula, Gruvbox, and any look of your own in `~/.config/git-atlas/looks/<name>/` (a `look.css`, and optionally `look-dark.css`, `look-light.css`, a `colors.toml` in the format of an Omarchy theme and a `look.ini` with `name` and `about`). Changes at once; a look of your own is read again when its folder changes | Automatic |
+| Appearance | App icon | Default, Omarchy (drawn in the colours of the theme), GNOME, Fedora, Bazzite, Windows or Mono (the last three in the colours of those systems, not their logos), for the launcher, the window and the tray. A copy is written to `~/.local/share/icons/hicolor/scalable/apps`; the Default removes nothing but puts the original back over an earlier choice | Default |
 | Notifications | Bar widget | Whether the widget of the shell shows at all; off hides it (the feed says so, the widget goes) | on |
 | Notifications | Tray icon | Whether the tray icon is there | on |
+| Notch | Preview | The bar as the widget draws it, going through sample activities of the kinds that are on, with the tray icon and the system banner when those places are on. It stays at the top while the switches scroll, and follows them at once | always |
 | Notch | Show live activities | Whether the feed carries the live activities, which the shell widget shows in the bar | on |
 | Notch | the five kinds | A stopped rebase, merge or cherry-pick; a push in progress; checks running on my pull requests; a merged pull request and a review requested (those two show for 6 seconds). Greyed out while the master switch is off, and they keep their choice | all on |
 | Notifications | System notifications | The banners of the notices above | on |
@@ -196,10 +221,12 @@ the one of the desktop it runs on (Omarchy, KDE, GNOME), unless it is given `--n
   have one too. The pills of the activities (a rebase, checks running on a pull request) keep to the card
   in the same way, however long the title of the pull request is. A right click on the widget starts Git Atlas. `install.sh` copies the plugin into
   `~/.config/omarchy/plugins` and, the first time, puts it on the bar next to the clock; later runs leave the bar alone.
-- **Plasma 6** (`shell/plasma/dev.gitatlas.widget`, Bazzite and Fedora KDE). A panel icon with the count and a popup with the same four
-  tabs and the same actions. `shell/plasma/install.sh` uses `kpackagetool6`; adding it to a panel is Add Widgets in Plasma.
+- **Plasma 6** (`shell/plasma/dev.gitatlas.widget`, Bazzite and Fedora KDE). A panel icon with the count, the text of the activity
+  going on beside it (a panel on the side keeps the icon), and a popup with the same four tabs and the same actions, with the menu of a
+  row on a right click or the Menu key. `shell/plasma/install.sh` uses `kpackagetool6`; adding it to a panel is Add Widgets in Plasma.
 - **GNOME Shell** (`shell/gnome/git-atlas@gitatlas.dev`, Bazzite and Fedora Workstation, GNOME 45 to 50). An icon with the count in the top
-  bar and a menu with the same four tabs. `shell/gnome/install.sh` copies it into `~/.local/share/gnome-shell/extensions`; GNOME finds a
+  bar, the text of the activity going on beside it, and a menu with the same four tabs, where a right click on a row shows its entries.
+  `shell/gnome/install.sh` copies it into `~/.local/share/gnome-shell/extensions`; GNOME finds a
   new extension at the next login, then `gnome-extensions enable git-atlas@gitatlas.dev`.
 
 The Plasma widget and the GNOME extension do not have their own logic: `shell/build.sh` makes their packages from `Model.js` of the Omarchy
@@ -226,7 +253,7 @@ tools/install-user.sh           # builds the app, installs it, the D-Bus service
 
 Not checked: the Omarchy plugin in a running bar, and the card's real panel (it needs the layer shell, which an offscreen run does not
 have). The Plasma widget and the GNOME extension have not run on Plasma or GNOME at all: the Plasma QML is loaded over stand-ins for the
-Plasma modules, and the extension is read and parsed, not run. The text of all three is in English only.
+Plasma modules, and the extension is run under node over stand-ins for GNOME Shell's modules, which tests its logic and not the shell. The text of all three is in English only.
 
 ## Updating
 

@@ -232,7 +232,7 @@ different on Linux.
      action and buttons are application actions carrying the target; a click shows the repository window at the Changes or the graph, the
      pull requests page with that pull request locked, `code <folder>` for the editor, or the link. One row, "Send notifications", in a
      new Notifications pane, on at first as on macOS (his call, since the 4.2 rows were off at first). Not built: "Quiet for 1 hour", the
-     push notice and the `gitatlas://` link (item 14), which only a click from another process needs.
+     push notice and the `gitatlas://` link (the link is built since, item 14).
   4. The Quickshell plugin, a notch-like bar widget (scope written 2026-12-24 after his request for live activities and a notch;
      built the same day). Read for it: the plugin kit (a `bar-widget` plugin is a manifest and a `BarWidget.qml` with a `WidgetButton`; a
      card is a `PopupCard`, or a `KeyboardPanel` when it needs the keyboard; the clock, network and tailscale panels use a `TextField`
@@ -325,7 +325,9 @@ L6 (packaging).
 
 1. **Fetch, Pull, Push.** Built on 2026-12-24: the buttons with the counts, the keys, and the
    setting "Allow force push (with lease)". Not built: the Git menu entries, because Linux has no menu bar.
-2. **Undo and Reflog, and Branch Health.** Two dialogs from the Tools menu of the graph.
+2. **Undo and Reflog, and Branch Health.** Built on 2026-12-24: two
+   dialogs from the main menu of the window, `win.undo-reflog` and `win.branch-health`. Linux has no Tools menu on the graph and macOS
+   gives these two entries no key, so they have none here either.
 3. **The commit menu.** 22 entries on macOS. Built on 2026-12-24: checkout
    detached, create branch or tag, select for compare and compare with, merge, cherry-pick, revert, reset soft, mixed and hard, copy the
    hash and the subject, open on the remote. Not built: cherry-pick onto another branch, move the branch here, rebase and interactive
@@ -333,17 +335,22 @@ L6 (packaging).
 4. **The menu of a badge** (branch, remote branch, tag, stash): checkout three ways, rename, delete a branch, a remote branch or a tag,
    push a tag, apply, pop or drop a stash, copy the name, release notes since here, compare, focus. Built on 2026-12-24 for branches,
    remote branches and tags: checkout (a remote branch as a local one, a tag detached), merge, delete a branch or a tag, compare with
-   the checked out branch, focus, copy the name. Not built: rename, delete a remote branch, push a tag, release notes, and the menu of
-   a stash (apply, pop, drop).
+   the checked out branch, focus, copy the name. The menu of a stash (apply, pop, drop, copy the name) was built on 2026-12-24 on the
+   sidebar rows. Rename, delete a remote branch and push a tag were built on
+   2026-12-24 on the sidebar rows. Not built: release notes,
+   and any menu on the badges of the graph (a badge has no menu here, so these entries are on the sidebar rows only).
 5. **Compare.** Built on 2026-12-24 (Ctrl+5): two refs, the commits on each side, the files as a tree or a list with their diff, a swap,
    three modes and the merge banner.
 6. **Search.** Built on 2026-12-24 (Ctrl+6): five kinds, case and regular expression switches, author, path and date filters, a
    list of hits with "Show in Graph" and "Copy Hash". See the same section.
 7. **Pins and hidden branches.** Commits set aside with a note (key P, in the app's settings and never in git), and the eye on a branch.
+   Built on 2026-12-24. Not built: a mark on a pinned commit in the list.
 8. **View options of the graph.** Collapse plain commits, fold runs of N or more, date headings, and the Branches menu ("All branches"
-   or one).
+   or one). Built on 2026-12-24 (same section), with Remote branches, Tags, Stashes and First-parent only in the same menu and in
+   Settings, Git.
 9. **Hover cards** with their delay setting, and **dragging a branch label onto a commit** to move the branch.
-10. **Discard changes**, stage buttons on folders, and the Copilot Write button with its "Ask before sending", model and tool path
+10. **Discard changes** (built on 2026-12-24 for a file and for the Changes group, see the section named above; not built for a folder),
+    stage buttons on folders, and the Copilot Write button with its "Ask before sending", model and tool path
     settings (the message itself is in L5).
 11. **Repositories in one place.** macOS lists every repository in its sidebar with its change count, "Remove from Git Atlas", "Open
     Repository" at the foot and "scan a folder" (three levels). Linux has a window for each and the restore; there is no way to see or
@@ -357,11 +364,19 @@ L6 (packaging).
     that holds several. **Built 2026-12-24**; what is left: "scan a folder"
     (three levels) and a keyboard route to Remove other than the menu key.
 12. **Go to Compare** (macOS Command 5) and **Open a repository** (Command O). Go to the lists, the inbox, the graph and the changes exist
-    here (Ctrl+1 to Ctrl+4); the Open button has no shortcut.
-13. **The Welcome guide**, a first-run tour that opens again from the Help menu. Asked for by him, 2026-12-23: the tour mentions the
-    cheat sheet (Ctrl+?), as Settings does since the cheat sheet was built.
+    here (Ctrl+1 to Ctrl+4), and since the Compare and Search pages Ctrl+5 and Ctrl+6; Open a repository is Ctrl+O (read in
+    `shortcuts.rs`, 2026-12-25).
+13. **The Welcome guide**, a first-run tour that opens again from the main menu. Asked for by him, 2026-12-23: the tour mentions the
+    cheat sheet (Ctrl+?), as Settings does since the cheat sheet was built. Built 2026-12-25:
+    six steps (hello, open a repository, the graph pages, pull requests and inbox, the widget and tray and the look, the keyboard), each
+    with one button that goes there, as the macOS guide's six. Changed 2026-12-25 after the user saw the edges of the neighbouring pages
+    at the sides of the dialog: not reproduced here (1280 by 800 at scale 1, dark), so the cause is not proven. The carousel was replaced by a `gtk::Stack` with a slide between pages, which shows one page at rest whatever the size of
+    the dialog or the screen, each page in a clamp of 430 pixels, with dots drawn as boxes. Settings, General has a Welcome guide group:
+    the switch "Show it at the next start" (the `guide_seen` flag turned round) and a Show button. Only the first start marks the guide
+    as seen; one opened by hand, from the menu or from Settings, does not.
 14. **`gitatlas://` links** that widgets, controls and the Live Activity use to open a repository or a pull request. The Linux
-    counterpart is a URL scheme in the launcher entry.
+    counterpart is a URL scheme in the launcher entry. Built on 2026-12-24 with the seven routes of macOS. The widgets of step 4.4 and the Fedora and Bazzite ones can use them; the shell plugin of the Omarchy notch
+    keeps calling the app's actions, which it did before.
 15. **Settings the plan has no row for:** (open at login is built, step 4.2; whether to send notifications, step 4.3; the Notch pane with
     the live activities, step 4.4) a menu bar item, the layout of the widget, hiding it until something needs him, and the Appearance choice. The read only Shortcuts pane is built as
     the cheat sheet, a dialog and not a pane.
@@ -390,21 +405,39 @@ L6 (packaging).
     `gapplication action` that the app parses as a GVariant string.
 17. **Other hosts: GitLab, Bitbucket, Gitea, Codeberg, Sourcehut.** Asked for by him, 2026-12-23 ("keep in mind that we will add"); he
     wrote GitBucket, which is another product, and confirmed on 2026-12-23 that he means Bitbucket. Neither the macOS app nor the extension
-    has an account layer for another host, so this is new work on all three. What is true in the Linux code today: the token is found in
-    the Secret Service by two attributes, the app and the host, so another host needs no change of the key; nothing stores which kind of
-    host it is (the settings keep `[github] host` and `client_id`); the crate `atlas-github`, the session, the account dialog and its
-    wording, and the models of the pull request list and the inbox are GitHub's. When the second host comes, the account layer is split
-    in two: what every host answers (who is signed in, the requests that need attention, the notifications, how a token is obtained) and
-    one crate for each host. Not verified for any of the five: which sign-in each one offers (a device flow, an OAuth redirect, a
-    personal token), whether it has a notification feed, and what its pull requests are called (GitLab has merge requests). Nothing here
-    is decided before those are read from their documentation. The wording is GitHub's as well, and not only the code: at least 26
-    strings in 20 files of `atlas-gtk` say GitHub (counted 2026-12-23 from the user-visible strings, tests and comments left out), and
-    so do the error sentences of `atlas-github`. They are the main menu "GitHub account...", the account dialog and its title, "Sign in to
-    GitHub", "Sign in with github.com in the browser", "Open GitHub", the Settings group "GitHub" and the captions of its rows, "Open on
-    GitHub" on a pull request, a thread and the detail, the failures "Could not reach GitHub", "GitHub rate limit reached", "GitHub
-    rejected the token" and "GitHub has no such pull request", and the single sign-on sentence. Each becomes the name of the host that is
-    signed in ("Open on Codeberg"), or a neutral word where the text is about the account itself ("Account"). The words of the lists
-    change too: GitLab calls a pull request a merge request.
+    has an account layer for another host, so this is new work on all three. Built 2026-12-25: the wording only. `atlas-github` has a `hosts` module that holds the name of the service that is signed in (GitHub for
+    github.com, the host as typed for an Enterprise host, the brand for gitlab.com, codeberg.org, bitbucket.org, gitea.com and
+    `*.sr.ht`), set from the host in Settings when the app starts and when it changes. About 60 strings in both crates use it: the
+    errors, the sign-in prompts, "Open on <host>", the sentences about a pull request the service does not know; the menu entry and the
+    dialog and the group in Settings are now just "Account". What stays GitHub's on purpose: the instruction for registering an OAuth app
+    (it names GitHub's own settings pages), the scope and single sign-on texts of the token, and every identifier in the code.
+    **Not built: the sign-in for another host.** Nothing would use a token for a host the app cannot read pull requests from, and a
+    token kept for no function is a secret held for nothing. The Secret Service keys a token by app and host, so a second host needs no
+    change there. What the documentation says (read 2026-12-25 through a page reader, which is not a test against a real account):
+    GitLab, `GET /api/v4/user` (the page shows its examples on `gitlab.example.com`; the gitlab.com form is inferred), the header
+    `PRIVATE-TOKEN: <token>` or `Authorization: Bearer <token>`, the answer has `username`, a bad token is a 401, and the page names no
+    scope for that request; Forgejo and Codeberg, the header `Authorization: token <token>` (a Bearer form is accepted too), the path
+    `/api/v1/user` inferred from the examples, and neither the answer's field nor the status of a bad token stated; Sourcehut, a POST of
+    `{"query": ...}` to `https://meta.sr.ht/query` with `Authorization: Bearer <token>`, a token from `meta.sr.ht/oauth2`, the query for
+    the current user not shown on that page (`me` with `canonicalName` appears only in an example); Bitbucket Cloud, its pages came back
+    empty, so nothing is known about it from this reading. Missing items must be read again, and the first sign-in tried with a real
+    account, before the layer is written; the split described next stays the plan: what every host answers (who is signed in, the
+    requests that need attention, the notifications, how a token is obtained) and one crate for each host, with the pull request words
+    changing too (GitLab calls a pull request a merge request).
+18. **Icon variants, chosen in Settings.** Built 2026-12-25. Asked for by him,
+    2026-12-23: several icons so the app fits each interface and distribution, an Omarchy one for instance. Seven variants (Default,
+    Omarchy, GNOME, Fedora, Bazzite, Windows, Mono) in `icon_variants/`, each with the same picture plus an amber dot for attention; the Omarchy one is drawn in
+    the colours of the palette in use and drawn again when the theme changes. A choice writes `dev.gitatlas.GitAtlas.svg` and
+    `dev.gitatlas.GitAtlas-attention.svg` into `~/.local/share/icons/hicolor/scalable/apps`, which the launcher entry, the window and the
+    tray name, and which an icon theme reads before the system's folders, so a packaged install that cannot write under `/usr/share`
+    can switch too. The Default writes nothing, and puts the original back over an earlier choice. The tray is told with NewIcon and
+    NewAttentionIcon. Not verified: that the Quickshell bar, the Hyprland window rules and a tray host pick the new file up while they
+    run (they were not looked at), and the tray's symbolic icon, which stays the one picture. His decision of 2026-12-23: the variants are
+    made here, starting from the current icon; he approves them when he sees them (a preview sheet was sent 2026-12-25). Fedora,
+    Bazzite and Windows were added on 2026-12-25 at the user's request: each is the same picture on a tile in the colours of that
+    system. Fedora uses `#3c6eb4` and `#294172` and Bazzite the gradient `#0047ab` to `#8a2be2`, the colours of
+    their logos as I know them (the source of each value was not recorded, so check them against the logo files before they are
+    relied on); Windows a light tile with a thin edge and Fluent blues, from memory. They are not the logos of those systems.
 19. **The Settings window in the macOS layout.** Built 2026-12-23. Asked for by him, 2026-12-23: easier to use and to find things in; high priority,
     in his words "quite important". Read in the macOS code on 2026-12-23: a window of 760 by 640 with a sidebar of panes 170 wide and the
     chosen pane beside it, and these panes:
@@ -424,7 +457,9 @@ L6 (packaging).
     - Shortcuts: the table of the cheat sheet, read only, from the same list, so the two cannot differ.
     - Notch (since 4.4): the master switch for the live activities and one switch for each of the five kinds, as the macOS pane has
       them; no display choice, no hover delay, because the bar widget opens on a click. The kinds grey out while the master switch is off
-      and keep their choice.
+      and keep their choice. Since 2026-12-25 a preview is pinned above the switches while they scroll: the bar as the widget draws
+      it, going through sample activities of the kinds that are on, with the tray icon and the system banner when those places are on
+      (item 27).
     - Not shown yet: Repositories (item 11); Notifications has its pane since 4.3.
     The arrows in the sidebar switch the pane at once, as on macOS; the lock rule is for lists that open something. Not checked: the
     look under the Omarchy theme next to the macOS board, which I cannot see.
@@ -435,15 +470,22 @@ L6 (packaging).
     change made while the app runs reaches them, and whether a packaged install, which cannot write under `/usr/share`, can switch at
     all. His decision of 2026-12-23: the variants are made here, starting from the current icon, to fit the different distributions and
     interfaces; he approves them when he sees them.
-20. **Selectable looks, a template system.** Asked for by him, 2026-12-23: if somebody wants Git Atlas to look like Gittree on Omarchy,
-    that is an option to choose, and so are other styles for Bazzite, Fedora or GNOME. The colours already follow the Omarchy theme (L1
-    step 2); a look is more than colours. What is true in the code today: one style sheet (`style.css`), the palette read from the
-    theme file with a fallback sheet in `theme/defaults.rs`, and widgets built in code (there are no UI files), so a look that only
-    changes the style sheet can change colours, sizes, radii and fonts but not the structure of a page. Not checked, and to settle before
-    anything is built: what a look holds (colours, sizes, radii, density, the icon set, the status capsule, the row layouts), how it is
-    chosen (a choice in Settings, with a default taken from the desktop it runs on), whether a look can be a folder of files that a
-    user adds (his "template" idea) and what such a file may do, and what Gittree's look is made of, which is read from its site and
-    not yet written down. It belongs with items 18 and 19, which are also about how the app presents itself.
+20. **Selectable looks, a template system.** Built 2026-12-25. Asked for by him,
+    2026-12-23: if somebody wants Git Atlas to look like Gittree on Omarchy, that is an option to choose, and so are other styles for
+    Bazzite, Fedora or GNOME. A look is a source for the palette (the Omarchy theme, the system's own greys, or a palette in the format
+    of an Omarchy theme's `colors.toml`) and a stylesheet loaded above everything else, one for both appearances and one for each. It
+    can change colours, sizes, radii, fonts and spacing, not the structure of a page, since the widgets are built in code. Built in
+    (changed 2026-12-25 at the user's request, who asked for the Gittree look to go and for Omarchy to stay in place of macOS and
+    Gittree): Automatic (the Omarchy theme, else the macOS app's colours), GNOME, Fedora, Bazzite, Windows, Catppuccin Mocha,
+    Catppuccin Latte, Nord, Dracula and Gruvbox. A saved choice of the removed looks falls back to Automatic (tested). The desktop
+    looks keep the system's light or dark and change the accent, the status colours, the header and some radii; a palette look decides
+    light or dark itself, as an Omarchy theme does. The files in `crates/atlas-gtk/looks/` are the examples to copy. One's own: a folder in `~/.config/git-atlas/looks/` with a `look.css`, optionally `look-dark.css`,
+    `look-light.css`, `colors.toml` and a `look.ini` with `name` and `about`; it is read again while the app runs when the folder
+    changes. A file that is a link or larger than 256 KiB is not read. Where the colours come from: Fedora and Bazzite from their logo
+    files; the radii of 4 and 8 pixels of the Windows look from Microsoft's Fluent geometry page, its greys and blues from memory;
+    Catppuccin, Nord, Dracula and Gruvbox from memory of their published palettes. None was compared with the real system or
+    palette on screen. GTK's own `prefers-color-scheme` rule does not follow the appearance
+    libadwaita forces (checked), so a look uses `look-dark.css` instead.
 21. **Context menus.** Asked about by him, 2026-12-23: no menu on a commit, a pull request, a change or an inbox notification. Read and
     run: the pull request rows and the inbox rows have one, with the entries the macOS app has (pull requests: Open on GitHub, Show in
     Graph where the repository is open, Copy Link, Copy Reference, Only This Repository, Only This Author; inbox: Open on GitHub, Done,
@@ -453,7 +495,7 @@ L6 (packaging).
     there, that is a bug. On 2026-12-24 the Menu key and Shift+F10 were added for every
     menu, and the commit menu, the menus of branches and tags, the rows of Changes, and Compare and the search hits got theirs (see
     the section on the batch). Still missing: the menu of a pinned commit in the sidebar (macOS: Edit Note, Unpin Commit) and, in Changes,
-    expand and collapse for the folders of the tree and Discard Changes.
+    expand and collapse for the folders of the tree. Discard Changes was added on 2026-12-24 to the file menu.
 
 22. **Rust formatting, later.** Asked for by him, 2026-12-24, and not for the branch that holds the shell widget. Order: merge the
     pull request that is open, finish and merge the Linux feature branch, then one small follow-up that adds
@@ -466,7 +508,10 @@ L6 (packaging).
     is local and built. The second half, "an update button and a setting to download updates when
     they are detected and install them automatically", downloads and replaces code, so it is written down here and not started.
     Read: macOS has no updater (no Sparkle or appcast in `apps/macos`), the extension is updated by the Marketplace, and there is no
-    release, tag or signed artifact for Linux yet (L6 is packaging). What I would build, and what it needs from him:
+    release, tag or signed artifact for Linux yet (L6 is packaging). Read again 2026-12-25: since pull request 6 the repository has a
+    release workflow (`.github/workflows/release.yml`: a draft of release notes per app, a published release and its tag when an app's
+    version or `apps/<app>/release-channel` changes, a rolling `<app>-edge` pre-release), and `apps/linux/release-channel` says
+    `stable`; but the only file it attaches is the extension's `.vsix`, so there is still nothing to download for Linux. What I would build, and what it needs from him:
     - *Which install can update itself.* A package manager (pacman, dnf) and Flatpak update the app themselves; an updater inside the app
       must not replace files it does not own, so for those it can at most say that a newer version exists. Only the user install of
       `install-user.sh` (a binary in `~/.local/bin`) or a downloaded tarball could replace itself. The app cannot always tell which it is:
@@ -498,6 +543,57 @@ L6 (packaging).
     state is kept by section and path, so a list read again keeps the folders as they were. Git does not allow a name to be both a
     branch and a folder of branches, so a name is one or the other. Not built: a switch for a flat list, the branches of the remote
     under a remote's own name only (they follow the same tree below it), and folders for stashes (they are not names with slashes).
+26. **Lost and found: commits no branch reaches.** Asked for 2026-12-25 after seeing it in Gittree ("consult the local leftovers to
+    restore a git branch hard reset"). Built 2026-12-25. What Gittree says about its own
+    (read 2026-12-25 through a page reader, not tried): Lost and Found (Alt+Shift+D) searches the reflog and its own hidden snapshots
+    for commits no branch points to, previews the message and the files, and keeps the chosen one on a new branch; a reset made
+    outside the tool has no snapshot of its own, and what Git never stored cannot be recovered. Here, `atlas-core/src/lost_found.rs`:
+    `find` (commits some reflog reaches and no branch, tag, remote branch, stash entry or HEAD does:
+    `git log --reflog --not --branches --tags --remotes <each stash> HEAD`), `find_deep` (`git fsck --unreachable --no-reflogs`, which
+    also finds a deleted branch whose reflog went with it, and a dropped stash), `detail` (message and files) and `keep` (a new branch
+    `recovered/<words of the subject>`, numbered when the name is taken, made with `git branch --no-track`, so the checkout and every
+    other branch stay). In the window: the main menu entry "Lost and Found…", the action `win.lost-found`, Alt+Shift+D, and the cheat
+    sheet. Not built: a snapshot taken before a reset or a rebase (Git Atlas relies on the reflog and on `fsck` only), cherry-pick from
+    the list, showing an unreachable commit in the graph. Not handled, read and not run: a detached HEAD of another worktree is not
+    among the things `find` counts as alive, so commits only that worktree holds would show as lost.
+27. **A preview in the Notch pane.** Asked for 2026-12-25: a preview that updates as the options are ticked. Built 2026-12-25. `settings/panes/notch_sample.rs` decides (pure, tested): the samples of the kinds that
+    are on, with the words the activities really have, and what the bar shows at each step (nothing with the widget off, the icon and
+    the count at rest, the pill with the next activity beside it). `notch_preview.rs` draws it with GTK widgets, not with the plugin's
+    QML, so the icons are the app's and the theme's, not the widget's own glyphs, and the font and colours are the window's, not the
+    bar's. It also draws the tray icon (with the amber dot) and the system banner for the samples that have one, following the three
+    places of the Notifications pane. The pane is a box with the preview on top and the page below, so the preview stays in view while
+    the switches scroll.
+28. **Several accounts at once: GitHub, Codeberg, Sourcehut, GitLab, Bitbucket.** Asked for 2026-12-25 ("an option to combine several
+    account"). Assessed, not built; it extends item 17. True in the code today (read 2026-12-25): one account per process
+    (`github/session.rs` is "the GitHub account of this process"); the settings hold one host and one client id (`[github] host`,
+    `client_id`); the Secret Service schema has the attributes `service` and `host`, so one token per host, and two accounts on the
+    same host cannot be kept apart without changing the schema and moving the stored token; `atlas-github` is about 6,500 lines and the
+    GitHub code of the window about 1,300, and every list, the feed, the notices, the tray and the widget read the one session. No
+    other host has a client, and what was read about their documentation is in item 17 and is incomplete (Bitbucket's pages came
+    back empty; the query for the current user on Sourcehut was not shown). The stages, each of which can ship alone:
+    - A. **The account list**, no new host. An account is an id, a host, a login and a label; its token is kept under host and login
+      (a migration moves the one token that exists); Settings, Accounts lists them with Add, Sign out and a default; a repository uses
+      the account whose host matches its remote. GitHub only, so it also gives two GitHub accounts, or one on GitHub and one on an
+      Enterprise host.
+    - B. **The lists combine.** Pull requests and Inbox show the rows of every account with its name on each row; the counts of the
+      feed, the notices, the tray and the widget add up and say which account; one that fails shows its own note and does not blank
+      the others.
+    - C. **One interface for a host**, in one crate that the window and the feed both call: who is signed in, what needs attention,
+      the notifications, the detail and conversation of a pull request, and the writes, with a name for a pull request (GitLab: merge
+      request) and for its checks (GitLab: pipeline). The GitHub code moves behind it unchanged.
+    - D. **Forgejo, Gitea and Codeberg**: REST under `/api/v1` with a token header; the closest to GitHub in shape (pull requests,
+      reviews, comments, notifications, commit statuses). The lists first, then the conversation, then the writes.
+    - E. **GitLab**: merge requests, the to-do list for what needs the user, pipelines for the checks; a self-hosted host is like a
+      GitHub Enterprise one.
+    - F. **Bitbucket Cloud**: pull requests and statuses. Its documentation has to be read again first, and no notification feed is
+      known, so its Inbox may stay empty.
+    - G. **Sourcehut**: no pull requests (patches go by mailing list), so the pull request window does not fit it. At most a sign-in
+      and a list of patches or builds, to be decided; not planned.
+    Every host needs tests against a stand-in server, as GitHub has (`tools/mock-github-writes.mts`), and a first sign-in with a real
+    account, which cannot be made here. Stages A and B carry the risk, because every window reads the session; each of D, E and F is
+    a crate about the size of the read half of the GitHub client (an estimate: a few thousand lines). His decision of 2026-12-25: this is the last item
+    of the plan, after everything else. Order proposed when it starts: A, B, C, D (Codeberg), E, F; G last or never. If only Codeberg matters, C and D can start with one account per host, which the keyring
+    allows today, and A and B come after.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer
