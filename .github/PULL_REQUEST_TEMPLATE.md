@@ -14,6 +14,7 @@
 <!-- The title is checked by CI. -->
 
 - [ ] CHANGELOG updated, if a user can notice the change
+- [ ] FEATURES.md updated, if a feature was added, removed or changed
 - [ ] Documentation updated, or nothing a user sees changed
 - [ ] New tests added (if applicable)
 - [ ] No debug code or credentials left
