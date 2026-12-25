@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+  readonly property color textColor: "#eeeeee"
   readonly property color highlightColor: "#3daee9"
   readonly property color neutralTextColor: "#f67400"
   readonly property color positiveTextColor: "#27ae60"

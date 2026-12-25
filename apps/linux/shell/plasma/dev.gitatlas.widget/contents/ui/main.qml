@@ -20,6 +20,8 @@ PlasmoidItem {
   readonly property bool live: preview ? preview.running !== false : Model.isLive(feed, now)
   readonly property var view: Model.barState(shown, live)
   readonly property bool hidden: view.mode === "hidden"
+  // A panel on the side has no room for the text of an activity.
+  readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
   Plasmoid.icon: "dev.gitatlas.GitAtlas"
   Plasmoid.status: hidden ? PlasmaCore.Types.HiddenStatus

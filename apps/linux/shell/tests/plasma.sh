@@ -13,6 +13,7 @@ import re, sys
 p = sys.argv[1]
 s = open(p).read()
 s = re.sub(r"^  Plasmoid\.icon:.*\n", "", s, flags=re.M)
+s = re.sub(r"^  readonly property bool vertical:.*\n", "  readonly property bool vertical: false\n", s, flags=re.M)
 s = re.sub(r"^  Plasmoid\.status:.*\n(    :.*\n)?", "", s, flags=re.M)
 assert "Plasmoid." not in s
 open(p, "w").write(s)
