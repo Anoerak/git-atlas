@@ -17,6 +17,8 @@ import * as Model from './model.js';
 
 const ICON = 'dev.gitatlas.GitAtlas-symbolic';
 const POLL_SECONDS = 30;
+// The colour of an activity's text in the top bar, by its kind; an ordinary one keeps the bar's own colour.
+const TINT = {alert: '#f66', success: '#57e389', running: '#78aeed', info: ''};
 
 function feedPath() {
     return GLib.build_filenamev([GLib.get_user_state_dir(), 'git-atlas', 'feed.json']);
@@ -42,15 +44,45 @@ function button(text, onClick) {
     return widget;
 }
 
-// A row that can be clicked: its content on the left and what it offers on the right.
-function row(left, onClick, extras = []) {
-    const box = new St.BoxLayout({style_class: 'git-atlas-row', x_expand: true});
-    const main = new St.Button({child: left, x_expand: true, x_align: Clutter.ActorAlign.START, can_focus: true, reactive: true});
-    main.connect('clicked', onClick);
-    box.add_child(main);
+// A row that can be clicked: its content on the left and what it offers on the right. A right click opens the row's menu under it, a
+// button for each entry the model gives (open, copy, done, stage); `pick` runs the one that is chosen.
+function row(left, onClick, extras = [], menu = [], pick = null) {
+    const wrap = new St.BoxLayout({vertical: true, x_expand: true});
+    const line = new St.BoxLayout({style_class: 'git-atlas-row', x_expand: true});
+    const main = new St.Button({
+        child: left, x_expand: true, x_align: Clutter.ActorAlign.START, can_focus: true, reactive: true,
+        button_mask: St.ButtonMask.ONE | St.ButtonMask.THREE,
+    });
+    let entries = null;
+    main.connect('clicked', (_button, which) => {
+        if (which !== 3) {
+            onClick();
+            return;
+        }
+        if (!pick || menu.length === 0)
+            return;
+        if (!entries) {
+            entries = new St.BoxLayout({vertical: true, x_expand: true, style: 'padding-left: 1.5em; spacing: 2px;'});
+            for (const item of menu) {
+                if (item.separator) {
+                    entries.add_child(new St.Widget({style: 'height: 1px; background-color: rgba(128, 128, 128, 0.4); margin: 2px 0;'}));
+                    continue;
+                }
+                entries.add_child(button(item.label, () => {
+                    entries.visible = false;
+                    pick(item);
+                }));
+            }
+            wrap.add_child(entries);
+            return;
+        }
+        entries.visible = !entries.visible;
+    });
+    line.add_child(main);
     for (const extra of extras)
-        box.add_child(extra);
-    return box;
+        line.add_child(extra);
+    wrap.add_child(line);
+    return wrap;
 }
 
 const Indicator = GObject.registerClass(
@@ -65,7 +97,11 @@ class GitAtlasIndicator extends PanelMenu.Button {
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         this._icon = new St.Icon({icon_name: ICON, style_class: 'system-status-icon'});
         this._count = new St.Label({y_align: Clutter.ActorAlign.CENTER, style: 'font-weight: bold; padding-left: 4px;'});
+        // The most urgent activity, while there is one: a rebase that stopped, checks running, a push. It is cut with an ellipsis.
+        this._text = new St.Label({y_align: Clutter.ActorAlign.CENTER, visible: false});
+        this._text.clutter_text.ellipsize = 3;
         box.add_child(this._icon);
+        box.add_child(this._text);
         box.add_child(this._count);
         this.add_child(box);
 
@@ -95,7 +131,15 @@ class GitAtlasIndicator extends PanelMenu.Button {
         this._live = live;
         this._view = view;
         this.visible = view.mode !== 'hidden';
-        this._count.text = view.mode === 'away' || view.count === 0 ? '' : String(view.count);
+        // With an activity going on the text is the headline, as in the pill of the Omarchy bar, and the count waits for it to end.
+        const pill = view.mode === 'pill';
+        this._text.visible = pill;
+        if (pill) {
+            const tint = TINT[view.left?.tint] ?? '';
+            this._text.text = view.text;
+            this._text.style = `padding-left: 6px; max-width: 18em;${tint ? ` color: ${tint};` : ''}`;
+        }
+        this._count.text = view.mode === 'away' || pill || view.count === 0 ? '' : String(view.count);
         this._icon.opacity = view.mode === 'away' ? 120 : 255;
         if (this.menu.isOpen)
             this._render();
@@ -112,6 +156,14 @@ class GitAtlasIndicator extends PanelMenu.Button {
     _go(argv) {
         run(argv);
         this.menu.close();
+    }
+
+    // An entry of a row's menu: one that brings the app to the front closes the menu of the bar, one that copies or marks leaves it.
+    _pick(item) {
+        if (item.show)
+            this._go(item.argv);
+        else
+            run(item.argv);
     }
 
     _render() {
@@ -185,7 +237,8 @@ class GitAtlasIndicator extends PanelMenu.Button {
                 commit.subject + `  \u00b7  ${commit.author}`;
             const content = label(text);
             content.clutter_text.ellipsize = 3;
-            list.add_child(row(content, () => this._go(Model.noticeArgs('graph', repo.path))));
+            list.add_child(row(content, () => this._go(Model.noticeArgs('graph', repo.path)), [],
+                Model.commitMenu(commit, repo), item => this._pick(item)));
         }
     }
 
@@ -208,7 +261,8 @@ class GitAtlasIndicator extends PanelMenu.Button {
                 content.clutter_text.ellipsize = 2;
                 const staged = file.group === 'staged';
                 list.add_child(row(content, () => this._go(Model.noticeArgs('changes', repo.path)),
-                    [button(staged ? 'Unstage' : 'Stage', () => run(Model.stageArgs(repo.path, file.path, !staged)))]));
+                    [button(staged ? 'Unstage' : 'Stage', () => run(Model.stageArgs(repo.path, file.path, !staged)))],
+                    Model.fileMenu(file, repo), item => this._pick(item)));
             }
         }
         if (repo.failure) {
@@ -250,7 +304,7 @@ class GitAtlasIndicator extends PanelMenu.Button {
             list.add_child(row(content, () => {
                 if (pull.url.startsWith('https://'))
                     this._go(Model.noticeArgs('pull', pull.url));
-            }));
+            }, [], Model.pullMenu(pull), item => this._pick(item)));
         }
     }
 
@@ -271,7 +325,7 @@ class GitAtlasIndicator extends PanelMenu.Button {
             }, [
                 button('Done', () => run(Model.threadArgs(thread.id, false))),
                 button('Mute', () => run(Model.threadArgs(thread.id, true))),
-            ]));
+            ], Model.threadMenu(thread), item => this._pick(item)));
         }
     }
 });
