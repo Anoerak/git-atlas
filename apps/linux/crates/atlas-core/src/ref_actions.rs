@@ -6,6 +6,7 @@ use crate::action_error::ActionError;
 use crate::action_support::{explain_local_changes, guard_conflicts, guard_no_operation, network, require_branch};
 use crate::git::Git;
 use crate::remote_actions::list_remotes;
+use crate::stash_actions::{apply_stash, drop_stash, pop_stash};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CheckoutKind {
@@ -112,6 +113,53 @@ pub fn delete_branch(git: &Git, name: &str) -> Result<(), ActionError> {
     Ok(())
 }
 
+/// The name of a remote branch without the remote's name in front, as the graph writes it.
+fn branch_on(remote: &str, name: &str) -> String {
+    name.strip_prefix(&format!("{remote}/")).unwrap_or(name).to_string()
+}
+
+/// Deletes a branch on its remote, for everyone. `name` may carry the remote's name in front, as the graph writes a remote branch.
+pub fn delete_remote_branch(git: &Git, remote: &str, name: &str) -> Result<(), ActionError> {
+    git.run_with(&["push", "--", remote, &format!(":refs/heads/{}", branch_on(remote, name))], network())?;
+    Ok(())
+}
+
+/// The question before a branch is deleted on its remote: the heading and what it does.
+pub fn delete_remote_question(remote: &str, name: &str) -> (String, String) {
+    (format!("Delete {} from {remote}?", branch_on(remote, name)), "This removes the branch on the remote for everyone.".to_string())
+}
+
+/// Gives a local branch another name, the one that is checked out included. Only the local name changes.
+pub fn rename_branch(git: &Git, from: &str, to: &str) -> Result<(), ActionError> {
+    if let Some(why) = branch_name_error(git, to) {
+        return Err(ActionError::refused(why));
+    }
+    let to = to.trim();
+    if to == from {
+        return Err(ActionError::refused("The branch already has that name."));
+    }
+    if git.probe(&["rev-parse", "-q", "--verify", &format!("refs/heads/{to}")]).is_some() {
+        return Err(ActionError::refused(format!("A branch named {to} exists already.")));
+    }
+    git.run(&["branch", "-m", from, to])?;
+    Ok(())
+}
+
+/// What a person renaming `branch` should know first when it follows a remote branch, which keeps its name there; None when it follows none.
+pub fn rename_note(git: &Git, branch: &str) -> Option<String> {
+    let upstream = git.probe(&["rev-parse", "--abbrev-ref", &format!("{branch}@{{upstream}}")])?;
+    Some(format!("{branch} follows {}. Only the local name changes: the branch keeps its name on the remote.", upstream.trim()))
+}
+
+/// Sends one tag to a remote. A tag the remote has under another commit is refused by git, and the tag is not moved.
+pub fn push_tag(git: &Git, remote: &str, name: &str) -> Result<(), ActionError> {
+    if git.probe(&["rev-parse", "-q", "--verify", &format!("refs/tags/{name}")]).is_none() {
+        return Err(ActionError::refused(format!("There is no tag named {name}.")));
+    }
+    git.run_with(&["push", "--", remote, &format!("refs/tags/{name}")], network())?;
+    Ok(())
+}
+
 pub fn delete_tag(git: &Git, name: &str) -> Result<(), ActionError> {
     git.run(&["tag", "-d", name])?;
     Ok(())
@@ -164,10 +212,17 @@ pub enum RefAction {
     CreateTag { name: String, at: String, message: Option<String> },
     DeleteBranch { name: String },
     DeleteTag { name: String },
+    RenameBranch { from: String, to: String },
+    DeleteRemoteBranch { remote: String, name: String },
+    PushTag { remote: String, name: String },
     Merge { target: String },
     CherryPick { hash: String, is_merge: bool },
     Revert { hash: String, is_merge: bool },
     Reset { hash: String, mode: ResetMode },
+    /// A stash is named by its commit; where it is listed is looked up when the action runs.
+    ApplyStash { hash: String },
+    PopStash { hash: String },
+    DropStash { hash: String },
 }
 
 impl RefAction {
@@ -179,10 +234,15 @@ impl RefAction {
             Self::CreateTag { .. } => "Creating the tag",
             Self::DeleteBranch { .. } => "Deleting the branch",
             Self::DeleteTag { .. } => "Deleting the tag",
+            Self::RenameBranch { .. } => "Renaming the branch",
+            Self::DeleteRemoteBranch { .. } => "Deleting the remote branch",
+            Self::PushTag { .. } => "Pushing the tag",
             Self::Merge { .. } => "Merging",
             Self::CherryPick { .. } => "Cherry-picking",
             Self::Revert { .. } => "Reverting",
             Self::Reset { .. } => "Resetting",
+            Self::ApplyStash { .. } | Self::PopStash { .. } => "Applying the stash",
+            Self::DropStash { .. } => "Dropping the stash",
         }
     }
 
@@ -194,10 +254,25 @@ impl RefAction {
             Self::CreateTag { .. } => "Tag creation",
             Self::DeleteBranch { .. } => "Branch deletion",
             Self::DeleteTag { .. } => "Tag deletion",
+            Self::RenameBranch { .. } => "Branch rename",
+            Self::DeleteRemoteBranch { .. } => "Remote branch deletion",
+            Self::PushTag { .. } => "Tag push",
             Self::Merge { .. } => "Merge",
             Self::CherryPick { .. } => "Cherry-pick",
             Self::Revert { .. } => "Revert",
             Self::Reset { .. } => "Reset",
+            Self::ApplyStash { .. } => "Stash apply",
+            Self::PopStash { .. } => "Stash pop",
+            Self::DropStash { .. } => "Stash drop",
+        }
+    }
+
+    /// What is worth saying when it worked: the changes of a push or a deletion on a remote show nowhere in the window.
+    pub fn done_note(&self) -> Option<String> {
+        match self {
+            Self::PushTag { remote, name } => Some(format!("Pushed the tag {name} to {remote}.")),
+            Self::DeleteRemoteBranch { remote, name } => Some(format!("Deleted {} from {remote}.", branch_on(remote, name))),
+            _ => None,
         }
     }
 
@@ -208,10 +283,16 @@ impl RefAction {
             Self::CreateTag { name, at, message } => create_tag(git, name, at, message.as_deref()),
             Self::DeleteBranch { name } => delete_branch(git, name),
             Self::DeleteTag { name } => delete_tag(git, name),
+            Self::RenameBranch { from, to } => rename_branch(git, from, to),
+            Self::DeleteRemoteBranch { remote, name } => delete_remote_branch(git, remote, name),
+            Self::PushTag { remote, name } => push_tag(git, remote, name),
             Self::Merge { target } => merge(git, target),
             Self::CherryPick { hash, is_merge } => cherry_pick(git, hash, *is_merge),
             Self::Revert { hash, is_merge } => revert(git, hash, *is_merge),
             Self::Reset { hash, mode } => reset(git, hash, *mode),
+            Self::ApplyStash { hash } => apply_stash(git, hash),
+            Self::PopStash { hash } => pop_stash(git, hash),
+            Self::DropStash { hash } => drop_stash(git, hash),
         }
     }
 }

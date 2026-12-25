@@ -12,7 +12,9 @@ use atlas_core::Git;
 
 pub mod commit_parity;
 pub mod diff_parity;
+pub mod list_rows_parity;
 pub mod parity;
+pub mod reflog_parity;
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
 

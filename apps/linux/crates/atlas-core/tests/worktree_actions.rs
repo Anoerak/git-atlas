@@ -5,7 +5,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::process::Command;
 
 use atlas_core::status::read_parsed_status;
-use atlas_core::worktree_actions::{commit, commit_message, stage, unstage};
+use atlas_core::worktree_actions::{DiscardTarget, commit, commit_message, discard, discard_question, stage, unstage};
 use atlas_core::{ActionError, CancelToken, Git};
 use support::Repo;
 
@@ -225,4 +225,93 @@ fn a_commit_stops_when_the_window_is_closed() {
     assert!(error.is_cancelled(), "{error}");
     assert!(started.elapsed().as_secs() < 5, "the hook was stopped, not waited for");
     assert_eq!(repo.sh(&["rev-list", "--count", "HEAD"]).trim(), "1");
+}
+
+fn target(path: &str, untracked: bool) -> DiscardTarget {
+    DiscardTarget { path: path.into(), untracked }
+}
+
+#[test]
+fn a_discard_puts_tracked_files_back_and_deletes_untracked_ones() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.txt", "one\n");
+    repo.commit_file("second", "gone.txt", "kept\n");
+    repo.write("a.txt", "changed\n");
+    fs::remove_file(repo.path.join("gone.txt")).unwrap();
+    repo.write("new/deep/n.txt", "new\n");
+    repo.write("keep.txt", "not asked for\n");
+    discard(&repo.git(), &[target("a.txt", false), target("gone.txt", false), target("new/deep/n.txt", true)]).unwrap();
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "one\n");
+    assert_eq!(fs::read_to_string(repo.path.join("gone.txt")).unwrap(), "kept\n", "a deleted file comes back");
+    assert!(!repo.path.join("new/deep/n.txt").exists());
+    assert!(repo.path.join("keep.txt").exists(), "a file that was not named stays");
+}
+
+#[test]
+fn a_discard_keeps_what_is_staged() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.txt", "one\n");
+    repo.write("a.txt", "staged\n");
+    repo.sh(&["add", "a.txt"]);
+    repo.write("a.txt", "staged\nand more\n");
+    discard(&repo.git(), &[target("a.txt", false)]).unwrap();
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "staged\n", "the unstaged edit goes, the staged one stays");
+    assert_eq!(staged(&repo), ["a.txt"]);
+}
+
+#[test]
+fn a_name_with_glob_characters_is_one_file() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.rs", "tracked\n");
+    repo.write("a.rs", "edited\n");
+    repo.write("*.rs", "odd\n");
+    repo.write("b.rs", "untracked sibling\n");
+    discard(&repo.git(), &[target("*.rs", true)]).unwrap();
+    assert!(!repo.path.join("*.rs").exists());
+    assert!(repo.path.join("b.rs").exists(), "the `*` did not match its neighbours");
+    assert_eq!(fs::read_to_string(repo.path.join("a.rs")).unwrap(), "edited\n");
+}
+
+#[test]
+fn many_untracked_files_are_all_deleted() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.txt", "one\n");
+    let names: Vec<String> = (0..250).map(|n| format!("u/file-{n}.txt")).collect();
+    for name in &names {
+        repo.write(name, "x\n");
+    }
+    let targets: Vec<DiscardTarget> = names.iter().map(|name| target(name, true)).collect();
+    discard(&repo.git(), &targets).unwrap();
+    assert!(names.iter().all(|name| !repo.path.join(name).exists()));
+}
+
+#[test]
+fn a_discard_refuses_a_path_that_leaves_the_repository_or_names_gits_folder() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.txt", "one\n");
+    let outside = repo.path.parent().unwrap().join("outside.txt");
+    fs::write(&outside, "mine\n").unwrap();
+    for bad in ["../outside.txt", "/etc/hostname", ".git/config", "a/../../outside.txt", ""] {
+        let message = refused(discard(&repo.git(), &[target("a.txt", false), target(bad, true)]));
+        assert!(message.contains("not touched") || message.contains("no usable name"), "{bad}: {message}");
+    }
+    assert_eq!(fs::read_to_string(&outside).unwrap(), "mine\n");
+    repo.write("a.txt", "edited\n");
+    let _ = refused(discard(&repo.git(), &[target("a.txt", false), target("../outside.txt", true)]));
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "edited\n", "nothing is done when one name is refused");
+}
+
+#[test]
+fn the_question_names_the_files_and_says_what_cannot_be_undone() {
+    let one = discard_question(&[target("src/a.rs", false)]);
+    assert_eq!(one, ("Discard changes to src/a.rs?".to_string(), "This cannot be undone.".to_string()));
+    let untracked = discard_question(&[target("n.txt", true)]);
+    assert_eq!(untracked.1, "Untracked files are deleted. This cannot be undone.");
+    let many: Vec<DiscardTarget> = (0..11).map(|n| target(&format!("f{n}"), n == 1)).collect();
+    let (heading, body) = discard_question(&many);
+    assert_eq!(heading, "Discard changes to 11 files?");
+    let lines: Vec<&str> = body.lines().collect();
+    assert_eq!(&lines[..3], ["f0", "f1 (untracked)", "f2"]);
+    assert_eq!(lines[8], "and 3 more", "eight are named and the rest counted");
+    assert_eq!(*lines.last().unwrap(), "Untracked files are deleted. This cannot be undone.");
 }
