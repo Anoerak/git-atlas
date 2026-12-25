@@ -1,20 +1,24 @@
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use atlas_core::GraphData;
+use atlas_core::buckets::local_offset;
 use atlas_core::focus::BranchFocus;
+use atlas_core::list_rows::{ListContext, ListRow, ViewOptions, build_list_rows, straight_through};
+use atlas_core::{GraphData, RowLane};
 use gtk::{gdk, gio, glib};
 
 use super::commit_menu::{self, Commit};
+use super::view_menu::Chips;
 use super::row_view::{RowView, text};
 use crate::lock::Views;
 use crate::menu;
 use crate::pick::Pick;
 use crate::splice::splice_store;
-use super::{AUTHOR_WIDTH, AVATAR_SIZE, DATE_WIDTH, Entry, HASH_WIDTH, Handler, Item, MAX_WIDTH};
+use super::{AUTHOR_WIDTH, AVATAR_SIZE, DATE_WIDTH, Entry, HASH_WIDTH, Handler, Item, MAX_WIDTH, RunItem, SepItem};
 
-fn header() -> gtk::Box {
+fn header(chips: &gtk::Widget) -> gtk::Box {
     let row = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).height_request(26).build();
     row.add_css_class("graph-header");
     let label = |width: i32, title: &str| {
@@ -22,7 +26,13 @@ fn header() -> gtk::Box {
         label.set_hexpand(width == 0);
         label
     };
-    row.append(&label(0, "GRAPH AND SUBJECT"));
+    // The branches drawn and the view options sit at the end of the first cell, so that the columns after it keep their places.
+    let first = gtk::Box::builder().spacing(8).hexpand(true).build();
+    let title = label(0, "GRAPH AND SUBJECT");
+    title.set_hexpand(false);
+    first.append(&title);
+    first.append(chips);
+    row.append(&first);
     row.append(&gtk::Box::builder().width_request(AVATAR_SIZE).build());
     row.append(&label(AUTHOR_WIDTH, "AUTHOR"));
     row.append(&label(HASH_WIDTH, "COMMIT"));
@@ -35,7 +45,6 @@ fn header() -> gtk::Box {
 #[derive(Clone)]
 pub struct GraphTable {
     widget: gtk::Widget,
-    store: gio::ListStore,
     selection: gtk::SingleSelection,
     list: gtk::ListView,
     shown: Rc<RefCell<Vec<Entry>>>,
@@ -48,6 +57,8 @@ pub struct GraphTable {
     open_changes: Handler,
     lock: Lock,
     menu: MenuContext,
+    lister: Lister,
+    chips: Chips,
 }
 
 type Chosen = Rc<RefCell<Option<Rc<dyn Fn(Pick)>>>>;
@@ -62,13 +73,16 @@ struct MenuContext {
     selected: Rc<RefCell<Option<String>>>,
     chosen: Chosen,
     selection: gtk::SingleSelection,
+    // The commits that are pinned, for the entry that pins or unpins.
+    listing: Rc<RefCell<Listing>>,
 }
 
 impl MenuContext {
     // The highlight goes to the row the menu is about, as a press would put it.
     fn open(&self, parent: &gtk::Widget, hash: &str, at: Option<(f64, f64)>) {
+        let pinned = self.listing.borrow().pinned.contains(hash);
         let found = self.shown.borrow().iter().enumerate().find_map(|(index, entry)| match entry {
-            Entry::Row(item) if item.row.hash == hash && item.row.wip.is_none() => Some((index, Commit { hash: item.row.hash.clone(), subject: item.row.subject.clone(), is_merge: item.row.parents.len() > 1 })),
+            Entry::Row(item) if item.row.hash == hash && item.row.wip.is_none() => Some((index, Commit { hash: item.row.hash.clone(), subject: item.row.subject.clone(), pinned, is_merge: item.row.parents.len() > 1 })),
             _ => None,
         });
         let (Some((index, commit)), Some(chosen)) = (found, self.chosen.borrow().clone()) else { return };
@@ -88,19 +102,132 @@ struct Lock {
     hash: Rc<RefCell<Option<String>>>,
     views: Views<RowView>,
     picked: Picked,
+    // Called when the locked commit changes: the commit locked is never folded into a run, so the list is made again.
+    changed: Handler,
 }
 
 impl Lock {
     fn set(&self, hash: Option<&str>) {
-        self.hash.replace(hash.map(str::to_string));
+        let before = self.hash.replace(hash.map(str::to_string));
         self.views.each(|view| view.mark_locked(hash));
+        if before.as_deref() != hash {
+            self.changed.call();
+        }
+    }
+
+    fn tell(&self, hash: &str) {
+        if let Some(f) = self.picked.borrow().as_ref() {
+            f(hash);
+        }
     }
 
     fn pick(&self, hash: &str) {
         self.set(Some(hash));
-        if let Some(f) = self.picked.borrow().as_ref() {
-            f(hash);
+        self.tell(hash);
+    }
+}
+
+/// How the list draws the commits that were read, and what it keeps apart from them: the commits pinned, which are never folded, and
+/// the runs the user opened.
+#[derive(Default)]
+struct Listing {
+    view: ViewOptions,
+    pinned: HashSet<String>,
+    expanded: HashSet<String>,
+}
+
+// What the highlight is on, to put it back on the same thing after the list is made again.
+enum Place {
+    Commit(String),
+    Run(String),
+}
+
+/// Makes the entries of the list from the graph that was read, and puts them in the store.
+#[derive(Clone)]
+struct Lister {
+    graph: Rc<RefCell<Option<GraphData>>>,
+    listing: Rc<RefCell<Listing>>,
+    locked: Rc<RefCell<Option<String>>>,
+    store: gio::ListStore,
+    shown: Rc<RefCell<Vec<Entry>>>,
+    selection: gtk::SingleSelection,
+}
+
+impl Lister {
+    fn entries(&self) -> Vec<Entry> {
+        let graph = self.graph.borrow();
+        let Some(graph) = graph.as_ref() else { return Vec::new() };
+        let listing = self.listing.borrow();
+        let context = ListContext {
+            now: glib::real_time() / 1_000_000,
+            selected: self.locked.borrow().clone(),
+            head_hash: graph.head_hash.clone(),
+            pinned: listing.pinned.clone(),
+            expanded: listing.expanded.clone(),
+        };
+        let lane_count = graph.lane_count;
+        let template = graph.rows.first().map(|row| (row.lane.column, row.lane.color));
+        let list = build_list_rows(&graph.rows, &listing.view, &context, &local_offset);
+        let mut entries: Vec<Entry> = list
+            .into_iter()
+            .map(|row| match row {
+                ListRow::Commit(row) => Entry::Row(Box::new(Item { row, lane_count })),
+                ListRow::Run { id, rows } => Entry::Run(Box::new(RunItem {
+                    id,
+                    hashes: rows.iter().map(|row| row.hash.clone()).collect(),
+                    newest_time: rows[0].author_time,
+                    lane: straight_through(&rows[0].lane),
+                    lane_count,
+                })),
+                ListRow::Sep { label, count, segments } => {
+                    let (column, color) = template.unwrap_or_default();
+                    Entry::Sep(Box::new(SepItem { label, count, lane: RowLane { column, color, merge: false, segments }, lane_count }))
+                }
+            })
+            .collect();
+        if graph.has_more {
+            entries.push(Entry::More);
         }
+        entries
+    }
+
+    fn place(&self) -> Option<Place> {
+        let index = self.selection.selected();
+        match self.shown.borrow().get(index as usize)? {
+            Entry::Row(item) => Some(Place::Commit(item.row.hash.clone())),
+            Entry::Run(run) => Some(Place::Run(run.id.clone())),
+            _ => None,
+        }
+    }
+
+    fn position_of(&self, place: &Place) -> Option<usize> {
+        let shown = self.shown.borrow();
+        let row = |hash: &str| shown.iter().position(|entry| matches!(entry, Entry::Row(item) if item.row.hash == hash));
+        let run = |hash: &str| shown.iter().position(|entry| matches!(entry, Entry::Run(run) if run.hashes.iter().any(|each| each == hash)));
+        match place {
+            Place::Commit(hash) => row(hash).or_else(|| run(hash)),
+            // A run that was opened leaves its first commit where the run was.
+            Place::Run(id) => shown.iter().position(|entry| matches!(entry, Entry::Run(run) if run.id == *id)).or_else(|| row(id)),
+        }
+    }
+
+    /// Makes the list again. The highlight stays on what it was on. False when nothing changed.
+    fn rebuild(&self) -> bool {
+        let before = self.place();
+        let entries = self.entries();
+        let changed = splice_store(&self.store, &mut self.shown.borrow_mut(), entries);
+        if let Some(index) = changed.then(|| before.and_then(|place| self.position_of(&place))).flatten()
+            && self.selection.selected() != index as u32
+        {
+            self.selection.set_selected(index as u32);
+        }
+        changed
+    }
+
+    /// Opens a folded run: its commits are drawn one by one from now on.
+    fn expand(&self, id: &str) {
+        self.listing.borrow_mut().expanded.insert(id.to_string());
+        self.rebuild();
     }
 }
 
@@ -112,8 +239,19 @@ impl GraphTable {
         let shown: Rc<RefCell<Vec<Entry>>> = Rc::default();
         let views: Views<RowView> = Views::default();
         let (show_more, clear_focus, open_changes) = (Handler::default(), Handler::default(), Handler::default());
-        let lock = Lock { hash: Rc::default(), views: views.clone(), picked: Rc::default() };
-        let menu = MenuContext { shown: shown.clone(), head: Rc::default(), selected: Rc::default(), chosen: Rc::default(), selection: selection.clone() };
+        let lock = Lock { hash: Rc::default(), views: views.clone(), picked: Rc::default(), changed: Handler::default() };
+        let listing: Rc<RefCell<Listing>> = Rc::default();
+        let lister = Lister { graph: Rc::default(), listing: listing.clone(), locked: lock.hash.clone(), store: store.clone(), shown: shown.clone(), selection: selection.clone() };
+        // Folding leaves the commit that is locked out of any run, so locking another one changes the list.
+        lock.changed.set({
+            let lister = lister.clone();
+            move || {
+                if lister.listing.borrow().view.collapse_runs {
+                    lister.rebuild();
+                }
+            }
+        });
+        let menu = MenuContext { shown: shown.clone(), head: Rc::default(), selected: Rc::default(), chosen: Rc::default(), selection: selection.clone(), listing: listing.clone() };
         let factory = gtk::SignalListItemFactory::new();
         factory.connect_setup({
             let (views, show_more, menu) = (views.clone(), show_more.clone(), menu.clone());
@@ -138,8 +276,9 @@ impl GraphTable {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
                 let (Some(view), Some(object)) = (item.child().and_downcast::<RowView>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
                 let entry = object.borrow::<Entry>();
-                // The button that reads more commits is not a commit: it is neither selected nor opened.
-                let is_row = matches!(*entry, Entry::Row(_));
+                // The button that reads more commits and a heading are not commits: they are neither selected nor opened. A folded run
+                // is opened by a press or Return.
+                let is_row = matches!(*entry, Entry::Row(_) | Entry::Run(_));
                 item.set_selectable(is_row);
                 item.set_activatable(is_row);
                 view.bind(&entry, glib::real_time() / 1_000_000, focus.borrow().as_ref());
@@ -162,7 +301,8 @@ impl GraphTable {
             move |_| clear_focus.call()
         });
         let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        column.append(&header());
+        let chips = Chips::new();
+        column.append(&header(chips.widget().upcast_ref()));
         column.append(&scroller);
         column.append(&focus_bar);
         let keys = gtk::EventControllerKey::new();
@@ -196,11 +336,36 @@ impl GraphTable {
                 }
             }
         });
+        // P pins the highlighted commit, or takes its pin off, as on macOS.
+        let pin_key = gtk::EventControllerKey::new();
+        pin_key.connect_key_pressed({
+            let (menu, selection) = (menu.clone(), selection.clone());
+            move |_, key, _, state| {
+                if key != gdk::Key::p || state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK | gdk::ModifierType::SUPER_MASK | gdk::ModifierType::SHIFT_MASK) {
+                    return glib::Propagation::Proceed;
+                }
+                let pick = match menu.shown.borrow().get(selection.selected() as usize) {
+                    Some(Entry::Row(item)) if item.row.wip.is_none() => {
+                        let hash = item.row.hash.clone();
+                        if menu.listing.borrow().pinned.contains(&hash) { Pick::UnpinCommit { hash } } else { Pick::PinCommit { hash, subject: item.row.subject.clone() } }
+                    }
+                    _ => return glib::Propagation::Proceed,
+                };
+                let chosen = menu.chosen.borrow().clone();
+                if let Some(chosen) = chosen {
+                    chosen(pick);
+                }
+                glib::Propagation::Stop
+            }
+        });
+        list.add_controller(pin_key);
         list.connect_activate({
-            let (shown, open_changes, lock) = (shown.clone(), open_changes.clone(), lock.clone());
+            let (shown, open_changes, lock, lister) = (shown.clone(), open_changes.clone(), lock.clone(), lister.clone());
             move |_, position| {
-                let pressed = match shown.borrow().get(position as usize) {
+                let entry = shown.borrow().get(position as usize).cloned();
+                let pressed = match entry {
                     Some(Entry::Row(item)) => (item.row.wip.is_some(), item.row.hash.clone()),
+                    Some(Entry::Run(run)) => return lister.expand(&run.id),
                     _ => return,
                 };
                 match pressed {
@@ -212,7 +377,6 @@ impl GraphTable {
         let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&column).build();
         GraphTable {
             widget: clamp.upcast(),
-            store,
             selection,
             list,
             shown,
@@ -225,7 +389,19 @@ impl GraphTable {
             open_changes,
             lock,
             menu,
+            lister,
+            chips,
         }
+    }
+
+    /// Called with the branches the user picked in the header: the graph is read again with them.
+    pub fn connect_branches(&self, f: impl Fn(atlas_core::graph_filter::BranchFilter) + 'static) {
+        self.chips.connect_changed(f);
+    }
+
+    /// The names the list of branches in the header offers, and the filter in force.
+    pub fn set_branches(&self, branches: Vec<String>, remotes: Vec<String>, filter: &atlas_core::graph_filter::BranchFilter) {
+        self.chips.set(branches, remotes, filter);
     }
 
     /// Called with what the user chose in the menu of a commit.
@@ -265,12 +441,9 @@ impl GraphTable {
     /// Shows these rows. Only the rows that differ from the ones shown are replaced.
     pub fn set(&self, graph: &GraphData) {
         self.menu.head.replace(graph.head_name.clone());
-        let mut items: Vec<Entry> = graph.rows.iter().map(|row| Entry::Row(Box::new(Item { row: row.clone(), lane_count: graph.lane_count }))).collect();
-        if graph.has_more {
-            items.push(Entry::More);
-        }
+        self.lister.graph.replace(Some(graph.clone()));
         #[cfg_attr(not(debug_assertions), allow(unused_variables))]
-        let changed = splice_store(&self.store, &mut self.shown.borrow_mut(), items);
+        let changed = self.lister.rebuild();
         #[cfg(debug_assertions)]
         if changed {
             self.select_for_capture();
@@ -297,11 +470,37 @@ impl GraphTable {
 
     /// Highlights a commit, scrolls to it and locks it. False when it is not shown.
     pub fn select(&self, hash: &str) -> bool {
+        let read = self.lister.graph.borrow().as_ref().is_some_and(|graph| graph.rows.iter().any(|row| row.hash == hash));
+        if !read {
+            return false;
+        }
+        // The commit locked is never inside a run, so locking it first opens the run it was in, and the list has its place.
+        self.lock.set(Some(hash));
         let Some(index) = self.position(hash) else { return false };
         self.selection.set_selected(index as u32);
         self.list.scroll_to(index as u32, gtk::ListScrollFlags::NONE, None);
-        self.lock.pick(hash);
+        self.lock.tell(hash);
         true
+    }
+
+    /// How the list draws the commits: folded runs and headings. The list is made again at once.
+    pub fn set_view(&self, view: ViewOptions) {
+        if self.lister.listing.borrow().view == view {
+            return;
+        }
+        self.lister.listing.borrow_mut().view = view;
+        self.lister.rebuild();
+    }
+
+    /// The commits that are pinned: a pinned commit stays out of a run.
+    pub fn set_pinned(&self, pinned: HashSet<String>) {
+        if self.lister.listing.borrow().pinned == pinned {
+            return;
+        }
+        self.lister.listing.borrow_mut().pinned = pinned;
+        if self.lister.listing.borrow().view.collapse_runs {
+            self.lister.rebuild();
+        }
     }
 
     /// The hash of the commit that is locked, if one is.

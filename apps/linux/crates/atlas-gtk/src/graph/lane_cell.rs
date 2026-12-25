@@ -25,6 +25,8 @@ mod imp {
         pub lane: RefCell<Option<RowLane>>,
         pub lane_count: Cell<usize>,
         pub wip: Cell<bool>,
+        // A run or a heading draws its lanes and no node.
+        pub bare: Cell<bool>,
         // The lane keys of the branch kept in focus (the lanes leading elsewhere fade), and whether this row's own node fades.
         pub focus: RefCell<Option<Rc<BranchFocus>>>,
         pub faded: Cell<bool>,
@@ -51,7 +53,7 @@ mod imp {
             let lane = self.lane.borrow();
             let Some(lane) = lane.as_ref() else { return };
             let focus = self.focus.borrow();
-            draw(snapshot, lane, self.wip.get(), focus.as_deref().map(|focus| &focus.lanes), self.faded.get(), &graph_colors::current());
+            draw(snapshot, lane, self.wip.get(), self.bare.get(), focus.as_deref().map(|focus| &focus.lanes), self.faded.get(), &graph_colors::current());
         }
     }
 }
@@ -83,9 +85,19 @@ impl LaneCell {
     }
 
     pub fn set(&self, lane: &RowLane, lane_count: usize, wip: bool) {
+        self.show(lane, lane_count, wip, false);
+    }
+
+    /// The lanes of a folded run or a heading: no node.
+    pub fn set_bare(&self, lane: &RowLane, lane_count: usize) {
+        self.show(lane, lane_count, false, true);
+    }
+
+    fn show(&self, lane: &RowLane, lane_count: usize, wip: bool, bare: bool) {
         let imp = self.imp();
         let resize = imp.lane_count.replace(lane_count) != lane_count;
         imp.wip.set(wip);
+        imp.bare.set(bare);
         imp.lane.replace(Some(lane.clone()));
         if resize {
             self.queue_resize();
@@ -129,12 +141,15 @@ fn lane_color(colors: &GraphColors, index: i32, alpha: f32) -> gtk::gdk::RGBA {
     }
 }
 
-fn draw(snapshot: &gtk::Snapshot, lane: &RowLane, wip: bool, focus: Option<&HashSet<String>>, faded: bool, colors: &GraphColors) {
+fn draw(snapshot: &gtk::Snapshot, lane: &RowLane, wip: bool, bare: bool, focus: Option<&HashSet<String>>, faded: bool, colors: &GraphColors) {
     let geometry = LaneGeometry::default();
     for LanePath { cmds, color, dashed, lit } in row_paths(&geometry, lane, focus) {
         let dash: &[f32] = if dashed { &[3.0, 3.0] } else { &[] };
         let alpha = if focus.is_some() && !lit { 0.22 } else { 1.0 };
         snapshot.append_stroke(&build(&cmds), &stroke(LINE_WIDTH, dash), &lane_color(colors, color, alpha));
+    }
+    if bare {
+        return;
     }
     let node_alpha = if faded { 0.32 } else { 1.0 };
     let (x, y) = (geometry.lane_x(lane.column), geometry.mid());

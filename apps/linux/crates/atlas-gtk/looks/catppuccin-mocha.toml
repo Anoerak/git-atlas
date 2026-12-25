@@ -1,0 +1,13 @@
+# Catppuccin Mocha, as published by the Catppuccin project (base, mantle, text, blue, green, red, yellow, mauve, teal).
+mode = "dark"
+background = "#1e1e2e"
+dark_background = "#181825"
+foreground = "#cdd6f4"
+muted = "#a6adc8"
+accent = "#89b4fa"
+blue = "#89b4fa"
+green = "#a6e3a1"
+red = "#f38ba8"
+yellow = "#f9e2af"
+magenta = "#cba6f7"
+cyan = "#94e2d5"

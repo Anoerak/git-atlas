@@ -9,6 +9,8 @@ use std::rc::{Rc, Weak};
 use adw::prelude::*;
 use atlas_core::diff_model::change_count;
 use atlas_core::focus::plan_focus_for;
+use atlas_core::graph_filter::BranchFilter;
+use atlas_core::pins::Pin;
 use atlas_core::{CancelToken, GraphData, RefRecord, RefsData, Snapshot};
 use gtk::{gdk, glib};
 
@@ -58,6 +60,9 @@ pub struct ViewParts {
     shown: RefCell<Option<(GraphData, RefsData)>>,
     // The branch kept in focus, by its full ref name: its commits change with every read.
     target: RefCell<Option<String>>,
+    // The commits set aside, and the branches the graph is limited to: the sidebar and the header of the graph show them.
+    pins: RefCell<Vec<Pin>>,
+    branches: RefCell<BranchFilter>,
 }
 
 #[derive(Clone)]
@@ -118,7 +123,10 @@ impl RepoView {
             live: Cell::new(0),
             shown: RefCell::default(),
             target: RefCell::default(),
+            pins: RefCell::default(),
+            branches: RefCell::default(),
         }));
+        view.table.set_view(crate::settings::shared().list_options());
         view.wire();
         view
     }
@@ -185,6 +193,36 @@ impl RepoView {
 
     pub fn count(&self) -> usize {
         self.count.get()
+    }
+
+    pub fn pins(&self) -> Vec<Pin> {
+        self.pins.borrow().clone()
+    }
+
+    pub fn branch_filter(&self) -> BranchFilter {
+        self.branches.borrow().clone()
+    }
+
+    /// The commits set aside changed: a pinned commit stays out of a run, and the sidebar lists them.
+    pub fn set_pins(&self, pins: Vec<Pin>) {
+        self.table.set_pinned(pins.iter().map(|pin| pin.hash.clone()).collect());
+        self.pins.replace(pins);
+        self.changed();
+    }
+
+    /// The branches the graph draws changed: the header and the eyes of the sidebar follow. The graph is read by the caller.
+    pub fn set_branch_filter(&self, filter: BranchFilter) {
+        self.branches.replace(filter);
+        if let Some(refs) = self.refs() {
+            self.show_branches(&refs);
+        }
+        self.changed();
+    }
+
+    // The names the list of branches in the header of the graph offers.
+    fn show_branches(&self, refs: &RefsData) {
+        let names = |records: &[RefRecord]| records.iter().map(|record| record.name.clone()).collect::<Vec<_>>();
+        self.table.set_branches(names(&refs.branches), names(&refs.remotes), &self.branches.borrow());
     }
 
     pub fn refs(&self) -> Option<RefsData> {
@@ -259,6 +297,7 @@ impl RepoView {
         self.count.set(change_count(&snapshot.status));
         self.ahead_behind.set((snapshot.status.ahead, snapshot.status.behind));
         self.table.set(graph);
+        self.show_branches(refs);
         self.changes.set_status(&snapshot.status);
         self.compare.set_names(&ref_names(refs));
         self.search.set_loaded(graph.rows.iter().filter(|row| row.wip.is_none()).count());

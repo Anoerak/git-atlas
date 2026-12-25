@@ -4,7 +4,14 @@
 mod actions;
 mod commits;
 mod compare;
+mod health;
+mod health_row;
+mod pins;
 mod refs;
+mod lost_found;
+mod lost_found_dialog;
+mod reflog;
+mod reflog_dialog;
 mod remote;
 mod search;
 mod sync;
@@ -20,7 +27,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use adw::prelude::*;
 use atlas_core::diff_model::DiffTarget;
 use atlas_core::read_diff::read_diff;
-use atlas_core::{CancelToken, Failure, Git, RepoWatcher, Snapshot, read_snapshot};
+use atlas_core::graph_filter::BranchFilter;
+use atlas_core::pins::{Pin, pruning_branches};
+use atlas_core::{CancelToken, Failure, Git, GraphFilter, RepoWatcher, Snapshot, read_refs, read_snapshot};
 use atlas_github::feed_build::RepoInput;
 use gtk::{gio, glib};
 
@@ -74,6 +83,11 @@ struct Live {
     compare_asked: Cell<u64>,
     compare_diff_asked: Cell<u64>,
     search_asked: Cell<u64>,
+    // Reads the Branch health list again; set while that dialog is open.
+    health: RefCell<Option<Rc<dyn Fn()>>>,
+    // The commits set aside for this repository, and the branches the graph is limited to (all, until the user picks).
+    pins: RefCell<Vec<Pin>>,
+    branches: RefCell<BranchFilter>,
 }
 
 /// Calls `build` with the repositories that have a window, in the order they were opened, as the feed needs them.
@@ -128,10 +142,40 @@ pub fn sync(id: u64, kind: crate::remote_bar::Kind) {
     }
 }
 
+/// Fetches every repository that has a window, as the Fetch button does for the one shown. One that is busy says so in its window.
+pub fn fetch_all() {
+    let mut ids: Vec<u64> = ALL.with(|all| all.borrow().keys().copied().collect());
+    ids.sort_unstable();
+    for id in ids {
+        sync(id, crate::remote_bar::Kind::Fetch);
+    }
+}
+
 /// Continues the operation git is stopped in, or asks to abort it, in the repository whose reader is `id`; nothing when none is stopped.
 pub fn operation(id: u64, abort: bool) {
     if let Some(live) = find(id) {
         remote::operation_in(&live, abort).ok();
+    }
+}
+
+/// Opens the Undo and reflog dialog of the repository whose reader is `id`.
+pub fn reflog(id: u64) {
+    if let Some(live) = find(id) {
+        reflog::open(&live);
+    }
+}
+
+/// Opens the Lost and found dialog of the repository whose reader is `id`.
+pub fn lost_found(id: u64) {
+    if let Some(live) = find(id) {
+        lost_found::open(&live);
+    }
+}
+
+/// Opens the Branch health dialog of the repository whose reader is `id`.
+pub fn health(id: u64) {
+    if let Some(live) = find(id) {
+        health::open(&live);
     }
 }
 
@@ -193,6 +237,9 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
         compare_asked: Cell::new(0),
         compare_diff_asked: Cell::new(0),
         search_asked: Cell::new(0),
+        health: RefCell::default(),
+        pins: RefCell::new(pins::load(&root)),
+        branches: RefCell::default(),
     });
     ALL.with(|all| all.borrow_mut().insert(id, live.clone()));
     view.set_live(id);
@@ -213,6 +260,17 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
         }
     });
     live.handlers.replace(handlers);
+    // How the list draws the commits changed: the rows are made again from the same graph, and nothing is read.
+    live.handlers.borrow_mut().extend(settings::shared().connect_list_changed({
+        let view = view.clone();
+        move |settings| view.table.set_view(settings.list_options())
+    }));
+    view.table.connect_branches(move |filter| {
+        if let Some(live) = find(id) {
+            pins::set_branches(&live, filter);
+        }
+    });
+    view.set_pins(live.pins.borrow().clone());
     view.changes.connect_open(move |target| {
         if let Some(live) = find(id) {
             request_diff(&live, target.clone());
@@ -267,6 +325,11 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
     view.changes.connect_stage(move |request| {
         if let Some(live) = find(id) {
             actions::enqueue(&live, actions::Job::Stage(request));
+        }
+    });
+    view.changes.connect_discard(move |targets| {
+        if let Some(live) = find(id) {
+            refs::discard(&live, targets);
         }
     });
     view.changes.commit_box().connect_commit(move |message, amend| {
@@ -331,11 +394,33 @@ fn reload(live: &Rc<Live>) {
     glib::spawn_future_local(async move {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
         let limit = live.limit.get();
-        let filter = settings::shared().graph_filter();
-        let read = gio::spawn_blocking(move || read_snapshot(&Git::new(root).with_cancel(cancel), &filter, limit)).await;
+        let filter = GraphFilter { branches: live.branches.borrow().clone(), ..settings::shared().graph_filter() };
+        let read = gio::spawn_blocking(move || {
+            let git = Git::new(root).with_cancel(cancel);
+            // A branch that was picked and is gone would leave the graph empty: git refuses the list and that reads as an unborn branch.
+            // The ones that are left are kept, and none left means all of them; the filter of the window follows.
+            let mut filter = filter;
+            let mut pruned = None;
+            if matches!(filter.branches, BranchFilter::Only(_))
+                && let Ok(refs) = read_refs(&git)
+            {
+                let all: Vec<String> = refs.branches.iter().chain(&refs.remotes).map(|record| record.name.clone()).collect();
+                let next = pruning_branches(&filter.branches, &all);
+                if next != filter.branches {
+                    filter.branches = next.clone();
+                    pruned = Some(next);
+                }
+            }
+            (read_snapshot(&git, &filter, limit), pruned)
+        })
+        .await;
         live.busy.set(false);
         match read {
-            Ok(Ok(snapshot)) => {
+            Ok((Ok(snapshot), pruned)) => {
+                if let Some(pruned) = pruned {
+                    live.branches.replace(pruned.clone());
+                    live.view.set_branch_filter(pruned);
+                }
                 let note = live.note.get();
                 if !live.cancel.is_cancelled() {
                     crate::notices::status_read(&live.name, &live.root, &snapshot.status);
@@ -358,9 +443,9 @@ fn reload(live: &Rc<Live>) {
                 settle(&live, snapshot.graph.has_more);
             }
             // The window was closed.
-            Ok(Err(error)) if error.failure == Failure::Cancelled => return,
+            Ok((Err(error), _)) if error.failure == Failure::Cancelled => return,
             // A repository in the middle of a rebase or a deletion can fail a read: the next change reads again.
-            Ok(Err(error)) => eprintln!("git-atlas: could not refresh {}: {error}", live.root.display()),
+            Ok((Err(error), _)) => eprintln!("git-atlas: could not refresh {}: {error}", live.root.display()),
             Err(_) => eprintln!("git-atlas: the refresh of {} stopped unexpectedly", live.root.display()),
         }
         if live.again.replace(false) {

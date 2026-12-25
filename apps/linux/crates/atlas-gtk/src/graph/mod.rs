@@ -5,6 +5,7 @@ mod lane_cell;
 mod page;
 mod row_view;
 mod table;
+mod view_menu;
 
 pub use page::GraphPage;
 pub use table::GraphTable;
@@ -12,7 +13,7 @@ pub use table::GraphTable;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use atlas_core::GraphRow;
+use atlas_core::{GraphRow, RowLane};
 
 // The widest a table grows: past this it stays centred, so a wide window does not pull the columns apart.
 pub const MAX_WIDTH: i32 = 1100;
@@ -31,10 +32,32 @@ struct Item {
     lane_count: usize,
 }
 
-/// What the list holds: the commits, and last the button that reads more of them.
+/// A run of plain commits folded into one line: the lane goes straight through it, and a press opens it.
+#[derive(Clone, PartialEq, Eq)]
+struct RunItem {
+    /// The hash of its newest commit, which names the run.
+    id: String,
+    hashes: Vec<String>,
+    newest_time: i64,
+    lane: RowLane,
+    lane_count: usize,
+}
+
+/// A heading between rows, with the number of commits under it. The lanes go on through it.
+#[derive(Clone, PartialEq, Eq)]
+struct SepItem {
+    label: String,
+    count: usize,
+    lane: RowLane,
+    lane_count: usize,
+}
+
+/// What the list holds: the commits, the runs folded and the headings between them, and last the button that reads more of them.
 #[derive(Clone, PartialEq, Eq)]
 enum Entry {
     Row(Box<Item>),
+    Run(Box<RunItem>),
+    Sep(Box<SepItem>),
     More,
 }
 

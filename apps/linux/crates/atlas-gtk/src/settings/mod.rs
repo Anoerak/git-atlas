@@ -7,7 +7,7 @@ mod kinds;
 mod panes;
 mod rows;
 
-pub use choices::{DiffLayout, FileView, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH};
+pub use choices::{DiffLayout, FileView, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH, RUN_MAX, RUN_MIN};
 pub use dialog::present;
 
 use std::path::Path;
@@ -25,7 +25,7 @@ mod imp {
     use gtk::glib::prelude::*;
     use gtk::subclass::prelude::*;
 
-    use super::choices::{DiffLayout, FileView, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh};
+    use super::choices::{DiffLayout, FileView, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
     use super::file::Prefs;
     use crate::theme::diff_colors::normalize;
 
@@ -61,6 +61,13 @@ mod imp {
         pub stashes: Cell<bool>,
         #[property(name = "first-parent", get, set = Self::set_first_parent, explicit_notify)]
         pub first_parent: Cell<bool>,
+        // How the list draws what the graph read: plain commits folded into one line, and a heading for each day, week and month.
+        #[property(name = "collapse-runs", get, set = Self::set_collapse_runs, explicit_notify)]
+        pub collapse_runs: Cell<bool>,
+        #[property(name = "run-length", get, set = Self::set_run_length, explicit_notify)]
+        pub run_length: Cell<u32>,
+        #[property(name = "date-headings", get, set = Self::set_date_headings, explicit_notify)]
+        pub date_headings: Cell<bool>,
         // The commits the graph reads at first, and the commits "Show more commits" adds.
         #[property(name = "page-size", get, set = Self::set_page_size, explicit_notify)]
         pub page_size: Cell<u32>,
@@ -89,12 +96,19 @@ mod imp {
         // Whether a branch rewritten here may be force pushed, with a lease.
         #[property(name = "allow-force-push", get, set = Self::set_allow_force_push, explicit_notify)]
         pub allow_force_push: Cell<bool>,
+        #[property(name = "guide-seen", get, set = Self::set_guide_seen, explicit_notify)]
+        pub guide_seen: Cell<bool>,
         // The host the saved token belongs to; empty text is github.com. The token itself is in the Secret Service, never here.
         #[property(name = "github-host", get, set = Self::set_github_host, explicit_notify)]
         pub github_host: RefCell<String>,
         // The client ID of an OAuth app with the device flow on; empty hides the sign-in with the browser.
         #[property(name = "github-client-id", get, set = Self::set_github_client_id, explicit_notify)]
         pub github_client_id: RefCell<String>,
+        // The app icon variant and the look, by id; empty is the first of each (see `icon_variants` and `looks`).
+        #[property(name = "app-icon", get, set = Self::set_app_icon, explicit_notify)]
+        pub app_icon: RefCell<String>,
+        #[property(get, set = Self::set_look, explicit_notify)]
+        pub look: RefCell<String>,
         // Seconds between two asks for the pull requests; one of PULLS_REFRESH.
         #[property(name = "pulls-refresh", get, set = Self::set_pulls_refresh, explicit_notify)]
         pub pulls_refresh: Cell<u32>,
@@ -119,6 +133,9 @@ mod imp {
                 tags: Cell::new(defaults.tags),
                 stashes: Cell::new(defaults.stashes),
                 first_parent: Cell::new(defaults.first_parent),
+                collapse_runs: Cell::new(defaults.collapse_runs),
+                run_length: Cell::new(defaults.run_length),
+                date_headings: Cell::new(defaults.date_headings),
                 page_size: Cell::new(defaults.page_size),
                 file_view: Cell::new(defaults.file_view),
                 diff_layout: Cell::new(defaults.diff_layout),
@@ -129,9 +146,12 @@ mod imp {
                 commit_details: Cell::new(defaults.commit_details),
                 hide_merged: Cell::new(defaults.hide_merged),
                 allow_force_push: Cell::new(defaults.allow_force_push),
+                guide_seen: Cell::new(defaults.guide_seen),
                 pull_details: Cell::new(defaults.pull_details),
                 github_host: RefCell::default(),
                 github_client_id: RefCell::default(),
+                app_icon: RefCell::default(),
+                look: RefCell::default(),
                 pulls_refresh: Cell::new(defaults.pulls_refresh),
                 inbox_refresh: Cell::new(defaults.inbox_refresh),
                 path: RefCell::default(),
@@ -159,6 +179,22 @@ mod imp {
             if *self.github_host.borrow() != value {
                 self.github_host.replace(value);
                 self.obj().notify("github-host");
+            }
+        }
+
+        fn set_app_icon(&self, value: String) {
+            let value = value.trim().to_string();
+            if *self.app_icon.borrow() != value {
+                self.app_icon.replace(value);
+                self.obj().notify("app-icon");
+            }
+        }
+
+        fn set_look(&self, value: String) {
+            let value = value.trim().to_string();
+            if *self.look.borrow() != value {
+                self.look.replace(value);
+                self.obj().notify("look");
             }
         }
 
@@ -234,6 +270,18 @@ mod imp {
             self.assign(&self.first_parent, value, "first-parent");
         }
 
+        fn set_collapse_runs(&self, value: bool) {
+            self.assign(&self.collapse_runs, value, "collapse-runs");
+        }
+
+        fn set_run_length(&self, value: u32) {
+            self.assign(&self.run_length, clamp_run_length(i64::from(value)), "run-length");
+        }
+
+        fn set_date_headings(&self, value: bool) {
+            self.assign(&self.date_headings, value, "date-headings");
+        }
+
         fn set_pulls_refresh(&self, value: u32) {
             self.assign(&self.pulls_refresh, clamp_pulls_refresh(i64::from(value)), "pulls-refresh");
         }
@@ -264,6 +312,10 @@ mod imp {
 
         fn set_allow_force_push(&self, value: bool) {
             self.assign(&self.allow_force_push, value, "allow-force-push");
+        }
+
+        fn set_guide_seen(&self, value: bool) {
+            self.assign(&self.guide_seen, value, "guide-seen");
         }
 
         fn set_pull_details(&self, value: bool) {
@@ -308,6 +360,9 @@ impl Settings {
         settings.set_tags(prefs.tags);
         settings.set_stashes(prefs.stashes);
         settings.set_first_parent(prefs.first_parent);
+        settings.set_collapse_runs(prefs.collapse_runs);
+        settings.set_run_length(prefs.run_length);
+        settings.set_date_headings(prefs.date_headings);
         settings.set_page_size(prefs.page_size);
         settings.set_file_view(prefs.file_view);
         settings.set_diff_layout(prefs.diff_layout);
@@ -315,8 +370,11 @@ impl Settings {
         settings.set_pull_details(prefs.pull_details);
         settings.set_hide_merged(prefs.hide_merged);
         settings.set_allow_force_push(prefs.allow_force_push);
+        settings.set_guide_seen(prefs.guide_seen);
         settings.set_github_host(prefs.github_host);
         settings.set_github_client_id(prefs.github_client_id);
+        settings.set_app_icon(prefs.app_icon);
+        settings.set_look(prefs.look);
         settings.set_pulls_refresh(prefs.pulls_refresh);
         settings.set_inbox_refresh(prefs.inbox_refresh);
         let [added_light, removed_light, added_dark, removed_dark] = prefs.diff_colors;
@@ -347,6 +405,9 @@ impl Settings {
             tags: self.tags(),
             stashes: self.stashes(),
             first_parent: self.first_parent(),
+            collapse_runs: self.collapse_runs(),
+            run_length: self.run_length(),
+            date_headings: self.date_headings(),
             page_size: self.page_size(),
             file_view: self.file_view(),
             diff_layout: self.diff_layout(),
@@ -355,8 +416,11 @@ impl Settings {
             pull_details: self.pull_details(),
             hide_merged: self.hide_merged(),
             allow_force_push: self.allow_force_push(),
+            guide_seen: self.guide_seen(),
             github_host: self.github_host(),
             github_client_id: self.github_client_id(),
+            app_icon: self.app_icon(),
+            look: self.look(),
             pulls_refresh: self.pulls_refresh(),
             inbox_refresh: self.inbox_refresh(),
         };
@@ -394,6 +458,22 @@ impl Settings {
     /// What the graph reads: every branch, and the rest as set here.
     pub fn graph_filter(&self) -> GraphFilter {
         GraphFilter { branches: BranchFilter::All, remotes: self.remotes(), tags: self.tags(), stashes: self.stashes(), first_parent: self.first_parent() }
+    }
+
+    /// How the list draws the commits that were read.
+    pub fn list_options(&self) -> atlas_core::list_rows::ViewOptions {
+        atlas_core::list_rows::ViewOptions { collapse_runs: self.collapse_runs(), run_length: self.run_length() as usize, separators: self.date_headings() }
+    }
+
+    /// Calls `f` when a setting that changes how the list draws the commits is changed. Nothing is read again.
+    pub fn connect_list_changed(&self, f: impl Fn(&Self) + Clone + 'static) -> Vec<glib::SignalHandlerId> {
+        ["collapse-runs", "run-length", "date-headings"]
+            .into_iter()
+            .map(|name| {
+                let f = f.clone();
+                self.connect_notify_local(Some(name), move |settings, _| f(settings))
+            })
+            .collect()
     }
 
     /// Calls `f`, with the name of the setting, when a setting that changes what the graph reads is changed.
@@ -557,6 +637,42 @@ mod tests {
     }
 
     #[test]
+    fn the_guide_is_not_seen_at_first_and_is_remembered_once_it_was() {
+        let path = scratch("guide-seen");
+        let settings = Settings::open(&path);
+        assert!(!settings.guide_seen());
+        settings.set_guide_seen(true);
+        settings.save().expect("saved");
+        assert!(Settings::open(&path).guide_seen());
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn the_icon_and_the_look_start_empty_are_remembered_and_leave_no_key_when_empty_again() {
+        let path = scratch("appearance");
+        let settings = Settings::open(&path);
+        assert_eq!((settings.app_icon().as_str(), settings.look().as_str()), ("", ""));
+        let heard = Rc::new(Cell::new(0));
+        settings.connect_look_notify({
+            let heard = heard.clone();
+            move |_| heard.set(heard.get() + 1)
+        });
+        settings.set_look(" nord ");
+        settings.set_look("nord");
+        settings.set_app_icon("omarchy");
+        assert_eq!(heard.get(), 1, "the look was heard once, and the icon is another property");
+        settings.save().expect("saved");
+        let again = Settings::open(&path);
+        assert_eq!((again.app_icon().as_str(), again.look().as_str()), ("omarchy", "nord"));
+        settings.set_look("");
+        settings.set_app_icon("");
+        settings.save().expect("saved");
+        let text = std::fs::read_to_string(&path).expect("the file");
+        assert!(!text.contains("look") && !text.contains("app_icon"), "{text}");
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
     fn the_client_id_is_empty_at_first_trimmed_remembered_and_heard_once() {
         let path = scratch("github-client-id");
         let settings = Settings::open(&path);
@@ -607,6 +723,31 @@ mod tests {
         settings.set_stashes(false);
         settings.set_first_parent(true);
         assert_eq!(settings.graph_filter(), GraphFilter { branches: BranchFilter::All, remotes: false, tags: false, stashes: false, first_parent: true });
+    }
+
+    #[test]
+    fn the_list_settings_wake_the_list_listener_only_and_the_run_length_stays_in_range() {
+        let settings = Settings::open(&scratch("list"));
+        let (list, graph) = (Rc::new(Cell::new(0)), Rc::new(Cell::new(0)));
+        let _ids = settings.connect_list_changed({
+            let list = list.clone();
+            move |_| list.set(list.get() + 1)
+        });
+        let _more = settings.connect_graph_changed({
+            let graph = graph.clone();
+            move |_, _| graph.set(graph.get() + 1)
+        });
+        assert_eq!(settings.list_options(), atlas_core::list_rows::ViewOptions { collapse_runs: false, run_length: 2, separators: false });
+        settings.set_collapse_runs(true);
+        settings.set_collapse_runs(true);
+        settings.set_date_headings(true);
+        settings.set_run_length(5);
+        assert_eq!((list.get(), graph.get()), (3, 0), "a repeated value wakes nobody, and nothing is read again");
+        assert_eq!(settings.list_options(), atlas_core::list_rows::ViewOptions { collapse_runs: true, run_length: 5, separators: true });
+        settings.set_run_length(40);
+        assert_eq!(settings.run_length(), 9);
+        settings.set_run_length(0);
+        assert_eq!(settings.run_length(), 2);
     }
 
     #[test]

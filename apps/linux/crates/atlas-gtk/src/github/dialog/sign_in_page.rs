@@ -65,19 +65,19 @@ impl SignInPage {
         let spinner = gtk::Spinner::builder().spinning(true).build();
         let checking = gtk::Box::builder().spacing(8).visible(false).build();
         checking.append(&spinner);
-        checking.append(&gtk::Label::builder().label("Asking GitHub whose token this is…").css_classes(["dim-label"]).build());
+        checking.append(&gtk::Label::builder().label(format!("Asking {} whose token this is…", atlas_github::hosts::service())).css_classes(["dim-label"]).build());
         let submit = gtk::Button::builder().label("Sign in").halign(gtk::Align::End).css_classes(["suggested-action", "pill"]).sensitive(false).build();
         let browser_button = gtk::Button::builder().halign(gtk::Align::Center).css_classes(["pill"]).build();
         let asking = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).visible(false).build();
         asking.append(&gtk::Spinner::builder().spinning(true).build());
-        asking.append(&gtk::Label::builder().label("Asking GitHub for a code…").css_classes(["dim-label"]).build());
+        asking.append(&gtk::Label::builder().label(format!("Asking {} for a code…", atlas_github::hosts::service())).css_classes(["dim-label"]).build());
         let code_title = gtk::Label::builder().xalign(0.0).css_classes(["dim-label"]).build();
         let code_text = gtk::Label::builder().xalign(0.0).selectable(true).css_classes(["device-code"]).build();
         let wait = gtk::Box::builder().spacing(8).build();
         wait.append(&gtk::Spinner::builder().spinning(true).build());
         wait.append(&gtk::Label::builder().label("Waiting for you to approve it…").css_classes(["dim-label"]).build());
         let copy_code = gtk::Button::builder().label("Copy code").build();
-        let open_code = gtk::Button::builder().label("Open GitHub").build();
+        let open_code = gtk::Button::builder().label(format!("Open {}", atlas_github::hosts::service())).build();
         let cancel_code = gtk::Button::builder().label("Cancel").halign(gtk::Align::End).hexpand(true).build();
         let code_buttons = gtk::Box::builder().spacing(8).build();
         for button in [&copy_code, &open_code, &cancel_code] {

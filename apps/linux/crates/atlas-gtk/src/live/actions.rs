@@ -5,8 +5,12 @@ use std::rc::Rc;
 
 use atlas_core::operation::OperationKind;
 use atlas_core::operation_actions::{abort_operation, continue_operation};
+use atlas_core::health_actions::delete_branches;
+use atlas_core::health_model::DeleteItem;
 use atlas_core::ref_actions::RefAction;
-use atlas_core::worktree_actions::{commit, commit_message, stage, unstage};
+use atlas_core::reflog::UndoPlan;
+use atlas_core::reflog_actions::{apply_undo, restore};
+use atlas_core::worktree_actions::{DiscardTarget, commit, commit_message, discard, stage, unstage};
 use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
 
@@ -15,11 +19,18 @@ use crate::changes::Request;
 
 pub(super) enum Job {
     Stage(Request),
+    /// Files the person was asked about and said yes to.
+    Discard(Vec<DiscardTarget>),
     Commit { message: String, amend: bool },
     Continue(OperationKind),
     Abort(OperationKind),
     /// What a menu of a commit or of a ref asked for.
     Ref(RefAction),
+    /// From the Undo and reflog dialog, after the question was answered.
+    Undo(UndoPlan),
+    Restore(String),
+    /// From the Branch health dialog.
+    DeleteBranches(Vec<DeleteItem>),
 }
 
 impl Job {
@@ -27,22 +38,31 @@ impl Job {
         match self {
             Job::Stage(request) if request.stage => "Staging",
             Job::Stage(_) => "Unstaging",
+            Job::Discard(_) => "Discarding",
             Job::Commit { amend: true, .. } => "Amending",
             Job::Commit { .. } => "Committing",
             Job::Continue(_) => "Continuing",
             Job::Abort(_) => "Aborting",
             Job::Ref(action) => action.label(),
+            Job::Undo(_) => "Undoing",
+            Job::Restore(_) => "Restoring",
+            Job::DeleteBranches(_) => "Deleting branches",
         }
     }
 
-    fn run(&self, git: &Git) -> Result<(), ActionError> {
+    /// What is left to say when it worked: a note, or none.
+    fn run(&self, git: &Git) -> Result<Option<String>, ActionError> {
         match self {
-            Job::Stage(request) if request.stage => Ok(stage(git, &request.paths)?),
-            Job::Stage(request) => Ok(unstage(git, &request.paths)?),
-            Job::Commit { message, amend } => commit(git, message, *amend),
-            Job::Continue(kind) => continue_operation(git, *kind),
-            Job::Abort(kind) => abort_operation(git, *kind),
-            Job::Ref(action) => action.run(git),
+            Job::Stage(request) if request.stage => stage(git, &request.paths).map(|()| None).map_err(Into::into),
+            Job::Stage(request) => unstage(git, &request.paths).map(|()| None).map_err(Into::into),
+            Job::Discard(targets) => discard(git, targets).map(|()| None),
+            Job::Commit { message, amend } => commit(git, message, *amend).map(|()| None),
+            Job::Continue(kind) => continue_operation(git, *kind).map(|()| None),
+            Job::Abort(kind) => abort_operation(git, *kind).map(|()| None),
+            Job::Ref(action) => action.run(git).map(|()| action.done_note()),
+            Job::Undo(plan) => apply_undo(git, plan),
+            Job::Restore(hash) => restore(git, hash).map(|()| None),
+            Job::DeleteBranches(items) => Ok(Some(delete_branches(git, items).message)),
         }
     }
 }
@@ -79,7 +99,7 @@ pub(super) fn pump(live: &Rc<Live>) {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
         let committing = match &job {
             Job::Commit { message, .. } => Some(message.clone()),
-            Job::Stage(_) | Job::Continue(_) | Job::Abort(_) | Job::Ref(_) => None,
+            Job::Stage(_) | Job::Discard(_) | Job::Continue(_) | Job::Abort(_) | Job::Ref(_) | Job::Undo(_) | Job::Restore(_) | Job::DeleteBranches(_) => None,
         };
         // A menu of the graph or the sidebar runs while the Changes page, where the note is, is not shown: its failure is also said in a dialog.
         let noun = match &job {
@@ -90,9 +110,12 @@ pub(super) fn pump(live: &Rc<Live>) {
         live.working.set(false);
         let result = done.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly.")));
         match result {
-            Ok(()) => {
+            Ok(note) => {
                 if let Some(text) = committing {
                     commit_box.committed(&text);
+                }
+                if let Some(note) = note {
+                    live.ui.toast(&note);
                 }
             }
             // The window was closed.
@@ -108,6 +131,11 @@ pub(super) fn pump(live: &Rc<Live>) {
         }
         if live.jobs.borrow().is_empty() {
             commit_box.set_running(None);
+        }
+        // The Branch health list, when it is open, reads the branches again.
+        let refresh = live.health.borrow().clone();
+        if let Some(refresh) = refresh {
+            refresh();
         }
         reload(&live);
         pump(&live);

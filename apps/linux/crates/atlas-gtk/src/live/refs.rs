@@ -4,14 +4,17 @@
 use std::rc::Rc;
 
 use atlas_core::commit::short_hash;
-use atlas_core::ref_actions::{RefAction, ResetMode, branch_name_error, tag_name_error, unmerged_commits};
+use atlas_core::ref_actions::{RefAction, ResetMode, branch_name_error, delete_remote_question, rename_note, tag_name_error, unmerged_commits};
+use atlas_core::remote_actions::list_remotes;
 use atlas_core::remote_url::remote_commit_page;
+use atlas_core::worktree_actions::{DiscardTarget, discard_question};
 use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
 
 use super::Live;
 use super::actions::{Job, enqueue};
 use crate::pick::Pick;
+use crate::prompts;
 use crate::ref_prompts::{confirm, form};
 
 pub(super) fn pick(live: &Rc<Live>, pick: Pick) {
@@ -21,6 +24,17 @@ pub(super) fn pick(live: &Rc<Live>, pick: Pick) {
             && !live.cancel.is_cancelled()
         {
             enqueue(&live, Job::Ref(action));
+        }
+    });
+}
+
+/// Files the person asked to throw away: what is lost is said first, and nothing runs until they say yes.
+pub(super) fn discard(live: &Rc<Live>, targets: Vec<DiscardTarget>) {
+    let live = live.clone();
+    glib::spawn_future_local(async move {
+        let (heading, body) = discard_question(&targets);
+        if confirm(&live.ui, &heading, &body, "Discard", true).await && !live.cancel.is_cancelled() {
+            enqueue(&live, Job::Discard(targets));
         }
     });
 }
@@ -42,10 +56,14 @@ fn plural(count: usize, one: &str, many: &str) -> String {
 }
 
 // A name for a branch or a tag, asked again with git's own verdict until it is one or the user gives up.
-async fn named(live: &Rc<Live>, heading: &str, body: &str, verb: &str, fields: &[&str], check: fn(&Git, &str) -> Option<String>) -> Option<Vec<String>> {
+async fn named(live: &Rc<Live>, heading: &str, body: &str, verb: &str, fields: &[&str], initial: &[&str], check: fn(&Git, &str) -> Option<String>) -> Option<Vec<String>> {
     let mut error: Option<String> = None;
+    let mut initial: Vec<String> = initial.iter().map(|text| text.to_string()).collect();
     loop {
-        let values = form(&live.ui, heading, body, verb, fields, error.as_deref()).await?;
+        let start: Vec<&str> = initial.iter().map(String::as_str).collect();
+        let values = form(&live.ui, heading, body, verb, fields, &start, error.as_deref()).await?;
+        // What was typed is what comes back when the name has to be asked again.
+        initial = values.clone();
         let (root, cancel, name) = (live.root.clone(), live.cancel.clone(), values[0].clone());
         let problem = gio::spawn_blocking(move || check(&Git::new(root).with_cancel(cancel), &name)).await.ok()?;
         if live.cancel.is_cancelled() {
@@ -64,12 +82,12 @@ async fn ask(live: &Rc<Live>, pick: Pick) -> Option<RefAction> {
         Pick::Checkout { target, kind } => Some(RefAction::Checkout { target, kind }),
         Pick::CreateBranch { at } => {
             let body = format!("It starts at {} and is checked out.", short_hash(&at));
-            let values = named(live, "Create a branch", &body, "Create", &["Branch name"], branch_name_error).await?;
+            let values = named(live, "Create a branch", &body, "Create", &["Branch name"], &[], branch_name_error).await?;
             Some(RefAction::CreateBranch { name: values[0].trim().to_string(), from: at })
         }
         Pick::CreateTag { at } => {
             let body = format!("It points at {}. A message makes it an annotated tag.", short_hash(&at));
-            let values = named(live, "Create a tag", &body, "Create", &["Tag name", "Message (optional)"], tag_name_error).await?;
+            let values = named(live, "Create a tag", &body, "Create", &["Tag name", "Message (optional)"], &[], tag_name_error).await?;
             Some(RefAction::CreateTag { name: values[0].trim().to_string(), at, message: Some(values[1].clone()) })
         }
         Pick::Merge { target, name } => {
@@ -116,9 +134,40 @@ async fn ask(live: &Rc<Live>, pick: Pick) -> Option<RefAction> {
             };
             confirm(&live.ui, &format!("Delete {name}?"), &body, "Delete branch", true).await.then_some(RefAction::DeleteBranch { name })
         }
+        Pick::RenameBranch { name } => {
+            let (root, cancel, branch) = (live.root.clone(), live.cancel.clone(), name.clone());
+            let note = gio::spawn_blocking(move || rename_note(&Git::new(root).with_cancel(cancel), &branch)).await.ok().flatten();
+            let body = note.unwrap_or_else(|| format!("Choose a new name for {name}."));
+            let values = named(live, &format!("Rename {name}"), &body, "Rename", &["New name"], &[&name], branch_name_error).await?;
+            let to = values[0].trim().to_string();
+            // The name it had is no change: nothing runs.
+            (to != name).then_some(RefAction::RenameBranch { from: name, to })
+        }
+        Pick::DeleteRemoteBranch { remote, name } => {
+            let (heading, body) = delete_remote_question(&remote, &name);
+            confirm(&live.ui, &heading, &body, "Delete", true).await.then_some(RefAction::DeleteRemoteBranch { remote, name })
+        }
+        Pick::PushTag { name } => {
+            let (root, cancel) = (live.root.clone(), live.cancel.clone());
+            let remotes = gio::spawn_blocking(move || list_remotes(&Git::new(root).with_cancel(cancel))).await.ok()?;
+            let remote = match remotes.as_slice() {
+                [] => {
+                    live.ui.toast("This repository has no remote.");
+                    return None;
+                }
+                [only] => only.clone(),
+                _ => prompts::choose_remote(&live.ui, &format!("Push the tag {name}?"), "Which remote should get it?", "Push", &remotes).await?,
+            };
+            Some(RefAction::PushTag { remote, name })
+        }
         Pick::DeleteTag { name } => {
             let body = "Only the tag goes; the commit stays. A copy of the tag on a remote is not touched.";
             confirm(&live.ui, &format!("Delete the tag {name}?"), body, "Delete tag", true).await.then_some(RefAction::DeleteTag { name })
+        }
+        Pick::ApplyStash { hash } => Some(RefAction::ApplyStash { hash }),
+        Pick::PopStash { hash } => Some(RefAction::PopStash { hash }),
+        Pick::DropStash { hash, reference } => {
+            confirm(&live.ui, &format!("Drop {reference}?"), "The stashed changes are deleted.", "Drop", true).await.then_some(RefAction::DropStash { hash })
         }
         Pick::CompareRefs { base, target } => {
             compare_refs(live, base, target);
@@ -132,6 +181,22 @@ async fn ask(live: &Rc<Live>, pick: Pick) -> Option<RefAction> {
         Pick::CompareWithSelected { selected, hash } => {
             live.view.table.set_compare_selected(None);
             compare_refs(live, selected, hash);
+            None
+        }
+        Pick::PinCommit { hash, subject } => {
+            super::pins::pin(live, hash, subject);
+            None
+        }
+        Pick::UnpinCommit { hash } => {
+            super::pins::unpin(live, &hash);
+            None
+        }
+        Pick::EditPinNote { hash } => {
+            super::pins::edit_note(live, hash);
+            None
+        }
+        Pick::ToggleBranch { name } => {
+            super::pins::toggle_branch(live, &name);
             None
         }
         Pick::OpenOnRemote { hash } => {

@@ -191,6 +191,13 @@
 .convo-hunk-del { background: alpha(var(--destructive-bg-color), 0.2); }
 .convo-reply { padding: 8px 10px; border-top: 1px solid alpha(currentColor, 0.08); }
 .convo-merge-row { padding: 6px 12px; }
+.convo-merge-actions { padding: 8px 12px 10px 12px; border-top: 1px solid alpha(currentColor, 0.1); }
+.convo-status { font-size: 12px; }
+.convo-actions { margin-top: -6px; }
+.convo-action { min-height: 24px; padding: 0 8px; font-size: 12px; }
+.convo-thread-actions { padding: 2px 8px; border-top: 1px solid alpha(currentColor, 0.08); }
+.convo-compose .convo-input { background: transparent; font-size: 13px; }
+.convo-error { font-size: 12px; }
 /* The file of the pull request whose patch is open in the panel. */
 
 .merge-banner { padding: 10px; border-radius: 10px; }
@@ -198,3 +205,27 @@
 .merge-banner.warns { background: alpha(var(--warning-bg-color), 0.16); }
 .merge-banner.clean image { color: var(--success-color); }
 .merge-banner.warns image { color: var(--warning-color); }
+.reflog-now { font-size: 11px; padding: 1px 8px; border-radius: 99px; color: var(--accent-color); background: alpha(var(--accent-color), 0.14); }
+.dialog-row { padding: 4px 14px; min-height: 30px; border-bottom: 1px solid alpha(currentColor, 0.07); }
+.health-tag { font-size: 10.5px; font-weight: 600; padding: 0 7px; border-radius: 99px; background: alpha(currentColor, 0.14); }
+.graph-header .graph-chip { min-height: 22px; padding: 0 8px; }
+.graph-header .graph-chip label { font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.sidebar-row .eye { min-width: 22px; min-height: 22px; padding: 0; margin: 0; opacity: 0; }
+row:hover .sidebar-row .eye, .sidebar-row .eye.off, .sidebar-row .eye:focus-visible, .sidebar-row .eye:focus-within { opacity: 1; }
+.sidebar-row.branch-hidden label, .sidebar-row.branch-hidden image.row-icon { opacity: 0.5; }
+.graph-run { padding: 0 8px; min-height: 18px; border-radius: 9px; background: alpha(currentColor, 0.08); color: alpha(currentColor, 0.7); font-size: 11px; }
+.graph-sep { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: alpha(currentColor, 0.55); }
+.graph-sep-count { padding: 0 6px; border-radius: 9px; background: alpha(currentColor, 0.08); color: alpha(currentColor, 0.55); font-size: 11px; }
+
+.guide-dot { min-width: 8px; min-height: 8px; border-radius: 99px; background-color: currentColor; opacity: 0.25; }
+.guide-dot.on { opacity: 1; background-color: var(--accent-bg-color); }
+
+.notch-strip { min-height: 34px; padding: 0 12px; border-radius: 8px; background: alpha(var(--window-fg-color), 0.07); border: 1px solid alpha(var(--window-fg-color), 0.12); }
+.notch-pill { min-height: 22px; padding: 0 9px; border-radius: 99px; background: alpha(var(--window-fg-color), 0.06); border: 1px solid alpha(var(--window-fg-color), 0.16); }
+.notch-pill.alert { border-color: alpha(var(--destructive-color), 0.5); }
+.notch-count { font-size: 12px; font-weight: 700; }
+.notch-banner { padding: 8px 12px; border-radius: 10px; background: var(--popover-bg-color); border: 1px solid alpha(var(--window-fg-color), 0.12); }
+.tint-alert { color: var(--destructive-color); }
+.tint-running { color: var(--warning-color); }
+.tint-info { color: var(--accent-color); }
+.tint-success { color: var(--success-color); }
