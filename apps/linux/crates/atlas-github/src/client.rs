@@ -7,10 +7,11 @@ use atlas_core::CancelToken;
 use serde_json::{Value, json};
 
 use crate::endpoints::Endpoints;
-use crate::error::{GitHubError, SECONDARY_LIMIT_WAIT, mentions_saml, rate_limit_wait};
+use crate::error::{GitHubError, SECONDARY_LIMIT_WAIT, mentions_saml, rate_limit_wait, refusal_text};
 use crate::graphql::{GraphqlResponse, read_graphql};
 use crate::rest::{RestPage, next_link};
 use crate::transport::{Request, Response, Transport, TransportError};
+use crate::hosts::service;
 
 const MAX_ATTEMPTS: u32 = 3;
 const BASE_BACKOFF: f64 = 1.0;
@@ -137,11 +138,11 @@ impl Client {
             401 => GitHubError::Rejected,
             403 if result.headers.contains_key("x-github-sso") || mentions_saml(&text) => GitHubError::Saml,
             403 | 429 => match rate_limit_wait(&result.headers, self.now()) {
-                None if result.status == 403 => GitHubError::Api("GitHub denied access (403)".into()),
+                None if result.status == 403 => GitHubError::Api(format!("{} denied access (403)", service())),
                 wait => GitHubError::RateLimited { retry_at: self.after(wait.unwrap_or(SECONDARY_LIMIT_WAIT)) },
             },
-            500.. => GitHubError::Network(format!("GitHub is unavailable ({})", result.status)),
-            status => GitHubError::Api(format!("GitHub returned {status}")),
+            500.. => GitHubError::Network(format!("{} is unavailable ({})", service(), result.status)),
+            status => GitHubError::Api(format!("{} returned {status}", service())),
         }
     }
 
@@ -186,14 +187,23 @@ impl Client {
             403 | 429 => {
                 let wait = rate_limit_wait(&result.headers, self.now());
                 if wait.is_none() && result.status == 403 {
-                    return Err(GitHubError::Api("GitHub denied access (403)".into()));
+                    return Err(GitHubError::Api(format!("{} denied access (403)", service())));
                 }
                 let wait = wait.unwrap_or(SECONDARY_LIMIT_WAIT);
                 let error = GitHubError::RateLimited { retry_at: self.after(wait) };
                 if wait > MAX_WAIT { Err(error) } else { Ok(Attempt::Retry(wait, error)) }
             }
-            500.. => Ok(Attempt::Retry(backoff, GitHubError::Network(format!("GitHub is unavailable ({})", result.status)))),
-            status => Err(GitHubError::Api(format!("GitHub returned {status}"))),
+            500.. => Ok(Attempt::Retry(backoff, GitHubError::Network(format!("{} is unavailable ({})", service(), result.status)))),
+            status => Err(GitHubError::Api(format!("{} returned {status}", service()))),
+        }
+    }
+
+    /// A write, tried once: a repeat after a lost answer could post a comment twice. A refusal comes back as GitHub's own sentence.
+    pub fn graphql_write(&self, query: &str, variables: Value) -> Result<GraphqlResponse, GitHubError> {
+        let body = json!({"query": query, "variables": variables}).to_string().into_bytes();
+        match self.graphql_attempt(&body, 1)? {
+            Attempt::Done(response) => Ok(response),
+            Attempt::Retry(_, error) => Err(error),
         }
     }
 
@@ -210,7 +220,7 @@ impl Client {
             return Err(self.failure(&result));
         }
         let Ok(body) = serde_json::from_slice(&result.body) else {
-            return Err(GitHubError::Api("GitHub returned an unreadable response".into()));
+            return Err(GitHubError::Api(format!("{} returned an unreadable response", service())));
         };
         let next = next_link(result.headers.get("link").map(String::as_str));
         Ok(RestPage { body, headers: result.headers, next, not_modified: false })
@@ -220,5 +230,19 @@ impl Client {
         let request = self.request(url, method, "application/vnd.github+json", body.map(|body| body.to_string().into_bytes()), None)?;
         let result = self.send(&request)?;
         if (200..300).contains(&result.status) { Ok(()) } else { Err(self.failure(&result)) }
+    }
+
+    /// A write that returns what GitHub answered (`Null` for nothing), tried once. A refusal carries GitHub's own sentence, such as
+    /// "Pull Request is not mergeable", since that is what says why.
+    pub fn rest_write(&self, method: &str, url: &str, body: Option<&Value>) -> Result<Value, GitHubError> {
+        let request = self.request(url, method, "application/vnd.github+json", body.map(|body| body.to_string().into_bytes()), None)?;
+        let result = self.send(&request)?;
+        if (200..300).contains(&result.status) {
+            return Ok(serde_json::from_slice(&result.body).unwrap_or(Value::Null));
+        }
+        Err(match self.failure(&result) {
+            GitHubError::Api(plain) => refusal_text(result.status, &result.body).map_or(GitHubError::Api(plain), GitHubError::Api),
+            other => other,
+        })
     }
 }

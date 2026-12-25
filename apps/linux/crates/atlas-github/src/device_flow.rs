@@ -11,6 +11,7 @@ use serde_json::Value;
 use crate::endpoints::Endpoints;
 use crate::json::Lenient;
 use crate::transport::{Request, Transport, TransportError};
+use crate::hosts::service;
 
 /// The scopes the app reads with, as for a classic token.
 pub const SCOPE: &str = "repo read:org";
@@ -39,9 +40,9 @@ pub enum DeviceFlowError {
 impl DeviceFlowError {
     pub fn message(&self) -> String {
         match self {
-            Self::NotEnabled => "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on GitHub.".into(),
+            Self::NotEnabled => format!("Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on {}.", service()),
             Self::Expired => "The code expired before it was approved. Start again.".into(),
-            Self::Denied => "The sign-in was cancelled on GitHub.".into(),
+            Self::Denied => format!("The sign-in was cancelled on {}.", service()),
             Self::Failed(text) => text.clone(),
             Self::Cancelled => "The sign-in was cancelled.".into(),
         }
@@ -81,7 +82,7 @@ impl DeviceFlow<'_> {
         check(&body)?;
         let text = |key: &str| body[key].text().map(str::to_string).filter(|text| !text.is_empty());
         let (Some(device_code), Some(user_code), Some(verification_url)) = (text("device_code"), text("user_code"), text("verification_uri")) else {
-            return Err(DeviceFlowError::Failed("GitHub did not return a sign-in code".into()));
+            return Err(DeviceFlowError::Failed(format!("{} did not return a sign-in code", service())));
         };
         let seconds = |key: &str, otherwise: u64| body[key].int().filter(|seconds| *seconds > 0).map_or(otherwise, |seconds| seconds as u64);
         Ok(DeviceCode { device_code, user_code, verification_url, interval: seconds("interval", 5), expires_in: seconds("expires_in", 900) })
@@ -116,7 +117,7 @@ impl DeviceFlow<'_> {
                 _ => {}
             }
             check(&body)?;
-            return Err(DeviceFlowError::Failed("GitHub returned no token".into()));
+            return Err(DeviceFlowError::Failed(format!("{} returned no token", service())));
         }
         Err(DeviceFlowError::Expired)
     }
@@ -142,7 +143,7 @@ impl DeviceFlow<'_> {
         };
         match serde_json::from_slice::<Value>(&response.body) {
             Ok(body) if body.is_object() => Ok(body),
-            _ => Err(DeviceFlowError::Failed(format!("GitHub returned {}", response.status))),
+            _ => Err(DeviceFlowError::Failed(format!("{} returned {}", service(), response.status))),
         }
     }
 }

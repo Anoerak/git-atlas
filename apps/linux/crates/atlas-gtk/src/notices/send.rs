@@ -22,7 +22,7 @@ pub fn deliver(app: &adw::Application, plan: &Plan) {
     }
     note.set_default_action_and_target_value("app.notice", Some(&plan.open.encode().to_variant()));
     for action in &plan.actions {
-        note.add_button_with_target_value(action.title, "app.notice", Some(&action.target.encode().to_variant()));
+        note.add_button_with_target_value(&action.title, "app.notice", Some(&action.target.encode().to_variant()));
     }
     // The same id replaces the notice that is still shown, so a stop that repeats is one banner.
     app.send_notification(Some(&plan.id), &note);

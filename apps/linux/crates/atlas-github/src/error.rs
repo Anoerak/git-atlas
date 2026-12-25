@@ -1,6 +1,7 @@
 use std::fmt;
 
 use crate::transport::Headers;
+use crate::hosts::service;
 
 /// What a wait of "retry after" counts when GitHub gave no time: its secondary limit asks for a minute.
 pub const SECONDARY_LIMIT_WAIT: f64 = 60.0;
@@ -21,10 +22,10 @@ pub enum GitHubError {
 impl GitHubError {
     pub fn message(&self) -> String {
         match self {
-            Self::NotSignedIn => "Not signed in to GitHub".into(),
-            Self::Rejected => "GitHub rejected the sign-in token".into(),
-            Self::Saml => "GitHub refused the token because of SAML single sign-on".into(),
-            Self::RateLimited { .. } => "GitHub rate limit reached".into(),
+            Self::NotSignedIn => format!("Not signed in to {}", service()),
+            Self::Rejected => format!("{} rejected the sign-in token", service()),
+            Self::Saml => format!("{} refused the token because of SAML single sign-on", service()),
+            Self::RateLimited { .. } => format!("{} rate limit reached", service()),
             Self::Network(text) | Self::Api(text) => text.clone(),
             Self::Cancelled => "The request was cancelled".into(),
         }
@@ -49,6 +50,25 @@ pub fn rate_limit_wait(headers: &Headers, now: i64) -> Option<f64> {
         return Some((reset - now as f64).max(0.0));
     }
     None
+}
+
+/// What GitHub says in the body of a refusal: its `message` and the first of its `errors`, on one line and cut at 300 characters,
+/// with the status. `None` when the body says nothing readable.
+pub fn refusal_text(status: u16, body: &[u8]) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let said = |item: &serde_json::Value| item.as_str().or_else(|| item["message"].as_str()).map(str::to_string);
+    let message = said(&value["message"])?;
+    let detail = value["errors"].as_array().and_then(|errors| errors.iter().find_map(said)).filter(|detail| *detail != message);
+    let line = match detail {
+        Some(detail) => format!("{message}: {detail}"),
+        None => message,
+    };
+    let clean: String = line.chars().map(|c| if c.is_control() { ' ' } else { c }).collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ");
+    if clean.is_empty() {
+        return None;
+    }
+    let cut: String = clean.chars().take(300).collect();
+    Some(if cut.len() < clean.len() { format!("{cut}… ({status})") } else { format!("{cut} ({status})") })
 }
 
 /// The word SAML on its own, in any case, as the extension's `\bSAML\b` finds it.
@@ -78,6 +98,22 @@ mod tests {
         assert_eq!(rate_limit_wait(&headers(&[("x-ratelimit-remaining", "4"), ("x-ratelimit-reset", "600")]), 100), None);
         assert_eq!(rate_limit_wait(&headers(&[("x-ratelimit-remaining", "0")]), 100), None);
         assert_eq!(rate_limit_wait(&headers(&[]), 100), None);
+    }
+
+    #[test]
+    fn a_refusal_reads_as_githubs_sentence_with_its_status() {
+        assert_eq!(refusal_text(405, br#"{"message":"Pull Request is not mergeable"}"#).as_deref(), Some("Pull Request is not mergeable (405)"));
+        assert_eq!(
+            refusal_text(422, br#"{"message":"Validation Failed","errors":[{"resource":"PullRequest","code":"custom","message":"A pull request already exists"}]}"#).as_deref(),
+            Some("Validation Failed: A pull request already exists (422)")
+        );
+        assert_eq!(refusal_text(422, br#"{"message":"Validation Failed","errors":["No commits between a and b"]}"#).as_deref(), Some("Validation Failed: No commits between a and b (422)"));
+        assert_eq!(refusal_text(404, b"<html>"), None);
+        assert_eq!(refusal_text(404, br#"{"documentation_url":"x"}"#), None);
+        assert_eq!(refusal_text(403, "{\"message\":\"line\\none\\ttwo\"}".as_bytes()).as_deref(), Some("line one two (403)"));
+        let long = format!(r#"{{"message":"{}"}}"#, "x".repeat(400));
+        let text = refusal_text(422, long.as_bytes()).unwrap();
+        assert!(text.ends_with("… (422)") && text.chars().count() < 320, "{text}");
     }
 
     #[test]

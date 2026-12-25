@@ -3,6 +3,7 @@ use crate::error::GitHubError;
 use crate::json::Lenient;
 use crate::sso::sso_authorize_url;
 use crate::time::{days_from_civil, days_in_month};
+use crate::hosts::service;
 
 /// What GitHub says about a token: whose it is, what it may do and when it stops working.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,7 +54,7 @@ pub fn parse_token_expiry(text: &str) -> Option<i64> {
 pub fn check_token(client: &Client) -> Result<TokenInfo, GitHubError> {
     let page = client.rest_get(&client.resolve("/user"), None)?;
     let Some(login) = page.body["login"].text() else {
-        return Err(GitHubError::Api("GitHub did not say who the token belongs to".into()));
+        return Err(GitHubError::Api(format!("{} did not say who the token belongs to", service())));
     };
     let header = |name: &str| page.headers.get(name).map(String::as_str);
     Ok(TokenInfo {
