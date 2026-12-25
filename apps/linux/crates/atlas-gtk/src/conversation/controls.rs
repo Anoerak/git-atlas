@@ -8,7 +8,7 @@ use gtk::prelude::*;
 
 use super::form::{Form, text_area, text_of};
 use super::writes::Writes;
-use super::{edit_dialog, labels_dialog, merge_dialog, reviewers_dialog};
+use super::{assignees_dialog, edit_dialog, labels_dialog, merge_dialog, milestone_dialog, projects_dialog, reviewers_dialog};
 
 fn flat(label: &str, tip: &str) -> gtk::Button {
     gtk::Button::builder().label(label).tooltip_text(tip).css_classes(["flat", "convo-action"]).build()
@@ -28,6 +28,20 @@ pub fn action_row(writes: &Writes, conversation: &PullConversation, actions: &Pu
         let (writes_in, actions_in, current) = (writes.clone(), actions.clone(), conversation.labels.clone());
         labels.connect_clicked(move |_| labels_dialog::open(&writes_in, &current, &actions_in));
         row.append(&labels);
+    }
+    if actions.can_triage() {
+        let assignees = flat("Assignees", "Assign or unassign people");
+        let (writes_in, actions_in) = (writes.clone(), actions.clone());
+        assignees.connect_clicked(move |_| assignees_dialog::open(&writes_in, &actions_in));
+        row.append(&assignees);
+        let milestone = flat("Milestone", "Set or clear the milestone");
+        let (writes_in, actions_in) = (writes.clone(), actions.clone());
+        milestone.connect_clicked(move |_| milestone_dialog::open(&writes_in, &actions_in));
+        row.append(&milestone);
+        let projects = flat("Projects", "Add it to a project, or take it out of one");
+        let writes_in = writes.clone();
+        projects.connect_clicked(move |_| projects_dialog::open(&writes_in));
+        row.append(&projects);
     }
     if actions.is_open() && actions.permission.can_write() {
         let reviewers = flat("Reviewers", "Ask someone to review, or take a request back");

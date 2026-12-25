@@ -163,6 +163,7 @@ pub fn entries(view: &View) -> Vec<Entry> {
     if !view.pull_items.is_empty() || !view.thread_items.is_empty() {
         all.push(Entry::separator(7));
     }
+    all.push(leaf(8, if view.quiet { "End the quiet hour" } else { "Quiet for 1 hour" }, Run::Action("quiet-hour")));
     all.push(leaf(5, "Settings", Run::Action("open-settings")));
     all.push(leaf(6, "Quit Git Atlas", Run::Action("quit")));
     all

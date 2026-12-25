@@ -42,6 +42,30 @@ pub fn choose(ctx: &Ctx, ui: &Ui) {
     });
 }
 
+/// Asks for a folder that holds repositories (three levels down are searched), opens each one found in `ui` and says how many were new.
+pub fn scan(ctx: &Ctx, ui: &Ui) {
+    let dialog = gtk::FileDialog::builder().title("Scan a folder for repositories").accept_label("Scan").build();
+    let (ctx, ui) = (ctx.clone(), ui.clone());
+    dialog.clone().select_folder(Some(&ui.window.clone()), gio::Cancellable::NONE, move |result| {
+        let Some(folder) = result.ok().and_then(|file| file.path()) else { return };
+        glib::spawn_future_local(async move {
+            let there = folder.clone();
+            let found = gio::spawn_blocking(move || atlas_core::find_repositories::find_repositories(&there, atlas_core::find_repositories::SCAN_DEPTH)).await.unwrap_or_default();
+            let name = folder.file_name().map_or_else(|| folder.display().to_string(), |name| name.to_string_lossy().into_owned());
+            if found.is_empty() {
+                return ui.toast(&format!("No repository found under {name}."));
+            }
+            let fresh = found.iter().filter(|path| ctx.registry.find(&canonical(path)).is_none()).count();
+            for path in &found {
+                open(&ctx, path, Some(ui.clone()));
+            }
+            // The first one found is the one shown: each open shows the repository it opens.
+            ui.select(&canonical(&found[0]));
+            ui.toast(&format!("Found {}, {fresh} new.", found.len()));
+        });
+    });
+}
+
 /// Takes a repository out of the window and out of the list that is kept for the next start. The folder itself is not touched.
 pub fn remove(ctx: &Ctx, ui: &Ui, path: &Path) {
     ctx.registry.remove(path);

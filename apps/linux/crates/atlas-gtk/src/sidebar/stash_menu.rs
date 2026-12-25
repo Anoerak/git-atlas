@@ -7,6 +7,7 @@ use gtk::glib;
 use gtk::prelude::*;
 
 use crate::menu::{self, Item, Sections};
+use crate::i18n::tr;
 use crate::pick::Pick;
 
 pub fn sections(stash: &StashRecord, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)>) -> Sections {
@@ -17,15 +18,15 @@ pub fn sections(stash: &StashRecord, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)
     let hash = stash.hash.clone();
     let copy = {
         let (parent, text): (glib::WeakRef<gtk::Widget>, String) = (parent.downgrade(), stash.reference.clone());
-        Item::new("Copy Name", move || {
+        Item::new(tr("Copy Name"), move || {
             if let Some(parent) = parent.upgrade() {
                 menu::copy(&parent, &text);
             }
         })
     };
     vec![
-        vec![item("Apply Stash", Pick::ApplyStash { hash: hash.clone() }).into(), item("Pop Stash", Pick::PopStash { hash: hash.clone() }).into()],
-        vec![item("Drop Stash…", Pick::DropStash { hash, reference: stash.reference.clone() }).into()],
+        vec![item(&tr("Apply Stash"), Pick::ApplyStash { hash: hash.clone() }).into(), item(&tr("Pop Stash"), Pick::PopStash { hash: hash.clone() }).into()],
+        vec![item(&tr("Drop Stash…"), Pick::DropStash { hash, reference: stash.reference.clone() }).into()],
         vec![copy.into()],
     ]
 }

@@ -77,6 +77,7 @@ pub struct PullConversation {
     pub description_html: String,
     pub labels: Vec<PullLabel>,
     pub assignees: Vec<String>,
+    pub milestone: Option<String>,
     /// GitHub's mergeStateStatus: CLEAN, BEHIND, BLOCKED, DIRTY, DRAFT, HAS_HOOKS, UNSTABLE or UNKNOWN.
     pub merge_status: String,
     pub comments: Vec<ConversationComment>,
@@ -98,6 +99,7 @@ query ($owner: String!, $name: String!, $number: Int!) {
       commits { totalCount }
       labels(first: 20) { nodes { name color } }
       assignees(first: 10) { nodes { login } }
+      milestone { title }
       comments(first: 50) { totalCount nodes { id bodyHTML createdAt url authorAssociation author { login avatarUrl } } }
       reviews(first: 50) { totalCount nodes { id state bodyHTML submittedAt url author { login avatarUrl } } }
       reviewThreads(first: 30) { totalCount nodes { id isResolved isOutdated path line
@@ -205,6 +207,7 @@ pub fn map_pull_conversation(node: &Value, repo: &str) -> Option<PullConversatio
         description_html: text(node, "bodyHTML"),
         labels: node["labels"]["nodes"].items().iter().filter_map(label).collect(),
         assignees: node["assignees"]["nodes"].items().iter().filter_map(|who| who["login"].text().map(str::to_string)).collect(),
+        milestone: node["milestone"]["title"].text().filter(|title| !title.is_empty()).map(str::to_string),
         merge_status: node["mergeStateStatus"].text().unwrap_or("UNKNOWN").to_string(),
         comments: node["comments"]["nodes"].items().iter().filter_map(comment).collect(),
         comment_count: total(&node["comments"]),

@@ -195,6 +195,11 @@
 .convo-status { font-size: 12px; }
 .convo-actions { margin-top: -6px; }
 .convo-action { min-height: 24px; padding: 0 8px; font-size: 12px; }
+.convo-pick { min-height: 22px; padding: 0 10px; border-radius: 11px; font-size: 12px; border: 1px solid alpha(currentColor, 0.2); }
+.convo-pick:checked { background: alpha(var(--accent-bg-color), 0.25); border-color: var(--accent-bg-color); }
+.convo-footer { margin-top: 4px; }
+.convo-reaction { min-height: 22px; min-width: 0; padding: 0 6px; font-size: 12px; border-radius: 11px; }
+.convo-reaction-mine { background: alpha(var(--accent-bg-color), 0.18); }
 .convo-thread-actions { padding: 2px 8px; border-top: 1px solid alpha(currentColor, 0.08); }
 .convo-compose .convo-input { background: transparent; font-size: 13px; }
 .convo-error { font-size: 12px; }

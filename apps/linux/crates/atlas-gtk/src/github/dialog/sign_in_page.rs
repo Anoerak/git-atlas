@@ -152,7 +152,7 @@ impl SignInPage {
             let weak = weak.clone();
             move |_| {
                 if let Some(page) = upgraded(&weak) {
-                    open_uri(&Endpoints::new(&typed(&page.0.host), None).new_token_page());
+                    open_uri(&Endpoints::new(&typed(&page.0.host), None).new_token_page_for(crate::settings::shared().github_projects()));
                 }
             }
         });

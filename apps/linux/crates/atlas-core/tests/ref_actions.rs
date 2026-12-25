@@ -354,3 +354,32 @@ fn the_new_menu_actions_run_through_the_enum_and_say_what_they_did() {
     assert_eq!(rename.done_note(), None);
     assert_eq!(RefAction::DeleteTag { name: "x".into() }.done_note(), None);
 }
+
+#[test]
+fn a_rebase_replays_the_branch_on_top_of_the_target_and_stops_on_a_conflict_to_be_continued() {
+    let repo = forked();
+    repo.sh(&["checkout", "-q", "topic"]);
+    let main = repo.sh(&["rev-parse", "main"]).trim().to_string();
+    atlas_core::ref_actions::rebase(&repo.git(), "main").unwrap();
+    assert_eq!(repo.sh(&["rev-parse", "HEAD^"]).trim(), main, "the branch sits on main now");
+    assert!(repo.path.join("t.txt").exists() && repo.path.join("b.txt").exists());
+
+    let clash = conflicting();
+    clash.sh(&["checkout", "-q", "topic"]);
+    let said = refused(atlas_core::ref_actions::rebase(&clash.git(), "main"));
+    assert!(said.starts_with("Rebase stopped on conflicts"), "{said}");
+    assert_eq!(read_operation(&clash.git()), Some(OperationKind::Rebase));
+    assert!(refused(atlas_core::ref_actions::rebase(&clash.git(), "main")).contains("in progress"));
+}
+
+#[test]
+fn a_rebase_needs_a_branch_and_a_clean_tree() {
+    let repo = forked();
+    repo.sh(&["checkout", "-q", "topic"]);
+    repo.write("t.txt", "changed\n");
+    let said = refused(atlas_core::ref_actions::rebase(&repo.git(), "main"));
+    assert!(said.contains("clean working tree"), "{said}");
+    repo.sh(&["checkout", "-q", "--", "t.txt"]);
+    repo.sh(&["checkout", "-q", "--detach"]);
+    assert!(refused(atlas_core::ref_actions::rebase(&repo.git(), "main")).contains("Check out a branch"));
+}

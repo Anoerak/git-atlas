@@ -28,6 +28,8 @@ pub struct ThreadItem {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct View {
+    // A quiet hour is on: the menu offers to end it instead of starting it.
+    pub quiet: bool,
     pub attention: bool,
     pub tooltip: String,
     pub pulls: String,
@@ -96,6 +98,7 @@ fn thread_items(feed: &Feed) -> Vec<ThreadItem> {
 impl View {
     pub fn nothing() -> Self {
         Self {
+            quiet: false,
             attention: false,
             tooltip: "Nothing needs you".into(),
             pulls: "Pull requests".into(),
@@ -130,6 +133,7 @@ impl View {
             if parts.is_empty() { head } else { format!("{head}: {}", parts.join(", ")) }
         };
         Self {
+            quiet: false,
             attention: needs.total > 0 || alert,
             tooltip,
             pulls: if needs.total > 0 { format!("Pull requests ({} need you)", needs.total) } else { "Pull requests".into() },

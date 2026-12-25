@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use gtk::glib;
 
 use super::Look;
+use crate::i18n::n_;
 use crate::theme::{Sheets, Source};
 
 // A look is a few dozen lines: a file far past that is not one, and is left unread.
@@ -52,7 +53,7 @@ pub fn read_look(dir: &Path) -> Option<Look> {
     Some(Look {
         id: format!("{PREFIX}{folder_name}"),
         name: name.unwrap_or(folder_name),
-        about: about.unwrap_or_else(|| "Your own look".into()),
+        about: about.unwrap_or_else(|| n_("Your own look").into()),
         source,
         sheets,
     })

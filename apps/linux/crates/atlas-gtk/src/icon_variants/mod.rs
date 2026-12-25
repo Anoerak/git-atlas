@@ -2,6 +2,8 @@
 //! attention is the same with an amber dot, made here. The launcher, the window and the tray read the icon by its name from the icon
 //! theme, so choosing a variant writes the two files under that name in the user's icon folder, which comes before any system one.
 
+use crate::i18n::n_;
+
 mod install;
 
 pub use install::{apply, preview, preview_attention};
@@ -58,8 +60,8 @@ const AMBER: &str = "#f5a623";
 pub const ALL: [Variant; 7] = [
     Variant {
         id: DEFAULT,
-        name: "Default",
-        about: "Dark tile, blue and teal lines",
+        name: n_("Default"),
+        about: n_("Dark tile, blue and teal lines"),
         app: include_str!("../../../../data/dev.gitatlas.GitAtlas.svg"),
         attention: Some(include_str!("../../../../data/dev.gitatlas.GitAtlas-attention.svg")),
         ring: "#0d1118",
@@ -67,7 +69,7 @@ pub const ALL: [Variant; 7] = [
     Variant {
         id: "omarchy",
         name: "Omarchy",
-        about: "Flat, in the colours of the current Omarchy theme",
+        about: n_("Flat, in the colours of the current Omarchy theme"),
         app: include_str!("../../icons/variants/omarchy.svg"),
         attention: None,
         ring: "@bg@",
@@ -75,7 +77,7 @@ pub const ALL: [Variant; 7] = [
     Variant {
         id: "gnome",
         name: "GNOME",
-        about: "Adwaita blue tile, white lines",
+        about: n_("Adwaita blue tile, white lines"),
         app: include_str!("../../icons/variants/gnome.svg"),
         attention: None,
         ring: "#5295e6",
@@ -84,7 +86,7 @@ pub const ALL: [Variant; 7] = [
     Variant {
         id: "fedora",
         name: "Fedora",
-        about: "Blue tile in the colours of the Fedora logo, white lines",
+        about: n_("Blue tile in the colours of the Fedora logo, white lines"),
         app: include_str!("../../icons/variants/fedora.svg"),
         attention: None,
         ring: "#3864a5",
@@ -92,7 +94,7 @@ pub const ALL: [Variant; 7] = [
     Variant {
         id: "bazzite",
         name: "Bazzite",
-        about: "Blue to violet tile in the colours of the Bazzite logo, white lines",
+        about: n_("Blue to violet tile in the colours of the Bazzite logo, white lines"),
         app: include_str!("../../icons/variants/bazzite.svg"),
         attention: None,
         ring: "#6b31d6",
@@ -100,15 +102,15 @@ pub const ALL: [Variant; 7] = [
     Variant {
         id: "windows",
         name: "Windows",
-        about: "Light tile with a thin edge, lines in Fluent blues",
+        about: n_("Light tile with a thin edge, lines in Fluent blues"),
         app: include_str!("../../icons/variants/windows.svg"),
         attention: None,
         ring: "#f7f8fa",
     },
     Variant {
         id: "mono",
-        name: "Mono",
-        about: "Graphite tile, one light colour",
+        name: n_("Mono"),
+        about: n_("Graphite tile, one light colour"),
         app: include_str!("../../icons/variants/mono.svg"),
         attention: None,
         ring: "#2b2b2b",

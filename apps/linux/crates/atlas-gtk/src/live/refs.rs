@@ -195,8 +195,32 @@ async fn ask(live: &Rc<Live>, pick: Pick) -> Option<RefAction> {
             super::pins::edit_note(live, hash);
             None
         }
+        Pick::OpenPullRequest { name } => {
+            super::open_pull::start(live, Some(name));
+            None
+        }
         Pick::ToggleBranch { name } => {
             super::pins::toggle_branch(live, &name);
+            None
+        }
+        Pick::Rebase { onto, name } => {
+            let body = format!("{into} is replayed on top of {name}: its commits are copied and the old ones leave the branch. If both sides changed the same lines it stops, and you resolve it in the Changes page. Commits that were already pushed need a force push afterwards.");
+            confirm(&live.ui, &format!("Rebase {into} onto {name}?"), &body, "Rebase", false).await.then_some(RefAction::Rebase { onto })
+        }
+        Pick::MoveBranchHere { branch, hash } => {
+            super::move_dialog::start(live, branch, hash);
+            None
+        }
+        Pick::PickOnto { hash, target } => {
+            super::pick_dialog::start(live, hash, target);
+            None
+        }
+        Pick::WhereWent { hash } => {
+            super::where_dialog::start(live, hash);
+            None
+        }
+        Pick::ReleaseNotes { from } => {
+            super::notes_dialog::start(live, from);
             None
         }
         Pick::OpenOnRemote { hash } => {

@@ -4,6 +4,7 @@
 
 use adw::prelude::*;
 
+use crate::i18n::{tr, tr_nf};
 use crate::icons;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -72,18 +73,14 @@ pub struct RemoteBar {
     push: Part,
 }
 
-fn plural(count: u32, one: &str, many: &str) -> String {
-    format!("{count} {}", if count == 1 { one } else { many })
-}
-
 impl RemoteBar {
     pub fn new() -> Self {
-        let (fetch, pull, push) = (Part::new(icons::FETCH, "Fetch", "win.fetch"), Part::new(icons::PULL, "Pull", "win.pull"), Part::new(icons::PUSH, "Push", "win.push"));
+        let (fetch, pull, push) = (Part::new(icons::FETCH, &tr("Fetch"), "win.fetch"), Part::new(icons::PULL, &tr("Pull"), "win.pull"), Part::new(icons::PUSH, &tr("Push"), "win.push"));
         let root = gtk::Box::builder().css_classes(["linked"]).visible(false).build();
         for part in [&fetch, &pull, &push] {
             root.append(&part.button);
         }
-        fetch.button.set_tooltip_text(Some("Fetch every remote and drop the remote branches deleted there (Ctrl+Shift+F)"));
+        fetch.button.set_tooltip_text(Some(&tr("Fetch every remote and drop the remote branches deleted there (Ctrl+Shift+F)")));
         RemoteBar { root, fetch, pull, push }
     }
 
@@ -105,12 +102,20 @@ impl RemoteBar {
         self.pull.set(state.behind, state.running == Some(Kind::Pull), locked);
         self.push.set(state.ahead, state.running == Some(Kind::Push), locked);
         let pull = match state.behind {
-            0 => "Pull the current branch from its upstream (Ctrl+Shift+L)".to_string(),
-            n => format!("Pull the current branch from its upstream: {} behind (Ctrl+Shift+L)", plural(n, "commit", "commits")),
+            0 => tr("Pull the current branch from its upstream (Ctrl+Shift+L)"),
+            n => tr_nf!(
+                "Pull the current branch from its upstream: {count} commit behind (Ctrl+Shift+L)",
+                "Pull the current branch from its upstream: {count} commits behind (Ctrl+Shift+L)",
+                n
+            ),
         };
         let push = match state.ahead {
-            0 => "Push the current branch, or publish it if it has no upstream (Ctrl+Shift+P)".to_string(),
-            n => format!("Push the current branch, or publish it if it has no upstream: {} ahead (Ctrl+Shift+P)", plural(n, "commit", "commits")),
+            0 => tr("Push the current branch, or publish it if it has no upstream (Ctrl+Shift+P)"),
+            n => tr_nf!(
+                "Push the current branch, or publish it if it has no upstream: {count} commit ahead (Ctrl+Shift+P)",
+                "Push the current branch, or publish it if it has no upstream: {count} commits ahead (Ctrl+Shift+P)",
+                n
+            ),
         };
         self.pull.button.set_tooltip_text(Some(&pull));
         self.push.button.set_tooltip_text(Some(&push));

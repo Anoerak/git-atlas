@@ -13,6 +13,7 @@ mod view;
 pub use view::{RepoView, name_of};
 
 use crate::open::Ctx;
+use crate::i18n::tr;
 use crate::pane::Pane;
 use crate::pulls::PullsPage;
 use crate::session::should_forget;
@@ -94,27 +95,30 @@ impl Ui {
     pub fn new(ctx: &Ctx) -> Self {
         let status = StatusLine::new();
         let header = adw::HeaderBar::new();
-        let open = gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text("Open a repository").build();
-        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Pull requests, inbox, repositories, pages, branches, remotes, tags and stashes").active(true).build();
+        let open = gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text(tr("Open a repository")).build();
+        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text(tr("Pull requests, inbox, repositories, pages, branches, remotes, tags and stashes")).active(true).build();
         header.pack_start(&open);
         header.pack_start(&toggle);
         let remote = RemoteBar::new();
         header.pack_start(remote.widget());
         let menu = gio::Menu::new();
-        menu.append(Some("New Window"), Some("app.new-window"));
-        menu.append(Some("Undo and Reflog…"), Some("win.undo-reflog"));
-        menu.append(Some("Lost and Found…"), Some("win.lost-found"));
-        menu.append(Some("Branch Health…"), Some("win.branch-health"));
-        menu.append(Some("Account…"), Some("app.github-account"));
-        let sso = gio::MenuItem::new(Some("Authorize Token for SSO…"), Some("app.authorize-sso"));
+        menu.append(Some(tr("New Window").as_str()), Some("app.new-window"));
+        menu.append(Some(tr("Scan a Folder for Repositories…").as_str()), Some("win.scan-folder"));
+        menu.append(Some(tr("Undo and Reflog…").as_str()), Some("win.undo-reflog"));
+        menu.append(Some(tr("Lost and Found…").as_str()), Some("win.lost-found"));
+        menu.append(Some(tr("Branch Health…").as_str()), Some("win.branch-health"));
+        menu.append(Some(tr("Open a Pull Request…").as_str()), Some("win.open-pull-request"));
+        menu.append(Some(tr("Release Notes…").as_str()), Some("win.release-notes"));
+        menu.append(Some(tr("Account…").as_str()), Some("app.github-account"));
+        let sso = gio::MenuItem::new(Some(tr("Authorize Token for SSO…").as_str()), Some("app.authorize-sso"));
         sso.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         menu.append_item(&sso);
-        menu.append(Some("Settings"), Some("app.settings"));
-        menu.append(Some("Welcome Guide"), Some("app.welcome"));
-        menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
-        menu.append(Some("Quit"), Some("app.quit"));
-        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main menu").build());
-        let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the commit details").visible(false).build();
+        menu.append(Some(tr("Settings").as_str()), Some("app.settings"));
+        menu.append(Some(tr("Welcome Guide").as_str()), Some("app.welcome"));
+        menu.append(Some(tr("Keyboard Shortcuts").as_str()), Some("app.shortcuts"));
+        menu.append(Some(tr("Quit").as_str()), Some("app.quit"));
+        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text(tr("Main menu")).build());
+        let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text(tr("Show or hide the commit details")).visible(false).build();
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         view.add_top_bar(&crate::restart::banner());
@@ -258,6 +262,13 @@ impl Ui {
                 if let Some(view) = weak.upgrade().and_then(|ui| ui.current()) {
                     crate::live::pick(view.live_id(), pick.clone());
                 }
+            }
+        });
+        ui.sidebar.connect_card({
+            let weak = ui.downgrade();
+            move |name| {
+                let view = weak.upgrade().and_then(|ui| ui.current())?;
+                crate::live::branch_card(view.live_id(), name)
             }
         });
         ui.sidebar.connect_focus({
@@ -527,12 +538,12 @@ impl Ui {
     fn retitle(&self) {
         let name = self.name.borrow();
         let title = match self.place.get() {
-            Place::Pulls(_) => "Pull requests",
-            Place::Inbox => "Inbox",
-            Place::Graph | Place::Changes | Place::Compare | Place::Search if name.is_empty() => "Git Atlas",
-            Place::Graph | Place::Changes | Place::Compare | Place::Search => name.as_str(),
+            Place::Pulls(_) => tr("Pull requests"),
+            Place::Inbox => tr("Inbox"),
+            Place::Graph | Place::Changes | Place::Compare | Place::Search if name.is_empty() => "Git Atlas".to_string(),
+            Place::Graph | Place::Changes | Place::Compare | Place::Search => name.clone(),
         };
-        self.window.set_title(Some(title));
+        self.window.set_title(Some(&title));
     }
 
     /// Puts on screen what the place and the repository call for: a page of the repository once one is shown, else the message; the pull
@@ -584,18 +595,26 @@ impl Ui {
 
     /// The window holds no repository: it asks for one.
     pub fn empty(&self) {
-        self.message("folder-symbolic", "Open a repository", "Choose a folder that holds a git repository, or start Git Atlas with its path.");
+        self.message("folder-symbolic", &tr("Open a repository"), &tr("Choose a folder that holds a git repository, or start Git Atlas with its path."));
         self.sync();
     }
 
     /// A folder could not be opened and the window holds nothing else.
     pub fn fail(&self, name: &str, message: &str) {
-        self.message("dialog-warning-symbolic", "Cannot open this folder", &glib::markup_escape_text(message));
+        self.message("dialog-warning-symbolic", &tr("Cannot open this folder"), &glib::markup_escape_text(message));
         self.sync();
         self.status.set(&status_line::plain(name, ""));
     }
 
     pub fn toast(&self, text: &str) {
         self.toasts.add_toast(adw::Toast::new(text));
+    }
+
+    /// A toast with a button that opens a page on the host.
+    pub fn toast_with_link(&self, text: &str, button: &str, url: &str) {
+        let toast = adw::Toast::builder().title(text).button_label(button).build();
+        let url = url.to_string();
+        toast.connect_button_clicked(move |_| crate::github::open_uri(&url));
+        self.toasts.add_toast(toast);
     }
 }

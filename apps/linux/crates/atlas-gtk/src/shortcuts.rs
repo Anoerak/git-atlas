@@ -1,6 +1,7 @@
 //! The keyboard shortcuts of the app in one table. `register` gives the application the ones that name an action, and the cheat sheet
 //! (the main menu, Ctrl+? and Settings) lists all of them. The other keys are handled by the list or the box they belong to.
 
+use crate::i18n::{n_, tr};
 use std::cell::RefCell;
 
 use adw::prelude::*;
@@ -25,93 +26,96 @@ const fn bound(title: &'static str, keys: &'static str, action: &'static str) ->
 // is not listed. Fetch, Pull and Push take Ctrl+Shift where macOS takes Option+Command, because Ctrl+Alt+L locks the screen on KDE.
 const SECTIONS: &[(&str, &[Item])] = &[
     (
-        "Go",
+        n_("Go"),
         &[
-            bound("Pull requests: Needs you", "<Primary>1", "win.go-needs-you"),
-            bound("Inbox", "<Primary>2", "win.go-inbox"),
-            bound("Graph", "<Primary>3", "win.go-graph"),
-            bound("Changes", "<Primary>4", "win.go-changes"),
-            bound("Compare two refs", "<Primary>5", "win.go-compare"),
-            bound("Search the history", "<Primary>6", "win.go-search"),
-            bound("Next repository of the window", "<Primary>Page_Down", "win.next-repository"),
-            bound("Previous repository of the window", "<Primary>Page_Up", "win.previous-repository"),
-            bound("Refresh pull requests and inbox", "F5|<Primary>r", "win.refresh"),
-            bound("Filter pull requests or inbox; search the history on the other pages", "<Primary>f", "win.filter"),
+            bound(n_("Pull requests: Needs you"), "<Primary>1", "win.go-needs-you"),
+            bound(n_("Inbox"), "<Primary>2", "win.go-inbox"),
+            bound(n_("Graph"), "<Primary>3", "win.go-graph"),
+            bound(n_("Changes"), "<Primary>4", "win.go-changes"),
+            bound(n_("Compare two refs"), "<Primary>5", "win.go-compare"),
+            bound(n_("Search the history"), "<Primary>6", "win.go-search"),
+            bound(n_("Next repository of the window"), "<Primary>Page_Down", "win.next-repository"),
+            bound(n_("Previous repository of the window"), "<Primary>Page_Up", "win.previous-repository"),
+            bound(n_("Refresh pull requests and inbox"), "F5|<Primary>r", "win.refresh"),
+            bound(n_("Filter pull requests or inbox; search the history on the other pages"), "<Primary>f", "win.filter"),
         ],
     ),
     (
-        "Panels",
+        n_("Panels"),
         &[
-            bound("Sidebar: show it and go in, again to hide it", "<Primary>b|F9", "win.panel-sidebar"),
-            bound("Details of the commit, pull request or thread", "<Primary>i", "win.panel-details"),
-            bound("Diff or conversation under the list", "<Primary>j", "win.panel-bottom"),
-            bound("Commit message box", "<Primary>m", "win.focus-commit"),
+            bound(n_("Sidebar: show it and go in, again to hide it"), "<Primary>b|F9", "win.panel-sidebar"),
+            bound(n_("Details of the commit, pull request or thread"), "<Primary>i", "win.panel-details"),
+            bound(n_("Diff or conversation under the list"), "<Primary>j", "win.panel-bottom"),
+            bound(n_("Commit message box"), "<Primary>m", "win.focus-commit"),
+            bound(n_("Write the commit message with the assistant"), "<Primary><Shift>m", "win.write-message"),
         ],
     ),
     (
-        "Git",
+        n_("Git"),
         &[
-            bound("Fetch", "<Primary><Shift>f", "win.fetch"),
-            bound("Pull", "<Primary><Shift>l", "win.pull"),
-            bound("Push", "<Primary><Shift>p", "win.push"),
-            bound("Lost and found: commits no branch reaches", "<Alt><Shift>d", "win.lost-found"),
+            bound(n_("Fetch"), "<Primary><Shift>f", "win.fetch"),
+            bound(n_("Pull"), "<Primary><Shift>l", "win.pull"),
+            bound(n_("Push"), "<Primary><Shift>p", "win.push"),
+            bound(n_("Lost and found: commits no branch reaches"), "<Alt><Shift>d", "win.lost-found"),
         ],
     ),
     (
-        "Lists and file trees",
+        n_("Lists and file trees"),
         &[
-            plain("Move the highlight", "Up|Down"),
-            plain("Lock the highlighted row, open a file, fold a folder", "Return"),
-            plain("Close or open a folder of branches; from a branch, go up to its folder", "Left|Right"),
-            plain("Open the menu of the highlighted row", "Menu|<Shift>F10"),
-            plain("Move between the parts of the window", "Tab|<Shift>Tab"),
-            plain("Close the diff or the conversation", "Escape"),
+            plain(n_("Move the highlight"), "Up|Down"),
+            plain(n_("Lock the highlighted row, open a file, fold a folder"), "Return"),
+            plain(n_("Close or open a folder of branches; from a branch, go up to its folder"), "Left|Right"),
+            plain(n_("Open the menu of the highlighted row"), "Menu|<Shift>F10"),
+            plain(n_("Move between the parts of the window"), "Tab|<Shift>Tab"),
+            plain(n_("Close the diff or the conversation"), "Escape"),
         ],
     ),
     (
-        "Changes",
+        n_("Changes"),
         &[
-            plain("Stage the highlighted file", "s"),
-            plain("Unstage the highlighted file", "u"),
-            plain("Commit, from the message box", "<Primary>Return"),
-            plain("Leave the message box for the files", "Escape"),
+            plain(n_("Stage the highlighted file"), "s"),
+            plain(n_("Unstage the highlighted file"), "u"),
+            plain(n_("Commit, from the message box"), "<Primary>Return"),
+            plain(n_("Leave the message box for the files"), "Escape"),
         ],
     ),
     (
-        "Pull request conversation",
+        n_("Pull request conversation"),
         &[
-            plain("Send the comment, from the comment box", "<Primary>Return"),
-            plain("Leave the comment box (the text is kept)", "Escape"),
-            plain("Apply the change in a pull request dialog", "<Primary>Return"),
+            plain(n_("Send the comment, from the comment box"), "<Primary>Return"),
+            plain(n_("Leave the comment box (the text is kept)"), "Escape"),
+            plain(n_("Apply the change in a pull request dialog"), "<Primary>Return"),
         ],
     ),
     (
-        "Inbox",
+        n_("Inbox"),
         &[
-            plain("Mark the thread as done", "d"),
-            plain("Mute the thread", "m"),
-            plain("Unread", "<Alt>u"),
-            plain("All", "<Alt>a"),
-            plain("Participating", "<Alt>p"),
+            plain(n_("Mark the thread as done"), "d"),
+            plain(n_("Mute the thread"), "m"),
+            plain(n_("Unread"), "<Alt>u"),
+            plain(n_("All"), "<Alt>a"),
+            plain(n_("Participating"), "<Alt>p"),
         ],
     ),
     (
-        "Graph",
+        n_("Graph"),
         &[
-            plain("Clear the focus on a branch", "Escape"),
-            plain("Pin the highlighted commit, or take its pin off", "p"),
-            plain("Open a run of folded commits", "Return"),
+            plain(n_("Clear the focus on a branch"), "Escape"),
+            plain(n_("Pin the highlighted commit, or take its pin off"), "p"),
+            plain(n_("Open a run of folded commits"), "Return"),
         ],
     ),
     (
-        "General",
+        n_("General"),
         &[
-            bound("Open a repository", "<Primary>o", "win.open-repository"),
-            bound("New window", "<Primary>n", "app.new-window"),
-            bound("Keyboard shortcuts", "<Primary>question", "app.shortcuts"),
-            bound("Settings", "<Primary>comma", "app.settings"),
-            plain("Open the main menu", "F10"),
-            bound("Quit", "<Primary>q", "app.quit"),
+            bound(n_("Open a repository"), "<Primary>o", "win.open-repository"),
+            bound(n_("Scan a folder for repositories"), "<Primary><Shift>o", "win.scan-folder"),
+            bound(n_("New window"), "<Primary>n", "app.new-window"),
+            plain(n_("Take the highlighted repository out of the list (asks first)"), "Delete"),
+            bound(n_("Keyboard shortcuts"), "<Primary>question", "app.shortcuts"),
+            bound(n_("Settings"), "<Primary>comma", "app.settings"),
+            plain(n_("Open the main menu"), "F10"),
+            bound(n_("Quit"), "<Primary>q", "app.quit"),
         ],
     ),
 ];
@@ -142,9 +146,9 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     }
     let dialog = adw::ShortcutsDialog::new();
     for (title, items) in SECTIONS {
-        let section = adw::ShortcutsSection::new(Some(title));
+        let section = adw::ShortcutsSection::new(Some(&tr(title)));
         for item in *items {
-            section.add(adw::ShortcutsItem::new(item.title, &item.keys.replace('|', " ")));
+            section.add(adw::ShortcutsItem::new(&tr(item.title), &item.keys.replace('|', " ")));
         }
         dialog.add(section);
     }

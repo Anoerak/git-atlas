@@ -6,6 +6,15 @@ use gtk::glib;
 pub const PAGE_MIN: u32 = 50;
 pub const PAGE_MAX: u32 = 5000;
 
+/// How long the pointer rests on a commit or a branch before its card rises, in milliseconds: the macOS range, half a second to start.
+pub const HOVER_DELAY_MIN: u32 = 100;
+pub const HOVER_DELAY_MAX: u32 = 2000;
+pub const HOVER_DELAY_DEFAULT: u32 = 500;
+
+pub fn clamp_hover_delay(value: i64) -> u32 {
+    value.clamp(i64::from(HOVER_DELAY_MIN), i64::from(HOVER_DELAY_MAX)) as u32
+}
+
 /// How many plain commits in a row the graph folds into one line: the macOS menu offers 2 to 9.
 pub const RUN_MIN: u32 = 2;
 pub const RUN_MAX: u32 = 9;

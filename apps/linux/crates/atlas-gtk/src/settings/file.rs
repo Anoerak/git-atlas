@@ -1,12 +1,14 @@
 //! The settings file: an ini file in the user's config folder, read and written with GKeyFile.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use atlas_core::assist_tools::Provider;
 use atlas_core::read_graph::PAGE_SIZE;
 use gtk::glib;
 
 use super::kinds;
-use super::choices::{DiffLayout, FileView, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, RUN_MIN, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
+use super::choices::{DiffLayout, FileView, HOVER_DELAY_DEFAULT, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, RUN_MIN, clamp_hover_delay, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
 use crate::theme::diff_colors::normalize;
 
 const GENERAL: &str = "general";
@@ -15,6 +17,7 @@ const CHANGES: &str = "changes";
 const DIFF: &str = "diff";
 const WINDOW: &str = "window";
 const GIT: &str = "git";
+const ASSIST: &str = "assistant";
 const GITHUB: &str = "github";
 const APPEARANCE: &str = "appearance";
 const NOTIFICATIONS: &str = "notifications";
@@ -56,8 +59,24 @@ pub struct Prefs {
     pub pull_details: bool,
     // The sidebar leaves out the branches that are merged into the one checked out.
     pub hide_merged: bool,
+    // No banner and no toast until this moment, in seconds since 1970; zero when it is not asked for.
+    pub quiet_until: i64,
+    // The sidebar lists branches, remote branches and tags in one list with their whole names, not in folders at each slash.
+    pub flat_branches: bool,
     // Whether a branch rewritten here may be pushed over its remote copy, with a lease. Off until the user turns it on.
     pub allow_force_push: bool,
+    // Sign in with the project scope too, so the projects of a pull request can be read and changed. Off: the token is as small as it was.
+    pub github_projects: bool,
+    pub hover_cards: bool,
+    pub hover_delay: u32,
+    pub assist_enabled: bool,
+    pub assist_confirm: bool,
+    /// The id of the provider: copilot, claude, openai, gemini or custom.
+    pub assist_provider: String,
+    /// The model and the path of the tool, by provider id. A provider without an entry uses the tool's own model and finds the tool.
+    pub assist_models: BTreeMap<String, String>,
+    pub assist_paths: BTreeMap<String, String>,
+    pub assist_command: String,
     // The Welcome guide was shown (and closed) once.
     pub guide_seen: bool,
     // The host the token belongs to, as typed; empty means github.com.
@@ -98,7 +117,18 @@ impl Default for Prefs {
             commit_details: true,
             pull_details: true,
             hide_merged: false,
+            quiet_until: 0,
+            flat_branches: false,
             allow_force_push: false,
+            github_projects: false,
+            hover_cards: true,
+            hover_delay: HOVER_DELAY_DEFAULT,
+            assist_enabled: true,
+            assist_confirm: true,
+            assist_provider: Provider::default().id().to_string(),
+            assist_models: BTreeMap::new(),
+            assist_paths: BTreeMap::new(),
+            assist_command: String::new(),
             guide_seen: false,
             github_host: String::new(),
             github_client_id: String::new(),
@@ -112,6 +142,22 @@ impl Default for Prefs {
 
 pub fn path() -> PathBuf {
     glib::user_config_dir().join("git-atlas").join("settings.ini")
+}
+
+/// The `<prefix>_<provider>` keys of the assistant. The single `model` and `path` that older versions saved were the Copilot ones.
+fn per_provider(keys: &glib::KeyFile, prefix: &str) -> BTreeMap<String, String> {
+    let mut found = BTreeMap::new();
+    for provider in Provider::ALL.into_iter().filter(|provider| provider.tool().is_some()) {
+        let value = match keys.string(ASSIST, &format!("{prefix}_{}", provider.id())) {
+            Ok(text) => Some(text),
+            Err(_) if provider == Provider::Copilot => keys.string(ASSIST, prefix).ok(),
+            Err(_) => None,
+        };
+        if let Some(text) = value.map(|text| text.trim().to_string()).filter(|text| !text.is_empty()) {
+            found.insert(provider.id().to_string(), text);
+        }
+    }
+    found
 }
 
 /// What the file says. A missing or unreadable file, or a key that is not what it should be, leaves that setting at its default.
@@ -143,7 +189,18 @@ pub fn read(path: &Path) -> Prefs {
         commit_details: flag(WINDOW, "commit_details", defaults.commit_details),
         pull_details: flag(WINDOW, "pull_details", defaults.pull_details),
         hide_merged: flag(WINDOW, "hide_merged", defaults.hide_merged),
+        flat_branches: flag(WINDOW, "flat_branches", defaults.flat_branches),
+        quiet_until: keys.int64(NOTIFICATIONS, "quiet_until").unwrap_or(defaults.quiet_until).max(0),
         allow_force_push: flag(GIT, "allow_force_push", defaults.allow_force_push),
+        github_projects: flag(GITHUB, "projects", defaults.github_projects),
+        hover_cards: flag(GRAPH, "hover_cards", defaults.hover_cards),
+        hover_delay: keys.integer(GRAPH, "hover_delay").map_or(defaults.hover_delay, |ms| clamp_hover_delay(i64::from(ms))),
+        assist_enabled: flag(ASSIST, "enabled", defaults.assist_enabled),
+        assist_confirm: flag(ASSIST, "confirm", defaults.assist_confirm),
+        assist_provider: keys.string(ASSIST, "provider").map(|text| Provider::from_id(&text).id().to_string()).unwrap_or(defaults.assist_provider),
+        assist_models: per_provider(&keys, "model"),
+        assist_paths: per_provider(&keys, "path"),
+        assist_command: keys.string(ASSIST, "command").map(|text| text.trim().to_string()).unwrap_or_default(),
         guide_seen: flag(GENERAL, "guide_seen", defaults.guide_seen),
         github_host: keys.string(GITHUB, "host").map(|text| text.trim().to_string()).unwrap_or_default(),
         github_client_id: keys.string(GITHUB, "client_id").map(|text| text.trim().to_string()).unwrap_or_default(),
@@ -178,7 +235,38 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     keys.set_boolean(WINDOW, "commit_details", prefs.commit_details);
     keys.set_boolean(WINDOW, "pull_details", prefs.pull_details);
     keys.set_boolean(WINDOW, "hide_merged", prefs.hide_merged);
+    keys.set_boolean(WINDOW, "flat_branches", prefs.flat_branches);
+    keys.set_int64(NOTIFICATIONS, "quiet_until", prefs.quiet_until);
     keys.set_boolean(GIT, "allow_force_push", prefs.allow_force_push);
+    if prefs.github_projects {
+        keys.set_boolean(GITHUB, "projects", true);
+    } else {
+        let _ = keys.remove_key(GITHUB, "projects");
+    }
+    keys.set_boolean(GRAPH, "hover_cards", prefs.hover_cards);
+    keys.set_integer(GRAPH, "hover_delay", prefs.hover_delay as i32);
+    keys.set_boolean(ASSIST, "enabled", prefs.assist_enabled);
+    keys.set_boolean(ASSIST, "confirm", prefs.assist_confirm);
+    keys.set_string(ASSIST, "provider", &prefs.assist_provider);
+    for key in ["model", "path"] {
+        let _ = keys.remove_key(ASSIST, key);
+    }
+    for provider in Provider::ALL.into_iter().filter(|provider| provider.tool().is_some()) {
+        for (prefix, values) in [("model", &prefs.assist_models), ("path", &prefs.assist_paths)] {
+            let key = format!("{prefix}_{}", provider.id());
+            match values.get(provider.id()).filter(|text| !text.is_empty()) {
+                Some(text) => keys.set_string(ASSIST, &key, text),
+                None => {
+                    let _ = keys.remove_key(ASSIST, &key);
+                }
+            }
+        }
+    }
+    if prefs.assist_command.is_empty() {
+        let _ = keys.remove_key(ASSIST, "command");
+    } else {
+        keys.set_string(ASSIST, "command", &prefs.assist_command);
+    }
     keys.set_boolean(GENERAL, "guide_seen", prefs.guide_seen);
     if prefs.github_host.is_empty() {
         let _ = keys.remove_key(GITHUB, "host");
@@ -260,7 +348,18 @@ mod tests {
             commit_details: false,
             pull_details: false,
             hide_merged: true,
+            quiet_until: 1_800_000_000,
+            flat_branches: true,
             allow_force_push: true,
+            github_projects: true,
+            hover_cards: false,
+            hover_delay: 900,
+            assist_enabled: false,
+            assist_confirm: false,
+            assist_provider: "claude".into(),
+            assist_models: BTreeMap::from([("claude".to_string(), "a-model".to_string()), ("gemini".to_string(), "flash".to_string())]),
+            assist_paths: BTreeMap::from([("openai".to_string(), "/opt/tool/codex".to_string())]),
+            assist_command: "ask --brief".into(),
             guide_seen: true,
             github_host: "ghe.example.com".into(),
             github_client_id: "Iv1.abc".into(),
@@ -376,6 +475,28 @@ mod tests {
         write(&file, &Prefs { gravatar: false, ..Prefs::default() }).expect("written");
         let text = std::fs::read_to_string(&file).expect("read");
         assert!(text.contains("layout=wide") && text.contains("x=1") && text.contains("gravatar=false"), "{text}");
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn the_single_model_and_path_of_an_older_file_are_the_copilot_ones_and_are_rewritten_per_provider() {
+        let folder = folder("assist-old");
+        let file = folder.join("settings.ini");
+        std::fs::write(&file, "[assistant]\nprovider=custom\nmodel=gpt-x\npath=/opt/copilot\ncommand=ask\n").expect("seeded");
+        let prefs = read(&file);
+        assert_eq!(prefs.assist_provider, "custom");
+        assert_eq!(prefs.assist_models, BTreeMap::from([("copilot".to_string(), "gpt-x".to_string())]));
+        assert_eq!(prefs.assist_paths, BTreeMap::from([("copilot".to_string(), "/opt/copilot".to_string())]));
+        write(&file, &prefs).expect("written");
+        let text = std::fs::read_to_string(&file).expect("read");
+        assert!(text.contains("model_copilot=gpt-x") && text.contains("path_copilot=/opt/copilot"), "{text}");
+        assert!(!text.lines().any(|line| line.starts_with("model=") || line.starts_with("path=")), "the old keys are gone: {text}");
+        assert_eq!(read(&file), prefs, "and it reads back the same");
+        std::fs::write(&file, "[assistant]\nprovider=gemini\nmodel=old\nmodel_copilot=new\nmodel_claude=sonnet\n").expect("seeded");
+        let prefs = read(&file);
+        assert_eq!((prefs.assist_provider.as_str(), prefs.assist_models["copilot"].as_str(), prefs.assist_models["claude"].as_str()), ("gemini", "new", "sonnet"), "the key of its own wins");
+        std::fs::write(&file, "[assistant]\nprovider=nonsense\n").expect("seeded");
+        assert_eq!(read(&file).assist_provider, "copilot", "an unknown provider is the default one");
         let _ = std::fs::remove_dir_all(folder);
     }
 

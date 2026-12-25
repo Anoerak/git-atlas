@@ -8,7 +8,7 @@ use super::form::{Form, caption};
 use super::writes::Writes;
 
 /// Logins as typed: separated by commas, spaces or lines.
-fn logins(text: &str) -> Vec<String> {
+pub(super) fn logins(text: &str) -> Vec<String> {
     text.split(|c: char| c == ',' || c.is_whitespace()).filter(|part| !part.is_empty()).map(str::to_string).collect()
 }
 

@@ -2,6 +2,7 @@
 //! `atlas-github`; this feeds them from the pull request model and from the status of each open repository, hands the notice to GLib
 //! (the shell's daemon shows it, with its buttons) and routes a click back into the running app.
 
+pub(crate) mod quiet;
 pub(crate) mod route;
 mod send;
 
@@ -96,6 +97,10 @@ fn delivers(event: &NoticeEvent, enabled: bool) -> bool {
 }
 
 fn announce(event: &NoticeEvent) {
+    // A quiet hour holds back the banner and the toast alike; the activities that are running stay in the widget.
+    if quiet::is_quiet() {
+        return;
+    }
     // The toast of the widget does not depend on the banner: each has its own setting.
     activities::from_event(event);
     if !delivers(event, settings::shared().notifications()) {

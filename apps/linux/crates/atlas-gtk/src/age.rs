@@ -1,6 +1,7 @@
 //! Port of age-text.swift: how long ago a moment was, in the app's words.
 //! "now", "12 min", "3 h", "Yesterday", then the date, with the year only when it is another one. There are no days, weeks or months.
 
+use crate::i18n::{tr_f, trc};
 use gtk::glib;
 
 // Days since 1970-01-01 of a calendar date, so that two dates can be told apart by whole days whatever the clock changes in between.
@@ -14,36 +15,33 @@ fn civil_days(year: i32, month: i32, day: i32) -> i64 {
 
 pub fn age_text(time: i64, now: i64, zone: &glib::TimeZone, sentence: bool) -> String {
     let elapsed = now - time;
-    let ago = if sentence { " ago" } else { "" };
     if elapsed < 60 {
-        return if sentence { "just now" } else { "now" }.to_string();
+        return if sentence { trc("age", "just now") } else { trc("age", "now") };
     }
     if elapsed < 3600 {
-        return format!("{} min{ago}", elapsed / 60);
+        let count = elapsed / 60;
+        return if sentence { tr_f!("{count} min ago", count = count) } else { tr_f!("{count} min", count = count) };
     }
     let local = |seconds: i64| glib::DateTime::from_unix_utc(seconds).and_then(|moment| moment.to_timezone(zone));
     let (Ok(then), Ok(today)) = (local(time), local(now)) else { return String::new() };
     let days = civil_days(today.year(), today.month(), today.day_of_month()) - civil_days(then.year(), then.month(), then.day_of_month());
     if days <= 0 {
-        return format!("{} h{ago}", elapsed / 3600);
+        let count = elapsed / 3600;
+        return if sentence { tr_f!("{count} h ago", count = count) } else { tr_f!("{count} h", count = count) };
     }
     if days == 1 {
-        return if sentence { "yesterday" } else { "Yesterday" }.to_string();
+        return if sentence { trc("age", "yesterday") } else { trc("age", "Yesterday") };
     }
-    let format = if then.year() == today.year() { "%-d %b" } else { "%-d %b %Y" };
-    let date = then.format(format).map(String::from).unwrap_or_default();
-    if sentence { format!("on {date}") } else { date }
+    // The order of the day and the month is the language's.
+    let format = if then.year() == today.year() { trc("date format", "%-d %b") } else { trc("date format", "%-d %b %Y") };
+    let date = then.format(&format).map(String::from).unwrap_or_default();
+    if sentence { tr_f!("on {date}", date = date) } else { date }
 }
 
-const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/// "Tue, 15 Dec 2026, 16:25" in the zone given. The names are fixed English, as the macOS app writes them, not the locale's.
+/// "Tue, 15 Dec 2026, 16:25" in the zone given, with the day and month names of the language of the system.
 pub fn absolute_text(time: i64, zone: &glib::TimeZone) -> String {
     let Ok(moment) = glib::DateTime::from_unix_utc(time).and_then(|moment| moment.to_timezone(zone)) else { return String::new() };
-    let day = DAYS[(moment.day_of_week() as usize).saturating_sub(1) % 7];
-    let month = MONTHS[(moment.month() as usize).saturating_sub(1) % 12];
-    format!("{day}, {} {month} {}, {:02}:{:02}", moment.day_of_month(), moment.year(), moment.hour(), moment.minute())
+    moment.format(&trc("date format", "%a, %-d %b %Y, %H:%M")).map(String::from).unwrap_or_default()
 }
 
 #[cfg(test)]

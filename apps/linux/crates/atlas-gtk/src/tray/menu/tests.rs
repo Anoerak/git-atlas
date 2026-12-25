@@ -39,7 +39,7 @@ fn the_xml_parses_and_the_layout_has_the_shape_the_protocol_names() {
     gio::DBusNodeInfo::for_xml(XML).expect("the XML parses");
     let whole = layout(&all(), 0, -1).expect("the root");
     assert_eq!(whole.type_().as_str(), "(ia{sv}av)");
-    assert_eq!(whole.child_value(2).n_children(), 6, "six entries under the root when nothing needs the user");
+    assert_eq!(whole.child_value(2).n_children(), 7, "seven entries under the root when nothing needs the user");
     let one = layout(&all(), 5, -1).expect("an entry");
     assert_eq!(one.type_().as_str(), "(ia{sv}av)");
     assert!(layout(&all(), 99, -1).is_none());
@@ -69,7 +69,7 @@ fn the_labels_carry_the_counts_of_the_view() {
 
 #[test]
 fn the_group_of_properties_answers_for_the_ids_asked_or_for_all() {
-    assert_eq!(group(&all(), &[]).len(), 6);
+    assert_eq!(group(&all(), &[]).len(), 7);
     let two = group(&all(), &[2, 99]);
     assert_eq!(two.len(), 1);
     assert_eq!(two[0].0, 2);
@@ -79,12 +79,12 @@ fn the_group_of_properties_answers_for_the_ids_asked_or_for_all() {
 #[test]
 fn what_needs_the_user_is_listed_between_the_fixed_entries_each_with_a_submenu() {
     let menu = entries(&busy());
-    assert_eq!(labels(&menu), ["Open Git Atlas", "Pull requests (2 need you)", "Inbox (3 unread)", "#12 Add the views (review asked)", "#7 Fix_the_thing (review asked)", "A thread \u{b7} r", "No address \u{b7} r", "Settings", "Quit Git Atlas"]);
+    assert_eq!(labels(&menu), ["Open Git Atlas", "Pull requests (2 need you)", "Inbox (3 unread)", "#12 Add the views (review asked)", "#7 Fix_the_thing (review asked)", "A thread \u{b7} r", "No address \u{b7} r", "Quiet for 1 hour", "Settings", "Quit Git Atlas"]);
     let separators: Vec<i32> = menu.iter().filter(|entry| entry.is_separator()).map(|entry| entry.id).collect();
     assert_eq!(separators, [4, 7], "one before the lists and one after");
     let whole = layout(&menu, 0, -1).expect("the root");
     let children = root_children(&whole);
-    assert_eq!(children.len(), 11);
+    assert_eq!(children.len(), 12);
     let first_item = &children[4];
     assert_eq!(first_item.child_value(2).n_children(), 5, "a pull request's submenu is in the layout when all levels are asked");
     let props: Props = first_item.child_value(1).get().expect("properties");
@@ -180,4 +180,14 @@ fn a_separator_has_no_label_and_a_submenu_names_its_display() {
     assert!(!separator.contains_key("label"));
     let plain_entry = props(&leaf(1, "Open", Run::Action("x")));
     assert!(!plain_entry.contains_key("children-display"));
+}
+
+#[test]
+fn the_quiet_entry_starts_the_hour_and_then_ends_it() {
+    let mut view = View::nothing();
+    assert!(labels(&entries(&view)).contains(&"Quiet for 1 hour"));
+    view.quiet = true;
+    let on = entries(&view);
+    assert!(labels(&on).contains(&"End the quiet hour") && !labels(&on).contains(&"Quiet for 1 hour"));
+    assert_eq!(action_of(&on, 8, "clicked"), Some(Run::Action("quiet-hour")));
 }

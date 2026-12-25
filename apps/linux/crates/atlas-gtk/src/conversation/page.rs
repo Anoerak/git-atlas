@@ -3,11 +3,12 @@
 use atlas_github::conversation_view::{Entry, Rendered, hidden_note, timeline};
 use atlas_github::pull_actions::PullActions;
 use atlas_github::pull_detail::PullRequestDetail;
+use atlas_github::pull_write::CommentKind;
 use gtk::prelude::*;
 
 use super::ctx::Ctx;
 use super::writes::Writes;
-use super::{compose, controls, header, items, merge_box};
+use super::{comment_controls, compose, controls, header, items, merge_box};
 
 /// `actions` is what the person may do, once known: without it the page is read only, but for the comment box.
 pub fn build(ctx: &Ctx, rendered: &Rendered, detail: Option<&PullRequestDetail>, actions: Option<&PullActions>, writes: &Writes) -> gtk::Box {
@@ -18,13 +19,18 @@ pub fn build(ctx: &Ctx, rendered: &Rendered, detail: Option<&PullRequestDetail>,
         page.append(&row);
     }
     let said = format!("commented {}", ctx.ago(&conversation.created_at));
-    page.append(&items::comment(ctx, &conversation.author, said.trim_end(), "", &rendered.description, "No description provided."));
+    let description_footer = actions.and_then(|actions| comment_controls::pull_footer(writes, actions));
+    page.append(&items::comment(ctx, &conversation.author, said.trim_end(), "", &rendered.description, "No description provided.", description_footer));
     for entry in timeline(conversation) {
         let widget = match entry {
-            Entry::Comment(comment) => conversation.comments.iter().position(|known| std::ptr::eq(known, comment)).map(|at| items::issue_comment(ctx, comment, &rendered.comments[at])),
+            Entry::Comment(comment) => conversation.comments.iter().position(|known| std::ptr::eq(known, comment)).map(|at| {
+                let footer = actions.and_then(|actions| comment_controls::comment_footer(writes, actions, &comment.id, CommentKind::Issue));
+                items::issue_comment(ctx, comment, &rendered.comments[at], footer)
+            }),
             Entry::Review(review) => conversation.reviews.iter().position(|known| std::ptr::eq(known, review)).map(|at| items::review(ctx, review, &rendered.reviews[at])),
             Entry::Thread(thread) => conversation.threads.iter().position(|known| std::ptr::eq(known, thread)).map(|at| {
-                let widget = items::thread(ctx, thread, &rendered.threads[at]);
+                let under = |id: &str| actions.and_then(|actions| comment_controls::comment_footer(writes, actions, id, CommentKind::Review));
+                let widget = items::thread(ctx, thread, &rendered.threads[at], &under);
                 if let (Some(actions), Some(frame)) = (actions, widget.downcast_ref::<gtk::Box>()) {
                     frame.append(&controls::thread_controls(writes, thread, actions));
                 }

@@ -73,9 +73,29 @@ pub fn lines(names: &[&str]) -> Vec<Line> {
     out
 }
 
+/// The same names as one list: every name whole, at the top, in the order of the tree's names (without regard to case).
+pub fn flat_lines(names: &[&str]) -> Vec<Line> {
+    let mut order: Vec<usize> = (0..names.len()).collect();
+    order.sort_by_key(|&index| (names[index].to_lowercase(), names[index]));
+    order.into_iter().map(|index| Line { depth: 0, item: Item::Leaf { index, name: names[index].to_string() } }).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_flat_list_keeps_the_whole_names_in_one_level_by_name() {
+        let names = ["main", "feature/b", "Feature/a", "dev"];
+        let got: Vec<(usize, usize, String)> = flat_lines(&names)
+            .into_iter()
+            .map(|line| match line.item {
+                Item::Leaf { index, name } => (line.depth, index, name),
+                Item::Folder { .. } => panic!("no folders in a flat list"),
+            })
+            .collect();
+        assert_eq!(got, [(0, 3, "dev".into()), (0, 2, "Feature/a".into()), (0, 1, "feature/b".into()), (0, 0, "main".into())]);
+    }
 
     fn shape(names: &[&str]) -> Vec<String> {
         lines(names)

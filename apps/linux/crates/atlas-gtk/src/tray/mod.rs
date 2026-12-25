@@ -67,6 +67,8 @@ fn run(call: Run) {
 pub fn start(app: &adw::Application) {
     TRAY.with(|tray| tray.app.replace(Some(app.clone())));
     settings::shared().connect_tray_notify(|_| sync());
+    // The menu says whether a quiet hour is on, so a change of it is a change of what the feed shows.
+    settings::shared().connect_quiet_until_notify(|_| crate::feed::poke());
     sync();
 }
 
@@ -192,7 +194,8 @@ pub fn icon_changed() {
 
 /// What the feed says changed: the status, the tooltip and the menu follow it, and the host is told what moved.
 pub fn update(feed: &Feed) {
-    let next = View::from_feed(feed);
+    let mut next = View::from_feed(feed);
+    next.quiet = crate::notices::quiet::is_quiet();
     let (before, connection) = TRAY.with(|tray| (tray.view.replace(next.clone()), tray.live.borrow().as_ref().map(|live| live.connection.clone())));
     let Some(connection) = connection else { return };
     let emit = |path: &str, interface: &str, signal: &str, parameters: Option<glib::Variant>| {

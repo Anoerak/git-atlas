@@ -79,10 +79,10 @@ pub fn read_compare(git: &Git, base: &str, target: &str, mode: CompareMode) -> R
     })
 }
 
-struct Trial {
-    supported: bool,
-    conflicts: Vec<String>,
-    error: Option<String>,
+pub(crate) struct Trial {
+    pub(crate) supported: bool,
+    pub(crate) conflicts: Vec<String>,
+    pub(crate) error: Option<String>,
 }
 
 /// The conflicted paths of `merge-tree --write-tree --name-only --no-messages -z`: its first record is the tree, which only a run that
@@ -102,7 +102,7 @@ pub fn parse_conflicts(output: &str) -> Option<Vec<String>> {
 }
 
 // Git prints conflicts on stdout and exits 1; an unknown option exits 129, which means git is older than 2.38.
-fn try_merge(git: &Git, base: &str, target: &str) -> Trial {
+pub(crate) fn try_merge(git: &Git, base: &str, target: &str) -> Trial {
     match git.run(&["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", base, target]) {
         Ok(_) => Trial { supported: true, conflicts: vec![], error: None },
         Err(error) if error.code == Some(NO_WRITE_TREE) => Trial { supported: false, conflicts: vec![], error: None },
