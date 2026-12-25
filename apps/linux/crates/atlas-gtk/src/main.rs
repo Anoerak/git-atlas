@@ -14,8 +14,11 @@ mod diff;
 mod feed;
 mod github;
 mod graph;
+mod icon_variants;
 mod icons;
 mod inbox;
+mod looks;
+mod links;
 mod live;
 mod lock;
 mod menu;
@@ -45,6 +48,7 @@ mod status_line;
 mod style;
 mod theme;
 mod tray;
+mod welcome;
 mod window;
 
 use std::ops::ControlFlow;
@@ -121,10 +125,23 @@ fn main() -> gtk::glib::ExitCode {
             icons::register();
             style::load();
             theme.start();
+            looks::start();
+            icon_variants::start();
+            // The words of the app name the host that is signed in.
+            let prefs = settings::shared();
+            atlas_github::hosts::set_service(&prefs.github_host());
+            prefs.connect_github_host_notify(|prefs| atlas_github::hosts::set_service(&prefs.github_host()));
             let settings = gio::ActionEntry::builder("settings")
                 .activate(|app: &adw::Application, _, _| {
                     if let Some(window) = app.active_window() {
                         settings::present(&window);
+                    }
+                })
+                .build();
+            let guide = gio::ActionEntry::builder("welcome")
+                .activate(|app: &adw::Application, _, _| {
+                    if let Some(window) = app.active_window() {
+                        welcome::present(&window, false);
                     }
                 })
                 .build();
@@ -154,7 +171,7 @@ fn main() -> gtk::glib::ExitCode {
                     move |_: &adw::Application, _, _| ctx.session.quit(&ctx.app)
                 })
                 .build();
-            app.add_action_entries([settings, cheat_sheet, account, new_window_action, quit]);
+            app.add_action_entries([settings, guide, cheat_sheet, account, new_window_action, quit]);
             shell_actions::register(&ctx);
             restart::register(&ctx);
             // "Authorize Token for SSO…" is in the main menu only while the token needs it.
@@ -192,9 +209,14 @@ fn main() -> gtk::glib::ExitCode {
             }
         }
     });
+    // Folders, and the gitatlas:// links that a widget or the desktop hands over (the launcher entry takes the scheme).
     app.connect_open(move |_, files, _| {
-        for path in files.iter().filter_map(|file| file.path()) {
-            open(&ctx, &path, None);
+        for file in files {
+            if file.uri_scheme().is_some_and(|scheme| scheme.eq_ignore_ascii_case("gitatlas")) {
+                links::handle(&ctx, &file.uri());
+            } else if let Some(path) = file.path() {
+                open(&ctx, &path, None);
+            }
         }
     });
     app.run()

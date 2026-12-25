@@ -34,7 +34,7 @@ install -m 644 data/dev.gitatlas.GitAtlas-attention.svg "$icons/dev.gitatlas.Git
 mkdir -p "$data/icons/hicolor/symbolic/apps"
 install -m 644 data/dev.gitatlas.GitAtlas-symbolic.svg "$data/icons/hicolor/symbolic/apps/dev.gitatlas.GitAtlas-symbolic.svg"
 # A launcher may start with a short PATH, so the entry names the binary by its full path.
-sed "s#^Exec=.*#Exec=$bin/git-atlas#" data/dev.gitatlas.GitAtlas.desktop > "$apps/dev.gitatlas.GitAtlas.desktop"
+sed "s#^Exec=.*#Exec=$bin/git-atlas %U#" data/dev.gitatlas.GitAtlas.desktop > "$apps/dev.gitatlas.GitAtlas.desktop"
 
 # The session bus starts the app for a launcher click or an action sent to it (the bar widget's), as the entry says it may. It starts
 # without a window; the click that follows opens one.

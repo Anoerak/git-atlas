@@ -102,11 +102,15 @@ impl Ui {
         header.pack_start(remote.widget());
         let menu = gio::Menu::new();
         menu.append(Some("New Window"), Some("app.new-window"));
-        menu.append(Some("GitHub account…"), Some("app.github-account"));
+        menu.append(Some("Undo and Reflog…"), Some("win.undo-reflog"));
+        menu.append(Some("Lost and Found…"), Some("win.lost-found"));
+        menu.append(Some("Branch Health…"), Some("win.branch-health"));
+        menu.append(Some("Account…"), Some("app.github-account"));
         let sso = gio::MenuItem::new(Some("Authorize Token for SSO…"), Some("app.authorize-sso"));
         sso.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         menu.append_item(&sso);
         menu.append(Some("Settings"), Some("app.settings"));
+        menu.append(Some("Welcome Guide"), Some("app.welcome"));
         menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
         menu.append(Some("Quit"), Some("app.quit"));
         header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main menu").build());
@@ -497,6 +501,7 @@ impl Ui {
                 self.sidebar.set_git(view.loaded());
                 match view.refs().filter(|_| view.loaded()) {
                     Some(refs) => {
+                        self.sidebar.set_marks(&view.branch_filter(), &view.pins());
                         self.sidebar.set(&refs);
                         self.sidebar.set_change_count(view.count());
                     }

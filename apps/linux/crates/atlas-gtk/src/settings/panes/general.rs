@@ -54,9 +54,40 @@ fn background_group(settings: &Settings, persist: &Persist) -> adw::PreferencesG
     group
 }
 
+// The flag the app keeps is "was shown"; the switch says the opposite, "show it", so turning it on starts the guide over.
+fn guide_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder().title("Welcome guide").build();
+    let again = switch(
+        "Show it at the next start",
+        "The short tour of what each part is for. It marks itself as shown the first time it closes.",
+        !settings.guide_seen(),
+        { let s = settings.clone(); move |on| s.set_guide_seen(!on) },
+        persist,
+    );
+    settings.connect_guide_seen_notify({
+        let again = again.downgrade();
+        move |settings| {
+            if let Some(again) = again.upgrade() {
+                again.set_active(!settings.guide_seen());
+            }
+        }
+    });
+    group.add(&again);
+    let now = adw::ActionRow::builder().title("Show it now").subtitle("Also in the main menu, as Welcome Guide.").use_markup(false).build();
+    let button = gtk::Button::builder().label("Show").valign(gtk::Align::Center).build();
+    button.connect_clicked(|button| {
+        let _ = button.activate_action("app.welcome", None);
+    });
+    now.add_suffix(&button);
+    now.set_activatable_widget(Some(&button));
+    group.add(&now);
+    group
+}
+
 pub fn page(settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::new();
     page.add(&pictures_group(settings, persist));
     page.add(&background_group(settings, persist));
+    page.add(&guide_group(settings, persist));
     page
 }

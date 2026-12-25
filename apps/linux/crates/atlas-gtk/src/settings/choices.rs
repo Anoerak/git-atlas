@@ -6,6 +6,14 @@ use gtk::glib;
 pub const PAGE_MIN: u32 = 50;
 pub const PAGE_MAX: u32 = 5000;
 
+/// How many plain commits in a row the graph folds into one line: the macOS menu offers 2 to 9.
+pub const RUN_MIN: u32 = 2;
+pub const RUN_MAX: u32 = 9;
+
+pub fn clamp_run_length(value: i64) -> u32 {
+    value.clamp(i64::from(RUN_MIN), i64::from(RUN_MAX)) as u32
+}
+
 pub fn clamp_page(value: i64) -> u32 {
     value.clamp(i64::from(PAGE_MIN), i64::from(PAGE_MAX)) as u32
 }

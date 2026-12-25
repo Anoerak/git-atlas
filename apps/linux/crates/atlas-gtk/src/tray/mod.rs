@@ -182,6 +182,14 @@ fn take_down() {
     }
 }
 
+/// The picture of the icon changed on disk (another variant was chosen, or the theme the Omarchy one follows): the host reads it again.
+pub fn icon_changed() {
+    let Some(connection) = TRAY.with(|tray| tray.live.borrow().as_ref().map(|live| live.connection.clone())) else { return };
+    for signal in ["NewIcon", "NewAttentionIcon"] {
+        let _ = connection.emit_signal(None, item::PATH, "org.kde.StatusNotifierItem", signal, None);
+    }
+}
+
 /// What the feed says changed: the status, the tooltip and the menu follow it, and the host is told what moved.
 pub fn update(feed: &Feed) {
     let next = View::from_feed(feed);

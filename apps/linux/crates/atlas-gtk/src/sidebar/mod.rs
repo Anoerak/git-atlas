@@ -2,8 +2,10 @@
 //! remotes, tags and stashes, as in the macOS sidebar. Pressing a ref shows its commit in the graph, and a right click on a branch
 //! offers to keep it in focus; a right click on a repository offers to take it out of the list.
 
+mod pin_menu;
 mod ref_menu;
 mod rows;
+mod stash_menu;
 mod tree;
 
 use std::cell::{Cell, RefCell};
@@ -11,6 +13,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use atlas_core::graph_filter::BranchFilter;
+use atlas_core::pins::{Pin, is_branch_visible};
+use atlas_core::stash::StashRecord;
 use atlas_core::{RefKind, RefRecord, RefsData};
 use atlas_github::scopes::PullsScope;
 
@@ -94,13 +99,16 @@ struct Entry {
     content: gtk::Box,
     action: Action,
     record: Option<RefRecord>,
+    // A stash row carries its record for its own menu, and a pin its own.
+    stash: Option<StashRecord>,
+    pin: Option<Pin>,
     above: Vec<String>,
     arrow: Option<gtk::Image>,
 }
 
 impl Entry {
     fn plain(content: gtk::Box, action: Action, record: Option<RefRecord>) -> Self {
-        Self { content, action, record, above: Vec::new(), arrow: None }
+        Self { content, action, record, stash: None, pin: None, above: Vec::new(), arrow: None }
     }
 }
 
@@ -174,6 +182,13 @@ struct Merged {
     hiding: bool,
 }
 
+// What the repository shown keeps apart from git: the commits set aside, and the branches the graph draws.
+#[derive(Default, PartialEq)]
+struct Marks {
+    filter: BranchFilter,
+    pins: Vec<Pin>,
+}
+
 #[derive(Clone)]
 pub struct Sidebar {
     widget: gtk::Widget,
@@ -201,6 +216,7 @@ pub struct Sidebar {
     focus: Callback<RefRecord>,
     chose: Callback<Pick>,
     linked: Linked,
+    marks: Rc<RefCell<Marks>>,
 }
 
 fn badge() -> gtk::Label {
@@ -384,6 +400,7 @@ impl Sidebar {
             focus: Rc::default(),
             chose: Rc::default(),
             linked: Rc::default(),
+            marks: Rc::default(),
         };
         // A press, or Return on a row. The mark alone is not a choice: the list marks the first row when it takes the focus.
         sidebar.top.connect_row_activated({
@@ -651,6 +668,16 @@ impl Sidebar {
         self.render(refs);
     }
 
+    /// The commits set aside and the branches the graph draws, for the repository shown. The rows are drawn again when they changed.
+    pub fn set_marks(&self, filter: &BranchFilter, pins: &[Pin]) {
+        let marks = Marks { filter: filter.clone(), pins: pins.to_vec() };
+        if *self.marks.borrow() == marks {
+            return;
+        }
+        self.marks.replace(marks);
+        self.again();
+    }
+
     fn render(&self, refs: &RefsData) {
         while let Some(child) = self.content.first_child() {
             self.content.remove(&child);
@@ -662,6 +689,11 @@ impl Sidebar {
         let hiding = crate::settings::shared().hide_merged();
         branches.retain(|record| !(hiding && record.merged && !record.current));
         let names: Vec<String> = branches.iter().map(|record| record.name.clone()).collect();
+        let pins = self.marks.borrow().pins.clone();
+        if !pins.is_empty() {
+            let entries = pins.iter().map(|pin| Entry { pin: Some(pin.clone()), ..Entry::plain(rows::pin_row(pin), Action::Reveal(pin.hash.clone()), None) }).collect();
+            self.section("pinned", "Pinned", true, entries, None);
+        }
         self.section("branches", "Branches", true, self.tree("branches", &branches, &names, 0), Some(Merged { count: merged, hiding }));
         if !refs.remote_names.is_empty() {
             let mut entries = Vec::new();
@@ -680,7 +712,7 @@ impl Sidebar {
             self.section("tags", "Tags", false, self.tree("tags", &tags, &names, 0), None);
         }
         if !refs.stashes.is_empty() {
-            self.section("stashes", "Stashes", true, refs.stashes.iter().map(|stash| Entry::plain(rows::stash_row(stash), Action::Reveal(stash.base.clone()), None)).collect(), None);
+            self.section("stashes", "Stashes", true, refs.stashes.iter().map(|stash| Entry { stash: Some(stash.clone()), ..Entry::plain(rows::stash_row(stash), Action::Reveal(stash.base.clone()), None) }).collect(), None);
         }
         self.shown.replace(Some(refs.clone()));
     }
@@ -701,15 +733,27 @@ impl Sidebar {
                     let inside = format!("{path}/");
                     let holds_current = records.iter().zip(names).any(|(record, each)| record.current && each.starts_with(&inside));
                     let (content, arrow) = rows::folder_row(&name, &path, indent, leaves, open, holds_current);
-                    entries.push(Entry { content, action: Action::Fold(key.clone()), record: None, above: above.clone(), arrow: Some(arrow) });
+                    entries.push(Entry { content, action: Action::Fold(key.clone()), record: None, stash: None, pin: None, above: above.clone(), arrow: Some(arrow) });
                     above.push(key);
                 }
                 tree::Item::Leaf { index, name } => {
                     let record = records[index];
+                    let content = rows::ref_row(record, &name, indent);
+                    // The eye: a tag is not drawn as a line of the graph, so it has none.
+                    if record.kind != RefKind::Tag {
+                        let visible = is_branch_visible(&self.marks.borrow().filter, &record.name);
+                        if !visible {
+                            content.add_css_class("branch-hidden");
+                        }
+                        let (chose, branch) = (self.chose.clone(), record.name.clone());
+                        content.append(&rows::eye(visible, move || call(&chose, &Pick::ToggleBranch { name: branch.clone() })));
+                    }
                     entries.push(Entry {
-                        content: rows::ref_row(record, &name, indent),
+                        content,
                         action: Action::Reveal(record.hash.clone()),
                         record: Some(record.clone()),
+                        stash: None,
+                        pin: None,
                         above: above.clone(),
                         arrow: None,
                     });
@@ -733,6 +777,12 @@ impl Sidebar {
             let row = gtk::ListBoxRow::builder().child(&entry.content).activatable(!matches!(entry.action, Action::None)).selectable(false).build();
             if let Some(record) = entry.record {
                 self.menu(&row, record);
+            }
+            if let Some(stash) = entry.stash {
+                self.stash_menu(&row, stash);
+            }
+            if let Some(pin) = entry.pin {
+                self.pin_menu(&row, pin);
             }
             list.append(&row);
             let own = match &entry.action {
@@ -819,6 +869,62 @@ impl Sidebar {
             None => self.content.append(&button),
         }
         self.content.append(&list);
+    }
+
+    // The same for a stash: its menu is made when it opens, from the record the row was built with.
+    fn stash_menu(&self, row: &gtk::ListBoxRow, stash: StashRecord) {
+        let chose = self.chose.clone();
+        let open = Rc::new(move |row: &gtk::ListBoxRow, at: Option<(f64, f64)>| {
+            let send: Rc<dyn Fn(Pick)> = Rc::new({
+                let chose = chose.clone();
+                move |pick| call(&chose, &pick)
+            });
+            menu::show(row, stash_menu::sections(&stash, row.upcast_ref(), send), at);
+        });
+        menu::on_right_click(row, {
+            let (row, open) = (row.downgrade(), open.clone());
+            move |x, y| {
+                if let Some(row) = row.upgrade() {
+                    open(&row, Some((x, y)));
+                }
+            }
+        });
+        menu::on_menu_key(row, {
+            let (row, open) = (row.downgrade(), open.clone());
+            move || {
+                if let Some(row) = row.upgrade() {
+                    open(&row, None);
+                }
+            }
+        });
+    }
+
+    // The same for a pinned commit.
+    fn pin_menu(&self, row: &gtk::ListBoxRow, pin: Pin) {
+        let chose = self.chose.clone();
+        let open = Rc::new(move |row: &gtk::ListBoxRow, at: Option<(f64, f64)>| {
+            let send: Rc<dyn Fn(Pick)> = Rc::new({
+                let chose = chose.clone();
+                move |pick| call(&chose, &pick)
+            });
+            menu::show(row, pin_menu::sections(&pin, row.upcast_ref(), send), at);
+        });
+        menu::on_right_click(row, {
+            let (row, open) = (row.downgrade(), open.clone());
+            move |x, y| {
+                if let Some(row) = row.upgrade() {
+                    open(&row, Some((x, y)));
+                }
+            }
+        });
+        menu::on_menu_key(row, {
+            let (row, open) = (row.downgrade(), open.clone());
+            move || {
+                if let Some(row) = row.upgrade() {
+                    open(&row, None);
+                }
+            }
+        });
     }
 
     // A right click on a ref, or the menu key on its row, opens what can be done with it. The branch checked out is looked up when the

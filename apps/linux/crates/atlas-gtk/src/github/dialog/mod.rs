@@ -45,7 +45,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     show(&session.state());
     // The listener holds the pages until the dialog closes.
     let id = session.connect(show);
-    let dialog = adw::Dialog::builder().title("GitHub account").content_width(440).follows_content_size(true).child(&content).build();
+    let dialog = adw::Dialog::builder().title("Account").content_width(440).follows_content_size(true).child(&content).build();
     dialog.connect_closed(move |_| session.disconnect(id));
     OPEN.with(|open| *open.borrow_mut() = Some(dialog.downgrade()));
     dialog.present(Some(parent));

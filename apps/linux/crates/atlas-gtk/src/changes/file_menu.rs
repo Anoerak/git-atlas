@@ -25,7 +25,13 @@ fn sections(group: ChangeGroup, file: &FileChange, asks: &Callback, parent: &gtk
         })
         .into(),
     );
-    vec![items]
+    let mut sections = vec![items];
+    // What cannot be taken back is apart from the rest and asks before it runs.
+    if staging::can_discard(group) {
+        let (asks, file) = (asks.clone(), file.clone());
+        sections.push(vec![Item::new("Discard Changes…", move || staging::ask(&asks, Ask::DiscardFile(group, file.clone()))).into()]);
+    }
+    sections
 }
 
 /// Opens the menu of `file` on `parent`: at `at` for a click, or along the row for the menu key.

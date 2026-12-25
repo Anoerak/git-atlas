@@ -16,7 +16,7 @@ use super::lane_cell::LaneCell;
 use crate::avatars::Avatar;
 use crate::icons;
 use crate::status_line::changes_label;
-use super::{AUTHOR_WIDTH, AVATAR_SIZE, DATE_WIDTH, Entry, HASH_WIDTH, Handler, ROW_HEIGHT};
+use super::{AUTHOR_WIDTH, AVATAR_SIZE, DATE_WIDTH, Entry, HASH_WIDTH, Handler, ROW_HEIGHT, RunItem, SepItem};
 use crate::age::age_text;
 use crate::theme::graph_colors::LANES;
 
@@ -34,6 +34,13 @@ mod imp {
         pub date: OnceCell<gtk::Label>,
         pub zone: OnceCell<glib::TimeZone>,
         pub more: OnceCell<gtk::Button>,
+        // A folded run: a chip that says how many commits it holds. A heading: the day or month, and how many commits are under it.
+        pub run: OnceCell<gtk::Box>,
+        pub run_label: OnceCell<gtk::Label>,
+        pub sep: OnceCell<gtk::Box>,
+        pub sep_label: OnceCell<gtk::Label>,
+        pub sep_count: OnceCell<gtk::Label>,
+        pub run_hashes: RefCell<Vec<String>>,
         // What a row shows when it is not the "more" button, and what fades when the commit is outside the focused branch.
         pub columns: OnceCell<Vec<gtk::Widget>>,
         pub hash_of_row: RefCell<String>,
@@ -77,7 +84,20 @@ mod imp {
             let more = gtk::Button::builder().label("Show more commits").halign(gtk::Align::Center).hexpand(true).visible(false).build();
             more.add_css_class("flat");
             row.append(&more);
+            let run = gtk::Box::builder().spacing(6).valign(gtk::Align::Center).halign(gtk::Align::Start).hexpand(true).visible(false).build();
+            run.add_css_class("graph-run");
+            run.append(&gtk::Image::builder().icon_name("pan-end-symbolic").pixel_size(10).build());
+            let run_label = gtk::Label::new(None);
+            run.append(&run_label);
+            let sep = gtk::Box::builder().spacing(8).valign(gtk::Align::Center).hexpand(true).visible(false).build();
+            let sep_label = gtk::Label::builder().xalign(0.0).css_classes(["graph-sep"]).build();
+            let sep_count = gtk::Label::builder().css_classes(["graph-sep-count"]).build();
+            sep.append(&sep_label);
+            sep.append(&sep_count);
+            row.insert_child_after(&run, Some(&lane));
+            row.insert_child_after(&sep, Some(&lane));
             let _ = (self.more.set(more), self.columns.set(columns));
+            let _ = (self.run.set(run), self.run_label.set(run_label), self.sep.set(sep), self.sep_label.set(sep_label), self.sep_count.set(sep_count));
             let _ = (
                 self.lane.set(lane),
                 self.badges.set(badges),
@@ -153,13 +173,23 @@ impl RowView {
         let imp = self.imp();
         let columns = imp.columns.get().expect("built");
         let more = imp.more.get().expect("built");
-        let Entry::Row(item) = entry else {
-            columns.iter().for_each(|column| column.set_visible(false));
-            more.set_visible(true);
-            self.set_opacity(1.0);
-            imp.hash_of_row.borrow_mut().clear();
-            return;
-        };
+        let (run, sep) = (imp.run.get().expect("built"), imp.sep.get().expect("built"));
+        imp.hash_of_row.borrow_mut().clear();
+        imp.run_hashes.borrow_mut().clear();
+        run.set_visible(matches!(entry, Entry::Run(_)));
+        sep.set_visible(matches!(entry, Entry::Sep(_)));
+        match entry {
+            Entry::Run(item) => return self.bind_run(item, now, focus),
+            Entry::Sep(item) => return self.bind_sep(item, focus),
+            Entry::More => {
+                columns.iter().for_each(|column| column.set_visible(false));
+                more.set_visible(true);
+                self.set_opacity(1.0);
+                return;
+            }
+            Entry::Row(_) => {}
+        }
+        let Entry::Row(item) = entry else { return };
         columns.iter().for_each(|column| column.set_visible(true));
         more.set_visible(false);
         let (row, lane_count): (&GraphRow, usize) = (&item.row, item.lane_count);
@@ -202,7 +232,36 @@ impl RowView {
         self.apply_focus(focus);
     }
 
-    /// The hash of the commit the row shows; empty for the uncommitted row and for the button that reads more.
+    // The lane runs straight through; a chip says how many commits are folded, and the date column gives the age of the newest.
+    fn bind_run(&self, item: &RunItem, now: i64, focus: Option<&Rc<BranchFocus>>) {
+        let imp = self.imp();
+        let columns = imp.columns.get().expect("built");
+        for (index, column) in columns.iter().enumerate() {
+            // The lane and the date stay; the subject, avatar, author and hash go.
+            column.set_visible(index == 0 || index == columns.len() - 1);
+        }
+        imp.more.get().expect("built").set_visible(false);
+        imp.lane.get().expect("built").set_bare(&item.lane, item.lane_count);
+        imp.run_label.get().expect("built").set_label(&format!("{} commits", item.hashes.len()));
+        imp.date.get().expect("built").set_label(&age_text(item.newest_time, now, imp.zone.get().expect("built"), false));
+        self.set_tooltip_text(Some(&format!("Show these {} commits", item.hashes.len())));
+        imp.run_hashes.replace(item.hashes.clone());
+        self.apply_focus(focus);
+    }
+
+    // A heading carries the lanes on through it.
+    fn bind_sep(&self, item: &SepItem, focus: Option<&Rc<BranchFocus>>) {
+        let imp = self.imp();
+        imp.columns.get().expect("built").iter().enumerate().for_each(|(index, column)| column.set_visible(index == 0));
+        imp.more.get().expect("built").set_visible(false);
+        imp.lane.get().expect("built").set_bare(&item.lane, item.lane_count);
+        imp.sep_label.get().expect("built").set_label(&item.label.to_uppercase());
+        imp.sep_count.get().expect("built").set_label(&item.count.to_string());
+        self.set_tooltip_text(None);
+        self.apply_focus(focus);
+    }
+
+    /// The hash of the commit the row shows; empty for the uncommitted row, a run, a heading and the button that reads more.
     pub(super) fn hash(&self) -> String {
         self.imp().hash_of_row.borrow().clone()
     }
@@ -217,12 +276,15 @@ impl RowView {
     pub(super) fn apply_focus(&self, focus: Option<&Rc<BranchFocus>>) {
         let imp = self.imp();
         let hash = imp.hash_of_row.borrow();
-        let faded = !hash.is_empty() && focus.is_some_and(|focus| !focus.lights(&hash));
+        let run = imp.run_hashes.borrow();
+        // A run fades while none of its commits belongs to the branch in focus.
+        let faded = if run.is_empty() { !hash.is_empty() && focus.is_some_and(|focus| !focus.lights(&hash)) } else { focus.is_some_and(|focus| !run.iter().any(|each| focus.lights(each))) };
         imp.lane.get().expect("built").set_focus(focus.cloned(), faded);
         let fade = if faded { 0.32 } else { 1.0 };
         for column in imp.columns.get().expect("built").iter().skip(1) {
             column.set_opacity(fade);
         }
+        imp.run.get().expect("built").set_opacity(fade);
         // The uncommitted row has no author: its avatar stays invisible.
         if imp.is_wip.get() {
             imp.avatar.get().expect("built").widget().set_opacity(0.0);

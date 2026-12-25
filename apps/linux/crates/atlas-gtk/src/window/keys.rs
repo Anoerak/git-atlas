@@ -11,6 +11,13 @@ use crate::panels::{Panel, focus_body, focus_soon, holds_focus};
 use crate::remote_bar::Kind;
 use crate::sidebar::Place;
 
+/// The lists about the history that the main menu opens.
+enum Tool {
+    Reflog,
+    LostFound,
+    Health,
+}
+
 pub(super) fn register(ui: &Ui) {
     let entry = |name: &str, run: fn(&Ui)| {
         let weak = ui.downgrade();
@@ -32,6 +39,9 @@ pub(super) fn register(ui: &Ui) {
         entry("fetch", |ui| ui.remote_run(Kind::Fetch)),
         entry("pull", |ui| ui.remote_run(Kind::Pull)),
         entry("push", |ui| ui.remote_run(Kind::Push)),
+        entry("undo-reflog", |ui| ui.tool_run(Tool::Reflog)),
+        entry("lost-found", |ui| ui.tool_run(Tool::LostFound)),
+        entry("branch-health", |ui| ui.tool_run(Tool::Health)),
         entry("open-repository", |ui| crate::open::choose(&ui.ctx, ui)),
         entry("next-repository", |ui| ui.select_step(1)),
         entry("previous-repository", |ui| ui.select_step(-1)),
@@ -43,6 +53,17 @@ impl Ui {
     fn remote_run(&self, kind: Kind) {
         if let Some(view) = self.current().filter(|view| view.loaded() && self.place.get().is_git()) {
             crate::live::sync(view.live_id(), kind);
+        }
+    }
+
+    /// Opens one of the lists about the history of the repository shown.
+    fn tool_run(&self, tool: Tool) {
+        if let Some(view) = self.current().filter(|view| view.loaded() && self.place.get().is_git()) {
+            match tool {
+                Tool::Reflog => crate::live::reflog(view.live_id()),
+                Tool::LostFound => crate::live::lost_found(view.live_id()),
+                Tool::Health => crate::live::health(view.live_id()),
+            }
         }
     }
 

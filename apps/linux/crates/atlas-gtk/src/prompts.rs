@@ -41,14 +41,19 @@ pub async fn combine(ui: &Ui, branch: &str) -> Option<CombineHow> {
 
 /// Which remote a branch with no upstream goes to; None when the user cancels.
 pub async fn remote(ui: &Ui, branch: &str, remotes: &[String]) -> Option<String> {
-    let dialog = alert(&format!("Publish {branch}?"), "Which remote should it go to? It becomes the upstream of the branch.");
+    choose_remote(ui, &format!("Publish {branch}?"), "Which remote should it go to? It becomes the upstream of the branch.", "Publish", remotes).await
+}
+
+/// One of the remotes, picked from a list with `verb` on the button; None when the user cancels.
+pub async fn choose_remote(ui: &Ui, heading: &str, body: &str, verb: &str, remotes: &[String]) -> Option<String> {
+    let dialog = alert(heading, body);
     let names: Vec<&str> = remotes.iter().map(String::as_str).collect();
     let choice = gtk::DropDown::from_strings(&names);
     dialog.set_extra_child(Some(&choice));
-    dialog.add_response("publish", "Publish");
-    dialog.set_response_appearance("publish", adw::ResponseAppearance::Suggested);
-    dialog.set_default_response(Some("publish"));
-    (answer(ui, &dialog).await == "publish").then(|| remotes.get(choice.selected() as usize).cloned()).flatten()
+    dialog.add_response("go", verb);
+    dialog.set_response_appearance("go", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("go"));
+    (answer(ui, &dialog).await == "go").then(|| remotes.get(choice.selected() as usize).cloned()).flatten()
 }
 
 /// Whether to replace the remote copy of a branch that was rewritten here.

@@ -2,30 +2,35 @@
 //! panes with nothing to hold on Linux yet (Repositories) are not drawn empty.
 
 mod accounts;
+mod appearance;
 mod diff;
 mod general;
 mod git;
 mod notch;
+mod notch_preview;
+mod notch_sample;
 mod notifications;
 mod shortcuts;
 
 use super::Settings;
 use super::rows::Persist;
 use crate::icons;
+use gtk::prelude::*;
 
 pub struct Pane {
     pub title: &'static str,
     pub icon: &'static str,
-    pub page: adw::PreferencesPage,
+    pub page: gtk::Widget,
 }
 
 pub fn all(dialog: &adw::Dialog, settings: &Settings, persist: &Persist) -> Vec<Pane> {
     vec![
-        Pane { title: "General", icon: "preferences-system-symbolic", page: general::page(settings, persist) },
+        Pane { title: "General", icon: "preferences-system-symbolic", page: general::page(settings, persist).upcast() },
+        Pane { title: "Appearance", icon: "applications-graphics-symbolic", page: appearance::page(settings, persist).upcast() },
         Pane { title: "Notch", icon: "video-display-symbolic", page: notch::page(settings, persist) },
-        Pane { title: "Notifications", icon: "preferences-system-notifications-symbolic", page: notifications::page(settings, persist) },
-        Pane { title: "Git", icon: icons::BRANCH, page: git::page(dialog, settings, persist) },
-        Pane { title: "Accounts", icon: "avatar-default-symbolic", page: accounts::page(dialog, settings, persist) },
-        Pane { title: "Shortcuts", icon: "input-keyboard-symbolic", page: shortcuts::page() },
+        Pane { title: "Notifications", icon: "preferences-system-notifications-symbolic", page: notifications::page(settings, persist).upcast() },
+        Pane { title: "Git", icon: icons::BRANCH, page: git::page(dialog, settings, persist).upcast() },
+        Pane { title: "Accounts", icon: "avatar-default-symbolic", page: accounts::page(dialog, settings, persist).upcast() },
+        Pane { title: "Shortcuts", icon: "input-keyboard-symbolic", page: shortcuts::page().upcast() },
     ]
 }

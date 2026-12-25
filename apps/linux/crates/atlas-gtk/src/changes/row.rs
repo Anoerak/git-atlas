@@ -42,6 +42,13 @@ fn group_row(group: ChangeGroup, count: usize, open: bool, callback: &Callback) 
     row.append(&label(&count.to_string(), &["changes-badge"]));
     if staging::has_all(group) {
         row.append(&gtk::Box::builder().hexpand(true).build());
+        // Only the files that git already follows have a discard on the header: an untracked file is deleted, so that is asked for one by one.
+        if group == ChangeGroup::Changed {
+            let discard = gtk::Button::builder().label("Discard all").valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
+            let callback = callback.clone();
+            discard.connect_clicked(move |_| staging::ask(&callback, Ask::DiscardGroup(group)));
+            row.append(&discard);
+        }
         let button = gtk::Button::builder().label(staging::label(group)).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
         let callback = callback.clone();
         button.connect_clicked(move |_| staging::ask(&callback, Ask::Group(group)));
@@ -97,6 +104,12 @@ fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, cal
     let row = plain_file_row(file, depth, tree);
     let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", "Unstage") } else { ("list-add-symbolic", "Stage") };
     let (callback, file) = (callback.clone(), file.clone());
+    if staging::can_discard(group) {
+        row.append(&action("edit-undo-symbolic", "Discard changes", {
+            let (callback, file) = (callback.clone(), file.clone());
+            move || staging::ask(&callback, Ask::DiscardFile(group, file.clone()))
+        }));
+    }
     row.append(&action(icon, tip, {
         let (callback, file) = (callback.clone(), file.clone());
         move || staging::ask(&callback, Ask::File(group, file.clone()))

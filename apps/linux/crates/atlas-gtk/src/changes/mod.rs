@@ -13,6 +13,7 @@ use std::rc::Rc;
 
 use atlas_core::diff_model::{ChangeGroup, DiffTarget, FileDiff, change_count, refresh_target};
 use atlas_core::status::ParsedStatus;
+use atlas_core::worktree_actions::DiscardTarget;
 use entries::{Closed, Entry, Mode, entries, folder_key};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -32,6 +33,7 @@ use staging::Ask;
 
 type Callback = Rc<RefCell<Option<Box<dyn Fn(&DiffTarget)>>>>;
 type StageCallback = Rc<RefCell<Option<Box<dyn Fn(Request)>>>>;
+type DiscardCallback = Rc<RefCell<Option<Box<dyn Fn(Vec<DiscardTarget>)>>>>;
 
 #[derive(Clone)]
 pub struct ChangesPage(Rc<Inner>);
@@ -54,6 +56,7 @@ struct Inner {
     // What the buttons on the rows ask for, and whom the resulting request goes to.
     asks: staging::Callback,
     stage: StageCallback,
+    discard: DiscardCallback,
     placement: Placement,
     // The highlighted file, kept by its key across the rows being replaced. The lock is `current`: the file whose diff is open.
     cursor: Rc<Cursor>,
@@ -163,6 +166,7 @@ impl ChangesPage {
             commit,
             asks,
             stage: Rc::default(),
+            discard: Rc::default(),
             placement,
             cursor,
             marks,
@@ -269,6 +273,11 @@ impl ChangesPage {
         *self.0.stage.borrow_mut() = Some(Box::new(f));
     }
 
+    /// Called with the files the person asked to throw away, which the window asks about before it runs anything.
+    pub fn connect_discard(&self, f: impl Fn(Vec<DiscardTarget>) + 'static) {
+        *self.0.discard.borrow_mut() = Some(Box::new(f));
+    }
+
     pub fn commit_box(&self) -> &CommitBox {
         &self.0.commit
     }
@@ -292,9 +301,20 @@ impl ChangesPage {
         let request = match ask {
             Ask::File(group, file) => Some(staging::toggle(group, &file)),
             Ask::Group(group) => staging::all(group, group.files(&self.0.status.borrow())),
+            Ask::DiscardFile(group, file) => return self.send_discard(staging::discard_targets(group, &[file])),
+            Ask::DiscardGroup(group) => return self.send_discard(staging::discard_targets(group, group.files(&self.0.status.borrow()))),
         };
         if let Some(request) = request.filter(|request| !request.paths.is_empty()) {
             self.send(request);
+        }
+    }
+
+    fn send_discard(&self, targets: Vec<DiscardTarget>) {
+        if targets.is_empty() {
+            return;
+        }
+        if let Some(f) = self.0.discard.borrow().as_ref() {
+            f(targets);
         }
     }
 

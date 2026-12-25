@@ -11,5 +11,6 @@
     <file>scalable/actions/atlas-pull-symbolic.svg</file>
     <file>scalable/actions/atlas-push-symbolic.svg</file>
     <file>scalable/actions/atlas-tag-symbolic.svg</file>
+    <file>scalable/actions/atlas-view-options-symbolic.svg</file>
   </gresource>
 </gresources>

@@ -1,0 +1,8 @@
+:root {
+  /* The accent mixed 40% towards white, for text on a dark ground. */
+  --accent-color: #8aa8d2;
+  --atlas-moved-color: #8aa8d2;
+}
+/* The header bar is flat in this app, so the variable alone does not colour it. */
+headerbar { background-color: #294172; color: #ffffff; }
+headerbar:backdrop { background-color: #24385f; }

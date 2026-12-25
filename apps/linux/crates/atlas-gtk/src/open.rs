@@ -25,7 +25,10 @@ pub fn canonical(path: &Path) -> PathBuf {
 }
 
 pub fn new_window(ctx: &Ctx) -> Ui {
-    Ui::new(ctx)
+    let ui = Ui::new(ctx);
+    // Every way in comes through here (the launcher, a folder on the command line, a link), so the first start of any kind shows it.
+    crate::welcome::first_run(&ui.window);
+    ui
 }
 
 /// Asks for a folder and opens it in `ui`, the window the question came from.
