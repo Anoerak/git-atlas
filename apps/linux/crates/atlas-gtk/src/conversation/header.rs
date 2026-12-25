@@ -24,7 +24,7 @@ fn text_on(hex: &str) -> &'static str {
 }
 
 /// A label as GitHub colours it. The colour is set by a class made for it, once.
-fn chip(label: &PullLabel) -> gtk::Label {
+pub(super) fn chip(label: &PullLabel) -> gtk::Label {
     let chip = gtk::Label::builder().label(&label.name).css_classes(["convo-chip"]).build();
     if label.color.len() == 6 && label.color.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         let class = format!("label-{}", label.color.to_ascii_lowercase());

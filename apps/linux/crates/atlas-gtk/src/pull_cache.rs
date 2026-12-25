@@ -15,12 +15,17 @@ use crate::poll::{due, now_secs};
 type Listener = Rc<dyn Fn()>;
 
 /// What differs between the things kept: how to read one, how long a read stays good, and what to say when it fails.
+/// What a pull request that the service does not know, or the token cannot see, says.
+pub fn missing() -> String {
+    format!("{} has no such pull request, or the token cannot see it.", atlas_github::hosts::service())
+}
+
 pub struct Config<T> {
     pub fetch: fn(&Client, &str, i64) -> Result<Option<T>, GitHubError>,
     pub max_age: u32,
     /// How many reads stay in memory. The oldest read goes first. For what is large, such as the patches of a pull request.
     pub keep: usize,
-    pub missing: &'static str,
+    pub missing: fn() -> String,
     pub failed: &'static str,
 }
 
@@ -181,7 +186,7 @@ impl<T: Send + 'static> Cache<T> {
                     slot.error = None;
                     trim(&mut slots, self.0.config.keep, key);
                 }
-                Ok(Ok(None)) => slot.error = Some(self.0.config.missing.into()),
+                Ok(Ok(None)) => slot.error = Some((self.0.config.missing)()),
                 Ok(Err(GitHubError::Cancelled)) => {}
                 // A refused token is useless: the session drops it, and the listener below clears what was read with it.
                 Ok(Err(GitHubError::Rejected)) => {

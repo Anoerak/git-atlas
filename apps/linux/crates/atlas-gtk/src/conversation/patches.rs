@@ -13,7 +13,7 @@ thread_local! {
         fetch: fetch_pull_file_patches,
         max_age: 600,
         keep: 6,
-        missing: "GitHub has no such pull request, or the token cannot see it.",
+        missing: crate::pull_cache::missing,
         failed: "Reading the diff failed unexpectedly.",
     });
 }
