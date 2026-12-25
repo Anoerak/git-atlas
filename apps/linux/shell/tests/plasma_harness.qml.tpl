@@ -31,6 +31,20 @@ Item {
     return comp.createObject(top, { preview: feed })
   }
   function text(button) { return button.text }
+  // What the row menu holds, as one line, and the choosing of one entry by its label.
+  function menuLine() {
+    var menu = card.rowMenu
+    var out = []
+    for (var i = 0; i < menu.count; i++) out.push(menu.itemAt(i).text === undefined ? "-" : menu.itemAt(i).text)
+    return out.join("|")
+  }
+  function pick(label) {
+    var menu = card.rowMenu
+    for (var i = 0; i < menu.count; i++) {
+      if (menu.itemAt(i).text === label) { menu.itemAt(i).triggered(); menu.close(); return }
+    }
+    console.log("FAIL no menu entry " + label)
+  }
 
   property var host
   property var card
@@ -51,9 +65,12 @@ Item {
       if (!host) return
       console.log("STATE mode=" + host.view.mode + " count=" + host.view.count + " tooltip=" + host.toolTipSubText)
       var compact = host.compactRepresentation.createObject(top, { host: host })
-      console.log("COMPACT count=" + compact.count + " away=" + compact.away)
+      console.log("COMPACT count=" + compact.count + " away=" + compact.away + " pill=" + compact.pill + " text=" + compact.shownText + " wide=" + (compact.implicitWidth > 100))
       card = host.fullRepresentation.createObject(top, { host: host, width: 520, height: 640 })
     } else if (step === 3) {
+      // The menu of a file row, on the Changes tab that is shown first.
+      var fileRow = first(card, function (i) { return i.modelData !== undefined && i.modelData.file !== undefined && i.modelData.file.group !== "staged" && i.showMenu }, "file row")
+      if (fileRow) { fileRow.showMenu(); console.log("MENU file " + menuLine()); pick("Copy Path") }
       // Changes is the first tab: stage the first file that is not staged.
       var stage = first(card, function (i) { return i.text === "Stage" && i.visible && i.clicked }, "Stage button")
       if (stage) stage.clicked()
@@ -64,6 +81,9 @@ Item {
       console.log("FIELD after=[" + (field ? field.text : "?") + "]")
     } else if (step === 4) {
       card.tab = "Inbox"
+    } else if (step === 5) {
+      var threadRow = first(card, function (i) { return i.modelData !== undefined && i.modelData.reason !== undefined && i.showMenu }, "thread row")
+      if (threadRow) { threadRow.showMenu(); console.log("MENU thread " + menuLine()); pick("Copy Link") }
     } else if (step === 6) {
       var mute = first(card, function (i) { return i.text === "Mute" && i.visible && i.clicked }, "Mute button")
       if (mute) mute.clicked()
@@ -76,6 +96,11 @@ Item {
       if (pull) pull.clicked()
       console.log("EXPANDED after=" + host.expanded)
       card.tab = "Graph"
+    } else if (step === 9) {
+      var secondPull = first(card, function (i) { return i.modelData !== undefined && i.modelData.number === 771 && i.showMenu }, "second pull row")
+      host.expanded = true
+      if (secondPull) { secondPull.showMenu(); console.log("MENU pull " + menuLine()); pick("Copy Reference"); pick("Show in Git Atlas") }
+      console.log("EXPANDED menu=" + host.expanded)
     } else if (step === 10) {
       var commitRow = first(card, function (i) { return i.modelData !== undefined && i.modelData.hash === "70fce41aa01" && i.clicked }, "commit row")
       if (commitRow) commitRow.clicked()
@@ -86,6 +111,9 @@ Item {
       if (start) start.clicked()
       var off = load(Object.assign({}, __FEED__, { widget: false }))
       console.log("HIDDEN mode=" + off.view.mode)
+    } else if (step === 11) {
+      var menuCommit = first(card, function (i) { return i.modelData !== undefined && i.modelData.hash === "70fce41aa01" && i.showMenu }, "commit row for the menu")
+      if (menuCommit) { menuCommit.showMenu(); console.log("MENU commit " + menuLine()); pick("Copy Commit Hash") }
     } else if (step === 12) {
       console.log("PLASMA_DONE")
       Qt.quit()

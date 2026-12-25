@@ -25,6 +25,13 @@ Item {
 
   function run(argv) { host.act(argv) }
   function show(argv) { host.act(argv); host.expanded = false }
+  // The menu of a row. An entry that brings the app to the front closes the popup, one that copies or marks leaves it open.
+  property alias rowMenu: rows
+  function menu(entries) { rows.show(entries) }
+  RowMenu {
+    id: rows
+    onPicked: function (entry) { if (entry.show) card.show(entry.argv); else card.run(entry.argv) }
+  }
   function flat() {
     var rows = []
     var groups = Model.groupedFiles(repo)
@@ -133,6 +140,9 @@ Item {
           id: commit
           required property var modelData
           width: ListView.view.width
+          function showMenu() { card.menu(Model.commitMenu(commit.modelData, card.repo)) }
+          TapHandler { acceptedButtons: Qt.RightButton; onTapped: commit.showMenu() }
+          Keys.onMenuPressed: showMenu()
           contentItem: RowLayout {
             Rectangle {
               Layout.preferredWidth: Kirigami.Units.smallSpacing * 2
@@ -172,6 +182,9 @@ Item {
             required property var modelData
             width: ListView.view.width
             enabled: true
+            function showMenu() { if (!row.modelData.header) card.menu(Model.fileMenu(row.modelData.file, card.repo)) }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: row.showMenu() }
+            Keys.onMenuPressed: showMenu()
             contentItem: RowLayout {
               QQC.Label {
                 Layout.fillWidth: true
@@ -240,6 +253,9 @@ Item {
           id: pull
           required property var modelData
           width: ListView.view.width
+          function showMenu() { card.menu(Model.pullMenu(pull.modelData)) }
+          TapHandler { acceptedButtons: Qt.RightButton; onTapped: pull.showMenu() }
+          Keys.onMenuPressed: showMenu()
           contentItem: RowLayout {
             QQC.Label { textFormat: Text.PlainText; color: Kirigami.Theme.disabledTextColor; text: "#" + pull.modelData.number }
             QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: pull.modelData.title }
@@ -257,6 +273,9 @@ Item {
           id: thread
           required property var modelData
           width: ListView.view.width
+          function showMenu() { card.menu(Model.threadMenu(thread.modelData)) }
+          TapHandler { acceptedButtons: Qt.RightButton; onTapped: thread.showMenu() }
+          Keys.onMenuPressed: showMenu()
           contentItem: RowLayout {
             ColumnLayout {
               Layout.fillWidth: true
