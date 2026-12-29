@@ -1,7 +1,8 @@
 # Git Atlas for Linux: plan
 
 Written 2026-12-22. The macOS app (`../macos`, its `PLAN.md`) is the reference for what the product does; this file is only what is
-different on Linux.
+different on Linux. The dated records of what was run for each step are the author's work log and are not part of the repository; this
+file keeps the decisions, the milestones, what is not verified and the list of what the macOS app has that Linux lacks.
 
 ## Decisions
 
@@ -295,7 +296,7 @@ different on Linux.
   differs from the open file. Dragging the panel's handle was not run either.
 - The CSS variables the stylesheet reads need libadwaita 1.6 or newer, which defines them. The README names GTK 4.14 as the minimum for
   the path drawing; the theme following and the colours of Changes already read `var(--accent-bg-color)`, so the real minimum is higher
-  than the README says. Not checked on a machine with an older libadwaita. The cheat sheet (see "What was run for the cheat sheet") raised
+  than the README says. Not checked on a machine with an older libadwaita. The cheat sheet raised
   the minimum to libadwaita 1.8, where `AdwShortcutsDialog` starts; the Fedora step has to check that its release has it.
 - The commit box and the stage buttons were seen on headless sway only (cairo), through a throwaway hook that emitted `clicked` on the
   buttons and called the handlers of S, U and Ctrl+Enter. No real key press or pointer click reached them, so the key controllers
@@ -514,7 +515,7 @@ L6 (packaging).
     merge is a squash), and `cargo fmt --check` in the Linux CI job. Not run: formatting now would rewrite most of the Rust files
     (194 of 237 files, from the note he pasted), which is why it waits. Done in the working tree on 2026-12-25, at his word ("finish
     that"), in the sixth batch below; what is left is the commit and the id of the merged commit if the merge is a squash.
-23. **Updates: nothing stale after an install (built, step 4.6) and an update button with settings (not built, decision needed).**
+23. **Updates: nothing stale after an install (built, step 4.6) and an update button with settings (built 2026-12-29 as check and download; the app does not install).**
     Asked for by him, 2026-12-24, after the card on his bar kept the old look once the new plugin and app were installed. The first half
     is local and built. The second half, "an update button and a setting to download updates when
     they are detected and install them automatically", downloads and replaces code, so it is written down here and not started.
@@ -539,14 +540,30 @@ L6 (packaging).
     - *To decide:* where releases come from (GitHub Releases of this repository, public or with a token), whether the app may ever replace
       its own binary (I would say only for the user install and only signed), who makes and keeps the signing key, and whether a
       package for Arch and a Flatpak come first (L6), since those bring their own updates.
+    - *Built 2026-12-29, as agreed with him: check and download, no install.* Packages for Arch and Fedora are attached to the releases
+      since pull request 6, so there is something to find. Settings, General, Updates: "Check for updates" (Never, Tell me, Download
+      them), "Include builds from main" and a row to check now; "Check for Updates…" in the main menu; a banner in each window. The
+      file is fetched with no token, its size and SHA-256 are checked against what GitHub lists for the asset, and the app shows the
+      command to install it (`sudo pacman -U`, `sudo dnf install`, or `rpm-ostree install` on an image based system). Installing
+      automatically stays unbuilt: it needs the password and a signature the app can check, and there is no signing key.
+    - *Signing, still to do (written from general knowledge on 2026-12-29, not run or checked here).* The checksum GitHub lists is all that
+      is checked today, and nothing is signed. For Linux: a signing key that only the author holds, never in the repository; the Arch
+      package signed with `makepkg --sign` (a detached `.sig`) and the RPM with `rpmsign --addsign`, the public key and its fingerprint
+      published in the README so that `pacman` and `rpm` can verify them; for the app itself to refuse an unsigned file it would also
+      embed a public key and check a signature made with it (minisign or OpenPGP, a crate to add with the author's OK first). For macOS:
+      a Developer ID Application certificate from the paid Apple Developer Program, the hardened runtime, notarization with `notarytool`
+      and a stapled ticket; the current build is signed only with a personal development certificate for one Mac, and an updater in
+      the app (such as Sparkle) has its own EdDSA key. For VS Code nothing needs signing for an updater: the extension is published
+      to the Marketplace and to Open VSX with a publisher token, and VS Code updates it by itself.
 24. **Hide merged branches in the sidebar.** Asked for by him, 2026-12-24: a quick way to hide the "merged" branches in the left panel.
     What is true in the code: both apps label a branch "merged" (macOS `sidebar-refs.swift` line 112, Linux `sidebar/rows.rs`), and the
     Linux core sets the flag in `read_refs.rs` with `git for-each-ref --merged=HEAD refs/heads`: local branches only, never the one
     checked out, and "merged" means merged into what is checked out, so a different checkout changes what is hidden. macOS has the label
     and no way to hide. **Built 2026-12-24**: a switch at the end of the Branches
-    heading, kept in the settings, with "1 of 4" in the heading while some are hidden. Not decided: whether it should
-    compare with the default branch (main) instead of the checked out one, which is what a person usually means by "merged"; that
-    needs the default branch from the remote's HEAD and is a change to the flag for both apps, so it is his call.
+    heading, kept in the settings, with "1 of 4" in the heading while some are hidden. **Changed 2026-12-29** (his go-ahead): "merged" now means merged into the main branch, not into the one checked
+    out. The main branch is the one Branch Health already finds (`detect_base`: the remote's default branch such as `origin/main`, else
+    `main`, `master`, `develop` or `trunk`), so the two screens agree. This is a change to Linux only: macOS still flags against the
+    checked out branch (its own session can port it), and FEATURES.md says so.
 25. **Branches, remote branches and tags as a tree.** Asked for by him, 2026-12-24: collapse and expand at each segment of the
     names (`anørak`, `feature`, `bugfix`, `chore`). **Built 2026-12-24**. Names are cut at
     their slashes by a pure function (`sidebar/tree.rs`, five tests); a folder row shows an arrow, its name and how many names are
@@ -605,6 +622,33 @@ L6 (packaging).
     a crate about the size of the read half of the GitHub client (an estimate: a few thousand lines). His decision of 2026-12-25: this is the last item
     of the plan, after everything else. Order proposed when it starts: A, B, C, D (Codeberg), E, F; G last or never. If only Codeberg matters, C and D can start with one account per host, which the keyring
     allows today, and A and B come after.
+
+29. **Report a bug from the app.** Asked for 2026-12-29 ("a button to report bugs and a bug tracker/reporter in the system that would
+    automatically create an issue in the repository"). Built as a dialog. What was not built, on
+    purpose: a report sent without a person pressing the button. A crash report would go to a public issue tracker, and a backtrace or a
+    log can carry paths, names and repository titles; it needs a consent screen and a way to read the text first, which is this dialog,
+    so the next step toward it would be to offer this dialog after a crash, never to send from the crash itself. Not planned until asked.
+30. **The spectrum of the inbox.** Asked for 2026-12-29 ("the settings should allow to decide the spectrum of the inbox gathered and
+    shown within git-atlas"). Built 2026-12-29: A, B and C, with D left alone as agreed. Before it the code did this (read 2026-12-29): one request, `GET /notifications?all=true&is_done=false&per_page=50`,
+    followed for at most 6 pages (300 threads), read and unread, kept out only when marked done, polled with an ETag so a quiet poll costs
+    no rate limit (`atlas-github/src/fetch_notifications.rs`). The Reason and Repository filters and the search of the inbox page only
+    narrow what is already fetched; the count of what needs attention (notch, tray, feed) is made from the same threads and from the pull
+    request sections. The choices, each of which can ship alone, and what each changes:
+    - A. **What is asked of GitHub.** Three modes: everything not done (today), only unread, only where you take part (the request's
+      `participating` parameter: mentions, replies, review requests, assignments). Changes the traffic and what exists in the app at all.
+      A fourth control, how far back (`since`), would also cap the 300 threads of a busy account.
+    - B. **What is kept.** A switch per reason GitHub gives a thread (review requested, mentioned, assigned, security alert and the
+      rest), and a list of repositories or organisations to hide or to keep. Applied when the poll arrives, so a hidden thread is not
+      in the table, the counts or the feed. Costs nothing extra on the wire, but the app then holds less than GitHub shows.
+    - C. **What counts.** Whether the attention number follows what is shown, or has its own set (for example: list everything, count
+      only review requests and mentions). The notch, the tray and the widget read that number.
+    - D. **The ceiling**: the 6 pages, as a setting for an account with more than 300 live threads.
+    Built as proposed: A (the three modes; Settings, Inbox, three radio rows), B (a switch per reason, and a list of repositories or
+    organizations; a left-out thread is not in the list, the sidebar badge, the notch, the tray or the feed, and a "Show hidden (N)" toggle at
+    the foot of the inbox shows them again), C (the count follows the list, and one switch counts only review requests, mentions, team
+    mentions and assignments). The rules are in `atlas-github/src/inbox_scope.rs` (no toolkit, unit tested), the four settings are the
+    `[inbox]` group of `settings.ini` (written only when they are not the default), and the refresh interval stays in the Accounts pane. A
+    change of mode drops the ETag and asks again; the other three only change what is shown and counted of what is held.
 
 **Asked for by him, 2026-12-23: a lock on the focus on a commit in the graph.** "It is really tricky to keep the focus when using the
 mouse." His rule, for every list that has details beside it: a press locks a row, and so does Return on the highlighted one; the pointer
