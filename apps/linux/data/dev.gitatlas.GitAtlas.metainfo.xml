@@ -28,6 +28,7 @@
   </provides>
   <url type="homepage">https://github.com/Anoerak/git-atlas</url>
   <url type="bugtracker">https://github.com/Anoerak/git-atlas/issues</url>
+  <url type="vcs-browser">https://github.com/Anoerak/git-atlas</url>
   <categories>
     <category>Development</category>
     <category>RevisionControl</category>
