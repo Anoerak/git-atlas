@@ -1,3 +1,4 @@
+// gitatlas-canary-12450b9a-0d6b-4eee-8a69-afe1170240b0 (CANARY.md at the root)
 mod activities;
 mod age;
 mod autostart;

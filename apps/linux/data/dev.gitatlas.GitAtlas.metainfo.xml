@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>dev.gitatlas.GitAtlas</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-proprietary=https://github.com/Anoerak/git-atlas/blob/main/LICENSE</project_license>
+  <project_license>MIT</project_license>
   <name>Git Atlas</name>
   <summary>Git graph, changes and pull requests</summary>
   <developer id="dev.gitatlas">
