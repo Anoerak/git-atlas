@@ -1,8 +1,12 @@
 [package]
 name = "atlas-gtk"
 version.workspace = true
+description = "The GTK 4 and libadwaita app of Git Atlas for Linux: the window, the tray and the notch."
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
 publish = false
 
 [[bin]]
