@@ -101,6 +101,9 @@ jobs:
       - name: Build the Linux packages
         if: matrix.app == 'linux' && (steps.version.outputs.publish == 'true' || steps.edge.outputs.changed == 'true')
         working-directory: apps/linux
+        env:
+          # The commit count, so that every build is newer than the one before it for dnf and pacman.
+          BUILD_NUMBER: auto
         run: |
           bash packaging/fedora/build-rpm.sh 45
           bash packaging/arch/build-pkg.sh
