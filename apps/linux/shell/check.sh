@@ -12,6 +12,9 @@ node --disable-warning=ExperimentalWarning --test "$plugin/tests"
 echo "== the kit's validation"
 omarchy plugin validate "$plugin"
 
+echo "== the catalogs of the widgets: current, complete, same places as the English, in every language"
+python3 -I "$here/../tools/shell_i18n.py" check
+
 echo "== the install script, in a folder of its own, with stand-ins for the omarchy, omarchy-shell and omarchy-restart-shell commands"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -47,6 +50,7 @@ age() {
 
 install > /dev/null
 [ -f "$target/manifest.json" ] && [ -f "$target/Card.qml" ] && [ -f "$target/.installed-by-git-atlas" ] || fail "the copy is missing files"
+[ -f "$target/i18n/en.json" ] && [ -f "$target/i18n/fr.json" ] && [ -f "$target/Words.qml" ] || fail "the copy is missing the catalogs"
 [ ! -e "$target/tests" ] || fail "the copy has the tests"
 grep -q "^bar put anoerak.git-atlas --section centerEnd" "$work/log" || fail "the first install did not put the widget on the bar"
 [ "$(times omarchy-restart-shell)" = 0 ] || fail "a first install restarted the shell: it finds a new plugin by itself"
@@ -109,6 +113,9 @@ echo "== the card's keys and commit box, offscreen"
 
 echo "== the widget and its panel, offscreen"
 "$plugin/tests/offscreen/run.sh" panel
+
+echo "== the card in French, then in Japanese while it shows, offscreen"
+"$plugin/tests/offscreen/run.sh" words
 
 echo "== the card with a long repository, branch and pull request title at fifteen widths, offscreen"
 title=$(mktemp -d)

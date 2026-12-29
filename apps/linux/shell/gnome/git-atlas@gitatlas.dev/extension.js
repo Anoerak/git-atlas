@@ -8,7 +8,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -171,8 +171,8 @@ class GitAtlasIndicator extends PanelMenu.Button {
         const feed = this._feed;
         const repo = this._repo();
         if (this._away()) {
-            this._body.add_child(label('Git Atlas is not running', 'popup-subtitle-menu-item'));
-            this._body.add_child(button('Start Git Atlas', () => this._go(Model.startArgs())));
+            this._body.add_child(label(Model.tr('Git Atlas is not running'), 'popup-subtitle-menu-item'));
+            this._body.add_child(button(Model.tr('Start Git Atlas'), () => this._go(Model.startArgs())));
             return;
         }
 
@@ -182,13 +182,13 @@ class GitAtlasIndicator extends PanelMenu.Button {
         title.x_expand = true;
         head.add_child(title);
         if (feed.repos.length > 1) {
-            head.add_child(button('Next repository', () => {
+            head.add_child(button(Model.tr('Next repository'), () => {
                 const at = Math.max(0, feed.repos.findIndex(candidate => repo && candidate.path === repo.path));
                 this._repoPath = feed.repos[(at + 1) % feed.repos.length].path;
                 this._render();
             }));
         }
-        head.add_child(button('Settings', () => this._go(Model.plainArgs('open-settings'))));
+        head.add_child(button(Model.tr('Settings'), () => this._go(Model.plainArgs('open-settings'))));
         this._body.add_child(head);
 
         const status = label(Model.statusLine(this._tab, feed, repo, Date.now()));
@@ -203,7 +203,7 @@ class GitAtlasIndicator extends PanelMenu.Button {
         const tabs = new St.BoxLayout({style: 'spacing: 6px;'});
         for (const name of Model.TABS) {
             const badge = Model.badge(feed, name, repo);
-            const tab = button(name + (badge > 0 ? ` (${badge})` : ''), () => {
+            const tab = button(Model.tabLabel(name) + (badge > 0 ? ` (${badge})` : ''), () => {
                 this._tab = name;
                 this._render();
             });
@@ -253,7 +253,7 @@ class GitAtlasIndicator extends PanelMenu.Button {
             head.add_child(text);
             if (group.key !== 'conflicted') {
                 const staged = group.key === 'staged';
-                head.add_child(button(staged ? 'Unstage all' : 'Stage all', () => run(Model.stageArgs(repo.path, '', !staged))));
+                head.add_child(button(staged ? Model.tr('Unstage all') : Model.tr('Stage all'), () => run(Model.stageArgs(repo.path, '', !staged))));
             }
             list.add_child(head);
             for (const file of group.rows) {
@@ -261,7 +261,7 @@ class GitAtlasIndicator extends PanelMenu.Button {
                 content.clutter_text.ellipsize = 2;
                 const staged = file.group === 'staged';
                 list.add_child(row(content, () => this._go(Model.noticeArgs('changes', repo.path)),
-                    [button(staged ? 'Unstage' : 'Stage', () => run(Model.stageArgs(repo.path, file.path, !staged)))],
+                    [button(staged ? Model.tr('Unstage') : Model.tr('Stage'), () => run(Model.stageArgs(repo.path, file.path, !staged)))],
                     Model.fileMenu(file, repo), item => this._pick(item)));
             }
         }
@@ -273,10 +273,10 @@ class GitAtlasIndicator extends PanelMenu.Button {
     }
 
     _commitBox(repo) {
-        const entry = new St.Entry({hint_text: 'Commit message', can_focus: true, x_expand: true});
-        const amend = button(this._amend ? 'Amend: on' : 'Amend', () => {
+        const entry = new St.Entry({hint_text: Model.tr('Commit message'), can_focus: true, x_expand: true});
+        const amend = button(this._amend ? Model.tr('Amend: on') : Model.tr('Amend'), () => {
             this._amend = !this._amend;
-            amend.label = this._amend ? 'Amend: on' : 'Amend';
+            amend.label = this._amend ? Model.tr('Amend: on') : Model.tr('Amend');
         });
         const send = () => {
             const why = Model.commitReason(repo, entry.get_text(), this._amend);
@@ -293,7 +293,7 @@ class GitAtlasIndicator extends PanelMenu.Button {
         const box = new St.BoxLayout({style: 'spacing: 6px;'});
         box.add_child(entry);
         box.add_child(amend);
-        box.add_child(button('Commit', send));
+        box.add_child(button(Model.tr('Commit'), send));
         this._body.add_child(box);
     }
 
@@ -323,8 +323,8 @@ class GitAtlasIndicator extends PanelMenu.Button {
                 if (thread.url.startsWith('https://'))
                     this._go(Model.noticeArgs('web', thread.url));
             }, [
-                button('Done', () => run(Model.threadArgs(thread.id, false))),
-                button('Mute', () => run(Model.threadArgs(thread.id, true))),
+                button(Model.tr('Done'), () => run(Model.threadArgs(thread.id, false))),
+                button(Model.tr('Mute'), () => run(Model.threadArgs(thread.id, true))),
             ], Model.threadMenu(thread), item => this._pick(item)));
         }
     }
@@ -332,6 +332,8 @@ class GitAtlasIndicator extends PanelMenu.Button {
 
 export default class GitAtlasExtension extends Extension {
     enable() {
+        // The words come from the catalogs of the extension (locale/), by the English text itself.
+        Model.setTranslator(_, ngettext);
         this._indicator = new Indicator();
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         this._file = Gio.File.new_for_path(feedPath());
@@ -368,5 +370,6 @@ export default class GitAtlasExtension extends Extension {
         this._indicator?.destroy();
         this._indicator = null;
         this._file = null;
+        Model.setTranslator();
     }
 }

@@ -1,0 +1,457 @@
+# Git Atlas, the shell widgets in ja.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Options"
+msgstr "オプション"
+
+msgid "Show the next repository (r)"
+msgstr "次のリポジトリを表示 (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "{count} 個のリポジトリ · r で切り替え"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas は起動していません"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Git Atlas を起動すると、ここにリポジトリが表示されます"
+
+msgid "Start Git Atlas"
+msgstr "Git Atlas を起動"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Git Atlas で開いているリポジトリはありません"
+
+msgid "Nothing changed"
+msgstr "変更はありません"
+
+msgid "Stage all"
+msgstr "すべてステージ"
+
+msgid "Unstage all"
+msgstr "すべてステージ解除"
+
+msgid "Stage"
+msgstr "ステージ"
+
+msgid "Unstage"
+msgstr "ステージ解除"
+
+msgid "Commit message"
+msgstr "コミットメッセージ"
+
+msgid "Keep the message, or write a new one"
+msgstr "メッセージを残すか、新しく書いてください"
+
+msgid "Amend"
+msgstr "修正"
+
+msgid "Commit"
+msgstr "コミット"
+
+msgid "Amend {hash}"
+msgstr "{hash} を修正"
+
+msgid "No commits yet"
+msgstr "まだコミットがありません"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ 移動 · Return Git Atlas で開く · . メニュー · h l タブ · r リポジトリ · Esc 閉じる"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ 移動 · Space ステージ · a すべて · c コミット · Return 開く · . メニュー · h l タブ · Esc 閉じる"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ 移動 · Return 開く · . メニュー · h l タブ · Esc 閉じる"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ 移動 · Return 開く · d 完了 · m ミュート · . メニュー · h l タブ · Esc 閉じる"
+
+msgid "Esc close"
+msgstr "Esc 閉じる"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ 移動 · Return 選択 · Esc または . メニューを閉じる"
+
+msgid "Nothing unread"
+msgstr "未読はありません"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Git Atlas で GitHub にサインインしてください"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Mark this thread as done (d)"
+msgstr "このスレッドを完了にする (d)"
+
+msgid "Mute"
+msgstr "ミュート"
+
+msgid "Mute this thread (m)"
+msgstr "このスレッドをミュートする (m)"
+
+msgid "Conflicted"
+msgstr "競合中"
+
+msgid "Staged"
+msgstr "ステージ済み"
+
+msgid "Changed"
+msgstr "変更済み"
+
+msgid "Untracked"
+msgstr "未追跡"
+
+msgid "Nothing needs you"
+msgstr "対応が必要なものはありません"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "レビュー依頼 {count} 件"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "失敗中のプルリクエスト {count} 件"
+
+msgid "{count} with changes requested"
+msgstr "変更の依頼がある {count} 件"
+
+msgid "{count} unread"
+msgstr "未読 {count} 件"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "対応が必要なもの {count} 件"
+
+msgid "just now"
+msgstr "たった今"
+
+msgid "{count} min ago"
+msgstr "{count} 分前"
+
+msgid "{count} h ago"
+msgstr "{count} 時間前"
+
+msgid "{count} d ago"
+msgstr "{count} 日前"
+
+msgid "All checks passed"
+msgstr "すべてのチェックが成功しました"
+
+msgid "Some checks failed"
+msgstr "一部のチェックが失敗しました"
+
+msgid "Checks are running"
+msgstr "チェックを実行中です"
+
+msgid "No checks on this pull request"
+msgstr "このプルリクエストにチェックはありません"
+
+msgid "Approved"
+msgstr "承認済み"
+
+msgid "Changes requested"
+msgstr "変更の依頼あり"
+
+msgid "Review required"
+msgstr "レビューが必要です"
+
+msgid "You were asked to review it"
+msgstr "レビューを依頼されました"
+
+msgid "You were mentioned"
+msgstr "あなたがメンションされました"
+
+msgid "Your team was mentioned"
+msgstr "あなたのチームがメンションされました"
+
+msgid "A check run finished"
+msgstr "チェックの実行が完了しました"
+
+msgid "It was assigned to you"
+msgstr "あなたに割り当てられました"
+
+msgid "Someone commented"
+msgstr "誰かがコメントしました"
+
+msgid "You opened it"
+msgstr "あなたが作成"
+
+msgid "Its state changed"
+msgstr "状態が変わりました"
+
+msgid "You are watching it"
+msgstr "あなたがウォッチしています"
+
+msgid "You subscribed to it"
+msgstr "あなたが購読しています"
+
+msgid "You were invited"
+msgstr "招待されました"
+
+msgid "A security alert"
+msgstr "セキュリティアラート"
+
+msgid "You were credited in a security advisory"
+msgstr "セキュリティアドバイザリで言及されました"
+
+msgid "Discussion"
+msgstr "ディスカッション"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Pull request"
+msgstr "プルリクエスト"
+
+msgid "Release"
+msgstr "リリース"
+
+msgid "Check suite"
+msgstr "チェックスイート"
+
+msgid "Updated {when}"
+msgstr "{when}に更新"
+
+msgid "updated {when}"
+msgstr "{when}に更新"
+
+msgid "Pull request #{number}"
+msgstr "プルリクエスト #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "{repo} のプルリクエスト #{number}"
+
+msgid "By {author}"
+msgstr "作成者: {author}"
+
+msgid "Opened by {author}"
+msgstr "{author} が作成"
+
+msgid "Repository {repo}"
+msgstr "リポジトリ {repo}"
+
+msgid "Read"
+msgstr "既読"
+
+msgid "Unread"
+msgstr "未読"
+
+msgid "{kind} in {repo}"
+msgstr "{repo} の {kind}"
+
+msgid "A fetch or a pull is running"
+msgstr "フェッチまたはプルを実行中です"
+
+msgid "A push is running"
+msgstr "プッシュを実行中です"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git が途中で止まり、あなたの操作を待っています"
+
+msgid "A pull request was merged"
+msgstr "プルリクエストがマージされました"
+
+msgid "Checks on one of your pull requests"
+msgstr "あなたのプルリクエストのチェック"
+
+msgid "Someone asked you to review a pull request"
+msgstr "プルリクエストのレビューを依頼されました"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "競合しているファイル {count} 件"
+
+msgid "In {repo}"
+msgstr "{repo} 内"
+
+msgid "{done} of {total} checks finished"
+msgstr "{total} 件中 {done} 件のチェックが完了"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "{total} 件中 {done} 件のチェックが完了、{failed} 件が失敗"
+
+msgid "{seconds} s"
+msgstr "{seconds} 秒"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} 分 {seconds} 秒"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} 時間 {minutes} 分"
+
+msgid "{count} of {total} checks passed"
+msgstr "{total} 件中 {count} 件のチェックが成功"
+
+msgid "by {author}"
+msgstr "{author} による"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "ステップ {step}/{total}、{onto} の上"
+
+msgid "Step {step} of {total}."
+msgstr "ステップ {step}/{total}"
+
+msgid "No file is in conflict."
+msgstr "競合しているファイルはありません。"
+
+msgid "{count} or more files in conflict."
+msgstr "競合しているファイルが {count} 件以上あります。"
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "競合しているファイル {count} 件。"
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "エディターで解決してから、ステージしてください。"
+
+msgid "A {kind} is in progress"
+msgstr "{kind} が進行中です"
+
+msgid "Changes"
+msgstr "変更"
+
+msgid "Graph"
+msgstr "グラフ"
+
+msgid "Inbox"
+msgstr "受信トレイ"
+
+msgid "Pulls"
+msgstr "プル"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "プルリクエストを見るには、Git Atlas で GitHub にサインインしてください"
+
+msgid "{count} of yours failing"
+msgstr "あなたの {count} 件が失敗中"
+
+msgid "{count} waiting for your review"
+msgstr "あなたのレビュー待ち {count} 件"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "通知を見るには、Git Atlas で GitHub にサインインしてください"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "レビュー依頼 {count} 件"
+
+msgid "no commits yet"
+msgstr "まだコミットがありません"
+
+msgid "detached HEAD"
+msgstr "HEAD が切り離されています"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} 件の変更"
+
+msgid "{count} staged"
+msgstr "ステージ済み {count} 件"
+
+msgid "{count} ahead"
+msgstr "{count} 先行"
+
+msgid "{count} behind"
+msgstr "{count} 遅れ"
+
+msgid "fetched {when}"
+msgstr "{when}にフェッチ"
+
+msgid "No repository is open."
+msgstr "開いているリポジトリはありません。"
+
+msgid "Enter a commit message."
+msgstr "コミットメッセージを入力してください。"
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "ステージされたものがありません。先に変更をステージしてください。"
+
+msgid "The message is too long."
+msgstr "メッセージが長すぎます。"
+
+msgid "Open on GitHub"
+msgstr "GitHub で開く"
+
+msgid "Show in Git Atlas"
+msgstr "Git Atlas で表示"
+
+msgid "Copy Link"
+msgstr "リンクをコピー"
+
+msgid "Copy Reference"
+msgstr "参照をコピー"
+
+msgid "Show in Graph"
+msgstr "グラフで表示"
+
+msgid "Copy Commit Hash"
+msgstr "コミットのハッシュをコピー"
+
+msgid "Copy Subject"
+msgstr "件名をコピー"
+
+msgid "Copy Path"
+msgstr "パスをコピー"
+
+msgid "Stopped at"
+msgstr "停止位置："
+
+msgid "and {count} more"
+msgstr "ほか {count} 件"
+
+msgid "Continue"
+msgstr "続行"
+
+msgid "Continue the {kind}"
+msgstr "{kind} を続行"
+
+msgid "Resolve the files in conflict first"
+msgstr "先に競合しているファイルを解決してください"
+
+msgid "Abort {kind}"
+msgstr "{kind} を中止"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "{kind} を中止。先に Git Atlas が確認します。"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Open Repository…"
+msgstr "リポジトリを開く…"
+
+msgid "Open Git Atlas"
+msgstr "Git Atlas を開く"
+
+msgid "Quit Git Atlas"
+msgstr "Git Atlas を終了"
+
+msgid "My pull requests"
+msgstr "自分のプルリクエスト"
+
+msgid "Waiting for my review"
+msgstr "自分のレビュー待ち"
+
+msgid "No pull requests need you"
+msgstr "対応が必要なプルリクエストはありません"
+
+msgid "Next repository"
+msgstr "次のリポジトリ"
+
+msgid "Amend: on"
+msgstr "修正: オン"

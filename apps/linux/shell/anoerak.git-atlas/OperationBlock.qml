@@ -93,7 +93,7 @@ Rectangle {
       Text {
         id: stoppedAt
         textFormat: Text.PlainText
-        text: "Stopped at"
+        text: Model.tr("Stopped at")
         color: pal.dim
         font.family: Style.font.family
         font.pixelSize: Style.font.bodySmall
@@ -182,7 +182,7 @@ Rectangle {
     Text {
       visible: !!root.view && root.view.more > 0
       textFormat: Text.PlainText
-      text: root.view ? "and " + root.view.more + " more" : ""
+      text: root.view ? Model.tr("and {count} more", { count: root.view.more }) : ""
       color: pal.faint
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
@@ -199,18 +199,18 @@ Rectangle {
           objectName: "operationContinue"
           strong: true
           tint: pal.ok
-          text: "Continue"
+          text: Model.tr("Continue")
           enabled: !!root.view && root.view.canContinue
           opacity: enabled ? 1 : 0.45
-          tip: enabled ? "Continue the " + (root.view ? root.view.kind : "") : "Resolve the files in conflict first"
+          tip: enabled ? Model.tr("Continue the {kind}", { kind: root.view ? root.view.kind : "" }) : Model.tr("Resolve the files in conflict first")
           onClicked: root.continueRequested()
         }
         Chip {
           objectName: "operationAbort"
           strong: true
           tint: pal.alert
-          text: "Abort " + (root.view ? root.view.kind : "")
-          tip: "Abort the " + (root.view ? root.view.kind : "") + ". Git Atlas asks first."
+          text: Model.tr("Abort {kind}", { kind: root.view ? root.view.kind : "" })
+          tip: Model.tr("Abort the {kind}. Git Atlas asks first.", { kind: root.view ? root.view.kind : "" })
           onClicked: root.abortRequested()
         }
       }

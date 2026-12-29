@@ -352,6 +352,8 @@ test("checks show their number, title, repository and a bar by outcome", () => {
   const passed = lead([{ id: "c", kind: "checks", title: "Checks passed", icon: "passed", tint: "success", body: { number: 7, title: "Add it", repo: "o/r", passed: 5, failed: 0, pending: 0 } }])
   assert.equal(passed.words, "5 of 5 checks passed")
   assert.equal(passed.tint, "success")
+  const translated = lead([{ id: "c", kind: "checks", title: "Contr\u00f4les r\u00e9ussis", icon: "passed", tint: "success", body: { number: 7, title: "Add it", repo: "o/r", passed: 5, failed: 0, pending: 0 } }])
+  assert.equal(translated.words, "5 of 5 checks passed", "the words follow the icon, not the wording of the title")
 })
 
 test("a merged or requested pull request names its author, branch and repository; bad values are dropped", () => {

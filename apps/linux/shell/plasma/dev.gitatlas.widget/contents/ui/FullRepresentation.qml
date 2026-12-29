@@ -58,7 +58,7 @@ Item {
       }
       QQC.ToolButton {
         visible: !card.away && !!card.feed && card.feed.repos.length > 1
-        text: "Next repository"
+        text: Model.tr("Next repository")
         icon.name: "go-next"
         display: QQC.AbstractButton.IconOnly
         onClicked: {
@@ -70,7 +70,7 @@ Item {
       }
       QQC.ToolButton {
         icon.name: "configure"
-        text: "Settings"
+        text: Model.tr("Settings")
         display: QQC.AbstractButton.IconOnly
         onClicked: card.show(Model.plainArgs("open-settings"))
       }
@@ -81,7 +81,7 @@ Item {
       elide: Text.ElideRight
       color: Kirigami.Theme.disabledTextColor
       textFormat: Text.PlainText
-      text: card.away ? "Git Atlas is not running" : Model.statusLine(card.tab, card.feed, card.repo, host.now)
+      text: card.away ? Model.tr("Git Atlas is not running") : Model.statusLine(card.tab, card.feed, card.repo, host.now)
     }
 
     Repeater {
@@ -105,7 +105,7 @@ Item {
         delegate: QQC.TabButton {
           required property string modelData
           readonly property int badge: Model.badge(card.feed, modelData, card.repo)
-          text: modelData + (badge > 0 ? "  (" + badge + ")" : "")
+          text: Model.tabLabel(modelData) + (badge > 0 ? "  (" + badge + ")" : "")
           checked: card.tab === modelData
           onClicked: card.tab = modelData
         }
@@ -120,7 +120,7 @@ Item {
       Item { Layout.fillHeight: true }
       QQC.Button {
         Layout.alignment: Qt.AlignHCenter
-        text: "Start Git Atlas"
+        text: Model.tr("Start Git Atlas")
         onClicked: card.run(Model.startArgs())
       }
       Item { Layout.fillHeight: true }
@@ -195,12 +195,12 @@ Item {
               }
               QQC.Button {
                 visible: row.modelData.header && (row.modelData.key === "staged" || row.modelData.key === "changed" || row.modelData.key === "untracked")
-                text: row.modelData.key === "staged" ? "Unstage all" : "Stage all"
+                text: row.modelData.key === "staged" ? Model.tr("Unstage all") : Model.tr("Stage all")
                 onClicked: card.run(Model.stageArgs(card.repo.path, "", row.modelData.key !== "staged"))
               }
               QQC.Button {
                 visible: !row.modelData.header
-                text: !row.modelData.header && row.modelData.file.group === "staged" ? "Unstage" : "Stage"
+                text: !row.modelData.header && row.modelData.file.group === "staged" ? Model.tr("Unstage") : Model.tr("Stage")
                 onClicked: if (!row.modelData.header) card.run(Model.stageArgs(card.repo.path, row.modelData.file.path, row.modelData.file.group !== "staged"))
               }
             }
@@ -212,12 +212,12 @@ Item {
           QQC.TextField {
             id: message
             Layout.fillWidth: true
-            placeholderText: "Commit message"
+            placeholderText: Model.tr("Commit message")
             onAccepted: send.clicked()
           }
           QQC.Button {
             id: send
-            text: "Commit"
+            text: Model.tr("Commit")
             readonly property string why: Model.commitReason(card.repo, message.text, card.amend)
             enabled: why === ""
             QQC.ToolTip.visible: hovered && why !== ""
@@ -231,7 +231,7 @@ Item {
           }
         }
         QQC.CheckBox {
-          text: card.repo && card.repo.headHash ? "Amend " + card.repo.headHash.slice(0, 7) : "Amend"
+          text: card.repo && card.repo.headHash ? Model.tr("Amend {hash}", { hash: card.repo.headHash.slice(0, 7) }) : Model.tr("Amend")
           checked: card.amend
           onToggled: card.amend = checked
         }
@@ -283,8 +283,8 @@ Item {
               QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; font.bold: thread.modelData.unread; textFormat: Text.PlainText; text: thread.modelData.title }
               QQC.Label { color: Kirigami.Theme.disabledTextColor; textFormat: Text.PlainText; text: thread.modelData.repo + " \u00b7 " + thread.modelData.reason.replace(/_/g, " ") }
             }
-            QQC.Button { text: "Done"; onClicked: card.run(Model.threadArgs(thread.modelData.id, false)) }
-            QQC.Button { text: "Mute"; onClicked: card.run(Model.threadArgs(thread.modelData.id, true)) }
+            QQC.Button { text: Model.tr("Done"); onClicked: card.run(Model.threadArgs(thread.modelData.id, false)) }
+            QQC.Button { text: Model.tr("Mute"); onClicked: card.run(Model.threadArgs(thread.modelData.id, true)) }
           }
           onClicked: if (thread.modelData.url.indexOf("https://") === 0) card.show(Model.noticeArgs("web", thread.modelData.url))
         }
