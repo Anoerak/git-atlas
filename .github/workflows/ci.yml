@@ -199,6 +199,8 @@ jobs:
         uses: docker://rhysd/actionlint:1.7.12
       - name: Check the shell scripts parse
         run: git ls-files '*.sh' | xargs -r -n1 bash -n
+      - name: Check every label that is applied is declared
+        run: bash .github/scripts/check-labels.sh
 
   # The one check to require in branch protection: it passes when no job failed.
   gate:

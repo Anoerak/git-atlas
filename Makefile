@@ -3,7 +3,7 @@
 include kit/make/kit.mk
 
 .PHONY: test build vscode-deps vscode-build vscode-test vscode-package vscode-install \
-        macos-project macos-build macos-test macos-install linux-build linux-test linux-install linux-pkg linux-rpm linux-packages
+        macos-project macos-build macos-test macos-install linux-build linux-test linux-install github-labels linux-pkg linux-rpm linux-packages
 
 # TEAM=<team id> for the macOS targets (the project never stores one). DEVELOPMENT_TEAM in the environment works too.
 TEAM ?= $(DEVELOPMENT_TEAM)
@@ -90,3 +90,8 @@ linux-rpm: ## Build the RPM for Fedora and Bazzite in apps/linux/packaging/fedor
 linux-packages: linux-pkg linux-rpm ## Build the Arch package and the RPM, and list them
 	@bash apps/linux/packaging/list-packages.sh | sed 's,^,  ,'
 	@$(FX) done "Packages built"
+
+##@ GitHub
+
+github-labels: ## Create or update the repository labels from .github/labels.tsv (needs gh and admin rights)
+	@bash .github/scripts/sync-labels.sh

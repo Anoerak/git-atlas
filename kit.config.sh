@@ -9,7 +9,7 @@ KIT_TOOLS=(
     "libadwaita::pkg-config --modversion libadwaita-1::Linux::optional"
     "swift::swift --version::Darwin"
 )
-KIT_MODULES=(VSCode macOS Linux Internal)
+KIT_MODULES=(VSCode macOS Linux Zed Internal)
 KIT_MILESTONE=required
 KIT_RELEASES=("vscode-v|apps/vscode/CHANGELOG.md" "macos-v|" "linux-v|")
 KIT_CHECKS=(
@@ -17,5 +17,6 @@ KIT_CHECKS=(
     "VS Code tests::cd apps/vscode && npm test::^apps/vscode/"
     "macOS Kit tests::cd apps/macos/GitAtlasKit && swift test::^apps/macos/"
     "Linux core tests::cd apps/linux && cargo test -p atlas-core::^apps/linux/"
+    "GitHub labels::bash .github/scripts/check-labels.sh::^\.github/"
 )
 KIT_DIFF_SKIP=(':(exclude)apps/vscode/dist')
