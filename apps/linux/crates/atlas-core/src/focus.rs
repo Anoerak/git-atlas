@@ -31,7 +31,9 @@ pub fn reachable(rows: &[GraphRow], start: &str) -> HashSet<String> {
 
 /// The tip of the main branch: the local branch with a common name, which is what a branch is measured against.
 pub fn base_tip(refs: &RefsData) -> Option<(&str, &str)> {
-    BASE_NAMES.iter().find_map(|name| refs.branches.iter().find(|branch| branch.name == *name).map(|branch| (*name, branch.hash.as_str())))
+    BASE_NAMES.iter().find_map(|name| {
+        refs.branches.iter().find(|branch| branch.name == *name).map(|branch| (*name, branch.hash.as_str()))
+    })
 }
 
 /// The commits that belong to a branch alone: what it has and the main branch does not. The main branch itself, and a branch with
@@ -93,7 +95,13 @@ pub fn focus_bar_text(label: &str, lit: usize, total: usize) -> String {
 }
 
 /// The commits of the branch a badge names, found from the tip the badge sits on; None for a tag or a stash, or when nothing is loaded.
-pub fn plan_focus(rows: &[GraphRow], refs: Option<&RefsData>, label: &str, kind: BadgeKind, tip: &str) -> Option<BranchFocus> {
+pub fn plan_focus(
+    rows: &[GraphRow],
+    refs: Option<&RefsData>,
+    label: &str,
+    kind: BadgeKind,
+    tip: &str,
+) -> Option<BranchFocus> {
     let refs = refs?;
     if matches!(kind, BadgeKind::Tag | BadgeKind::Stash) || rows.is_empty() {
         return None;
@@ -156,12 +164,26 @@ mod tests {
     }
 
     fn refs(branches: Vec<RefRecord>) -> RefsData {
-        RefsData { branches, remotes: Vec::new(), remote_names: Vec::new(), tags: Vec::new(), stashes: Vec::new(), head: HeadInfo::default() }
+        RefsData {
+            branches,
+            remotes: Vec::new(),
+            remote_names: Vec::new(),
+            tags: Vec::new(),
+            stashes: Vec::new(),
+            head: HeadInfo::default(),
+        }
     }
 
     // m3 <- m2 <- m1, with f2 <- f1 forking from m1, and a merge x joining f2 into m3's line.
     fn rows() -> Vec<GraphRow> {
-        vec![row("x", &["m3", "f2"]), row("m3", &["m2"]), row("f2", &["f1"]), row("m2", &["m1"]), row("f1", &["m1"]), row("m1", &[])]
+        vec![
+            row("x", &["m3", "f2"]),
+            row("m3", &["m2"]),
+            row("f2", &["f1"]),
+            row("m2", &["m1"]),
+            row("f1", &["m1"]),
+            row("m1", &[]),
+        ]
     }
 
     #[test]
@@ -207,7 +229,10 @@ mod tests {
     #[test]
     fn a_plan_counts_commits_without_the_uncommitted_row_and_skips_tags_and_stashes() {
         let mut rows = rows();
-        rows.insert(0, GraphRow { wip: Some(WipSummary { staged: 0, changed: 1, untracked: 0 }), ..row(WIP_HASH, &["x"]) });
+        rows.insert(
+            0,
+            GraphRow { wip: Some(WipSummary { staged: 0, changed: 1, untracked: 0 }), ..row(WIP_HASH, &["x"]) },
+        );
         let data = refs(vec![branch("main", "m3"), branch("topic", "f2")]);
         let plan = plan_focus(&rows, Some(&data), "topic", BadgeKind::Head, "f2").unwrap();
         assert_eq!((plan.lit, plan.total), (2, 6));

@@ -5,8 +5,8 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use atlas_core::person::{AVATAR_COLORS, initials};
-use gtk::prelude::*;
 use gtk::gdk;
+use gtk::prelude::*;
 
 struct Parts {
     root: gtk::Overlay,
@@ -23,8 +23,10 @@ pub struct Avatar(Rc<Parts>);
 impl Avatar {
     pub fn new(side: i32) -> Self {
         let label = gtk::Label::builder().width_request(side).height_request(side).build();
-        let picture = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).can_shrink(true).visible(false).build();
-        let root = gtk::Overlay::builder().child(&label).valign(gtk::Align::Center).overflow(gtk::Overflow::Hidden).build();
+        let picture =
+            gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).can_shrink(true).visible(false).build();
+        let root =
+            gtk::Overlay::builder().child(&label).valign(gtk::Align::Center).overflow(gtk::Overflow::Hidden).build();
         root.add_overlay(&picture);
         root.set_measure_overlay(&picture, false);
         root.add_css_class("avatar");

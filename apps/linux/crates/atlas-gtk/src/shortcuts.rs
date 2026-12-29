@@ -37,7 +37,11 @@ const SECTIONS: &[(&str, &[Item])] = &[
             bound(n_("Next repository of the window"), "<Primary>Page_Down", "win.next-repository"),
             bound(n_("Previous repository of the window"), "<Primary>Page_Up", "win.previous-repository"),
             bound(n_("Refresh pull requests and inbox"), "F5|<Primary>r", "win.refresh"),
-            bound(n_("Filter pull requests or inbox; search the history on the other pages"), "<Primary>f", "win.filter"),
+            bound(
+                n_("Filter pull requests or inbox; search the history on the other pages"),
+                "<Primary>f",
+                "win.filter",
+            ),
         ],
     ),
     (
@@ -180,11 +184,21 @@ mod tests {
             for key in item.keys.split('|') {
                 let mut rest = key;
                 while let Some(after) = rest.strip_prefix('<') {
-                    let (name, tail) = after.split_once('>').unwrap_or_else(|| panic!("{key} of {}: a bracket is not closed", item.title));
-                    assert!(["Primary", "Shift", "Alt"].contains(&name), "{key} of {}: {name} is not a modifier", item.title);
+                    let (name, tail) = after
+                        .split_once('>')
+                        .unwrap_or_else(|| panic!("{key} of {}: a bracket is not closed", item.title));
+                    assert!(
+                        ["Primary", "Shift", "Alt"].contains(&name),
+                        "{key} of {}: {name} is not a modifier",
+                        item.title
+                    );
                     rest = tail;
                 }
-                assert!(!rest.is_empty() && rest.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'), "{key} of {}", item.title);
+                assert!(
+                    !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'),
+                    "{key} of {}",
+                    item.title
+                );
             }
         }
     }

@@ -50,7 +50,9 @@ pub struct PickPlan {
 impl PickPlan {
     /// Whether the dialog can offer the pick: nothing is blocking it.
     pub fn usable(&self) -> bool {
-        !self.already_has && !(self.empty && !self.current) && (self.current || (self.supported && self.error.is_none() && self.conflicts.is_empty()))
+        !self.already_has
+            && !(self.empty && !self.current)
+            && (self.current || (self.supported && self.error.is_none() && self.conflicts.is_empty()))
     }
 }
 
@@ -79,7 +81,12 @@ fn parent_info(git: &Git, hash: &str) -> Result<(String, bool), GitError> {
 /// Builds the result of the pick as a tree object without touching the index, the work tree or any ref.
 fn try_pick(git: &Git, parent: &str, target: &str, hash: &str) -> Trial {
     let base = format!("--merge-base={parent}");
-    let done = |tree: Option<String>, conflicts: Vec<String>, error: Option<String>, supported: bool| Trial { supported, conflicts, error, tree };
+    let done = |tree: Option<String>, conflicts: Vec<String>, error: Option<String>, supported: bool| Trial {
+        supported,
+        conflicts,
+        error,
+        tree,
+    };
     match git.run(&["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", &base, target, hash]) {
         Ok(output) => {
             let tree = output.split('\0').next().unwrap_or("").trim().to_string();
@@ -136,7 +143,11 @@ pub fn read_pick_plan(git: &Git, hash: &str, target: &str) -> Result<PickPlan, A
     let (parent, merge) = parent_info(git, hash)?;
     let already_has = is_ancestor(git, hash, target);
     let changes = read_diff_files(git, &[&parent, hash])?;
-    let trial = if already_has { Trial { supported: true, conflicts: vec![], error: None, tree: None } } else { try_pick(git, &parent, target, hash) };
+    let trial = if already_has {
+        Trial { supported: true, conflicts: vec![], error: None, tree: None }
+    } else {
+        try_pick(git, &parent, target, hash)
+    };
     let empty = match &trial.tree {
         Some(tree) => *tree == git.run(&["rev-parse", &format!("{target_tip}^{{tree}}")])?.trim(),
         None => false,
@@ -147,7 +158,10 @@ pub fn read_pick_plan(git: &Git, hash: &str, target: &str) -> Result<PickPlan, A
             path: change.path.clone(),
             additions: change.additions,
             deletions: change.deletions,
-            conflict: trial.conflicts.contains(&change.path).then(|| reason_for(git, &change.path, target, change.status == ChangeStatus::D)),
+            conflict: trial
+                .conflicts
+                .contains(&change.path)
+                .then(|| reason_for(git, &change.path, target, change.status == ChangeStatus::D)),
         })
         .collect();
     files.sort_by_key(|file| file.conflict.is_none());
@@ -187,19 +201,26 @@ fn author_env(git: &Git, hash: &str) -> Result<Vec<(String, String)>, GitError> 
     let text = git.run(&["show", "-s", "--format=%an%x1f%ae%x1f%aI", hash, "--"])?;
     let parts: Vec<&str> = text.trim_end_matches('\n').split('\u{1f}').collect();
     let part = |index: usize| parts.get(index).copied().unwrap_or("").to_string();
-    Ok(vec![("GIT_AUTHOR_NAME".into(), part(0)), ("GIT_AUTHOR_EMAIL".into(), part(1)), ("GIT_AUTHOR_DATE".into(), part(2))])
+    Ok(vec![
+        ("GIT_AUTHOR_NAME".into(), part(0)),
+        ("GIT_AUTHOR_EMAIL".into(), part(1)),
+        ("GIT_AUTHOR_DATE".into(), part(2)),
+    ])
 }
 
 pub fn conflict_heading(count: usize) -> String {
     format!("{count} {} conflict", if count == 1 { "file would" } else { "files would" })
 }
 
-pub const NO_MERGE_TREE_NOTE: &str = "This version of git cannot build the result without a checkout. Check the branch out and cherry-pick there.";
+pub const NO_MERGE_TREE_NOTE: &str =
+    "This version of git cannot build the result without a checkout. Check the branch out and cherry-pick there.";
 pub const PICK_SAFE_NOTE: &str = "Built on a copy: your working tree and the checked out branch are not touched.";
 pub const PICK_CURRENT_NOTE: &str = "The target is the checked-out branch, so git applies it in your working tree.";
 
 pub fn conflict_explain(target: &str) -> String {
-    format!("Git Atlas does not leave a half-finished cherry-pick behind. To resolve the conflict, check out {target} and cherry-pick there.")
+    format!(
+        "Git Atlas does not leave a half-finished cherry-pick behind. To resolve the conflict, check out {target} and cherry-pick there."
+    )
 }
 
 pub fn advance_text(plan: &PickPlan, remote: Option<&str>) -> String {
@@ -211,12 +232,19 @@ pub fn advance_text(plan: &PickPlan, remote: Option<&str>) -> String {
 }
 
 pub fn stay_hint(uncommitted: usize) -> &'static str {
-    if uncommitted > 0 { "Nothing is checked out, so your uncommitted changes are not in the way." } else { "Nothing is checked out." }
+    if uncommitted > 0 {
+        "Nothing is checked out, so your uncommitted changes are not in the way."
+    } else {
+        "Nothing is checked out."
+    }
 }
 
 pub fn checkout_hint(uncommitted: usize) -> String {
     if uncommitted > 0 {
-        format!("You will need to commit or stash your {uncommitted} uncommitted {} first.", if uncommitted == 1 { "change" } else { "changes" })
+        format!(
+            "You will need to commit or stash your {uncommitted} uncommitted {} first.",
+            if uncommitted == 1 { "change" } else { "changes" }
+        )
     } else {
         "The branch is checked out when it is done.".to_string()
     }
@@ -255,15 +283,29 @@ pub fn pick_onto(git: &Git, hash: &str, target: &str, record: bool, checkout: bo
         return Err(ActionError::refused(error.clone()));
     }
     if !plan.conflicts.is_empty() {
-        return Err(ActionError::refused(format!("{}. Check out {target} and cherry-pick there.", conflict_heading(plan.conflicts.len()))));
+        return Err(ActionError::refused(format!(
+            "{}. Check out {target} and cherry-pick there.",
+            conflict_heading(plan.conflicts.len())
+        )));
     }
     let (parent, _) = parent_info(git, hash)?;
     let base = format!("--merge-base={parent}");
     let made = git.run(&["merge-tree", "--write-tree", "--no-messages", &base, target, hash])?;
     let tree = made.lines().next().unwrap_or("").trim().to_string();
-    let options = RunOptions { stdin: Some(format!("{}\n", pick_message(&plan.message, hash, record)).into_bytes()), env: author_env(git, hash)?, ..RunOptions::default() };
+    let options = RunOptions {
+        stdin: Some(format!("{}\n", pick_message(&plan.message, hash, record)).into_bytes()),
+        env: author_env(git, hash)?,
+        ..RunOptions::default()
+    };
     let created = git.run_with(&["commit-tree", &tree, "-p", &plan.target_tip, "-F", "-"], options)?.trim().to_string();
-    git.run(&["update-ref", "-m", &format!("cherry-pick: {}", plan.subject), &format!("refs/heads/{target}"), &created, &plan.target_tip])?;
+    git.run(&[
+        "update-ref",
+        "-m",
+        &format!("cherry-pick: {}", plan.subject),
+        &format!("refs/heads/{target}"),
+        &created,
+        &plan.target_tip,
+    ])?;
     let done = format!("Put {} on {target} as {}.", short_hash(hash), short_hash(&created));
     if !checkout {
         return Ok(done);

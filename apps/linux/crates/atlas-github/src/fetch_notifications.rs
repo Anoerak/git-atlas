@@ -14,12 +14,21 @@ const DEFAULT_INTERVAL: f64 = 60.0;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Poll {
     /// Nothing changed since the ETag; GitHub asks to wait `interval` seconds before the next call.
-    Unchanged { interval: f64 },
-    Updated { items: Vec<Notification>, etag: Option<String>, interval: f64 },
+    Unchanged {
+        interval: f64,
+    },
+    Updated {
+        items: Vec<Notification>,
+        etag: Option<String>,
+        interval: f64,
+    },
 }
 
 fn interval_of(header: Option<&String>) -> f64 {
-    header.and_then(|text| text.trim().parse::<f64>().ok()).filter(|seconds| seconds.is_finite() && *seconds >= 0.0).unwrap_or(DEFAULT_INTERVAL)
+    header
+        .and_then(|text| text.trim().parse::<f64>().ok())
+        .filter(|seconds| seconds.is_finite() && *seconds >= 0.0)
+        .unwrap_or(DEFAULT_INTERVAL)
 }
 
 /// The inbox as github.com shows it: read and unread, without the ones marked as done. `is_done=false` needs `all=true`, otherwise only

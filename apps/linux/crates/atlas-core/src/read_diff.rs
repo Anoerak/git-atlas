@@ -38,7 +38,9 @@ pub fn diff_text(git: &Git, target: &DiffTarget) -> Result<Option<String>, GitEr
             args.extend(head.as_deref());
             args.push("--");
         }
-        DiffTarget::Staged(_) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--cached", "--"]),
+        DiffTarget::Staged(_) => {
+            args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--cached", "--"])
+        }
         DiffTarget::Unstaged(_) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--"]),
         DiffTarget::Commit { hash, parent, .. } => {
             if !is_revision(hash) || parent.as_deref().is_some_and(|parent| !is_revision(parent)) {
@@ -46,8 +48,20 @@ pub fn diff_text(git: &Git, target: &DiffTarget) -> Result<Option<String>, GitEr
             }
             // A root commit has no parent to diff against: `show --root` gives its files as added.
             match parent {
-                Some(parent) => args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", parent, hash, "--"]),
-                None => args.extend(["show", "--format=", "--root", "--no-color", "--no-ext-diff", "--no-textconv", "-M", hash, "--"]),
+                Some(parent) => {
+                    args.extend(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", parent, hash, "--"])
+                }
+                None => args.extend([
+                    "show",
+                    "--format=",
+                    "--root",
+                    "--no-color",
+                    "--no-ext-diff",
+                    "--no-textconv",
+                    "-M",
+                    hash,
+                    "--",
+                ]),
             }
         }
     }
@@ -60,7 +74,9 @@ pub fn read_diff(git: &Git, target: &DiffTarget) -> Result<FileDiff, GitError> {
     match diff_text(git, target)? {
         Some(text) => Ok(parse_diff(&text, &file.path, file.old_path.as_deref(), MAX_DIFF_LINES)),
         // The host sends the patch of a remote file; git here has nothing to read for it.
-        None if matches!(target, DiffTarget::Remote { .. }) => Ok(note(&file.path, "This file is read from the host, not from git")),
+        None if matches!(target, DiffTarget::Remote { .. }) => {
+            Ok(note(&file.path, "This file is read from the host, not from git"))
+        }
         None => Ok(read_worktree_file(git, file, matches!(target, DiffTarget::Conflicted(_)))),
     }
 }
@@ -72,7 +88,9 @@ fn note(path: &str, text: &str) -> FileDiff {
 }
 
 fn is_conflict_marker(line: &str) -> bool {
-    let marked = ["<<<<<<<", "|||||||", ">>>>>>>"].iter().any(|marker| line.starts_with(marker) && (line.chars().count() == 7 || line.chars().nth(7) == Some(' ')));
+    let marked = ["<<<<<<<", "|||||||", ">>>>>>>"]
+        .iter()
+        .any(|marker| line.starts_with(marker) && (line.chars().count() == 7 || line.chars().nth(7) == Some(' ')));
     marked || line == "======="
 }
 
@@ -126,7 +144,11 @@ fn read_worktree_file(git: &Git, file: &FileChange, conflicted: bool) -> FileDif
     if !conflicted {
         diff.additions = lines.len() as u32;
     }
-    let header = if conflicted { "Working tree file, with its conflict markers".to_string() } else { format!("New file, {} {}", lines.len(), if lines.len() == 1 { "line" } else { "lines" }) };
+    let header = if conflicted {
+        "Working tree file, with its conflict markers".to_string()
+    } else {
+        format!("New file, {} {}", lines.len(), if lines.len() == 1 { "line" } else { "lines" })
+    };
     diff.hunks = vec![DiffHunk { header, section: String::new(), lines: rows }];
     diff
 }

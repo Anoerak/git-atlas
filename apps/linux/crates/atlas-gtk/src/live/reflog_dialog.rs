@@ -7,8 +7,8 @@ use atlas_core::reflog::{ReflogData, ReflogEntry};
 use gtk::glib;
 
 use crate::age::{absolute_text, age_text};
-use crate::window::Ui;
 use crate::i18n::{n_, tr, tr_f};
+use crate::window::Ui;
 
 pub(super) enum Choice {
     Undo,
@@ -20,8 +20,13 @@ const NOTE: &str = n_("Git trims the reflog after 90 days, and after 30 for comm
 
 fn subtitle(data: &ReflogData) -> String {
     match &data.branch {
-        None => tr("Where HEAD has been, newest first. HEAD is detached, so an entry can become a branch but the branch cannot be restored."),
-        Some(branch) => tr_f!("Where HEAD has been, newest first. Restore puts {branch} back to an entry, and Branch keeps one as a new branch.", branch = branch),
+        None => tr(
+            "Where HEAD has been, newest first. HEAD is detached, so an entry can become a branch but the branch cannot be restored.",
+        ),
+        Some(branch) => tr_f!(
+            "Where HEAD has been, newest first. Restore puts {branch} back to an entry, and Branch keeps one as a new branch.",
+            branch = branch
+        ),
     }
 }
 
@@ -33,19 +38,37 @@ fn dim(text: &str, classes: &[&str]) -> gtk::Label {
     label
 }
 
-fn row(entry: &ReflogEntry, current: bool, now: i64, zone: &glib::TimeZone, choose: &Rc<dyn Fn(Choice)>, dialog: &adw::Dialog) -> gtk::Box {
+fn row(
+    entry: &ReflogEntry,
+    current: bool,
+    now: i64,
+    zone: &glib::TimeZone,
+    choose: &Rc<dyn Fn(Choice)>,
+    dialog: &adw::Dialog,
+) -> gtk::Box {
     let line = gtk::Box::builder().spacing(10).css_classes(["dialog-row"]).build();
     let kind = dim(&tr(entry.kind.label()), &[]);
     kind.set_width_request(76);
     line.append(&kind);
     let text = entry.text();
-    let label = gtk::Label::builder().label(&if text.is_empty() { tr("No description") } else { text.clone() }).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).tooltip_text(&entry.subject).build();
+    let label = gtk::Label::builder()
+        .label(&if text.is_empty() { tr("No description") } else { text.clone() })
+        .xalign(0.0)
+        .hexpand(true)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .tooltip_text(&entry.subject)
+        .build();
     line.append(&label);
     if current {
         line.append(&gtk::Label::builder().label("now").css_classes(["reflog-now"]).valign(gtk::Align::Center).build());
     } else {
         let button = |text: &str, tip: &str, choice: Choice| {
-            let button = gtk::Button::builder().label(text).tooltip_text(tip).valign(gtk::Align::Center).css_classes(["flat"]).build();
+            let button = gtk::Button::builder()
+                .label(text)
+                .tooltip_text(tip)
+                .valign(gtk::Align::Center)
+                .css_classes(["flat"])
+                .build();
             let (choose, dialog) = (choose.clone(), dialog.clone());
             let choice = std::cell::RefCell::new(Some(choice));
             button.connect_clicked(move |_| {
@@ -73,8 +96,14 @@ fn row(entry: &ReflogEntry, current: bool, now: i64, zone: &glib::TimeZone, choo
 pub(super) fn show(ui: &Ui, data: &ReflogData, choose: Rc<dyn Fn(Choice)>) {
     let dialog = adw::Dialog::builder().title("Undo and reflog").content_width(660).content_height(520).build();
     let close = gtk::Button::with_label(&tr("Close"));
-    let undo = gtk::Button::builder().label(data.undo.as_ref().map_or_else(|| tr("Undo"), |plan| plan.title.clone())).css_classes(["suggested-action"]).sensitive(data.undo.is_some()).build();
-    undo.set_tooltip_text(Some(data.undo.as_ref().map(|plan| plan.detail.as_str()).or(data.undo_reason.as_deref()).unwrap_or("")));
+    let undo = gtk::Button::builder()
+        .label(data.undo.as_ref().map_or_else(|| tr("Undo"), |plan| plan.title.clone()))
+        .css_classes(["suggested-action"])
+        .sensitive(data.undo.is_some())
+        .build();
+    undo.set_tooltip_text(Some(
+        data.undo.as_ref().map(|plan| plan.detail.as_str()).or(data.undo_reason.as_deref()).unwrap_or(""),
+    ));
     let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
     header.pack_start(&close);
     header.pack_end(&undo);
@@ -90,7 +119,12 @@ pub(super) fn show(ui: &Ui, data: &ReflogData, choose: Rc<dyn Fn(Choice)>) {
         list.append(&row(entry, index == 0, now, &zone, &choose, &dialog));
     }
     // Tab goes from one button to the next: the scroll area does not take the focus itself.
-    let scroll = gtk::ScrolledWindow::builder().child(&list).vexpand(true).focusable(false).hscrollbar_policy(gtk::PolicyType::Never).build();
+    let scroll = gtk::ScrolledWindow::builder()
+        .child(&list)
+        .vexpand(true)
+        .focusable(false)
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .build();
     let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
     let intro = dim(&subtitle(data), &[]);
     intro.set_wrap(true);

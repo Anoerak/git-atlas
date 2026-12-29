@@ -10,7 +10,9 @@ use std::path::Path;
 use std::time::Duration;
 
 use atlas_github::activity::{Activity, Kind};
-use atlas_github::activity_build::{checks_passed_activity, merged_activity, remote_activity, review_requested_activity};
+use atlas_github::activity_build::{
+    checks_passed_activity, merged_activity, remote_activity, review_requested_activity,
+};
 use atlas_github::notice_events::NoticeEvent;
 use atlas_github::remote_process::{RemoteProcess, Verb};
 use gtk::{gio, glib};
@@ -43,7 +45,13 @@ pub fn held() -> Vec<Activity> {
         let now = now_ms();
         held.toasts.borrow_mut().retain(|toast| toast.until_ms.is_none_or(|until| until > now));
         let runs = held.runs.borrow();
-        let seen = held.pushes.borrow().iter().filter(|seen| !runs.iter().any(|run| run.id == seen.id)).cloned().collect::<Vec<_>>();
+        let seen = held
+            .pushes
+            .borrow()
+            .iter()
+            .filter(|seen| !runs.iter().any(|run| run.id == seen.id))
+            .cloned()
+            .collect::<Vec<_>>();
         runs.iter().cloned().chain(seen).chain(held.toasts.borrow().iter().cloned()).collect()
     })
 }
@@ -51,7 +59,8 @@ pub fn held() -> Vec<Activity> {
 /// A fetch, pull or push of the app's own begins in the repository at `root`: it shows at once.
 pub fn run_started(root: &Path, name: &str, verb: Verb, branch: Option<&str>) {
     let directory = root.to_string_lossy().into_owned();
-    let process = RemoteProcess { pid: 0, verb, seconds: 0, remote: None, branch: None, directory: Some(directory.clone()) };
+    let process =
+        RemoteProcess { pid: 0, verb, seconds: 0, remote: None, branch: None, directory: Some(directory.clone()) };
     let run = remote_activity(&process, name, Some(&directory), branch, now_ms());
     HELD.with(|held| {
         let mut runs = held.runs.borrow_mut();
@@ -115,14 +124,22 @@ fn repository_of(directory: &str) -> Option<(String, String, Option<String>)> {
     live::with_repos(|repos| {
         repos
             .iter()
-            .find(|repo| directory == repo.path || directory.strip_prefix(repo.path).is_some_and(|rest| rest.starts_with('/')))
-            .map(|repo| (repo.name.to_string(), repo.path.to_string(), repo.status.and_then(|status| status.branch.clone())))
+            .find(|repo| {
+                directory == repo.path || directory.strip_prefix(repo.path).is_some_and(|rest| rest.starts_with('/'))
+            })
+            .map(|repo| {
+                (repo.name.to_string(), repo.path.to_string(), repo.status.and_then(|status| status.branch.clone()))
+            })
     })
 }
 
 fn activity_of(process: &RemoteProcess, now: i64) -> Activity {
     let found = process.directory.as_deref().and_then(repository_of);
-    let fallback = process.directory.as_deref().and_then(|directory| Path::new(directory).file_name()).map(|name| name.to_string_lossy().into_owned());
+    let fallback = process
+        .directory
+        .as_deref()
+        .and_then(|directory| Path::new(directory).file_name())
+        .map(|name| name.to_string_lossy().into_owned());
     match found {
         Some((name, path, branch)) => remote_activity(process, &name, Some(&path), branch.as_deref(), now),
         None => remote_activity(process, fallback.as_deref().unwrap_or("git"), None, None, now),

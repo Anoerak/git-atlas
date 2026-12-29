@@ -53,7 +53,9 @@ fn collapse(items: Vec<Inline>, after_space: &mut bool) -> Vec<Inline> {
             Inline::Strong(children) => keep(&mut out, collapse(children, after_space), Inline::Strong),
             Inline::Emphasis(children) => keep(&mut out, collapse(children, after_space), Inline::Emphasis),
             Inline::Strike(children) => keep(&mut out, collapse(children, after_space), Inline::Strike),
-            Inline::Link { href, children } => keep(&mut out, collapse(children, after_space), |children| Inline::Link { href, children }),
+            Inline::Link { href, children } => {
+                keep(&mut out, collapse(children, after_space), |children| Inline::Link { href, children })
+            }
             Inline::Image { .. } => {
                 out.push(item);
                 *after_space = false;
@@ -81,7 +83,10 @@ fn trim_end(items: &mut Vec<Inline>) {
                 text.truncate(text.trim_end_matches(' ').len());
                 text.is_empty()
             }
-            Inline::Strong(children) | Inline::Emphasis(children) | Inline::Strike(children) | Inline::Link { children, .. } => {
+            Inline::Strong(children)
+            | Inline::Emphasis(children)
+            | Inline::Strike(children)
+            | Inline::Link { children, .. } => {
                 trim_end(children);
                 children.is_empty()
             }

@@ -194,7 +194,10 @@ mod tests {
         let folder = folder("round");
         let file = folder.join("state").join("session");
         let groups = vec![
-            group(&["/home/s/My Projects/a b", "/home/s/anørak/dépôt", "/tmp/#1;two\\three"], Some("/home/s/anørak/dépôt")),
+            group(
+                &["/home/s/My Projects/a b", "/home/s/anørak/dépôt", "/tmp/#1;two\\three"],
+                Some("/home/s/anørak/dépôt"),
+            ),
             group(&["/srv/other"], None),
         ];
         write(&file, &groups).unwrap();
@@ -252,13 +255,17 @@ mod tests {
     #[test]
     fn only_a_folder_that_is_still_a_repository_is_worth_opening_and_the_shown_one_must_be_among_them() {
         let folder = folder("usable");
-        let (plain, repo, linked, gone) = (folder.join("plain"), folder.join("repo"), folder.join("linked"), folder.join("gone"));
+        let (plain, repo, linked, gone) =
+            (folder.join("plain"), folder.join("repo"), folder.join("linked"), folder.join("gone"));
         fs::create_dir_all(&plain).unwrap();
         fs::create_dir_all(repo.join(".git")).unwrap();
         fs::create_dir_all(&linked).unwrap();
         fs::write(linked.join(".git"), "gitdir: /elsewhere\n").unwrap();
         let groups = vec![
-            Group { paths: vec![plain.clone(), repo.clone(), gone.clone(), linked.clone()], selected: Some(gone.clone()) },
+            Group {
+                paths: vec![plain.clone(), repo.clone(), gone.clone(), linked.clone()],
+                selected: Some(gone.clone()),
+            },
             Group { paths: vec![plain, gone], selected: None },
         ];
         assert_eq!(usable(groups), vec![Group { paths: vec![repo, linked], selected: None }]);

@@ -134,7 +134,8 @@ fn continuing_or_aborting_with_nothing_stopped_is_git_s_own_refusal() {
 
 #[test]
 fn every_operation_has_its_own_warning() {
-    let words = [OperationKind::Merge, OperationKind::Rebase, OperationKind::CherryPick, OperationKind::Revert].map(abort_warning);
+    let words = [OperationKind::Merge, OperationKind::Rebase, OperationKind::CherryPick, OperationKind::Revert]
+        .map(abort_warning);
     for (at, text) in words.iter().enumerate() {
         assert!(text.ends_with("is thrown away."), "{text}");
         assert!(!words[..at].contains(text), "two operations share a warning");

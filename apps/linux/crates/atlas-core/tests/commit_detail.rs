@@ -35,7 +35,10 @@ fn fixture() -> Fixture {
 
     repo.write("a.txt", "one\ntwo\nthree\nfour\n");
     repo.sh(&["mv", "dir/b.txt", "dir/renamed.txt"]);
-    repo.write("dir/renamed.txt", &(0..20).map(|n| if n == 5 { "changed\n".to_string() } else { format!("line {n}\n") }).collect::<String>());
+    repo.write(
+        "dir/renamed.txt",
+        &(0..20).map(|n| if n == 5 { "changed\n".to_string() } else { format!("line {n}\n") }).collect::<String>(),
+    );
     repo.sh(&["rm", "-q", "caf\u{e9} au lait.txt"]);
     repo.write("new.txt", "fresh\n");
     std::fs::write(repo.path.join("bin.dat"), [0u8, 9, 9, 9]).unwrap();
@@ -60,7 +63,10 @@ fn view(fixture: &Fixture, hash: &str) -> CommitView {
 }
 
 fn find<'a>(view: &'a CommitView, path: &str) -> &'a FileChange {
-    view.files.iter().find(|file| file.path == path).unwrap_or_else(|| panic!("{path} is not in {:?}", view.files.iter().map(|f| &f.path).collect::<Vec<_>>()))
+    view.files
+        .iter()
+        .find(|file| file.path == path)
+        .unwrap_or_else(|| panic!("{path} is not in {:?}", view.files.iter().map(|f| &f.path).collect::<Vec<_>>()))
 }
 
 #[test]
@@ -70,7 +76,10 @@ fn a_root_commit_lists_every_file_as_added_against_the_empty_tree() {
     assert!(root.detail.parents.is_empty());
     assert_eq!(root.detail.subject, "Add the files");
     assert_eq!(root.detail.body, "A body with\ntwo lines.\n\n- and a list");
-    assert_eq!((root.detail.author_name.as_str(), root.detail.committer_name.as_str()), ("Ada Lovelace", "Ada Lovelace"));
+    assert_eq!(
+        (root.detail.author_name.as_str(), root.detail.committer_name.as_str()),
+        ("Ada Lovelace", "Ada Lovelace")
+    );
     assert_eq!(root.author_avatar, avatar_key("ada@example.com"));
     assert_eq!(root.files.len(), 5);
     assert!(root.files.iter().all(|file| file.status == ChangeStatus::A));
@@ -97,7 +106,10 @@ fn a_later_commit_shows_modified_renamed_deleted_added_and_binary_files_against_
     assert_eq!(find(&second, "new.txt").status, ChangeStatus::A);
     let binary = find(&second, "bin.dat");
     assert_eq!((binary.status, binary.additions), (ChangeStatus::M, None));
-    assert!(second.files.iter().all(|file| file.path != "dir/b.txt"), "the old name of a rename is not a file of its own");
+    assert!(
+        second.files.iter().all(|file| file.path != "dir/b.txt"),
+        "the old name of a rename is not a file of its own"
+    );
 }
 
 #[test]
@@ -131,11 +143,20 @@ fn the_diff_of_a_commit_file_is_against_the_parent_or_the_empty_tree() {
     let f = fixture();
     let git = f.repo.git();
     let second = view(&f, &f.second);
-    let on = |parent: Option<&str>, hash: &str, file: &FileChange| read_diff(&git, &DiffTarget::Commit { hash: hash.into(), parent: parent.map(String::from), file: file.clone() }).unwrap();
+    let on = |parent: Option<&str>, hash: &str, file: &FileChange| {
+        read_diff(&git, &DiffTarget::Commit { hash: hash.into(), parent: parent.map(String::from), file: file.clone() })
+            .unwrap()
+    };
 
     let modified = on(Some(&f.root), &f.second, find(&second, "a.txt"));
     assert_eq!((modified.additions, modified.deletions), (2, 0));
-    let added: Vec<&str> = modified.hunks.iter().flat_map(|hunk| &hunk.lines).filter(|line| line.kind == DiffLineKind::Added).map(|line| line.text.as_str()).collect();
+    let added: Vec<&str> = modified
+        .hunks
+        .iter()
+        .flat_map(|hunk| &hunk.lines)
+        .filter(|line| line.kind == DiffLineKind::Added)
+        .map(|line| line.text.as_str())
+        .collect();
     assert_eq!(added, ["three", "four"]);
 
     // Both names are asked for, so git pairs the rename and the diff is the one change inside it.
@@ -148,7 +169,13 @@ fn the_diff_of_a_commit_file_is_against_the_parent_or_the_empty_tree() {
     let root = view(&f, &f.root);
     let first = on(None, &f.root, find(&root, "a.txt"));
     assert_eq!((first.additions, first.deletions), (2, 0));
-    assert!(first.hunks.iter().flat_map(|hunk| &hunk.lines).all(|line| line.kind == DiffLineKind::Added || line.kind == DiffLineKind::Note));
+    assert!(
+        first
+            .hunks
+            .iter()
+            .flat_map(|hunk| &hunk.lines)
+            .all(|line| line.kind == DiffLineKind::Added || line.kind == DiffLineKind::Note)
+    );
     let unicode = on(None, &f.root, find(&root, "caf\u{e9} au lait.txt"));
     assert_eq!(unicode.additions, 1);
 }

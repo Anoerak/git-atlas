@@ -1,7 +1,7 @@
 mod support;
 
-use atlas_core::{BranchFilter, CancelToken, Failure, GraphFilter, read_graph, read_refs, read_snapshot};
 use atlas_core::rebase_progress::RebaseReason;
+use atlas_core::{BranchFilter, CancelToken, Failure, GraphFilter, read_graph, read_refs, read_snapshot};
 use support::{Repo, busy, conflict, parity, rebase_stop, wide};
 
 fn filters() -> Vec<(&'static str, GraphFilter, usize)> {
@@ -10,7 +10,11 @@ fn filters() -> Vec<(&'static str, GraphFilter, usize)> {
         ("limit 4", GraphFilter::default(), 4),
         ("first parent", GraphFilter { first_parent: true, ..GraphFilter::default() }, 100),
         ("nothing extra", GraphFilter { remotes: false, tags: false, stashes: false, ..GraphFilter::default() }, 100),
-        ("feature only", GraphFilter { branches: BranchFilter::Only(vec!["feature".into()]), ..GraphFilter::default() }, 100),
+        (
+            "feature only",
+            GraphFilter { branches: BranchFilter::Only(vec!["feature".into()]), ..GraphFilter::default() },
+            100,
+        ),
     ]
 }
 

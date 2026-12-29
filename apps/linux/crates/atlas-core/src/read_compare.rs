@@ -15,12 +15,19 @@ const INCOMING_LIST: usize = 5;
 const NO_WRITE_TREE: i32 = 129;
 
 fn refused(name: &str) -> GitError {
-    GitError { args: vec!["compare".into()], stdout: String::new(), stderr: format!("fatal: Not a valid ref: {name}"), code: Some(1), failure: Failure::Exited }
+    GitError {
+        args: vec!["compare".into()],
+        stdout: String::new(),
+        stderr: format!("fatal: Not a valid ref: {name}"),
+        code: Some(1),
+        failure: Failure::Exited,
+    }
 }
 
 /// The hash of the commit a branch, a tag or a commit name stands for.
 fn resolve(git: &Git, name: &str) -> Result<String, GitError> {
-    let plain = !name.is_empty() && !name.starts_with('-') && !name.chars().any(|c| c.is_control() || c.is_whitespace());
+    let plain =
+        !name.is_empty() && !name.starts_with('-') && !name.chars().any(|c| c.is_control() || c.is_whitespace());
     let found = plain.then(|| git.probe(&["rev-parse", "--verify", "-q", &format!("{name}^{{commit}}")])).flatten();
     found.map(|text| text.trim().to_string()).filter(|hash| !hash.is_empty()).ok_or_else(|| refused(name))
 }
@@ -40,7 +47,9 @@ fn count_commits(git: &Git, range: &str) -> usize {
 }
 
 fn total_lines(files: &[FileChange]) -> (u32, u32) {
-    files.iter().fold((0, 0), |(added, removed), file| (added + file.additions.unwrap_or(0), removed + file.deletions.unwrap_or(0)))
+    files.iter().fold((0, 0), |(added, removed), file| {
+        (added + file.additions.unwrap_or(0), removed + file.deletions.unwrap_or(0))
+    })
 }
 
 fn files_of(git: &Git, base: &str, target: &str, mode: CompareMode) -> Result<Vec<FileChange>, GitError> {
@@ -89,7 +98,9 @@ pub(crate) struct Trial {
 /// stopped on conflicts prints on stdout of a failed run.
 pub fn parse_conflicts(output: &str) -> Option<Vec<String>> {
     let (tree, rest) = output.split_once('\0')?;
-    if !(40..=64).contains(&tree.len()) || !tree.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
+    if !(40..=64).contains(&tree.len())
+        || !tree.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+    {
         return None;
     }
     let mut seen = Vec::new();
@@ -130,7 +141,13 @@ pub fn read_merge_preview(git: &Git, base: &str, target: &str) -> Result<MergePr
     let triple = format!("{base}...{target}");
     let limit = format!("--max-count={INCOMING_LIST}");
     let (trial, incoming, count, files, dirty) = std::thread::scope(|scope| {
-        let trial = scope.spawn(|| if fast_forward { Trial { supported: true, conflicts: vec![], error: None } } else { try_merge(git, base, target) });
+        let trial = scope.spawn(|| {
+            if fast_forward {
+                Trial { supported: true, conflicts: vec![], error: None }
+            } else {
+                try_merge(git, base, target)
+            }
+        });
         let incoming = scope.spawn(|| git.run(&["log", "--format=%H", &limit, &range, "--"]));
         let count = scope.spawn(|| count_commits(git, &range));
         // Unrelated histories have no merge base to diff from; `try_merge` already says why.
@@ -140,8 +157,18 @@ pub fn read_merge_preview(git: &Git, base: &str, target: &str) -> Result<MergePr
     });
     let (listed, dirty) = (incoming?, dirty?);
     let (additions, deletions) = total_lines(&files);
-    let touched: Vec<&str> = files.iter().flat_map(|file| file.old_path.iter().chain(std::iter::once(&file.path)).map(String::as_str)).collect();
-    let all: Vec<String> = dirty.staged.iter().chain(&dirty.changed).chain(&dirty.untracked).chain(&dirty.conflicted).map(|file| file.path.clone()).collect();
+    let touched: Vec<&str> = files
+        .iter()
+        .flat_map(|file| file.old_path.iter().chain(std::iter::once(&file.path)).map(String::as_str))
+        .collect();
+    let all: Vec<String> = dirty
+        .staged
+        .iter()
+        .chain(&dirty.changed)
+        .chain(&dirty.untracked)
+        .chain(&dirty.conflicted)
+        .map(|file| file.path.clone())
+        .collect();
     Ok(MergePreview {
         supported: trial.supported,
         base: base.into(),
@@ -167,7 +194,10 @@ mod tests {
     #[test]
     fn conflicts_are_the_paths_after_the_tree_and_each_is_listed_once() {
         let tree = "a".repeat(40);
-        assert_eq!(parse_conflicts(&format!("{tree}\0a.txt\0dir/b.txt\0a.txt\0")), Some(vec!["a.txt".into(), "dir/b.txt".into()]));
+        assert_eq!(
+            parse_conflicts(&format!("{tree}\0a.txt\0dir/b.txt\0a.txt\0")),
+            Some(vec!["a.txt".into(), "dir/b.txt".into()])
+        );
         assert_eq!(parse_conflicts(&format!("{tree}\0")), Some(vec![]));
         assert_eq!(parse_conflicts("not a tree\0a.txt\0"), None);
         assert_eq!(parse_conflicts(&format!("{}\0x\0", "A".repeat(40))), None);

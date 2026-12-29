@@ -7,7 +7,9 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use atlas_core::health_actions::{delete_question, deletion_blocked};
-use atlas_core::health_model::{DeleteItem, HealthData, HealthFilter, HealthKind, HealthView, count_filters, ticked_branches, visible_branches};
+use atlas_core::health_model::{
+    DeleteItem, HealthData, HealthFilter, HealthKind, HealthView, count_filters, ticked_branches, visible_branches,
+};
 use atlas_core::health_read::read_health;
 use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
@@ -15,11 +17,14 @@ use gtk::{gio, glib};
 use super::Live;
 use super::actions::{Job, enqueue};
 use super::health_row;
-use crate::ref_prompts::confirm;
 use crate::i18n::{n_, tr, tr_f, tr_nf};
+use crate::ref_prompts::confirm;
 
-const LOCAL_NOTE: &str = n_("Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes.");
-const REMOTE_NOTE: &str = n_("Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does.");
+const LOCAL_NOTE: &str = n_(
+    "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes.",
+);
+const REMOTE_NOTE: &str =
+    n_("Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does.");
 
 struct State {
     data: Option<HealthData>,
@@ -79,12 +84,20 @@ impl Dialog {
     fn build(live: &Rc<Live>) -> Rc<Self> {
         let dialog = adw::Dialog::builder().title(tr("Branch health")).content_width(780).content_height(580).build();
         let close = gtk::Button::with_label(&tr("Close"));
-        let delete = gtk::Button::builder().label(tr("Delete")).css_classes(["destructive-action"]).sensitive(false).build();
+        let delete =
+            gtk::Button::builder().label(tr("Delete")).css_classes(["destructive-action"]).sensitive(false).build();
         let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
         header.pack_start(&close);
         header.pack_end(&delete);
 
-        let intro = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["dim-label"]).margin_start(14).margin_end(14).margin_top(8).build();
+        let intro = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["dim-label"])
+            .margin_start(14)
+            .margin_end(14)
+            .margin_top(8)
+            .build();
         let branches = toggle(&tr("Branches"), None);
         let remotes = toggle(&tr("Remote"), Some(&branches));
         branches.set_active(true);
@@ -94,14 +107,28 @@ impl Dialog {
         let query = gtk::SearchEntry::builder().placeholder_text(tr("Filter by name")).hexpand(true).build();
         let base = gtk::MenuButton::builder().tooltip_text(tr("The branch the others are compared with")).build();
         let base_list = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        let base_pop = gtk::Popover::builder().child(&gtk::ScrolledWindow::builder().child(&base_list).max_content_height(320).propagate_natural_height(true).min_content_width(240).build()).build();
+        let base_pop = gtk::Popover::builder()
+            .child(
+                &gtk::ScrolledWindow::builder()
+                    .child(&base_list)
+                    .max_content_height(320)
+                    .propagate_natural_height(true)
+                    .min_content_width(240)
+                    .build(),
+            )
+            .build();
         base.set_popover(Some(&base_pop));
         let top = gtk::Box::builder().spacing(10).margin_start(14).margin_end(14).build();
         top.append(&kind_box);
         top.append(&query);
         top.append(&base);
 
-        let filter_box = gtk::Box::builder().css_classes(["linked"]).margin_start(14).margin_end(14).halign(gtk::Align::Start).build();
+        let filter_box = gtk::Box::builder()
+            .css_classes(["linked"])
+            .margin_start(14)
+            .margin_end(14)
+            .halign(gtk::Align::Start)
+            .build();
         let mut filters: Vec<(HealthFilter, gtk::ToggleButton)> = Vec::new();
         for filter in HealthFilter::ALL {
             let button = toggle(filter.label(), filters.first().map(|(_, first)| first));
@@ -117,15 +144,37 @@ impl Dialog {
         let all = gtk::CheckButton::builder().tooltip_text("Tick every branch in view that can be deleted").build();
         all.update_property(&[gtk::accessible::Property::Label("Select all branches in view")]);
         let shown = gtk::Label::builder().xalign(0.0).css_classes(["dim-label", "caption"]).build();
-        let bar = gtk::Box::builder().spacing(10).margin_start(14).margin_end(14).margin_top(4).margin_bottom(4).build();
+        let bar =
+            gtk::Box::builder().spacing(10).margin_start(14).margin_end(14).margin_top(4).margin_bottom(4).build();
         bar.append(&all);
         bar.append(&shown);
         let list = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        let scroll = gtk::ScrolledWindow::builder().child(&list).vexpand(true).focusable(false).hscrollbar_policy(gtk::PolicyType::Never).build();
-        let note = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["dim-label", "caption"]).margin_start(14).margin_end(14).margin_top(6).margin_bottom(8).build();
+        let scroll = gtk::ScrolledWindow::builder()
+            .child(&list)
+            .vexpand(true)
+            .focusable(false)
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .build();
+        let note = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["dim-label", "caption"])
+            .margin_start(14)
+            .margin_end(14)
+            .margin_top(6)
+            .margin_bottom(8)
+            .build();
 
         let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
-        for part in [intro.upcast_ref::<gtk::Widget>(), top.upcast_ref(), filter_box.upcast_ref(), gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref(), bar.upcast_ref(), scroll.upcast_ref(), note.upcast_ref()] {
+        for part in [
+            intro.upcast_ref::<gtk::Widget>(),
+            top.upcast_ref(),
+            filter_box.upcast_ref(),
+            gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref(),
+            bar.upcast_ref(),
+            scroll.upcast_ref(),
+            note.upcast_ref(),
+        ] {
             body.append(part);
         }
         let view = adw::ToolbarView::new();
@@ -150,7 +199,13 @@ impl Dialog {
         let this = Rc::new(Self {
             live: live.clone(),
             dialog: dialog.clone(),
-            state: RefCell::new(State { data: None, view: HealthView::default(), selected: HashSet::new(), wanted_base: None, failure: None }),
+            state: RefCell::new(State {
+                data: None,
+                view: HealthView::default(),
+                selected: HashSet::new(),
+                wanted_base: None,
+                failure: None,
+            }),
             intro,
             note,
             kinds: [branches, remotes],
@@ -177,7 +232,8 @@ impl Dialog {
             let this = Rc::downgrade(self);
             button.connect_toggled(move |button| {
                 if let Some(this) = this.upgrade().filter(|this| button.is_active() && !this.quiet.get()) {
-                    this.state.borrow_mut().view.kind = if index == 0 { HealthKind::Branch } else { HealthKind::Remote };
+                    this.state.borrow_mut().view.kind =
+                        if index == 0 { HealthKind::Branch } else { HealthKind::Remote };
                     this.redraw();
                 }
             });
@@ -213,11 +269,14 @@ impl Dialog {
 
     // The list is read again, with the base the person chose.
     fn load(self: &Rc<Self>) {
-        let (root, cancel, wanted) = (self.live.root.clone(), self.live.cancel.clone(), self.state.borrow().wanted_base.clone());
+        let (root, cancel, wanted) =
+            (self.live.root.clone(), self.live.cancel.clone(), self.state.borrow().wanted_base.clone());
         let this = self.clone();
         glib::spawn_future_local(async move {
             let now = glib::real_time() / 1_000_000;
-            let read = gio::spawn_blocking(move || read_health(&Git::new(root).with_cancel(cancel), wanted.as_deref(), now)).await;
+            let read =
+                gio::spawn_blocking(move || read_health(&Git::new(root).with_cancel(cancel), wanted.as_deref(), now))
+                    .await;
             if this.live.cancel.is_cancelled() {
                 return;
             }
@@ -291,18 +350,25 @@ impl Dialog {
         for branch in rows {
             let this = Rc::downgrade(self);
             let name = branch.full_name.clone();
-            self.list.append(&health_row::build(branch, &base, state.selected.contains(&branch.full_name), now, &zone, move |on| {
-                let Some(this) = this.upgrade().filter(|this| !this.quiet.get()) else { return };
-                {
-                    let mut state = this.state.borrow_mut();
-                    if on {
-                        state.selected.insert(name.clone());
-                    } else {
-                        state.selected.remove(&name);
+            self.list.append(&health_row::build(
+                branch,
+                &base,
+                state.selected.contains(&branch.full_name),
+                now,
+                &zone,
+                move |on| {
+                    let Some(this) = this.upgrade().filter(|this| !this.quiet.get()) else { return };
+                    {
+                        let mut state = this.state.borrow_mut();
+                        if on {
+                            state.selected.insert(name.clone());
+                        } else {
+                            state.selected.remove(&name);
+                        }
                     }
-                }
-                this.footer();
-            }));
+                    this.footer();
+                },
+            ));
         }
     }
 
@@ -312,7 +378,12 @@ impl Dialog {
         }
         let mut options: Vec<(String, Option<String>)> = vec![(tr("Automatic"), None)];
         for kind in [HealthKind::Branch, HealthKind::Remote] {
-            options.extend(data.branches.iter().filter(|branch| branch.kind == kind).map(|branch| (branch.name.clone(), Some(branch.name.clone()))));
+            options.extend(
+                data.branches
+                    .iter()
+                    .filter(|branch| branch.kind == kind)
+                    .map(|branch| (branch.name.clone(), Some(branch.name.clone()))),
+            );
         }
         for (label, base) in options {
             let button = gtk::Button::builder().label(&label).css_classes(["flat"]).build();
@@ -350,14 +421,23 @@ impl Dialog {
         self.all.set_active(deletable > 0 && ticked.len() == deletable);
         self.all.set_sensitive(deletable > 0);
         self.quiet.set(false);
-        self.shown.set_text(&tr_f!("{count} in view", count = tr_nf!("{count} branch", "{count} branches", rows.len())));
-        self.delete.set_label(&if ticked.is_empty() { tr("Delete") } else { tr_f!("Delete {count}", count = ticked.len()) });
+        self.shown
+            .set_text(&tr_f!("{count} in view", count = tr_nf!("{count} branch", "{count} branches", rows.len())));
+        self.delete.set_label(&if ticked.is_empty() {
+            tr("Delete")
+        } else {
+            tr_f!("Delete {count}", count = ticked.len())
+        });
         self.delete.set_sensitive(!ticked.is_empty());
         let unmerged = ticked.iter().filter(|branch| !branch.merged).count();
         self.delete.set_tooltip_text(Some(&if ticked.is_empty() {
             tr("Tick the branches to delete")
         } else if unmerged > 0 {
-            tr_f!("{count} of them have commits that {base} does not have", count = unmerged, base = data.base.clone().unwrap_or_else(|| tr("the main branch")))
+            tr_f!(
+                "{count} of them have commits that {base} does not have",
+                count = unmerged,
+                base = data.base.clone().unwrap_or_else(|| tr("the main branch"))
+            )
         } else {
             tr("Delete the ticked branches")
         }));
@@ -367,7 +447,11 @@ impl Dialog {
         {
             let mut state = self.state.borrow_mut();
             let Some(data) = &state.data else { return };
-            let names: Vec<String> = visible_branches(&data.branches, &state.view).iter().filter(|branch| branch.is_deletable()).map(|branch| branch.full_name.clone()).collect();
+            let names: Vec<String> = visible_branches(&data.branches, &state.view)
+                .iter()
+                .filter(|branch| branch.is_deletable())
+                .map(|branch| branch.full_name.clone())
+                .collect();
             for name in names {
                 if on {
                     state.selected.insert(name);
@@ -383,23 +467,37 @@ impl Dialog {
         let (items, base) = {
             let state = self.state.borrow();
             let Some(data) = &state.data else { return };
-            (ticked_branches(&data.branches, &state.view, &state.selected).into_iter().map(DeleteItem::of).collect::<Vec<_>>(), data.base.clone())
+            (
+                ticked_branches(&data.branches, &state.view, &state.selected)
+                    .into_iter()
+                    .map(DeleteItem::of)
+                    .collect::<Vec<_>>(),
+                data.base.clone(),
+            )
         };
         let this = self.clone();
         glib::spawn_future_local(async move {
-            let (root, cancel, checked, wanted) = (this.live.root.clone(), this.live.cancel.clone(), items.clone(), base.clone());
-            let blocked = gio::spawn_blocking(move || deletion_blocked(&Git::new(root).with_cancel(cancel), &checked, wanted.as_deref())).await;
+            let (root, cancel, checked, wanted) =
+                (this.live.root.clone(), this.live.cancel.clone(), items.clone(), base.clone());
+            let blocked = gio::spawn_blocking(move || {
+                deletion_blocked(&Git::new(root).with_cancel(cancel), &checked, wanted.as_deref())
+            })
+            .await;
             if this.live.cancel.is_cancelled() {
                 return;
             }
             match blocked {
                 Ok(Some(text)) => return this.live.ui.toast(&text),
                 Ok(None) => {}
-                Err(_) => return this.live.ui.toast(&ActionError::refused(tr("The action stopped unexpectedly.")).message()),
+                Err(_) => {
+                    return this.live.ui.toast(&ActionError::refused(tr("The action stopped unexpectedly.")).message());
+                }
             }
             let question = delete_question(&items, base.as_deref());
             // The question is asked over the dialog, which stays: the list reads again when the run is over.
-            if confirm(&this.live.ui, &question.heading, &question.detail, question.verb, true).await && !this.live.cancel.is_cancelled() {
+            if confirm(&this.live.ui, &question.heading, &question.detail, question.verb, true).await
+                && !this.live.cancel.is_cancelled()
+            {
                 this.state.borrow_mut().selected.clear();
                 enqueue(&this.live, Job::DeleteBranches(items));
                 this.redraw();
@@ -409,7 +507,15 @@ impl Dialog {
 }
 
 fn message(text: &str, failing: bool) -> gtk::Label {
-    let label = gtk::Label::builder().label(text).wrap(true).margin_top(20).margin_bottom(20).margin_start(14).margin_end(14).css_classes(["dim-label"]).build();
+    let label = gtk::Label::builder()
+        .label(text)
+        .wrap(true)
+        .margin_top(20)
+        .margin_bottom(20)
+        .margin_start(14)
+        .margin_end(14)
+        .css_classes(["dim-label"])
+        .build();
     if failing {
         label.add_css_class("tone-failing");
     }

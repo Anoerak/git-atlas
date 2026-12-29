@@ -28,14 +28,19 @@ pub fn open(writes: &Writes) {
     }
     let writes_in = writes.clone();
     form.on_accept(move |form| {
-        let event = choices.iter().find(|(_, button)| button.is_active()).map_or(ReviewEvent::Comment, |(event, _)| *event);
+        let event =
+            choices.iter().find(|(_, button)| button.is_active()).map_or(ReviewEvent::Comment, |(event, _)| *event);
         let text = text_of(&buffer);
         if event.needs_text() && text.trim().is_empty() {
             return form.fail(n_("Say what you think: a comment or a request for changes needs text."));
         }
         form.busy();
         let form = form.clone();
-        writes_in.run(n_("Sending the review"), move |client, repo, number| submit_review(client, repo, number, event, &text), move |result| form.finish(result));
+        writes_in.run(
+            n_("Sending the review"),
+            move |client, repo, number| submit_review(client, repo, number, event, &text),
+            move |result| form.finish(result),
+        );
     });
     form.present(writes.anchor());
 }

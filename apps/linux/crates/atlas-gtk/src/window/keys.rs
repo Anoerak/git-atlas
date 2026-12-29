@@ -110,7 +110,13 @@ impl Ui {
 
     fn press_sidebar(&self) {
         let (split, shown, sidebar) = (self.split.clone(), self.split.clone(), self.sidebar.clone());
-        Panel::new(self.sidebar.widget(), move || shown.shows_sidebar(), move |on| split.set_show_sidebar(on), move || sidebar.focus()).press(|| self.home());
+        Panel::new(
+            self.sidebar.widget(),
+            move || shown.shows_sidebar(),
+            move |on| split.set_show_sidebar(on),
+            move || sidebar.focus(),
+        )
+        .press(|| self.home());
     }
 
     fn press_details(&self) {

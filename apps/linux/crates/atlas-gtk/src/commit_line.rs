@@ -27,8 +27,23 @@ pub fn avatar(who: &Who) -> gtk::Widget {
 
 /// Appends the author, the short hash and the age to a row.
 pub fn tail(row: &gtk::Box, who: &Who) {
-    row.append(&gtk::Label::builder().label(who.name).xalign(1.0).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(18).css_classes(["dim-label"]).build());
-    row.append(&gtk::Label::builder().label(short_hash(who.hash)).css_classes(["graph-hash", "monospace", "dim-label"]).build());
+    row.append(
+        &gtk::Label::builder()
+            .label(who.name)
+            .xalign(1.0)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .max_width_chars(18)
+            .css_classes(["dim-label"])
+            .build(),
+    );
+    row.append(
+        &gtk::Label::builder()
+            .label(short_hash(who.hash))
+            .css_classes(["graph-hash", "monospace", "dim-label"])
+            .build(),
+    );
     let age = age_text(who.time, glib::real_time() / 1_000_000, &glib::TimeZone::local(), false);
-    row.append(&gtk::Label::builder().label(age).xalign(1.0).width_request(AGE_WIDTH).css_classes(["dim-label"]).build());
+    row.append(
+        &gtk::Label::builder().label(age).xalign(1.0).width_request(AGE_WIDTH).css_classes(["dim-label"]).build(),
+    );
 }

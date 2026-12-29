@@ -20,7 +20,8 @@ pub fn text(app: &adw::Application, text: &str) {
         }
         return;
     }
-    let flags = gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDOUT_SILENCE | gio::SubprocessFlags::STDERR_SILENCE;
+    let flags =
+        gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDOUT_SILENCE | gio::SubprocessFlags::STDERR_SILENCE;
     match gio::Subprocess::newv(&["wl-copy".as_ref()], flags) {
         // The text goes in on its standard input: no word of it is ever an argument.
         Ok(process) => process.communicate_utf8_async(Some(text.to_string()), gio::Cancellable::NONE, |_| {}),

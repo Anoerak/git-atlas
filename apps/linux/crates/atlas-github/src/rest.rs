@@ -30,7 +30,8 @@ mod tests {
     fn the_next_page_is_the_link_marked_next() {
         let both = "<https://api.github.com/n?page=2>; rel=\"next\", <https://api.github.com/n?page=9>; rel=\"last\"";
         assert_eq!(next_link(Some(both)).as_deref(), Some("https://api.github.com/n?page=2"));
-        let reversed = "<https://api.github.com/n?page=1>; rel=\"prev\", <https://api.github.com/n?page=3>; rel=\"next\"";
+        let reversed =
+            "<https://api.github.com/n?page=1>; rel=\"prev\", <https://api.github.com/n?page=3>; rel=\"next\"";
         assert_eq!(next_link(Some(reversed)).as_deref(), Some("https://api.github.com/n?page=3"));
         assert_eq!(next_link(Some("<https://x>; rel=\"last\"")), None);
         assert_eq!(next_link(Some("rel=\"next\"")), None);

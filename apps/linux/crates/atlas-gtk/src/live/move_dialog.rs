@@ -2,7 +2,10 @@
 
 use std::rc::Rc;
 
-use atlas_core::move_plan::{MoveKind, MovePlan, PLAN_LIST, is_blocked, move_checkout_row, move_confirm_label, move_headline, move_list_heading, move_old_position_note, move_title, move_upstream_row, read_move_plan};
+use atlas_core::move_plan::{
+    MoveKind, MovePlan, PLAN_LIST, is_blocked, move_checkout_row, move_confirm_label, move_headline, move_list_heading,
+    move_old_position_note, move_title, move_upstream_row, read_move_plan,
+};
 use atlas_core::ref_actions::RefAction;
 use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
@@ -17,14 +20,20 @@ pub(super) fn start(live: &Rc<Live>, branch: String, hash: String) {
     let live = live.clone();
     glib::spawn_future_local(async move {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
-        let read = gio::spawn_blocking(move || read_move_plan(&Git::new(root).with_cancel(cancel), &branch, &hash)).await;
+        let read =
+            gio::spawn_blocking(move || read_move_plan(&Git::new(root).with_cancel(cancel), &branch, &hash)).await;
         if live.cancel.is_cancelled() {
             return;
         }
         match read.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly.")))) {
             Ok(plan) => show(&live, plan),
             Err(error) if error.is_cancelled() => {}
-            Err(error) => crate::prompts::failed(&live.ui, &tr("Could not plan the move"), &error.message(), error.output().as_deref()),
+            Err(error) => crate::prompts::failed(
+                &live.ui,
+                &tr("Could not plan the move"),
+                &error.message(),
+                error.output().as_deref(),
+            ),
         }
     });
 }
@@ -40,7 +49,11 @@ fn show(live: &Rc<Live>, plan: MovePlan) {
     }
     let (commits, total) = if forward { (&plan.adds, plan.add_count) } else { (&plan.leaves, plan.leave_count) };
     if total > 0 {
-        form.add(&list(&move_list_heading(&plan), &commit_rows(commits), total.saturating_sub(PLAN_LIST.min(commits.len()))));
+        form.add(&list(
+            &move_list_heading(&plan),
+            &commit_rows(commits),
+            total.saturating_sub(PLAN_LIST.min(commits.len())),
+        ));
     }
     if plan.kind != MoveKind::Same {
         form.add(&note(&move_old_position_note(&plan)));

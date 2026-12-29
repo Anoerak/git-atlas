@@ -22,7 +22,12 @@ fn marked(text: &str, query: &SearchQuery) -> String {
 }
 
 fn line(markup: &str, classes: &[&str]) -> gtk::Label {
-    let label = gtk::Label::builder().use_markup(true).label(markup).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build();
+    let label = gtk::Label::builder()
+        .use_markup(true)
+        .label(markup)
+        .xalign(0.0)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .build();
     for class in classes {
         label.add_css_class(class);
     }
@@ -30,7 +35,14 @@ fn line(markup: &str, classes: &[&str]) -> gtk::Label {
 }
 
 pub fn build(hit: &SearchHit, query: &SearchQuery) -> gtk::Box {
-    let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).margin_start(14).margin_end(14).margin_top(5).margin_bottom(5).build();
+    let column = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(2)
+        .margin_start(14)
+        .margin_end(14)
+        .margin_top(5)
+        .margin_bottom(5)
+        .build();
     let first = gtk::Box::builder().spacing(10).build();
     let who = Who { name: &hit.author_name, avatar: &hit.avatar, hash: &hit.hash, time: hit.author_time };
     first.append(&commit_line::avatar(&who));

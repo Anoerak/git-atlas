@@ -19,11 +19,11 @@ use super::UiWeak;
 use crate::changes::ChangesPage;
 use crate::compare::ComparePage;
 use crate::graph::{GraphPage, GraphTable};
+use crate::i18n::tr;
+use crate::remote_bar::{Kind, State as RemoteState};
 use crate::search::SearchPage;
 use crate::sidebar::Place;
-use crate::remote_bar::{Kind, State as RemoteState};
 use crate::status_line::{self, Plan};
-use crate::i18n::tr;
 
 /// The names the two drop-downs of Compare offer: the branches, then the remote branches, then the tags.
 fn ref_names(refs: &RefsData) -> Vec<String> {
@@ -294,7 +294,13 @@ impl RepoView {
     pub fn show(&self, snapshot: &Snapshot, note: Option<&str>) {
         let (graph, refs) = (&snapshot.graph, &snapshot.refs);
         let commits = graph.has_more.then(|| graph.rows.iter().filter(|row| row.wip.is_none()).count());
-        self.plan.replace(status_line::repository(&self.name(), &snapshot.status, commits, note, glib::real_time() / 1000));
+        self.plan.replace(status_line::repository(
+            &self.name(),
+            &snapshot.status,
+            commits,
+            note,
+            glib::real_time() / 1000,
+        ));
         self.count.set(change_count(&snapshot.status));
         self.ahead_behind.set((snapshot.status.ahead, snapshot.status.behind));
         self.table.set_menu_branches(refs);
@@ -320,7 +326,12 @@ impl RepoView {
     fn target_record(&self) -> Option<(RefRecord, GraphData, RefsData)> {
         let target = self.target.borrow();
         let (graph, refs) = self.shown.borrow().clone()?;
-        let record = refs.branches.iter().chain(&refs.remotes).find(|record| Some(record.full_name.as_str()) == target.as_deref())?.clone();
+        let record = refs
+            .branches
+            .iter()
+            .chain(&refs.remotes)
+            .find(|record| Some(record.full_name.as_str()) == target.as_deref())?
+            .clone();
         Some((record, graph, refs))
     }
 

@@ -33,9 +33,13 @@ fn the_first_poll_asks_for_the_whole_inbox_without_the_done_ones() {
 
 #[test]
 fn the_etag_and_the_wait_come_from_the_first_page() {
-    let stub = Stub::new(|_, _| answer(200, &json!([thread("11")]).to_string(), &[("etag", "W/\"abc\""), ("x-poll-interval", "120")]));
+    let stub = Stub::new(|_, _| {
+        answer(200, &json!([thread("11")]).to_string(), &[("etag", "W/\"abc\""), ("x-poll-interval", "120")])
+    });
     match poll_notifications(&client(&stub), None).unwrap() {
-        Poll::Updated { items, etag, interval } => assert_eq!((items.len(), etag.as_deref(), interval), (1, Some("W/\"abc\""), 120.0)),
+        Poll::Updated { items, etag, interval } => {
+            assert_eq!((items.len(), etag.as_deref(), interval), (1, Some("W/\"abc\""), 120.0))
+        }
         other => panic!("{other:?}"),
     }
 }
@@ -60,7 +64,11 @@ fn a_poll_with_the_etag_sends_it_and_a_304_is_an_unchanged_inbox_with_the_wait()
 #[test]
 fn the_pages_are_followed_and_only_the_first_carries_the_etag() {
     let stub = Stub::new(|request, call| match call {
-        1 => answer(200, &json!([thread("1"), thread("2")]).to_string(), &[("etag", "W/\"first\""), ("link", "<https://api.github.com/notifications?page=2>; rel=\"next\"")]),
+        1 => answer(
+            200,
+            &json!([thread("1"), thread("2")]).to_string(),
+            &[("etag", "W/\"first\""), ("link", "<https://api.github.com/notifications?page=2>; rel=\"next\"")],
+        ),
         2 => {
             assert_eq!(request.url, "https://api.github.com/notifications?page=2");
             answer(200, &json!([thread("3")]).to_string(), &[("etag", "W/\"second\"")])
@@ -81,20 +89,30 @@ fn the_pages_are_followed_and_only_the_first_carries_the_etag() {
 
 #[test]
 fn at_most_six_pages_are_read() {
-    let stub = Stub::new(|_, call| answer(200, &json!([thread(&call.to_string())]).to_string(), &[("link", "<https://api.github.com/notifications?page=9>; rel=\"next\"")]));
+    let stub = Stub::new(|_, call| {
+        answer(
+            200,
+            &json!([thread(&call.to_string())]).to_string(),
+            &[("link", "<https://api.github.com/notifications?page=9>; rel=\"next\"")],
+        )
+    });
     assert_eq!(items_of(poll_notifications(&client(&stub), None).unwrap()), ["1", "2", "3", "4", "5", "6"]);
     assert_eq!(stub.requests().len(), 6);
 }
 
 #[test]
 fn a_thread_that_cannot_be_read_is_skipped_and_the_others_kept() {
-    let stub = Stub::new(|_, _| ok(&json!([thread("1"), {"id": "1010", "unread": true}, null, thread("2")]).to_string()));
+    let stub =
+        Stub::new(|_, _| ok(&json!([thread("1"), {"id": "1010", "unread": true}, null, thread("2")]).to_string()));
     assert_eq!(items_of(poll_notifications(&client(&stub), None).unwrap()), ["1", "2"]);
 }
 
 #[test]
 fn a_refused_token_a_server_error_and_a_wrong_answer_are_errors() {
-    let code = |status: u16, body: &str| poll_notifications(&client(&Stub::new(move |_, _| answer(status, "", &[]))), None).map_err(|e| (status, e, body.to_string()));
+    let code = |status: u16, body: &str| {
+        poll_notifications(&client(&Stub::new(move |_, _| answer(status, "", &[]))), None)
+            .map_err(|e| (status, e, body.to_string()))
+    };
     assert_eq!(code(401, "").unwrap_err().1, GitHubError::Rejected);
     assert!(matches!(code(404, "").unwrap_err().1, GitHubError::Api(_)));
     let unreadable = poll_notifications(&client(&Stub::new(|_, _| ok("<html>"))), None);
@@ -109,7 +127,8 @@ fn reading_done_and_muting_send_the_methods_github_expects() {
     mark_done(&client, "1001").unwrap();
     mute_thread(&client, "1001").unwrap();
     let requests = stub.requests();
-    let sent: Vec<(&str, &str)> = requests.iter().map(|request| (request.method.as_str(), request.url.as_str())).collect();
+    let sent: Vec<(&str, &str)> =
+        requests.iter().map(|request| (request.method.as_str(), request.url.as_str())).collect();
     assert_eq!(
         sent,
         [

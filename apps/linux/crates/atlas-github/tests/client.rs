@@ -61,7 +61,9 @@ fn the_third_failure_ends_the_retries() {
 
 #[test]
 fn a_short_rate_limit_wait_is_honoured_and_a_long_one_is_reported() {
-    let short = Stub::new(|_, call| if call == 1 { answer(403, "", &[("retry-after", "2")]) } else { ok(r#"{"data":{"n":1}}"#) });
+    let short = Stub::new(
+        |_, call| if call == 1 { answer(403, "", &[("retry-after", "2")]) } else { ok(r#"{"data":{"n":1}}"#) },
+    );
     let waits = Waits::default();
     graphql(&client_for(&short, Some("t"), "github.com", &waits)).unwrap();
     assert_eq!(waits.all(), [2.0]);
@@ -96,16 +98,23 @@ fn graphql_without_data_is_an_error() {
     assert_eq!(with(r#"{"errors":[{"message":"Bad credentials"}]}"#), GitHubError::Api("Bad credentials".into()));
     assert_eq!(with(r#"{"errors":[]}"#), GitHubError::Api("GitHub returned no data".into()));
     assert_eq!(with("<html>"), GitHubError::Api("GitHub returned an unreadable response".into()));
-    assert_eq!(with(r#"{"errors":[{"type":"RATE_LIMITED","message":"slow down"}]}"#), GitHubError::RateLimited { retry_at: NOW + 60 });
+    assert_eq!(
+        with(r#"{"errors":[{"type":"RATE_LIMITED","message":"slow down"}]}"#),
+        GitHubError::RateLimited { retry_at: NOW + 60 }
+    );
 }
 
 #[test]
 fn a_network_failure_is_retried_and_reported() {
-    let stub = Stub::new(|_, call| if call < 2 { Err(TransportError::Failed("offline".into())) } else { ok(r#"{"data":{"n":1}}"#) });
+    let stub =
+        Stub::new(
+            |_, call| if call < 2 { Err(TransportError::Failed("offline".into())) } else { ok(r#"{"data":{"n":1}}"#) },
+        );
     let waits = Waits::default();
     let notes = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
     let sink = notes.clone();
-    let client = client_for(&stub, Some("t"), "github.com", &waits).on_retry(move |line| sink.lock().unwrap().push(line.to_string()));
+    let client = client_for(&stub, Some("t"), "github.com", &waits)
+        .on_retry(move |line| sink.lock().unwrap().push(line.to_string()));
     graphql(&client).unwrap();
     assert_eq!(waits.all(), [1.0]);
     assert_eq!(*notes.lock().unwrap(), ["Network error: offline; retrying in 1 s"]);
@@ -130,7 +139,11 @@ fn rest_failures_are_told() {
 #[test]
 fn an_etag_turns_an_unchanged_answer_into_not_modified() {
     let stub = Stub::new(|request, _| {
-        if request.header("If-None-Match") == Some("\"v1\"") { answer(304, "", &[("x-poll-interval", "90")]) } else { answer(200, "[]", &[("etag", "\"v1\"")]) }
+        if request.header("If-None-Match") == Some("\"v1\"") {
+            answer(304, "", &[("x-poll-interval", "90")])
+        } else {
+            answer(200, "[]", &[("etag", "\"v1\"")])
+        }
     });
     let client = client(&stub);
     let url = "https://api.github.com/notifications";
@@ -144,8 +157,20 @@ fn an_etag_turns_an_unchanged_answer_into_not_modified() {
 
 #[test]
 fn a_page_names_the_next_one() {
-    let stub = Stub::new(|_, _| answer(200, "[1]", &[("link", "<https://api.github.com/n?page=2>; rel=\"next\", <https://api.github.com/n?page=5>; rel=\"last\"")]));
-    assert_eq!(client(&stub).rest_get("https://api.github.com/n", None).unwrap().next.as_deref(), Some("https://api.github.com/n?page=2"));
+    let stub = Stub::new(|_, _| {
+        answer(
+            200,
+            "[1]",
+            &[(
+                "link",
+                "<https://api.github.com/n?page=2>; rel=\"next\", <https://api.github.com/n?page=5>; rel=\"last\"",
+            )],
+        )
+    });
+    assert_eq!(
+        client(&stub).rest_get("https://api.github.com/n", None).unwrap().next.as_deref(),
+        Some("https://api.github.com/n?page=2")
+    );
 }
 
 #[test]
@@ -153,16 +178,26 @@ fn rest_writes_use_the_verb_and_the_body_they_are_given() {
     let stub = Stub::new(|_, _| answer(205, "", &[]));
     let api = client(&stub);
     api.rest_send("PATCH", &api.resolve("/notifications/threads/1"), None).unwrap();
-    api.rest_send("PUT", &api.resolve("/notifications"), Some(&json!({"last_read_at": "2026-12-23T09:00:00Z"}))).unwrap();
+    api.rest_send("PUT", &api.resolve("/notifications"), Some(&json!({"last_read_at": "2026-12-23T09:00:00Z"})))
+        .unwrap();
     let calls: Vec<String> = stub.requests().iter().map(|r| format!("{} {}", r.method, r.url)).collect();
-    assert_eq!(calls, ["PATCH https://api.github.com/notifications/threads/1", "PUT https://api.github.com/notifications"]);
+    assert_eq!(
+        calls,
+        ["PATCH https://api.github.com/notifications/threads/1", "PUT https://api.github.com/notifications"]
+    );
     let requests = stub.requests();
     assert!(requests[0].body.is_none() && requests[0].header("Content-Type").is_none());
     assert_eq!(requests[1].header("Content-Type"), Some("application/json"));
-    assert_eq!(String::from_utf8(requests[1].body.clone().unwrap()).unwrap(), r#"{"last_read_at":"2026-12-23T09:00:00Z"}"#);
+    assert_eq!(
+        String::from_utf8(requests[1].body.clone().unwrap()).unwrap(),
+        r#"{"last_read_at":"2026-12-23T09:00:00Z"}"#
+    );
 
     let failing = Stub::new(|_, _| answer(404, "", &[]));
-    assert_eq!(client(&failing).rest_send("DELETE", "https://api.github.com/x", None).unwrap_err(), GitHubError::Api("GitHub returned 404".into()));
+    assert_eq!(
+        client(&failing).rest_send("DELETE", "https://api.github.com/x", None).unwrap_err(),
+        GitHubError::Api("GitHub returned 404".into())
+    );
 }
 
 #[test]
@@ -198,7 +233,10 @@ fn the_token_check_reads_who_the_token_is_and_what_it_may_do() {
     assert_eq!(info.avatar_url.as_deref(), Some("https://avatars/x.png"));
 
     let nobody = Stub::new(|_, _| ok(r#"{"name":"x"}"#));
-    assert_eq!(check_token(&client(&nobody)).unwrap_err(), GitHubError::Api("GitHub did not say who the token belongs to".into()));
+    assert_eq!(
+        check_token(&client(&nobody)).unwrap_err(),
+        GitHubError::Api("GitHub did not say who the token belongs to".into())
+    );
 }
 
 #[test]
@@ -218,7 +256,8 @@ fn a_cancel_stops_a_request_before_it_starts_and_a_wait_before_it_ends() {
     let slow = Stub::new(|_, _| answer(502, "", &[]));
     let token = CancelToken::new();
     let stopper = token.clone();
-    let patient = Client::new(Endpoints::new("github.com", None), Box::new(slow), || Some("t".to_string())).with_cancel(token);
+    let patient =
+        Client::new(Endpoints::new("github.com", None), Box::new(slow), || Some("t".to_string())).with_cancel(token);
     let started = Instant::now();
     let thread = std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(100));
@@ -226,5 +265,9 @@ fn a_cancel_stops_a_request_before_it_starts_and_a_wait_before_it_ends() {
     });
     assert_eq!(graphql(&patient).unwrap_err(), GitHubError::Cancelled);
     thread.join().unwrap();
-    assert!(started.elapsed() < Duration::from_millis(800), "the real wait is cut short by the cancel, took {:?}", started.elapsed());
+    assert!(
+        started.elapsed() < Duration::from_millis(800),
+        "the real wait is cut short by the cancel, took {:?}",
+        started.elapsed()
+    );
 }

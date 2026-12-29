@@ -82,10 +82,22 @@ fn run(repo: String, new: NewPull, extras: Extras, done: impl FnOnce(Result<Open
 pub(super) fn open(live: &Rc<Live>, setup: Setup) {
     let Setup { branch, facts, choices, bases, ahead } = setup;
     let form = Form::new(n_("Open a pull request"), n_("Create"), false, 640);
-    form.add(&caption(&tr_f!("{head} on {remote}, a branch of {repo}", head = facts.head, remote = facts.remote, repo = facts.repo)));
-    let title = gtk::Entry::builder().text(default_title(&branch, &facts.subject, ahead)).max_length(256).placeholder_text(tr("Title")).build();
+    form.add(&caption(&tr_f!(
+        "{head} on {remote}, a branch of {repo}",
+        head = facts.head,
+        remote = facts.remote,
+        repo = facts.repo
+    )));
+    let title = gtk::Entry::builder()
+        .text(default_title(&branch, &facts.subject, ahead))
+        .max_length(256)
+        .placeholder_text(tr("Title"))
+        .build();
     let (area, buffer) = text_area(&default_body(facts.template.as_deref(), &facts.body, ahead), 200, true);
-    let write = gtk::Button::builder().child(&adw::ButtonContent::builder().label(tr("Write")).icon_name("document-edit-symbolic").build()).tooltip_text(tr("Write the title, the description and the labels with the assistant. Replaces what is here.")).build();
+    let write = gtk::Button::builder()
+        .child(&adw::ButtonContent::builder().label(tr("Write")).icon_name("document-edit-symbolic").build())
+        .tooltip_text(tr("Write the title, the description and the labels with the assistant. Replaces what is here."))
+        .build();
     write.set_visible(crate::settings::shared().assist_enabled());
     crate::settings::shared().bind_property("assist-enabled", &write, "visible").sync_create().build();
     title.set_hexpand(true);
@@ -110,9 +122,20 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
     if choices.can_triage() {
         if !choices.labels.is_empty() {
             form.add(&caption(n_("Labels")));
-            let chips = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(4).row_spacing(4).max_children_per_line(30).homogeneous(false).focusable(false).build();
+            let chips = gtk::FlowBox::builder()
+                .selection_mode(gtk::SelectionMode::None)
+                .column_spacing(4)
+                .row_spacing(4)
+                .max_children_per_line(30)
+                .homogeneous(false)
+                .focusable(false)
+                .build();
             for label in &choices.labels {
-                let chip = gtk::ToggleButton::builder().label(&label.label.name).tooltip_text(&label.description).css_classes(["flat", "convo-pick"]).build();
+                let chip = gtk::ToggleButton::builder()
+                    .label(&label.label.name)
+                    .tooltip_text(&label.description)
+                    .css_classes(["flat", "convo-pick"])
+                    .build();
                 chips.append(&chip);
                 // The button takes the keyboard, not the box around it, so that Tab and Space reach it.
                 if let Some(holder) = chip.parent() {
@@ -120,11 +143,20 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
                 }
                 label_buttons.push(chip);
             }
-            form.add(&gtk::ScrolledWindow::builder().child(&chips).max_content_height(88).propagate_natural_height(true).hscrollbar_policy(gtk::PolicyType::Never).build());
+            form.add(
+                &gtk::ScrolledWindow::builder()
+                    .child(&chips)
+                    .max_content_height(88)
+                    .propagate_natural_height(true)
+                    .hscrollbar_policy(gtk::PolicyType::Never)
+                    .build(),
+            );
         }
         if !choices.milestones.is_empty() {
             let none = tr("No milestone");
-            let titles: Vec<&str> = std::iter::once(none.as_str()).chain(choices.milestones.iter().map(|milestone| milestone.title.as_str())).collect();
+            let titles: Vec<&str> = std::iter::once(none.as_str())
+                .chain(choices.milestones.iter().map(|milestone| milestone.title.as_str()))
+                .collect();
             let picker = gtk::DropDown::from_strings(&titles);
             let milestone_line = gtk::Box::builder().spacing(12).build();
             milestone_line.append(&gtk::Label::builder().label("Milestone").css_classes(["convo-dim"]).build());
@@ -142,9 +174,17 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
         bases: bases.clone(),
         base: base.clone(),
         template: facts.template.clone(),
-        labels: if choices.can_triage() { choices.labels.iter().map(|label| (label.label.name.clone(), label.description.clone())).collect() } else { Vec::new() },
+        labels: if choices.can_triage() {
+            choices.labels.iter().map(|label| (label.label.name.clone(), label.description.clone())).collect()
+        } else {
+            Vec::new()
+        },
         chips: label_buttons.clone(),
-        milestones: if choices.can_triage() { choices.milestones.iter().map(|milestone| milestone.title.clone()).collect() } else { Vec::new() },
+        milestones: if choices.can_triage() {
+            choices.milestones.iter().map(|milestone| milestone.title.clone()).collect()
+        } else {
+            Vec::new()
+        },
         milestone: milestone_choice.as_ref().map(|(picker, _)| picker.clone()),
         title: title.clone(),
         buffer: buffer.clone(),
@@ -157,18 +197,36 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
             }
         }
     });
-    let (repo, head, labels_of, live_in) = (facts.repo.clone(), facts.head.clone(), choices.labels.iter().map(|label| label.label.name.clone()).collect::<Vec<_>>(), Rc::downgrade(live));
+    let (repo, head, labels_of, live_in) = (
+        facts.repo.clone(),
+        facts.head.clone(),
+        choices.labels.iter().map(|label| label.label.name.clone()).collect::<Vec<_>>(),
+        Rc::downgrade(live),
+    );
     form.on_accept(move |form| {
         let new_title = title.text().trim().to_string();
         if new_title.is_empty() {
             return form.fail("The title is empty.");
         }
         let chosen_base = bases.get(base.selected() as usize).cloned().unwrap_or_default();
-        let new = NewPull { title: new_title, body: text_of(&buffer), head: head.clone(), base: chosen_base, draft: draft.is_active() };
+        let new = NewPull {
+            title: new_title,
+            body: text_of(&buffer),
+            head: head.clone(),
+            base: chosen_base,
+            draft: draft.is_active(),
+        };
         let extras = Extras {
-            labels: labels_of.iter().zip(&label_buttons).filter(|(_, chip)| chip.is_active()).map(|(name, _)| name.clone()).collect(),
+            labels: labels_of
+                .iter()
+                .zip(&label_buttons)
+                .filter(|(_, chip)| chip.is_active())
+                .map(|(name, _)| name.clone())
+                .collect(),
             assignees: typed_names(&assignees.text().replace(' ', ",")),
-            milestone: milestone_choice.as_ref().and_then(|(picker, numbers)| (picker.selected() as usize).checked_sub(1).and_then(|at| numbers.get(at).copied())),
+            milestone: milestone_choice.as_ref().and_then(|(picker, numbers)| {
+                (picker.selected() as usize).checked_sub(1).and_then(|at| numbers.get(at).copied())
+            }),
         };
         form.busy();
         let (form, live_in) = (form.clone(), live_in.clone());

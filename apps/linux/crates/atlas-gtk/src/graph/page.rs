@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use atlas_core::commit_detail::CommitView;
 use atlas_core::diff_model::{DiffTarget, FileDiff};
-use gtk::{gdk, glib};
 use gtk::prelude::*;
+use gtk::{gdk, glib};
 
 use crate::changes::placement::{LIST_MIN, PANEL_MIN, Placement};
 use crate::details::CommitDetails;
@@ -55,7 +55,15 @@ impl GraphPage {
             .wide_handle(true)
             .build();
         let placement = Placement::new(&widget, split.upcast_ref(), panel.widget());
-        let page = GraphPage(Rc::new(Inner { widget, split, details, panel, placement, current: RefCell::default(), open: Rc::default() }));
+        let page = GraphPage(Rc::new(Inner {
+            widget,
+            split,
+            details,
+            panel,
+            placement,
+            current: RefCell::default(),
+            open: Rc::default(),
+        }));
         page.wire();
         page
     }
@@ -102,21 +110,30 @@ impl GraphPage {
     pub fn details_panel(&self, button: &gtk::ToggleButton) -> Panel {
         let (split, toggle, details) = (self.0.split.clone(), button.clone(), self.0.details.clone());
         let shown = split.clone();
-        Panel::new(self.0.details.widget(), move || shown.shows_sidebar(), move |on| {
-            if split.shows_sidebar() != on {
-                toggle.emit_clicked();
-            }
-        }, move || details.focus())
+        Panel::new(
+            self.0.details.widget(),
+            move || shown.shows_sidebar(),
+            move |on| {
+                if split.shows_sidebar() != on {
+                    toggle.emit_clicked();
+                }
+            },
+            move || details.focus(),
+        )
     }
 
     /// The panel under the table, which is there while the diff of a file of a commit is open: a key enters it and closes it.
     pub fn bottom_panel(&self) -> Panel {
         let (shown, page) = (self.clone(), self.clone());
-        Panel::with_body(self.0.panel.widget(), move || shown.0.panel.widget().is_visible(), move |on| {
-            if !on {
-                page.close();
-            }
-        })
+        Panel::with_body(
+            self.0.panel.widget(),
+            move || shown.0.panel.widget().is_visible(),
+            move |on| {
+                if !on {
+                    page.close();
+                }
+            },
+        )
     }
 
     pub fn show_commit(&self, view: CommitView) {

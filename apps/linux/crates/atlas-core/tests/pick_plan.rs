@@ -35,7 +35,14 @@ fn a_commit_goes_onto_another_branch_on_a_copy_and_the_checkout_is_not_touched()
     repo.write("scratch.txt", "uncommitted\n");
     let (head, release_before) = (rev(&repo, "HEAD"), rev(&repo, "release"));
     let plan = read_pick_plan(&repo.git(), &commit, "release").unwrap();
-    assert!(plan.usable() && plan.supported && plan.conflicts.is_empty() && !plan.current && !plan.already_has && !plan.empty);
+    assert!(
+        plan.usable()
+            && plan.supported
+            && plan.conflicts.is_empty()
+            && !plan.current
+            && !plan.already_has
+            && !plan.empty
+    );
     assert_eq!(plan.files.iter().map(|file| file.path.as_str()).collect::<Vec<_>>(), ["add-the-feature-file.txt"]);
     assert_eq!(plan.target_tip, release_before);
 
@@ -45,7 +52,10 @@ fn a_commit_goes_onto_another_branch_on_a_copy_and_the_checkout_is_not_touched()
     assert_ne!(now, release_before);
     assert_eq!(rev(&repo, &format!("{now}^")), release_before, "on top of the branch");
     assert_eq!(rev(&repo, "HEAD"), head, "the branch that is checked out did not move");
-    assert!(repo.path.join("scratch.txt").exists() && !repo.path.join("add-the-feature-file.txt").exists(), "the work tree is as it was");
+    assert!(
+        repo.path.join("scratch.txt").exists() && !repo.path.join("add-the-feature-file.txt").exists(),
+        "the work tree is as it was"
+    );
     let shown = repo.sh(&["log", "-1", "--format=%an <%ae>%n%s%n%b", &now]);
     assert!(shown.starts_with("Grace Hopper <grace@example.com>\nadd the feature file\n"), "{shown}");
     assert!(shown.contains(&format!("(cherry picked from commit {commit})")));
@@ -99,7 +109,10 @@ fn a_file_the_target_does_not_have_is_explained_with_the_commit_that_creates_it(
     let plan = read_pick_plan(&repo.git(), &rev(&repo, "feature"), "release").unwrap();
     assert_eq!(plan.files[0].conflict.as_deref(), Some("edited here, missing on release"));
     let note = plan.note.expect("a note");
-    assert!(note.starts_with("The file is created by ") && note.ends_with("which release does not have either"), "{note}");
+    assert!(
+        note.starts_with("The file is created by ") && note.ends_with("which release does not have either"),
+        "{note}"
+    );
 }
 
 #[test]

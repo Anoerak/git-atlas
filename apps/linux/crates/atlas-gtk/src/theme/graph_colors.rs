@@ -23,7 +23,11 @@ pub struct GraphColors {
 
 // A colour that sits too close to the background is mixed towards the foreground until it can be seen.
 fn legible(color: Rgb, background: Rgb, foreground: Rgb) -> Rgb {
-    (0..=80).step_by(10).map(|percent| color.mix(foreground, percent)).find(|mixed| mixed.contrast(background) >= LEGIBLE).unwrap_or(color)
+    (0..=80)
+        .step_by(10)
+        .map(|percent| color.mix(foreground, percent))
+        .find(|mixed| mixed.contrast(background) >= LEGIBLE)
+        .unwrap_or(color)
 }
 
 impl GraphColors {
@@ -86,7 +90,11 @@ fn refresh_badges() {
         let mut slot = slot.borrow_mut();
         let provider = slot.get_or_insert_with(|| {
             let provider = gtk::CssProvider::new();
-            gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
+            gtk::style_context_add_provider_for_display(
+                &display,
+                &provider,
+                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
+            );
             provider
         });
         provider.load_from_string(&badge_css(&current()));
@@ -142,13 +150,22 @@ mod tests {
 
     #[test]
     fn a_colour_too_close_to_the_background_is_pulled_towards_the_foreground() {
-        let dark = GraphColors::from_palette(&palette("background = \"#101010\"\nforeground = \"#f0f0f0\"\ncolor4 = \"#14233a\"\n")).unwrap();
+        let dark = GraphColors::from_palette(&palette(
+            "background = \"#101010\"\nforeground = \"#f0f0f0\"\ncolor4 = \"#14233a\"\n",
+        ))
+        .unwrap();
         assert!(dark.lanes[0].contrast(dark.background) >= LEGIBLE, "{:?}", dark.lanes[0]);
         assert!(dark.lanes[0].0 > 0x14, "it moved towards the light foreground");
-        let light = GraphColors::from_palette(&palette("background = \"#ffffff\"\nforeground = \"#202020\"\ncolor3 = \"#fff4c2\"\n")).unwrap();
+        let light = GraphColors::from_palette(&palette(
+            "background = \"#ffffff\"\nforeground = \"#202020\"\ncolor3 = \"#fff4c2\"\n",
+        ))
+        .unwrap();
         assert!(light.lanes[3].contrast(light.background) >= LEGIBLE, "{:?}", light.lanes[3]);
         // One that reads already is left alone.
-        let fine = GraphColors::from_palette(&palette("background = \"#ffffff\"\nforeground = \"#202020\"\ncolor1 = \"#b00020\"\n")).unwrap();
+        let fine = GraphColors::from_palette(&palette(
+            "background = \"#ffffff\"\nforeground = \"#202020\"\ncolor1 = \"#b00020\"\n",
+        ))
+        .unwrap();
         assert_eq!(fine.lanes[4].hex(), "#b00020");
     }
 

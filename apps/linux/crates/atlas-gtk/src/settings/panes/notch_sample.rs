@@ -3,8 +3,8 @@
 
 use atlas_github::activity::Kind;
 
-use crate::icons;
 use crate::i18n::n_;
+use crate::icons;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tint {
@@ -37,7 +37,15 @@ pub struct Sample {
     pub banner: bool,
 }
 
-const fn sample(kind: Kind, icon: &'static str, tint: Tint, count: &'static str, title: &'static str, subtitle: &'static str, banner: bool) -> Sample {
+const fn sample(
+    kind: Kind,
+    icon: &'static str,
+    tint: Tint,
+    count: &'static str,
+    title: &'static str,
+    subtitle: &'static str,
+    banner: bool,
+) -> Sample {
     Sample { kind, icon, tint, count, title, subtitle, banner }
 }
 
@@ -48,11 +56,43 @@ const ALL: [Sample; 8] = [
     sample(Kind::Operation, icons::BRANCH, Tint::Alert, "2", n_("Rebase stopped"), n_("feature/x onto main"), true),
     sample(Kind::Push, icons::PUSH, Tint::Info, "", n_("Pushing"), n_("main to origin"), false),
     sample(Kind::Sync, icons::FETCH, Tint::Info, "", n_("Fetching"), n_("from origin"), false),
-    sample(Kind::Checks, "view-refresh-symbolic", Tint::Running, "2/5", n_("Checks running"), n_("#42 Add the bucket"), false),
-    sample(Kind::Checks, "dialog-error-symbolic", Tint::Alert, "3/5", n_("Checks failing"), n_("#42 Add the bucket"), true),
-    sample(Kind::Checks, "emblem-ok-symbolic", Tint::Success, "5/5", n_("Checks passed"), n_("#42 Add the bucket"), false),
+    sample(
+        Kind::Checks,
+        "view-refresh-symbolic",
+        Tint::Running,
+        "2/5",
+        n_("Checks running"),
+        n_("#42 Add the bucket"),
+        false,
+    ),
+    sample(
+        Kind::Checks,
+        "dialog-error-symbolic",
+        Tint::Alert,
+        "3/5",
+        n_("Checks failing"),
+        n_("#42 Add the bucket"),
+        true,
+    ),
+    sample(
+        Kind::Checks,
+        "emblem-ok-symbolic",
+        Tint::Success,
+        "5/5",
+        n_("Checks passed"),
+        n_("#42 Add the bucket"),
+        false,
+    ),
     sample(Kind::Merged, icons::BRANCH, Tint::Success, "", n_("Merged"), n_("#41 into main"), true),
-    sample(Kind::ReviewRequested, "avatar-default-symbolic", Tint::Info, "", n_("Review requested"), n_("devon asked for #7"), true),
+    sample(
+        Kind::ReviewRequested,
+        "avatar-default-symbolic",
+        Tint::Info,
+        "",
+        n_("Review requested"),
+        n_("devon asked for #7"),
+        true,
+    ),
 ];
 
 /// The samples of the kinds that are on, in the order of the list in the pane.
@@ -111,17 +151,27 @@ mod tests {
         let one = samples(&[Kind::Push]);
         assert!(matches!(bar(true, &one, 3), Bar::Pill { left, right: None } if left.kind == Kind::Push));
         let two = samples(&[Kind::Push, Kind::Sync]);
-        assert!(matches!(bar(true, &two, 0), Bar::Pill { left, right: Some(right) } if left.kind == Kind::Push && right.kind == Kind::Sync));
+        assert!(
+            matches!(bar(true, &two, 0), Bar::Pill { left, right: Some(right) } if left.kind == Kind::Push && right.kind == Kind::Sync)
+        );
         // The step wraps, and the next of the last is the first.
-        assert!(matches!(bar(true, &two, 3), Bar::Pill { left, right: Some(right) } if left.kind == Kind::Sync && right.kind == Kind::Push));
+        assert!(
+            matches!(bar(true, &two, 3), Bar::Pill { left, right: Some(right) } if left.kind == Kind::Sync && right.kind == Kind::Push)
+        );
     }
 
     #[test]
     fn a_banner_is_for_what_the_notifications_pane_says_has_one() {
-        let with: Vec<(Kind, &str)> = ALL.iter().filter(|sample| sample.banner).map(|sample| (sample.kind, sample.title)).collect();
+        let with: Vec<(Kind, &str)> =
+            ALL.iter().filter(|sample| sample.banner).map(|sample| (sample.kind, sample.title)).collect();
         assert_eq!(
             with,
-            [(Kind::Operation, "Rebase stopped"), (Kind::Checks, "Checks failing"), (Kind::Merged, "Merged"), (Kind::ReviewRequested, "Review requested")]
+            [
+                (Kind::Operation, "Rebase stopped"),
+                (Kind::Checks, "Checks failing"),
+                (Kind::Merged, "Merged"),
+                (Kind::ReviewRequested, "Review requested")
+            ]
         );
     }
 }

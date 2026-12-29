@@ -33,9 +33,14 @@ pub fn lines(files: &[FileChange], view: FileView, folded: &HashSet<String>) -> 
             visible_rows(&tree, &is_folded, 0)
                 .into_iter()
                 .map(|row| match row.node {
-                    TreeNode::Dir(dir) => {
-                        Line::Dir { folded: is_folded(&dir), path: dir.path, name: dir.name, depth: row.depth, additions: dir.additions, deletions: dir.deletions }
-                    }
+                    TreeNode::Dir(dir) => Line::Dir {
+                        folded: is_folded(&dir),
+                        path: dir.path,
+                        name: dir.name,
+                        depth: row.depth,
+                        additions: dir.additions,
+                        deletions: dir.deletions,
+                    },
                     TreeNode::File(node) => Line::File { file: node.file, depth: row.depth, tree: true },
                 })
                 .collect()
@@ -49,7 +54,13 @@ mod tests {
     use atlas_core::status::ChangeStatus;
 
     fn file(path: &str, additions: u32) -> FileChange {
-        FileChange { path: path.into(), old_path: None, status: ChangeStatus::M, additions: Some(additions), deletions: Some(0) }
+        FileChange {
+            path: path.into(),
+            old_path: None,
+            status: ChangeStatus::M,
+            additions: Some(additions),
+            deletions: Some(0),
+        }
     }
 
     fn names(lines: &[Line]) -> Vec<String> {
@@ -65,7 +76,10 @@ mod tests {
     #[test]
     fn a_tree_lists_folders_before_their_files_and_a_folded_folder_hides_its_content() {
         let files = [file("src/a.rs", 1), file("src/deep/b.rs", 2), file("README.md", 3)];
-        assert_eq!(names(&lines(&files, FileView::Tree, &HashSet::new())), ["0-src", "1-deep", "2 src/deep/b.rs", "1 src/a.rs", "0 README.md"]);
+        assert_eq!(
+            names(&lines(&files, FileView::Tree, &HashSet::new())),
+            ["0-src", "1-deep", "2 src/deep/b.rs", "1 src/a.rs", "0 README.md"]
+        );
         let closed: HashSet<String> = [folder_key("src/deep/")].into();
         assert_eq!(names(&lines(&files, FileView::Tree, &closed)), ["0-src", "1+deep", "1 src/a.rs", "0 README.md"]);
     }

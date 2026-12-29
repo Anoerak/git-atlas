@@ -89,7 +89,12 @@ impl BulkDeletion {
 }
 
 // The reason a branch is left alone, or none when it can go.
-fn refusal(item: &DeleteItem, current: Option<&str>, base_name: Option<&str>, remote_names: &[String]) -> Option<String> {
+fn refusal(
+    item: &DeleteItem,
+    current: Option<&str>,
+    base_name: Option<&str>,
+    remote_names: &[String],
+) -> Option<String> {
     let branch = match &item.remote {
         Some(remote) => item.name.get(remote.len() + 1..).unwrap_or(&item.name),
         None => &item.name,
@@ -98,7 +103,9 @@ fn refusal(item: &DeleteItem, current: Option<&str>, base_name: Option<&str>, re
         return Some(reason.to_lowercase());
     }
     match &item.remote {
-        Some(remote) if !remote_names.is_empty() && !remote_names.contains(remote) => Some("that remote no longer exists".into()),
+        Some(remote) if !remote_names.is_empty() && !remote_names.contains(remote) => {
+            Some("that remote no longer exists".into())
+        }
         _ => None,
     }
 }
@@ -110,14 +117,26 @@ pub fn deletion_blocked(git: &Git, items: &[DeleteItem], base: Option<&str>) -> 
     }
     let (now, names) = (current_branch(git), list_remotes(git));
     let base_name = base_name_of(base, &names);
-    let blocked: Vec<String> = items.iter().filter_map(|item| refusal(item, now.as_deref(), base_name.as_deref(), &names).map(|why| format!("{}: {why}", item.name))).collect();
-    (!blocked.is_empty()).then(|| format!("Nothing was deleted. {}.", blocked.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; ")))
+    let blocked: Vec<String> = items
+        .iter()
+        .filter_map(|item| {
+            refusal(item, now.as_deref(), base_name.as_deref(), &names).map(|why| format!("{}: {why}", item.name))
+        })
+        .collect();
+    (!blocked.is_empty()).then(|| {
+        format!("Nothing was deleted. {}.", blocked.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; "))
+    })
 }
 
 // The branch must still be where the list saw it, so commits made since are never deleted unseen.
 fn unchanged(git: &Git, item: &DeleteItem) -> Option<&'static str> {
-    let name = if item.remote.is_some() { format!("refs/remotes/{}", item.name) } else { format!("refs/heads/{}", item.name) };
-    match git.probe(&["rev-parse", "--verify", "-q", &name]).map(|text| text.trim().to_string()).filter(|at| !at.is_empty()) {
+    let name =
+        if item.remote.is_some() { format!("refs/remotes/{}", item.name) } else { format!("refs/heads/{}", item.name) };
+    match git
+        .probe(&["rev-parse", "--verify", "-q", &name])
+        .map(|text| text.trim().to_string())
+        .filter(|at| !at.is_empty())
+    {
         None => Some("it does not exist any more"),
         Some(at) if at != item.hash => Some("it has new commits since the list was read"),
         Some(_) => None,
@@ -128,7 +147,8 @@ pub fn delete_branches(git: &Git, items: &[DeleteItem]) -> BulkDeletion {
     let mut deleted: Vec<DeleteItem> = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
     // Local branches are independent. A remote that fails once will fail again, so the first remote failure ends the run.
-    let ordered = items.iter().filter(|item| item.remote.is_none()).chain(items.iter().filter(|item| item.remote.is_some()));
+    let ordered =
+        items.iter().filter(|item| item.remote.is_none()).chain(items.iter().filter(|item| item.remote.is_some()));
     for item in ordered {
         if let Some(changed) = unchanged(git, item) {
             skipped.push(format!("{}: {changed}", item.name));
@@ -148,13 +168,27 @@ pub fn delete_branches(git: &Git, items: &[DeleteItem]) -> BulkDeletion {
             }
         }
     }
-    let lost: Vec<String> = deleted.iter().filter(|item| item.unmerged && item.remote.is_none()).take(MAX_REPORTED).map(|item| format!("{} was at {}", item.name, short_hash(&item.hash))).collect();
+    let lost: Vec<String> = deleted
+        .iter()
+        .filter(|item| item.unmerged && item.remote.is_none())
+        .take(MAX_REPORTED)
+        .map(|item| format!("{} was at {}", item.name, short_hash(&item.hash)))
+        .collect();
     let recover = if lost.is_empty() { String::new() } else { format!(" To bring one back: {}.", lost.join(", ")) };
     let message = if skipped.is_empty() {
         format!("Deleted {}.{recover}", branches_text(deleted.len()))
     } else {
-        let more = if skipped.len() > MAX_REPORTED { format!(" and {} more", skipped.len() - MAX_REPORTED) } else { String::new() };
-        format!("Deleted {} of {}. {}{more}.{recover}", deleted.len(), items.len(), skipped.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; "))
+        let more = if skipped.len() > MAX_REPORTED {
+            format!(" and {} more", skipped.len() - MAX_REPORTED)
+        } else {
+            String::new()
+        };
+        format!(
+            "Deleted {} of {}. {}{more}.{recover}",
+            deleted.len(),
+            items.len(),
+            skipped.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; ")
+        )
     };
     BulkDeletion { deleted, skipped, message }
 }

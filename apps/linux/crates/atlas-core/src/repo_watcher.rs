@@ -7,9 +7,9 @@
 // folders git ignores, .git itself without its objects, and the refs below it. The watches stay inside a limit.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
@@ -51,16 +51,32 @@ impl RepoWatcher {
         Self::start_with(git, DEFAULT_DEBOUNCE, DEFAULT_LIMIT, on_change)
     }
 
-    pub fn start_with(git: &Git, debounce: Duration, limit: usize, on_change: impl Fn() + Send + 'static) -> Result<RepoWatcher, WatchError> {
+    pub fn start_with(
+        git: &Git,
+        debounce: Duration,
+        limit: usize,
+        on_change: impl Fn() + Send + 'static,
+    ) -> Result<RepoWatcher, WatchError> {
         let layout = Layout::read(git)?;
         let git = git.at(&layout.work);
         let (tx, rx) = mpsc::channel();
         let sender = tx.clone();
         let watcher = RecommendedWatcher::new(move |event| drop(sender.send(Msg::Event(event))), Config::default())?;
         let info = Arc::new(Info::default());
-        let mut worker = Worker { git, layout, watcher, dirs: Dirs::new(limit), debounce, info: info.clone(), on_change: Box::new(on_change) };
+        let mut worker = Worker {
+            git,
+            layout,
+            watcher,
+            dirs: Dirs::new(limit),
+            debounce,
+            info: info.clone(),
+            on_change: Box::new(on_change),
+        };
         worker.register_all();
-        let handle = thread::Builder::new().name("repo-watcher".into()).spawn(move || worker.run(rx)).map_err(|error| WatchError(error.to_string()))?;
+        let handle = thread::Builder::new()
+            .name("repo-watcher".into())
+            .spawn(move || worker.run(rx))
+            .map_err(|error| WatchError(error.to_string()))?;
         Ok(RepoWatcher { stop: tx, worker: Some(handle), info })
     }
 
@@ -153,7 +169,11 @@ impl Worker {
         if is_ignored(&self.git, path) {
             return true;
         }
-        let inner = if subfolders(path).next().is_some() { ignored_dirs(&self.git, &self.layout.work, Some(path)) } else { None };
+        let inner = if subfolders(path).next().is_some() {
+            ignored_dirs(&self.git, &self.layout.work, Some(path))
+        } else {
+            None
+        };
         self.dirs.add_tree(&mut self.watcher, path, &inner.unwrap_or_default());
         false
     }

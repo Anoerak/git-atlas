@@ -40,11 +40,19 @@ fn rejected(error: &GitError) -> bool {
 
 /// The upstream of the branch checked out, such as `origin/main`.
 pub fn upstream_of(git: &Git) -> Option<String> {
-    git.probe(&["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]).map(|name| name.trim().to_string()).filter(|name| !name.is_empty())
+    git.probe(&["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"])
+        .map(|name| name.trim().to_string())
+        .filter(|name| !name.is_empty())
 }
 
 pub fn list_remotes(git: &Git) -> Vec<String> {
-    git.probe(&["remote"]).unwrap_or_default().lines().map(str::trim).filter(|name| !name.is_empty()).map(String::from).collect()
+    git.probe(&["remote"])
+        .unwrap_or_default()
+        .lines()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(String::from)
+        .collect()
 }
 
 /// Every remote, and the remote branches deleted there dropped.
@@ -56,7 +64,9 @@ pub fn fetch_all(git: &Git) -> Result<(), ActionError> {
 pub fn pull(git: &Git) -> Result<PullOutcome, ActionError> {
     let branch = require_branch(git, "pulling")?;
     if upstream_of(git).is_none() {
-        return Err(ActionError::refused(format!("{branch} has no upstream branch, so there is nothing to pull. Push it first to publish it.")));
+        return Err(ActionError::refused(format!(
+            "{branch} has no upstream branch, so there is nothing to pull. Push it first to publish it."
+        )));
     }
     match guard_conflicts("Pull", || git.run_with(&["pull"], network())) {
         Ok(_) => Ok(PullOutcome::Done),
@@ -78,7 +88,11 @@ pub fn combine_with_upstream(git: &Git, how: CombineHow) -> Result<(), ActionErr
 // The upstream's tip is a commit this branch used to point at and is not in it any more: the history was rewritten here by a rebase
 // or a reset. A branch that merely fell behind still has that tip below it.
 fn rewritten_since_push(git: &Git, branch: &str) -> bool {
-    let Some(tip) = git.probe(&["rev-parse", "--verify", "--quiet", "@{u}"]).map(|text| text.trim().to_string()).filter(|tip| !tip.is_empty()) else {
+    let Some(tip) = git
+        .probe(&["rev-parse", "--verify", "--quiet", "@{u}"])
+        .map(|text| text.trim().to_string())
+        .filter(|tip| !tip.is_empty())
+    else {
         return false;
     };
     if git.probe(&["merge-base", "--is-ancestor", &tip, "HEAD"]).is_some() {
@@ -124,7 +138,11 @@ pub fn publish(git: &Git, remote: &str) -> Result<(), ActionError> {
 /// Refuses if somebody else pushed since the last fetch.
 pub fn force_push_with_lease(git: &Git) -> Result<(), ActionError> {
     let branch = require_branch(git, "pushing")?;
-    let config = |key: &str| git.probe(&["config", "--get", &format!("branch.{branch}.{key}")]).map(|text| text.trim().to_string()).unwrap_or_default();
+    let config = |key: &str| {
+        git.probe(&["config", "--get", &format!("branch.{branch}.{key}")])
+            .map(|text| text.trim().to_string())
+            .unwrap_or_default()
+    };
     let (remote, merge) = (config("remote"), config("merge"));
     if remote.is_empty() || merge.is_empty() {
         return Err(ActionError::refused(format!("{branch} has no upstream branch to force push to.")));

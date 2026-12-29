@@ -33,7 +33,11 @@ pub fn left_text() -> String {
 }
 
 fn left_words(minutes: i64) -> String {
-    if minutes <= 0 { String::new() } else { tr_nf!("About {count} minute left", "About {count} minutes left", minutes) }
+    if minutes <= 0 {
+        String::new()
+    } else {
+        tr_nf!("About {count} minute left", "About {count} minutes left", minutes)
+    }
 }
 
 #[cfg(test)]

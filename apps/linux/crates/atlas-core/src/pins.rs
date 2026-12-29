@@ -23,7 +23,11 @@ pub struct Pin {
 pub fn setting_pin(pins: &[Pin], hash: &str, subject: &str, note: Option<&str>, now: f64) -> Vec<Pin> {
     let others: Vec<Pin> = pins.iter().filter(|pin| pin.hash != hash).cloned().collect();
     let Some(note) = note else { return others };
-    let time = pins.iter().find(|pin| pin.hash == hash).map(|pin| pin.time).unwrap_or_else(|| now.max(others.first().map_or(0.0, |pin| pin.time) + 1.0));
+    let time = pins
+        .iter()
+        .find(|pin| pin.hash == hash)
+        .map(|pin| pin.time)
+        .unwrap_or_else(|| now.max(others.first().map_or(0.0, |pin| pin.time) + 1.0));
     let mut all = vec![Pin { hash: hash.to_string(), subject: subject.to_string(), note: note.to_string(), time }];
     all.extend(others);
     all.sort_by(|a, b| b.time.total_cmp(&a.time));
@@ -110,7 +114,13 @@ pub fn encode_pins(all: &BTreeMap<String, Vec<Pin>>) -> String {
     for (repo, pins) in all.iter().filter(|(_, pins)| !pins.is_empty()) {
         out.push_str(&format!("repo\t{}\n", escape(repo)));
         for pin in pins {
-            out.push_str(&format!("pin\t{}\t{}\t{}\t{}\n", pin.time, pin.hash, escape(&pin.subject), escape(&pin.note)));
+            out.push_str(&format!(
+                "pin\t{}\t{}\t{}\t{}\n",
+                pin.time,
+                pin.hash,
+                escape(&pin.subject),
+                escape(&pin.note)
+            ));
         }
     }
     out

@@ -73,16 +73,33 @@ fn line_json(line: &DiffLine) -> String {
         _ => "context",
     };
     let number = |n: Option<u32>| n.map_or("null".to_string(), |n| n.to_string());
-    format!("{{\"kind\":\"{kind}\",\"oldNo\":{},\"newNo\":{},\"text\":{}}}", number(line.old_number), number(line.new_number), quote(&line.text))
+    format!(
+        "{{\"kind\":\"{kind}\",\"oldNo\":{},\"newNo\":{},\"text\":{}}}",
+        number(line.old_number),
+        number(line.new_number),
+        quote(&line.text)
+    )
 }
 
 // The extension's parser leaves the "no newline" marker out of the lines, so the lines are compared without it.
 fn hunk_json(hunk: &DiffHunk) -> String {
-    let kept = DiffHunk { lines: hunk.lines.iter().filter(|l| l.kind != DiffLineKind::Note).cloned().collect(), ..hunk.clone() };
-    let header = if hunk.section.is_empty() { hunk.header.clone() } else { format!("{} {}", hunk.header, hunk.section) };
+    let kept = DiffHunk {
+        lines: hunk.lines.iter().filter(|l| l.kind != DiffLineKind::Note).cloned().collect(),
+        ..hunk.clone()
+    };
+    let header =
+        if hunk.section.is_empty() { hunk.header.clone() } else { format!("{} {}", hunk.header, hunk.section) };
     let side = |line: &Option<DiffLine>| line.as_ref().map_or("null".to_string(), line_json);
-    let split = split_rows(&kept).iter().map(|row| format!("{{\"left\":{},\"right\":{}}}", side(&row.left), side(&row.right))).collect();
-    format!("{{\"header\":{},\"lines\":{},\"split\":{}}}", quote(&header), list(kept.lines.iter().map(line_json).collect()), list(split))
+    let split = split_rows(&kept)
+        .iter()
+        .map(|row| format!("{{\"left\":{},\"right\":{}}}", side(&row.left), side(&row.right)))
+        .collect();
+    format!(
+        "{{\"header\":{},\"lines\":{},\"split\":{}}}",
+        quote(&header),
+        list(kept.lines.iter().map(line_json).collect()),
+        list(split)
+    )
 }
 
 const DIFFS: &str = r#"
@@ -106,7 +123,14 @@ run().catch(e => { console.error(e.message.slice(0, 3000)); process.exit(1) })
 pub fn same_diffs(cases: &[(String, String, FileDiff)], label: &str) -> usize {
     let items = cases
         .iter()
-        .map(|(name, text, diff)| format!("{{\"label\":{},\"text\":{},\"hunks\":{}}}", quote(name), quote(text), list(diff.hunks.iter().map(hunk_json).collect())))
+        .map(|(name, text, diff)| {
+            format!(
+                "{{\"label\":{},\"text\":{},\"hunks\":{}}}",
+                quote(name),
+                quote(text),
+                list(diff.hunks.iter().map(hunk_json).collect())
+            )
+        })
         .collect();
     run_script(DIFFS, &[("cases.json", list(items))], label).trim().parse().unwrap()
 }
@@ -116,7 +140,15 @@ fn tree_line(row: &TreeRow) -> String {
     match &row.node {
         TreeNode::Dir(dir) => {
             let indexes: Vec<String> = dir.file_indexes.iter().map(usize::to_string).collect();
-            format!("{} d {} {} {} {} {}", row.depth, dir.name, dir.path, indexes.join(","), count(dir.additions), count(dir.deletions))
+            format!(
+                "{} d {} {} {} {} {}",
+                row.depth,
+                dir.name,
+                dir.path,
+                indexes.join(","),
+                count(dir.additions),
+                count(dir.deletions)
+            )
         }
         TreeNode::File(file) => format!("{} f {}", row.depth, file.index),
     }
@@ -132,19 +164,35 @@ pub fn same_tree() -> usize {
     let dir = scratch("tree");
     std::fs::write(dir.join("dump.json"), &text).unwrap();
     let read = |key: &str| {
-        let out = node(&["-e", &format!("const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));console.log(JSON.stringify(d.{key}))"), dir.join("dump.json").to_str().unwrap()]);
+        let out = node(&[
+            "-e",
+            &format!(
+                "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));console.log(JSON.stringify(d.{key}))"
+            ),
+            dir.join("dump.json").to_str().unwrap(),
+        ]);
         String::from_utf8(out.stdout).unwrap().trim().to_string()
     };
     let entries = read("entries");
     let files: Vec<FileChange> = serde_like_entries(&entries)
         .into_iter()
-        .map(|(path, additions, deletions)| FileChange { path, old_path: None, status: ChangeStatus::M, additions, deletions })
+        .map(|(path, additions, deletions)| FileChange {
+            path,
+            old_path: None,
+            status: ChangeStatus::M,
+            additions,
+            deletions,
+        })
         .collect();
     let tree = build_file_tree(&files);
     let lines = |rows: Vec<TreeRow>| list(rows.iter().map(|row| quote(&tree_line(row))).collect());
     assert_eq!(lines(visible_rows(&tree, &|_| false, 0)), read("open"), "the whole tree");
     let folded = ["src/rate-limit/", "docs/guide/"];
-    assert_eq!(lines(visible_rows(&tree, &|dir| folded.contains(&dir.path.as_str()), 0)), read("folded"), "with two folders folded");
+    assert_eq!(
+        lines(visible_rows(&tree, &|dir| folded.contains(&dir.path.as_str()), 0)),
+        read("folded"),
+        "with two folders folded"
+    );
     assert_eq!(list(dir_paths(&tree).iter().map(|p| quote(p)).collect()), read("folders"), "the folder paths");
     let _ = std::fs::remove_dir_all(&dir);
     files.len()

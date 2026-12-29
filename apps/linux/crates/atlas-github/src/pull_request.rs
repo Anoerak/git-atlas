@@ -116,7 +116,10 @@ impl PullRequest {
         map.insert("mergeable".into(), json!(self.mergeable.as_str()));
         map.insert("checks".into(), json!(self.checks.as_str()));
         if let Some(counts) = self.check_counts {
-            map.insert("checkCounts".into(), json!({"passed": counts.passed, "failed": counts.failed, "pending": counts.pending}));
+            map.insert(
+                "checkCounts".into(),
+                json!({"passed": counts.passed, "failed": counts.failed, "pending": counts.pending}),
+            );
         }
         map.insert("review".into(), json!(self.review.as_str()));
         map.insert("hasPendingReviewRequests".into(), json!(self.has_pending_review_requests));

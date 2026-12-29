@@ -98,7 +98,11 @@ fn group_by_repo(sorted: &[PullRequest]) -> Vec<RepoGroup> {
     let labels = repo_labels(&names);
     let mut groups: Vec<RepoGroup> = names
         .iter()
-        .map(|repo| RepoGroup { repo: repo.clone(), label: labels.get(repo).cloned().unwrap_or_else(|| repo.clone()), prs: sorted.iter().filter(|pr| &pr.repo == repo).cloned().collect() })
+        .map(|repo| RepoGroup {
+            repo: repo.clone(),
+            label: labels.get(repo).cloned().unwrap_or_else(|| repo.clone()),
+            prs: sorted.iter().filter(|pr| &pr.repo == repo).cloned().collect(),
+        })
         .collect();
     groups.sort_by_key(|group| group.label.to_lowercase());
     groups
@@ -111,27 +115,55 @@ fn make_section(id: SectionId, prs: Vec<PullRequest>) -> PrSection {
     PrSection { id, prs: sorted, repos }
 }
 
-pub fn group_pull_requests(mine: &[PullRequest], review: &[PullRequest], stale_days: u32, ignore_bots: bool, now_ms: i64) -> SectionMap {
+pub fn group_pull_requests(
+    mine: &[PullRequest],
+    review: &[PullRequest],
+    stale_days: u32,
+    ignore_bots: bool,
+    now_ms: i64,
+) -> SectionMap {
     let mine = unique_by_url(mine);
     let mine_urls: HashSet<&str> = mine.iter().map(|pr| pr.url.as_str()).collect();
     let cutoff = now_ms - i64::from(stale_days) * 86_400_000;
     let fresh = |pr: &PullRequest| parse_timestamp_ms(&pr.updated_at).unwrap_or(i64::MIN) >= cutoff;
     let open: Vec<&PullRequest> = mine.iter().filter(|pr| !pr.is_draft).collect();
     let active: Vec<PullRequest> = open.iter().filter(|pr| fresh(pr)).map(|pr| (*pr).clone()).collect();
-    let waiting = active.iter().filter(|pr| pr.has_pending_review_requests || pr.review == crate::pull_request::ReviewState::Required).cloned().collect();
-    let to_review = unique_by_url(review).into_iter().filter(|pr| !pr.is_draft && !mine_urls.contains(pr.url.as_str()) && !(ignore_bots && pr.author_is_bot)).collect();
+    let waiting = active
+        .iter()
+        .filter(|pr| pr.has_pending_review_requests || pr.review == crate::pull_request::ReviewState::Required)
+        .cloned()
+        .collect();
+    let to_review = unique_by_url(review)
+        .into_iter()
+        .filter(|pr| !pr.is_draft && !mine_urls.contains(pr.url.as_str()) && !(ignore_bots && pr.author_is_bot))
+        .collect();
     let drafts = mine.iter().filter(|pr| pr.is_draft).cloned().collect();
     let old = open.iter().filter(|pr| !fresh(pr)).map(|pr| (*pr).clone()).collect();
     let mut lists = [Some(active), Some(to_review), Some(waiting), Some(drafts), Some(old)];
-    SectionMap(SectionId::ALL.iter().zip(lists.iter_mut()).map(|(id, list)| make_section(*id, list.take().unwrap_or_default())).collect())
+    SectionMap(
+        SectionId::ALL
+            .iter()
+            .zip(lists.iter_mut())
+            .map(|(id, list)| make_section(*id, list.take().unwrap_or_default()))
+            .collect(),
+    )
 }
 
 /// Keeps the pull requests that pass `keep`, in every section. The sections stay, possibly empty.
 pub fn filter_sections(sections: &SectionMap, keep: impl Fn(&PullRequest) -> bool) -> SectionMap {
-    SectionMap(SectionId::ALL.iter().map(|id| make_section(*id, sections.prs(*id).iter().filter(|pr| keep(pr)).cloned().collect())).collect())
+    SectionMap(
+        SectionId::ALL
+            .iter()
+            .map(|id| make_section(*id, sections.prs(*id).iter().filter(|pr| keep(pr)).cloned().collect()))
+            .collect(),
+    )
 }
 
 pub fn summarize_counts(sections: &SectionMap) -> Counts {
     let mine = sections.prs(SectionId::Mine);
-    Counts { mine: mine.len(), failing: mine.iter().filter(|pr| pr.checks == ChecksState::Failure).count(), review: sections.prs(SectionId::Review).len() }
+    Counts {
+        mine: mine.len(),
+        failing: mine.iter().filter(|pr| pr.checks == ChecksState::Failure).count(),
+        review: sections.prs(SectionId::Review).len(),
+    }
 }

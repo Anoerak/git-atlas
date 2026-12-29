@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use atlas_core::ActionError;
 use atlas_core::operation::{OperationKind, read_operation};
 use atlas_core::remote_actions::{
-    CombineHow, PullOutcome, PushOutcome, combine_with_upstream, fetch_all, force_push_with_lease, list_remotes, publish, pull, push, upstream_of,
+    CombineHow, PullOutcome, PushOutcome, combine_with_upstream, fetch_all, force_push_with_lease, list_remotes,
+    publish, pull, push, upstream_of,
 };
 use support::Repo;
 
@@ -128,7 +129,10 @@ fn a_rebase_puts_the_local_commits_on_top_of_the_remote_ones() {
     assert_eq!(pull(&pair.repo.git()).unwrap(), PullOutcome::Diverged);
     combine_with_upstream(&pair.repo.git(), CombineHow::Rebase).unwrap();
     assert_eq!(pair.parents(), 1, "a straight line");
-    assert_eq!(pair.repo.sh(&["log", "--format=%s", "-3"]).lines().collect::<Vec<_>>(), ["local one", "remote one", "base"]);
+    assert_eq!(
+        pair.repo.sh(&["log", "--format=%s", "-3"]).lines().collect::<Vec<_>>(),
+        ["local one", "remote one", "base"]
+    );
 }
 
 #[test]

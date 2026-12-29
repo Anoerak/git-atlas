@@ -15,8 +15,14 @@ mod tests {
     #[test]
     fn only_a_required_header_with_an_https_link_gives_a_url() {
         let required = "required; url=https://github.com/orgs/acme/sso?authorization_request=abc";
-        assert_eq!(sso_authorize_url(Some(required)).as_deref(), Some("https://github.com/orgs/acme/sso?authorization_request=abc"));
-        assert_eq!(sso_authorize_url(Some("required; url=https://example.invalid; other=1")).as_deref(), Some("https://example.invalid"));
+        assert_eq!(
+            sso_authorize_url(Some(required)).as_deref(),
+            Some("https://github.com/orgs/acme/sso?authorization_request=abc")
+        );
+        assert_eq!(
+            sso_authorize_url(Some("required; url=https://example.invalid; other=1")).as_deref(),
+            Some("https://example.invalid")
+        );
         assert_eq!(sso_authorize_url(Some("partial-results; organizations=1,2")), None);
         assert_eq!(sso_authorize_url(Some("required; url=http://github.com/orgs/acme/sso")), None);
         assert_eq!(sso_authorize_url(Some("required; url=javascript:alert(1)")), None);

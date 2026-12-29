@@ -30,7 +30,13 @@ fn arrow(open: bool) -> gtk::Image {
 
 // A flat button that shows on the row the pointer is on, and on the selected one.
 fn action(icon: &str, tip: &str, on_click: impl Fn() + 'static) -> gtk::Button {
-    let button = gtk::Button::builder().icon_name(icon).tooltip_text(tip).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "circular", "row-action"]).build();
+    let button = gtk::Button::builder()
+        .icon_name(icon)
+        .tooltip_text(tip)
+        .valign(gtk::Align::Center)
+        .focusable(false)
+        .css_classes(["flat", "circular", "row-action"])
+        .build();
     button.connect_clicked(move |_| on_click());
     button
 }
@@ -45,12 +51,22 @@ fn group_row(group: ChangeGroup, count: usize, open: bool, callback: &Callback) 
         row.append(&gtk::Box::builder().hexpand(true).build());
         // Only the files that git already follows have a discard on the header: an untracked file is deleted, so that is asked for one by one.
         if group == ChangeGroup::Changed {
-            let discard = gtk::Button::builder().label(tr("Discard all")).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
+            let discard = gtk::Button::builder()
+                .label(tr("Discard all"))
+                .valign(gtk::Align::Center)
+                .focusable(false)
+                .css_classes(["flat", "group-action"])
+                .build();
             let callback = callback.clone();
             discard.connect_clicked(move |_| staging::ask(&callback, Ask::DiscardGroup(group)));
             row.append(&discard);
         }
-        let button = gtk::Button::builder().label(tr(staging::label(group))).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
+        let button = gtk::Button::builder()
+            .label(tr(staging::label(group)))
+            .valign(gtk::Align::Center)
+            .focusable(false)
+            .css_classes(["flat", "group-action"])
+            .build();
         let callback = callback.clone();
         button.connect_clicked(move |_| staging::ask(&callback, Ask::Group(group)));
         row.append(&button);
@@ -58,7 +74,13 @@ fn group_row(group: ChangeGroup, count: usize, open: bool, callback: &Callback) 
     row
 }
 
-pub(crate) fn dir_row(name: &str, depth: usize, folded: bool, additions: Option<u32>, deletions: Option<u32>) -> gtk::Box {
+pub(crate) fn dir_row(
+    name: &str,
+    depth: usize,
+    folded: bool,
+    additions: Option<u32>,
+    deletions: Option<u32>,
+) -> gtk::Box {
     let row = row(depth as i32 * INDENT);
     row.append(&arrow(!folded));
     let shown = name.trim_end_matches('/');
@@ -103,7 +125,11 @@ pub(crate) fn plain_file_row(file: &FileChange, depth: usize, tree: bool) -> gtk
 
 fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, callback: &Callback) -> gtk::Box {
     let row = plain_file_row(file, depth, tree);
-    let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", tr("Unstage")) } else { ("list-add-symbolic", tr("Stage")) };
+    let (icon, tip) = if group == ChangeGroup::Staged {
+        ("list-remove-symbolic", tr("Unstage"))
+    } else {
+        ("list-add-symbolic", tr("Stage"))
+    };
     let (callback, file) = (callback.clone(), file.clone());
     if staging::can_discard(group) {
         row.append(&action("edit-undo-symbolic", &tr("Discard changes"), {
@@ -135,11 +161,17 @@ fn folder_row(group: ChangeGroup, path: &str, dir: &DirLine, callback: &Callback
     row.set_tooltip_text(Some(path));
     if staging::can_discard(group) {
         let (callback, path) = (callback.clone(), path.to_string());
-        row.append(&action("edit-undo-symbolic", &tr("Discard changes in this folder"), move || staging::ask(&callback, Ask::DiscardFolder(group, path.clone()))));
+        row.append(&action("edit-undo-symbolic", &tr("Discard changes in this folder"), move || {
+            staging::ask(&callback, Ask::DiscardFolder(group, path.clone()))
+        }));
     }
     if staging::has_all(group) {
         let (callback, path) = (callback.clone(), path.to_string());
-        let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", tr("Unstage this folder")) } else { ("list-add-symbolic", tr("Stage this folder")) };
+        let (icon, tip) = if group == ChangeGroup::Staged {
+            ("list-remove-symbolic", tr("Unstage this folder"))
+        } else {
+            ("list-add-symbolic", tr("Stage this folder"))
+        };
         row.append(&action(icon, &tip, move || staging::ask(&callback, Ask::Folder(group, path.clone()))));
     }
     let (weak, callback, path, folded) = (row.downgrade(), callback.clone(), path.to_string(), dir.folded);
@@ -162,9 +194,12 @@ struct DirLine<'a> {
 pub fn build(entry: &Entry, callback: &Callback) -> gtk::Box {
     match entry {
         Entry::Group { group, count, open } => group_row(*group, *count, *open, callback),
-        Entry::Dir { group, path, name, depth, folded, additions, deletions } => {
-            folder_row(*group, path, &DirLine { name, depth: *depth, folded: *folded, additions: *additions, deletions: *deletions }, callback)
-        }
+        Entry::Dir { group, path, name, depth, folded, additions, deletions } => folder_row(
+            *group,
+            path,
+            &DirLine { name, depth: *depth, folded: *folded, additions: *additions, deletions: *deletions },
+            callback,
+        ),
         Entry::File { group, file, depth, tree } => file_row(*group, file, *depth, *tree, callback),
     }
 }

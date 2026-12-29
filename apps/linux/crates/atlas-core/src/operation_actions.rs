@@ -30,9 +30,15 @@ pub fn abort_operation(git: &Git, kind: OperationKind) -> Result<(), ActionError
 /// What the confirmation says under the question "Abort the <operation>?", so the window and the notch ask the same thing.
 pub fn abort_warning(kind: OperationKind) -> &'static str {
     match kind {
-        OperationKind::Rebase => n_("The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."),
-        OperationKind::Merge => n_("The files go back to how they were before the merge, and what you resolved so far is thrown away."),
-        OperationKind::CherryPick => n_("Nothing from the cherry-pick is kept, and what you resolved so far is thrown away."),
+        OperationKind::Rebase => n_(
+            "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away.",
+        ),
+        OperationKind::Merge => {
+            n_("The files go back to how they were before the merge, and what you resolved so far is thrown away.")
+        }
+        OperationKind::CherryPick => {
+            n_("Nothing from the cherry-pick is kept, and what you resolved so far is thrown away.")
+        }
         OperationKind::Revert => n_("Nothing from the revert is kept, and what you resolved so far is thrown away."),
     }
 }

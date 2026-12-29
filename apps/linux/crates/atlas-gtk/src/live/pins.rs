@@ -10,8 +10,8 @@ use atlas_core::pins::{Pin, read_pins, setting_pin, toggling_branch, write_pins}
 use gtk::glib;
 
 use super::{Live, reload};
-use crate::ref_prompts::form;
 use crate::i18n::{n_, tr, tr_f};
+use crate::ref_prompts::form;
 
 const PLACEHOLDER: &str = n_("Why did you pin it? (optional)");
 
@@ -39,7 +39,10 @@ pub(super) fn pin(live: &Rc<Live>, hash: String, subject: String) {
     let live = live.clone();
     glib::spawn_future_local(async move {
         let body = format!("{} {subject}", short_hash(&hash));
-        let Some(values) = form(&live.ui, &tr("Pin this commit?"), &body, &tr("Pin"), &[PLACEHOLDER], &[], None).await else { return };
+        let Some(values) = form(&live.ui, &tr("Pin this commit?"), &body, &tr("Pin"), &[PLACEHOLDER], &[], None).await
+        else {
+            return;
+        };
         if !live.cancel.is_cancelled() {
             save(&live, &hash, &subject, Some(values[0].trim()));
         }
@@ -51,7 +54,11 @@ pub(super) fn edit_note(live: &Rc<Live>, hash: String) {
     let live = live.clone();
     glib::spawn_future_local(async move {
         let body = format!("{} {}", short_hash(&pin.hash), pin.subject);
-        let Some(values) = form(&live.ui, &tr("Note for this pin"), &body, &tr("Save"), &[PLACEHOLDER], &[&pin.note], None).await else { return };
+        let Some(values) =
+            form(&live.ui, &tr("Note for this pin"), &body, &tr("Save"), &[PLACEHOLDER], &[&pin.note], None).await
+        else {
+            return;
+        };
         if !live.cancel.is_cancelled() {
             save(&live, &pin.hash, &pin.subject, Some(values[0].trim()));
         }

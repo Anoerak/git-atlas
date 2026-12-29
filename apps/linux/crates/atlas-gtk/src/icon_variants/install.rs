@@ -36,7 +36,11 @@ pub(super) fn write(dir: &Path, variant: &Variant, colors: &Colors) -> io::Resul
     let mut changed = false;
     for (name, text) in [(APP, variant.app_svg(colors)), (ATTENTION, variant.attention_svg(colors))] {
         let current = fs::read_to_string(dir.join(name)).ok();
-        let wanted = if variant.id == DEFAULT { current.as_ref().is_some_and(|text_now| *text_now != text) } else { current.as_deref() != Some(&text) };
+        let wanted = if variant.id == DEFAULT {
+            current.as_ref().is_some_and(|text_now| *text_now != text)
+        } else {
+            current.as_deref() != Some(&text)
+        };
         if wanted {
             put(dir, name, &text)?;
             changed = true;
@@ -53,7 +57,10 @@ fn refresh_cache() {
     }
     let flags = gio::SubprocessFlags::STDOUT_SILENCE | gio::SubprocessFlags::STDERR_SILENCE;
     // No program of that name is not an error: the cache stays as it was and the host looks again when it next starts.
-    let _ = gio::Subprocess::newv(&["gtk-update-icon-cache".as_ref(), "-q".as_ref(), "-t".as_ref(), hicolor.as_os_str()], flags);
+    let _ = gio::Subprocess::newv(
+        &["gtk-update-icon-cache".as_ref(), "-q".as_ref(), "-t".as_ref(), hicolor.as_os_str()],
+        flags,
+    );
 }
 
 /// Makes the icon on disk the chosen one, and tells the tray when it changed. Called at start, when the choice changes and, for the
@@ -101,7 +108,10 @@ mod tests {
         assert_eq!(fs::read_to_string(dir.join(APP)).unwrap(), gnome.app_svg(&colors()));
         assert_eq!(fs::read_to_string(dir.join(ATTENTION)).unwrap(), gnome.attention_svg(&colors()));
         assert!(!write(&dir, gnome, &colors()).unwrap(), "nothing to do the second time");
-        let names: Vec<String> = fs::read_dir(&dir).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        let names: Vec<String> = fs::read_dir(&dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
         assert_eq!(names.len(), 2, "no staging file is left: {names:?}");
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -125,7 +135,8 @@ mod tests {
         let dir = scratch("theme");
         let omarchy = by_id("omarchy");
         assert!(write(&dir, omarchy, &colors()).unwrap());
-        let other = Colors { bg: "#000000".into(), fg: "#ffffff".into(), accent: "#ff0000".into(), second: "#00ff00".into() };
+        let other =
+            Colors { bg: "#000000".into(), fg: "#ffffff".into(), accent: "#ff0000".into(), second: "#00ff00".into() };
         assert!(write(&dir, omarchy, &other).unwrap());
         assert!(fs::read_to_string(dir.join(APP)).unwrap().contains("#ff0000"));
         assert!(!write(&dir, omarchy, &other).unwrap());
@@ -146,7 +157,11 @@ mod tests {
     #[test]
     fn every_variant_has_a_name_and_a_line_about_it() {
         for variant in &ALL {
-            assert!(!variant.name.is_empty() && !variant.about.is_empty() && !variant.about.ends_with('.'), "{}", variant.id);
+            assert!(
+                !variant.name.is_empty() && !variant.about.is_empty() && !variant.about.ends_with('.'),
+                "{}",
+                variant.id
+            );
         }
     }
 }

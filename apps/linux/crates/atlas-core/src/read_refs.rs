@@ -22,12 +22,7 @@ pub struct RefsData {
 }
 
 fn lines(text: Option<String>) -> Vec<String> {
-    text.unwrap_or_default()
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .map(String::from)
-        .collect()
+    text.unwrap_or_default().lines().map(str::trim).filter(|line| !line.is_empty()).map(String::from).collect()
 }
 
 fn clean(text: Option<String>) -> Option<String> {

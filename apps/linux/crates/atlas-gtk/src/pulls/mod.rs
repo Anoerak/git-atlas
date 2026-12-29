@@ -4,10 +4,10 @@ pub(crate) mod filter_bar;
 pub(crate) mod look;
 mod model;
 mod pace;
+mod page;
 pub(crate) mod row_view;
 mod rows;
 pub(crate) mod status;
-mod page;
 mod table;
 
 pub use model::shared;

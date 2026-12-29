@@ -165,14 +165,21 @@ pub fn connect_changed(listener: impl Fn() + 'static) {
 pub fn icon_colors() -> Option<[String; 4]> {
     let palette = STATE.with(|state| state.borrow().as_ref().and_then(|state| state.active.clone()))?;
     let accent = palette.color("accent")?;
-    Some([palette.color("background")?.hex(), palette.color("foreground")?.hex(), accent.hex(), palette.color("green").unwrap_or(accent).hex()])
+    Some([
+        palette.color("background")?.hex(),
+        palette.color("foreground")?.hex(),
+        accent.hex(),
+        palette.color("green").unwrap_or(accent).hex(),
+    ])
 }
 
 // The colours picked in Settings sit one step above the theme and the tones, and are written again when one is picked or the scheme
 // changes.
 fn follow_picked_diff_colors(display: &gdk::Display) {
     let picked = gtk::CssProvider::new();
-    picked.connect_parsing_error(|_, section, error| eprintln!("picked css {}: {error}", section.start_location().lines()));
+    picked.connect_parsing_error(|_, section, error| {
+        eprintln!("picked css {}: {error}", section.start_location().lines())
+    });
     gtk::style_context_add_provider_for_display(display, &picked, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
     let repaint = move || {
         let dark = adw::StyleManager::default().is_dark();
@@ -192,11 +199,19 @@ impl Theme {
         // Without an Omarchy theme the lanes follow the system's light or dark setting.
         if let Some(display) = gdk::Display::default() {
             let (tones, defaults) = (gtk::CssProvider::new(), gtk::CssProvider::new());
-            tones.connect_parsing_error(|_, section, error| eprintln!("tones css {}: {error}", section.start_location().lines()));
-            defaults.connect_parsing_error(|_, section, error| eprintln!("defaults css {}: {error}", section.start_location().lines()));
+            tones.connect_parsing_error(|_, section, error| {
+                eprintln!("tones css {}: {error}", section.start_location().lines())
+            });
+            defaults.connect_parsing_error(|_, section, error| {
+                eprintln!("defaults css {}: {error}", section.start_location().lines())
+            });
             gtk::style_context_add_provider_for_display(&display, &tones, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
             // One step under the theme's own sheet, so that a theme replaces these colours.
-            gtk::style_context_add_provider_for_display(&display, &defaults, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION - 1);
+            gtk::style_context_add_provider_for_display(
+                &display,
+                &defaults,
+                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION - 1,
+            );
             retone(&tones, &defaults);
             adw::StyleManager::default().connect_dark_notify(move |_| retone(&tones, &defaults));
             follow_picked_diff_colors(&display);
@@ -205,13 +220,26 @@ impl Theme {
         graph_colors::redraw();
         let Some(display) = gdk::Display::default() else { return };
         let (colors, extra) = (gtk::CssProvider::new(), gtk::CssProvider::new());
-        colors.connect_parsing_error(|_, section, error| eprintln!("theme css {}: {error}", section.start_location().lines()));
-        extra.connect_parsing_error(|_, section, error| eprintln!("look css line {}: {error}", section.start_location().lines() + 1));
+        colors.connect_parsing_error(|_, section, error| {
+            eprintln!("theme css {}: {error}", section.start_location().lines())
+        });
+        extra.connect_parsing_error(|_, section, error| {
+            eprintln!("look css line {}: {error}", section.start_location().lines() + 1)
+        });
         gtk::style_context_add_provider_for_display(&display, &colors, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
         // Above the colours the user picked for the diff, so that a look can restyle anything; those picks only name a few classes.
         gtk::style_context_add_provider_for_display(&display, &extra, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
         let current = watch::current_dir().filter(|dir| dir.is_dir());
-        STATE.with(|state| *state.borrow_mut() = Some(State { colors, extra, sheets: Sheets::default(), source: Source::Omarchy, current: current.clone(), active: None }));
+        STATE.with(|state| {
+            *state.borrow_mut() = Some(State {
+                colors,
+                extra,
+                sheets: Sheets::default(),
+                source: Source::Omarchy,
+                current: current.clone(),
+                active: None,
+            })
+        });
         refresh(true);
         // A change of the system's light or dark; a forced one arrives while the palette is being put on, which reloads the sheet itself.
         adw::StyleManager::default().connect_dark_notify(|_| {

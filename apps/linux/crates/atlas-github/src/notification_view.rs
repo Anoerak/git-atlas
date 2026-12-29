@@ -1,8 +1,8 @@
 //! What the user chose to see in the inbox, the day groups of the All tab, and the figures of the inbox status line.
 
-use atlas_core::text::n_;
 use crate::notification::{Notification, newest_first};
 use crate::time::parse_timestamp_ms;
+use atlas_core::text::n_;
 
 /// An empty list means "do not filter on this".
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -17,7 +17,11 @@ pub struct NotificationView {
 
 impl NotificationView {
     pub fn is_filtering(&self) -> bool {
-        self.unread_only || self.participating_only || !self.reasons.is_empty() || !self.types.is_empty() || !self.repos.is_empty()
+        self.unread_only
+            || self.participating_only
+            || !self.reasons.is_empty()
+            || !self.types.is_empty()
+            || !self.repos.is_empty()
     }
 
     /// Within one kind of filter any value matches; across kinds all of them must.
@@ -145,15 +149,24 @@ mod tests {
 
     #[test]
     fn within_a_kind_any_value_matches_and_across_kinds_all_must() {
-        let by_reason = NotificationView { reasons: vec!["review_requested".into(), "mention".into()], ..Default::default() };
+        let by_reason =
+            NotificationView { reasons: vec!["review_requested".into(), "mention".into()], ..Default::default() };
         assert_eq!(ids(&by_reason.filter(&sample())), ["1", "5"]);
-        let both = NotificationView { types: vec!["Issue".into(), "Release".into()], repos: vec!["a/api".into()], ..Default::default() };
+        let both = NotificationView {
+            types: vec!["Issue".into(), "Release".into()],
+            repos: vec!["a/api".into()],
+            ..Default::default()
+        };
         assert_eq!(ids(&both.filter(&sample())), ["4", "3"]);
     }
 
     #[test]
     fn a_time_falls_in_the_group_of_its_day() {
-        let days = Days { today: parse_timestamp_ms("2026-12-16T00:00:00Z").unwrap(), yesterday: parse_timestamp_ms("2026-12-15T00:00:00Z").unwrap(), week: parse_timestamp_ms("2026-12-10T00:00:00Z").unwrap() };
+        let days = Days {
+            today: parse_timestamp_ms("2026-12-16T00:00:00Z").unwrap(),
+            yesterday: parse_timestamp_ms("2026-12-15T00:00:00Z").unwrap(),
+            week: parse_timestamp_ms("2026-12-10T00:00:00Z").unwrap(),
+        };
         for (at, bucket) in [
             ("2026-12-16T00:00:00Z", Bucket::Today),
             ("2026-12-17T05:00:00Z", Bucket::Today),

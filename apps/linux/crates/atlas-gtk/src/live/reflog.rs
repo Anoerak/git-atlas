@@ -10,15 +10,17 @@ use gtk::{gio, glib};
 use super::Live;
 use super::actions::{Job, enqueue};
 use super::reflog_dialog::{self, Choice};
+use crate::i18n::tr;
 use crate::pick::Pick;
 use crate::ref_prompts::confirm;
-use crate::i18n::tr;
 
 pub(super) fn open(live: &Rc<Live>) {
     let live = live.clone();
     glib::spawn_future_local(async move {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
-        let Ok(data) = gio::spawn_blocking(move || read_reflog(&Git::new(root).with_cancel(cancel))).await else { return };
+        let Ok(data) = gio::spawn_blocking(move || read_reflog(&Git::new(root).with_cancel(cancel))).await else {
+            return;
+        };
         if live.cancel.is_cancelled() {
             return;
         }
@@ -68,7 +70,9 @@ fn restore(live: &Rc<Live>, hash: String) {
             Err(error) if error.is_cancelled() => return,
             Err(error) => return live.ui.toast(&error.message()),
         };
-        if confirm(&live.ui, &plan.question(), &plan.detail(), &tr("Restore"), false).await && !live.cancel.is_cancelled() {
+        if confirm(&live.ui, &plan.question(), &plan.detail(), &tr("Restore"), false).await
+            && !live.cancel.is_cancelled()
+        {
             enqueue(&live, Job::Restore(hash));
         }
     });

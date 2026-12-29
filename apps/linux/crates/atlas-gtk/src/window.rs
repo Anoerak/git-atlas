@@ -12,13 +12,13 @@ mod view;
 
 pub use view::{RepoView, name_of};
 
-use crate::open::Ctx;
 use crate::i18n::tr;
+use crate::open::Ctx;
 use crate::pane::Pane;
 use crate::pulls::PullsPage;
+use crate::remote_bar::RemoteBar;
 use crate::session::should_forget;
 use crate::sidebar::{Place, Sidebar};
-use crate::remote_bar::RemoteBar;
 use crate::status_line::{self, StatusLine};
 use atlas_github::scopes::PullsScope;
 
@@ -95,8 +95,13 @@ impl Ui {
     pub fn new(ctx: &Ctx) -> Self {
         let status = StatusLine::new();
         let header = adw::HeaderBar::new();
-        let open = gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text(tr("Open a repository")).build();
-        let toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text(tr("Pull requests, inbox, repositories, pages, branches, remotes, tags and stashes")).active(true).build();
+        let open =
+            gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text(tr("Open a repository")).build();
+        let toggle = gtk::ToggleButton::builder()
+            .icon_name("sidebar-show-symbolic")
+            .tooltip_text(tr("Pull requests, inbox, repositories, pages, branches, remotes, tags and stashes"))
+            .active(true)
+            .build();
         header.pack_start(&open);
         header.pack_start(&toggle);
         let remote = RemoteBar::new();
@@ -117,14 +122,31 @@ impl Ui {
         menu.append(Some(tr("Welcome Guide").as_str()), Some("app.welcome"));
         menu.append(Some(tr("Keyboard Shortcuts").as_str()), Some("app.shortcuts"));
         menu.append(Some(tr("Quit").as_str()), Some("app.quit"));
-        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text(tr("Main menu")).build());
-        let details = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text(tr("Show or hide the commit details")).visible(false).build();
+        header.pack_end(
+            &gtk::MenuButton::builder()
+                .icon_name("open-menu-symbolic")
+                .menu_model(&menu)
+                .primary(true)
+                .tooltip_text(tr("Main menu"))
+                .build(),
+        );
+        let details = gtk::ToggleButton::builder()
+            .icon_name("sidebar-show-right-symbolic")
+            .tooltip_text(tr("Show or hide the commit details"))
+            .visible(false)
+            .build();
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         view.add_top_bar(&crate::restart::banner());
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&view));
-        let window = adw::ApplicationWindow::builder().application(&ctx.app).title("Git Atlas").default_width(1180).default_height(700).content(&toasts).build();
+        let window = adw::ApplicationWindow::builder()
+            .application(&ctx.app)
+            .title("Git Atlas")
+            .default_width(1180)
+            .default_height(700)
+            .content(&toasts)
+            .build();
 
         let sidebar = Sidebar::new();
         let pulls = PullsPage::new(ctx, &window, &sidebar);
@@ -146,7 +168,12 @@ impl Ui {
         pages.add_named(pulls.widget(), Some("pulls"));
         pages.add_named(&message, Some("empty"));
         pages.set_visible_child_name("empty");
-        let split = adw::OverlaySplitView::builder().sidebar(sidebar.widget()).content(&pages).min_sidebar_width(200.0).max_sidebar_width(300.0).build();
+        let split = adw::OverlaySplitView::builder()
+            .sidebar(sidebar.widget())
+            .content(&pages)
+            .min_sidebar_width(200.0)
+            .max_sidebar_width(300.0)
+            .build();
         view.set_content(Some(&split));
         toggle.bind_property("active", &split, "show-sidebar").bidirectional().sync_create().build();
         let pane = Pane::new(&details, "commit-details");
@@ -154,7 +181,9 @@ impl Ui {
         for (level, condition) in NARROW.iter().enumerate() {
             let Ok(condition) = adw::BreakpointCondition::parse(condition) else { continue };
             let breakpoint = adw::Breakpoint::new(condition);
-            let fold = |widget: &gtk::Widget, property: &str, value: bool| breakpoint.add_setter(widget, property, Some(&value.to_value()));
+            let fold = |widget: &gtk::Widget, property: &str, value: bool| {
+                breakpoint.add_setter(widget, property, Some(&value.to_value()))
+            };
             fold(inspector.upcast_ref(), "collapsed", true);
             fold(inspector.upcast_ref(), "show-sidebar", false);
             if level >= 1 {
@@ -289,15 +318,26 @@ impl Ui {
                         ui.go(place);
                         match (place, ui.current()) {
                             (Place::Inbox, _) => ui.pulls.focus_inbox(),
-                            (Place::Compare, Some(view)) => crate::panels::focus_soon(Rc::new(move || view.compare.focus())),
-                            (Place::Search, Some(view)) => crate::panels::focus_soon(Rc::new(move || view.search.focus())),
+                            (Place::Compare, Some(view)) => {
+                                crate::panels::focus_soon(Rc::new(move || view.compare.focus()))
+                            }
+                            (Place::Search, Some(view)) => {
+                                crate::panels::focus_soon(Rc::new(move || view.search.focus()))
+                            }
                             _ => {}
                         }
                     }
                 })
                 .build()
         };
-        ui.window.add_action_entries([go("go-needs-you", Place::Pulls(PullsScope::NeedsYou)), go("go-inbox", Place::Inbox), go("go-graph", Place::Graph), go("go-changes", Place::Changes), go("go-compare", Place::Compare), go("go-search", Place::Search)]);
+        ui.window.add_action_entries([
+            go("go-needs-you", Place::Pulls(PullsScope::NeedsYou)),
+            go("go-inbox", Place::Inbox),
+            go("go-graph", Place::Graph),
+            go("go-changes", Place::Changes),
+            go("go-compare", Place::Compare),
+            go("go-search", Place::Search),
+        ]);
         // A click on a notice: the pull request in the list that holds it, or its page on GitHub when no list does (it was merged).
         let show_pull = gio::ActionEntry::builder("show-pull")
             .parameter_type(Some(glib::VariantTy::STRING))
@@ -349,7 +389,9 @@ impl Ui {
 
     /// The window object that shows `window`, if it is one of ours.
     pub fn of(window: &gtk::Window) -> Option<Ui> {
-        ALL.with(|all| all.borrow().iter().filter_map(UiWeak::upgrade).find(|ui| ui.window.upcast_ref::<gtk::Window>() == window))
+        ALL.with(|all| {
+            all.borrow().iter().filter_map(UiWeak::upgrade).find(|ui| ui.window.upcast_ref::<gtk::Window>() == window)
+        })
     }
 
     /// The window the user is in, else the one made last that is still open.
@@ -358,7 +400,9 @@ impl Ui {
             return Some(ui);
         }
         let open = app.windows();
-        ALL.with(|all| all.borrow().iter().rev().filter_map(UiWeak::upgrade).find(|ui| open.contains(ui.window.upcast_ref())))
+        ALL.with(|all| {
+            all.borrow().iter().rev().filter_map(UiWeak::upgrade).find(|ui| open.contains(ui.window.upcast_ref()))
+        })
     }
 
     pub fn views(&self) -> Vec<RepoView> {
@@ -540,7 +584,9 @@ impl Ui {
         let title = match self.place.get() {
             Place::Pulls(_) => tr("Pull requests"),
             Place::Inbox => tr("Inbox"),
-            Place::Graph | Place::Changes | Place::Compare | Place::Search if name.is_empty() => "Git Atlas".to_string(),
+            Place::Graph | Place::Changes | Place::Compare | Place::Search if name.is_empty() => {
+                "Git Atlas".to_string()
+            }
             Place::Graph | Place::Changes | Place::Compare | Place::Search => name.clone(),
         };
         self.window.set_title(Some(&title));
@@ -595,7 +641,11 @@ impl Ui {
 
     /// The window holds no repository: it asks for one.
     pub fn empty(&self) {
-        self.message("folder-symbolic", &tr("Open a repository"), &tr("Choose a folder that holds a git repository, or start Git Atlas with its path."));
+        self.message(
+            "folder-symbolic",
+            &tr("Open a repository"),
+            &tr("Choose a folder that holds a git repository, or start Git Atlas with its path."),
+        );
         self.sync();
     }
 

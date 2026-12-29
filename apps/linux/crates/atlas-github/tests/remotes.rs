@@ -15,7 +15,13 @@ fn folder(name: &str) -> PathBuf {
 fn git(dir: &Path, args: &[&str]) {
     let mut command = Command::new("git");
     atlas_core::git::without_repo_env(&mut command);
-    let done = command.current_dir(dir).args(args).env("GIT_CONFIG_GLOBAL", "/dev/null").env("GIT_CONFIG_SYSTEM", "/dev/null").status().expect("git runs");
+    let done = command
+        .current_dir(dir)
+        .args(args)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_SYSTEM", "/dev/null")
+        .status()
+        .expect("git runs");
     assert!(done.success(), "git {args:?}");
 }
 

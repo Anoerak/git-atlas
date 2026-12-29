@@ -4,9 +4,9 @@
 mod build;
 mod dom;
 mod model;
-mod text;
 #[cfg(test)]
 mod tests;
+mod text;
 
 pub use model::{Align, Block, Body, Cell, Inline, Item, Table};
 
@@ -16,7 +16,8 @@ pub const MAX_INPUT: usize = 512 * 1024;
 /// More tags than this open at once and the rest is left out: the parser's time grows with the square of the depth, and no real comment is that deep.
 pub const MAX_NEST: usize = 256;
 
-const VOID: [&str; 14] = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
+const VOID: [&str; 14] =
+    ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
 
 /// Where the open tags first pass [`MAX_NEST`], found by a scan that keeps a stack of names and, as the parser does, closes down to the last tag of the
 /// same name. An end tag with no match closes nothing, so stray ones cannot hide how deep the rest goes.

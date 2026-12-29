@@ -19,10 +19,10 @@ mod i18n;
 mod icon_variants;
 mod icons;
 mod inbox;
-mod looks;
 mod links;
 mod live;
 mod lock;
+mod looks;
 mod menu;
 mod notices;
 mod open;
@@ -40,8 +40,8 @@ mod remote_bar;
 mod restart;
 mod search;
 mod session;
-mod shell_actions;
 mod settings;
+mod shell_actions;
 mod shortcuts;
 mod sidebar;
 mod signals;
@@ -60,11 +60,11 @@ use gtk::gio;
 use gtk::glib::{self, ExitCode};
 
 use crate::background::Hold;
+use crate::i18n::tr;
 use crate::open::{Ctx, canonical, new_window, open};
 use crate::registry::Registry;
 use crate::session::Session;
 use crate::theme::Theme;
-use crate::i18n::tr;
 
 const APP_ID: &str = "dev.gitatlas.GitAtlas";
 
@@ -107,7 +107,14 @@ fn main() -> gtk::glib::ExitCode {
     let theme = std::rc::Rc::new(Theme::default());
     // A start from the login entry opens no window and keeps the app running until it is quit or a window has come and gone.
     let hold = Hold::new(&app);
-    app.add_main_option("background", glib::Char::from(0u8), glib::OptionFlags::NONE, glib::OptionArg::None, &tr("Start without a window and keep running"), None);
+    app.add_main_option(
+        "background",
+        glib::Char::from(0u8),
+        glib::OptionFlags::NONE,
+        glib::OptionArg::None,
+        &tr("Start without a window and keep running"),
+        None,
+    );
     app.connect_handle_local_options({
         let hold = hold.clone();
         move |app, options| {

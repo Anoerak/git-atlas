@@ -62,7 +62,13 @@ impl Registry {
     /// How many other windows hold a repository and are still open. A closed window can outlive its closing for a while, held by
     /// what it started, so `open` is the application's own list of windows.
     pub fn others(&self, ui: &Ui, open: &[gtk::Window]) -> usize {
-        let held: Vec<Ui> = self.0.borrow().iter().filter_map(|(_, held)| held.upgrade()).filter(|held| !held.same(ui) && open.contains(held.window.upcast_ref())).collect();
+        let held: Vec<Ui> = self
+            .0
+            .borrow()
+            .iter()
+            .filter_map(|(_, held)| held.upgrade())
+            .filter(|held| !held.same(ui) && open.contains(held.window.upcast_ref()))
+            .collect();
         let mut distinct: Vec<&Ui> = Vec::new();
         for ui in &held {
             if !distinct.iter().any(|known| known.same(ui)) {
@@ -74,11 +80,16 @@ impl Registry {
 
     /// What is open, a block for each window, as the session file keeps it.
     pub fn groups(&self) -> Vec<Group> {
-        let entries: Vec<(Ui, PathBuf)> = self.0.borrow().iter().filter_map(|(path, ui)| ui.upgrade().map(|ui| (ui, path.clone()))).collect();
+        let entries: Vec<(Ui, PathBuf)> =
+            self.0.borrow().iter().filter_map(|(path, ui)| ui.upgrade().map(|ui| (ui, path.clone()))).collect();
         by_window(entries.iter().map(|(ui, path)| (ui.id(), path.clone())).collect())
             .into_iter()
             .map(|(id, paths)| {
-                let selected = entries.iter().find(|(ui, _)| ui.id() == id).and_then(|(ui, _)| ui.current_root()).filter(|root| paths.contains(root));
+                let selected = entries
+                    .iter()
+                    .find(|(ui, _)| ui.id() == id)
+                    .and_then(|(ui, _)| ui.current_root())
+                    .filter(|root| paths.contains(root));
                 Group { paths, selected }
             })
             .collect()

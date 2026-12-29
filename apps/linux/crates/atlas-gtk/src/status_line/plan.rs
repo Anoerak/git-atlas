@@ -121,7 +121,11 @@ mod tests {
     const NOW: i64 = 1_800_000_000_000;
 
     fn status() -> ParsedStatus {
-        ParsedStatus { branch: Some("main".into()), head_hash: Some("0123456789abcdef".into()), ..ParsedStatus::default() }
+        ParsedStatus {
+            branch: Some("main".into()),
+            head_hash: Some("0123456789abcdef".into()),
+            ..ParsedStatus::default()
+        }
     }
 
     fn words(plan: &Plan) -> String {
@@ -135,7 +139,10 @@ mod tests {
 
     #[test]
     fn a_clean_branch_that_never_fetched() {
-        assert_eq!(words(&repository("atlas", &status(), None, None, NOW)), "atlas | main | no changes | never fetched");
+        assert_eq!(
+            words(&repository("atlas", &status(), None, None, NOW)),
+            "atlas | main | no changes | never fetched"
+        );
     }
 
     #[test]
@@ -144,7 +151,10 @@ mod tests {
         s.ahead = 2;
         s.behind = 1;
         let plan = repository("atlas", &s, None, None, NOW);
-        assert_eq!(plan.core[0].iter().map(|i| (i.role, i.text.as_str())).collect::<Vec<_>>(), [(Role::Branch, "main"), (Role::Ahead, "\u{2191}2"), (Role::Behind, "\u{2193}1")]);
+        assert_eq!(
+            plan.core[0].iter().map(|i| (i.role, i.text.as_str())).collect::<Vec<_>>(),
+            [(Role::Branch, "main"), (Role::Ahead, "\u{2191}2"), (Role::Behind, "\u{2193}1")]
+        );
     }
 
     #[test]
@@ -179,7 +189,10 @@ mod tests {
     #[test]
     fn the_extras_of_this_window_come_last() {
         let plan = repository("atlas", &status(), Some(100), Some("some folders are not watched"), NOW);
-        assert_eq!(plan.notes.iter().map(|i| (i.role, i.text.as_str())).collect::<Vec<_>>(), [(Role::Plain, "latest 100 commits"), (Role::Caution, "some folders are not watched")]);
+        assert_eq!(
+            plan.notes.iter().map(|i| (i.role, i.text.as_str())).collect::<Vec<_>>(),
+            [(Role::Plain, "latest 100 commits"), (Role::Caution, "some folders are not watched")]
+        );
     }
 
     #[test]

@@ -8,7 +8,9 @@ use gtk::prelude::*;
 
 use super::form::{Form, text_area, text_of};
 use super::writes::Writes;
-use super::{assignees_dialog, edit_dialog, labels_dialog, merge_dialog, milestone_dialog, projects_dialog, reviewers_dialog};
+use super::{
+    assignees_dialog, edit_dialog, labels_dialog, merge_dialog, milestone_dialog, projects_dialog, reviewers_dialog,
+};
 use crate::i18n::{n_, tr, tr_f};
 
 fn flat(label: &str, tip: &str) -> gtk::Button {
@@ -52,11 +54,18 @@ pub fn action_row(writes: &Writes, conversation: &PullConversation, actions: &Pu
     }
     if actions.is_open() && actions.can_update {
         let draft = actions.is_draft;
-        let toggle = flat(if draft { n_("Ready for review") } else { n_("Convert to draft") }, if draft { n_("Take the draft mark off") } else { n_("Mark it as not ready") });
+        let toggle = flat(
+            if draft { n_("Ready for review") } else { n_("Convert to draft") },
+            if draft { n_("Take the draft mark off") } else { n_("Mark it as not ready") },
+        );
         let (writes_in, node) = (writes.clone(), actions.node_id.clone());
         toggle.connect_clicked(move |_| {
             let node = node.clone();
-            writes_in.run(if draft { n_("Marking it ready") } else { n_("Converting it to a draft") }, move |client, _, _| set_draft(client, &node, !draft), |_| {});
+            writes_in.run(
+                if draft { n_("Marking it ready") } else { n_("Converting it to a draft") },
+                move |client, _, _| set_draft(client, &node, !draft),
+                |_| {},
+            );
         });
         row.append(&toggle);
     }
@@ -70,13 +79,23 @@ pub fn merge_controls(writes: &Writes, conversation: &PullConversation, actions:
     }
     let row = gtk::Box::builder().spacing(8).css_classes(["convo-merge-actions"]).build();
     if let Some(method) = actions.auto_merge {
-        row.append(&gtk::Label::builder().label(tr_f!("Auto-merge is on: {method}", method = method.label())).xalign(0.0).css_classes(["convo-dim"]).build());
+        row.append(
+            &gtk::Label::builder()
+                .label(tr_f!("Auto-merge is on: {method}", method = method.label()))
+                .xalign(0.0)
+                .css_classes(["convo-dim"])
+                .build(),
+        );
         if actions.can_disable_auto_merge {
             let off = gtk::Button::with_label(&tr("Turn off auto-merge"));
             let (writes_in, node) = (writes.clone(), actions.node_id.clone());
             off.connect_clicked(move |_| {
                 let node = node.clone();
-                writes_in.run(n_("Turning off auto-merge"), move |client, _, _| set_auto_merge(client, &node, None), |_| {});
+                writes_in.run(
+                    n_("Turning off auto-merge"),
+                    move |client, _, _| set_auto_merge(client, &node, None),
+                    |_| {},
+                );
             });
             row.append(&off);
         }
@@ -85,16 +104,24 @@ pub fn merge_controls(writes: &Writes, conversation: &PullConversation, actions:
         let status = conversation.merge_status.as_str();
         let (conflicts, blocked) = (status == "DIRTY", status == "BLOCKED");
         let without_waiting = blocked && actions.can_merge_as_admin;
-        let merge = gtk::Button::builder().label(if without_waiting { tr("Merge without waiting…") } else { tr("Merge pull request…") }).css_classes([if without_waiting { "destructive-action" } else { "suggested-action" }]).build();
+        let merge = gtk::Button::builder()
+            .label(if without_waiting { tr("Merge without waiting…") } else { tr("Merge pull request…") })
+            .css_classes([if without_waiting { "destructive-action" } else { "suggested-action" }])
+            .build();
         if conflicts {
             merge.set_sensitive(false);
             merge.set_tooltip_text(Some(&tr("The branch has conflicts: resolve them first.")));
         } else if blocked && !without_waiting {
             merge.set_sensitive(false);
-            merge.set_tooltip_text(Some(&tr_f!("{service} says the required checks or reviews are not met.", service = atlas_github::hosts::service())));
+            merge.set_tooltip_text(Some(&tr_f!(
+                "{service} says the required checks or reviews are not met.",
+                service = atlas_github::hosts::service()
+            )));
         }
         let (writes_in, conversation_in, actions_in) = (writes.clone(), conversation.clone(), actions.clone());
-        merge.connect_clicked(move |_| merge_dialog::open(&writes_in, &conversation_in, &actions_in, false, without_waiting));
+        merge.connect_clicked(move |_| {
+            merge_dialog::open(&writes_in, &conversation_in, &actions_in, false, without_waiting)
+        });
         row.append(&merge);
         if actions.auto_merge.is_none() && actions.can_enable_auto_merge && status != "CLEAN" {
             let auto = gtk::Button::with_label(&tr("Auto-merge…"));
@@ -121,7 +148,11 @@ pub fn thread_controls(writes: &Writes, thread: &ReviewThread, actions: &PullAct
             let text = text_of(&buffer);
             form.busy();
             let (form, id) = (form.clone(), id.clone());
-            writes.run(n_("Sending the reply"), move |client, _, _| reply_in_thread(client, &id, &text), move |result| form.finish(result));
+            writes.run(
+                n_("Sending the reply"),
+                move |client, _, _| reply_in_thread(client, &id, &text),
+                move |result| form.finish(result),
+            );
         });
         form.present(writes_in.anchor());
     });
@@ -133,7 +164,11 @@ pub fn thread_controls(writes: &Writes, thread: &ReviewThread, actions: &PullAct
             let (writes_in, id) = (writes.clone(), thread.id.clone());
             toggle.connect_clicked(move |_| {
                 let id = id.clone();
-                writes_in.run(if resolve { n_("Resolving") } else { n_("Reopening the conversation") }, move |client, _, _| resolve_thread(client, &id, resolve), |_| {});
+                writes_in.run(
+                    if resolve { n_("Resolving") } else { n_("Reopening the conversation") },
+                    move |client, _, _| resolve_thread(client, &id, resolve),
+                    |_| {},
+                );
             });
             row.append(&toggle);
         }

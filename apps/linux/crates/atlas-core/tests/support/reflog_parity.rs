@@ -27,7 +27,8 @@ fn project() -> PathBuf {
 
 pub fn available() -> bool {
     let node = Command::new("node").arg("--version").output().map(|out| out.status.success()).unwrap_or(false);
-    let found = project().join("apps/macos/tools/dump-reflog.mts").is_file() && project().join("apps/vscode/src/core/reflog/undo-plan.ts").is_file();
+    let found = project().join("apps/macos/tools/dump-reflog.mts").is_file()
+        && project().join("apps/vscode/src/core/reflog/undo-plan.ts").is_file();
     if !(node && found) {
         eprintln!("skipped: needs node, apps/vscode and apps/macos/tools/dump-reflog.mts");
     }
@@ -79,7 +80,10 @@ fn ours(text: &str, current: Option<&str>) -> String {
                 Err(reason) => ("null".to_string(), quote(&reason)),
             };
             let texts = list(entries.iter().map(|entry| quote(&entry_text(entry.kind, &entry.subject))).collect());
-            format!("{{\"entries\":{},\"plan\":{plan},\"reason\":{reason},\"text\":{texts}}}", list(entries.iter().map(entry_json).collect()))
+            format!(
+                "{{\"entries\":{},\"plan\":{plan},\"reason\":{reason},\"text\":{texts}}}",
+                list(entries.iter().map(entry_json).collect())
+            )
         })
         .collect();
     list(answers)
@@ -91,7 +95,11 @@ pub fn same_reflog(text: &str, current: Option<&str>, label: &str) {
     std::fs::create_dir_all(&work).unwrap();
     let input = work.join("reflog.txt");
     std::fs::write(&input, text).unwrap();
-    let dump = node(&[project().join("apps/macos/tools/dump-reflog.mts").to_str().unwrap(), input.to_str().unwrap(), current.unwrap_or("")]);
+    let dump = node(&[
+        project().join("apps/macos/tools/dump-reflog.mts").to_str().unwrap(),
+        input.to_str().unwrap(),
+        current.unwrap_or(""),
+    ]);
     assert!(dump.status.success(), "{label}: the extension failed: {}", String::from_utf8_lossy(&dump.stderr));
     let (theirs_file, ours_file) = (work.join("dump.json"), work.join("ours.json"));
     std::fs::write(&theirs_file, &dump.stdout).unwrap();

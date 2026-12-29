@@ -3,8 +3,8 @@
 
 use adw::prelude::*;
 
-use crate::window::Ui;
 use crate::i18n::tr;
+use crate::window::Ui;
 
 const CANCEL: &str = "cancel";
 const GO: &str = "go";
@@ -20,7 +20,15 @@ fn dialog(heading: &str, body: &str, verb: &str) -> adw::AlertDialog {
 /// One or more lines of text to fill in, such as the name of a new branch. The values come back in the order of `fields`; None when
 /// the user cancels. `initial` is a text to start from in each field, the first fields only when there are fewer, and the first is
 /// selected so that typing replaces it. `error` is what was wrong with the last try, shown under the question.
-pub async fn form(ui: &Ui, heading: &str, body: &str, verb: &str, fields: &[&str], initial: &[&str], error: Option<&str>) -> Option<Vec<String>> {
+pub async fn form(
+    ui: &Ui,
+    heading: &str,
+    body: &str,
+    verb: &str,
+    fields: &[&str],
+    initial: &[&str],
+    error: Option<&str>,
+) -> Option<Vec<String>> {
     let text = match error {
         Some(error) => format!("{body}\n\n{error}"),
         None => body.to_string(),
@@ -29,7 +37,10 @@ pub async fn form(ui: &Ui, heading: &str, body: &str, verb: &str, fields: &[&str
     dialog.set_response_appearance(GO, adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some(GO));
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
-    let entries: Vec<gtk::Entry> = fields.iter().map(|placeholder| gtk::Entry::builder().placeholder_text(tr(placeholder)).activates_default(true).build()).collect();
+    let entries: Vec<gtk::Entry> = fields
+        .iter()
+        .map(|placeholder| gtk::Entry::builder().placeholder_text(tr(placeholder)).activates_default(true).build())
+        .collect();
     for (entry, text) in entries.iter().zip(initial) {
         entry.set_text(text);
     }

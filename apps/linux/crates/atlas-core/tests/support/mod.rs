@@ -50,7 +50,11 @@ impl Drop for Repo {
 
 impl Repo {
     pub fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("atlas-fixture-{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::SeqCst)));
+        let root = std::env::temp_dir().join(format!(
+            "atlas-fixture-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::SeqCst)
+        ));
         let path = root.join("repo");
         fs::create_dir_all(&path).unwrap();
         let repo = Repo { root, path, clock: Cell::new(1_700_000_000) };

@@ -2,8 +2,8 @@
 
 use atlas_github::pull_actions::{PullActions, fetch_pull_actions};
 
-use crate::pull_cache::{Cache, Config};
 use crate::i18n::n_;
+use crate::pull_cache::{Cache, Config};
 
 pub type Model = Cache<PullActions>;
 

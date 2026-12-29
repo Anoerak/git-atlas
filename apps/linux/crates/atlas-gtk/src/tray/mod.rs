@@ -54,7 +54,9 @@ fn current() -> View {
 /// What a click on an entry of the menu does: an action of the app, with the parameter the shell's widget gives the same action.
 fn run(call: Run) {
     let Some(app) = TRAY.with(|tray| tray.app.borrow().clone()) else { return };
-    let action = |name: &str, parameter: Option<glib::Variant>| gio::prelude::ActionGroupExt::activate_action(&app, name, parameter.as_ref());
+    let action = |name: &str, parameter: Option<glib::Variant>| {
+        gio::prelude::ActionGroupExt::activate_action(&app, name, parameter.as_ref())
+    };
     match call {
         Run::Action(name) => action(name, None),
         Run::Notice(target) => action("notice", Some(target.encode().to_variant())),
@@ -96,7 +98,9 @@ fn bring_up() {
 }
 
 fn publish(connection: gio::DBusConnection) {
-    let item = item::register(&connection, current, |call| run(Run::Action(if call == item::Call::Pulls { "open-pulls" } else { "open-repository" })));
+    let item = item::register(&connection, current, |call| {
+        run(Run::Action(if call == item::Call::Pulls { "open-pulls" } else { "open-repository" }))
+    });
     let menu = menu::register(&connection, current, || TRAY.with(|tray| tray.revision.get()), run);
     let (item, menu) = match (item, menu) {
         (Ok(item), Ok(menu)) => (item, menu),
@@ -186,7 +190,9 @@ fn take_down() {
 
 /// The picture of the icon changed on disk (another variant was chosen, or the theme the Omarchy one follows): the host reads it again.
 pub fn icon_changed() {
-    let Some(connection) = TRAY.with(|tray| tray.live.borrow().as_ref().map(|live| live.connection.clone())) else { return };
+    let Some(connection) = TRAY.with(|tray| tray.live.borrow().as_ref().map(|live| live.connection.clone())) else {
+        return;
+    };
     for signal in ["NewIcon", "NewAttentionIcon"] {
         let _ = connection.emit_signal(None, item::PATH, "org.kde.StatusNotifierItem", signal, None);
     }
@@ -196,7 +202,9 @@ pub fn icon_changed() {
 pub fn update(feed: &Feed) {
     let mut next = View::from_feed(feed);
     next.quiet = crate::notices::quiet::is_quiet();
-    let (before, connection) = TRAY.with(|tray| (tray.view.replace(next.clone()), tray.live.borrow().as_ref().map(|live| live.connection.clone())));
+    let (before, connection) = TRAY.with(|tray| {
+        (tray.view.replace(next.clone()), tray.live.borrow().as_ref().map(|live| live.connection.clone()))
+    });
     let Some(connection) = connection else { return };
     let emit = |path: &str, interface: &str, signal: &str, parameters: Option<glib::Variant>| {
         let _ = connection.emit_signal(None, path, interface, signal, parameters.as_ref());

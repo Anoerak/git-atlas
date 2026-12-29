@@ -13,7 +13,11 @@ fn with_paths(git: &Git, verb: &[&str], paths: &[String]) -> Result<(), GitError
     let mut args = verb.to_vec();
     args.extend(["--pathspec-from-file=-", "--pathspec-file-nul"]);
     let stdin = paths.join("\0").into_bytes();
-    let options = RunOptions { stdin: Some(stdin), env: vec![("GIT_LITERAL_PATHSPECS".into(), "1".into())], ..RunOptions::default() };
+    let options = RunOptions {
+        stdin: Some(stdin),
+        env: vec![("GIT_LITERAL_PATHSPECS".into(), "1".into())],
+        ..RunOptions::default()
+    };
     git.run_with(&args, options).map(drop)
 }
 
@@ -50,13 +54,18 @@ pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> 
     if let Some((target, why)) = targets.iter().find_map(|target| path_problem(&target.path).map(|why| (target, why))) {
         return Err(ActionError::refused(format!("{why}: {}", target.path.escape_debug())));
     }
-    let tracked: Vec<String> = targets.iter().filter(|target| !target.untracked).map(|target| target.path.clone()).collect();
-    let untracked: Vec<&str> = targets.iter().filter(|target| target.untracked).map(|target| target.path.as_str()).collect();
+    let tracked: Vec<String> =
+        targets.iter().filter(|target| !target.untracked).map(|target| target.path.clone()).collect();
+    let untracked: Vec<&str> =
+        targets.iter().filter(|target| target.untracked).map(|target| target.path.as_str()).collect();
     with_paths(git, &["checkout"], &tracked)?;
     for chunk in untracked.chunks(CLEAN_CHUNK) {
         let mut args = vec!["clean", "-f", "-q", "--"];
         args.extend(chunk);
-        git.run_with(&args, RunOptions { env: vec![("GIT_LITERAL_PATHSPECS".into(), "1".into())], ..RunOptions::default() })?;
+        git.run_with(
+            &args,
+            RunOptions { env: vec![("GIT_LITERAL_PATHSPECS".into(), "1".into())], ..RunOptions::default() },
+        )?;
     }
     Ok(())
 }
@@ -69,11 +78,19 @@ pub fn discard_question(targets: &[DiscardTarget]) -> (String, String) {
         [only] => format!("Discard changes to {}?", only.path),
         _ => format!("Discard changes to {} files?", targets.len()),
     };
-    let detail = if targets.iter().any(|target| target.untracked) { "Untracked files are deleted. This cannot be undone." } else { "This cannot be undone." };
+    let detail = if targets.iter().any(|target| target.untracked) {
+        "Untracked files are deleted. This cannot be undone."
+    } else {
+        "This cannot be undone."
+    };
     if targets.len() < 2 {
         return (heading, detail.to_string());
     }
-    let mut names: Vec<String> = targets.iter().take(NAMED).map(|target| if target.untracked { format!("{} (untracked)", target.path) } else { target.path.clone() }).collect();
+    let mut names: Vec<String> = targets
+        .iter()
+        .take(NAMED)
+        .map(|target| if target.untracked { format!("{} (untracked)", target.path) } else { target.path.clone() })
+        .collect();
     if targets.len() > NAMED {
         names.push(format!("and {} more", targets.len() - NAMED));
     }

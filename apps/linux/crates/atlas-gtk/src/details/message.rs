@@ -6,9 +6,9 @@ use atlas_core::person::avatar_color;
 use gtk::glib;
 use gtk::prelude::*;
 
-use crate::i18n::tr;
 use crate::age::absolute_text;
 use crate::avatars::Avatar;
+use crate::i18n::tr;
 
 const AVATAR_SIDE: i32 = 20;
 
@@ -20,7 +20,13 @@ pub struct Message {
 }
 
 fn text(label: &str, classes: &[&str]) -> gtk::Label {
-    let label = gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).selectable(true).build();
+    let label = gtk::Label::builder()
+        .label(label)
+        .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .selectable(true)
+        .build();
     for class in classes {
         label.add_css_class(class);
     }
@@ -29,7 +35,13 @@ fn text(label: &str, classes: &[&str]) -> gtk::Label {
 
 fn pair(key: &str, value: &str) -> gtk::Box {
     let row = gtk::Box::builder().spacing(8).build();
-    let key = gtk::Label::builder().label(key).xalign(0.0).width_request(76).valign(gtk::Align::Start).css_classes(["kv-key"]).build();
+    let key = gtk::Label::builder()
+        .label(key)
+        .xalign(0.0)
+        .width_request(76)
+        .valign(gtk::Align::Start)
+        .css_classes(["kv-key"])
+        .build();
     row.append(&key);
     row.append(&text(value, &["kv-value"]));
     row
@@ -37,16 +49,37 @@ fn pair(key: &str, value: &str) -> gtk::Box {
 
 pub fn build(message: &Message) -> gtk::Box {
     let detail = &message.detail;
-    let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).margin_start(14).margin_end(14).margin_top(14).margin_bottom(8).build();
+    let column = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(10)
+        .margin_start(14)
+        .margin_end(14)
+        .margin_top(14)
+        .margin_bottom(8)
+        .build();
     column.append(&text(&detail.subject, &["commit-subject"]));
 
     let author = gtk::Box::builder().spacing(8).build();
     let avatar = Avatar::new(AVATAR_SIDE);
     avatar.set(&detail.author_name, &message.avatar, avatar_color(&message.avatar, &detail.author_name));
     author.append(avatar.widget());
-    author.append(&gtk::Label::builder().label(&detail.author_name).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["commit-meta"]).build());
+    author.append(
+        &gtk::Label::builder()
+            .label(&detail.author_name)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .css_classes(["commit-meta"])
+            .build(),
+    );
     let when = absolute_text(detail.author_time, &glib::TimeZone::local());
-    author.append(&gtk::Label::builder().label(when).hexpand(true).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["commit-meta", "dim-label"]).build());
+    author.append(
+        &gtk::Label::builder()
+            .label(when)
+            .hexpand(true)
+            .xalign(0.0)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .css_classes(["commit-meta", "dim-label"])
+            .build(),
+    );
     column.append(&author);
 
     if !detail.body.is_empty() {

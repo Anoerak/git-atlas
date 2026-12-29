@@ -89,7 +89,10 @@ fn a_failure_keeps_what_was_said() {
 fn the_environment_of_a_run_is_set_as_asked() {
     let options = RunOptions { env: vec![("ATLAS_TEST".into(), "yes".into())], ..RunOptions::default() };
     let sh = program("sh");
-    assert_eq!(sh.run_with(&["-c", "echo $ATLAS_TEST $GIT_OPTIONAL_LOCKS $GIT_TERMINAL_PROMPT"], options).unwrap(), "yes 0 0\n");
+    assert_eq!(
+        sh.run_with(&["-c", "echo $ATLAS_TEST $GIT_OPTIONAL_LOCKS $GIT_TERMINAL_PROMPT"], options).unwrap(),
+        "yes 0 0\n"
+    );
 }
 
 #[test]
@@ -227,4 +230,3 @@ fn an_index_variable_left_in_the_environment_is_not_passed_on_to_git() {
     let _ = fs::remove_file(&file);
     assert_eq!(seen, ".git/index", "git was pointed at {seen}");
 }
-

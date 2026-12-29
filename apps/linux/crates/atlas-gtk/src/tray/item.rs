@@ -80,7 +80,11 @@ pub fn call_of(method: &str) -> Option<Call> {
     }
 }
 
-pub fn register(connection: &gio::DBusConnection, view: impl Fn() -> View + 'static, on_call: impl Fn(Call) + 'static) -> Result<gio::RegistrationId, glib::Error> {
+pub fn register(
+    connection: &gio::DBusConnection,
+    view: impl Fn() -> View + 'static,
+    on_call: impl Fn(Call) + 'static,
+) -> Result<gio::RegistrationId, glib::Error> {
     let info = gio::DBusNodeInfo::for_xml(XML)?;
     let interface = info.lookup_interface("org.kde.StatusNotifierItem").expect("the interface is in the XML");
     connection
@@ -105,7 +109,14 @@ mod tests {
         XML.split("<property ")
             .skip(1)
             .map(|piece| {
-                let value = |key: &str| piece.split(&format!("{key}=\"")).nth(1).and_then(|rest| rest.split('"').next()).expect("the attribute").to_string();
+                let value = |key: &str| {
+                    piece
+                        .split(&format!("{key}=\""))
+                        .nth(1)
+                        .and_then(|rest| rest.split('"').next())
+                        .expect("the attribute")
+                        .to_string()
+                };
                 (value("name"), value("type"))
             })
             .collect()
@@ -116,7 +127,18 @@ mod tests {
         let info = gio::DBusNodeInfo::for_xml(XML).expect("the XML parses");
         let interface = info.lookup_interface("org.kde.StatusNotifierItem").expect("the interface");
         let names: Vec<String> = declared().into_iter().map(|(name, _)| name).collect();
-        for name in ["Category", "Id", "Title", "Status", "IconName", "IconPixmap", "AttentionIconName", "ToolTip", "ItemIsMenu", "Menu"] {
+        for name in [
+            "Category",
+            "Id",
+            "Title",
+            "Status",
+            "IconName",
+            "IconPixmap",
+            "AttentionIconName",
+            "ToolTip",
+            "ItemIsMenu",
+            "Menu",
+        ] {
             assert!(names.iter().any(|known| known == name), "{name}");
             assert!(interface.lookup_property(name).is_some(), "{name}");
         }

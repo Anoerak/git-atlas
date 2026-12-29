@@ -14,28 +14,44 @@ fn small(label: &str, tip: &str) -> gtk::Button {
 
 fn react(writes: &Writes, subject: &str, kind: ReactionKind, on: bool) {
     let subject = subject.to_string();
-    writes.run(if on { n_("Adding the reaction") } else { n_("Taking the reaction back") }, move |client, _, _| set_reaction(client, &subject, kind, on), |_| {});
+    writes.run(
+        if on { n_("Adding the reaction") } else { n_("Taking the reaction back") },
+        move |client, _, _| set_reaction(client, &subject, kind, on),
+        |_| {},
+    );
 }
 
 /// The reactions as buttons that give or take back the person's own, and the picker for one not there yet.
 fn reactions(writes: &Writes, subject: &str, shown: &[Reaction], can_react: bool) -> gtk::Box {
     let line = gtk::Box::builder().spacing(4).build();
     for reaction in shown {
-        let tip = if reaction.mine { format!("{}: you and {} others. Press to take yours back.", reaction.kind.label(), reaction.count - 1) } else { reaction.kind.label().to_string() };
-        let chip = gtk::Button::builder().label(format!("{} {}", reaction.kind.emoji(), reaction.count)).tooltip_text(tip).sensitive(can_react).css_classes(["flat", "convo-reaction"]).build();
+        let tip = if reaction.mine {
+            format!("{}: you and {} others. Press to take yours back.", reaction.kind.label(), reaction.count - 1)
+        } else {
+            reaction.kind.label().to_string()
+        };
+        let chip = gtk::Button::builder()
+            .label(format!("{} {}", reaction.kind.emoji(), reaction.count))
+            .tooltip_text(tip)
+            .sensitive(can_react)
+            .css_classes(["flat", "convo-reaction"])
+            .build();
         if reaction.mine {
             chip.add_css_class("convo-reaction-mine");
         }
-        let (writes_in, subject_in, kind, was_mine) = (writes.clone(), subject.to_string(), reaction.kind, reaction.mine);
+        let (writes_in, subject_in, kind, was_mine) =
+            (writes.clone(), subject.to_string(), reaction.kind, reaction.mine);
         chip.connect_clicked(move |_| react(&writes_in, &subject_in, kind, !was_mine));
         line.append(&chip);
     }
     if can_react {
-        let picker = gtk::Box::builder().spacing(2).margin_top(4).margin_bottom(4).margin_start(4).margin_end(4).build();
+        let picker =
+            gtk::Box::builder().spacing(2).margin_top(4).margin_bottom(4).margin_start(4).margin_end(4).build();
         let popover = gtk::Popover::builder().child(&picker).build();
         for kind in ReactionKind::ALL {
             let mine = shown.iter().any(|reaction| reaction.kind == kind && reaction.mine);
-            let button = gtk::Button::builder().label(kind.emoji()).tooltip_text(kind.label()).css_classes(["flat"]).build();
+            let button =
+                gtk::Button::builder().label(kind.emoji()).tooltip_text(kind.label()).css_classes(["flat"]).build();
             let (writes_in, subject_in, closing) = (writes.clone(), subject.to_string(), popover.clone());
             button.connect_clicked(move |_| {
                 closing.popdown();
@@ -43,7 +59,12 @@ fn reactions(writes: &Writes, subject: &str, shown: &[Reaction], can_react: bool
             });
             picker.append(&button);
         }
-        let add = gtk::MenuButton::builder().icon_name("face-smile-symbolic").tooltip_text(tr("Add a reaction")).popover(&popover).css_classes(["flat", "convo-reaction"]).build();
+        let add = gtk::MenuButton::builder()
+            .icon_name("face-smile-symbolic")
+            .tooltip_text(tr("Add a reaction"))
+            .popover(&popover)
+            .css_classes(["flat", "convo-reaction"])
+            .build();
         line.append(&add);
     }
     line
@@ -105,7 +126,11 @@ fn edit_dialog(writes: &Writes, id: &str, body: &str, kind: CommentKind) {
         }
         form.busy();
         let (form, id) = (form.clone(), id.clone());
-        writes_in.run(n_("Saving the comment"), move |client, _, _| edit_comment(client, &id, kind, &text), move |result| form.finish(result));
+        writes_in.run(
+            n_("Saving the comment"),
+            move |client, _, _| edit_comment(client, &id, kind, &text),
+            move |result| form.finish(result),
+        );
     });
     form.present(writes.anchor());
 }
@@ -117,7 +142,11 @@ fn delete_dialog(writes: &Writes, id: &str, kind: CommentKind) {
     form.on_accept(move |form| {
         form.busy();
         let (form, id) = (form.clone(), id.clone());
-        writes_in.run(n_("Deleting the comment"), move |client, _, _| delete_comment(client, &id, kind), move |result| form.finish(result));
+        writes_in.run(
+            n_("Deleting the comment"),
+            move |client, _, _| delete_comment(client, &id, kind),
+            move |result| form.finish(result),
+        );
     });
     form.present(writes.anchor());
 }

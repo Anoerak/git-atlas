@@ -7,11 +7,11 @@ use gtk::prelude::*;
 
 use super::rows::{Mark, Row, Tone};
 use crate::changes::row::{dir_row, plain_file_row};
-use crate::icons;
 use crate::details::files::Line as FileLine;
+use crate::i18n::tr;
+use crate::icons;
 use crate::pulls::look::{ICON_SIZE, state_look};
 use crate::settings::FileView;
-use crate::i18n::tr;
 
 pub type OnView = Rc<dyn Fn(FileView)>;
 
@@ -28,7 +28,13 @@ fn tone_class(tone: Tone) -> Option<&'static str> {
 }
 
 fn label(text: &str, classes: &[&str], tone: Tone) -> gtk::Label {
-    let label = gtk::Label::builder().label(text).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(classes.to_vec()).build();
+    let label = gtk::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .css_classes(classes.to_vec())
+        .build();
     if let Some(class) = tone_class(tone) {
         label.add_css_class(class);
     }
@@ -40,13 +46,16 @@ fn mark_look(mark: Mark) -> (&'static str, &'static str) {
     match mark {
         Mark::State(state) => {
             let (icon, class, _) = state_look(state);
-            (icon, match class {
-                "draft" => "pull-state-draft",
-                "waiting" => "pull-state-waiting",
-                "changes" => "pull-state-changes",
-                "approved" => "pull-state-approved",
-                _ => "pull-state-open",
-            })
+            (
+                icon,
+                match class {
+                    "draft" => "pull-state-draft",
+                    "waiting" => "pull-state-waiting",
+                    "changes" => "pull-state-changes",
+                    "approved" => "pull-state-approved",
+                    _ => "pull-state-open",
+                },
+            )
         }
         Mark::Merged => (icons::BRANCH, "pull-state-merged"),
         Mark::Closed => ("window-close-symbolic", "pull-state-closed"),
@@ -143,7 +152,13 @@ fn check(name: &str, status: CheckStatus, time: &str) -> gtk::Widget {
     }
     image.set_valign(gtk::Align::Center);
     row.append(&image);
-    let name = gtk::Label::builder().label(name).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).tooltip_text(name).build();
+    let name = gtk::Label::builder()
+        .label(name)
+        .xalign(0.0)
+        .hexpand(true)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .tooltip_text(name)
+        .build();
     row.append(&name);
     row.append(&gtk::Label::builder().label(time).css_classes(["detail-time"]).build());
     row.upcast()
@@ -165,7 +180,9 @@ pub fn build(row: &Row, on_view: &OnView) -> gtk::Widget {
         Row::Section { title, note, view } => section(&tr(title), note.as_ref(), *view, on_view),
         Row::Check { name, status, time } => check(name, *status, time),
         Row::Note { text, tone } => note(text, *tone),
-        Row::File(FileLine::Dir { name, depth, folded, additions, deletions, .. }) => dir_row(name, *depth, *folded, *additions, *deletions).upcast(),
+        Row::File(FileLine::Dir { name, depth, folded, additions, deletions, .. }) => {
+            dir_row(name, *depth, *folded, *additions, *deletions).upcast()
+        }
         Row::File(FileLine::File { file, depth, tree }) => plain_file_row(file, *depth, *tree).upcast(),
     }
 }

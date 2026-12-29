@@ -1,9 +1,9 @@
 //! What the tray icon says, from the feed: its status, its tooltip and the labels of its menu. The words are the widget's, so the two
 //! agree. Nothing here touches a bus, so it is tested without one.
 
+use crate::i18n::{tr, tr_f, tr_nf};
 use atlas_github::feed::{Feed, Pull, Thread};
 use atlas_github::pull_request::{ChecksState, ReviewState};
-use crate::i18n::{tr, tr_f, tr_nf};
 
 /// How many pull requests and how many threads the menu lists: a menu that grows with the inbox is no menu.
 pub const MAX_ITEMS: usize = 5;
@@ -41,7 +41,8 @@ pub struct View {
 
 /// One line, without the control characters a title may carry, and no longer than `max`.
 fn clip(text: &str, max: usize) -> String {
-    let words: Vec<String> = text.split_whitespace().map(|word| word.chars().filter(|c| !c.is_control()).collect()).collect();
+    let words: Vec<String> =
+        text.split_whitespace().map(|word| word.chars().filter(|c| !c.is_control()).collect()).collect();
     let flat = words.join(" ");
     if flat.chars().count() <= max {
         return flat;
@@ -86,7 +87,11 @@ fn thread_items(feed: &Feed) -> Vec<ThreadItem> {
         .filter(|thread: &&Thread| thread.unread && !thread.id.is_empty())
         .map(|thread| {
             let repo = thread.repo.rsplit('/').next().unwrap_or(&thread.repo);
-            ThreadItem { label: format!("{} \u{b7} {}", clip(&thread.title, MAX_TITLE), clip(repo, 24)), id: thread.id.clone(), url: thread.url.clone() }
+            ThreadItem {
+                label: format!("{} \u{b7} {}", clip(&thread.title, MAX_TITLE), clip(repo, 24)),
+                id: thread.id.clone(),
+                url: thread.url.clone(),
+            }
         })
         .take(MAX_ITEMS)
         .collect()
@@ -109,7 +114,11 @@ impl View {
         let needs = &feed.needs;
         let alert = feed.activities.iter().any(|activity| activity.tint == atlas_github::activity::Tint::Alert);
         let tooltip = if let Some(first) = feed.activities.first() {
-            if first.subtitle.is_empty() { first.title.clone() } else { format!("{} \u{b7} {}", first.title, first.subtitle) }
+            if first.subtitle.is_empty() {
+                first.title.clone()
+            } else {
+                format!("{} \u{b7} {}", first.title, first.subtitle)
+            }
         } else if needs.total == 0 {
             tr("Nothing needs you")
         } else {
@@ -133,8 +142,16 @@ impl View {
             quiet: false,
             attention: needs.total > 0 || alert,
             tooltip,
-            pulls: if needs.total > 0 { tr_f!("Pull requests ({count} need you)", count = needs.total) } else { tr("Pull requests") },
-            inbox: if feed.inbox.unread > 0 { tr_f!("Inbox ({count} unread)", count = feed.inbox.unread) } else { tr("Inbox") },
+            pulls: if needs.total > 0 {
+                tr_f!("Pull requests ({count} need you)", count = needs.total)
+            } else {
+                tr("Pull requests")
+            },
+            inbox: if feed.inbox.unread > 0 {
+                tr_f!("Inbox ({count} unread)", count = feed.inbox.unread)
+            } else {
+                tr("Inbox")
+            },
             pull_items: pull_items(feed),
             thread_items: thread_items(feed),
         }
@@ -188,7 +205,10 @@ mod tests {
     #[test]
     fn nothing_needing_you_is_quiet() {
         let view = View::from_feed(&feed(Needs { total: 0, reviews: 0, failing: 0, changes_requested: 0 }, 0, vec![]));
-        assert_eq!((view.status(), view.tooltip.as_str(), view.pulls.as_str(), view.inbox.as_str()), ("Active", "Nothing needs you", "Pull requests", "Inbox"));
+        assert_eq!(
+            (view.status(), view.tooltip.as_str(), view.pulls.as_str(), view.inbox.as_str()),
+            ("Active", "Nothing needs you", "Pull requests", "Inbox")
+        );
     }
 
     #[test]
@@ -196,7 +216,10 @@ mod tests {
         let needs = Needs { total: 4, reviews: 2, failing: 1, changes_requested: 1 };
         let view = View::from_feed(&feed(needs, 3, vec![]));
         assert_eq!(view.status(), "NeedsAttention");
-        assert_eq!(view.tooltip, "4 things need you: 2 reviews asked, 1 pull request failing, 1 with changes requested, 3 unread");
+        assert_eq!(
+            view.tooltip,
+            "4 things need you: 2 reviews asked, 1 pull request failing, 1 with changes requested, 3 unread"
+        );
         assert_eq!((view.pulls.as_str(), view.inbox.as_str()), ("Pull requests (4 need you)", "Inbox (3 unread)"));
         let one = View::from_feed(&feed(Needs { total: 1, reviews: 1, failing: 0, changes_requested: 0 }, 0, vec![]));
         assert_eq!(one.tooltip, "1 thing needs you: 1 review asked");
@@ -247,17 +270,30 @@ mod tests {
             vec![],
         );
         let labels: Vec<&str> = view.pull_items.iter().map(|item| item.label.as_str()).collect();
-        assert_eq!(labels, ["#1 Asked of me (review asked)", "#2 Mine, failing (checks failing)", "#3 Mine, changes (changes requested)"]);
+        assert_eq!(
+            labels,
+            [
+                "#1 Asked of me (review asked)",
+                "#2 Mine, failing (checks failing)",
+                "#3 Mine, changes (changes requested)"
+            ]
+        );
         assert_eq!(view.pull_items[0].url, "https://github.com/octo/harbor/pull/1");
         assert_eq!(view.pull_items[0].reference, "octo/harbor#1");
     }
 
     #[test]
     fn the_menu_lists_the_unread_threads_only_and_the_repository_by_its_short_name() {
-        let view = with(vec![], vec![thread("a", "Unread one", true), thread("b", "Read one", false), thread("", "No id", true)]);
+        let view = with(
+            vec![],
+            vec![thread("a", "Unread one", true), thread("b", "Read one", false), thread("", "No id", true)],
+        );
         assert_eq!(view.thread_items.len(), 1);
         assert_eq!(view.thread_items[0].label, "Unread one \u{b7} harbor");
-        assert_eq!((view.thread_items[0].id.as_str(), view.thread_items[0].url.as_str()), ("a", "https://github.com/octo/harbor/issues/a"));
+        assert_eq!(
+            (view.thread_items[0].id.as_str(), view.thread_items[0].url.as_str()),
+            ("a", "https://github.com/octo/harbor/issues/a")
+        );
     }
 
     #[test]
@@ -286,7 +322,11 @@ mod tests {
     #[test]
     fn a_live_activity_is_the_tooltip_and_an_alert_one_calls_for_attention_by_itself() {
         let quiet = Needs { total: 0, reviews: 0, failing: 0, changes_requested: 0 };
-        let running = View::from_feed(&feed(quiet.clone(), 0, vec![activity(Tint::Running, "Checks running", "#5 Add the views")]));
+        let running = View::from_feed(&feed(
+            quiet.clone(),
+            0,
+            vec![activity(Tint::Running, "Checks running", "#5 Add the views")],
+        ));
         assert_eq!((running.attention, running.tooltip.as_str()), (false, "Checks running \u{b7} #5 Add the views"));
         let stopped = View::from_feed(&feed(quiet, 0, vec![activity(Tint::Alert, "Rebase stopped", "")]));
         assert_eq!((stopped.attention, stopped.tooltip.as_str()), (true, "Rebase stopped"));

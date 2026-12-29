@@ -61,7 +61,12 @@ pub struct DeleteItem {
 
 impl DeleteItem {
     pub fn of(branch: &HealthBranch) -> Self {
-        Self { name: branch.name.clone(), hash: branch.hash.clone(), remote: branch.remote.clone(), unmerged: !branch.merged }
+        Self {
+            name: branch.name.clone(),
+            hash: branch.hash.clone(),
+            remote: branch.remote.clone(),
+            unmerged: !branch.merged,
+        }
     }
 }
 
@@ -91,7 +96,9 @@ impl HealthFilter {
         match self {
             Self::All => n_("Every branch").into(),
             Self::Merged => n_("Every commit is already in the main branch").into(),
-            Self::Gone => n_("The remote branch it tracked was deleted, usually after a pull request was merged").into(),
+            Self::Gone => {
+                n_("The remote branch it tracked was deleted, usually after a pull request was merged").into()
+            }
             Self::Stale => format!("No commit for {STALE_DAYS} days"),
             Self::Unmerged => n_("Has commits the main branch does not have").into(),
         }
@@ -109,7 +116,10 @@ pub fn matches_filter(branch: &HealthBranch, filter: HealthFilter) -> bool {
 }
 
 pub fn count_filters(branches: &[HealthBranch]) -> Vec<(HealthFilter, usize)> {
-    HealthFilter::ALL.iter().map(|filter| (*filter, branches.iter().filter(|branch| matches_filter(branch, *filter)).count())).collect()
+    HealthFilter::ALL
+        .iter()
+        .map(|filter| (*filter, branches.iter().filter(|branch| matches_filter(branch, *filter)).count()))
+        .collect()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -130,7 +140,11 @@ pub fn visible_branches<'a>(branches: &'a [HealthBranch], view: &HealthView) -> 
     let query = view.query.trim().to_lowercase();
     let mut shown: Vec<&HealthBranch> = branches
         .iter()
-        .filter(|branch| branch.kind == view.kind && matches_filter(branch, view.filter) && (query.is_empty() || branch.name.to_lowercase().contains(&query)))
+        .filter(|branch| {
+            branch.kind == view.kind
+                && matches_filter(branch, view.filter)
+                && (query.is_empty() || branch.name.to_lowercase().contains(&query))
+        })
         .collect();
     shown.sort_by(|a, b| {
         a.protected_reason
@@ -144,6 +158,13 @@ pub fn visible_branches<'a>(branches: &'a [HealthBranch], view: &HealthView) -> 
 }
 
 /// The ticked branches that are in view: a tick on a row the filter hides does not delete it.
-pub fn ticked_branches<'a>(branches: &'a [HealthBranch], view: &HealthView, selected: &std::collections::HashSet<String>) -> Vec<&'a HealthBranch> {
-    visible_branches(branches, view).into_iter().filter(|branch| branch.is_deletable() && selected.contains(&branch.full_name)).collect()
+pub fn ticked_branches<'a>(
+    branches: &'a [HealthBranch],
+    view: &HealthView,
+    selected: &std::collections::HashSet<String>,
+) -> Vec<&'a HealthBranch> {
+    visible_branches(branches, view)
+        .into_iter()
+        .filter(|branch| branch.is_deletable() && selected.contains(&branch.full_name))
+        .collect()
 }

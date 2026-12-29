@@ -41,7 +41,8 @@ mod tests {
     fn every_icon_name_has_its_file_in_the_bundle() {
         let resource = gio::Resource::from_data(&glib::Bytes::from_static(BUNDLE)).expect("the bundle is a resource");
         for name in [ARCHIVE, BRANCH, CHANGES, CLOUD, COMPARE, FETCH, PANEL_BOTTOM, PULL, PUSH, TAG, VIEW_OPTIONS] {
-            let bytes = resource.lookup_data(&format!("{PATH}/scalable/actions/{name}.svg"), gio::ResourceLookupFlags::NONE);
+            let bytes =
+                resource.lookup_data(&format!("{PATH}/scalable/actions/{name}.svg"), gio::ResourceLookupFlags::NONE);
             let text = bytes.unwrap_or_else(|error| panic!("{name}: {error}"));
             assert!(std::str::from_utf8(&text).unwrap().contains("<svg"), "{name} is not an svg");
         }

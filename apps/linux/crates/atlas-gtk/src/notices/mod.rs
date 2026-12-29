@@ -81,9 +81,15 @@ fn pulls_loaded() {
 fn look_up(pr: PullRequest) {
     let Some(link) = github::session().link() else { return };
     glib::spawn_future_local(async move {
-        let job = gio::spawn_blocking(move || -> Result<Option<PullRequestDetail>, GitHubError> { fetch_pull_request_detail(&link.client()?, &pr.repo, pr.number) });
+        let job = gio::spawn_blocking(move || -> Result<Option<PullRequestDetail>, GitHubError> {
+            fetch_pull_request_detail(&link.client()?, &pr.repo, pr.number)
+        });
         match job.await {
-            Ok(Ok(Some(detail))) if detail.lifecycle == Lifecycle::Merged && matches!(github::session().state(), State::SignedIn(_)) => announce(&NoticeEvent::Merged(detail)),
+            Ok(Ok(Some(detail)))
+                if detail.lifecycle == Lifecycle::Merged && matches!(github::session().state(), State::SignedIn(_)) =>
+            {
+                announce(&NoticeEvent::Merged(detail))
+            }
             Ok(Err(GitHubError::Rejected)) => github::session().reject(),
             _ => {}
         }

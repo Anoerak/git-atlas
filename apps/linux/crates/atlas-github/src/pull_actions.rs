@@ -186,7 +186,10 @@ fn flag(node: &Value, key: &str) -> bool {
 }
 
 fn map_milestone(node: &Value) -> Option<Milestone> {
-    Some(Milestone { number: node["number"].int().filter(|number| *number > 0)?, title: node["title"].text().filter(|title| !title.is_empty())?.to_string() })
+    Some(Milestone {
+        number: node["number"].int().filter(|number| *number > 0)?,
+        title: node["title"].text().filter(|title| !title.is_empty())?.to_string(),
+    })
 }
 
 pub(crate) fn map_milestones(list: &Value) -> Vec<Milestone> {
@@ -194,7 +197,15 @@ pub(crate) fn map_milestones(list: &Value) -> Vec<Milestone> {
 }
 
 pub(crate) fn map_people(list: &Value) -> Vec<Person> {
-    list.items().iter().filter_map(|node| Some(Person { login: node["login"].text().filter(|login| !login.is_empty())?.to_string(), name: node["name"].text().unwrap_or_default().to_string() })).collect()
+    list.items()
+        .iter()
+        .filter_map(|node| {
+            Some(Person {
+                login: node["login"].text().filter(|login| !login.is_empty())?.to_string(),
+                name: node["name"].text().unwrap_or_default().to_string(),
+            })
+        })
+        .collect()
 }
 
 pub(crate) fn map_repo_labels(list: &Value) -> Vec<RepoLabel> {
@@ -203,7 +214,10 @@ pub(crate) fn map_repo_labels(list: &Value) -> Vec<RepoLabel> {
         .filter_map(|label| {
             let name = label["name"].text().filter(|name| !name.is_empty())?;
             Some(RepoLabel {
-                label: PullLabel { name: name.to_string(), color: label["color"].text().unwrap_or_default().to_string() },
+                label: PullLabel {
+                    name: name.to_string(),
+                    color: label["color"].text().unwrap_or_default().to_string(),
+                },
                 description: label["description"].text().unwrap_or_default().to_string(),
             })
         })
@@ -260,13 +274,19 @@ pub fn map_pull_actions(repository: &Value) -> Option<PullActions> {
         .items()
         .iter()
         .filter_map(|thread| {
-            Some(ThreadAccess { id: thread["id"].text()?.to_string(), can_resolve: flag(thread, "viewerCanResolve"), can_unresolve: flag(thread, "viewerCanUnresolve") })
+            Some(ThreadAccess {
+                id: thread["id"].text()?.to_string(),
+                can_resolve: flag(thread, "viewerCanResolve"),
+                can_unresolve: flag(thread, "viewerCanUnresolve"),
+            })
         })
         .collect();
     let comments = node["comments"]["nodes"]
         .items()
         .iter()
-        .chain(node["reviewThreads"]["nodes"].items().iter().flat_map(|thread| thread["comments"]["nodes"].items().iter()))
+        .chain(
+            node["reviewThreads"]["nodes"].items().iter().flat_map(|thread| thread["comments"]["nodes"].items().iter()),
+        )
         .filter_map(map_comment)
         .collect();
     Some(PullActions {
@@ -287,7 +307,11 @@ pub fn map_pull_actions(repository: &Value) -> Option<PullActions> {
         repo_labels,
         reviewers,
         threads,
-        assignees: node["assignees"]["nodes"].items().iter().filter_map(|who| who["login"].text().map(str::to_string)).collect(),
+        assignees: node["assignees"]["nodes"]
+            .items()
+            .iter()
+            .filter_map(|who| who["login"].text().map(str::to_string))
+            .collect(),
         milestone: map_milestone(&node["milestone"]),
         assignable: map_people(&repository["assignableUsers"]["nodes"]),
         milestones: map_milestones(&repository["milestones"]["nodes"]),
@@ -299,7 +323,9 @@ pub fn map_pull_actions(repository: &Value) -> Option<PullActions> {
 
 /// `None` when GitHub has no such pull request or this token cannot see it, or when `repo` is not `owner/name`.
 pub fn fetch_pull_actions(client: &Client, repo: &str, number: i64) -> Result<Option<PullActions>, GitHubError> {
-    let Some((owner, name)) = repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/')) else {
+    let Some((owner, name)) =
+        repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/'))
+    else {
         return Ok(None);
     };
     let response = client.graphql(&actions_document(), json!({"owner": owner, "name": name, "number": number}))?;

@@ -6,12 +6,12 @@ use std::ffi::{CStr, CString, c_char, c_int};
 use std::ptr;
 use std::sync::OnceLock;
 
+use crate::i18n::tr;
 use atlas_github::{TokenStore, TokenStoreError};
 use gtk::gio::ffi::GCancellable;
+use gtk::glib;
 use gtk::glib::ffi::{GError, gboolean};
 use gtk::glib::translate::FromGlibPtrFull;
-use gtk::glib;
-use crate::i18n::tr;
 
 // The schema is opaque here: `secret_schema_new` builds it, so the 32-slot layout of the C struct is not copied into this file.
 #[repr(C)]
@@ -36,8 +36,18 @@ unsafe extern "C" {
         error: *mut *mut GError,
         ...
     ) -> gboolean;
-    fn secret_password_lookup_sync(schema: *const SecretSchema, cancellable: *mut GCancellable, error: *mut *mut GError, ...) -> *mut c_char;
-    fn secret_password_clear_sync(schema: *const SecretSchema, cancellable: *mut GCancellable, error: *mut *mut GError, ...) -> gboolean;
+    fn secret_password_lookup_sync(
+        schema: *const SecretSchema,
+        cancellable: *mut GCancellable,
+        error: *mut *mut GError,
+        ...
+    ) -> *mut c_char;
+    fn secret_password_clear_sync(
+        schema: *const SecretSchema,
+        cancellable: *mut GCancellable,
+        error: *mut *mut GError,
+        ...
+    ) -> gboolean;
     fn secret_password_free(password: *mut c_char);
     fn secret_service_disconnect();
 }
@@ -55,11 +65,21 @@ fn schema() -> Result<*const SecretSchema, TokenStoreError> {
     // The attributes a token is found by: which app's, and for which host. Each is a name and a type, and a null ends the list.
     let made = SCHEMA.get_or_init(|| {
         let schema = unsafe {
-            secret_schema_new(SCHEMA_NAME.as_ptr(), SCHEMA_NONE, c"service".as_ptr(), ATTRIBUTE_STRING, c"host".as_ptr(), ATTRIBUTE_STRING, ptr::null::<c_char>())
+            secret_schema_new(
+                SCHEMA_NAME.as_ptr(),
+                SCHEMA_NONE,
+                c"service".as_ptr(),
+                ATTRIBUTE_STRING,
+                c"host".as_ptr(),
+                ATTRIBUTE_STRING,
+                ptr::null::<c_char>(),
+            )
         };
         (!schema.is_null()).then_some(Schema(schema))
     });
-    made.as_ref().map(|schema| schema.0 as *const SecretSchema).ok_or_else(|| TokenStoreError("libsecret could not make its schema".into()))
+    made.as_ref()
+        .map(|schema| schema.0 as *const SecretSchema)
+        .ok_or_else(|| TokenStoreError("libsecret could not make its schema".into()))
 }
 
 fn c_text(text: &str, what: &str) -> Result<CString, TokenStoreError> {
@@ -248,12 +268,28 @@ mod tests {
     // started by tools/private-keyring.sh, so a daemon of the real session can never be the one.
     fn private_daemon() -> u32 {
         let reply = std::process::Command::new("busctl")
-            .args(["--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixProcessID", "s", "org.freedesktop.secrets"])
+            .args([
+                "--user",
+                "call",
+                "org.freedesktop.DBus",
+                "/org/freedesktop/DBus",
+                "org.freedesktop.DBus",
+                "GetConnectionUnixProcessID",
+                "s",
+                "org.freedesktop.secrets",
+            ])
             .output()
             .expect("busctl runs");
-        let pid: u32 = String::from_utf8_lossy(&reply.stdout).split_whitespace().nth(1).and_then(|pid| pid.parse().ok()).expect("the secrets service has an owner");
+        let pid: u32 = String::from_utf8_lossy(&reply.stdout)
+            .split_whitespace()
+            .nth(1)
+            .and_then(|pid| pid.parse().ok())
+            .expect("the secrets service has an owner");
         let environment = std::fs::read(format!("/proc/{pid}/environ")).expect("the daemon's environment is readable");
-        assert!(environment.split(|byte| *byte == 0).any(|entry| entry == b"ATLAS_PRIVATE_KEYRING=1"), "that daemon is not the private one");
+        assert!(
+            environment.split(|byte| *byte == 0).any(|entry| entry == b"ATLAS_PRIVATE_KEYRING=1"),
+            "that daemon is not the private one"
+        );
         pid
     }
 
@@ -278,7 +314,16 @@ mod tests {
         daemon.stdin.take().expect("piped").write_all(b"throwaway").expect("the password is written");
         for _ in 0..50 {
             let has_owner = std::process::Command::new("busctl")
-                .args(["--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", "s", "org.freedesktop.secrets"])
+                .args([
+                    "--user",
+                    "call",
+                    "org.freedesktop.DBus",
+                    "/org/freedesktop/DBus",
+                    "org.freedesktop.DBus",
+                    "NameHasOwner",
+                    "s",
+                    "org.freedesktop.secrets",
+                ])
                 .output()
                 .is_ok_and(|reply| String::from_utf8_lossy(&reply.stdout).contains("true"));
             if has_owner {

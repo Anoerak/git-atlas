@@ -64,7 +64,11 @@ pub fn fit_patches(patches: &[FilePatch], budget: usize, per_file: usize) -> Fit
         let length = units(&file.patch);
         let cut = if length > per_file {
             let kept: Vec<u16> = file.patch.encode_utf16().take(per_file).collect();
-            format!("{}\n... ({} more characters of this file are not shown)", String::from_utf16_lossy(&kept), length - per_file)
+            format!(
+                "{}\n... ({} more characters of this file are not shown)",
+                String::from_utf16_lossy(&kept),
+                length - per_file
+            )
         } else {
             file.patch.clone()
         };
@@ -91,7 +95,12 @@ pub fn build_commit_prompt(input: &PromptInput) -> String {
     let mut lines: Vec<String> = RULES.iter().map(|rule| rule.to_string()).collect();
     lines.push(String::new());
     if let Some(amending) = input.amending {
-        lines.extend(["These changes are the commit being amended plus anything newly staged. Its current message is:".to_string(), amending.to_string(), String::new()]);
+        lines.extend([
+            "These changes are the commit being amended plus anything newly staged. Its current message is:"
+                .to_string(),
+            amending.to_string(),
+            String::new(),
+        ]);
     }
     if let Some(branch) = input.branch.filter(|branch| !branch.is_empty()) {
         lines.push(format!("Branch: {branch}"));
@@ -170,7 +179,11 @@ mod tests {
         let files = split_patch(output);
         assert_eq!(files.len(), 2);
         assert_eq!(files[0].header, "a/a.txt b/a.txt");
-        assert!(files[0].patch.ends_with("+y") && files[1].patch.starts_with("diff --git a/b.txt") && files[1].patch.ends_with("new file"));
+        assert!(
+            files[0].patch.ends_with("+y")
+                && files[1].patch.starts_with("diff --git a/b.txt")
+                && files[1].patch.ends_with("new file")
+        );
         assert!(split_patch("").is_empty());
         // A line inside a patch that only contains the words is not a new file.
         assert_eq!(split_patch("diff --git a b\n+text diff --git c d\n").len(), 1);
@@ -184,7 +197,11 @@ mod tests {
         assert_eq!((fitted.shown, fitted.omitted), (2, 0));
         assert!(fitted.text.contains("more characters of this file are not shown"));
         let tight = fit_patches(&[big.clone(), small.clone(), small], 80, 50);
-        assert_eq!((tight.shown, tight.omitted), (1, 2), "the first always goes in, the next is checked against the budget");
+        assert_eq!(
+            (tight.shown, tight.omitted),
+            (1, 2),
+            "the first always goes in, the next is checked against the budget"
+        );
         let emoji = FilePatch { header: "e".into(), patch: "😀".repeat(30) };
         assert!(fit_patches(&[emoji], 1000, 5).text.starts_with('😀'), "a cut inside a pair does not panic");
     }
@@ -194,13 +211,37 @@ mod tests {
         let patches = FittedPatches { text: "diff --git a b".into(), shown: 1, omitted: 2 };
         let recent = vec!["Fix the thing".to_string()];
         let files = vec!["M a.txt".to_string()];
-        let text = build_commit_prompt(&PromptInput { branch: Some("main"), recent: &recent, files: &files, patches: &patches, amending: Some("Old message") });
+        let text = build_commit_prompt(&PromptInput {
+            branch: Some("main"),
+            recent: &recent,
+            files: &files,
+            patches: &patches,
+            amending: Some("Old message"),
+        });
         assert!(text.starts_with("You write the commit message for the changes below."));
-        for part in ["Its current message is:\nOld message", "Branch: main", "Recent commit subjects:\n- Fix the thing", "Files (1):\nM a.txt", "Diff:\ndiff --git a b", "(2 more files are not shown)"] {
+        for part in [
+            "Its current message is:\nOld message",
+            "Branch: main",
+            "Recent commit subjects:\n- Fix the thing",
+            "Files (1):\nM a.txt",
+            "Diff:\ndiff --git a b",
+            "(2 more files are not shown)",
+        ] {
             assert!(text.contains(part), "{part}\n{text}");
         }
-        let plain = build_commit_prompt(&PromptInput { branch: None, recent: &[], files: &files, patches: &FittedPatches { omitted: 1, ..patches }, amending: None });
-        assert!(!plain.contains("Branch:") && !plain.contains("Recent commit") && !plain.contains("amended") && plain.contains("(1 more file is not shown)"));
+        let plain = build_commit_prompt(&PromptInput {
+            branch: None,
+            recent: &[],
+            files: &files,
+            patches: &FittedPatches { omitted: 1, ..patches },
+            amending: None,
+        });
+        assert!(
+            !plain.contains("Branch:")
+                && !plain.contains("Recent commit")
+                && !plain.contains("amended")
+                && plain.contains("(1 more file is not shown)")
+        );
     }
 
     #[test]

@@ -56,7 +56,11 @@ mod tests {
 
     #[test]
     fn a_leading_newline_blank_records_and_short_records_are_tolerated() {
-        let text = format!("\n{}\0\0 \n\0{}\0justonefield\0", record(&["aaa", "", "A", "a@x", "5", "s"]), record(&["bbb", "aaa"]));
+        let text = format!(
+            "\n{}\0\0 \n\0{}\0justonefield\0",
+            record(&["aaa", "", "A", "a@x", "5", "s"]),
+            record(&["bbb", "aaa"])
+        );
         let commits = parse_log(&text);
         assert_eq!(commits.iter().map(|c| c.hash.as_str()).collect::<Vec<_>>(), ["aaa", "bbb"]);
         assert_eq!((commits[1].author_name.as_str(), commits[1].subject.as_str(), commits[1].author_time), ("", "", 0));

@@ -123,7 +123,10 @@ pub fn by_id(id: &str) -> &'static Variant {
 }
 
 fn fill(svg: &str, colors: &Colors) -> String {
-    svg.replace("@bg@", &colors.bg).replace("@fg@", &colors.fg).replace("@accent@", &colors.accent).replace("@second@", &colors.second)
+    svg.replace("@bg@", &colors.bg)
+        .replace("@fg@", &colors.fg)
+        .replace("@accent@", &colors.accent)
+        .replace("@second@", &colors.second)
 }
 
 impl Variant {
@@ -135,7 +138,10 @@ impl Variant {
         if let Some(own) = self.attention {
             return fill(own, colors);
         }
-        let dot = format!("    <circle cx=\"198\" cy=\"58\" r=\"40\" fill=\"{}\"/>\n    <circle cx=\"198\" cy=\"58\" r=\"30\" fill=\"{AMBER}\"/>\n</svg>\n", self.ring);
+        let dot = format!(
+            "    <circle cx=\"198\" cy=\"58\" r=\"40\" fill=\"{}\"/>\n    <circle cx=\"198\" cy=\"58\" r=\"30\" fill=\"{AMBER}\"/>\n</svg>\n",
+            self.ring
+        );
         let app = fill(self.app, colors);
         let body = app.trim_end().strip_suffix("</svg>").unwrap_or(&app).trim_end();
         fill(&format!("{body}\n{dot}"), colors)
@@ -189,7 +195,11 @@ mod tests {
         assert!(by_id("omarchy").follows_theme());
         for id in [DEFAULT, "gnome", "fedora", "bazzite", "windows", "mono"] {
             assert!(!by_id(id).follows_theme(), "{id}");
-            assert_eq!(by_id(id).app_svg(&colors()), by_id(id).app_svg(&Colors::tokyo_night()), "{id} does not depend on the theme");
+            assert_eq!(
+                by_id(id).app_svg(&colors()),
+                by_id(id).app_svg(&Colors::tokyo_night()),
+                "{id} does not depend on the theme"
+            );
         }
     }
 
@@ -201,8 +211,15 @@ mod tests {
             assert!(!variant.app_svg(&colors()).contains(AMBER), "{} has no dot without attention", variant.id);
         }
         let gnome = by_id("gnome");
-        assert!(gnome.attention_svg(&colors()).starts_with(gnome.app_svg(&colors()).trim_end().trim_end_matches("</svg>").trim_end()));
-        assert_eq!(by_id(DEFAULT).attention_svg(&colors()), include_str!("../../../../data/dev.gitatlas.GitAtlas-attention.svg"));
+        assert!(
+            gnome
+                .attention_svg(&colors())
+                .starts_with(gnome.app_svg(&colors()).trim_end().trim_end_matches("</svg>").trim_end())
+        );
+        assert_eq!(
+            by_id(DEFAULT).attention_svg(&colors()),
+            include_str!("../../../../data/dev.gitatlas.GitAtlas-attention.svg")
+        );
         // On the Omarchy picture the ring around the dot is the tile's colour, so it is part of the theme too.
         assert!(by_id("omarchy").attention_svg(&colors()).contains("r=\"40\" fill=\"#101820\""));
     }

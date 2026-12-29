@@ -4,8 +4,8 @@
 
 use adw::prelude::*;
 
-use crate::icons;
 use crate::i18n::{tr, tr_nf};
+use crate::icons;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -64,12 +64,18 @@ pub struct RemoteBar {
 
 impl RemoteBar {
     pub fn new() -> Self {
-        let (fetch, pull, push) = (Part::new(icons::FETCH, &tr("Fetch"), "win.fetch"), Part::new(icons::PULL, &tr("Pull"), "win.pull"), Part::new(icons::PUSH, &tr("Push"), "win.push"));
+        let (fetch, pull, push) = (
+            Part::new(icons::FETCH, &tr("Fetch"), "win.fetch"),
+            Part::new(icons::PULL, &tr("Pull"), "win.pull"),
+            Part::new(icons::PUSH, &tr("Push"), "win.push"),
+        );
         let root = gtk::Box::builder().css_classes(["linked"]).visible(false).build();
         for part in [&fetch, &pull, &push] {
             root.append(&part.button);
         }
-        fetch.button.set_tooltip_text(Some(&tr("Fetch every remote and drop the remote branches deleted there (Ctrl+Shift+F)")));
+        fetch.button.set_tooltip_text(Some(&tr(
+            "Fetch every remote and drop the remote branches deleted there (Ctrl+Shift+F)",
+        )));
         RemoteBar { root, fetch, pull, push }
     }
 

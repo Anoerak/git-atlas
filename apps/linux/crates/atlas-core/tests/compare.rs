@@ -2,8 +2,8 @@ mod support;
 
 use atlas_core::compare_model::{CompareMode, merge_banner};
 use atlas_core::diff_model::DiffTarget;
-use atlas_core::read_diff::read_diff;
 use atlas_core::read_compare::{read_compare, read_merge_preview};
+use atlas_core::read_diff::read_diff;
 use support::Repo;
 
 /// main: base, then "main only" (m.txt); topic: base, then two commits (t.txt, a.txt changed).
@@ -28,7 +28,10 @@ fn names(files: &[atlas_core::status::FileChange]) -> Vec<&str> {
 fn each_side_lists_the_commits_the_other_lacks_and_counts_them() {
     let repo = diverged();
     let data = read_compare(&repo.git(), "main", "topic", CompareMode::Tips).unwrap();
-    assert_eq!(data.only_in_target.iter().map(|c| c.subject.as_str()).collect::<Vec<_>>(), ["topic edit", "topic file"]);
+    assert_eq!(
+        data.only_in_target.iter().map(|c| c.subject.as_str()).collect::<Vec<_>>(),
+        ["topic edit", "topic file"]
+    );
     assert_eq!(data.only_in_base.iter().map(|c| c.subject.as_str()).collect::<Vec<_>>(), ["main only"]);
     assert_eq!((data.target_count, data.base_count), (2, 1));
     assert_eq!(data.merge_base.as_deref(), Some(repo.sh(&["rev-parse", "main~1"]).trim()));
@@ -131,7 +134,13 @@ fn the_diff_of_a_file_between_two_sides_is_read_by_hash_and_refuses_a_name() {
     assert_eq!(Some(base.as_str()), data.merge_base.as_deref());
     let file = data.files.iter().find(|file| file.path == "a.txt").unwrap().clone();
     let diff = read_diff(&git, &DiffTarget::Range { base, head, file: file.clone() }).unwrap();
-    let added: Vec<&str> = diff.hunks.iter().flat_map(|hunk| hunk.lines.iter()).filter(|line| line.text == "three").map(|line| line.text.as_str()).collect();
+    let added: Vec<&str> = diff
+        .hunks
+        .iter()
+        .flat_map(|hunk| hunk.lines.iter())
+        .filter(|line| line.text == "three")
+        .map(|line| line.text.as_str())
+        .collect();
     assert_eq!(added, ["three"]);
 
     repo.write("a.txt", "one\ntwo\nlocal\n");

@@ -101,7 +101,11 @@ pub fn graph_json(graph: &GraphData) -> String {
     });
     format!(
         "{{\"rows\":{},\"laneCount\":{},\"hasMore\":{},\"headHash\":{},\"headName\":{}}}",
-        list(rows.collect()), graph.lane_count, graph.has_more, option(&graph.head_hash), option(&graph.head_name)
+        list(rows.collect()),
+        graph.lane_count,
+        graph.has_more,
+        option(&graph.head_hash),
+        option(&graph.head_name)
     )
 }
 
@@ -125,7 +129,8 @@ fn path_text(cmds: &[PathCmd]) -> String {
             }
             PathCmd::Cubic(a, b, c, d, e, f) => {
                 x = e;
-                write!(text, "C{} {} {} {} {} {}", number(a), number(b), number(c), number(d), number(e), number(f)).unwrap();
+                write!(text, "C{} {} {} {} {} {}", number(a), number(b), number(c), number(d), number(e), number(f))
+                    .unwrap();
             }
         }
     }
@@ -136,7 +141,15 @@ fn paths(items: &[LanePath]) -> String {
     list(
         items
             .iter()
-            .map(|p| format!("{{\"d\":{},\"color\":{},\"dashed\":{},\"focus\":{}}}", quote(&path_text(&p.cmds)), p.color, p.dashed, p.lit))
+            .map(|p| {
+                format!(
+                    "{{\"d\":{},\"color\":{},\"dashed\":{},\"focus\":{}}}",
+                    quote(&path_text(&p.cmds)),
+                    p.color,
+                    p.dashed,
+                    p.lit
+                )
+            })
             .collect(),
     )
 }
@@ -144,7 +157,11 @@ fn paths(items: &[LanePath]) -> String {
 // The lanes of the first row and of the middle one stand for a branch in focus.
 pub fn focus_keys(graph: &GraphData) -> HashSet<String> {
     let rows = &graph.rows;
-    [0, rows.len() / 2].iter().filter_map(|&i| rows.get(i)).flat_map(|row| row.lane.segments.iter().map(|s| s.via.clone())).collect()
+    [0, rows.len() / 2]
+        .iter()
+        .filter_map(|&i| rows.get(i))
+        .flat_map(|row| row.lane.segments.iter().map(|s| s.via.clone()))
+        .collect()
 }
 
 pub fn paths_json(graph: &GraphData) -> String {
@@ -155,7 +172,13 @@ pub fn paths_json(graph: &GraphData) -> String {
     let rows = graph
         .rows
         .iter()
-        .map(|row| format!("{{\"plain\":{},\"focused\":{}}}", paths(&row_paths(&geometry, &row.lane, None)), paths(&row_paths(&geometry, &row.lane, Some(&focus)))))
+        .map(|row| {
+            format!(
+                "{{\"plain\":{},\"focused\":{}}}",
+                paths(&row_paths(&geometry, &row.lane, None)),
+                paths(&row_paths(&geometry, &row.lane, Some(&focus)))
+            )
+        })
         .collect();
     format!("{{\"focus\":{},\"rows\":{}}}", list(keys.into_iter().map(|k| quote(k)).collect()), list(rows))
 }
@@ -169,7 +192,9 @@ fn sorted(items: impl IntoIterator<Item = String>) -> String {
 // The commits each branch and remote branch would light up, and the base they are measured against.
 pub fn focus_json(graph: &GraphData, refs: &RefsData) -> String {
     let base = base_tip(refs).map(|(_, hash)| hash);
-    let branches = list(refs.branches.iter().map(|b| format!("{{\"name\":{},\"hash\":{}}}", quote(&b.name), quote(&b.hash))).collect());
+    let branches = list(
+        refs.branches.iter().map(|b| format!("{{\"name\":{},\"hash\":{}}}", quote(&b.name), quote(&b.hash))).collect(),
+    );
     let cases = refs
         .branches
         .iter()
@@ -177,7 +202,13 @@ pub fn focus_json(graph: &GraphData, refs: &RefsData) -> String {
         .map(|record| {
             let set = focus_set(&graph.rows, &record.hash, base, record.current);
             let keys = lane_keys_of(&set);
-            format!("{{\"tip\":{},\"current\":{},\"set\":{},\"keys\":{}}}", quote(&record.hash), record.current, sorted(set), sorted(keys))
+            format!(
+                "{{\"tip\":{},\"current\":{},\"set\":{},\"keys\":{}}}",
+                quote(&record.hash),
+                record.current,
+                sorted(set),
+                sorted(keys)
+            )
         })
         .collect();
     format!("{{\"base\":{},\"branches\":{branches},\"cases\":{}}}", base.map_or("null".into(), quote), list(cases))
@@ -199,7 +230,14 @@ fn changes(items: &[FileChange]) -> String {
                     ChangeStatus::X => "X",
                 };
                 let count = |value: Option<u32>| value.map_or("null".to_string(), |n| n.to_string());
-                format!("{{\"path\":{},\"oldPath\":{},\"status\":{},\"additions\":{},\"deletions\":{}}}", quote(&c.path), option(&c.old_path), quote(status), count(c.additions), count(c.deletions))
+                format!(
+                    "{{\"path\":{},\"oldPath\":{},\"status\":{},\"additions\":{},\"deletions\":{}}}",
+                    quote(&c.path),
+                    option(&c.old_path),
+                    quote(status),
+                    count(c.additions),
+                    count(c.deletions)
+                )
             })
             .collect(),
     )
@@ -214,7 +252,13 @@ fn rebase_json(rebase: &Option<RebaseProgress>) -> String {
     };
     format!(
         "{{\"step\":{},\"total\":{},\"branch\":{},\"onto\":{},\"stoppedHash\":{},\"stoppedSubject\":{},\"reason\":\"{reason}\",\"autostash\":{}}}",
-        p.step, p.total, option(&p.branch), quote(&p.onto), option(&p.stopped_hash), quote(&p.stopped_subject), p.autostash
+        p.step,
+        p.total,
+        option(&p.branch),
+        quote(&p.onto),
+        option(&p.stopped_hash),
+        quote(&p.stopped_subject),
+        p.autostash
     )
 }
 
@@ -222,8 +266,16 @@ pub fn status_json(status: &ParsedStatus) -> String {
     let operation = status.operation.map_or("null".to_string(), |kind| quote(kind.name()));
     format!(
         "{{\"branch\":{},\"upstream\":{},\"ahead\":{},\"behind\":{},\"headHash\":{},\"operation\":{operation},\"rebase\":{},\"staged\":{},\"changed\":{},\"untracked\":{},\"conflicted\":{}}}",
-        option(&status.branch), option(&status.upstream), status.ahead, status.behind, option(&status.head_hash), rebase_json(&status.rebase),
-        changes(&status.staged), changes(&status.changed), changes(&status.untracked), changes(&status.conflicted)
+        option(&status.branch),
+        option(&status.upstream),
+        status.ahead,
+        status.behind,
+        option(&status.head_hash),
+        rebase_json(&status.rebase),
+        changes(&status.staged),
+        changes(&status.changed),
+        changes(&status.untracked),
+        changes(&status.conflicted)
     )
 }
 
@@ -271,8 +323,17 @@ run().catch(e => { console.error(e.message.slice(0, 3000)); process.exit(1) })
 "#;
 
 /// Panics with the difference when the extension's graph rows or status differ from `ours`.
-pub fn same_as_extension(repo: &Path, filter: &GraphFilter, limit: usize, graph: &GraphData, status: &ParsedStatus, refs: &RefsData, label: &str) {
-    let work = std::env::temp_dir().join(format!("atlas-parity-{}-{}", std::process::id(), label.replace([' ', '/'], "-")));
+pub fn same_as_extension(
+    repo: &Path,
+    filter: &GraphFilter,
+    limit: usize,
+    graph: &GraphData,
+    status: &ParsedStatus,
+    refs: &RefsData,
+    label: &str,
+) {
+    let work =
+        std::env::temp_dir().join(format!("atlas-parity-{}-{}", std::process::id(), label.replace([' ', '/'], "-")));
     std::fs::create_dir_all(&work).unwrap();
     let env: Vec<(&str, &str)> = super::ENV.to_vec();
     let node = |args: &[&str]| {
@@ -290,12 +351,22 @@ pub fn same_as_extension(repo: &Path, filter: &GraphFilter, limit: usize, graph:
     };
     let dump = node(&[script().to_str().unwrap(), repo.to_str().unwrap(), &filter_json(filter), &limit.to_string()]);
     assert!(dump.status.success(), "{label}: the extension failed: {}", String::from_utf8_lossy(&dump.stderr));
-    let files = [("dump.json", String::from_utf8(dump.stdout).unwrap()), ("graph.json", graph_json(graph)), ("status.json", status_json(status)), ("paths.json", paths_json(graph)), ("focus.json", focus_json(graph, refs))];
+    let files = [
+        ("dump.json", String::from_utf8(dump.stdout).unwrap()),
+        ("graph.json", graph_json(graph)),
+        ("status.json", status_json(status)),
+        ("paths.json", paths_json(graph)),
+        ("focus.json", focus_json(graph, refs)),
+    ];
     for (name, text) in &files {
         std::fs::write(work.join(name), text).unwrap();
     }
     let compare = node(&[
-        "-e", COMPARE, work.join("dump.json").to_str().unwrap(), work.join("graph.json").to_str().unwrap(), work.join("status.json").to_str().unwrap(),
+        "-e",
+        COMPARE,
+        work.join("dump.json").to_str().unwrap(),
+        work.join("graph.json").to_str().unwrap(),
+        work.join("status.json").to_str().unwrap(),
         work.join("paths.json").to_str().unwrap(),
         work.join("focus.json").to_str().unwrap(),
     ]);

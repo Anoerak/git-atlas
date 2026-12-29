@@ -69,11 +69,16 @@ impl Transport for SoupTransport {
             let _watch = Watch::start(cancel, &cancellable);
             session.send_and_read(&message, Some(&cancellable))
         };
-        let body = body.map_err(|error| if error.matches(gio::IOErrorEnum::Cancelled) { TransportError::Cancelled } else { failed(error.message()) })?;
+        let body = body.map_err(|error| {
+            if error.matches(gio::IOErrorEnum::Cancelled) { TransportError::Cancelled } else { failed(error.message()) }
+        })?;
         let mut headers = Headers::new();
         if let Some(received) = message.response_headers() {
             received.foreach(|name, value| {
-                headers.entry(name.to_ascii_lowercase()).and_modify(|joined| *joined = format!("{joined}, {value}")).or_insert_with(|| value.to_string());
+                headers
+                    .entry(name.to_ascii_lowercase())
+                    .and_modify(|joined| *joined = format!("{joined}, {value}"))
+                    .or_insert_with(|| value.to_string());
             });
         }
         Ok(Response { status: message.status().into_glib() as u16, headers, body: body.to_vec() })
@@ -97,7 +102,16 @@ mod tests {
     use super::*;
 
     fn get(url: &str) -> Request {
-        Request { method: "GET".into(), url: url.into(), headers: vec![("Authorization".into(), "bearer t".into()), ("User-Agent".into(), "git-atlas-linux".into()), ("If-None-Match".into(), "\"v1\"".into())], body: None }
+        Request {
+            method: "GET".into(),
+            url: url.into(),
+            headers: vec![
+                ("Authorization".into(), "bearer t".into()),
+                ("User-Agent".into(), "git-atlas-linux".into()),
+                ("If-None-Match".into(), "\"v1\"".into()),
+            ],
+            body: None,
+        }
     }
 
     // One canned answer per connection. What the server read of each request (its head and its body) comes back from `join`.
@@ -122,7 +136,12 @@ mod tests {
                     head.push(byte[0]);
                 }
                 let text = String::from_utf8_lossy(&head).into_owned();
-                let length = text.lines().find_map(|line| line.to_lowercase().strip_prefix("content-length:").and_then(|n| n.trim().parse::<usize>().ok())).unwrap_or(0);
+                let length = text
+                    .lines()
+                    .find_map(|line| {
+                        line.to_lowercase().strip_prefix("content-length:").and_then(|n| n.trim().parse::<usize>().ok())
+                    })
+                    .unwrap_or(0);
                 let mut body = vec![0u8; length];
                 let _ = socket.read_exact(&mut body);
                 seen.push(format!("{text}{}", String::from_utf8_lossy(&body)));
@@ -137,7 +156,9 @@ mod tests {
     fn a_request_goes_out_as_given_and_the_answer_comes_back_with_lower_case_header_names() {
         let answer = b"HTTP/1.1 200 OK\r\nETag: \"v2\"\r\nLink: <http://x/n?page=2>; rel=\"next\"\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]".to_vec();
         let (port, server) = serve(vec![answer]);
-        let response = SoupTransport.send(&get(&format!("http://127.0.0.1:{port}/notifications?all=true")), &CancelToken::new()).unwrap();
+        let response = SoupTransport
+            .send(&get(&format!("http://127.0.0.1:{port}/notifications?all=true")), &CancelToken::new())
+            .unwrap();
         assert_eq!(response.status, 200);
         assert_eq!(response.body, b"[]");
         assert_eq!(response.headers["etag"], "\"v2\"");
@@ -151,7 +172,8 @@ mod tests {
 
     #[test]
     fn a_body_goes_out_with_its_content_type() {
-        let (port, server) = serve(vec![b"HTTP/1.1 205 Reset Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()]);
+        let (port, server) =
+            serve(vec![b"HTTP/1.1 205 Reset Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()]);
         let request = Request {
             method: "PUT".into(),
             url: format!("http://127.0.0.1:{port}/notifications"),
@@ -205,7 +227,10 @@ mod tests {
             stopper.cancel();
         });
         let started = Instant::now();
-        assert_eq!(SoupTransport.send(&get(&format!("http://127.0.0.1:{port}/")), &cancel), Err(TransportError::Cancelled));
+        assert_eq!(
+            SoupTransport.send(&get(&format!("http://127.0.0.1:{port}/")), &cancel),
+            Err(TransportError::Cancelled)
+        );
         assert!(started.elapsed() < Duration::from_secs(2), "took {:?}", started.elapsed());
         silent.join().unwrap();
     }
@@ -224,7 +249,8 @@ mod tests {
 
     // The macOS app's stand-in for the GitHub API (node, read only): invented data on loopback, one made-up token.
     fn mock() -> Option<Mock> {
-        let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../apps/macos/tools/mock-github.mts");
+        let script =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../apps/macos/tools/mock-github.mts");
         if !script.exists() || !Command::new("node").arg("--version").output().is_ok_and(|out| out.status.success()) {
             eprintln!("skipped: needs node and the macOS tools");
             return None;
@@ -237,13 +263,17 @@ mod tests {
             .spawn()
             .expect("node starts");
         let mut line = String::new();
-        BufReader::new(child.stdout.take().expect("piped")).read_line(&mut line).expect("the server says where it listens");
+        BufReader::new(child.stdout.take().expect("piped"))
+            .read_line(&mut line)
+            .expect("the server says where it listens");
         let base = line.split_whitespace().nth(1).expect("an address").to_string();
         Some(Mock { child, base })
     }
 
     fn client(mock: &Mock, token: &'static str) -> Client {
-        Client::new(Endpoints::new("github.com", Some(&mock.base)), Box::new(SoupTransport), move || Some(token.to_string()))
+        Client::new(Endpoints::new("github.com", Some(&mock.base)), Box::new(SoupTransport), move || {
+            Some(token.to_string())
+        })
     }
 
     #[test]
@@ -260,10 +290,24 @@ mod tests {
         assert_eq!((result.mine.len(), result.review.len()), (4, 3), "the board has four of mine and three to review");
         assert!(result.mine.iter().all(|pr| pr.url.starts_with("https://github.com/lumen-labs/")));
         let rate_limiter = result.mine.iter().find(|pr| pr.number == 421).unwrap();
-        assert_eq!((rate_limiter.checks, rate_limiter.review, rate_limiter.has_pending_review_requests), (ChecksState::Pending, ReviewState::Required, true));
+        assert_eq!(
+            (rate_limiter.checks, rate_limiter.review, rate_limiter.has_pending_review_requests),
+            (ChecksState::Pending, ReviewState::Required, true)
+        );
         assert_eq!(rate_limiter.check_counts, Some(CheckCounts { passed: 2, failed: 0, pending: 3 }));
-        assert!(result.mine.iter().any(|pr| pr.number == 421 && pr.repo == "lumen-labs/harbor-api" && pr.author == "mira-k"));
-        assert!(result.mine.iter().filter(|pr| !pr.author_is_bot).all(|pr| pr.author_avatar.as_deref().is_some_and(|url| url.starts_with(&mock.base))));
+        assert!(
+            result
+                .mine
+                .iter()
+                .any(|pr| pr.number == 421 && pr.repo == "lumen-labs/harbor-api" && pr.author == "mira-k")
+        );
+        assert!(
+            result
+                .mine
+                .iter()
+                .filter(|pr| !pr.author_is_bot)
+                .all(|pr| pr.author_avatar.as_deref().is_some_and(|url| url.starts_with(&mock.base)))
+        );
 
         assert_eq!(check_token(&client(&mock, "wrong")).unwrap_err(), GitHubError::Rejected);
     }
@@ -274,14 +318,22 @@ mod tests {
         use atlas_github::pull_detail::{CheckStatus, Lifecycle};
         let Some(mock) = mock() else { return };
         let signed_in = client(&mock, "mock-token");
-        let open = fetch_pull_request_detail(&signed_in, "lumen-labs/harbor-api", 421).unwrap().expect("the board has it");
-        assert_eq!((open.lifecycle, open.changed_files, open.files.len(), open.requested_reviewers.len(), open.checks.len()), (Lifecycle::Open, 14, 14, 2, 5));
+        let open =
+            fetch_pull_request_detail(&signed_in, "lumen-labs/harbor-api", 421).unwrap().expect("the board has it");
+        assert_eq!(
+            (open.lifecycle, open.changed_files, open.files.len(), open.requested_reviewers.len(), open.checks.len()),
+            (Lifecycle::Open, 14, 14, 2, 5)
+        );
         assert_eq!(open.checks.iter().filter(|check| check.status == CheckStatus::Passed).count(), 2);
         assert!(!open.branch.is_empty() && open.base == "main", "{} -> {}", open.branch, open.base);
-        let merged = fetch_pull_request_detail(&signed_in, "lumen-labs/harbor-api", 418).unwrap().expect("the board has it");
+        let merged =
+            fetch_pull_request_detail(&signed_in, "lumen-labs/harbor-api", 418).unwrap().expect("the board has it");
         assert_eq!((merged.lifecycle, merged.files.len()), (Lifecycle::Merged, 9));
         assert_eq!(fetch_pull_request_detail(&signed_in, "lumen-labs/harbor-api", 99999).unwrap(), None);
-        assert_eq!(fetch_pull_request_detail(&client(&mock, "wrong"), "lumen-labs/harbor-api", 421).unwrap_err(), GitHubError::Rejected);
+        assert_eq!(
+            fetch_pull_request_detail(&client(&mock, "wrong"), "lumen-labs/harbor-api", 421).unwrap_err(),
+            GitHubError::Rejected
+        );
     }
 
     #[test]
@@ -291,18 +343,29 @@ mod tests {
         use atlas_github::pull_conversation::ReviewVerdict;
         let Some(mock) = mock() else { return };
         let signed_in = client(&mock, "mock-token");
-        let open = fetch_pull_conversation(&signed_in, "lumen-labs/harbor-api", 421).unwrap().expect("the board has it");
-        assert_eq!((open.comments.len(), open.reviews.len(), open.threads.len(), open.commit_count, open.labels.len()), (3, 2, 2, 9, 3));
+        let open =
+            fetch_pull_conversation(&signed_in, "lumen-labs/harbor-api", 421).unwrap().expect("the board has it");
+        assert_eq!(
+            (open.comments.len(), open.reviews.len(), open.threads.len(), open.commit_count, open.labels.len()),
+            (3, 2, 2, 9, 3)
+        );
         assert!(open.description_html.contains("<h2>What</h2>") && open.description_html.contains("task-list-item"));
         assert_eq!(open.reviews[0].verdict, ReviewVerdict::ChangesRequested);
-        assert_eq!((open.threads[0].path.as_str(), open.threads[0].line, open.threads[1].is_resolved), ("src/rate-limit/limiter.ts", Some(14), true));
+        assert_eq!(
+            (open.threads[0].path.as_str(), open.threads[0].line, open.threads[1].is_resolved),
+            ("src/rate-limit/limiter.ts", Some(14), true)
+        );
         assert!(open.threads[0].comments[0].diff_hunk.starts_with("@@"));
         assert_eq!(open.comments[1].association, "Owner");
         assert_eq!(timeline(&open).iter().filter(|entry| matches!(entry, Entry::Thread(_))).count(), 2);
-        let plain = fetch_pull_conversation(&signed_in, "lumen-labs/copper-ui", 231).unwrap().expect("the board has it");
+        let plain =
+            fetch_pull_conversation(&signed_in, "lumen-labs/copper-ui", 231).unwrap().expect("the board has it");
         assert_eq!((plain.comments.len(), plain.merge_status.as_str()), (0, "CLEAN"));
         assert_eq!(fetch_pull_conversation(&signed_in, "lumen-labs/harbor-api", 99999).unwrap(), None);
-        assert_eq!(fetch_pull_conversation(&client(&mock, "wrong"), "lumen-labs/harbor-api", 421).unwrap_err(), GitHubError::Rejected);
+        assert_eq!(
+            fetch_pull_conversation(&client(&mock, "wrong"), "lumen-labs/harbor-api", 421).unwrap_err(),
+            GitHubError::Rejected
+        );
     }
 
     #[test]
@@ -312,20 +375,28 @@ mod tests {
         use atlas_github::fetch_pull_file_patches::fetch_pull_file_patches;
         let Some(mock) = mock() else { return };
         let signed_in = client(&mock, "mock-token");
-        let files = fetch_pull_file_patches(&signed_in, "lumen-labs/harbor-api", 421).unwrap().expect("the board has it");
+        let files =
+            fetch_pull_file_patches(&signed_in, "lumen-labs/harbor-api", 421).unwrap().expect("the board has it");
         assert_eq!(files.len(), 14);
         let limiter = files.iter().find(|file| file.path == "src/rate-limit/limiter.ts").unwrap();
         let diff = limiter.diff();
         assert_eq!((diff.additions, diff.deletions, diff.hunks.len()), (6, 2, 1));
-        assert!(diff.hunks[0].header.starts_with("@@ -10,8 +10,12 @@") && diff.hunks[0].lines.iter().any(|line| line.kind == DiffLineKind::Removed));
+        assert!(
+            diff.hunks[0].header.starts_with("@@ -10,8 +10,12 @@")
+                && diff.hunks[0].lines.iter().any(|line| line.kind == DiffLineKind::Removed)
+        );
         let moved = files.iter().find(|file| file.path == "scripts/seed-quotas.ts").unwrap();
         assert_eq!((moved.status, moved.old_path.as_deref()), (ChangeStatus::R, Some("scripts/seed.ts")));
         let bare = files.iter().find(|file| file.path == "package.json").unwrap();
         assert!(bare.patch.is_none() && bare.diff().note.unwrap().starts_with("GitHub does not send the diff"));
-        let plain = fetch_pull_file_patches(&signed_in, "lumen-labs/copper-ui", 231).unwrap().expect("the board has it");
+        let plain =
+            fetch_pull_file_patches(&signed_in, "lumen-labs/copper-ui", 231).unwrap().expect("the board has it");
         assert_eq!(plain.len(), 3);
         assert_eq!(fetch_pull_file_patches(&signed_in, "lumen-labs/harbor-api", 99999).unwrap(), None);
-        assert_eq!(fetch_pull_file_patches(&client(&mock, "wrong"), "lumen-labs/harbor-api", 421).unwrap_err(), GitHubError::Rejected);
+        assert_eq!(
+            fetch_pull_file_patches(&client(&mock, "wrong"), "lumen-labs/harbor-api", 421).unwrap_err(),
+            GitHubError::Rejected
+        );
     }
 
     #[test]
@@ -333,21 +404,34 @@ mod tests {
         use atlas_github::fetch_notifications::{Poll, mark_done, mark_read, mute_thread, poll_notifications};
         let Some(mock) = mock() else { return };
         let signed_in = client(&mock, "mock-token");
-        let Poll::Updated { items, etag, interval } = poll_notifications(&signed_in, None).unwrap() else { panic!("the first read has a list") };
+        let Poll::Updated { items, etag, interval } = poll_notifications(&signed_in, None).unwrap() else {
+            panic!("the first read has a list")
+        };
         assert_eq!((items.len(), items.iter().filter(|item| item.unread).count(), interval), (7, 4, 60.0));
         let first = items.iter().find(|item| item.id == "1001").unwrap();
-        assert_eq!((first.reason.as_str(), first.number, first.web_url.as_str()), ("review_requested", Some(231), "https://github.com/lumen-labs/copper-ui/pull/231"));
+        assert_eq!(
+            (first.reason.as_str(), first.number, first.web_url.as_str()),
+            ("review_requested", Some(231), "https://github.com/lumen-labs/copper-ui/pull/231")
+        );
         let etag = etag.expect("the stand-in sends an ETag");
-        assert_eq!(poll_notifications(&signed_in, Some(&etag)).unwrap(), Poll::Unchanged { interval: 60.0 }, "nothing changed, so GitHub answers 304");
+        assert_eq!(
+            poll_notifications(&signed_in, Some(&etag)).unwrap(),
+            Poll::Unchanged { interval: 60.0 },
+            "nothing changed, so GitHub answers 304"
+        );
 
         mark_read(&signed_in, "1001").unwrap();
-        let Poll::Updated { items, etag: changed, .. } = poll_notifications(&signed_in, Some(&etag)).unwrap() else { panic!("a thread was read, so the list is new") };
+        let Poll::Updated { items, etag: changed, .. } = poll_notifications(&signed_in, Some(&etag)).unwrap() else {
+            panic!("a thread was read, so the list is new")
+        };
         assert!(!items.iter().find(|item| item.id == "1001").unwrap().unread);
         assert_ne!(changed.as_deref(), Some(etag.as_str()));
 
         mute_thread(&signed_in, "1002").unwrap();
         mark_done(&signed_in, "1002").unwrap();
-        let Poll::Updated { items, .. } = poll_notifications(&signed_in, changed.as_deref()).unwrap() else { panic!("a thread is gone") };
+        let Poll::Updated { items, .. } = poll_notifications(&signed_in, changed.as_deref()).unwrap() else {
+            panic!("a thread is gone")
+        };
         assert_eq!(items.len(), 6);
         assert!(items.iter().all(|item| item.id != "1002"));
         assert_eq!(poll_notifications(&client(&mock, "wrong"), None).unwrap_err(), GitHubError::Rejected);

@@ -151,8 +151,22 @@ const ANSI: [(&str, &str); 12] = [
 ];
 
 const ANSI_NAMES: [&str; 16] = [
-    "background", "red", "green", "yellow", "blue", "magenta", "cyan", "foreground", "muted", "bright_red", "bright_green", "bright_yellow",
-    "bright_blue", "bright_magenta", "bright_cyan", "bright_foreground",
+    "background",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "foreground",
+    "muted",
+    "bright_red",
+    "bright_green",
+    "bright_yellow",
+    "bright_blue",
+    "bright_magenta",
+    "bright_cyan",
+    "bright_foreground",
 ];
 
 fn resolve(raw: HashMap<String, String>, light_marker: bool) -> HashMap<String, String> {
@@ -212,7 +226,8 @@ fn resolve(raw: HashMap<String, String>, light_marker: bool) -> HashMap<String, 
     c.alias("mode", "theme_type");
     if c.get("mode").is_empty() {
         let background = c.get("background").to_string();
-        let light = light_marker || Rgb::parse(&background).is_some_and(|rgb| rgb.0 as u32 + rgb.1 as u32 + rgb.2 as u32 > 382);
+        let light =
+            light_marker || Rgb::parse(&background).is_some_and(|rgb| rgb.0 as u32 + rgb.1 as u32 + rgb.2 as u32 > 382);
         c.set("mode", if light { "light" } else { "dark" }.to_string());
     }
     c.set("theme_type", c.get("mode").to_string());
@@ -261,7 +276,8 @@ mod tests {
 
     #[test]
     fn a_theme_with_only_ansi_names_resolves_through_them() {
-        let ansi: String = (0..16).map(|n| format!("color{n} = \"#{:02x}{:02x}{:02x}\"\n", n * 10, n * 3, 255 - n * 10)).collect();
+        let ansi: String =
+            (0..16).map(|n| format!("color{n} = \"#{:02x}{:02x}{:02x}\"\n", n * 10, n * 3, 255 - n * 10)).collect();
         let palette = Palette::parse(&ansi, false);
         assert_eq!(palette.color("background"), Some(Rgb(0, 0, 255)));
         assert_eq!(palette.color("red"), palette.color("color1"));
@@ -278,7 +294,10 @@ mod tests {
         assert!(!short.dark, "a light background is a light theme");
         assert!(Palette::parse("background = \"#202020\"\n", false).dark);
         assert!(!Palette::parse("background = \"#202020\"\n", true).dark, "light.mode beside the file");
-        assert!(!Palette::parse("mode = \"light\"\nbackground = \"#000000\"\n", false).dark, "mode wins over luminance");
+        assert!(
+            !Palette::parse("mode = \"light\"\nbackground = \"#000000\"\n", false).dark,
+            "mode wins over luminance"
+        );
         assert!(!Palette::parse("theme_type = \"light\"\nbackground = \"#000000\"\n", false).dark);
     }
 
@@ -312,8 +331,15 @@ mod tests {
         }
         let scratch = std::env::temp_dir().join(format!("atlas-theme-{}", std::process::id()));
         std::fs::create_dir_all(&scratch).unwrap();
-        let ansi: String = (0..16).map(|n| format!("color{n} = \"#{:02x}{:02x}{:02x}\"\n", n * 10, n * 3, 255 - n * 10)).collect();
-        let samples = [("ansi.toml", ansi), ("short.toml", "bg = \"#fafafa\"\nfg = \"#111111\"\ndark_bg = \"#eeeeee\"\nred = \"#aa0000\"\n".to_string())];
+        let ansi: String =
+            (0..16).map(|n| format!("color{n} = \"#{:02x}{:02x}{:02x}\"\n", n * 10, n * 3, 255 - n * 10)).collect();
+        let samples = [
+            ("ansi.toml", ansi),
+            (
+                "short.toml",
+                "bg = \"#fafafa\"\nfg = \"#111111\"\ndark_bg = \"#eeeeee\"\nred = \"#aa0000\"\n".to_string(),
+            ),
+        ];
         let mut files: Vec<std::path::PathBuf> = Vec::new();
         for (name, text) in samples {
             std::fs::write(scratch.join(name), text).unwrap();
@@ -338,7 +364,8 @@ mod tests {
                 .collect();
             let marker = file.parent().unwrap().join("light.mode").exists();
             let palette = Palette::parse(&std::fs::read_to_string(file).unwrap(), marker);
-            let got: HashMap<String, String> = palette.values().iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| (k.clone(), v.clone())).collect();
+            let got: HashMap<String, String> =
+                palette.values().iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| (k.clone(), v.clone())).collect();
             assert_eq!(got, expected, "{}", file.display());
         }
         eprintln!("compared {} files", files.len());

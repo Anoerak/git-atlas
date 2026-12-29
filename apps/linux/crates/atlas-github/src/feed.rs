@@ -198,7 +198,11 @@ impl Repo {
         put(&mut map, "step", self.step);
         put(&mut map, "total", self.total);
         put(&mut map, "prNumber", self.pr_number);
-        put(&mut map, "prChecks", self.pr_checks.map(|c| json!({ "passed": c.passed, "failed": c.failed, "pending": c.pending })));
+        put(
+            &mut map,
+            "prChecks",
+            self.pr_checks.map(|c| json!({ "passed": c.passed, "failed": c.failed, "pending": c.pending })),
+        );
         put(&mut map, "prReview", self.pr_review.map(ReviewState::as_str));
         Value::Object(map)
     }

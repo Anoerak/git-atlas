@@ -14,19 +14,17 @@ fn english() -> RunOptions {
 pub fn reference_of(git: &Git, hash: &str) -> Result<String, ActionError> {
     let format = format!("--format={STASH_FORMAT}");
     let listed = git.run(&["stash", "list", &format])?;
-    parse_stashes(&listed)
-        .into_iter()
-        .find(|stash| stash.hash == hash)
-        .map(|stash| stash.reference)
-        .ok_or_else(|| ActionError::refused("That stash is not in the list any more: it was applied or dropped meanwhile."))
+    parse_stashes(&listed).into_iter().find(|stash| stash.hash == hash).map(|stash| stash.reference).ok_or_else(|| {
+        ActionError::refused("That stash is not in the list any more: it was applied or dropped meanwhile.")
+    })
 }
 
 fn restore(git: &Git, verb: &str, hash: &str) -> Result<(), ActionError> {
     let reference = reference_of(git, hash)?;
     match explain_local_changes(|| git.run_with(&["stash", verb, &reference], english()).map(drop)) {
-        Err(ActionError::Git(error)) if is_conflict(&error) => {
-            Err(ActionError::refused("Applying the stash stopped on conflicts. Resolve them in the Changes page; the stash is still in the list."))
-        }
+        Err(ActionError::Git(error)) if is_conflict(&error) => Err(ActionError::refused(
+            "Applying the stash stopped on conflicts. Resolve them in the Changes page; the stash is still in the list.",
+        )),
         other => other,
     }
 }

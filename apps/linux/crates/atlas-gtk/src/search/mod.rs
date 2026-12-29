@@ -7,16 +7,18 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use atlas_core::search_model::{DateRange, SearchHit, SearchMode, SearchQuery, SearchResult, describe_search, describe_search_foot};
+use atlas_core::search_model::{
+    DateRange, SearchHit, SearchMode, SearchQuery, SearchResult, describe_search, describe_search_foot,
+};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
 use crate::cursor::Cursor;
 use crate::graph::MAX_WIDTH;
+use crate::i18n::tr;
 use crate::menu::{self, Item, Sections};
 use crate::panels::focus_first_row;
 use crate::splice::splice_store;
-use crate::i18n::tr;
 
 type Ask = RefCell<Option<Box<dyn Fn(SearchQuery)>>>;
 type Reveal = RefCell<Option<Box<dyn Fn(String)>>>;
@@ -62,7 +64,11 @@ fn icon_label(text: &str, tip: &str) -> gtk::ToggleButton {
 
 impl SearchPage {
     pub fn new() -> Self {
-        let text = gtk::SearchEntry::builder().hexpand(true).placeholder_text(tr("Search the whole history")).search_delay(0).build();
+        let text = gtk::SearchEntry::builder()
+            .hexpand(true)
+            .placeholder_text(tr("Search the whole history"))
+            .search_delay(0)
+            .build();
         let modes_box = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         let mut modes = Vec::new();
         let mut first: Option<gtk::ToggleButton> = None;
@@ -82,10 +88,23 @@ impl SearchPage {
         let switches = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         switches.append(&case);
         switches.append(&regex);
-        let author = gtk::Entry::builder().placeholder_text(tr("Author")).width_chars(14).hexpand(true).tooltip_text(tr("Only commits by this author")).build();
-        let path = gtk::Entry::builder().placeholder_text(tr("Path")).width_chars(14).hexpand(true).tooltip_text(tr("Only commits that touched this path")).build();
+        let author = gtk::Entry::builder()
+            .placeholder_text(tr("Author"))
+            .width_chars(14)
+            .hexpand(true)
+            .tooltip_text(tr("Only commits by this author"))
+            .build();
+        let path = gtk::Entry::builder()
+            .placeholder_text(tr("Path"))
+            .width_chars(14)
+            .hexpand(true)
+            .tooltip_text(tr("Only commits that touched this path"))
+            .build();
         let labels: Vec<String> = DateRange::ALL.iter().map(|range| tr(range.label())).collect();
-        let range = gtk::DropDown::builder().model(&gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>())).tooltip_text(tr("Only commits from this time")).build();
+        let range = gtk::DropDown::builder()
+            .model(&gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>()))
+            .tooltip_text(tr("Only commits from this time"))
+            .build();
 
         let top = gtk::Box::builder().spacing(8).build();
         top.append(&text);
@@ -96,26 +115,55 @@ impl SearchPage {
             options.append(part);
         }
         options.append(&range);
-        let bar = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).margin_start(14).margin_end(14).margin_top(10).margin_bottom(6).build();
+        let bar = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(8)
+            .margin_start(14)
+            .margin_end(14)
+            .margin_top(10)
+            .margin_bottom(6)
+            .build();
         bar.append(&top);
         bar.append(&options);
-        let line = gtk::Label::builder().xalign(0.0).wrap(true).margin_start(14).margin_end(14).margin_bottom(6).css_classes(["dim-label"]).build();
+        let line = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .margin_start(14)
+            .margin_end(14)
+            .margin_bottom(6)
+            .css_classes(["dim-label"])
+            .build();
 
         let store = gtk::gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
         let factory = gtk::SignalListItemFactory::new();
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
         list.add_css_class("changes-list");
-        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
-        let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&scroller).build();
+        let scroller =
+            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let clamp = adw::Clamp::builder()
+            .unit(adw::LengthUnit::Px)
+            .maximum_size(MAX_WIDTH)
+            .tightening_threshold(MAX_WIDTH)
+            .child(&scroller)
+            .build();
         let message = adw::StatusPage::builder().icon_name("system-search-symbolic").build();
         let stack = gtk::Stack::builder().vexpand(true).build();
         stack.add_named(&clamp, Some("list"));
         stack.add_named(&message, Some("message"));
-        let foot = gtk::Label::builder().xalign(0.0).wrap(true).margin_start(14).margin_end(14).margin_top(6).margin_bottom(6).css_classes(["dim-label"]).build();
+        let foot = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .margin_start(14)
+            .margin_end(14)
+            .margin_top(6)
+            .margin_bottom(6)
+            .css_classes(["dim-label"])
+            .build();
 
         let widget = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        for part in [bar.upcast::<gtk::Widget>(), line.clone().upcast(), stack.clone().upcast(), foot.clone().upcast()] {
+        for part in [bar.upcast::<gtk::Widget>(), line.clone().upcast(), stack.clone().upcast(), foot.clone().upcast()]
+        {
             widget.append(&part);
         }
         let page = SearchPage(Rc::new(Inner {
@@ -181,7 +229,9 @@ impl SearchPage {
         });
         inner.cursor.watch(&inner.selection, {
             let weak = weak.clone();
-            move |position| weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).map(|hit| hit.hash.clone()))
+            move |position| {
+                weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).map(|hit| hit.hash.clone()))
+            }
         });
         menu::on_menu_key(&inner.list, {
             let page = self.clone();
@@ -277,7 +327,8 @@ impl SearchPage {
 
     fn query(&self) -> SearchQuery {
         let inner = &self.0;
-        let mode = inner.modes.iter().find(|(_, button)| button.is_active()).map_or(SearchMode::Message, |(mode, _)| *mode);
+        let mode =
+            inner.modes.iter().find(|(_, button)| button.is_active()).map_or(SearchMode::Message, |(mode, _)| *mode);
         let some = |entry: &gtk::Entry| Some(entry.text().trim().to_string()).filter(|text| !text.is_empty());
         SearchQuery {
             text: inner.text.text().to_string(),
@@ -353,14 +404,20 @@ impl SearchPage {
         let inner = &self.0;
         let result = inner.result.borrow().clone();
         let loaded = inner.loaded.get();
-        let hits = result.as_ref().map(|(_, result)| result.hits.clone()).filter(|hits| !hits.is_empty() && result.as_ref().is_some_and(|(_, found)| found.error.is_none())).unwrap_or_default();
+        let hits = result
+            .as_ref()
+            .map(|(_, result)| result.hits.clone())
+            .filter(|hits| !hits.is_empty() && result.as_ref().is_some_and(|(_, found)| found.error.is_none()))
+            .unwrap_or_default();
         inner.line.set_label(&describe_search(result.as_ref().map(|(_, found)| found), loaded, inner.busy.get()));
         inner.foot.set_label(&describe_search_foot(result.as_ref().map(|(_, found)| found)));
         inner.foot.set_visible(!hits.is_empty());
         if hits.is_empty() {
             let query = self.query();
             let (title, text) = match &result {
-                _ if query.text.trim().is_empty() => (tr("Search the whole history").to_string(), tr(query.mode.note())),
+                _ if query.text.trim().is_empty() => {
+                    (tr("Search the whole history").to_string(), tr(query.mode.note()))
+                }
                 None => (tr("Searching...").to_string(), tr("Looking through the whole history.").to_string()),
                 Some((_, found)) => match &found.error {
                     Some(error) => (tr("This search cannot run").to_string(), error.clone()),

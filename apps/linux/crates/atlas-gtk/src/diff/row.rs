@@ -28,7 +28,13 @@ fn sign(kind: DiffLineKind) -> &'static str {
 }
 
 fn number(value: Option<u32>, width: i32) -> gtk::Label {
-    gtk::Label::builder().label(value.map(|n| n.to_string()).unwrap_or_default()).width_request(width).xalign(1.0).yalign(0.0).css_classes(["diff-number", "monospace"]).build()
+    gtk::Label::builder()
+        .label(value.map(|n| n.to_string()).unwrap_or_default())
+        .width_request(width)
+        .xalign(1.0)
+        .yalign(0.0)
+        .css_classes(["diff-number", "monospace"])
+        .build()
 }
 
 fn text(line: &DiffLine) -> gtk::Label {
@@ -49,7 +55,14 @@ fn inline(line: &DiffLine) -> gtk::Box {
     let row = gtk::Box::builder().css_classes(["diff-line", class(line.kind)]).build();
     row.append(&number(line.old_number, INLINE_NUMBER));
     row.append(&number(line.new_number, INLINE_NUMBER));
-    row.append(&gtk::Label::builder().label(sign(line.kind)).width_request(18).yalign(0.0).css_classes(["diff-sign", "monospace"]).build());
+    row.append(
+        &gtk::Label::builder()
+            .label(sign(line.kind))
+            .width_request(18)
+            .yalign(0.0)
+            .css_classes(["diff-sign", "monospace"])
+            .build(),
+    );
     row.append(&text(line));
     row
 }
@@ -75,7 +88,13 @@ fn half(line: Option<&DiffLine>, right: bool) -> gtk::Box {
 pub fn build(entry: &Entry) -> gtk::Widget {
     match entry {
         Entry::Hunk(header) => {
-            let label = gtk::Label::builder().label(header).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["diff-hunk", "monospace"]).build();
+            let label = gtk::Label::builder()
+                .label(header)
+                .xalign(0.0)
+                .hexpand(true)
+                .ellipsize(gtk::pango::EllipsizeMode::End)
+                .css_classes(["diff-hunk", "monospace"])
+                .build();
             label.upcast()
         }
         Entry::Line(line) => inline(line).upcast(),
@@ -85,6 +104,11 @@ pub fn build(entry: &Entry) -> gtk::Widget {
             row.append(&half(pair.right.as_ref(), true));
             row.upcast()
         }
-        Entry::Truncated => gtk::Label::builder().label(tr("The file has more lines than the panel shows.")).xalign(0.0).css_classes(["diff-hunk"]).build().upcast(),
+        Entry::Truncated => gtk::Label::builder()
+            .label(tr("The file has more lines than the panel shows."))
+            .xalign(0.0)
+            .css_classes(["diff-hunk"])
+            .build()
+            .upcast(),
     }
 }

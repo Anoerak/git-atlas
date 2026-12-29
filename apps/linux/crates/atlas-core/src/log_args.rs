@@ -21,8 +21,7 @@ pub(crate) fn revision_args(filter: &GraphFilter) -> Vec<String> {
 
 /// Asks for one commit more than `limit` so the caller can tell whether more history exists.
 pub fn build_log_args(filter: &GraphFilter, limit: usize) -> Vec<String> {
-    let mut args: Vec<String> =
-        ["log", "-z", "--no-color", "--date-order"].iter().map(|arg| arg.to_string()).collect();
+    let mut args: Vec<String> = ["log", "-z", "--no-color", "--date-order"].iter().map(|arg| arg.to_string()).collect();
     args.push(format!("--max-count={}", limit + 1));
     args.push(format!("--format={LOG_FORMAT}"));
     if filter.first_parent {

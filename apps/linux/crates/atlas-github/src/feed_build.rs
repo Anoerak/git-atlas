@@ -95,7 +95,12 @@ pub fn make_feed(input: &FeedInput) -> Feed {
         failing: mine.iter().filter(|pr| pr.checks == ChecksState::Failure).count(),
         changes_requested: mine.iter().filter(|pr| pr.review == ReviewState::ChangesRequested).count(),
     };
-    let pulls = review.iter().map(|pr| pull(pr, "review")).chain(mine.iter().map(|pr| pull(pr, "mine"))).take(MAX_PULLS).collect();
+    let pulls = review
+        .iter()
+        .map(|pr| pull(pr, "review"))
+        .chain(mine.iter().map(|pr| pull(pr, "mine")))
+        .take(MAX_PULLS)
+        .collect();
 
     let mut unread: Vec<&Notification> = input.inbox.iter().filter(|item| item.unread).collect();
     let inbox = Inbox {
@@ -168,8 +173,12 @@ fn letter(status: ChangeStatus) -> char {
 
 /// Conflicted first, then staged, changed and untracked, as the Changes list shows them, up to the cap.
 fn files(status: &ParsedStatus) -> Vec<RepoFile> {
-    let groups: [(&'static str, &[FileChange]); 4] =
-        [("conflicted", &status.conflicted), ("staged", &status.staged), ("changed", &status.changed), ("untracked", &status.untracked)];
+    let groups: [(&'static str, &[FileChange]); 4] = [
+        ("conflicted", &status.conflicted),
+        ("staged", &status.staged),
+        ("changed", &status.changed),
+        ("untracked", &status.untracked),
+    ];
     groups
         .into_iter()
         .flat_map(|(group, list)| {
@@ -192,10 +201,15 @@ fn repo_name(slug: &str) -> &str {
 
 fn repo_entry(input: &RepoInput, mine: &[&PullRequest]) -> Repo {
     let status = input.status;
-    let branch = status.and_then(|status| status.branch.clone().or_else(|| status.rebase.as_ref().and_then(|rebase| rebase.branch.clone())));
+    let branch = status.and_then(|status| {
+        status.branch.clone().or_else(|| status.rebase.as_ref().and_then(|rebase| rebase.branch.clone()))
+    });
     // The pull request of this branch in this repository, if one of mine is open.
-    let linked = branch.as_deref().and_then(|branch| mine.iter().find(|pr| pr.branch == branch && repo_name(&pr.repo) == input.name));
-    let rows: Vec<_> = input.graph.map_or_else(Vec::new, |graph| graph.rows.iter().filter(|row| row.hash != WIP_HASH).collect());
+    let linked = branch
+        .as_deref()
+        .and_then(|branch| mine.iter().find(|pr| pr.branch == branch && repo_name(&pr.repo) == input.name));
+    let rows: Vec<_> =
+        input.graph.map_or_else(Vec::new, |graph| graph.rows.iter().filter(|row| row.hash != WIP_HASH).collect());
     let head_hash = input.graph.and_then(|graph| graph.head_hash.as_deref());
     let head = rows.iter().find(|row| Some(row.hash.as_str()) == head_hash).or(rows.first());
     let count = |files: fn(&ParsedStatus) -> usize| status.map_or(0, files);
@@ -213,7 +227,8 @@ fn repo_entry(input: &RepoInput, mine: &[&PullRequest]) -> Repo {
         operation: status.and_then(|status| status.operation).map(|kind| kind.name()),
         step: status.and_then(|status| status.rebase.as_ref()).map(|rebase| rebase.step),
         total: status.and_then(|status| status.rebase.as_ref()).map(|rebase| rebase.total),
-        conflicts: status.map_or_else(Vec::new, |status| status.conflicted.iter().map(|file| file.path.clone()).collect()),
+        conflicts: status
+            .map_or_else(Vec::new, |status| status.conflicted.iter().map(|file| file.path.clone()).collect()),
         files: status.map_or_else(Vec::new, files),
         commits: rows
             .iter()

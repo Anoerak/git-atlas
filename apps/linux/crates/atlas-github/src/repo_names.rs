@@ -2,7 +2,8 @@ use std::collections::{HashMap, HashSet};
 
 /// A repository name, `owner/name`, against a pattern where `*` matches within one path segment, so `acme/*` never crosses the slash.
 pub fn matches_repo_pattern(slug: &str, pattern: &str) -> bool {
-    let (slug, pattern): (Vec<char>, Vec<char>) = (slug.to_lowercase().chars().collect(), pattern.trim().to_lowercase().chars().collect());
+    let (slug, pattern): (Vec<char>, Vec<char>) =
+        (slug.to_lowercase().chars().collect(), pattern.trim().to_lowercase().chars().collect());
     wildcard(&pattern, &slug)
 }
 
@@ -13,7 +14,9 @@ fn wildcard(pattern: &[char], text: &[char]) -> bool {
             let reach = text.iter().position(|c| *c == '/').unwrap_or(text.len());
             (0..=reach).any(|skip| wildcard(rest, &text[skip..]))
         }
-        Some((expected, rest)) => text.split_first().is_some_and(|(found, tail)| found == expected && wildcard(rest, tail)),
+        Some((expected, rest)) => {
+            text.split_first().is_some_and(|(found, tail)| found == expected && wildcard(rest, tail))
+        }
     }
 }
 
@@ -31,7 +34,12 @@ pub fn repo_labels(repos: &[String]) -> HashMap<String, String> {
     for repo in &unique {
         *count.entry(short(repo).to_lowercase()).or_default() += 1;
     }
-    unique.into_iter().map(|repo| (repo.clone(), if count[&short(repo).to_lowercase()] > 1 { repo.clone() } else { short(repo).to_string() })).collect()
+    unique
+        .into_iter()
+        .map(|repo| {
+            (repo.clone(), if count[&short(repo).to_lowercase()] > 1 { repo.clone() } else { short(repo).to_string() })
+        })
+        .collect()
 }
 
 /// A repository on a host, as a remote address names it.
@@ -55,12 +63,15 @@ fn name_chars(text: &str) -> bool {
 // A dot is required, so that a drive path such as C:/repo never reads as a host.
 fn host_chars(text: &str) -> bool {
     let labels: Vec<&str> = text.split('.').collect();
-    labels.len() > 1 && labels.iter().all(|label| !label.is_empty() && label.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
+    labels.len() > 1
+        && labels.iter().all(|label| !label.is_empty() && label.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
 }
 
 fn without_user(text: &str) -> &str {
     match text.split_once('@') {
-        Some((user, rest)) if !user.is_empty() && !user.contains(char::is_whitespace) && !user.contains(['/', ':']) => rest,
+        Some((user, rest)) if !user.is_empty() && !user.contains(char::is_whitespace) && !user.contains(['/', ':']) => {
+            rest
+        }
         _ => text,
     }
 }

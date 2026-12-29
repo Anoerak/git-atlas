@@ -30,7 +30,8 @@ impl Pace {
     }
 
     pub fn quick(&self, now: i64) -> bool {
-        self.pushed.is_some_and(|at| now - at < AFTER_PUSH) || self.pending_since.is_some_and(|at| now - at < PENDING_LIMIT)
+        self.pushed.is_some_and(|at| now - at < AFTER_PUSH)
+            || self.pending_since.is_some_and(|at| now - at < PENDING_LIMIT)
     }
 
     /// The wait before the next read. A read that failed waits the whole interval, so that a refusal is not asked again every 20 seconds.
@@ -56,7 +57,11 @@ mod tests {
         assert_eq!(pace.interval(300, 1_010, false), 20);
         pace.seen(1, 1_500);
         assert_eq!(pace.interval(300, 1_510, false), 20, "still running, still counted from the first sight");
-        assert_eq!(pace.interval(300, 1_000 + PENDING_LIMIT, false), 300, "a check that never ends stops using the quota");
+        assert_eq!(
+            pace.interval(300, 1_000 + PENDING_LIMIT, false),
+            300,
+            "a check that never ends stops using the quota"
+        );
         pace.seen(0, 1_600);
         assert_eq!(pace.interval(300, 1_610, false), 300);
         pace.seen(1, 5_000);

@@ -15,7 +15,8 @@ pub fn parse_log_with_body(output: &str) -> Vec<CommitWithBody> {
             let record = record.strip_prefix('\n').unwrap_or(record);
             let fields: Vec<&str> = record.split(FIELD).collect();
             let base = to_record(&fields[..fields.len().min(6)])?;
-            let body = if fields.len() > 6 { fields[6..].join(&FIELD.to_string()).trim().to_string() } else { String::new() };
+            let body =
+                if fields.len() > 6 { fields[6..].join(&FIELD.to_string()).trim().to_string() } else { String::new() };
             Some(CommitWithBody { record: base, body })
         })
         .collect()
@@ -28,9 +29,16 @@ mod tests {
     #[test]
     fn a_record_carries_its_body_whole_even_when_the_body_holds_the_separator() {
         let line = |parts: &[&str]| parts.join(&FIELD.to_string());
-        let output = [line(&["aaa", "", "Ada", "a@x", "5", "Subject", "First.\n\nSecond.\n"]), line(&["bbb", "aaa", "Bob", "b@x", "6", "Next", "left", "right"])].join("\0");
+        let output = [
+            line(&["aaa", "", "Ada", "a@x", "5", "Subject", "First.\n\nSecond.\n"]),
+            line(&["bbb", "aaa", "Bob", "b@x", "6", "Next", "left", "right"]),
+        ]
+        .join("\0");
         let commits = parse_log_with_body(&output);
-        assert_eq!((commits.len(), commits[0].record.subject.as_str(), commits[0].body.as_str()), (2, "Subject", "First.\n\nSecond."));
+        assert_eq!(
+            (commits.len(), commits[0].record.subject.as_str(), commits[0].body.as_str()),
+            (2, "Subject", "First.\n\nSecond.")
+        );
         assert_eq!(commits[1].body, format!("left{FIELD}right"));
         assert_eq!(commits[1].record.parents, ["aaa"]);
         assert!(parse_log_with_body("").is_empty() && parse_log_with_body("\0\n\0").is_empty());

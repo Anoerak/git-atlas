@@ -10,8 +10,8 @@ use atlas_github::{Client, GitHubError};
 use gtk::{gio, glib};
 
 use crate::github::{self, State};
-use crate::poll::{due, now_secs};
 use crate::i18n::{tr, tr_f};
+use crate::poll::{due, now_secs};
 
 type Listener = Rc<dyn Fn()>;
 
@@ -86,7 +86,11 @@ fn key(repo: &str, number: i64) -> String {
 /// Drops the reads past `keep`, oldest first. The one just read stays, and so does one that is being read.
 fn trim<T>(slots: &mut HashMap<String, Slot<T>>, keep: usize, newest: &str) {
     while slots.values().filter(|slot| slot.value.is_some()).count() > keep.max(1) {
-        let oldest = slots.iter().filter(|(key, slot)| key.as_str() != newest && slot.value.is_some() && !slot.loading).min_by_key(|(_, slot)| slot.tried).map(|(key, _)| key.clone());
+        let oldest = slots
+            .iter()
+            .filter(|(key, slot)| key.as_str() != newest && slot.value.is_some() && !slot.loading)
+            .min_by_key(|(_, slot)| slot.tried)
+            .map(|(key, _)| key.clone());
         match oldest {
             Some(key) => {
                 slots.remove(&key);
@@ -116,7 +120,12 @@ impl<T: Send + 'static> Cache<T> {
     }
 
     pub fn known(&self, repo: &str, number: i64) -> Known<T> {
-        self.0.slots.borrow().get(&key(repo, number)).map(|slot| Known { value: slot.value.clone(), error: slot.error.clone() }).unwrap_or_default()
+        self.0
+            .slots
+            .borrow()
+            .get(&key(repo, number))
+            .map(|slot| Known { value: slot.value.clone(), error: slot.error.clone() })
+            .unwrap_or_default()
     }
 
     pub fn connect(&self, listener: impl Fn() + 'static) -> u64 {
@@ -150,7 +159,8 @@ impl<T: Send + 'static> Cache<T> {
             slot.tried = Some(now_secs());
         }
         self.notify();
-        let (this, cancel, repo, fetch) = (self.clone(), self.0.cancel.borrow().clone(), repo.to_string(), self.0.config.fetch);
+        let (this, cancel, repo, fetch) =
+            (self.clone(), self.0.cancel.borrow().clone(), repo.to_string(), self.0.config.fetch);
         glib::spawn_future_local(async move {
             let job = gio::spawn_blocking({
                 let cancel = cancel.clone();
@@ -172,7 +182,12 @@ impl<T: Send + 'static> Cache<T> {
         }
     }
 
-    fn finish(&self, cancel: &CancelToken, key: &str, done: Result<Result<Option<T>, GitHubError>, Box<dyn std::any::Any + Send>>) {
+    fn finish(
+        &self,
+        cancel: &CancelToken,
+        key: &str,
+        done: Result<Result<Option<T>, GitHubError>, Box<dyn std::any::Any + Send>>,
+    ) {
         // Signed out while it was reading: what came back belongs to nobody.
         if cancel.is_cancelled() {
             return;
@@ -221,7 +236,12 @@ mod tests {
     use super::*;
 
     fn slots(reads: &[(&str, Option<i64>, bool)]) -> HashMap<String, Slot<u8>> {
-        reads.iter().map(|(key, tried, loading)| (key.to_string(), Slot { value: Some(Rc::new(0)), error: None, tried: *tried, loading: *loading })).collect()
+        reads
+            .iter()
+            .map(|(key, tried, loading)| {
+                (key.to_string(), Slot { value: Some(Rc::new(0)), error: None, tried: *tried, loading: *loading })
+            })
+            .collect()
     }
 
     fn left(slots: &HashMap<String, Slot<u8>>) -> Vec<String> {
@@ -232,7 +252,8 @@ mod tests {
 
     #[test]
     fn the_oldest_reads_go_first_and_the_new_one_stays() {
-        let mut held = slots(&[("a", Some(1), false), ("b", Some(2), false), ("c", Some(3), false), ("new", Some(4), false)]);
+        let mut held =
+            slots(&[("a", Some(1), false), ("b", Some(2), false), ("c", Some(3), false), ("new", Some(4), false)]);
         trim(&mut held, 2, "new");
         assert_eq!(left(&held), ["c", "new"]);
         trim(&mut held, 2, "new");

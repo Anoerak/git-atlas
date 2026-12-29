@@ -7,8 +7,8 @@ use std::rc::Rc;
 use atlas_core::compare_model::{CompareMode, MergeBanner};
 use gtk::prelude::*;
 
-use crate::settings::FileView;
 use crate::i18n::{n_, tr};
+use crate::settings::FileView;
 
 /// What the person picked. A side with no ref is None.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,8 +32,13 @@ const NONE: &str = n_("Choose a ref");
 impl Picker {
     fn new(title: &str) -> Self {
         let names = gtk::StringList::new(&[&tr(NONE)]);
-        let widget = gtk::DropDown::builder().model(&names).enable_search(true).hexpand(true).tooltip_text(tr(title)).build();
-        widget.set_expression(Some(gtk::PropertyExpression::new(gtk::StringObject::static_type(), None::<gtk::Expression>, "string")));
+        let widget =
+            gtk::DropDown::builder().model(&names).enable_search(true).hexpand(true).tooltip_text(tr(title)).build();
+        widget.set_expression(Some(gtk::PropertyExpression::new(
+            gtk::StringObject::static_type(),
+            None::<gtk::Expression>,
+            "string",
+        )));
         Self { widget, names }
     }
 
@@ -51,10 +56,12 @@ impl Picker {
     /// Selects `name`, adding it when it is not listed.
     fn select(&self, name: Option<&str>) {
         let Some(name) = name else { return self.widget.set_selected(0) };
-        let at = (1..self.names.n_items()).find(|at| self.names.string(*at).is_some_and(|known| known == name)).unwrap_or_else(|| {
-            self.names.append(name);
-            self.names.n_items() - 1
-        });
+        let at = (1..self.names.n_items())
+            .find(|at| self.names.string(*at).is_some_and(|known| known == name))
+            .unwrap_or_else(|| {
+                self.names.append(name);
+                self.names.n_items() - 1
+            });
         self.widget.set_selected(at);
     }
 
@@ -101,17 +108,35 @@ fn label(text: &str) -> gtk::Label {
 
 impl Header {
     pub fn new(view: FileView, on_view: impl Fn(FileView) + 'static) -> Rc<Self> {
-        let (base, target) = (Picker::new(n_("The base: what the other ref is compared with")), Picker::new(n_("The ref that is compared with the base")));
-        let swap = gtk::Button::builder().icon_name(crate::icons::COMPARE).tooltip_text(tr("Swap the two refs")).css_classes(["flat"]).sensitive(false).build();
+        let (base, target) = (
+            Picker::new(n_("The base: what the other ref is compared with")),
+            Picker::new(n_("The ref that is compared with the base")),
+        );
+        let swap = gtk::Button::builder()
+            .icon_name(crate::icons::COMPARE)
+            .tooltip_text(tr("Swap the two refs"))
+            .css_classes(["flat"])
+            .sensitive(false)
+            .build();
         let refs = gtk::Box::builder().spacing(8).build();
-        for part in [label(n_("Base")).upcast::<gtk::Widget>(), base.widget.clone().upcast(), swap.clone().upcast(), label(n_("Compare")).upcast(), target.widget.clone().upcast()] {
+        for part in [
+            label(n_("Base")).upcast::<gtk::Widget>(),
+            base.widget.clone().upcast(),
+            swap.clone().upcast(),
+            label(n_("Compare")).upcast(),
+            target.widget.clone().upcast(),
+        ] {
             refs.append(&part);
         }
         let modes_box = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         let mut modes = Vec::new();
         let mut first: Option<gtk::ToggleButton> = None;
         for mode in CompareMode::ALL {
-            let button = gtk::ToggleButton::builder().label(tr(mode.label())).tooltip_text(tr(mode.note())).active(mode == CompareMode::Tips).build();
+            let button = gtk::ToggleButton::builder()
+                .label(tr(mode.label()))
+                .tooltip_text(tr(mode.note()))
+                .active(mode == CompareMode::Tips)
+                .build();
             if let Some(first) = &first {
                 button.set_group(Some(first));
             } else {
@@ -144,11 +169,34 @@ impl Header {
         banner.append(&banner_icon);
         banner.append(&lines);
 
-        let widget = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).margin_start(14).margin_end(14).margin_top(10).margin_bottom(10).build();
+        let widget = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(8)
+            .margin_start(14)
+            .margin_end(14)
+            .margin_top(10)
+            .margin_bottom(10)
+            .build();
         for part in [refs.upcast::<gtk::Widget>(), options.upcast(), banner.clone().upcast()] {
             widget.append(&part);
         }
-        let header = Rc::new(Self { widget, base, target, swap, modes, spinner, tree, list, banner, banner_icon, banner_title, banner_text, banner_files, quiet: Cell::new(false), changed: Rc::default() });
+        let header = Rc::new(Self {
+            widget,
+            base,
+            target,
+            swap,
+            modes,
+            spinner,
+            tree,
+            list,
+            banner,
+            banner_icon,
+            banner_title,
+            banner_text,
+            banner_files,
+            quiet: Cell::new(false),
+            changed: Rc::default(),
+        });
         header.wire(on_view);
         header
     }
@@ -214,7 +262,8 @@ impl Header {
     }
 
     pub fn choice(&self) -> Choice {
-        let mode = self.modes.iter().find(|(_, button)| button.is_active()).map_or(CompareMode::Tips, |(mode, _)| *mode);
+        let mode =
+            self.modes.iter().find(|(_, button)| button.is_active()).map_or(CompareMode::Tips, |(mode, _)| *mode);
         Choice { base: self.base.selected(), target: self.target.selected(), mode }
     }
 
@@ -256,7 +305,11 @@ impl Header {
 
     pub fn set_banner(&self, banner: Option<&MergeBanner>, conflicts: &[String]) {
         let Some(banner) = banner else { return self.banner.set_visible(false) };
-        self.banner_icon.set_icon_name(Some(if banner.warns { "dialog-warning-symbolic" } else { "emblem-ok-symbolic" }));
+        self.banner_icon.set_icon_name(Some(if banner.warns {
+            "dialog-warning-symbolic"
+        } else {
+            "emblem-ok-symbolic"
+        }));
         self.banner_title.set_label(&banner.title);
         self.banner_text.set_label(&banner.text);
         self.banner_files.set_label(&conflicts.join("\n"));

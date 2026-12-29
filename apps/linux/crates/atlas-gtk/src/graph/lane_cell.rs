@@ -44,7 +44,11 @@ mod imp {
     impl WidgetImpl for LaneCell {
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
             let geometry = LaneGeometry::default();
-            let size = if orientation == gtk::Orientation::Horizontal { geometry.width(self.lane_count.get()) } else { geometry.row_height };
+            let size = if orientation == gtk::Orientation::Horizontal {
+                geometry.width(self.lane_count.get())
+            } else {
+                geometry.row_height
+            };
             let size = size.ceil() as i32;
             (size, size, -1, -1)
         }
@@ -53,7 +57,15 @@ mod imp {
             let lane = self.lane.borrow();
             let Some(lane) = lane.as_ref() else { return };
             let focus = self.focus.borrow();
-            draw(snapshot, lane, self.wip.get(), self.bare.get(), focus.as_deref().map(|focus| &focus.lanes), self.faded.get(), &graph_colors::current());
+            draw(
+                snapshot,
+                lane,
+                self.wip.get(),
+                self.bare.get(),
+                focus.as_deref().map(|focus| &focus.lanes),
+                self.faded.get(),
+                &graph_colors::current(),
+            );
         }
     }
 }
@@ -141,7 +153,15 @@ fn lane_color(colors: &GraphColors, index: i32, alpha: f32) -> gtk::gdk::RGBA {
     }
 }
 
-fn draw(snapshot: &gtk::Snapshot, lane: &RowLane, wip: bool, bare: bool, focus: Option<&HashSet<String>>, faded: bool, colors: &GraphColors) {
+fn draw(
+    snapshot: &gtk::Snapshot,
+    lane: &RowLane,
+    wip: bool,
+    bare: bool,
+    focus: Option<&HashSet<String>>,
+    faded: bool,
+    colors: &GraphColors,
+) {
     let geometry = LaneGeometry::default();
     for LanePath { cmds, color, dashed, lit } in row_paths(&geometry, lane, focus) {
         let dash: &[f32] = if dashed { &[3.0, 3.0] } else { &[] };
@@ -156,11 +176,23 @@ fn draw(snapshot: &gtk::Snapshot, lane: &RowLane, wip: bool, bare: bool, focus: 
     let background = rgba(colors.background, 1.0);
     if wip {
         snapshot.append_fill(&circle(x, y, NODE_RADIUS), gsk::FillRule::Winding, &background);
-        snapshot.append_stroke(&circle(x, y, NODE_RADIUS), &stroke(LINE_WIDTH, &[2.4, 2.0]), &rgba(colors.foreground, 0.5 * node_alpha));
+        snapshot.append_stroke(
+            &circle(x, y, NODE_RADIUS),
+            &stroke(LINE_WIDTH, &[2.4, 2.0]),
+            &rgba(colors.foreground, 0.5 * node_alpha),
+        );
     } else if lane.merge {
         snapshot.append_fill(&circle(x, y, MERGE_RADIUS), gsk::FillRule::Winding, &background);
-        snapshot.append_stroke(&circle(x, y, MERGE_RADIUS), &stroke(2.2, &[]), &lane_color(colors, lane.color, node_alpha));
+        snapshot.append_stroke(
+            &circle(x, y, MERGE_RADIUS),
+            &stroke(2.2, &[]),
+            &lane_color(colors, lane.color, node_alpha),
+        );
     } else {
-        snapshot.append_fill(&circle(x, y, NODE_RADIUS), gsk::FillRule::Winding, &lane_color(colors, lane.color, node_alpha));
+        snapshot.append_fill(
+            &circle(x, y, NODE_RADIUS),
+            gsk::FillRule::Winding,
+            &lane_color(colors, lane.color, node_alpha),
+        );
     }
 }
