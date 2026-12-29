@@ -139,6 +139,14 @@ mod imp {
         // The app icon variant and the look, by id; empty is the first of each (see `icon_variants` and `looks`).
         #[property(name = "app-icon", get, set = Self::set_app_icon, explicit_notify)]
         pub app_icon: RefCell<String>,
+        // The language of the window, read once at the start (`i18n::init`): a change needs a restart.
+        #[property(get, set = Self::set_language, explicit_notify)]
+        pub language: RefCell<String>,
+        // When the app looks for a newer package (`never`, `tell`, `download`) and whether the builds of main count.
+        #[property(name = "updates-check", get, set = Self::set_updates_check, explicit_notify)]
+        pub updates_check: RefCell<String>,
+        #[property(name = "updates-edge", get, set, explicit_notify)]
+        pub updates_edge: Cell<bool>,
         #[property(get, set = Self::set_look, explicit_notify)]
         pub look: RefCell<String>,
         // Seconds between two asks for the pull requests; one of PULLS_REFRESH.
@@ -194,6 +202,9 @@ mod imp {
                 github_host: RefCell::default(),
                 github_client_id: RefCell::default(),
                 app_icon: RefCell::default(),
+                language: RefCell::default(),
+                updates_check: RefCell::new(defaults.updates_check.clone()),
+                updates_edge: Cell::new(defaults.updates_edge),
                 look: RefCell::default(),
                 pulls_refresh: Cell::new(defaults.pulls_refresh),
                 inbox_refresh: Cell::new(defaults.inbox_refresh),
@@ -222,6 +233,24 @@ mod imp {
             if *self.github_host.borrow() != value {
                 self.github_host.replace(value);
                 self.obj().notify("github-host");
+            }
+        }
+
+        fn set_updates_check(&self, value: String) {
+            let value = value.trim().to_string();
+            let value = if crate::updates::check_known(&value) { value } else { "never".to_string() };
+            if *self.updates_check.borrow() != value {
+                self.updates_check.replace(value);
+                self.obj().notify("updates-check");
+            }
+        }
+
+        fn set_language(&self, value: String) {
+            let value = value.trim().to_string();
+            let value = if value.is_empty() || crate::i18n::language_known(&value) { value } else { String::new() };
+            if *self.language.borrow() != value {
+                self.language.replace(value);
+                self.obj().notify("language");
             }
         }
 
@@ -428,6 +457,11 @@ thread_local! {
     static SHARED: Settings = Settings::open(&file::path());
 }
 
+/// The language chosen in Settings, read from the file before the application starts; empty for the system's.
+pub fn saved_language() -> String {
+    file::read(&file::path()).language
+}
+
 /// The settings of this process, read from the user's config folder the first time they are asked for.
 pub fn shared() -> Settings {
     SHARED.with(Settings::clone)
@@ -500,6 +534,9 @@ impl Settings {
         settings.set_github_host(prefs.github_host);
         settings.set_github_client_id(prefs.github_client_id);
         settings.set_app_icon(prefs.app_icon);
+        settings.set_language(prefs.language);
+        settings.set_updates_check(prefs.updates_check);
+        settings.set_updates_edge(prefs.updates_edge);
         settings.set_look(prefs.look);
         settings.set_pulls_refresh(prefs.pulls_refresh);
         settings.set_inbox_refresh(prefs.inbox_refresh);
@@ -562,6 +599,9 @@ impl Settings {
             github_host: self.github_host(),
             github_client_id: self.github_client_id(),
             app_icon: self.app_icon(),
+            language: self.language(),
+            updates_check: self.updates_check(),
+            updates_edge: self.updates_edge(),
             look: self.look(),
             pulls_refresh: self.pulls_refresh(),
             inbox_refresh: self.inbox_refresh(),
@@ -860,6 +900,25 @@ mod tests {
         settings.set_guide_seen(true);
         settings.save().expect("saved");
         assert!(Settings::open(&path).guide_seen());
+        let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
+    }
+
+    #[test]
+    fn the_language_starts_as_the_systems_is_remembered_refuses_a_stranger_and_leaves_no_key_when_empty_again() {
+        let path = scratch("language");
+        let settings = Settings::open(&path);
+        assert_eq!(settings.language(), "", "the language of the system until one is chosen");
+        settings.set_language("xx");
+        assert_eq!(settings.language(), "", "a language without a catalog is no choice");
+        settings.set_language(" de ");
+        settings.save().expect("saved");
+        assert!(std::fs::read_to_string(&path).expect("the file").contains("language=de"));
+        assert_eq!(Settings::open(&path).language(), "de");
+        std::fs::write(&path, "[general]\nlanguage=klingon\n").expect("seeded");
+        assert_eq!(Settings::open(&path).language(), "", "a stranger in the file is the system's language");
+        settings.set_language("");
+        settings.save().expect("saved");
+        assert!(!std::fs::read_to_string(&path).expect("the file").contains("language"));
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 

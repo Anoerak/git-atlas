@@ -53,6 +53,7 @@ pub mod time;
 pub mod token_info;
 pub mod token_store;
 pub mod transport;
+pub mod updates;
 
 pub use client::Client;
 pub use endpoints::Endpoints;

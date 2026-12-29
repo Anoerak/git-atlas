@@ -96,7 +96,15 @@ pub fn restart(ctx: &Ctx, exe: &Path) {
     }
 }
 
-/// The action `app.restart`: for the banner's button, and for the install script and the shell to call.
+/// The program that runs now, replaced or not: the file that stands in its place after an install, else the one it was started from.
+fn running_exe() -> Option<PathBuf> {
+    let link = Path::new("/proc/self/exe");
+    replacement(link)
+        .or_else(|| std::fs::read_link(link).ok().filter(|path| !path.to_string_lossy().ends_with(DELETED)))
+}
+
+/// The actions `app.restart`, for the banner's button and for the install script and the shell to call, and `app.restart-now`, for a
+/// setting that is read at the start (the language) and so needs the program to start again, replaced or not.
 pub fn register(ctx: &Ctx) {
     let restart_now = gtk::gio::ActionEntry::builder("restart")
         .activate({
@@ -107,7 +115,16 @@ pub fn register(ctx: &Ctx) {
             }
         })
         .build();
-    ctx.app.add_action_entries([restart_now]);
+    let again = gtk::gio::ActionEntry::builder("restart-now")
+        .activate({
+            let ctx = ctx.clone();
+            move |_: &adw::Application, _, _| match running_exe() {
+                Some(exe) => restart(&ctx, &exe),
+                None => eprintln!("git-atlas: the program that runs is gone, so it cannot start again by itself"),
+            }
+        })
+        .build();
+    ctx.app.add_action_entries([restart_now, again]);
 }
 
 /// Looks every few seconds, from half a minute after the start. A debug build looks only when asked to, so that a rebuild never

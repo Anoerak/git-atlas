@@ -3,9 +3,65 @@
 use adw::prelude::*;
 
 use crate::autostart;
-use crate::i18n::{n_, tr, tr_f};
+use crate::i18n::{LANGUAGES, n_, tr, tr_f};
 use crate::settings::Settings;
-use crate::settings::rows::{Persist, switch};
+use crate::settings::rows::{Persist, choice, switch};
+
+// The first choice is the language of the system; the others are `LANGUAGES`, in that order.
+fn language_index(code: &str) -> u32 {
+    LANGUAGES.iter().position(|(known, _)| *known == code).map_or(0, |at| at as u32 + 1)
+}
+
+fn language_code(index: u32) -> &'static str {
+    index.checked_sub(1).and_then(|at| LANGUAGES.get(at as usize)).map_or("", |(code, _)| code)
+}
+
+const LANGUAGE_HINT: &str =
+    n_("The window, its dialogs, the tray and the notices. The widgets on the bar follow the language of the desktop.");
+
+// The language is read when the program starts, so a change waits for a restart; the group says so and its row offers it. The hint is
+// the group's description, not the row's subtitle: a long subtitle would squeeze the name of the language down to a few letters.
+fn language_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder().title(tr("Language")).description(tr(LANGUAGE_HINT)).build();
+    let mut words = vec![n_("System default")];
+    words.extend(LANGUAGES.iter().map(|(_, name)| *name));
+    let row = choice(
+        n_("Display language"),
+        "",
+        &words,
+        language_index(&settings.language()),
+        {
+            let s = settings.clone();
+            move |index| s.set_language(language_code(index).to_string())
+        },
+        persist,
+    );
+    let button = gtk::Button::builder()
+        .label(tr("Restart"))
+        .valign(gtk::Align::Center)
+        .visible(false)
+        .action_name("app.restart-now")
+        .css_classes(["suggested-action"])
+        .build();
+    row.add_suffix(&button);
+    let started_with = row.selected();
+    row.connect_selected_notify({
+        let group = group.downgrade();
+        move |row| {
+            let changed = row.selected() != started_with;
+            button.set_visible(changed);
+            if let Some(group) = group.upgrade() {
+                group.set_description(Some(&if changed {
+                    tr("Restart Git Atlas to use the new language.")
+                } else {
+                    tr(LANGUAGE_HINT)
+                }));
+            }
+        }
+    });
+    group.add(&row);
+    group
+}
 
 fn pictures_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title(tr("Pictures")).build();
@@ -105,8 +161,10 @@ fn guide_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup 
 
 pub fn page(settings: &Settings, persist: &Persist) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::new();
+    page.add(&language_group(settings, persist));
     page.add(&pictures_group(settings, persist));
     page.add(&background_group(settings, persist));
+    page.add(&super::updates_group::group(settings, persist));
     page.add(&guide_group(settings, persist));
     page
 }

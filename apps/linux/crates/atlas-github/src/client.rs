@@ -110,7 +110,7 @@ impl Client {
         self.now() + wait.ceil() as i64
     }
 
-    fn request(
+    pub(crate) fn request(
         &self,
         url: &str,
         method: &str,
@@ -130,10 +130,10 @@ impl Client {
         if body.is_some() {
             headers.push(("Content-Type".to_string(), "application/json".to_string()));
         }
-        Ok(Request { method: method.to_string(), url: url.to_string(), headers, body })
+        Ok(Request { method: method.to_string(), url: url.to_string(), headers, body, no_redirect: false })
     }
 
-    fn send(&self, request: &Request) -> Result<Response, GitHubError> {
+    pub(crate) fn send(&self, request: &Request) -> Result<Response, GitHubError> {
         if self.cancel.is_cancelled() {
             return Err(GitHubError::Cancelled);
         }
@@ -143,7 +143,7 @@ impl Client {
         })
     }
 
-    fn failure(&self, result: &Response) -> GitHubError {
+    pub(crate) fn failure(&self, result: &Response) -> GitHubError {
         let text = String::from_utf8_lossy(&result.body);
         match result.status {
             401 => GitHubError::Rejected,

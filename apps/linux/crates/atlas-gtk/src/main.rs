@@ -50,6 +50,7 @@ mod status_line;
 mod style;
 mod theme;
 mod tray;
+mod updates;
 mod welcome;
 mod window;
 
@@ -115,9 +116,21 @@ fn main() -> gtk::glib::ExitCode {
         &tr("Start without a window and keep running"),
         None,
     );
+    app.add_main_option(
+        "version",
+        glib::Char::from(0u8),
+        glib::OptionFlags::NONE,
+        glib::OptionArg::None,
+        &tr("Print the version and exit"),
+        None,
+    );
     app.connect_handle_local_options({
         let hold = hold.clone();
         move |app, options| {
+            if options.contains("version") {
+                println!("{}", updates::version_line(&updates::running()));
+                return ControlFlow::Break(ExitCode::SUCCESS);
+            }
             if !options.contains("background") {
                 return ControlFlow::Continue(());
             }
@@ -203,6 +216,7 @@ fn main() -> gtk::glib::ExitCode {
             feed::start(app);
             tray::start(app);
             restart::watch(&ctx);
+            updates::start(app);
             github::session().restore();
             shortcuts::register(app);
             hold.follow();

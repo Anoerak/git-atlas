@@ -138,6 +138,7 @@ impl Ui {
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         view.add_top_bar(&crate::restart::banner());
+        view.add_top_bar(&crate::updates::banner());
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&view));
         let window = adw::ApplicationWindow::builder()

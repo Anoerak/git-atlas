@@ -10,7 +10,11 @@
 //   MOCK_LOCKED_HEAD=1                        a merge that names the head is told the head moved
 //   MOCK_PROJECTS=noscope                     the projects are refused the way a token without the project scope is refused
 //   MOCK_TRACE=1                              prints each request (method, path, whether a token came) on stdout
+//   MOCK_UPDATES=none|badsum|nosum|oversize   the releases of the updates: none newer, a wrong checksum, no checksum, a file longer than it says
+//                                             (the default is a newer edge build and a newer stable one; the files are fetched from another
+//                                             host name, and /__mock/downloads says which request carried a token)
 import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 
@@ -91,6 +95,29 @@ let created = 0
 const replies = new Map<string, Json[]>()
 const pulls = new Map<string, Pull>()
 const writes: { method: string; path: string; body: unknown }[] = []
+const downloads: { path: string; token: boolean }[] = []
+const PACKAGES: Record<string, string> = {
+  '1': 'git-atlas-0.2.0-1.50-aarch64.pkg.tar.zst',
+  '2': 'git-atlas-0.2.0-1.50-x86_64.pkg.tar.zst',
+  '3': 'git-atlas-0.2.0-1.50.fc45.x86_64.rpm',
+  '4': 'git-atlas-0.2.0-1.50.fc45.aarch64.rpm',
+  '5': 'git-atlas-0.2.0-1.fc45.src.rpm',
+}
+const packageBytes = (id: string) => Buffer.from(`fake package ${id}\n`.repeat(300))
+const checksum = (id: string) => createHash('sha256').update(packageBytes(id)).digest('hex')
+const releasesBody = (origin: string) => {
+  const mode = process.env.MOCK_UPDATES ?? ''
+  const assets = Object.entries(PACKAGES).map(([id, name]) => ({
+    name, url: `${origin}/repos/Anoerak/git-atlas/releases/assets/${id}`,
+    size: mode === 'oversize' ? packageBytes(id).length - 5 : packageBytes(id).length,
+    ...(mode === 'nosum' ? {} : { digest: `sha256:${mode === 'badsum' ? '0'.repeat(64) : checksum(id)}` }),
+  }))
+  if (mode === 'none') return []
+  return [
+    { tag_name: 'linux-edge', draft: false, prerelease: true, html_url: 'https://github.com/Anoerak/git-atlas/releases/tag/linux-edge', assets },
+    { tag_name: 'macos-v9.9.9', draft: false, prerelease: false, html_url: 'https://github.com/Anoerak/git-atlas/releases/tag/macos-v9.9.9', assets: [] },
+  ]
+}
 const pullOf = (key: string): Pull => {
   let pull = pulls.get(key)
   if (!pull) pulls.set(key, (pull = { reviewers: ['priya-n'], assignees: ['priya-n'], comments: [], autoMerge: null, reviews: [] }))
