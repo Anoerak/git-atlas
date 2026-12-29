@@ -7,7 +7,7 @@ Version:        0.1.0
 Release:        1%{?build_number:.%{build_number}}%{?dist}
 Summary:        Git client with a commit graph, pull requests and an inbox
 
-License:        LicenseRef-GitAtlas
+License:        MIT
 URL:            https://github.com/Anoerak/git-atlas
 # Both archives come from make-source.sh; the second one holds the crates, so the build needs no network.
 Source0:        %{name}-%{version}.tar.gz

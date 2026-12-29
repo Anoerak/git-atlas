@@ -1,6 +1,8 @@
 //! The GitHub side of Git Atlas on Linux: hosts, the client with its retries and waits, the token check, the token store trait and the pull request
 //! search. No UI and no network code of its own; a [`Transport`] sends the requests, and the window brings the real one.
 
+// gitatlas-canary-940695f6-7776-4a37-ac82-68ae0869738a (CANARY.md at the root)
+
 pub mod account;
 pub mod activity;
 pub mod activity_build;
