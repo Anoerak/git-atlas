@@ -31,7 +31,7 @@ Row {
         Text {
           id: label
           textFormat: Text.PlainText
-          text: modelData.name
+          text: modelData.label !== undefined ? modelData.label : modelData.name
           color: on ? pal.text : pal.dim
           font.family: Style.font.family
           font.pixelSize: Style.font.body

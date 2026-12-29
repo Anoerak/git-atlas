@@ -1,0 +1,464 @@
+# Git Atlas, the shell widgets in is.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Icelandic\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n % 10 != 1 || n % 100 == 11);\n"
+
+msgid "Options"
+msgstr "Valkostir"
+
+msgid "Show the next repository (r)"
+msgstr "Sýna næstu hirslu (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "{count} hirslur · r skiptir"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas er ekki í gangi"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Ræstu Git Atlas til að sjá hirslur þess hér"
+
+msgid "Start Git Atlas"
+msgstr "Ræsa Git Atlas"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Engin hirsla er opin í Git Atlas"
+
+msgid "Nothing changed"
+msgstr "Engu hefur verið breytt"
+
+msgid "Stage all"
+msgstr "Setja allt í stage"
+
+msgid "Unstage all"
+msgstr "Taka allt úr stage"
+
+msgid "Stage"
+msgstr "Setja í stage"
+
+msgid "Unstage"
+msgstr "Taka úr stage"
+
+msgid "Commit message"
+msgstr "Commit-skilaboð"
+
+msgid "Keep the message, or write a new one"
+msgstr "Haltu skilaboðunum eða skrifaðu ný"
+
+msgid "Amend"
+msgstr "Amend"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Amend {hash}"
+msgstr "Amend {hash}"
+
+msgid "No commits yet"
+msgstr "Engin commit enn"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ færa · Return opna í Git Atlas · . valmynd · h l flipar · r hirsla · Esc loka"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ færa · Space í stage · a allt · c commit · Return opna · . valmynd · h l flipar · Esc loka"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ færa · Return opna · . valmynd · h l flipar · Esc loka"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ færa · Return opna · d lokið · m þagga · . valmynd · h l flipar · Esc loka"
+
+msgid "Esc close"
+msgstr "Esc loka"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ færa · Return velja · Esc eða . loka valmyndinni"
+
+msgid "Nothing unread"
+msgstr "Ekkert ólesið"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Skráðu þig inn á GitHub í Git Atlas"
+
+msgid "Done"
+msgstr "Lokið"
+
+msgid "Mark this thread as done (d)"
+msgstr "Merkja þennan þráð sem kláraðan (d)"
+
+msgid "Mute"
+msgstr "Þagga"
+
+msgid "Mute this thread (m)"
+msgstr "Þagga þennan þráð (m)"
+
+msgid "Conflicted"
+msgstr "Í árekstri"
+
+msgid "Staged"
+msgstr "Í stage"
+
+msgid "Changed"
+msgstr "Breytt"
+
+msgid "Untracked"
+msgstr "Ekki fylgst með"
+
+msgid "Nothing needs you"
+msgstr "Ekkert þarfnast þín"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "{count} review óskað"
+msgstr[1] "{count} review óskað"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "{count} pull request bilar"
+msgstr[1] "{count} pull request bila"
+
+msgid "{count} with changes requested"
+msgstr "{count} með óskaðar breytingar"
+
+msgid "{count} unread"
+msgstr "{count} ólesin"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "{count} atriði þarfnast þín"
+msgstr[1] "{count} atriði þarfnast þín"
+
+msgid "just now"
+msgstr "rétt í þessu"
+
+msgid "{count} min ago"
+msgstr "fyrir {count} mín."
+
+msgid "{count} h ago"
+msgstr "fyrir {count} klst."
+
+msgid "{count} d ago"
+msgstr "fyrir {count} d."
+
+msgid "All checks passed"
+msgstr "Allar athuganir stóðust"
+
+msgid "Some checks failed"
+msgstr "Sumar athuganir mistókust"
+
+msgid "Checks are running"
+msgstr "Athuganir eru í gangi"
+
+msgid "No checks on this pull request"
+msgstr "Engar athuganir á þessu pull request"
+
+msgid "Approved"
+msgstr "Samþykkt"
+
+msgid "Changes requested"
+msgstr "Breytinga óskað"
+
+msgid "Review required"
+msgstr "Review krafist"
+
+msgid "You were asked to review it"
+msgstr "Þú varst beðin(n) um að fara yfir það"
+
+msgid "You were mentioned"
+msgstr "Þú varst nefnd(ur)"
+
+msgid "Your team was mentioned"
+msgstr "Teymið þitt var nefnt"
+
+msgid "A check run finished"
+msgstr "Athugunarkeyrslu lauk"
+
+msgid "It was assigned to you"
+msgstr "Það var úthlutað til þín"
+
+msgid "Someone commented"
+msgstr "Einhver gerði athugasemd"
+
+msgid "You opened it"
+msgstr "Þú opnaðir það"
+
+msgid "Its state changed"
+msgstr "Staða þess breyttist"
+
+msgid "You are watching it"
+msgstr "Þú fylgist með því"
+
+msgid "You subscribed to it"
+msgstr "Þú ert áskrifandi"
+
+msgid "You were invited"
+msgstr "Þér var boðið"
+
+msgid "A security alert"
+msgstr "Öryggisviðvörun"
+
+msgid "You were credited in a security advisory"
+msgstr "Þín var getið í öryggistilkynningu"
+
+msgid "Discussion"
+msgstr "Umræða"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Pull request"
+msgstr "Pull request"
+
+msgid "Release"
+msgstr "Útgáfa"
+
+msgid "Check suite"
+msgstr "Athugunarsvíta"
+
+msgid "Updated {when}"
+msgstr "Uppfært {when}"
+
+msgid "updated {when}"
+msgstr "uppfært {when}"
+
+msgid "Pull request #{number}"
+msgstr "Pull request #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "Pull request #{number} í {repo}"
+
+msgid "By {author}"
+msgstr "Eftir {author}"
+
+msgid "Opened by {author}"
+msgstr "Opnað af {author}"
+
+msgid "Repository {repo}"
+msgstr "Hirsla {repo}"
+
+msgid "Read"
+msgstr "Lesið"
+
+msgid "Unread"
+msgstr "Ólesin"
+
+msgid "{kind} in {repo}"
+msgstr "{kind} í {repo}"
+
+msgid "A fetch or a pull is running"
+msgstr "Fetch eða pull er í gangi"
+
+msgid "A push is running"
+msgstr "Push er í gangi"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git stöðvaðist á miðri leið og bíður eftir að þú ljúkir því"
+
+msgid "A pull request was merged"
+msgstr "Pull request var sameinað"
+
+msgid "Checks on one of your pull requests"
+msgstr "Athuganir á einu af pull request þínum"
+
+msgid "Someone asked you to review a pull request"
+msgstr "Einhver bað þig um að fara yfir pull request"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "{count} skrá í árekstri"
+msgstr[1] "{count} skrár í árekstri"
+
+msgid "In {repo}"
+msgstr "Í {repo}"
+
+msgid "{done} of {total} checks finished"
+msgstr "{done} af {total} athugunum lokið"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "{done} af {total} athugunum lokið, {failed} mistókust"
+
+msgid "{seconds} s"
+msgstr "{seconds} sek."
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} mín. {seconds} sek."
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} klst. {minutes} mín."
+
+msgid "{count} of {total} checks passed"
+msgstr "{count} af {total} athugunum stóðust"
+
+msgid "by {author}"
+msgstr "eftir {author}"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "Skref {step} af {total}, ofan á {onto}."
+
+msgid "Step {step} of {total}."
+msgstr "Skref {step} af {total}."
+
+msgid "No file is in conflict."
+msgstr "Engin skrá er í árekstri."
+
+msgid "{count} or more files in conflict."
+msgstr "{count} eða fleiri skrár í árekstri."
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "{count} skrá í árekstri."
+msgstr[1] "{count} skrár í árekstri."
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "Leystu þær í ritlinum þínum og settu þær svo í stage."
+
+msgid "A {kind} is in progress"
+msgstr "{kind} er í gangi"
+
+msgid "Changes"
+msgstr "Breytingar"
+
+msgid "Graph"
+msgstr "Graf"
+
+msgid "Inbox"
+msgstr "Innhólf"
+
+msgid "Pulls"
+msgstr "Pulls"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "Skráðu þig inn á GitHub í Git Atlas til að sjá pull request"
+
+msgid "{count} of yours failing"
+msgstr "{count} af þínum mistakast"
+
+msgid "{count} waiting for your review"
+msgstr "{count} bíða eftir review frá þér"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "Skráðu þig inn á GitHub í Git Atlas til að sjá tilkynningar"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "{count} review-beiðni"
+msgstr[1] "{count} review-beiðnir"
+
+msgid "no commits yet"
+msgstr "engin commit enn"
+
+msgid "detached HEAD"
+msgstr "aftengt HEAD"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} breyting"
+msgstr[1] "{count} breytingar"
+
+msgid "{count} staged"
+msgstr "{count} í stage"
+
+msgid "{count} ahead"
+msgstr "{count} á undan"
+
+msgid "{count} behind"
+msgstr "{count} á eftir"
+
+msgid "fetched {when}"
+msgstr "fetchað {when}"
+
+msgid "No repository is open."
+msgstr "Engin hirsla er opin."
+
+msgid "Enter a commit message."
+msgstr "Skrifaðu commit-skilaboð."
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "Ekkert er í stage. Settu fyrst einhverjar breytingar í stage."
+
+msgid "The message is too long."
+msgstr "Skilaboðin eru of löng."
+
+msgid "Open on GitHub"
+msgstr "Opna á GitHub"
+
+msgid "Show in Git Atlas"
+msgstr "Sýna í Git Atlas"
+
+msgid "Copy Link"
+msgstr "Afrita tengil"
+
+msgid "Copy Reference"
+msgstr "Afrita tilvísun"
+
+msgid "Show in Graph"
+msgstr "Sýna í grafinu"
+
+msgid "Copy Commit Hash"
+msgstr "Afrita commit-hash"
+
+msgid "Copy Subject"
+msgstr "Afrita fyrirsögn"
+
+msgid "Copy Path"
+msgstr "Afrita slóð"
+
+msgid "Stopped at"
+msgstr "Stöðvaðist við"
+
+msgid "and {count} more"
+msgstr "og {count} í viðbót"
+
+msgid "Continue"
+msgstr "Halda áfram"
+
+msgid "Continue the {kind}"
+msgstr "Halda áfram með {kind}"
+
+msgid "Resolve the files in conflict first"
+msgstr "Leystu fyrst skrárnar sem eru í árekstri"
+
+msgid "Abort {kind}"
+msgstr "Hætta við {kind}"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "Hætta við {kind}. Git Atlas spyr fyrst."
+
+msgid "Settings"
+msgstr "Stillingar"
+
+msgid "Open Repository…"
+msgstr "Opna geymslu…"
+
+msgid "Open Git Atlas"
+msgstr "Opna Git Atlas"
+
+msgid "Quit Git Atlas"
+msgstr "Hætta í Git Atlas"
+
+msgid "My pull requests"
+msgstr "Mín pull request"
+
+msgid "Waiting for my review"
+msgstr "Bíða eftir mínu review"
+
+msgid "No pull requests need you"
+msgstr "Ekkert pull request þarfnast þín"
+
+msgid "Next repository"
+msgstr "Næsta hirsla"
+
+msgid "Amend: on"
+msgstr "Amend: á"

@@ -33,6 +33,8 @@ BarWidget {
 
   Feed { id: store; preview: root.preview }
   Tones { id: pal; text: root.fg }
+  // The plugin's words, set when the bar loads it: the card is made later and finds them there.
+  Words { id: words }
 
   Row {
     id: restRow

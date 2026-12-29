@@ -1,0 +1,464 @@
+# Git Atlas, the shell widgets in sv.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Swedish\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Options"
+msgstr "Alternativ"
+
+msgid "Show the next repository (r)"
+msgstr "Visa nästa repository (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "{count} repositories · r byter"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas körs inte"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Starta Git Atlas för att se dess repositories här"
+
+msgid "Start Git Atlas"
+msgstr "Starta Git Atlas"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Inget repository är öppet i Git Atlas"
+
+msgid "Nothing changed"
+msgstr "Inget har ändrats"
+
+msgid "Stage all"
+msgstr "Stage alla"
+
+msgid "Unstage all"
+msgstr "Ta bort alla från stage"
+
+msgid "Stage"
+msgstr "Stage"
+
+msgid "Unstage"
+msgstr "Ta bort från stage"
+
+msgid "Commit message"
+msgstr "Commit-meddelande"
+
+msgid "Keep the message, or write a new one"
+msgstr "Behåll meddelandet, eller skriv ett nytt"
+
+msgid "Amend"
+msgstr "Amend"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Amend {hash}"
+msgstr "Amend {hash}"
+
+msgid "No commits yet"
+msgstr "Inga commits ännu"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ flytta · Return öppna i Git Atlas · . meny · h l flikar · r repository · Esc stäng"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ flytta · Space stage · a alla · c commit · Return öppna · . meny · h l flikar · Esc stäng"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ flytta · Return öppna · . meny · h l flikar · Esc stäng"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ flytta · Return öppna · d klar · m tysta · . meny · h l flikar · Esc stäng"
+
+msgid "Esc close"
+msgstr "Esc stäng"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ flytta · Return välj · Esc eller . stäng menyn"
+
+msgid "Nothing unread"
+msgstr "Inget oläst"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Logga in på GitHub i Git Atlas"
+
+msgid "Done"
+msgstr "Klar"
+
+msgid "Mark this thread as done (d)"
+msgstr "Markera den här tråden som klar (d)"
+
+msgid "Mute"
+msgstr "Tysta"
+
+msgid "Mute this thread (m)"
+msgstr "Tysta den här tråden (m)"
+
+msgid "Conflicted"
+msgstr "I konflikt"
+
+msgid "Staged"
+msgstr "Stagad"
+
+msgid "Changed"
+msgstr "Ändrade"
+
+msgid "Untracked"
+msgstr "Ospårade"
+
+msgid "Nothing needs you"
+msgstr "Inget behöver dig"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "{count} granskning begärd"
+msgstr[1] "{count} granskningar begärda"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "{count} pull request misslyckas"
+msgstr[1] "{count} pull requests misslyckas"
+
+msgid "{count} with changes requested"
+msgstr "{count} med begärda ändringar"
+
+msgid "{count} unread"
+msgstr "{count} olästa"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "{count} sak behöver dig"
+msgstr[1] "{count} saker behöver dig"
+
+msgid "just now"
+msgstr "nyss"
+
+msgid "{count} min ago"
+msgstr "{count} min sedan"
+
+msgid "{count} h ago"
+msgstr "{count} tim sedan"
+
+msgid "{count} d ago"
+msgstr "för {count} dag sedan"
+
+msgid "All checks passed"
+msgstr "Alla kontroller godkändes"
+
+msgid "Some checks failed"
+msgstr "Några kontroller misslyckades"
+
+msgid "Checks are running"
+msgstr "Kontroller körs"
+
+msgid "No checks on this pull request"
+msgstr "Inga kontroller på den här pull requesten"
+
+msgid "Approved"
+msgstr "Godkänd"
+
+msgid "Changes requested"
+msgstr "Ändringar begärda"
+
+msgid "Review required"
+msgstr "Granskning krävs"
+
+msgid "You were asked to review it"
+msgstr "Du ombads granska den"
+
+msgid "You were mentioned"
+msgstr "Du blev nämnd"
+
+msgid "Your team was mentioned"
+msgstr "Ditt team nämndes"
+
+msgid "A check run finished"
+msgstr "En kontrollkörning avslutades"
+
+msgid "It was assigned to you"
+msgstr "Den tilldelades dig"
+
+msgid "Someone commented"
+msgstr "Någon kommenterade"
+
+msgid "You opened it"
+msgstr "Du öppnade den"
+
+msgid "Its state changed"
+msgstr "Dess status ändrades"
+
+msgid "You are watching it"
+msgstr "Du följer den"
+
+msgid "You subscribed to it"
+msgstr "Du prenumererar på den"
+
+msgid "You were invited"
+msgstr "Du blev inbjuden"
+
+msgid "A security alert"
+msgstr "En säkerhetsvarning"
+
+msgid "You were credited in a security advisory"
+msgstr "Du nämndes i ett säkerhetsmeddelande"
+
+msgid "Discussion"
+msgstr "Diskussion"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Pull request"
+msgstr "Pull request"
+
+msgid "Release"
+msgstr "Release"
+
+msgid "Check suite"
+msgstr "Kontrollsvit"
+
+msgid "Updated {when}"
+msgstr "Uppdaterad {when}"
+
+msgid "updated {when}"
+msgstr "uppdaterad {when}"
+
+msgid "Pull request #{number}"
+msgstr "Pull request #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "Pull request #{number} i {repo}"
+
+msgid "By {author}"
+msgstr "Av {author}"
+
+msgid "Opened by {author}"
+msgstr "Öppnad av {author}"
+
+msgid "Repository {repo}"
+msgstr "Repository {repo}"
+
+msgid "Read"
+msgstr "Läst"
+
+msgid "Unread"
+msgstr "Olästa"
+
+msgid "{kind} in {repo}"
+msgstr "{kind} i {repo}"
+
+msgid "A fetch or a pull is running"
+msgstr "En fetch eller pull körs"
+
+msgid "A push is running"
+msgstr "En push körs"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git stannade halvvägs och väntar på att du gör klart"
+
+msgid "A pull request was merged"
+msgstr "En pull request slogs ihop"
+
+msgid "Checks on one of your pull requests"
+msgstr "Kontroller på en av dina pull requests"
+
+msgid "Someone asked you to review a pull request"
+msgstr "Någon bad dig granska en pull request"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "{count} fil i konflikt"
+msgstr[1] "{count} filer i konflikt"
+
+msgid "In {repo}"
+msgstr "I {repo}"
+
+msgid "{done} of {total} checks finished"
+msgstr "{done} av {total} kontroller klara"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "{done} av {total} kontroller klara, {failed} misslyckades"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} min {seconds} s"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} tim {minutes} min"
+
+msgid "{count} of {total} checks passed"
+msgstr "{count} av {total} kontroller godkändes"
+
+msgid "by {author}"
+msgstr "av {author}"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "Steg {step} av {total}, ovanpå {onto}."
+
+msgid "Step {step} of {total}."
+msgstr "Steg {step} av {total}."
+
+msgid "No file is in conflict."
+msgstr "Ingen fil är i konflikt."
+
+msgid "{count} or more files in conflict."
+msgstr "{count} eller fler filer i konflikt."
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "{count} fil i konflikt."
+msgstr[1] "{count} filer i konflikt."
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "Lös dem i din editor och stagea dem sedan."
+
+msgid "A {kind} is in progress"
+msgstr "En {kind} pågår"
+
+msgid "Changes"
+msgstr "Ändringar"
+
+msgid "Graph"
+msgstr "Graf"
+
+msgid "Inbox"
+msgstr "Inkorg"
+
+msgid "Pulls"
+msgstr "Pulls"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "Logga in på GitHub i Git Atlas för att se pull requests"
+
+msgid "{count} of yours failing"
+msgstr "{count} av dina misslyckas"
+
+msgid "{count} waiting for your review"
+msgstr "{count} väntar på din granskning"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "Logga in på GitHub i Git Atlas för att se aviseringar"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "{count} granskningsbegäran"
+msgstr[1] "{count} granskningsbegäranden"
+
+msgid "no commits yet"
+msgstr "inga commits ännu"
+
+msgid "detached HEAD"
+msgstr "frånkopplad HEAD"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} ändring"
+msgstr[1] "{count} ändringar"
+
+msgid "{count} staged"
+msgstr "{count} stagade"
+
+msgid "{count} ahead"
+msgstr "{count} före"
+
+msgid "{count} behind"
+msgstr "{count} efter"
+
+msgid "fetched {when}"
+msgstr "hämtad {when}"
+
+msgid "No repository is open."
+msgstr "Inget repository är öppet."
+
+msgid "Enter a commit message."
+msgstr "Skriv ett commit-meddelande."
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "Inget är stagat. Stagea några ändringar först."
+
+msgid "The message is too long."
+msgstr "Meddelandet är för långt."
+
+msgid "Open on GitHub"
+msgstr "Öppna på GitHub"
+
+msgid "Show in Git Atlas"
+msgstr "Visa i Git Atlas"
+
+msgid "Copy Link"
+msgstr "Kopiera länk"
+
+msgid "Copy Reference"
+msgstr "Kopiera referens"
+
+msgid "Show in Graph"
+msgstr "Visa i grafen"
+
+msgid "Copy Commit Hash"
+msgstr "Kopiera commit-hash"
+
+msgid "Copy Subject"
+msgstr "Kopiera ämne"
+
+msgid "Copy Path"
+msgstr "Kopiera sökväg"
+
+msgid "Stopped at"
+msgstr "Stannade vid"
+
+msgid "and {count} more"
+msgstr "och {count} till"
+
+msgid "Continue"
+msgstr "Fortsätt"
+
+msgid "Continue the {kind}"
+msgstr "Fortsätt {kind}"
+
+msgid "Resolve the files in conflict first"
+msgstr "Lös filerna i konflikt först"
+
+msgid "Abort {kind}"
+msgstr "Avbryt {kind}"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "Avbryt {kind}. Git Atlas frågar först."
+
+msgid "Settings"
+msgstr "Inställningar"
+
+msgid "Open Repository…"
+msgstr "Öppna repository…"
+
+msgid "Open Git Atlas"
+msgstr "Öppna Git Atlas"
+
+msgid "Quit Git Atlas"
+msgstr "Avsluta Git Atlas"
+
+msgid "My pull requests"
+msgstr "Mina pull requests"
+
+msgid "Waiting for my review"
+msgstr "Väntar på min granskning"
+
+msgid "No pull requests need you"
+msgstr "Inga pull requests behöver dig"
+
+msgid "Next repository"
+msgstr "Nästa repository"
+
+msgid "Amend: on"
+msgstr "Amend: på"

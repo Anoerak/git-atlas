@@ -39,7 +39,7 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     y: Style.space(40)
     textFormat: Text.PlainText
-    text: !root.feed ? "" : (root.feed.signedIn ? "Nothing unread" : "Sign in to GitHub in Git Atlas")
+    text: !root.feed ? "" : (root.feed.signedIn ? Model.tr("Nothing unread") : Model.tr("Sign in to GitHub in Git Atlas"))
     color: pal.dim
     font.family: Style.font.family
     font.pixelSize: Style.font.body
@@ -110,8 +110,8 @@ Item {
         anchors.rightMargin: Style.space(6)
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.space(4)
-        Chip { icon: "check"; text: "Done"; tip: "Mark this thread as done (d)"; onClicked: { root.cursor = index; root.done(false) } }
-        Chip { icon: "mute"; text: "Mute"; tip: "Mute this thread (m)"; onClicked: { root.cursor = index; root.done(true) } }
+        Chip { icon: "check"; text: Model.tr("Done"); tip: Model.tr("Mark this thread as done (d)"); onClicked: { root.cursor = index; root.done(false) } }
+        Chip { icon: "mute"; text: Model.tr("Mute"); tip: Model.tr("Mute this thread (m)"); onClicked: { root.cursor = index; root.done(true) } }
       }
     }
   }

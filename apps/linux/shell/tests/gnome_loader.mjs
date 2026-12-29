@@ -38,7 +38,9 @@ const sources = {
       Widget: Actor, BoxLayout: Actor, Label: Actor, Icon: Actor, Entry: Actor, ScrollView: Actor, Button: Actor,
       ButtonMask: {ONE: 1, TWO: 2, THREE: 4},
     }`,
-  'resource:///org/gnome/shell/extensions/extension.js': `export class Extension { uuid = 'git-atlas@gitatlas.dev' }`,
+  'resource:///org/gnome/shell/extensions/extension.js': `export class Extension { uuid = 'git-atlas@gitatlas.dev' }
+export const gettext = (text) => text;
+export const ngettext = (one, many, n) => (n === 1 ? one : many);`,
   'resource:///org/gnome/shell/ui/main.js': `
     export const notices = [];
     export const panel = {addToStatusArea(_id, actor) { globalThis.INDICATOR = actor; }};

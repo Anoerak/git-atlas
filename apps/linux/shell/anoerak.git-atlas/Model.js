@@ -11,11 +11,59 @@ var STALE_MS = 150000
 var CAPS = { pulls: 8, threads: 6, repos: 8, files: 40, commits: 30, activities: 8, refs: 4, conflicts: 40, lanes: 12 }
 var TINTS = ["alert", "running", "info", "success"]
 var GROUPS = [
-  { key: "conflicted", label: "Conflicted" },
-  { key: "staged", label: "Staged" },
-  { key: "changed", label: "Changed" },
-  { key: "untracked", label: "Untracked" }
+  { key: "conflicted", label: n_("Conflicted") },
+  { key: "staged", label: n_("Staged") },
+  { key: "changed", label: n_("Changed") },
+  { key: "untracked", label: n_("Untracked") }
 ]
+
+// The words of the card. A sentence is written whole in English with {name} places for what changes in it; the host of the widget hands
+// over what turns it into the language of the user, and without one the English stays. n_ only marks a text that is translated where
+// it is shown, so that the tool that collects the texts finds it. Each part of the host that holds catalogs adds its translator under a
+// token of its own and takes it away when it goes (a bar on a screen that is unplugged); the latest one still there is used.
+var translators = []
+
+function removeTranslator(token) {
+  translators = translators.filter(function (item) { return item.token !== token })
+}
+
+function addTranslator(token, one, many) {
+  removeTranslator(token)
+  if (typeof one === "function") translators.push({ token: token, one: one, many: typeof many === "function" ? many : null })
+}
+
+/// For a host with one translator for good (Plasma, GNOME): it replaces any other; without arguments the English comes back.
+function setTranslator(one, many) {
+  translators = []
+  addTranslator("host", one, many)
+}
+
+function translateOne(text) {
+  var found = translators.length ? translators[translators.length - 1] : null
+  return found ? found.one(text) : text
+}
+
+function translateMany(one, many, n) {
+  var found = translators.length ? translators[translators.length - 1] : null
+  return found && found.many ? found.many(one, many, n) : (n === 1 ? one : many)
+}
+
+function n_(text) { return text }
+
+function fill(text, values) {
+  return String(text).replace(/\{(\w+)\}/g, function (whole, name) {
+    return values && Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : whole
+  })
+}
+
+function tr(text, values) { return fill(translateOne(text), values) }
+
+/// The text for a count: its singular and plural forms are both written out, {count} stands for the number.
+function trn(n, one, many, values) {
+  var all = { count: n }
+  for (var name in values) all[name] = values[name]
+  return fill(translateMany(one, many, n), all)
+}
 
 function text(value, max) {
   if (typeof value !== "string") return ""
@@ -172,39 +220,35 @@ function barState(feed, live) {
   }
 }
 
-function plural(n, one, many) {
-  return n + " " + (n === 1 ? one : many)
-}
-
 function tooltip(feed, state) {
-  if (state.mode === "away") return "Git Atlas is not running"
+  if (state.mode === "away") return tr("Git Atlas is not running")
   if (state.mode === "pill") return state.text
   var n = feed.needs
-  if (n.total === 0) return "Nothing needs you"
+  if (n.total === 0) return tr("Nothing needs you")
   var parts = []
-  if (n.reviews) parts.push(plural(n.reviews, "review asked", "reviews asked"))
-  if (n.failing) parts.push(plural(n.failing, "pull request failing", "pull requests failing"))
-  if (n.changesRequested) parts.push(plural(n.changesRequested, "with changes requested", "with changes requested"))
-  if (feed.inbox.unread) parts.push(plural(feed.inbox.unread, "unread", "unread"))
-  return plural(n.total, "thing needs you", "things need you") + (parts.length ? ": " + parts.join(", ") : "")
+  if (n.reviews) parts.push(trn(n.reviews, "{count} review asked", "{count} reviews asked"))
+  if (n.failing) parts.push(trn(n.failing, "{count} pull request failing", "{count} pull requests failing"))
+  if (n.changesRequested) parts.push(tr("{count} with changes requested", { count: n.changesRequested }))
+  if (feed.inbox.unread) parts.push(tr("{count} unread", { count: feed.inbox.unread }))
+  return trn(n.total, "{count} thing needs you", "{count} things need you") + (parts.length ? ": " + parts.join(", ") : "")
 }
 
 function ago(seconds) {
   if (!(seconds >= 0)) return ""
-  if (seconds < 60) return "just now"
-  if (seconds < 3600) return Math.floor(seconds / 60) + " min ago"
-  if (seconds < 86400) return Math.floor(seconds / 3600) + " h ago"
-  return Math.floor(seconds / 86400) + " d ago"
+  if (seconds < 60) return tr("just now")
+  if (seconds < 3600) return tr("{count} min ago", { count: Math.floor(seconds / 60) })
+  if (seconds < 86400) return tr("{count} h ago", { count: Math.floor(seconds / 3600) })
+  return tr("{count} d ago", { count: Math.floor(seconds / 86400) })
 }
 
 // The words of the tooltips. Each says what the thing under the pointer is, from what the feed holds: nothing is made up, and a
 // value the feed does not give leaves its line out.
 
 function checksWords(state) {
-  if (state === "success") return "All checks passed"
-  if (state === "failure") return "Some checks failed"
-  if (state === "pending") return "Checks are running"
-  return "No checks on this pull request"
+  if (state === "success") return tr("All checks passed")
+  if (state === "failure") return tr("Some checks failed")
+  if (state === "pending") return tr("Checks are running")
+  return tr("No checks on this pull request")
 }
 
 // The glyph of a pull request's checks. The state is in its shape as well as its colour: a tick, a cross, or a ring of dots while they
@@ -216,26 +260,32 @@ function checksIcon(state) {
 }
 
 function reviewWords(state) {
-  if (state === "approved") return "Approved"
-  if (state === "changesRequested") return "Changes requested"
-  if (state === "required") return "Review required"
+  if (state === "approved") return tr("Approved")
+  if (state === "changesRequested") return tr("Changes requested")
+  if (state === "required") return tr("Review required")
   return ""
 }
 
 var REASONS = {
-  review_requested: "You were asked to review it", mention: "You were mentioned", team_mention: "Your team was mentioned",
-  assign: "It was assigned to you", author: "You opened it", comment: "Someone commented", ci_activity: "A check run finished",
-  state_change: "Its state changed", subscribed: "You are watching it", manual: "You subscribed to it", invitation: "You were invited",
-  security_alert: "A security alert", security_advisory_credit: "You were credited in a security advisory"
+  review_requested: n_("You were asked to review it"), mention: n_("You were mentioned"), team_mention: n_("Your team was mentioned"),
+  assign: n_("It was assigned to you"), author: n_("You opened it"), comment: n_("Someone commented"), ci_activity: n_("A check run finished"),
+  state_change: n_("Its state changed"), subscribed: n_("You are watching it"), manual: n_("You subscribed to it"), invitation: n_("You were invited"),
+  security_alert: n_("A security alert"), security_advisory_credit: n_("You were credited in a security advisory")
 }
 
-function reasonWords(reason) { return REASONS[reason] || String(reason || "").replace(/_/g, " ") }
+function reasonWords(reason) { return REASONS[reason] ? tr(REASONS[reason]) : String(reason || "").replace(/_/g, " ") }
 
-var SUBJECTS = { PullRequest: "Pull request", Issue: "Issue", Commit: "Commit", Release: "Release", Discussion: "Discussion", CheckSuite: "Check suite" }
+var SUBJECTS = {
+  PullRequest: n_("Pull request"), Issue: n_("Issue"), Commit: n_("Commit"), Release: n_("Release"), Discussion: n_("Discussion"),
+  CheckSuite: n_("Check suite")
+}
 
-function updated(iso, nowMs) {
+/// How long ago something was updated, as words, or "" when the date is not one; `capital` asks for the sentence form that starts a line.
+function updated(iso, nowMs, capital) {
   var at = Date.parse(iso)
-  return isNaN(at) ? "" : "updated " + ago(Math.max(0, (nowMs - at) / 1000))
+  if (isNaN(at)) return ""
+  var when = ago(Math.max(0, (nowMs - at) / 1000))
+  return capital ? tr("Updated {when}", { when: when }) : tr("updated {when}", { when: when })
 }
 
 /// The four tooltips of a row of the Pulls tab: the checks icon, the number, the title and the repository with its author.
@@ -244,52 +294,58 @@ function pullTips(pull, nowMs) {
   var when = updated(pull.updatedAt, nowMs)
   return {
     checks: checksWords(pull.checks) + (review ? "\n" + review : ""),
-    number: "Pull request #" + pull.number + (pull.repo ? " in " + pull.repo : ""),
-    title: pull.title + (pull.author || when ? "\n" + [pull.author ? "By " + pull.author : "", when].filter(Boolean).join(", ") : ""),
-    meta: (pull.repo ? "Repository " + pull.repo : "") + (pull.author ? "\nOpened by " + pull.author : "")
+    number: pull.repo ? tr("Pull request #{number} in {repo}", { number: pull.number, repo: pull.repo }) : tr("Pull request #{number}", { number: pull.number }),
+    title: pull.title + (pull.author || when ? "\n" + [pull.author ? tr("By {author}", { author: pull.author }) : "", when].filter(Boolean).join(", ") : ""),
+    meta: (pull.repo ? tr("Repository {repo}", { repo: pull.repo }) : "") + (pull.author ? "\n" + tr("Opened by {author}", { author: pull.author }) : "")
   }
 }
 
 /// The tooltips of a row of the Inbox tab: the dot, the title and the repository with the reason.
 function threadTips(thread, nowMs) {
-  var kind = SUBJECTS[thread.subjectType] || ""
-  var when = updated(thread.updatedAt, nowMs)
+  var kind = SUBJECTS[thread.subjectType] ? tr(SUBJECTS[thread.subjectType]) : ""
+  var when = updated(thread.updatedAt, nowMs, true)
   return {
-    dot: thread.unread ? "Unread" : "Read",
-    title: thread.title + (kind ? "\n" + kind + (thread.repo ? " in " + thread.repo : "") : ""),
-    meta: reasonWords(thread.reason) + (when ? "\n" + when.charAt(0).toUpperCase() + when.slice(1) : "")
+    dot: thread.unread ? tr("Unread") : tr("Read"),
+    title: thread.title + (kind ? "\n" + (thread.repo ? tr("{kind} in {repo}", { kind: kind, repo: thread.repo }) : kind) : ""),
+    meta: reasonWords(thread.reason) + (when ? "\n" + when : "")
   }
 }
 
 var KIND_WORDS = {
-  operation: "Git stopped half way and waits for you to finish it", push: "A push is running", sync: "A fetch or a pull is running", checks: "Checks on one of your pull requests",
-  merged: "A pull request was merged", reviewRequested: "Someone asked you to review a pull request"
+  operation: n_("Git stopped half way and waits for you to finish it"), push: n_("A push is running"), sync: n_("A fetch or a pull is running"),
+  checks: n_("Checks on one of your pull requests"), merged: n_("A pull request was merged"), reviewRequested: n_("Someone asked you to review a pull request")
 }
 
 /// The tooltips of a pill of the card: its icon, its count and its text.
 function activityTips(activity) {
   var count = ""
   var body = activity.body || {}
-  if (activity.count && activity.kind === "operation") count = activity.count + (activity.count === "1" ? " file" : " files") + " in conflict"
-  else if (activity.count && activity.kind === "checks" && typeof body.passed === "number") {
-    var done = body.passed + (body.failed || 0)
-    count = done + " of " + (done + (body.pending || 0)) + " checks finished" + (body.failed ? ", " + body.failed + " failed" : "")
-  }
+  if (activity.count && activity.kind === "operation") count = trn(parseInt(activity.count, 10) || 0, "{count} file in conflict", "{count} files in conflict")
+  else if (activity.count && activity.kind === "checks" && typeof body.passed === "number") count = checksFinished(body)
   return {
-    icon: KIND_WORDS[activity.kind] || activity.title,
+    icon: KIND_WORDS[activity.kind] ? tr(KIND_WORDS[activity.kind]) : activity.title,
     count: count,
-    text: activity.title + (activity.subtitle ? "\n" + activity.subtitle : "") + (activity.repo ? "\nIn " + activity.repo : "")
+    text: activity.title + (activity.subtitle ? "\n" + activity.subtitle : "") + (activity.repo ? "\n" + tr("In {repo}", { repo: activity.repo }) : "")
   }
 }
+
+/// "4 of 6 checks finished", with ", 1 failed" when some did: how far the checks of a pull request are.
+function checksFinished(body) {
+  var done = body.passed + (body.failed || 0)
+  var values = { done: done, total: done + (body.pending || 0), failed: body.failed || 0 }
+  return body.failed ? tr("{done} of {total} checks finished, {failed} failed", values) : tr("{done} of {total} checks finished", values)
+}
+
+function two(n) { return (n < 10 ? "0" : "") + n }
 
 /// "12 s", "1 min 05 s" or "1 h 02 min": how long something has run, from when it began.
 function elapsedText(startedMs, nowMs) {
   if (!(startedMs > 0) || !(nowMs >= startedMs)) return ""
   var seconds = Math.floor((nowMs - startedMs) / 1000)
-  if (seconds < 60) return seconds + " s"
+  if (seconds < 60) return tr("{seconds} s", { seconds: seconds })
   var minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return minutes + " min " + (seconds % 60 < 10 ? "0" : "") + (seconds % 60) + " s"
-  return Math.floor(minutes / 60) + " h " + (minutes % 60 < 10 ? "0" : "") + (minutes % 60) + " min"
+  if (minutes < 60) return tr("{minutes} min {seconds} s", { minutes: minutes, seconds: two(seconds % 60) })
+  return tr("{hours} h {minutes} min", { hours: Math.floor(minutes / 60), minutes: two(minutes % 60) })
 }
 
 /// What the card shows under the pills for the most urgent activity that is not a stopped operation (that one has a block of its own):
@@ -305,20 +361,20 @@ function leadView(activities) {
     view.lines.push(number + text(body.title, 120))
     view.lines.push(text(body.repo, 80))
     if (typeof body.passed === "number") {
-      var done = body.passed + (body.failed || 0)
       view.bar = [{ tint: "success", n: body.passed }, { tint: "alert", n: body.failed || 0 }, { tint: "running", n: body.pending || 0 }]
-      view.words = item.title === "Checks passed" ? body.passed + " of " + body.passed + " checks passed" : done + " of " + (done + (body.pending || 0)) + " checks finished" + (body.failed ? ", " + body.failed + " failed" : "")
+      view.words = item.icon === "passed" ? tr("{count} of {total} checks passed", { count: body.passed, total: body.passed }) : checksFinished(body)
     }
   } else if (item.kind === "push" || item.kind === "sync") {
     var from = text(body.branch, 120)
     var remote = text(body.remote, 80)
-    view.lines.push(item.subtitle || (from + (remote ? (item.kind === "push" ? " to " : " from ") + remote : "")))
+    var route = item.kind === "push" ? "{branch} to {remote}" : "{branch} from {remote}"
+    view.lines.push(item.subtitle || (remote ? tr(route, { branch: from, remote: remote }) : from))
     view.startedAt = typeof body.startedAt === "number" ? body.startedAt : 0
   } else {
     view.lines.push(number + text(body.title, 120))
     var who = text(body.author, 60)
     var branch = text(body.branch, 80)
-    var detail = [who ? "by " + who : "", branch, text(body.repo, 80)].filter(function (word) { return word !== "" })
+    var detail = [who ? tr("by {author}", { author: who }) : "", branch, text(body.repo, 80)].filter(function (word) { return word !== "" })
     view.lines.push(detail.join(" · "))
   }
   view.lines = view.lines.filter(function (line) { return line !== "" })
@@ -355,11 +411,15 @@ function operationView(feed, repoItem) {
   var total = repoItem.total
   var onto = text(body.onto, 80)
   var parts = []
-  if (total > 1) parts.push("Step " + step + " of " + total + (onto ? ", onto " + onto : ""))
-  parts.push(stuck ? plural(conflicts.length >= CAPS.conflicts ? CAPS.conflicts : conflicts.length, "file", "files") + (conflicts.length >= CAPS.conflicts ? " or more" : "") + " in conflict" : "No file is in conflict")
+  var capped = conflicts.length >= CAPS.conflicts
+  if (total > 1) parts.push(onto ? tr("Step {step} of {total}, onto {onto}.", { step: step, total: total, onto: onto }) : tr("Step {step} of {total}.", { step: step, total: total }))
+  if (!stuck) parts.push(tr("No file is in conflict."))
+  else if (capped) parts.push(tr("{count} or more files in conflict.", { count: CAPS.conflicts }))
+  else parts.push(trn(conflicts.length, "{count} file in conflict.", "{count} files in conflict."))
+  if (stuck) parts.push(tr("Resolve them in your editor, then stage them."))
   return {
     kind: repoItem.operation,
-    title: "A " + repoItem.operation + " is in progress",
+    title: tr("A {kind} is in progress", { kind: repoItem.operation }),
     repoPath: repoItem.path,
     step: step,
     total: total,
@@ -368,7 +428,7 @@ function operationView(feed, repoItem) {
     stuck: stuck,
     stoppedHash: text(body.stoppedHash, 12),
     stoppedSubject: text(body.stoppedSubject, 120),
-    detail: parts.join(". ") + (stuck ? ". Resolve them in your editor, then stage them." : "."),
+    detail: parts.join(" "),
     files: conflicts.slice(0, OPERATION_FILES).map(function (path) {
       var name = baseName(path)
       return { path: path, name: name, dir: path.slice(0, path.length - name.length).replace(/\/$/, "") }
@@ -387,6 +447,9 @@ function pickRepo(feed, path) {
 }
 
 var TABS = ["Graph", "Changes", "Pulls", "Inbox"]
+var TAB_LABELS = { Graph: n_("Graph"), Changes: n_("Changes"), Pulls: n_("Pulls"), Inbox: n_("Inbox") }
+
+function tabLabel(tab) { return TAB_LABELS[tab] ? tr(TAB_LABELS[tab]) : tab }
 
 function badge(feed, tab, repoItem) {
   if (!feed) return 0
@@ -400,31 +463,31 @@ function badge(feed, tab, repoItem) {
 function statusLine(tab, feed, repoItem, nowMs) {
   if (!feed) return ""
   if (tab === "Pulls") {
-    if (!feed.signedIn) return "Sign in to GitHub in Git Atlas to see pull requests"
-    return plural(feed.needs.reviews, "waiting for your review", "waiting for your review") + " · " + plural(feed.needs.failing, "of yours failing", "of yours failing")
+    if (!feed.signedIn) return tr("Sign in to GitHub in Git Atlas to see pull requests")
+    return tr("{count} waiting for your review", { count: feed.needs.reviews }) + " · " + tr("{count} of yours failing", { count: feed.needs.failing })
   }
   if (tab === "Inbox") {
-    if (!feed.signedIn) return "Sign in to GitHub in Git Atlas to see notifications"
-    return plural(feed.inbox.unread, "unread", "unread") + " · " + plural(feed.inbox.reviewRequested, "review request", "review requests")
+    if (!feed.signedIn) return tr("Sign in to GitHub in Git Atlas to see notifications")
+    return tr("{count} unread", { count: feed.inbox.unread }) + " · " + trn(feed.inbox.reviewRequested, "{count} review request", "{count} review requests")
   }
-  if (!repoItem) return "No repository is open in Git Atlas"
+  if (!repoItem) return tr("No repository is open in Git Atlas")
   if (tab === "Graph") {
-    var head = repoItem.headHash ? repoItem.headHash.slice(0, 7) + (repoItem.headSubject ? " " + repoItem.headSubject : "") : "no commits yet"
-    return (repoItem.branch || "detached HEAD") + " · " + head
+    var head = repoItem.headHash ? repoItem.headHash.slice(0, 7) + (repoItem.headSubject ? " " + repoItem.headSubject : "") : tr("no commits yet")
+    return (repoItem.branch || tr("detached HEAD")) + " · " + head
   }
-  var bits = [plural(repoItem.changes, "change", "changes"), repoItem.staged + " staged"]
-  if (repoItem.ahead) bits.push(repoItem.ahead + " ahead")
-  if (repoItem.behind) bits.push(repoItem.behind + " behind")
-  if (repoItem.fetchedAt > 0) bits.push("fetched " + ago((nowMs - repoItem.fetchedAt) / 1000))
+  var bits = [trn(repoItem.changes, "{count} change", "{count} changes"), tr("{count} staged", { count: repoItem.staged })]
+  if (repoItem.ahead) bits.push(tr("{count} ahead", { count: repoItem.ahead }))
+  if (repoItem.behind) bits.push(tr("{count} behind", { count: repoItem.behind }))
+  if (repoItem.fetchedAt > 0) bits.push(tr("fetched {when}", { when: ago((nowMs - repoItem.fetchedAt) / 1000) }))
   return bits.join(" · ")
 }
 
 /// Why the Commit button is off, as the commit box of the apps says it; empty when it may be pressed.
 function commitReason(repoItem, message, amend) {
-  if (!repoItem) return "No repository is open."
-  if (!amend && String(message).trim() === "") return "Enter a commit message."
-  if (!amend && repoItem.staged === 0) return "Nothing is staged. Stage some changes first."
-  if (String(message).length > MAX_MESSAGE) return "The message is too long."
+  if (!repoItem) return tr("No repository is open.")
+  if (!amend && String(message).trim() === "") return tr("Enter a commit message.")
+  if (!amend && repoItem.staged === 0) return tr("Nothing is staged. Stage some changes first.")
+  if (String(message).length > MAX_MESSAGE) return tr("The message is too long.")
   return ""
 }
 
@@ -434,7 +497,7 @@ function groupedFiles(repoItem) {
   var out = []
   for (var i = 0; i < GROUPS.length; i++) {
     var rows = repoItem.files.filter(function (file) { return file.group === GROUPS[i].key })
-    if (rows.length) out.push({ key: GROUPS[i].key, label: GROUPS[i].label, rows: rows })
+    if (rows.length) out.push({ key: GROUPS[i].key, label: tr(GROUPS[i].label), rows: rows })
   }
   return out
 }
@@ -515,8 +578,8 @@ function pullMenu(pull) {
   if (!pull) return []
   var web = httpsUrl(pull.url)
   return menuOf([
-    [web ? entry("Open on GitHub", noticeArgs("web", pull.url), true) : null, web ? entry("Show in Git Atlas", noticeArgs("pull", pull.url), true) : null],
-    [web ? copyEntry("Copy Link", pull.url) : null, copyEntry("Copy Reference", pull.repo && pull.number ? pull.repo + "#" + pull.number : "")]
+    [web ? entry(tr("Open on GitHub"), noticeArgs("web", pull.url), true) : null, web ? entry(tr("Show in Git Atlas"), noticeArgs("pull", pull.url), true) : null],
+    [web ? copyEntry(tr("Copy Link"), pull.url) : null, copyEntry(tr("Copy Reference"), pull.repo && pull.number ? pull.repo + "#" + pull.number : "")]
   ])
 }
 
@@ -524,17 +587,17 @@ function threadMenu(thread) {
   if (!thread) return []
   var web = httpsUrl(thread.url)
   return menuOf([
-    [web ? entry("Open on GitHub", noticeArgs("web", thread.url), true) : null],
-    [thread.id ? entry("Done", threadArgs(thread.id, false), false) : null, thread.id ? entry("Mute", threadArgs(thread.id, true), false) : null],
-    [web ? copyEntry("Copy Link", thread.url) : null]
+    [web ? entry(tr("Open on GitHub"), noticeArgs("web", thread.url), true) : null],
+    [thread.id ? entry(tr("Done"), threadArgs(thread.id, false), false) : null, thread.id ? entry(tr("Mute"), threadArgs(thread.id, true), false) : null],
+    [web ? copyEntry(tr("Copy Link"), thread.url) : null]
   ])
 }
 
 function commitMenu(commit, repoItem) {
   if (!commit || !repoItem) return []
   return menuOf([
-    [entry("Show in Graph", noticeArgs("graph", repoItem.path), true)],
-    [copyEntry("Copy Commit Hash", commit.hash), copyEntry("Copy Subject", commit.subject)]
+    [entry(tr("Show in Graph"), noticeArgs("graph", repoItem.path), true)],
+    [copyEntry(tr("Copy Commit Hash"), commit.hash), copyEntry(tr("Copy Subject"), commit.subject)]
   ])
 }
 
@@ -543,8 +606,8 @@ function fileMenu(file, repoItem) {
   if (!file || !repoItem) return []
   var staged = file.group === "staged"
   return menuOf([
-    [file.group === "conflicted" ? null : entry(staged ? "Unstage" : "Stage", stageArgs(repoItem.path, file.path, !staged), false), entry("Show in Git Atlas", noticeArgs("changes", repoItem.path), true)],
-    [copyEntry("Copy Path", file.path)]
+    [file.group === "conflicted" ? null : entry(staged ? tr("Unstage") : tr("Stage"), stageArgs(repoItem.path, file.path, !staged), false), entry(tr("Show in Git Atlas"), noticeArgs("changes", repoItem.path), true)],
+    [copyEntry(tr("Copy Path"), file.path)]
   ])
 }
 
@@ -554,6 +617,7 @@ var exported = {
   statusLine: statusLine, commitReason: commitReason, groupedFiles: groupedFiles, gv: gv, stageArgs: stageArgs,
   commitArgs: commitArgs, threadArgs: threadArgs, noticeArgs: noticeArgs, plainArgs: plainArgs, startArgs: startArgs, activityArgs: activityArgs,
   copyArgs: copyArgs, pullMenu: pullMenu, threadMenu: threadMenu, commitMenu: commitMenu, fileMenu: fileMenu, SEPARATOR: SEPARATOR,
-  TABS: TABS, GROUPS: GROUPS, STALE_MS: STALE_MS, CAPS: CAPS
+  TABS: TABS, GROUPS: GROUPS, STALE_MS: STALE_MS, CAPS: CAPS,
+  tr: tr, trn: trn, n_: n_, fill: fill, setTranslator: setTranslator, addTranslator: addTranslator, removeTranslator: removeTranslator, tabLabel: tabLabel
 }
 if (typeof module !== "undefined") module.exports = exported

@@ -28,7 +28,7 @@ PanelKeyCatcher {
   readonly property var lead: Model.leadView(pills)
   readonly property var pills: feed ? feed.activities.filter(function (item) { return !(item.kind === "operation" && operation && item.repoPath === repo.path) }) : []
   readonly property bool away: !live || !feed
-  readonly property var tabs: Model.TABS.map(function (name) { return { name: name, badge: Model.badge(feed, name, repo) } })
+  readonly property var tabs: Model.TABS.map(function (name) { return { name: name, label: Model.tabLabel(name), badge: Model.badge(feed, name, repo) } })
   // The lists, for tests that drive the card without a keyboard.
   readonly property alias changesView: changes
   readonly property alias operationBlock: opBlock
@@ -155,7 +155,7 @@ PanelKeyCatcher {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         icon: "more"
-        tip: root.menuOpen ? "" : "Options"
+        tip: root.menuOpen ? "" : Model.tr("Options")
         strong: root.menuOpen
         tint: pal.dim
         onClicked: root.menuOpen = !root.menuOpen
@@ -178,7 +178,7 @@ PanelKeyCatcher {
           anchors.verticalCenter: parent.verticalCenter
           icon: "app"
           rolls: true
-          tip: root.feed && root.feed.repos.length > 1 ? "Show the next repository (r)" : ""
+          tip: root.feed && root.feed.repos.length > 1 ? Model.tr("Show the next repository (r)") : ""
           limit: Math.max(Style.space(80), lead.width - (hint.visible ? hint.implicitWidth + Style.space(8) : 0))
           tint: root.away ? pal.muted : pal.accent
           text: root.away ? "Git Atlas" : (root.repo ? root.repo.name + (root.repo.branch ? " · " + root.repo.branch : "") : "Git Atlas")
@@ -194,7 +194,7 @@ PanelKeyCatcher {
           visible: !root.away && !!root.feed && root.feed.repos.length > 1 && fits
           readonly property bool fits: wholeChip.implicitWidth + Style.space(8) + implicitWidth <= lead.width
           textFormat: Text.PlainText
-          text: root.feed ? root.feed.repos.length + " repositories · r switches" : ""
+          text: root.feed ? Model.tr("{count} repositories · r switches", { count: root.feed.repos.length }) : ""
           color: pal.faint
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
@@ -212,7 +212,7 @@ PanelKeyCatcher {
     Text {
       width: parent.width
       textFormat: Text.PlainText
-      text: root.away ? "Git Atlas is not running" : Model.statusLine(root.tab, root.feed, root.repo, root.now)
+      text: root.away ? Model.tr("Git Atlas is not running") : Model.statusLine(root.tab, root.feed, root.repo, root.now)
       elide: Text.ElideRight
       color: pal.dim
       font.family: Style.font.family
@@ -291,14 +291,14 @@ PanelKeyCatcher {
       Text {
         anchors.horizontalCenter: parent.horizontalCenter
         textFormat: Text.PlainText
-        text: "Start Git Atlas to see its repositories here"
+        text: Model.tr("Start Git Atlas to see its repositories here")
         color: pal.dim
         font.family: Style.font.family
         font.pixelSize: Style.font.body
       }
       Chip {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: "Start Git Atlas"
+        text: Model.tr("Start Git Atlas")
         strong: true
         tint: pal.accent
         onClicked: root.run(Model.startArgs())

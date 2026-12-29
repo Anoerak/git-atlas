@@ -38,7 +38,7 @@ Item {
     visible: root.count === 0
     anchors.centerIn: parent
     textFormat: Text.PlainText
-    text: root.repo ? "No commits yet" : "No repository is open in Git Atlas"
+    text: root.repo ? Model.tr("No commits yet") : Model.tr("No repository is open in Git Atlas")
     color: pal.dim
     font.family: Style.font.family
     font.pixelSize: Style.font.body
