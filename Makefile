@@ -3,11 +3,13 @@
 include kit/make/kit.mk
 
 .PHONY: test build vscode-deps vscode-build vscode-test vscode-package vscode-install \
-        macos-project macos-build macos-test macos-install linux-build linux-test linux-install
+        macos-project macos-build macos-test macos-install linux-build linux-test linux-install linux-pkg linux-rpm linux-packages
 
 # TEAM=<team id> for the macOS targets (the project never stores one). DEVELOPMENT_TEAM in the environment works too.
 TEAM ?= $(DEVELOPMENT_TEAM)
 VSIX  = $$(ls -t apps/vscode/*.vsix 2>/dev/null | head -n 1)
+# The Fedora release the RPM is built for. Bazzite runs 45, and so does CI.
+FEDORA ?= 45
 # Stops a macOS-only target on any other system, with a message instead of a cryptic xcodebuild error.
 MACOS_ONLY = @if [ "$$(uname -s)" != Darwin ]; then $(FX) bad "make $@ needs macOS"; exit 1; fi
 
@@ -77,3 +79,13 @@ linux-test: ## Test the Linux core
 
 linux-install: ## Build and install for this user, with a launcher entry and icon (no root)
 	@$(FX) step --cd apps/linux "Linux build and install" -- tools/install-user.sh
+
+linux-pkg: ## Build the Arch package in apps/linux/packaging/arch/out: makepkg on Arch, else in a container
+	@$(FX) step --cd apps/linux "Arch package" -- bash packaging/arch/build-pkg.sh
+
+linux-rpm: ## Build the RPM for Fedora and Bazzite in apps/linux/packaging/fedora/out, in a container (FEDORA=45)
+	@$(FX) step --cd apps/linux "RPM for Fedora $(FEDORA)" -- bash packaging/fedora/build-rpm.sh $(FEDORA)
+
+linux-packages: linux-pkg linux-rpm ## Build the Arch package and the RPM, and list them
+	@bash apps/linux/packaging/list-packages.sh | sed 's,^,  ,'
+	@$(FX) done "Packages built"

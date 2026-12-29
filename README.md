@@ -26,6 +26,7 @@ make vscode-package    # the .vsix, in apps/vscode
 make vscode-install    # installs the newest .vsix in VS Code
 make macos-install     # macOS only, TEAM=<team id>: Release build, zip in apps/macos/dist, installed
 make linux-install     # builds and installs the launcher entry
+make linux-packages    # the Arch package and the Fedora 45 RPM (also linux-pkg and linux-rpm; FEDORA=<release>)
 ```
 
 Or by hand:
