@@ -4,25 +4,14 @@
 
 use adw::prelude::*;
 
-use crate::i18n::{tr, tr_nf};
 use crate::icons;
+use crate::i18n::{tr, tr_nf};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
     Fetch,
     Pull,
     Push,
-}
-
-impl Kind {
-    /// The first word of what the user did, for a failure: "Could not pull".
-    pub fn verb(self) -> &'static str {
-        match self {
-            Kind::Fetch => "fetch",
-            Kind::Pull => "pull",
-            Kind::Push => "push",
-        }
-    }
 }
 
 /// What the buttons show for the repository in view.

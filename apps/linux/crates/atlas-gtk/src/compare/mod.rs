@@ -29,6 +29,7 @@ use crate::menu::{self, Item, Sections};
 use crate::panels::{Panel, focus_first_row};
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
+use crate::i18n::tr;
 
 type Open = RefCell<Option<Box<dyn Fn(&DiffTarget)>>>;
 type Reveal = RefCell<Option<Box<dyn Fn(String)>>>;
@@ -303,12 +304,12 @@ impl ComparePage {
 
     /// Nothing to compare yet: two refs are to be chosen.
     pub fn prompt(&self) {
-        self.say("Choose two refs", "Pick a base and a branch, tag or commit to compare with it. Right-click a branch or a commit and choose Compare to start from there.");
+        self.say(&tr("Choose two refs"), &tr("Pick a base and a branch, tag or commit to compare with it. Right-click a branch or a commit and choose Compare to start from there."));
     }
 
     /// The two refs could not be compared.
     pub fn fail(&self, reason: &str) {
-        self.say("These refs cannot be compared", reason);
+        self.say(&tr("These refs cannot be compared"), reason);
     }
 
     fn say(&self, title: &str, text: &str) {
@@ -457,9 +458,9 @@ impl ComparePage {
         match row {
             Row::Commit(commit) => {
                 let (page, hash) = (self.clone(), commit.hash.clone());
-                vec![vec![Item::new("Show in Graph", move || page.show_in_graph(&hash)).into(), Item::new("Copy Hash", copy(commit.hash.clone())).into()]]
+                vec![vec![Item::new(tr("Show in Graph"), move || page.show_in_graph(&hash)).into(), Item::new(tr("Copy Hash"), copy(commit.hash.clone())).into()]]
             }
-            Row::Line { line: Line::File { file, .. }, .. } => vec![vec![Item::new("Copy Path", copy(file.path.clone())).into()]],
+            Row::Line { line: Line::File { file, .. }, .. } => vec![vec![Item::new(tr("Copy Path"), copy(file.path.clone())).into()]],
             _ => vec![],
         }
     }

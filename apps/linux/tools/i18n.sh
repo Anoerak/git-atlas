@@ -26,8 +26,9 @@ extract_to() {
   find crates -name '*.rs' -not -path '*/tests/*' -not -name i18n.rs | LC_ALL=C sort > "$1.files"
   xgettext --from-code=UTF-8 -L Rust --files-from="$1.files" --output="$1" --no-wrap --sort-by-file --add-location=file \
     --package-name=git-atlas --msgid-bugs-address=https://github.com/Anoerak/git-atlas/issues --copyright-holder= \
-    -k -ktr -ktrc:1c,2 -ktr_n:1,2 -kn_ -ktr_f! -ktr_nf!:1,2 --add-comments=Translators \
-    --flag=tr_f!:1:rust-format --flag=tr_nf!:1:rust-format --flag=tr_nf!:2:rust-format --flag=tr_n:1:rust-format --flag=tr_n:2:rust-format
+    -k -ktr -ktrc:1c,2 -ktr_n:1,2 -kn_ -ktr_f! -ktr_nf!:1,2 -ktl -ktl_n:1,2 -ktlf! -ktlnf!:1,2 --add-comments=Translators \
+    --flag=tr_f!:1:rust-format --flag=tr_nf!:1:rust-format --flag=tr_nf!:2:rust-format --flag=tr_n:1:rust-format --flag=tr_n:2:rust-format \
+    --flag=tlf!:1:rust-format --flag=tlnf!:1:rust-format --flag=tlnf!:2:rust-format --flag=tl_n:1:rust-format --flag=tl_n:2:rust-format
   rm -f "$1.files"
   sed -i -e '/^"POT-Creation-Date:/d' \
     -e '1,/^$/{s/^# SOME DESCRIPTIVE TITLE\./# Texts of Git Atlas for Linux./;/^# Copyright (C) YEAR/d;/^# This file is distributed/d;/^# This file is put in the public domain/d;/^# FIRST AUTHOR/d;/^#$/d}' "$1"

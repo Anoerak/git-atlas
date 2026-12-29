@@ -7,14 +7,15 @@ use gtk::glib;
 use super::rows::reason_label;
 use crate::age::absolute_text;
 use crate::pull_detail::Subject;
+use crate::i18n::{n_, tr};
 
 fn sentence(item: &Notification) -> String {
     match item.reason.as_str() {
-        "review_requested" => "Review requested from you".into(),
-        "assign" => "Assigned to you".into(),
-        "mention" => "You were mentioned".into(),
-        "team_mention" => "Your team was mentioned".into(),
-        "author" => "You opened it".into(),
+        "review_requested" => tr("Review requested from you"),
+        "assign" => tr("Assigned to you"),
+        "mention" => tr("You were mentioned"),
+        "team_mention" => tr("Your team was mentioned"),
+        "author" => tr("You opened it"),
         _ => reason_label(item),
     }
 }
@@ -25,7 +26,7 @@ pub fn subject(item: &Notification, zone: &glib::TimeZone) -> Subject {
         Vec::new()
     } else {
         let updated = parse_timestamp_ms(&item.updated_at).map(|ms| absolute_text(ms / 1000, zone)).unwrap_or_default();
-        vec![("Type", type_text(&item.subject_type)), ("Updated", updated)]
+        vec![(n_("Type"), tr(&type_text(&item.subject_type))), (n_("Updated"), updated)]
     };
     Subject {
         repo: item.repo.clone(),

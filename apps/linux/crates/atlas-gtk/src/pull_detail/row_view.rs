@@ -11,6 +11,7 @@ use crate::icons;
 use crate::details::files::Line as FileLine;
 use crate::pulls::look::{ICON_SIZE, state_look};
 use crate::settings::FileView;
+use crate::i18n::tr;
 
 pub type OnView = Rc<dyn Fn(FileView)>;
 
@@ -114,8 +115,8 @@ fn section(title: &str, note: Option<&(String, Tone)>, view: Option<FileView>, o
     }
     row.append(&gtk::Box::builder().hexpand(true).build());
     if let Some(view) = view {
-        let tree = gtk::ToggleButton::builder().label("Tree").active(view == FileView::Tree).build();
-        let flat = gtk::ToggleButton::builder().label("List").group(&tree).active(view == FileView::List).build();
+        let tree = gtk::ToggleButton::builder().label(tr("Tree")).active(view == FileView::Tree).build();
+        let flat = gtk::ToggleButton::builder().label(tr("List")).group(&tree).active(view == FileView::List).build();
         let modes = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         modes.append(&tree);
         modes.append(&flat);
@@ -160,8 +161,8 @@ fn note(text: &str, tone: Tone) -> gtk::Widget {
 pub fn build(row: &Row, on_view: &OnView) -> gtk::Widget {
     match row {
         Row::Title { mark, title: text, line } => title(*mark, text, line),
-        Row::Fact { label, text, tone, mono } => fact(label, text, *tone, *mono),
-        Row::Section { title, note, view } => section(title, note.as_ref(), *view, on_view),
+        Row::Fact { label, text, tone, mono } => fact(&tr(label), text, *tone, *mono),
+        Row::Section { title, note, view } => section(&tr(title), note.as_ref(), *view, on_view),
         Row::Check { name, status, time } => check(name, *status, time),
         Row::Note { text, tone } => note(text, *tone),
         Row::File(FileLine::Dir { name, depth, folded, additions, deletions, .. }) => dir_row(name, *depth, *folded, *additions, *deletions).upcast(),

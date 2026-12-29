@@ -16,6 +16,7 @@ use gtk::{gio, glib};
 
 use super::{Live, reload};
 use crate::changes::Request;
+use crate::i18n::{n_, tr, tr_f};
 
 pub(super) enum Job {
     Stage(Request),
@@ -36,17 +37,17 @@ pub(super) enum Job {
 impl Job {
     fn label(&self) -> &'static str {
         match self {
-            Job::Stage(request) if request.stage => "Staging",
-            Job::Stage(_) => "Unstaging",
-            Job::Discard(_) => "Discarding",
-            Job::Commit { amend: true, .. } => "Amending",
-            Job::Commit { .. } => "Committing",
-            Job::Continue(_) => "Continuing",
-            Job::Abort(_) => "Aborting",
+            Job::Stage(request) if request.stage => n_("Staging"),
+            Job::Stage(_) => n_("Unstaging"),
+            Job::Discard(_) => n_("Discarding"),
+            Job::Commit { amend: true, .. } => n_("Amending"),
+            Job::Commit { .. } => n_("Committing"),
+            Job::Continue(_) => n_("Continuing"),
+            Job::Abort(_) => n_("Aborting"),
             Job::Ref(action) => action.label(),
-            Job::Undo(_) => "Undoing",
-            Job::Restore(_) => "Restoring",
-            Job::DeleteBranches(_) => "Deleting branches",
+            Job::Undo(_) => n_("Undoing"),
+            Job::Restore(_) => n_("Restoring"),
+            Job::DeleteBranches(_) => n_("Deleting branches"),
         }
     }
 
@@ -108,7 +109,7 @@ pub(super) fn pump(live: &Rc<Live>) {
         };
         let done = gio::spawn_blocking(move || job.run(&Git::new(root).with_cancel(cancel))).await;
         live.working.set(false);
-        let result = done.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly.")));
+        let result = done.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly."))));
         match result {
             Ok(note) => {
                 if let Some(text) = committing {
@@ -125,7 +126,7 @@ pub(super) fn pump(live: &Rc<Live>) {
                 crate::feed::poke();
                 commit_box.set_failure(Some((&error.message(), error.output().as_deref())));
                 if let Some(noun) = noun {
-                    crate::prompts::failed(&live.ui, &format!("{noun} did not finish"), &error.message(), error.output().as_deref());
+                    crate::prompts::failed(&live.ui, &tr_f!("{noun} did not finish", noun = tr(noun)), &error.message(), error.output().as_deref());
                 }
             }
         }

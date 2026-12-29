@@ -9,6 +9,7 @@ use atlas_core::status::FileChange;
 
 use super::patches;
 use crate::diff::DiffPanel;
+use crate::i18n::tr_f;
 
 type Change = Rc<dyn Fn(Option<String>)>;
 
@@ -101,13 +102,13 @@ impl FileView {
 
     fn refresh(&self) {
         let (Some((repo, number)), Some(file)) = (self.0.subject.borrow().clone(), self.0.file.borrow().clone()) else { return };
-        let origin = format!("Pull request #{number}");
+        let origin = tr_f!("Pull request #{number}", number = number);
         let target = |file: FileChange| DiffTarget::Remote { origin: origin.clone(), file };
         let known = self.0.model.known(&repo, number);
         match (known.value, known.error) {
             (Some(files), _) => match files.iter().find(|patch| patch.path == file.path) {
                 Some(patch) => self.0.panel.show(&target(patch.change()), Ok(patch.diff())),
-                None => self.0.panel.show(&target(file), Err(format!("{} does not list this file in the pull request.", atlas_github::hosts::service()))),
+                None => self.0.panel.show(&target(file), Err(tr_f!("{service} does not list this file in the pull request.", service = atlas_github::hosts::service()))),
             },
             (None, Some(error)) => self.0.panel.show(&target(file), Err(error)),
             (None, None) => self.0.panel.reading(&target(file)),

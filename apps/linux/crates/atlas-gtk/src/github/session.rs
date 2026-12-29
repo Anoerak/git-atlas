@@ -15,6 +15,7 @@ use gtk::{gio, glib};
 use super::secret::SecretStore;
 use super::transport::SoupTransport;
 use crate::settings;
+use crate::i18n::{tr, tr_f};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum State {
@@ -89,7 +90,7 @@ impl Link {
         match self.store.read(&self.host) {
             Ok(Some(token)) => Ok(client_maker(self.base.clone())(&self.host, token)),
             Ok(None) => Err(GitHubError::NotSignedIn),
-            Err(error) => Err(GitHubError::Api(format!("The Secret Service could not be read: {error}"))),
+            Err(error) => Err(GitHubError::Api(tr_f!("The Secret Service could not be read: {error}", error = error))),
         }
     }
 }
@@ -152,7 +153,7 @@ impl Session {
             this.set(match done {
                 Ok(Restored::SignedIn(account)) => State::SignedIn(account),
                 Ok(Restored::SignedOut(reason)) => State::SignedOut(reason),
-                Err(_) => State::SignedOut(Some("Looking for the saved sign-in failed unexpectedly.".into())),
+                Err(_) => State::SignedOut(Some(tr("Looking for the saved sign-in failed unexpectedly."))),
             });
         });
     }
@@ -176,7 +177,7 @@ impl Session {
                     this.set(State::SignedIn(account));
                 }
                 Ok(Err(message)) => this.set(State::SignedOut(Some(message))),
-                Err(_) => this.set(State::SignedOut(Some("Signing in failed unexpectedly.".into()))),
+                Err(_) => this.set(State::SignedOut(Some(tr("Signing in failed unexpectedly.")))),
             }
         });
     }
@@ -240,7 +241,7 @@ impl Session {
         }
         let client_id = settings::shared().github_client_id();
         if client_id.is_empty() {
-            return self.set(State::SignedOut(Some("Enter an OAuth app client ID in Settings to sign in with the browser.".into())));
+            return self.set(State::SignedOut(Some(tr("Enter an OAuth app client ID in Settings to sign in with the browser."))));
         }
         let host = account::host_or_default(&host_text);
         let (id, cancel) = (self.0.device_ids.get() + 1, CancelToken::new());
@@ -260,7 +261,7 @@ impl Session {
             let code = match asked {
                 Ok(Ok(code)) => code,
                 Ok(Err(error)) => return this.device_ended(id, Some(error)),
-                Err(_) => return this.device_ended(id, Some(DeviceFlowError::Failed("Signing in with the browser failed unexpectedly.".into()))),
+                Err(_) => return this.device_ended(id, Some(DeviceFlowError::Failed(tr("Signing in with the browser failed unexpectedly.")))),
             };
             if cancel.is_cancelled() {
                 return this.device_ended(id, None);
@@ -287,7 +288,7 @@ impl Session {
                 }
                 Ok(Ok(_)) => {}
                 Ok(Err(error)) => this.device_ended(id, Some(error)),
-                Err(_) => this.device_ended(id, Some(DeviceFlowError::Failed("Signing in with the browser failed unexpectedly.".into()))),
+                Err(_) => this.device_ended(id, Some(DeviceFlowError::Failed(tr("Signing in with the browser failed unexpectedly.")))),
             }
         });
     }
@@ -310,7 +311,7 @@ impl Session {
 
     /// The service refused the token: it is useless, so it is dropped and the dialog says why.
     pub fn reject(&self) {
-        self.leave(Some(format!("{} rejected the token. Create a new one and sign in again.", atlas_github::hosts::service())));
+        self.leave(Some(tr_f!("{service} rejected the token. Create a new one and sign in again.", service = atlas_github::hosts::service())));
     }
 
     fn leave(&self, reason: Option<String>) {
@@ -321,8 +322,8 @@ impl Session {
             let done = gio::spawn_blocking(move || account::sign_out(&*store, &account.host)).await;
             this.set(State::SignedOut(match done {
                 Ok(Ok(())) => reason,
-                Ok(Err(error)) => Some(format!("Signed out, but the Secret Service could not remove the token: {error}")),
-                Err(_) => Some("Signing out failed unexpectedly.".into()),
+                Ok(Err(error)) => Some(tr_f!("Signed out, but the Secret Service could not remove the token: {error}", error = error)),
+                Err(_) => Some(tr("Signing out failed unexpectedly.")),
             }));
         });
     }

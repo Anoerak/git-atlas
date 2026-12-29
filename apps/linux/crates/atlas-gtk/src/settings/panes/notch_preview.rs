@@ -10,9 +10,9 @@ use adw::prelude::*;
 use gtk::glib;
 
 use super::notch_sample::{self, Bar, Sample};
-use crate::i18n::tr;
 use crate::icon_variants;
 use crate::settings::Settings;
+use crate::i18n::tr;
 
 const STEP: Duration = Duration::from_millis(2200);
 
@@ -76,7 +76,7 @@ fn pill(left: &Sample, right: Option<&Sample>) -> gtk::Box {
     if let Some(count) = count_of(left) {
         pill.append(&count);
     }
-    let text = format!("{} \u{b7} {}", left.title, left.subtitle);
+    let text = format!("{} \u{b7} {}", tr(left.title), tr(left.subtitle));
     pill.append(&gtk::Label::builder().label(text).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(34).build());
     if let Some(right) = right {
         pill.append(&icon_of(right));
@@ -120,8 +120,8 @@ impl State {
         if let Some(sample) = banner {
             self.banner.append(&gtk::Image::builder().gicon(&icon_variants::preview(variant)).pixel_size(28).valign(gtk::Align::Center).build());
             let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
-            words.append(&gtk::Label::builder().label(sample.title).xalign(0.0).css_classes(["heading"]).build());
-            words.append(&gtk::Label::builder().label(sample.subtitle).xalign(0.0).css_classes(["dim-label", "caption"]).build());
+            words.append(&gtk::Label::builder().label(tr(sample.title)).xalign(0.0).css_classes(["heading"]).build());
+            words.append(&gtk::Label::builder().label(tr(sample.subtitle)).xalign(0.0).css_classes(["dim-label", "caption"]).build());
             self.banner.append(&words);
         } else {
             // Same height as a banner, empty.

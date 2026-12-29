@@ -1,6 +1,7 @@
 //! What the status line of the pull request window says: the counts first, then when the list was read and from where.
 
 use atlas_github::attention::PullsSummary;
+use crate::i18n::{tr, tr_f, tr_nf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tone {
@@ -18,13 +19,13 @@ pub struct Item {
 
 /// "refreshed just now", "refreshed 3 min ago", "refreshed 2 h ago", "refreshed 4 d ago". `refreshed` and `now` are Unix seconds.
 pub fn refreshed_text(refreshed: Option<i64>, now: i64) -> String {
-    let Some(at) = refreshed else { return "not refreshed yet".to_string() };
+    let Some(at) = refreshed else { return tr("not refreshed yet") };
     let seconds = (now - at).max(0);
     match seconds {
-        0..60 => "refreshed just now".to_string(),
-        60..3600 => format!("refreshed {} min ago", seconds / 60),
-        3600..86_400 => format!("refreshed {} h ago", seconds / 3600),
-        _ => format!("refreshed {} d ago", seconds / 86_400),
+        0..60 => tr("refreshed just now"),
+        60..3600 => tr_f!("refreshed {minutes} min ago", minutes = seconds / 60),
+        3600..86_400 => tr_f!("refreshed {hours} h ago", hours = seconds / 3600),
+        _ => tr_f!("refreshed {days} d ago", days = seconds / 86_400),
     }
 }
 
@@ -38,15 +39,15 @@ pub(crate) fn narrow(text: impl Into<String>) -> Item {
 
 /// The counts that are zero are left out, except the number of open pull requests. An error stays on the line while the old list is shown.
 pub fn plan(summary: &PullsSummary, refreshed: Option<i64>, now: i64, host: &str, error: Option<&str>) -> Vec<Item> {
-    let mut items = vec![item(Tone::Plain, format!("{} open", summary.open))];
+    let mut items = vec![item(Tone::Plain, tr_f!("{count} open", count = summary.open))];
     if summary.need_you > 0 {
-        items.push(item(Tone::Caution, format!("{} need you", summary.need_you)));
+        items.push(item(Tone::Caution, tr_f!("{count} need you", count = summary.need_you)));
     }
     if summary.failing > 0 {
-        items.push(item(Tone::Caution, format!("{} of yours {} failing", summary.failing, if summary.failing == 1 { "is" } else { "are" })));
+        items.push(item(Tone::Caution, tr_nf!("{count} of yours is failing", "{count} of yours are failing", summary.failing)));
     }
     if summary.changes_requested > 0 {
-        items.push(item(Tone::Caution, format!("{} {} changes requested", summary.changes_requested, if summary.changes_requested == 1 { "has" } else { "have" })));
+        items.push(item(Tone::Caution, tr_nf!("{count} has changes requested", "{count} have changes requested", summary.changes_requested)));
     }
     items.push(narrow(refreshed_text(refreshed, now)));
     if !host.is_empty() {

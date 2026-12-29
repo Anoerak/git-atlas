@@ -5,11 +5,12 @@ use gtk::prelude::*;
 
 use super::form::{Form, caption, text_area, text_of};
 use super::writes::Writes;
+use crate::i18n::n_;
 
 pub fn open(writes: &Writes) {
-    let form = Form::new("Review changes", "Submit review", false, 560);
+    let form = Form::new(n_("Review changes"), n_("Submit review"), false, 560);
     let (area, buffer) = text_area("", 160, false);
-    form.add(&caption("Your review"));
+    form.add(&caption(n_("Your review")));
     form.add(&area);
     let mut first: Option<gtk::CheckButton> = None;
     let mut choices: Vec<(ReviewEvent, gtk::CheckButton)> = Vec::new();
@@ -30,11 +31,11 @@ pub fn open(writes: &Writes) {
         let event = choices.iter().find(|(_, button)| button.is_active()).map_or(ReviewEvent::Comment, |(event, _)| *event);
         let text = text_of(&buffer);
         if event.needs_text() && text.trim().is_empty() {
-            return form.fail("Say what you think: a comment or a request for changes needs text.");
+            return form.fail(n_("Say what you think: a comment or a request for changes needs text."));
         }
         form.busy();
         let form = form.clone();
-        writes_in.run("Sending the review", move |client, repo, number| submit_review(client, repo, number, event, &text), move |result| form.finish(result));
+        writes_in.run(n_("Sending the review"), move |client, repo, number| submit_review(client, repo, number, event, &text), move |result| form.finish(result));
     });
     form.present(writes.anchor());
 }

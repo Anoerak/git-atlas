@@ -8,13 +8,14 @@ use gtk::prelude::*;
 use gtk::{glib, pango};
 
 use super::markup;
+use crate::i18n::tr_f;
 
 const MAX_BLOCKS: usize = 400;
 const MAX_CODE_LINES: usize = 300;
 const MAX_CODE_CHARS: usize = 20_000;
 const MAX_TABLE_CELLS: usize = 600;
 fn cut() -> String {
-    format!("The rest of this text is on {}.", atlas_github::hosts::service())
+    tr_f!("The rest of this text is on {service}.", service = atlas_github::hosts::service())
 }
 
 struct Env<'a> {
@@ -129,7 +130,7 @@ fn code(lang: &str, text: &str) -> gtk::Widget {
         more = more.max(1);
     }
     if more > 0 {
-        shown.push_str(&format!("\n… the rest of this code is on {}", atlas_github::hosts::service()));
+        shown.push_str(&tr_f!("\n… the rest of this code is on {service}", service = atlas_github::hosts::service()));
     }
     let label = gtk::Label::builder().label(&shown).selectable(true).can_focus(false).xalign(0.0).css_classes(["convo-code-text"]).build();
     let scroller = sideways(&label);

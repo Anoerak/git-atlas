@@ -3,6 +3,7 @@
 use atlas_github::pull_request::{ChecksState, PullRequest};
 use atlas_github::pull_request_state::PrState;
 
+use crate::i18n::{tr, tr_f};
 use crate::icons;
 
 pub const NUMBER_WIDTH: i32 = 64;
@@ -40,6 +41,22 @@ pub fn counts_text(pr: &PullRequest) -> String {
         Some(counts) if counts.passed + counts.failed + counts.pending > 0 => format!("{}/{}", counts.passed, counts.passed + counts.failed + counts.pending),
         _ => String::new(),
     }
+}
+
+/// The words of a group heading. The English upper case title is what the groups are told apart by; what is shown is its translation.
+pub fn heading_text(title: &str) -> String {
+    let shown = match title {
+        "MY PULL REQUESTS" => tr("My pull requests"),
+        "MY PULL REQUESTS NEEDING ATTENTION" => tr("My pull requests needing attention"),
+        "WAITING FOR MY REVIEW" => tr("Waiting for my review"),
+        "WAITING ON OTHERS" => tr("Waiting on others"),
+        "DRAFTS" => tr("Drafts"),
+        other => match other.strip_prefix("NO UPDATES FOR ").and_then(|rest| rest.strip_suffix("+ DAYS")).and_then(|days| days.parse::<u32>().ok()) {
+            Some(days) => tr_f!("No updates for {days}+ days", days = days),
+            None => return other.to_string(),
+        },
+    };
+    shown.to_uppercase()
 }
 
 #[cfg(test)]

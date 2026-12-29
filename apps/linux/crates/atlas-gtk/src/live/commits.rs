@@ -9,6 +9,7 @@ use atlas_core::{Failure, Git, GraphData};
 use gtk::{gio, glib};
 
 use super::Live;
+use crate::i18n::tr;
 
 /// Keeps the lock across a read: on the head commit until another is picked, and on the head again when the one picked has left the
 /// graph. The commit locked is shown in the column unless it already is.
@@ -61,7 +62,7 @@ fn request_commit(live: &Rc<Live>, hash: String) {
             }
             Err(_) => {
                 live.commit_shown.replace(None);
-                live.view.graph.fail_commit("The read stopped unexpectedly.");
+                live.view.graph.fail_commit(&tr("The read stopped unexpectedly."));
             }
         }
     });
@@ -82,7 +83,7 @@ pub(super) fn request_diff(live: &Rc<Live>, target: DiffTarget) {
             Ok(Ok(diff)) => Ok(diff),
             Ok(Err(error)) if error.failure == Failure::Cancelled => return,
             Ok(Err(error)) => Err(error.message()),
-            Err(_) => Err("The read stopped unexpectedly.".to_string()),
+            Err(_) => Err(tr("The read stopped unexpectedly.")),
         };
         live.view.graph.diff_ready(&target, result);
     });

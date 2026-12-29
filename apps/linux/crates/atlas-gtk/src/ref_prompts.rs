@@ -4,13 +4,14 @@
 use adw::prelude::*;
 
 use crate::window::Ui;
+use crate::i18n::tr;
 
 const CANCEL: &str = "cancel";
 const GO: &str = "go";
 
 fn dialog(heading: &str, body: &str, verb: &str) -> adw::AlertDialog {
     let dialog = adw::AlertDialog::new(Some(heading), Some(body));
-    dialog.add_response(CANCEL, "Cancel");
+    dialog.add_response(CANCEL, &tr("Cancel"));
     dialog.add_response(GO, verb);
     dialog.set_close_response(CANCEL);
     dialog
@@ -28,7 +29,7 @@ pub async fn form(ui: &Ui, heading: &str, body: &str, verb: &str, fields: &[&str
     dialog.set_response_appearance(GO, adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some(GO));
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
-    let entries: Vec<gtk::Entry> = fields.iter().map(|placeholder| gtk::Entry::builder().placeholder_text(*placeholder).activates_default(true).build()).collect();
+    let entries: Vec<gtk::Entry> = fields.iter().map(|placeholder| gtk::Entry::builder().placeholder_text(tr(placeholder)).activates_default(true).build()).collect();
     for (entry, text) in entries.iter().zip(initial) {
         entry.set_text(text);
     }

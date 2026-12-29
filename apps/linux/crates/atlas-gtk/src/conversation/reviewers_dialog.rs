@@ -6,6 +6,7 @@ use gtk::prelude::*;
 
 use super::form::{Form, caption};
 use super::writes::Writes;
+use crate::i18n::{n_, tr};
 
 /// Logins as typed: separated by commas, spaces or lines.
 pub(super) fn logins(text: &str) -> Vec<String> {
@@ -13,21 +14,21 @@ pub(super) fn logins(text: &str) -> Vec<String> {
 }
 
 pub fn open(writes: &Writes, actions: &PullActions) {
-    let form = Form::new("Reviewers", "Request review", false, 440);
-    form.add(&caption("Ask for a review from (user names, separated by commas or spaces)"));
+    let form = Form::new(n_("Reviewers"), n_("Request review"), false, 440);
+    form.add(&caption(n_("Ask for a review from (user names, separated by commas or spaces)")));
     let entry = gtk::Entry::builder().placeholder_text("mira-k, priya").build();
     form.add(&entry);
     if !actions.reviewers.is_empty() {
-        form.add(&caption("Still waited for"));
+        form.add(&caption(n_("Still waited for")));
         for login in &actions.reviewers {
             let line = gtk::Box::builder().spacing(8).build();
             line.append(&gtk::Label::builder().label(login).xalign(0.0).hexpand(true).css_classes(["convo-who"]).build());
-            let take_back = gtk::Button::builder().label("Take back").css_classes(["flat"]).build();
+            let take_back = gtk::Button::builder().label(tr("Take back")).css_classes(["flat"]).build();
             let (form_in, writes_in, who) = (form.clone(), writes.clone(), vec![login.clone()]);
             take_back.connect_clicked(move |_| {
                 form_in.busy();
                 let (form, who) = (form_in.clone(), who.clone());
-                writes_in.run("Taking the request back", move |client, repo, number| remove_reviewers(client, repo, number, &who), move |result| form.finish(result));
+                writes_in.run(n_("Taking the request back"), move |client, repo, number| remove_reviewers(client, repo, number, &who), move |result| form.finish(result));
             });
             line.append(&take_back);
             form.add(&line);
@@ -37,11 +38,11 @@ pub fn open(writes: &Writes, actions: &PullActions) {
     form.on_accept(move |form| {
         let who = logins(&entry.text());
         if who.is_empty() {
-            return form.fail("Type at least one login.");
+            return form.fail(n_("Type at least one login."));
         }
         form.busy();
         let form = form.clone();
-        writes_in.run("Asking for a review", move |client, repo, number| request_reviewers(client, repo, number, &who), move |result| form.finish(result));
+        writes_in.run(n_("Asking for a review"), move |client, repo, number| request_reviewers(client, repo, number, &who), move |result| form.finish(result));
     });
     form.present(writes.anchor());
 }

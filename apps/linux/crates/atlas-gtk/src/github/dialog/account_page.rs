@@ -6,6 +6,7 @@ use gtk::glib;
 
 use crate::github::open_uri;
 use crate::github::session::Session;
+use crate::i18n::{tr, tr_f};
 
 struct Parts {
     root: gtk::Box,
@@ -34,18 +35,18 @@ fn date(seconds: i64) -> String {
 
 impl AccountPage {
     pub fn new(session: &Session) -> Self {
-        let (who, host, expires) = (row("Signed in as"), row("Host"), row("Token ends"));
+        let (who, host, expires) = (row(&tr("Signed in as")), row(&tr("Host")), row(&tr("Token ends")));
         let group = adw::PreferencesGroup::new();
         for part in [&who, &host, &expires] {
             group.add(part);
         }
-        let scope = gtk::Label::builder().label("The token has no repo scope, so private repositories are missing.").wrap(true).xalign(0.0).css_classes(["warning"]).build();
-        let sso_button = gtk::Button::builder().label("Authorize token for SSO…").halign(gtk::Align::Start).css_classes(["flat"]).build();
+        let scope = gtk::Label::builder().label(tr("The token has no repo scope, so private repositories are missing.")).wrap(true).xalign(0.0).css_classes(["warning"]).build();
+        let sso_button = gtk::Button::builder().label(tr("Authorize token for SSO…")).halign(gtk::Align::Start).css_classes(["flat"]).build();
         let sso = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
-        sso.append(&gtk::Label::builder().label(format!("The token needs SAML single sign-on authorisation on {}.", atlas_github::hosts::service())).wrap(true).xalign(0.0).css_classes(["warning"]).build());
+        sso.append(&gtk::Label::builder().label(tr_f!("The token needs SAML single sign-on authorisation on {service}.", service = atlas_github::hosts::service())).wrap(true).xalign(0.0).css_classes(["warning"]).build());
         sso.append(&sso_button);
-        let out = gtk::Button::builder().label("Sign out").halign(gtk::Align::End).css_classes(["destructive-action", "pill"]).build();
-        let foot = gtk::Label::builder().label("The token is kept in the Secret Service of your session. Git Atlas writes none to a file.").wrap(true).xalign(0.0).css_classes(["caption", "dim-label"]).build();
+        let out = gtk::Button::builder().label(tr("Sign out")).halign(gtk::Align::End).css_classes(["destructive-action", "pill"]).build();
+        let foot = gtk::Label::builder().label(tr("The token is kept in the Secret Service of your session. Git Atlas writes none to a file.")).wrap(true).xalign(0.0).css_classes(["caption", "dim-label"]).build();
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).focusable(true).margin_top(12).margin_bottom(24).margin_start(24).margin_end(24).build();
         for part in [group.upcast_ref::<gtk::Widget>(), scope.upcast_ref(), sso.upcast_ref(), out.upcast_ref(), foot.upcast_ref()] {
             root.append(part);

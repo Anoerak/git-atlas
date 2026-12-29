@@ -11,6 +11,7 @@ use gtk::{gio, glib, prelude::*};
 use super::Live;
 use super::assist::{agreed, config};
 use crate::conversation::form::Form;
+use crate::i18n::{tr, tr_f};
 
 /// What the form offers, and the fields the suggestion goes into.
 pub(super) struct Target {
@@ -70,12 +71,12 @@ async fn ask(live: &Rc<Live>, config: &atlas_core::assist_run::AssistConfig, tar
         prepare_pull_text(&Git::new(root).with_cancel(cancel), &request)
     })
     .await
-    .unwrap_or_else(|_| Err("Reading the branch stopped unexpectedly.".into()))?;
-    if live.cancel.is_cancelled() || !agreed(&live.ui, &format!("Send the changes of this branch to {}?", config.who()), &prepared.consent).await {
+    .unwrap_or_else(|_| Err(tr("Reading the branch stopped unexpectedly.")))?;
+    if live.cancel.is_cancelled() || !agreed(&live.ui, &tr_f!("Send the changes of this branch to {who}?", who = config.who()), &prepared.consent).await {
         return Ok(None);
     }
     let (config, cancel, prompt) = (config.clone(), live.cancel.clone(), prepared.prompt);
-    let reply = gio::spawn_blocking(move || run_assistant(&config, &prompt, Some(&cancel))).await.unwrap_or_else(|_| Err(AssistError::Failed("The action stopped unexpectedly.".into())));
+    let reply = gio::spawn_blocking(move || run_assistant(&config, &prompt, Some(&cancel))).await.unwrap_or_else(|_| Err(AssistError::Failed(tr("The action stopped unexpectedly."))));
     match reply {
         Ok(reply) => {
             let labels: Vec<String> = target.labels.iter().map(|(name, _)| name.clone()).collect();

@@ -3,6 +3,7 @@
 use atlas_github::pull_actions::{PullActions, fetch_pull_actions};
 
 use crate::pull_cache::{Cache, Config};
+use crate::i18n::n_;
 
 pub type Model = Cache<PullActions>;
 
@@ -12,7 +13,7 @@ thread_local! {
         max_age: 60,
         keep: usize::MAX,
         missing: crate::pull_cache::missing,
-        failed: "Reading what can be done to the pull request failed unexpectedly.",
+        failed: n_("Reading what can be done to the pull request failed unexpectedly."),
     });
 }
 

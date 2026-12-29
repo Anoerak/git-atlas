@@ -11,8 +11,9 @@ use gtk::glib;
 
 use super::{Live, reload};
 use crate::ref_prompts::form;
+use crate::i18n::{n_, tr, tr_f};
 
-const PLACEHOLDER: &str = "Why did you pin it? (optional)";
+const PLACEHOLDER: &str = n_("Why did you pin it? (optional)");
 
 fn file() -> PathBuf {
     glib::user_config_dir().join("git-atlas").join("pins")
@@ -27,7 +28,7 @@ fn save(live: &Rc<Live>, hash: &str, subject: &str, note: Option<&str>) {
     let pins = setting_pin(&live.pins.borrow(), hash, subject, note, (glib::real_time() / 1000) as f64);
     // The pin stays for this session even when the file cannot be written, and the toast says it will not be there next time.
     if let Err(error) = write_pins(&file(), &live.root.to_string_lossy(), &pins) {
-        live.ui.toast(&format!("Could not save the pins: {error}"));
+        live.ui.toast(&tr_f!("Could not save the pins: {error}", error = error));
     }
     live.pins.replace(pins.clone());
     live.view.set_pins(pins);
@@ -38,7 +39,7 @@ pub(super) fn pin(live: &Rc<Live>, hash: String, subject: String) {
     let live = live.clone();
     glib::spawn_future_local(async move {
         let body = format!("{} {subject}", short_hash(&hash));
-        let Some(values) = form(&live.ui, "Pin this commit?", &body, "Pin", &[PLACEHOLDER], &[], None).await else { return };
+        let Some(values) = form(&live.ui, &tr("Pin this commit?"), &body, &tr("Pin"), &[PLACEHOLDER], &[], None).await else { return };
         if !live.cancel.is_cancelled() {
             save(&live, &hash, &subject, Some(values[0].trim()));
         }
@@ -50,7 +51,7 @@ pub(super) fn edit_note(live: &Rc<Live>, hash: String) {
     let live = live.clone();
     glib::spawn_future_local(async move {
         let body = format!("{} {}", short_hash(&pin.hash), pin.subject);
-        let Some(values) = form(&live.ui, "Note for this pin", &body, "Save", &[PLACEHOLDER], &[&pin.note], None).await else { return };
+        let Some(values) = form(&live.ui, &tr("Note for this pin"), &body, &tr("Save"), &[PLACEHOLDER], &[&pin.note], None).await else { return };
         if !live.cancel.is_cancelled() {
             save(&live, &pin.hash, &pin.subject, Some(values[0].trim()));
         }

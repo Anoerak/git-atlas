@@ -12,6 +12,7 @@ use super::actions::{Job, enqueue};
 use super::reflog_dialog::{self, Choice};
 use crate::pick::Pick;
 use crate::ref_prompts::confirm;
+use crate::i18n::tr;
 
 pub(super) fn open(live: &Rc<Live>) {
     let live = live.clone();
@@ -42,16 +43,16 @@ fn undo(live: &Rc<Live>) {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
         let planned = gio::spawn_blocking(move || {
             let data = read_reflog(&Git::new(root).with_cancel(cancel));
-            data.undo.ok_or_else(|| data.undo_reason.unwrap_or_else(|| "There is nothing to undo.".to_string()))
+            data.undo.ok_or_else(|| data.undo_reason.unwrap_or_else(|| tr("There is nothing to undo.").to_string()))
         })
         .await;
         let plan: UndoPlan = match planned {
             Ok(Ok(plan)) => plan,
             Ok(Err(reason)) => return live.ui.toast(&reason),
-            Err(_) => return live.ui.toast("The action stopped unexpectedly."),
+            Err(_) => return live.ui.toast(&tr("The action stopped unexpectedly.")),
         };
         let (heading, body) = undo_question(&plan);
-        if confirm(&live.ui, &heading, &body, "Undo", false).await && !live.cancel.is_cancelled() {
+        if confirm(&live.ui, &heading, &body, &tr("Undo"), false).await && !live.cancel.is_cancelled() {
             enqueue(&live, Job::Undo(plan));
         }
     });
@@ -62,12 +63,12 @@ fn restore(live: &Rc<Live>, hash: String) {
     glib::spawn_future_local(async move {
         let (root, cancel, wanted) = (live.root.clone(), live.cancel.clone(), hash.clone());
         let planned = gio::spawn_blocking(move || plan_restore(&Git::new(root).with_cancel(cancel), &wanted)).await;
-        let plan = match planned.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly."))) {
+        let plan = match planned.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly.")))) {
             Ok(plan) => plan,
             Err(error) if error.is_cancelled() => return,
             Err(error) => return live.ui.toast(&error.message()),
         };
-        if confirm(&live.ui, &plan.question(), &plan.detail(), "Restore", false).await && !live.cancel.is_cancelled() {
+        if confirm(&live.ui, &plan.question(), &plan.detail(), &tr("Restore"), false).await && !live.cancel.is_cancelled() {
             enqueue(&live, Job::Restore(hash));
         }
     });

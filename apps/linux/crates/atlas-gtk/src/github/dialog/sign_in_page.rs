@@ -7,6 +7,7 @@ use atlas_github::endpoints::Endpoints;
 use crate::github::open_uri;
 use crate::github::session::{Device, Session, State};
 use crate::settings;
+use crate::i18n::{tr, tr_f};
 
 struct Parts {
     root: gtk::Box,
@@ -46,39 +47,39 @@ fn typed(host: &adw::EntryRow) -> String {
 impl SignInPage {
     pub fn new(session: &Session) -> Self {
         let intro = gtk::Label::builder()
-            .label("Git Atlas reads your pull requests and notifications with a personal access token. It is kept in the Secret Service of your session and sent only to the host below.")
+            .label(tr("Git Atlas reads your pull requests and notifications with a personal access token. It is kept in the Secret Service of your session and sent only to the host below."))
             .wrap(true)
             .max_width_chars(52)
             .xalign(0.0)
             .css_classes(["dim-label"])
             .build();
-        let host = adw::EntryRow::builder().title("Host").build();
+        let host = adw::EntryRow::builder().title(tr("Host")).build();
         let known = settings::shared().github_host();
         host.set_text(if known.is_empty() { "github.com" } else { &known });
-        let token = adw::PasswordEntryRow::builder().title("Token").build();
+        let token = adw::PasswordEntryRow::builder().title(tr("Token")).build();
         let group = adw::PreferencesGroup::new();
         group.add(&host);
         group.add(&token);
-        let hint = gtk::Label::builder().label("A classic token with the repo scope. Paste it here; it is never shown again.").wrap(true).max_width_chars(52).xalign(0.0).css_classes(["caption", "dim-label"]).build();
+        let hint = gtk::Label::builder().label(tr("A classic token with the repo scope. Paste it here; it is never shown again.")).wrap(true).max_width_chars(52).xalign(0.0).css_classes(["caption", "dim-label"]).build();
         let create = gtk::Button::builder().halign(gtk::Align::Start).css_classes(["flat"]).build();
         let message = gtk::Label::builder().wrap(true).max_width_chars(52).xalign(0.0).css_classes(["error"]).visible(false).build();
         let spinner = gtk::Spinner::builder().spinning(true).build();
         let checking = gtk::Box::builder().spacing(8).visible(false).build();
         checking.append(&spinner);
-        checking.append(&gtk::Label::builder().label(format!("Asking {} whose token this is…", atlas_github::hosts::service())).css_classes(["dim-label"]).build());
-        let submit = gtk::Button::builder().label("Sign in").halign(gtk::Align::End).css_classes(["suggested-action", "pill"]).sensitive(false).build();
+        checking.append(&gtk::Label::builder().label(tr_f!("Asking {service} whose token this is…", service = atlas_github::hosts::service())).css_classes(["dim-label"]).build());
+        let submit = gtk::Button::builder().label(tr("Sign in")).halign(gtk::Align::End).css_classes(["suggested-action", "pill"]).sensitive(false).build();
         let browser_button = gtk::Button::builder().halign(gtk::Align::Center).css_classes(["pill"]).build();
         let asking = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).visible(false).build();
         asking.append(&gtk::Spinner::builder().spinning(true).build());
-        asking.append(&gtk::Label::builder().label(format!("Asking {} for a code…", atlas_github::hosts::service())).css_classes(["dim-label"]).build());
+        asking.append(&gtk::Label::builder().label(tr_f!("Asking {service} for a code…", service = atlas_github::hosts::service())).css_classes(["dim-label"]).build());
         let code_title = gtk::Label::builder().xalign(0.0).css_classes(["dim-label"]).build();
         let code_text = gtk::Label::builder().xalign(0.0).selectable(true).css_classes(["device-code"]).build();
         let wait = gtk::Box::builder().spacing(8).build();
         wait.append(&gtk::Spinner::builder().spinning(true).build());
-        wait.append(&gtk::Label::builder().label("Waiting for you to approve it…").css_classes(["dim-label"]).build());
-        let copy_code = gtk::Button::builder().label("Copy code").build();
-        let open_code = gtk::Button::builder().label(format!("Open {}", atlas_github::hosts::service())).build();
-        let cancel_code = gtk::Button::builder().label("Cancel").halign(gtk::Align::End).hexpand(true).build();
+        wait.append(&gtk::Label::builder().label(tr("Waiting for you to approve it…")).css_classes(["dim-label"]).build());
+        let copy_code = gtk::Button::builder().label(tr("Copy code")).build();
+        let open_code = gtk::Button::builder().label(tr_f!("Open {service}", service = atlas_github::hosts::service())).build();
+        let cancel_code = gtk::Button::builder().label(tr("Cancel")).halign(gtk::Align::End).hexpand(true).build();
         let code_buttons = gtk::Box::builder().spacing(8).build();
         for button in [&copy_code, &open_code, &cancel_code] {
             code_buttons.append(button);
@@ -201,7 +202,7 @@ impl SignInPage {
 
     fn refresh_create(&self) {
         let host = typed(&self.0.host);
-        self.0.create.set_label(&format!("Create a token on {host}"));
+        self.0.create.set_label(&tr_f!("Create a token on {host}", host = host));
         self.0.create.set_sensitive(plausible(&host));
     }
 
@@ -211,13 +212,13 @@ impl SignInPage {
         let configured = !settings::shared().github_client_id().is_empty();
         let device = parts.session.device();
         parts.browser.set_visible(configured || device != Device::None);
-        parts.browser_button.set_label(&format!("Sign in with {} in the browser", typed(&parts.host)));
+        parts.browser_button.set_label(&tr_f!("Sign in with {host} in the browser", host = typed(&parts.host)));
         parts.browser_button.set_visible(device == Device::None);
         parts.browser_button.set_sensitive(plausible(&typed(&parts.host)));
         parts.asking.set_visible(device == Device::Asking);
         parts.waiting.set_visible(matches!(device, Device::Waiting(_)));
         if let Device::Waiting(code) = device {
-            parts.code_title.set_label(&format!("Enter this code on {}", code.host));
+            parts.code_title.set_label(&tr_f!("Enter this code on {host}", host = code.host));
             parts.code_text.set_label(&code.user_code);
             parts.code_url.replace(code.url);
         }

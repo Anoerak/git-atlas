@@ -6,14 +6,15 @@ use gtk::prelude::*;
 
 use super::form::{Form, caption, text_area, text_of};
 use super::writes::Writes;
+use crate::i18n::{n_, tr};
 
 fn small(label: &str, tip: &str) -> gtk::Button {
-    gtk::Button::builder().label(label).tooltip_text(tip).css_classes(["flat", "convo-action"]).build()
+    gtk::Button::builder().label(tr(label)).tooltip_text(tr(tip)).css_classes(["flat", "convo-action"]).build()
 }
 
 fn react(writes: &Writes, subject: &str, kind: ReactionKind, on: bool) {
     let subject = subject.to_string();
-    writes.run(if on { "Adding the reaction" } else { "Taking the reaction back" }, move |client, _, _| set_reaction(client, &subject, kind, on), |_| {});
+    writes.run(if on { n_("Adding the reaction") } else { n_("Taking the reaction back") }, move |client, _, _| set_reaction(client, &subject, kind, on), |_| {});
 }
 
 /// The reactions as buttons that give or take back the person's own, and the picker for one not there yet.
@@ -42,7 +43,7 @@ fn reactions(writes: &Writes, subject: &str, shown: &[Reaction], can_react: bool
             });
             picker.append(&button);
         }
-        let add = gtk::MenuButton::builder().icon_name("face-smile-symbolic").tooltip_text("Add a reaction").popover(&popover).css_classes(["flat", "convo-reaction"]).build();
+        let add = gtk::MenuButton::builder().icon_name("face-smile-symbolic").tooltip_text(tr("Add a reaction")).popover(&popover).css_classes(["flat", "convo-reaction"]).build();
         line.append(&add);
     }
     line
@@ -72,13 +73,13 @@ pub fn comment_footer(writes: &Writes, actions: &PullActions, id: &str, kind: Co
     let tail = (access.can_update || access.can_delete).then(|| {
         let tail = gtk::Box::builder().spacing(2).build();
         if access.can_update {
-            let edit = small("Edit", "Change the comment");
+            let edit = small(n_("Edit"), n_("Change the comment"));
             let (writes_in, id_in, body) = (writes.clone(), access.id.clone(), access.body.clone());
             edit.connect_clicked(move |_| edit_dialog(&writes_in, &id_in, &body, kind));
             tail.append(&edit);
         }
         if access.can_delete {
-            let delete = small("Delete", "Delete the comment");
+            let delete = small(n_("Delete"), n_("Delete the comment"));
             let (writes_in, id_in) = (writes.clone(), access.id.clone());
             delete.connect_clicked(move |_| delete_dialog(&writes_in, &id_in, kind));
             tail.append(&delete);
@@ -89,34 +90,34 @@ pub fn comment_footer(writes: &Writes, actions: &PullActions, id: &str, kind: Co
 }
 
 fn edit_dialog(writes: &Writes, id: &str, body: &str, kind: CommentKind) {
-    let form = Form::new("Edit comment", "Save", false, 560);
+    let form = Form::new(n_("Edit comment"), n_("Save"), false, 560);
     let (area, buffer) = text_area(body, 200, true);
-    form.add(&caption("Comment (markdown)"));
+    form.add(&caption(n_("Comment (markdown)")));
     form.add(&area);
     let (id, was, writes_in) = (id.to_string(), body.to_string(), writes.clone());
     form.on_accept(move |form| {
         let text = text_of(&buffer);
         if text.trim().is_empty() {
-            return form.fail("The comment is empty.");
+            return form.fail(n_("The comment is empty."));
         }
         if text == was {
             return form.finish(Ok(()));
         }
         form.busy();
         let (form, id) = (form.clone(), id.clone());
-        writes_in.run("Saving the comment", move |client, _, _| edit_comment(client, &id, kind, &text), move |result| form.finish(result));
+        writes_in.run(n_("Saving the comment"), move |client, _, _| edit_comment(client, &id, kind, &text), move |result| form.finish(result));
     });
     form.present(writes.anchor());
 }
 
 fn delete_dialog(writes: &Writes, id: &str, kind: CommentKind) {
-    let form = Form::new("Delete comment", "Delete", true, 380);
-    form.add(&caption("Delete this comment? It cannot be undone."));
+    let form = Form::new(n_("Delete comment"), n_("Delete"), true, 380);
+    form.add(&caption(n_("Delete this comment? It cannot be undone.")));
     let (id, writes_in) = (id.to_string(), writes.clone());
     form.on_accept(move |form| {
         form.busy();
         let (form, id) = (form.clone(), id.clone());
-        writes_in.run("Deleting the comment", move |client, _, _| delete_comment(client, &id, kind), move |result| form.finish(result));
+        writes_in.run(n_("Deleting the comment"), move |client, _, _| delete_comment(client, &id, kind), move |result| form.finish(result));
     });
     form.present(writes.anchor());
 }

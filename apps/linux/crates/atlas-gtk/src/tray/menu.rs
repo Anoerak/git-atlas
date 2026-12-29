@@ -9,6 +9,7 @@ use gtk::gio::{self, prelude::*};
 use gtk::glib::{self, Variant};
 
 use super::view::{PullItem, ThreadItem, View};
+use crate::i18n::tr;
 
 pub const XML: &str = r#"<node>
   <interface name="com.canonical.dbusmenu">
@@ -124,11 +125,11 @@ fn leaf(id: i32, label: &str, run: Run) -> Entry {
 fn pull_entry(item: &PullItem, taken: &mut Vec<i32>) -> Entry {
     let id = item_id(&item.url, taken);
     let children = vec![
-        leaf(id + 1, &atlas_github::hosts::open_on(), Run::Notice(Target::Web(item.url.clone()))),
-        leaf(id + 2, "Show in Git Atlas", Run::Notice(Target::Pull(item.url.clone()))),
+        leaf(id + 1, &crate::github::open_on(), Run::Notice(Target::Web(item.url.clone()))),
+        leaf(id + 2, &tr("Show in Git Atlas"), Run::Notice(Target::Pull(item.url.clone()))),
         Entry::separator(id + 3),
-        leaf(id + 4, "Copy Link", Run::Copy(item.url.clone())),
-        leaf(id + 5, "Copy Reference", Run::Copy(item.reference.clone())),
+        leaf(id + 4, &tr("Copy Link"), Run::Copy(item.url.clone())),
+        leaf(id + 5, &tr("Copy Reference"), Run::Copy(item.reference.clone())),
     ];
     Entry { id, label: item.label.clone(), run: None, children }
 }
@@ -138,21 +139,21 @@ fn thread_entry(item: &ThreadItem, taken: &mut Vec<i32>) -> Entry {
     let id = item_id(&item.id, taken);
     let mut children = Vec::new();
     if !item.url.is_empty() {
-        children.push(leaf(id + 1, &atlas_github::hosts::open_on(), Run::Notice(Target::Web(item.url.clone()))));
+        children.push(leaf(id + 1, &crate::github::open_on(), Run::Notice(Target::Web(item.url.clone()))));
         children.push(Entry::separator(id + 2));
     }
-    children.push(leaf(id + 3, "Done", Run::Thread { id: item.id.clone(), mute: false }));
-    children.push(leaf(id + 4, "Mute", Run::Thread { id: item.id.clone(), mute: true }));
+    children.push(leaf(id + 3, &tr("Done"), Run::Thread { id: item.id.clone(), mute: false }));
+    children.push(leaf(id + 4, &tr("Mute"), Run::Thread { id: item.id.clone(), mute: true }));
     if !item.url.is_empty() {
         children.push(Entry::separator(id + 5));
-        children.push(leaf(id + 6, "Copy Link", Run::Copy(item.url.clone())));
+        children.push(leaf(id + 6, &tr("Copy Link"), Run::Copy(item.url.clone())));
     }
     Entry { id, label: item.label.clone(), run: None, children }
 }
 
 pub fn entries(view: &View) -> Vec<Entry> {
     let mut all = vec![
-        leaf(1, "Open Git Atlas", Run::Action("open-repository")),
+        leaf(1, &tr("Open Git Atlas"), Run::Action("open-repository")),
         leaf(2, &view.pulls, Run::Action("open-pulls")),
         leaf(3, &view.inbox, Run::Action("open-inbox")),
         Entry::separator(4),
@@ -163,9 +164,9 @@ pub fn entries(view: &View) -> Vec<Entry> {
     if !view.pull_items.is_empty() || !view.thread_items.is_empty() {
         all.push(Entry::separator(7));
     }
-    all.push(leaf(8, if view.quiet { "End the quiet hour" } else { "Quiet for 1 hour" }, Run::Action("quiet-hour")));
-    all.push(leaf(5, "Settings", Run::Action("open-settings")));
-    all.push(leaf(6, "Quit Git Atlas", Run::Action("quit")));
+    all.push(leaf(8, &if view.quiet { tr("End the quiet hour") } else { tr("Quiet for 1 hour") }, Run::Action("quiet-hour")));
+    all.push(leaf(5, &tr("Settings"), Run::Action("open-settings")));
+    all.push(leaf(6, &tr("Quit Git Atlas"), Run::Action("quit")));
     all
 }
 

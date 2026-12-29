@@ -8,6 +8,7 @@ use atlas_core::search_model::SearchQuery;
 use gtk::{gio, glib};
 
 use super::Live;
+use crate::i18n::tr;
 
 pub(super) fn ask(live: &Rc<Live>, query: SearchQuery) {
     let asked = live.search_asked.get() + 1;
@@ -19,7 +20,7 @@ pub(super) fn ask(live: &Rc<Live>, query: SearchQuery) {
         if live.search_asked.get() != asked || live.cancel.is_cancelled() {
             return;
         }
-        let result = read.unwrap_or_else(|_| atlas_core::search_model::SearchResult { error: Some("The search stopped unexpectedly.".into()), ..Default::default() });
+        let result = read.unwrap_or_else(|_| atlas_core::search_model::SearchResult { error: Some(tr("The search stopped unexpectedly.")), ..Default::default() });
         live.view.search.show(query, result);
     });
 }

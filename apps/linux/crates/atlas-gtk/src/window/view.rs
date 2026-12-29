@@ -23,6 +23,7 @@ use crate::search::SearchPage;
 use crate::sidebar::Place;
 use crate::remote_bar::{Kind, State as RemoteState};
 use crate::status_line::{self, Plan};
+use crate::i18n::tr;
 
 /// The names the two drop-downs of Compare offer: the branches, then the remote branches, then the tags.
 fn ref_names(refs: &RefsData) -> Vec<String> {
@@ -107,7 +108,7 @@ impl RepoView {
         let view = RepoView(Rc::new(ViewParts {
             ui: ui.downgrade(),
             root: RefCell::new(root.to_path_buf()),
-            plan: RefCell::new(status_line::plain(&name, "Reading")),
+            plan: RefCell::new(status_line::plain(&name, &tr("Reading"))),
             name: RefCell::new(name),
             table,
             graph,

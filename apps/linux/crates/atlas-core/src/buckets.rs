@@ -2,10 +2,12 @@
 //! buckets.ts is the reference. A day is a day of the local calendar, so the zone is a parameter and the tests can fix it.
 
 use crate::list_rows::Bucket;
+use crate::text::{n_, tl};
+use crate::tlf;
 
 const FIRST_MONTH_RANK: u32 = 3;
 const DAY: i64 = 86_400;
-const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS: [&str; 12] = [n_("January"), n_("February"), n_("March"), n_("April"), n_("May"), n_("June"), n_("July"), n_("August"), n_("September"), n_("October"), n_("November"), n_("December")];
 
 /// Seconds east of UTC at that instant, in the zone of this machine.
 pub fn local_offset(epoch: i64) -> i64 {
@@ -37,21 +39,21 @@ fn year_and_month(day: i64) -> (i64, i64) {
 pub fn bucket_of(epoch: i64, now: i64, zone: &dyn Fn(i64) -> i64) -> Bucket {
     let day = day_of(epoch, zone);
     let days = day_of(now, zone) - day;
-    let named = |rank: u32, label: &str| Bucket { rank, label: label.to_string() };
+    let named = |rank: u32, label: String| Bucket { rank, label };
     if days <= 0 {
-        return named(0, "Today");
+        return named(0, tl("Today"));
     }
     if days == 1 {
-        return named(1, "Yesterday");
+        return named(1, tl("Yesterday"));
     }
     if days < 7 {
-        return named(2, "Last 7 days");
+        return named(2, tl("Last 7 days"));
     }
     let ((year, month), (this_year, this_month)) = (year_and_month(day), year_and_month(day_of(now, zone)));
     let months_back = (this_year - year) * 12 + this_month - month;
-    let name = MONTHS[(month - 1) as usize];
+    let name = tl(MONTHS[(month - 1) as usize]);
     if months_back <= 0 {
-        return Bucket { rank: FIRST_MONTH_RANK, label: format!("Earlier in {name}") };
+        return Bucket { rank: FIRST_MONTH_RANK, label: tlf!("Earlier in {month}", month = name) };
     }
-    Bucket { rank: FIRST_MONTH_RANK + months_back as u32, label: if year == this_year { name.to_string() } else { format!("{name} {year}") } }
+    Bucket { rank: FIRST_MONTH_RANK + months_back as u32, label: if year == this_year { name } else { format!("{name} {year}") } }
 }

@@ -4,6 +4,8 @@
 use atlas_core::operation::OperationKind;
 use atlas_core::rebase_progress::RebaseReason;
 use atlas_core::status::ParsedStatus;
+use atlas_core::text::{n_, tl};
+use atlas_core::tlf;
 
 use crate::activity::{Activity, Body, ChecksBody, Kind, OperationBody, PullBody, PushBody, Tint};
 use crate::notice_plan::short_repo;
@@ -11,12 +13,27 @@ use crate::pull_detail::PullRequestDetail;
 use crate::pull_request::{ChecksState, PullRequest};
 use crate::remote_process::{RemoteProcess, Verb};
 
-fn operation_name(kind: OperationKind) -> &'static str {
-    match kind {
-        OperationKind::Merge => "Merge",
-        OperationKind::Rebase => "Rebase",
-        OperationKind::CherryPick => "Cherry-pick",
-        OperationKind::Revert => "Revert",
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Standing {
+    Failed,
+    WaitingForEdit,
+    Ready,
+    Stopped,
+}
+
+fn operation_title(kind: OperationKind, standing: Standing) -> String {
+    use OperationKind::{CherryPick, Merge, Rebase, Revert};
+    match (kind, standing) {
+        (Rebase, Standing::Failed) => tl("Rebase failed"),
+        (Rebase, Standing::WaitingForEdit) => tl("Rebase waiting for an edit"),
+        (Rebase, Standing::Ready) => tl("Rebase ready to continue"),
+        (Rebase, Standing::Stopped) => tl("Rebase stopped"),
+        (Merge, Standing::Ready) => tl("Merge ready to continue"),
+        (Merge, _) => tl("Merge stopped"),
+        (CherryPick, Standing::Ready) => tl("Cherry-pick ready to continue"),
+        (CherryPick, _) => tl("Cherry-pick stopped"),
+        (Revert, Standing::Ready) => tl("Revert ready to continue"),
+        (Revert, _) => tl("Revert stopped"),
     }
 }
 
@@ -26,17 +43,17 @@ pub fn operation_activity(repo_name: &str, repo_path: &str, status: &ParsedStatu
     let files: Vec<String> = status.conflicted.iter().map(|file| file.path.clone()).collect();
     let rebase = status.rebase.as_ref();
     let stopped = match rebase.map(|rebase| rebase.reason) {
-        Some(RebaseReason::Failed) => "failed",
-        Some(RebaseReason::Edit) => "waiting for an edit",
-        _ if files.is_empty() => "ready to continue",
-        _ => "stopped",
+        Some(RebaseReason::Failed) => Standing::Failed,
+        Some(RebaseReason::Edit) => Standing::WaitingForEdit,
+        _ if files.is_empty() => Standing::Ready,
+        _ => Standing::Stopped,
     };
     // During a rebase HEAD is detached; the branch being rebased is in git's own state files.
     let branch = status.branch.clone().or_else(|| rebase.and_then(|rebase| rebase.branch.clone()));
     let onto = rebase.map(|rebase| rebase.onto.clone()).filter(|onto| !onto.is_empty());
     let subtitle = match (kind, &branch, &onto) {
-        (OperationKind::Rebase, Some(branch), Some(onto)) => format!("{branch} onto {onto}"),
-        _ => branch.clone().unwrap_or_else(|| "detached HEAD".to_string()),
+        (OperationKind::Rebase, Some(branch), Some(onto)) => tlf!("{branch} onto {onto}", branch = branch, onto = onto),
+        _ => branch.clone().unwrap_or_else(|| tl("detached HEAD")),
     };
     let body = OperationBody {
         kind,
@@ -54,7 +71,7 @@ pub fn operation_activity(repo_name: &str, repo_path: &str, status: &ParsedStatu
         kind: Kind::Operation,
         repo_name: repo_name.to_string(),
         repo_path: Some(repo_path.to_string()),
-        title: format!("{} {stopped}", operation_name(kind)),
+        title: operation_title(kind, stopped),
         subtitle,
         icon: "operation",
         count: (!files.is_empty()).then(|| files.len().to_string()),
@@ -78,7 +95,7 @@ pub fn checks_activity(pr: &PullRequest) -> Option<Activity> {
         kind: Kind::Checks,
         repo_name: short_repo(&pr.repo).to_string(),
         repo_path: None,
-        title: if failed { "Checks failing" } else { "Checks running" }.to_string(),
+        title: if failed { tl("Checks failing") } else { tl("Checks running") },
         subtitle: format!("#{} {}", pr.number, pr.title),
         icon: "checks",
         count: counts.map(|counts| format!("{}/{}", counts.passed + counts.failed, counts.passed + counts.failed + counts.pending)),
@@ -98,7 +115,7 @@ pub fn checks_passed_activity(pr: &PullRequest) -> Activity {
         kind: Kind::Checks,
         repo_name: short_repo(&pr.repo).to_string(),
         repo_path: None,
-        title: "Checks passed".to_string(),
+        title: tl("Checks passed"),
         subtitle: format!("#{} {}", pr.number, pr.title),
         icon: "passed",
         count: counts.filter(|counts| counts.passed > 0).map(|counts| format!("{0}/{0}", counts.passed)),
@@ -117,8 +134,8 @@ pub fn merged_activity(detail: &PullRequestDetail) -> Activity {
         kind: Kind::Merged,
         repo_name: short_repo(&detail.repo).to_string(),
         repo_path: None,
-        title: "Merged".to_string(),
-        subtitle: format!("#{} into {}", detail.number, detail.base),
+        title: tl("Merged"),
+        subtitle: tlf!("#{number} into {base}", number = detail.number, base = detail.base),
         icon: "merged",
         count: None,
         tint: Tint::Success,
@@ -142,8 +159,8 @@ pub fn review_requested_activity(pr: &PullRequest) -> Activity {
         kind: Kind::ReviewRequested,
         repo_name: short_repo(&pr.repo).to_string(),
         repo_path: None,
-        title: "Review requested".to_string(),
-        subtitle: format!("{} asked for #{}", pr.author, pr.number),
+        title: tl("Review requested"),
+        subtitle: tlf!("{author} asked for #{number}", author = pr.author, number = pr.number),
         icon: "review",
         count: None,
         tint: Tint::Info,
@@ -164,14 +181,14 @@ pub fn review_requested_activity(pr: &PullRequest) -> Activity {
 /// A push, a fetch or a pull while it runs (the macOS app shows the push only). A fetch and a pull in one repository share an id: the
 /// pull starts a fetch of its own, and the one that is shown is the pull.
 pub fn remote_activity(process: &RemoteProcess, repo_name: &str, repo_path: Option<&str>, branch: Option<&str>, now_ms: i64) -> Activity {
-    let (prefix, kind, title, icon, joint, urgency) = match process.verb {
-        Verb::Push => ("push", Kind::Push, "Pushing", "push", "to", 40),
-        Verb::Fetch => ("sync", Kind::Sync, "Fetching", "fetch", "from", 35),
-        Verb::Pull => ("sync", Kind::Sync, "Pulling", "pull", "from", 36),
+    let (prefix, kind, title, icon, outbound, urgency) = match process.verb {
+        Verb::Push => ("push", Kind::Push, n_("Pushing"), "push", true, 40),
+        Verb::Fetch => ("sync", Kind::Sync, n_("Fetching"), "fetch", false, 35),
+        Verb::Pull => ("sync", Kind::Sync, n_("Pulling"), "pull", false, 36),
     };
     // A fetch is of a remote and not of a branch: the branch of the window is not what it brings.
     let named = if process.verb == Verb::Fetch { process.branch.as_deref() } else { process.branch.as_deref().or(branch) };
-    let target = [named.map(str::to_string), process.remote.as_ref().map(|remote| format!("{joint} {remote}"))]
+    let target = [named.map(str::to_string), process.remote.as_ref().map(|remote| if outbound { tlf!("to {remote}", remote = remote) } else { tlf!("from {remote}", remote = remote) })]
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
@@ -182,7 +199,7 @@ pub fn remote_activity(process: &RemoteProcess, repo_name: &str, repo_path: Opti
         kind,
         repo_name: repo_name.to_string(),
         repo_path: repo_path.map(str::to_string),
-        title: title.to_string(),
+        title: tl(title),
         subtitle: target,
         icon,
         count: None,

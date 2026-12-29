@@ -15,6 +15,7 @@ use super::model::{self, Model};
 use super::rows::{Order, Sort, days, flatten, reason_label};
 use super::table::{Callbacks, InboxTable};
 use crate::pulls::filter_bar::{MenuFilter, Options, flip};
+use crate::i18n::{n_, tr, tr_f};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tab {
@@ -64,7 +65,7 @@ fn with(slot: &Slot, run: impl FnOnce(&InboxPage)) {
 
 fn thread_buttons() -> (gtk::Button, gtk::Button, gtk::Button) {
     let button = |label: &str, tip: &str| gtk::Button::builder().label(label).tooltip_text(tip).sensitive(false).build();
-    (button("Open", &format!("{}. Return does the same.", atlas_github::hosts::open_on())), button("Done", "Take it out of the inbox. D does the same."), button("Mute", "Stop being told about it, and take it out. M does the same."))
+    (button(&tr("Open"), &tr_f!("{open}. Return does the same.", open = crate::github::open_on())), button(&tr("Done"), &tr("Take it out of the inbox. D does the same.")), button(&tr("Mute"), &tr("Stop being told about it, and take it out. M does the same.")))
 }
 
 impl InboxPage {
@@ -80,10 +81,10 @@ impl InboxPage {
         for (_, button) in &tabs {
             tab_box.append(button);
         }
-        let (reasons, repos) = (MenuFilter::new("Reason"), MenuFilter::new("Repository"));
-        let clear = gtk::Button::builder().label("Clear").css_classes(["flat"]).visible(false).build();
-        let mark_all = gtk::Button::builder().label("Mark all done").tooltip_text("Take everything this tab shows out of the inbox").build();
-        let search = gtk::SearchEntry::builder().placeholder_text("Filter by title or repository").hexpand(true).halign(gtk::Align::End).width_chars(24).max_width_chars(28).build();
+        let (reasons, repos) = (MenuFilter::new(n_("Reason")), MenuFilter::new(n_("Repository")));
+        let clear = gtk::Button::builder().label(tr("Clear")).css_classes(["flat"]).visible(false).build();
+        let mark_all = gtk::Button::builder().label(tr("Mark all done")).tooltip_text(tr("Take everything this tab shows out of the inbox")).build();
+        let search = gtk::SearchEntry::builder().placeholder_text(tr("Filter by title or repository")).hexpand(true).halign(gtk::Align::End).width_chars(24).max_width_chars(28).build();
         let bar = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar", "filter-row"]).build();
         for widget in [tab_box.upcast::<gtk::Widget>(), reasons.button.clone().upcast(), repos.button.clone().upcast(), clear.clone().upcast(), search.clone().upcast(), mark_all.clone().upcast()] {
             bar.append(&widget);
@@ -129,7 +130,7 @@ impl InboxPage {
         let note = gtk::Label::builder().xalign(0.0).wrap(true).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).css_classes(["commit-context", "status-caution"]).visible(false).build();
 
         let (open, done, mute) = thread_buttons();
-        let hint = gtk::Label::builder().label("Done threads come back only when something new happens in them. A muted thread does not notify again.").xalign(0.0).hexpand(true).wrap(true).css_classes(["dim-label", "caption"]).build();
+        let hint = gtk::Label::builder().label(tr("Done threads come back only when something new happens in them. A muted thread does not notify again.")).xalign(0.0).hexpand(true).wrap(true).css_classes(["dim-label", "caption"]).build();
         let footer = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).build();
         footer.append(&hint);
         for button in [&open, &done, &mute] {
@@ -314,7 +315,7 @@ impl InboxPage {
         let mut reasons: Vec<String> = items.iter().map(|item| item.reason.clone()).collect();
         reasons.sort();
         reasons.dedup();
-        let mut reasons: Options = reasons.into_iter().map(|reason| (reason.clone(), if reason.is_empty() { "Other".to_string() } else { reason_label(&Notification { reason, ..items[0].clone() }) })).collect();
+        let mut reasons: Options = reasons.into_iter().map(|reason| (reason.clone(), if reason.is_empty() { tr("Other").to_string() } else { reason_label(&Notification { reason, ..items[0].clone() }) })).collect();
         reasons.sort_by_key(|(_, words)| words.to_lowercase());
         let mut names: Vec<String> = Vec::new();
         for item in items {
@@ -371,14 +372,14 @@ impl InboxPage {
         self.table.set(entries, self.order.get());
         if shown.is_empty() {
             let (title, description) = if !self.model.loaded() {
-                ("Reading your notifications", "")
+                (n_("Reading your notifications"), "")
             } else if self.tab.get() == Tab::Unread && !filtering {
-                ("Nothing unread", "")
+                (n_("Nothing unread"), "")
             } else {
-                ("No notification matches", "Clear the filters to see more.")
+                (n_("No notification matches"), n_("Clear the filters to see more."))
             };
-            self.none.set_title(title);
-            self.none.set_description(Some(description));
+            self.none.set_title(&tr(title));
+            self.none.set_description(Some(&tr(description)));
             self.pages.set_visible_child_name("none");
         } else {
             self.pages.set_visible_child_name("list");

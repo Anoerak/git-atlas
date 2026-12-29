@@ -11,6 +11,7 @@ use super::Live;
 use super::actions::{Job, enqueue};
 use super::plan_view::{commit_rows, headline, list, note};
 use crate::conversation::form::Form;
+use crate::i18n::tr;
 
 pub(super) fn start(live: &Rc<Live>, branch: String, hash: String) {
     let live = live.clone();
@@ -20,10 +21,10 @@ pub(super) fn start(live: &Rc<Live>, branch: String, hash: String) {
         if live.cancel.is_cancelled() {
             return;
         }
-        match read.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly."))) {
+        match read.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly.")))) {
             Ok(plan) => show(&live, plan),
             Err(error) if error.is_cancelled() => {}
-            Err(error) => crate::prompts::failed(&live.ui, "Could not plan the move", &error.message(), error.output().as_deref()),
+            Err(error) => crate::prompts::failed(&live.ui, &tr("Could not plan the move"), &error.message(), error.output().as_deref()),
         }
     });
 }

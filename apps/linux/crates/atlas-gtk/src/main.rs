@@ -64,6 +64,7 @@ use crate::open::{Ctx, canonical, new_window, open};
 use crate::registry::Registry;
 use crate::session::Session;
 use crate::theme::Theme;
+use crate::i18n::tr;
 
 const APP_ID: &str = "dev.gitatlas.GitAtlas";
 
@@ -106,7 +107,7 @@ fn main() -> gtk::glib::ExitCode {
     let theme = std::rc::Rc::new(Theme::default());
     // A start from the login entry opens no window and keeps the app running until it is quit or a window has come and gone.
     let hold = Hold::new(&app);
-    app.add_main_option("background", glib::Char::from(0u8), glib::OptionFlags::NONE, glib::OptionArg::None, "Start without a window and keep running", None);
+    app.add_main_option("background", glib::Char::from(0u8), glib::OptionFlags::NONE, glib::OptionArg::None, &tr("Start without a window and keep running"), None);
     app.connect_handle_local_options({
         let hold = hold.clone();
         move |app, options| {
