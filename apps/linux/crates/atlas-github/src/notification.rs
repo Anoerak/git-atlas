@@ -74,7 +74,11 @@ pub fn map_notification(node: &Value) -> Option<Notification> {
     let subject = &node["subject"];
     let kind = subject["type"].text().unwrap_or("Unknown");
     let subject_url = subject["url"].text();
-    let number = if kind == "PullRequest" || kind == "Issue" { last_segment(subject_url).and_then(|last| last.parse::<i64>().ok()).filter(|number| *number > 0) } else { None };
+    let number = if kind == "PullRequest" || kind == "Issue" {
+        last_segment(subject_url).and_then(|last| last.parse::<i64>().ok()).filter(|number| *number > 0)
+    } else {
+        None
+    };
     Some(Notification {
         id: id.to_string(),
         unread: node["unread"].flag() == Some(true),
@@ -109,7 +113,14 @@ const REASONS: [(&str, &str); 13] = [
     ("team_mention", n_("your team was mentioned")),
 ];
 
-const TYPES: [(&str, &str); 6] = [("PullRequest", n_("Pull request")), ("Issue", n_("Issue")), ("CheckSuite", n_("CI run")), ("Commit", n_("Commit")), ("Release", n_("Release")), ("Discussion", n_("Discussion"))];
+const TYPES: [(&str, &str); 6] = [
+    ("PullRequest", n_("Pull request")),
+    ("Issue", n_("Issue")),
+    ("CheckSuite", n_("CI run")),
+    ("Commit", n_("Commit")),
+    ("Release", n_("Release")),
+    ("Discussion", n_("Discussion")),
+];
 
 pub fn reason_text(reason: &str) -> String {
     match REASONS.iter().find(|(key, _)| *key == reason) {
@@ -156,9 +167,12 @@ mod tests {
 
     #[test]
     fn a_pull_request_and_an_issue_have_a_number_and_a_page() {
-        let pull = map_notification(&node("1", "PullRequest", Some("https://api.github.com/repos/acme/tool/pulls/231"))).unwrap();
+        let pull =
+            map_notification(&node("1", "PullRequest", Some("https://api.github.com/repos/acme/tool/pulls/231")))
+                .unwrap();
         assert_eq!((pull.number, pull.web_url.as_str()), (Some(231), "https://github.com/acme/tool/pull/231"));
-        let issue = map_notification(&node("2", "Issue", Some("https://api.github.com/repos/acme/tool/issues/41"))).unwrap();
+        let issue =
+            map_notification(&node("2", "Issue", Some("https://api.github.com/repos/acme/tool/issues/41"))).unwrap();
         assert_eq!((issue.number, issue.web_url.as_str()), (Some(41), "https://github.com/acme/tool/issues/41"));
         assert!(pull.unread && pull.reason == "mention" && pull.title == "A title" && pull.repo == "acme/tool");
     }
@@ -166,10 +180,19 @@ mod tests {
     #[test]
     fn the_other_kinds_go_to_the_page_that_lists_them() {
         let page = |kind: &str, url: Option<&str>| map_notification(&node("1", kind, url)).unwrap();
-        assert_eq!(page("CheckSuite", Some("https://api.github.com/repos/acme/tool/check-suites/9")).web_url, "https://github.com/acme/tool/actions");
-        assert_eq!(page("Release", Some("https://api.github.com/repos/acme/tool/releases/77")).web_url, "https://github.com/acme/tool/releases");
+        assert_eq!(
+            page("CheckSuite", Some("https://api.github.com/repos/acme/tool/check-suites/9")).web_url,
+            "https://github.com/acme/tool/actions"
+        );
+        assert_eq!(
+            page("Release", Some("https://api.github.com/repos/acme/tool/releases/77")).web_url,
+            "https://github.com/acme/tool/releases"
+        );
         assert_eq!(page("Discussion", None).web_url, "https://github.com/acme/tool/discussions");
-        assert_eq!(page("Commit", Some("https://api.github.com/repos/acme/tool/commits/abc123")).web_url, "https://github.com/acme/tool/commit/abc123");
+        assert_eq!(
+            page("Commit", Some("https://api.github.com/repos/acme/tool/commits/abc123")).web_url,
+            "https://github.com/acme/tool/commit/abc123"
+        );
         assert_eq!(page("Commit", None).web_url, "https://github.com/acme/tool");
         assert_eq!(page("Mystery", Some("https://x/1")).web_url, "https://github.com/acme/tool");
         assert_eq!(page("Discussion", None).number, None);
@@ -178,7 +201,12 @@ mod tests {
 
     #[test]
     fn a_number_that_is_not_one_is_left_out() {
-        for url in [Some("https://api.github.com/repos/acme/tool/pulls/abc"), Some("https://api.github.com/repos/acme/tool/pulls/0"), Some("https://api.github.com/repos/acme/tool/pulls/-3"), None] {
+        for url in [
+            Some("https://api.github.com/repos/acme/tool/pulls/abc"),
+            Some("https://api.github.com/repos/acme/tool/pulls/0"),
+            Some("https://api.github.com/repos/acme/tool/pulls/-3"),
+            None,
+        ] {
             assert_eq!(map_notification(&node("1", "PullRequest", url)).unwrap().number, None, "{url:?}");
         }
     }
@@ -187,9 +215,23 @@ mod tests {
     fn a_node_without_an_id_or_a_repository_is_dropped_and_the_rest_has_defaults() {
         assert!(map_notification(&json!({"id": "1010", "unread": true})).is_none());
         assert!(map_notification(&Value::Null).is_none());
-        assert!(map_notification(&json!({"id": 5, "repository": {"full_name": "a/b", "html_url": "https://x"}})).is_none());
-        let bare = map_notification(&json!({"id": "7", "repository": {"full_name": "a/b", "html_url": "https://github.com/a/b"}})).unwrap();
-        assert_eq!((bare.title.as_str(), bare.subject_type.as_str(), bare.reason.as_str(), bare.updated_at.as_str(), bare.unread), ("(no title)", "Unknown", "", "", false));
+        assert!(
+            map_notification(&json!({"id": 5, "repository": {"full_name": "a/b", "html_url": "https://x"}})).is_none()
+        );
+        let bare = map_notification(
+            &json!({"id": "7", "repository": {"full_name": "a/b", "html_url": "https://github.com/a/b"}}),
+        )
+        .unwrap();
+        assert_eq!(
+            (
+                bare.title.as_str(),
+                bare.subject_type.as_str(),
+                bare.reason.as_str(),
+                bare.updated_at.as_str(),
+                bare.unread
+            ),
+            ("(no title)", "Unknown", "", "", false)
+        );
         assert_eq!(map_notifications(&json!([null, {"id": "7", "repository": {"full_name": "a/b", "html_url": "https://github.com/a/b"}}, "text"])).len(), 1);
         assert!(map_notifications(&json!({"message": "Not Found"})).is_empty());
     }
@@ -206,8 +248,18 @@ mod tests {
 
     #[test]
     fn the_latest_comes_first_and_ids_break_a_tie_as_numbers() {
-        let at = |id: &str, updated: &str| Notification { updated_at: updated.into(), id: id.into(), ..map_notification(&node(id, "Issue", None)).unwrap() };
-        let mut items = [at("9", "2026-12-16T09:00:00Z"), at("10", "2026-12-16T09:00:00Z"), at("3", "2026-12-17T09:00:00Z"), at("4", "nonsense"), at("12", "2026-12-15T09:00:00Z")];
+        let at = |id: &str, updated: &str| Notification {
+            updated_at: updated.into(),
+            id: id.into(),
+            ..map_notification(&node(id, "Issue", None)).unwrap()
+        };
+        let mut items = [
+            at("9", "2026-12-16T09:00:00Z"),
+            at("10", "2026-12-16T09:00:00Z"),
+            at("3", "2026-12-17T09:00:00Z"),
+            at("4", "nonsense"),
+            at("12", "2026-12-15T09:00:00Z"),
+        ];
         items.sort_by(newest_first);
         let ids: Vec<&str> = items.iter().map(|item| item.id.as_str()).collect();
         assert_eq!(ids, ["3", "10", "9", "12", "4"], "a time nobody can read is the oldest");

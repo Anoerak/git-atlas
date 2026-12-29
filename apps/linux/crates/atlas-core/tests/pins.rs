@@ -56,12 +56,18 @@ const ALL: [&str; 3] = ["main", "dev", "origin/main"];
 
 #[test]
 fn hiding_one_branch_keeps_the_others() {
-    assert_eq!(toggling_branch(&BranchFilter::All, "dev", &names(&ALL)), BranchFilter::Only(names(&["main", "origin/main"])));
+    assert_eq!(
+        toggling_branch(&BranchFilter::All, "dev", &names(&ALL)),
+        BranchFilter::Only(names(&["main", "origin/main"]))
+    );
 }
 
 #[test]
 fn showing_the_last_hidden_branch_goes_back_to_all() {
-    assert_eq!(toggling_branch(&BranchFilter::Only(names(&["main", "origin/main"])), "dev", &names(&ALL)), BranchFilter::All);
+    assert_eq!(
+        toggling_branch(&BranchFilter::Only(names(&["main", "origin/main"])), "dev", &names(&ALL)),
+        BranchFilter::All
+    );
 }
 
 #[test]
@@ -102,8 +108,14 @@ fn pin(hash: &str, subject: &str, note: &str, time: f64) -> Pin {
 #[test]
 fn the_file_gives_back_what_was_written_with_the_odd_characters_of_a_note() {
     let mut all = std::collections::BTreeMap::new();
-    all.insert("/home/a/one".to_string(), vec![pin("bbb", "Fix the \\ path", "line one\nline two\twith a tab\r\n", 2_000.0), pin("aaa", "", "", 1_000.5)]);
-    all.insert("/home/a/two words".to_string(), vec![pin("ccc", "Subject", "ends with a backslash \\", 1_700_000_000_123.0)]);
+    all.insert(
+        "/home/a/one".to_string(),
+        vec![pin("bbb", "Fix the \\ path", "line one\nline two\twith a tab\r\n", 2_000.0), pin("aaa", "", "", 1_000.5)],
+    );
+    all.insert(
+        "/home/a/two words".to_string(),
+        vec![pin("ccc", "Subject", "ends with a backslash \\", 1_700_000_000_123.0)],
+    );
     let text = atlas_core::pins::encode_pins(&all);
     assert_eq!(text.lines().count(), 5, "one line for each repository and each pin, whatever the notes hold");
     assert_eq!(atlas_core::pins::decode_pins(&text), all);
@@ -158,7 +170,10 @@ fn the_pins_of_one_repository_are_kept_apart_from_the_others_in_one_file() {
     write_pins(&file, "/a", &[]).unwrap();
     assert!(read_pins(&file, "/a").is_empty());
     assert_eq!(read_pins(&file, "/b").len(), 2, "the other repository keeps its pins");
-    assert!(!std::fs::read_to_string(&file).unwrap().contains("/a"), "a repository with no pin leaves nothing in the file");
+    assert!(
+        !std::fs::read_to_string(&file).unwrap().contains("/a"),
+        "a repository with no pin leaves nothing in the file"
+    );
     assert!(!folder.join("git-atlas").join("pins.new").exists(), "the temporary file is gone");
     let _ = std::fs::remove_dir_all(folder);
 }
@@ -196,8 +211,19 @@ fn a_picked_branch_that_is_gone_leaves_the_list_and_all_gone_means_all_again() {
     use atlas_core::pins::pruning_branches;
     let all = names(&["main", "dev"]);
     assert_eq!(pruning_branches(&BranchFilter::All, &all), BranchFilter::All);
-    assert_eq!(pruning_branches(&BranchFilter::Only(names(&["main", "old"])), &all), BranchFilter::Only(names(&["main"])));
+    assert_eq!(
+        pruning_branches(&BranchFilter::Only(names(&["main", "old"])), &all),
+        BranchFilter::Only(names(&["main"]))
+    );
     assert_eq!(pruning_branches(&BranchFilter::Only(names(&["old"])), &all), BranchFilter::All);
-    assert_eq!(pruning_branches(&BranchFilter::Only(Vec::new()), &all), BranchFilter::Only(Vec::new()), "hiding every branch was asked for");
-    assert_eq!(pruning_branches(&BranchFilter::Only(names(&["dev", "main"])), &all), BranchFilter::Only(names(&["dev", "main"])), "the order is kept");
+    assert_eq!(
+        pruning_branches(&BranchFilter::Only(Vec::new()), &all),
+        BranchFilter::Only(Vec::new()),
+        "hiding every branch was asked for"
+    );
+    assert_eq!(
+        pruning_branches(&BranchFilter::Only(names(&["dev", "main"])), &all),
+        BranchFilter::Only(names(&["dev", "main"])),
+        "the order is kept"
+    );
 }

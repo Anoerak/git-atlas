@@ -1,12 +1,12 @@
 //! The rows of the sidebar: a ref with what it is ahead of or behind, and a stash.
 
-use atlas_core::{RefKind, RefRecord};
 use atlas_core::pins::Pin;
 use atlas_core::stash::StashRecord;
+use atlas_core::{RefKind, RefRecord};
 use gtk::prelude::*;
 
-use crate::icons;
 use crate::i18n::tr;
+use crate::icons;
 
 fn label(text: &str, classes: &[&str]) -> gtk::Label {
     let label = gtk::Label::builder().label(text).xalign(0.0).build();
@@ -74,7 +74,14 @@ pub fn ref_row(record: &RefRecord, shown: &str, indent: i32) -> gtk::Box {
 
 /// A folder of a tree of names: an arrow that says whether it is open, its name and how many names are in it. The accent marks a folder
 /// that holds the branch checked out, so that a closed one still says where it is.
-pub fn folder_row(folder: &str, path: &str, indent: i32, leaves: usize, open: bool, holds_current: bool) -> (gtk::Box, gtk::Image) {
+pub fn folder_row(
+    folder: &str,
+    path: &str,
+    indent: i32,
+    leaves: usize,
+    open: bool,
+    holds_current: bool,
+) -> (gtk::Box, gtk::Image) {
     let row = row(indent);
     let arrow = gtk::Image::from_icon_name(if open { "pan-down-symbolic" } else { "pan-end-symbolic" });
     arrow.set_width_request(16);
@@ -120,7 +127,11 @@ pub fn pin_row(pin: &Pin) -> gtk::Box {
     icon.add_css_class("current");
     row.append(&icon);
     let text = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
-    let subject = if pin.subject.is_empty() { atlas_core::commit::short_hash(&pin.hash).to_string() } else { pin.subject.clone() };
+    let subject = if pin.subject.is_empty() {
+        atlas_core::commit::short_hash(&pin.hash).to_string()
+    } else {
+        pin.subject.clone()
+    };
     let title = name(&subject, "", false);
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
     title.set_margin_top(4);
@@ -152,7 +163,9 @@ pub fn stash_label(message: &str) -> &str {
         Some(head) if head.eq_ignore_ascii_case("wip ") => &message[4..],
         _ => message,
     };
-    let Some(after) = rest.get(..3).filter(|head| head.eq_ignore_ascii_case("on ")).map(|_| &rest[3..]) else { return message };
+    let Some(after) = rest.get(..3).filter(|head| head.eq_ignore_ascii_case("on ")).map(|_| &rest[3..]) else {
+        return message;
+    };
     match after.find(':') {
         Some(colon) if colon > 0 && after[colon..].starts_with(": ") => &after[colon + 2..],
         _ => message,

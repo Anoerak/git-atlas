@@ -24,7 +24,8 @@ pub fn age_text(time: i64, now: i64, zone: &glib::TimeZone, sentence: bool) -> S
     }
     let local = |seconds: i64| glib::DateTime::from_unix_utc(seconds).and_then(|moment| moment.to_timezone(zone));
     let (Ok(then), Ok(today)) = (local(time), local(now)) else { return String::new() };
-    let days = civil_days(today.year(), today.month(), today.day_of_month()) - civil_days(then.year(), then.month(), then.day_of_month());
+    let days = civil_days(today.year(), today.month(), today.day_of_month())
+        - civil_days(then.year(), then.month(), then.day_of_month());
     if days <= 0 {
         let count = elapsed / 3600;
         return if sentence { tr_f!("{count} h ago", count = count) } else { tr_f!("{count} h", count = count) };
@@ -33,14 +34,17 @@ pub fn age_text(time: i64, now: i64, zone: &glib::TimeZone, sentence: bool) -> S
         return if sentence { trc("age", "yesterday") } else { trc("age", "Yesterday") };
     }
     // The order of the day and the month is the language's.
-    let format = if then.year() == today.year() { trc("date format", "%-d %b") } else { trc("date format", "%-d %b %Y") };
+    let format =
+        if then.year() == today.year() { trc("date format", "%-d %b") } else { trc("date format", "%-d %b %Y") };
     let date = then.format(&format).map(String::from).unwrap_or_default();
     if sentence { tr_f!("on {date}", date = date) } else { date }
 }
 
 /// "Tue, 15 Dec 2026, 16:25" in the zone given, with the day and month names of the language of the system.
 pub fn absolute_text(time: i64, zone: &glib::TimeZone) -> String {
-    let Ok(moment) = glib::DateTime::from_unix_utc(time).and_then(|moment| moment.to_timezone(zone)) else { return String::new() };
+    let Ok(moment) = glib::DateTime::from_unix_utc(time).and_then(|moment| moment.to_timezone(zone)) else {
+        return String::new();
+    };
     moment.format(&trc("date format", "%a, %-d %b %Y, %H:%M")).map(String::from).unwrap_or_default()
 }
 

@@ -49,7 +49,9 @@ pub fn map_repo_choices(repository: &Value) -> Option<RepoChoices> {
 }
 
 pub fn fetch_repo_choices(client: &Client, repo: &str) -> Result<Option<RepoChoices>, GitHubError> {
-    let Some((owner, name)) = repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/')) else {
+    let Some((owner, name)) =
+        repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/'))
+    else {
         return Ok(None);
     };
     let response = client.graphql(CHOICES_DOCUMENT, json!({"owner": owner, "name": name}))?;

@@ -11,9 +11,9 @@ use std::process::{Command, Stdio};
 use adw::prelude::*;
 use gtk::glib;
 
+use crate::i18n::tr;
 use crate::open::Ctx;
 use crate::poll::TICK_SECONDS;
-use crate::i18n::tr;
 
 /// What a replaced binary leaves in `/proc/self/exe`.
 const DELETED: &str = " (deleted)";
@@ -81,7 +81,9 @@ pub fn banner() -> adw::Banner {
 
 fn offer() {
     if !OFFERED.replace(true) {
-        BANNERS.with(|all| all.borrow().iter().filter_map(|banner| banner.upgrade()).for_each(|banner| banner.set_revealed(true)));
+        BANNERS.with(|all| {
+            all.borrow().iter().filter_map(|banner| banner.upgrade()).for_each(|banner| banner.set_revealed(true))
+        });
     }
 }
 
@@ -214,7 +216,10 @@ mod tests {
         std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).expect("mode");
 
         // A process that has already ended: the program runs at once, with the flag.
-        let gone = Command::new("true").spawn().and_then(|mut child| child.wait().map(|_| child.id())).expect("a finished child");
+        let gone = Command::new("true")
+            .spawn()
+            .and_then(|mut child| child.wait().map(|_| child.id()))
+            .expect("a finished child");
         relaunch(gone, &script, true).status().expect("ran");
         assert_eq!(std::fs::read_to_string(&marker).expect("the program ran").trim(), "--background");
         let _ = std::fs::remove_dir_all(dir);

@@ -24,12 +24,12 @@ use crate::cursor::Cursor;
 use crate::details::files::{Line, folder_key};
 use crate::diff::DiffPanel;
 use crate::graph::MAX_WIDTH;
+use crate::i18n::tr;
 use crate::lock::Marks;
 use crate::menu::{self, Item, Sections};
 use crate::panels::{Panel, focus_first_row};
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
-use crate::i18n::tr;
 
 type Open = RefCell<Option<Box<dyn Fn(&DiffTarget)>>>;
 type Reveal = RefCell<Option<Box<dyn Fn(String)>>>;
@@ -75,13 +75,29 @@ fn file_key(path: &str) -> String {
 
 fn section(title: &str, detail: &str) -> gtk::Box {
     let row = gtk::Box::builder().spacing(8).margin_start(14).margin_end(14).margin_top(10).margin_bottom(4).build();
-    row.append(&gtk::Label::builder().label(title).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["commit-files-title"]).build());
+    row.append(
+        &gtk::Label::builder()
+            .label(title)
+            .xalign(0.0)
+            .hexpand(true)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .css_classes(["commit-files-title"])
+            .build(),
+    );
     row.append(&gtk::Label::builder().label(detail).css_classes(["dim-label"]).build());
     row
 }
 
 fn note(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text).xalign(0.0).margin_start(14).margin_end(14).margin_top(4).margin_bottom(6).css_classes(["dim-label"]).build()
+    gtk::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .margin_start(14)
+        .margin_end(14)
+        .margin_top(4)
+        .margin_bottom(6)
+        .css_classes(["dim-label"])
+        .build()
 }
 
 fn commit_row(commit: &atlas_core::commit::CommitRecord) -> gtk::Box {
@@ -89,7 +105,14 @@ fn commit_row(commit: &atlas_core::commit::CommitRecord) -> gtk::Box {
     let avatar = atlas_core::avatar_key::avatar_key(&commit.author_email);
     let who = Who { name: &commit.author_name, avatar: &avatar, hash: &commit.hash, time: commit.author_time };
     row.append(&commit_line::avatar(&who));
-    row.append(&gtk::Label::builder().label(&commit.subject).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build());
+    row.append(
+        &gtk::Label::builder()
+            .label(&commit.subject)
+            .xalign(0.0)
+            .hexpand(true)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .build(),
+    );
     commit_line::tail(&row, &who);
     row
 }
@@ -101,8 +124,14 @@ impl ComparePage {
         let factory = gtk::SignalListItemFactory::new();
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
         list.add_css_class("changes-list");
-        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
-        let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&scroller).build();
+        let scroller =
+            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let clamp = adw::Clamp::builder()
+            .unit(adw::LengthUnit::Px)
+            .maximum_size(MAX_WIDTH)
+            .tightening_threshold(MAX_WIDTH)
+            .child(&scroller)
+            .build();
         let message = adw::StatusPage::builder().icon_name(crate::icons::COMPARE).build();
         let stack = gtk::Stack::builder().vexpand(true).build();
         stack.add_named(&clamp, Some("list"));
@@ -181,7 +210,9 @@ impl ComparePage {
                     Row::Section { title, detail } => section(title, detail).upcast(),
                     Row::Note(text) => note(text).upcast(),
                     Row::Commit(commit) => commit_row(commit).upcast(),
-                    Row::Line { line: Line::Dir { name, depth, folded, additions, deletions, .. }, .. } => dir_row(name, *depth, *folded, *additions, *deletions).upcast(),
+                    Row::Line { line: Line::Dir { name, depth, folded, additions, deletions, .. }, .. } => {
+                        dir_row(name, *depth, *folded, *additions, *deletions).upcast()
+                    }
                     Row::Line { line: Line::File { file, depth, tree }, conflict } => {
                         let line = plain_file_row(file, *depth, *tree);
                         if *conflict {
@@ -207,7 +238,9 @@ impl ComparePage {
         });
         inner.cursor.watch(&inner.selection, {
             let weak = weak.clone();
-            move |position| weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).and_then(key_of))
+            move |position| {
+                weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).and_then(key_of))
+            }
         });
         menu::on_menu_key(&inner.list, {
             let page = self.clone();
@@ -295,11 +328,15 @@ impl ComparePage {
     /// The panel under the list, which is there while the diff of a file is open: a key enters it and closes it.
     pub fn bottom_panel(&self) -> Panel {
         let (shown, page) = (self.clone(), self.clone());
-        Panel::with_body(self.0.panel.widget(), move || shown.0.panel.widget().is_visible(), move |on| {
-            if !on {
-                page.close();
-            }
-        })
+        Panel::with_body(
+            self.0.panel.widget(),
+            move || shown.0.panel.widget().is_visible(),
+            move |on| {
+                if !on {
+                    page.close();
+                }
+            },
+        )
     }
 
     /// Nothing to compare yet: two refs are to be chosen.
@@ -377,7 +414,9 @@ impl ComparePage {
 
     fn restore_cursor(&self) {
         let shown = self.0.shown.borrow();
-        self.0.cursor.restore(&self.0.selection, |key| shown.iter().position(|row| key_of(row).as_deref() == Some(key)));
+        self.0
+            .cursor
+            .restore(&self.0.selection, |key| shown.iter().position(|row| key_of(row).as_deref() == Some(key)));
     }
 
     // The border goes on the row of the open file.
@@ -458,9 +497,14 @@ impl ComparePage {
         match row {
             Row::Commit(commit) => {
                 let (page, hash) = (self.clone(), commit.hash.clone());
-                vec![vec![Item::new(tr("Show in Graph"), move || page.show_in_graph(&hash)).into(), Item::new(tr("Copy Hash"), copy(commit.hash.clone())).into()]]
+                vec![vec![
+                    Item::new(tr("Show in Graph"), move || page.show_in_graph(&hash)).into(),
+                    Item::new(tr("Copy Hash"), copy(commit.hash.clone())).into(),
+                ]]
             }
-            Row::Line { line: Line::File { file, .. }, .. } => vec![vec![Item::new(tr("Copy Path"), copy(file.path.clone())).into()]],
+            Row::Line { line: Line::File { file, .. }, .. } => {
+                vec![vec![Item::new(tr("Copy Path"), copy(file.path.clone())).into()]]
+            }
             _ => vec![],
         }
     }

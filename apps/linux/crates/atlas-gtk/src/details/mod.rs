@@ -15,9 +15,9 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use message::Message;
 
-use crate::i18n::{n_, tr, tr_f, tr_nf};
 use crate::changes::row::{dir_row, plain_file_row};
 use crate::cursor::Cursor;
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 use crate::lock::Marks;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
@@ -58,7 +58,9 @@ struct Inner {
 fn heading(count: usize, view: FileView, on_view: impl Fn(FileView) + 'static) -> gtk::Box {
     let row = gtk::Box::builder().spacing(8).margin_start(14).margin_end(12).margin_top(6).margin_bottom(2).build();
     let title = tr_nf!("{count} file changed", "{count} files changed", count);
-    row.append(&gtk::Label::builder().label(title).xalign(0.0).hexpand(true).css_classes(["commit-files-title"]).build());
+    row.append(
+        &gtk::Label::builder().label(title).xalign(0.0).hexpand(true).css_classes(["commit-files-title"]).build(),
+    );
     let tree = gtk::ToggleButton::builder().label(tr("Tree")).active(view == FileView::Tree).build();
     let flat = gtk::ToggleButton::builder().label(tr("List")).group(&tree).active(view == FileView::List).build();
     let modes = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
@@ -84,8 +86,16 @@ impl CommitDetails {
         let factory = gtk::SignalListItemFactory::new();
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
         list.add_css_class("changes-list");
-        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
-        let note = gtk::Label::builder().css_classes(["dim-label"]).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).label(tr(HINT)).build();
+        let scroller =
+            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let note = gtk::Label::builder()
+            .css_classes(["dim-label"])
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .margin_start(24)
+            .margin_end(24)
+            .label(tr(HINT))
+            .build();
         let widget = gtk::Stack::new();
         widget.add_css_class("commit-details");
         widget.add_named(&scroller, Some("view"));
@@ -139,8 +149,12 @@ impl CommitDetails {
                     })
                     .upcast()
                 }
-                Row::Line(Line::Dir { name, depth, folded, additions, deletions, .. }) => dir_row(name, *depth, *folded, *additions, *deletions).upcast(),
-                Row::Line(Line::File { file, depth, tree }) => marks.frame(&plain_file_row(file, *depth, *tree), &file.path, locked.borrow().as_deref()).upcast(),
+                Row::Line(Line::Dir { name, depth, folded, additions, deletions, .. }) => {
+                    dir_row(name, *depth, *folded, *additions, *deletions).upcast()
+                }
+                Row::Line(Line::File { file, depth, tree }) => {
+                    marks.frame(&plain_file_row(file, *depth, *tree), &file.path, locked.borrow().as_deref()).upcast()
+                }
             };
             item.set_child(Some(&child));
         });
@@ -157,7 +171,9 @@ impl CommitDetails {
     /// Puts the keyboard on the files of the commit.
     pub fn focus(&self) -> bool {
         crate::panels::focus_first_row(&self.0.list, &self.0.selection, |object| {
-            object.downcast_ref::<glib::BoxedAnyObject>().is_some_and(|boxed| matches!(*boxed.borrow::<Row>(), Row::Line(Line::File { .. })))
+            object
+                .downcast_ref::<glib::BoxedAnyObject>()
+                .is_some_and(|boxed| matches!(*boxed.borrow::<Row>(), Row::Line(Line::File { .. })))
         })
     }
 
@@ -218,7 +234,10 @@ impl CommitDetails {
         let rows = {
             let commit = inner.commit.borrow();
             let Some(commit) = commit.as_ref() else { return };
-            let mut rows = vec![Row::Message(Box::new(Message { detail: commit.detail.clone(), avatar: commit.author_avatar.clone() }))];
+            let mut rows = vec![Row::Message(Box::new(Message {
+                detail: commit.detail.clone(),
+                avatar: commit.author_avatar.clone(),
+            }))];
             if !commit.files.is_empty() {
                 rows.push(Row::Heading { count: commit.files.len(), view: inner.view.get() });
                 rows.extend(lines(&commit.files, inner.view.get(), &inner.folded.borrow()).into_iter().map(Row::Line));
@@ -240,7 +259,9 @@ impl CommitDetails {
 
     fn restore_cursor(&self) {
         let shown = self.0.shown.borrow();
-        let found = |path: &str| shown.iter().position(|row| matches!(row, Row::Line(Line::File { file, .. }) if file.path == path));
+        let found = |path: &str| {
+            shown.iter().position(|row| matches!(row, Row::Line(Line::File { file, .. }) if file.path == path))
+        };
         self.0.cursor.restore(&self.0.selection, found);
     }
 
@@ -249,7 +270,8 @@ impl CommitDetails {
         let inner = &self.0;
         let shown = self.shown();
         let open = inner.open_file.borrow();
-        let path = open.as_ref().filter(|(hash, _)| shown.as_deref() == Some(hash.as_str())).map(|(_, path)| path.clone());
+        let path =
+            open.as_ref().filter(|(hash, _)| shown.as_deref() == Some(hash.as_str())).map(|(_, path)| path.clone());
         inner.locked.replace(path.clone());
         inner.marks.lock(path.as_deref());
     }
@@ -268,7 +290,11 @@ impl CommitDetails {
             }
             Some(Row::Line(Line::File { file, .. })) => {
                 let Some(view) = self.0.commit.borrow().clone() else { return };
-                let target = DiffTarget::Commit { hash: view.detail.hash.clone(), parent: view.detail.parents.first().cloned(), file };
+                let target = DiffTarget::Commit {
+                    hash: view.detail.hash.clone(),
+                    parent: view.detail.parents.first().cloned(),
+                    file,
+                };
                 if let Some(f) = self.0.open.borrow().as_ref() {
                     f(target);
                 }

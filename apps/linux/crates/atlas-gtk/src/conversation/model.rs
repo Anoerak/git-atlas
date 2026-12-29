@@ -3,8 +3,8 @@
 use atlas_github::conversation_view::Rendered;
 use atlas_github::fetch_pull_conversation::fetch_rendered_conversation;
 
-use crate::pull_cache::{Cache, Config};
 use crate::i18n::n_;
+use crate::pull_cache::{Cache, Config};
 
 pub type Model = Cache<Rendered>;
 

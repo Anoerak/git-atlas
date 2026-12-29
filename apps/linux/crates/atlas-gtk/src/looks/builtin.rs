@@ -29,7 +29,13 @@ fn desktop(id: &str, name: &str, about: &str, all: String, dark: &str) -> Look {
 }
 
 fn palette(id: &str, name: &str, about: &str, colors: &str) -> Look {
-    Look { id: id.into(), name: name.into(), about: about.into(), source: Source::Palette(colors.into()), sheets: Sheets::default() }
+    Look {
+        id: id.into(),
+        name: name.into(),
+        about: about.into(),
+        source: Source::Palette(colors.into()),
+        sheets: Sheets::default(),
+    }
 }
 
 pub fn all() -> Vec<Look> {
@@ -42,11 +48,19 @@ pub fn all() -> Vec<Look> {
             source: Source::Omarchy,
             sheets: Sheets::default(),
         },
-        desktop("gnome", "GNOME", n_("libadwaita's own accent and status colours, on the system's light or dark"), gnome(), GNOME_DARK_CSS),
+        desktop(
+            "gnome",
+            "GNOME",
+            n_("libadwaita's own accent and status colours, on the system's light or dark"),
+            gnome(),
+            GNOME_DARK_CSS,
+        ),
         desktop(
             "fedora",
             "Fedora",
-            n_("The blue of the Fedora logo, on the GNOME look, with its dark blue in the header bar when the system is dark"),
+            n_(
+                "The blue of the Fedora logo, on the GNOME look, with its dark blue in the header bar when the system is dark",
+            ),
             format!("{}{}", gnome(), FEDORA_CSS),
             &format!("{GNOME_DARK_CSS}{FEDORA_DARK_CSS}"),
         ),

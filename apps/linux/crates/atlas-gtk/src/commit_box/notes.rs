@@ -1,9 +1,9 @@
 //! The texts for a stopped operation, and the note that says why an action failed.
 
+use crate::i18n::{tr, tr_f, tr_nf};
 use atlas_core::operation::OperationKind;
 use atlas_core::rebase_progress::RebaseProgress;
 use gtk::prelude::*;
-use crate::i18n::{tr, tr_f, tr_nf};
 
 pub fn operation_title(kind: OperationKind) -> String {
     tr_f!("A {kind} is in progress", kind = kind.name())
@@ -20,7 +20,13 @@ pub fn operation_detail(conflicted: usize, rebase: Option<&RebaseProgress>) -> S
         tr_f!("{files} in conflict. Resolve them in your editor, then stage them.", files = files(conflicted))
     };
     if let Some(rebase) = rebase.filter(|rebase| rebase.total > 0) {
-        text = tr_f!("Step {step} of {total}, onto {onto}. {text}", step = rebase.step, total = rebase.total, onto = rebase.onto, text = text);
+        text = tr_f!(
+            "Step {step} of {total}, onto {onto}. {text}",
+            step = rebase.step,
+            total = rebase.total,
+            onto = rebase.onto,
+            text = text
+        );
     }
     text
 }
@@ -42,7 +48,12 @@ impl FailureNote {
         let message = label(&["failure-text"]);
         let output = label(&["failure-output", "monospace"]);
         output.set_wrap(false);
-        let scroller = gtk::ScrolledWindow::builder().max_content_height(96).propagate_natural_height(true).child(&output).visible(false).build();
+        let scroller = gtk::ScrolledWindow::builder()
+            .max_content_height(96)
+            .propagate_natural_height(true)
+            .child(&output)
+            .visible(false)
+            .build();
         scroller.add_css_class("failure-box");
         widget.append(&message);
         widget.append(&scroller);
@@ -64,7 +75,6 @@ impl FailureNote {
     pub fn clear(&self) {
         self.widget.set_visible(false);
     }
-
 }
 
 #[cfg(test)]
@@ -73,7 +83,16 @@ mod tests {
     use atlas_core::rebase_progress::RebaseReason;
 
     fn rebase(step: u32, total: u32) -> RebaseProgress {
-        RebaseProgress { step, total, branch: None, onto: "main".into(), stopped_hash: None, stopped_subject: String::new(), reason: RebaseReason::Conflict, autostash: false }
+        RebaseProgress {
+            step,
+            total,
+            branch: None,
+            onto: "main".into(),
+            stopped_hash: None,
+            stopped_subject: String::new(),
+            reason: RebaseReason::Conflict,
+            autostash: false,
+        }
     }
 
     #[test]
@@ -91,7 +110,10 @@ mod tests {
 
     #[test]
     fn a_rebase_says_how_far_it_has_come_unless_it_does_not_know() {
-        assert_eq!(operation_detail(1, Some(&rebase(2, 5))), "Step 2 of 5, onto main. 1 file in conflict. Resolve them in your editor, then stage them.");
+        assert_eq!(
+            operation_detail(1, Some(&rebase(2, 5))),
+            "Step 2 of 5, onto main. 1 file in conflict. Resolve them in your editor, then stage them."
+        );
         assert_eq!(operation_detail(0, Some(&rebase(0, 0))), "No file is in conflict.");
     }
 }

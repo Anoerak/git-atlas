@@ -90,10 +90,16 @@ impl Provider {
     /// is empty; Codex runs in a sandbox that cannot write; Gemini has no switch for its tools.
     pub fn limits(self) -> &'static str {
         match self {
-            Self::Copilot => n_("Every tool of Copilot is off, and it has no servers or instructions of its own. It may keep its own history of a run on this computer."),
+            Self::Copilot => n_(
+                "Every tool of Copilot is off, and it has no servers or instructions of its own. It may keep its own history of a run on this computer.",
+            ),
             Self::Claude => n_("Every tool of Claude Code is off, and it has no servers, skills or saved session."),
-            Self::OpenAi => n_("Codex runs in its read-only sandbox, which cannot write, and keeps no session. It has no switch to turn its tools off."),
-            Self::Gemini => n_("Gemini CLI has no switch to turn its tools off, and a run has no way to approve one. It may keep its own history of a run on this computer. Use Other with your own command if that matters."),
+            Self::OpenAi => n_(
+                "Codex runs in its read-only sandbox, which cannot write, and keeps no session. It has no switch to turn its tools off.",
+            ),
+            Self::Gemini => n_(
+                "Gemini CLI has no switch to turn its tools off, and a run has no way to approve one. It may keep its own history of a run on this computer. Use Other with your own command if that matters.",
+            ),
             Self::Custom => n_("It runs in an empty folder, so no file of a repository is in reach."),
         }
     }
@@ -145,7 +151,8 @@ fn add_model(args: &mut Vec<String>, flag: &str, model: &str) {
 /// Claude Code in print mode: the prompt on its standard input, every built-in tool off (an empty list), no MCP server, no skill, and
 /// no session saved.
 fn claude_arguments(model: &str) -> Vec<String> {
-    let mut args = words(&["-p", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]);
+    let mut args =
+        words(&["-p", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]);
     add_model(&mut args, "--model", model);
     args
 }
@@ -185,11 +192,17 @@ mod tests {
     #[test]
     fn the_list_has_the_four_tools_and_other_and_each_name_is_read_back() {
         assert_eq!(Provider::ALL.map(Provider::label), ["Claude", "OpenAI", "Gemini", "GitHub Copilot", "Other"]);
-        assert_eq!(Provider::ALL.map(Provider::tool), [Some("claude"), Some("codex"), Some("gemini"), Some("copilot"), None]);
+        assert_eq!(
+            Provider::ALL.map(Provider::tool),
+            [Some("claude"), Some("codex"), Some("gemini"), Some("copilot"), None]
+        );
         for provider in Provider::ALL {
             assert_eq!(Provider::from_id(provider.id()), provider);
         }
-        assert_eq!((Provider::from_id(""), Provider::from_id("anything"), Provider::from_id(" claude ")), (Provider::Copilot, Provider::Copilot, Provider::Claude));
+        assert_eq!(
+            (Provider::from_id(""), Provider::from_id("anything"), Provider::from_id(" claude ")),
+            (Provider::Copilot, Provider::Copilot, Provider::Claude)
+        );
         assert_eq!(Provider::default(), Provider::Copilot);
     }
 
@@ -198,7 +211,15 @@ mod tests {
         let plain = copilot_arguments("the prompt", "");
         assert_eq!(&plain[..3], ["-p", "the prompt", "-s"]);
         assert!(plain.windows(2).any(|pair| pair == ["--log-level", "none"]), "no log of the prompt");
-        for flag in ["--no-ask-user", "--deny-tool=shell", "--deny-tool=write", "--deny-tool=read", "--deny-tool=url", "--disable-client-telemetry", "--available-tools=get_context_remaining"] {
+        for flag in [
+            "--no-ask-user",
+            "--deny-tool=shell",
+            "--deny-tool=write",
+            "--deny-tool=read",
+            "--deny-tool=url",
+            "--disable-client-telemetry",
+            "--available-tools=get_context_remaining",
+        ] {
             assert!(plain.iter().any(|arg| arg == flag), "{flag}");
         }
         assert!(!plain.contains(&"--model".to_string()));
@@ -216,7 +237,10 @@ mod tests {
             assert!(call.arguments.iter().any(|arg| arg == flag), "{flag}");
         }
         assert!(!call.arguments.contains(&"--model".to_string()));
-        assert_eq!(&super::call(Provider::Claude, "p", "sonnet").unwrap().arguments[call.arguments.len()..], ["--model", "sonnet"]);
+        assert_eq!(
+            &super::call(Provider::Claude, "p", "sonnet").unwrap().arguments[call.arguments.len()..],
+            ["--model", "sonnet"]
+        );
     }
 
     #[test]
@@ -229,13 +253,20 @@ mod tests {
         assert_eq!(call.arguments[sandbox + 1], "read-only");
         assert!(call.arguments.iter().any(|arg| arg == "--ephemeral"));
         let with_model = super::call(Provider::OpenAi, "the prompt", "a-model").unwrap().arguments;
-        assert_eq!(&with_model[with_model.len() - 3..], ["--model", "a-model", "the prompt"], "the model comes before the prompt");
+        assert_eq!(
+            &with_model[with_model.len() - 3..],
+            ["--model", "a-model", "the prompt"],
+            "the model comes before the prompt"
+        );
     }
 
     #[test]
     fn gemini_gets_the_prompt_as_its_text_and_the_model_with_the_short_flag() {
         let call = call(Provider::Gemini, "the prompt", "").unwrap();
-        assert_eq!((call.arguments.as_slice(), call.input), (["-p".to_string(), "the prompt".to_string()].as_slice(), None));
+        assert_eq!(
+            (call.arguments.as_slice(), call.input),
+            (["-p".to_string(), "the prompt".to_string()].as_slice(), None)
+        );
         assert_eq!(super::call(Provider::Gemini, "p", "flash").unwrap().arguments, ["-p", "p", "-m", "flash"]);
     }
 
@@ -249,7 +280,9 @@ mod tests {
         for provider in Provider::ALL {
             assert!(!provider.sign_in().is_empty() && !provider.limits().is_empty() && !provider.product().is_empty());
         }
-        assert!(Provider::Copilot.sign_in().contains("copilot login") && Provider::OpenAi.sign_in().contains("codex login"));
+        assert!(
+            Provider::Copilot.sign_in().contains("copilot login") && Provider::OpenAi.sign_in().contains("codex login")
+        );
         assert!(Provider::Gemini.limits().contains("no switch"), "the tool that cannot be shut off says so");
     }
 }

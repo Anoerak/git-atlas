@@ -6,8 +6,8 @@ use atlas_github::endpoints::Endpoints;
 
 use crate::github::open_uri;
 use crate::github::session::{Device, Session, State};
-use crate::settings;
 use crate::i18n::{tr, tr_f};
+use crate::settings;
 
 struct Parts {
     root: gtk::Box,
@@ -60,40 +60,96 @@ impl SignInPage {
         let group = adw::PreferencesGroup::new();
         group.add(&host);
         group.add(&token);
-        let hint = gtk::Label::builder().label(tr("A classic token with the repo scope. Paste it here; it is never shown again.")).wrap(true).max_width_chars(52).xalign(0.0).css_classes(["caption", "dim-label"]).build();
+        let hint = gtk::Label::builder()
+            .label(tr("A classic token with the repo scope. Paste it here; it is never shown again."))
+            .wrap(true)
+            .max_width_chars(52)
+            .xalign(0.0)
+            .css_classes(["caption", "dim-label"])
+            .build();
         let create = gtk::Button::builder().halign(gtk::Align::Start).css_classes(["flat"]).build();
-        let message = gtk::Label::builder().wrap(true).max_width_chars(52).xalign(0.0).css_classes(["error"]).visible(false).build();
+        let message = gtk::Label::builder()
+            .wrap(true)
+            .max_width_chars(52)
+            .xalign(0.0)
+            .css_classes(["error"])
+            .visible(false)
+            .build();
         let spinner = gtk::Spinner::builder().spinning(true).build();
         let checking = gtk::Box::builder().spacing(8).visible(false).build();
         checking.append(&spinner);
-        checking.append(&gtk::Label::builder().label(tr_f!("Asking {service} whose token this is…", service = atlas_github::hosts::service())).css_classes(["dim-label"]).build());
-        let submit = gtk::Button::builder().label(tr("Sign in")).halign(gtk::Align::End).css_classes(["suggested-action", "pill"]).sensitive(false).build();
+        checking.append(
+            &gtk::Label::builder()
+                .label(tr_f!("Asking {service} whose token this is…", service = atlas_github::hosts::service()))
+                .css_classes(["dim-label"])
+                .build(),
+        );
+        let submit = gtk::Button::builder()
+            .label(tr("Sign in"))
+            .halign(gtk::Align::End)
+            .css_classes(["suggested-action", "pill"])
+            .sensitive(false)
+            .build();
         let browser_button = gtk::Button::builder().halign(gtk::Align::Center).css_classes(["pill"]).build();
         let asking = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).visible(false).build();
         asking.append(&gtk::Spinner::builder().spinning(true).build());
-        asking.append(&gtk::Label::builder().label(tr_f!("Asking {service} for a code…", service = atlas_github::hosts::service())).css_classes(["dim-label"]).build());
+        asking.append(
+            &gtk::Label::builder()
+                .label(tr_f!("Asking {service} for a code…", service = atlas_github::hosts::service()))
+                .css_classes(["dim-label"])
+                .build(),
+        );
         let code_title = gtk::Label::builder().xalign(0.0).css_classes(["dim-label"]).build();
         let code_text = gtk::Label::builder().xalign(0.0).selectable(true).css_classes(["device-code"]).build();
         let wait = gtk::Box::builder().spacing(8).build();
         wait.append(&gtk::Spinner::builder().spinning(true).build());
-        wait.append(&gtk::Label::builder().label(tr("Waiting for you to approve it…")).css_classes(["dim-label"]).build());
+        wait.append(
+            &gtk::Label::builder().label(tr("Waiting for you to approve it…")).css_classes(["dim-label"]).build(),
+        );
         let copy_code = gtk::Button::builder().label(tr("Copy code")).build();
-        let open_code = gtk::Button::builder().label(tr_f!("Open {service}", service = atlas_github::hosts::service())).build();
+        let open_code =
+            gtk::Button::builder().label(tr_f!("Open {service}", service = atlas_github::hosts::service())).build();
         let cancel_code = gtk::Button::builder().label(tr("Cancel")).halign(gtk::Align::End).hexpand(true).build();
         let code_buttons = gtk::Box::builder().spacing(8).build();
         for button in [&copy_code, &open_code, &cancel_code] {
             code_buttons.append(button);
         }
         let waiting = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).visible(false).build();
-        for part in [code_title.upcast_ref::<gtk::Widget>(), code_text.upcast_ref(), wait.upcast_ref(), code_buttons.upcast_ref()] {
+        for part in [
+            code_title.upcast_ref::<gtk::Widget>(),
+            code_text.upcast_ref(),
+            wait.upcast_ref(),
+            code_buttons.upcast_ref(),
+        ] {
             waiting.append(part);
         }
         let browser = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).visible(false).build();
-        for part in [gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref::<gtk::Widget>(), browser_button.upcast_ref(), asking.upcast_ref(), waiting.upcast_ref()] {
+        for part in [
+            gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref::<gtk::Widget>(),
+            browser_button.upcast_ref(),
+            asking.upcast_ref(),
+            waiting.upcast_ref(),
+        ] {
             browser.append(part);
         }
-        let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).margin_top(12).margin_bottom(24).margin_start(24).margin_end(24).build();
-        for part in [intro.upcast_ref::<gtk::Widget>(), group.upcast_ref(), hint.upcast_ref(), create.upcast_ref(), checking.upcast_ref(), message.upcast_ref(), submit.upcast_ref(), browser.upcast_ref()] {
+        let root = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(12)
+            .margin_top(12)
+            .margin_bottom(24)
+            .margin_start(24)
+            .margin_end(24)
+            .build();
+        for part in [
+            intro.upcast_ref::<gtk::Widget>(),
+            group.upcast_ref(),
+            hint.upcast_ref(),
+            create.upcast_ref(),
+            checking.upcast_ref(),
+            message.upcast_ref(),
+            submit.upcast_ref(),
+            browser.upcast_ref(),
+        ] {
             root.append(part);
         }
         let page = Self(Rc::new(Parts {
@@ -153,7 +209,10 @@ impl SignInPage {
             let weak = weak.clone();
             move |_| {
                 if let Some(page) = upgraded(&weak) {
-                    open_uri(&Endpoints::new(&typed(&page.0.host), None).new_token_page_for(crate::settings::shared().github_projects()));
+                    open_uri(
+                        &Endpoints::new(&typed(&page.0.host), None)
+                            .new_token_page_for(crate::settings::shared().github_projects()),
+                    );
                 }
             }
         });

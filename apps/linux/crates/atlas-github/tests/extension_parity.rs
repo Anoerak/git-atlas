@@ -1,18 +1,18 @@
 mod support;
 
+use atlas_github::attention::{Attention, summarize_attention, unread_threads};
 use atlas_github::endpoints::{Endpoints, normalize_host};
 use atlas_github::json::Lenient;
-use atlas_github::pull_request_mapper::map_search_node;
-use atlas_github::attention::{Attention, summarize_attention, unread_threads};
 use atlas_github::notification::{Notification, map_notification, newest_first, reason_text, type_text};
 use atlas_github::notification_view::NotificationView;
 use atlas_github::pr_view::PrView;
 use atlas_github::pull_request::{ChecksState, PullRequest, ReviewState};
+use atlas_github::pull_request_mapper::map_search_node;
 use atlas_github::pull_request_state::{PrState, pr_state};
 use atlas_github::repo_names::{matches_repo_pattern, parse_remote_url, repo_labels};
+use atlas_github::search_queries::{SearchKind, SearchScope, build_search_jobs};
 use atlas_github::sections::{SectionId, SectionMap, group_pull_requests, summarize_counts};
 use atlas_github::time::{format_age, parse_timestamp_ms};
-use atlas_github::search_queries::{SearchKind, SearchScope, build_search_jobs};
 use serde_json::{Value, json};
 use support::parity::{dump, notification_texts, pull_conversations, pull_details, strip};
 
@@ -36,7 +36,8 @@ fn strings(value: &Value) -> Vec<String> {
 fn search_nodes_map_to_the_same_pull_requests() {
     let dump = needs_dump!();
     for (which, count) in [("mine", 7), ("review", 6)] {
-        let ours: Vec<Value> = dump["input"][which].items().iter().filter_map(map_search_node).map(|pr| pr.to_json()).collect();
+        let ours: Vec<Value> =
+            dump["input"][which].items().iter().filter_map(map_search_node).map(|pr| pr.to_json()).collect();
         assert_eq!(ours.len(), count, "the odd nodes (an issue, a node with no url, null) are dropped from {which}");
         assert_eq!(strip(&Value::Array(ours)), strip(&dump["prs"][which]), "{which}");
     }
@@ -48,11 +49,24 @@ fn the_search_queries_match() {
     assert!(!dump["jobs"].items().is_empty());
     for entry in dump["jobs"].items() {
         let scope = SearchScope { repos: strings(&entry["scope"]["repos"]), orgs: strings(&entry["scope"]["orgs"]) };
-        let ours: Vec<String> = build_search_jobs(&scope).iter().map(|job| format!("{}: {}", if job.kind == SearchKind::Mine { "mine" } else { "review" }, job.query)).collect();
-        let theirs: Vec<String> = entry["jobs"].items().iter().map(|job| format!("{}: {}", job["kind"].text().unwrap_or(""), job["query"].text().unwrap_or(""))).collect();
+        let ours: Vec<String> = build_search_jobs(&scope)
+            .iter()
+            .map(|job| format!("{}: {}", if job.kind == SearchKind::Mine { "mine" } else { "review" }, job.query))
+            .collect();
+        let theirs: Vec<String> = entry["jobs"]
+            .items()
+            .iter()
+            .map(|job| format!("{}: {}", job["kind"].text().unwrap_or(""), job["query"].text().unwrap_or("")))
+            .collect();
         if scope.repos.is_empty() && scope.orgs.is_empty() {
             // The extension has no unscoped search; ours is the same query without qualifiers.
-            assert_eq!(ours, ["mine: is:pr is:open sort:updated-desc author:@me", "review: is:pr is:open -is:draft sort:updated-desc review-requested:@me"]);
+            assert_eq!(
+                ours,
+                [
+                    "mine: is:pr is:open sort:updated-desc author:@me",
+                    "review: is:pr is:open -is:draft sort:updated-desc review-requested:@me"
+                ]
+            );
         } else {
             assert_eq!(ours, theirs, "{entry}");
         }
@@ -111,7 +125,13 @@ fn projection(sections: &SectionMap) -> Value {
             .iter()
             .map(|id| {
                 let section = sections.get(*id);
-                let groups: Vec<Value> = section.repos.iter().map(|group| serde_json::json!({"repo": group.repo, "label": group.label, "urls": list(&group.prs)})).collect();
+                let groups: Vec<Value> = section
+                    .repos
+                    .iter()
+                    .map(
+                        |group| serde_json::json!({"repo": group.repo, "label": group.label, "urls": list(&group.prs)}),
+                    )
+                    .collect();
                 (id.key().to_string(), serde_json::json!({"urls": list(&section.prs), "groups": groups}))
             })
             .collect(),
@@ -130,10 +150,30 @@ fn the_sections_the_counts_and_the_attention_match_for_every_option_set() {
         let sections = group_pull_requests(&mine, &review, stale, ignore_bots, now);
         assert_eq!(projection(&sections), entry["sections"], "{}", entry["options"]);
         let counts = summarize_counts(&sections);
-        assert_eq!((counts.mine as i64, counts.failing as i64, counts.review as i64), (entry["counts"]["mine"].as_i64().unwrap(), entry["counts"]["failing"].as_i64().unwrap(), entry["counts"]["review"].as_i64().unwrap()));
+        assert_eq!(
+            (counts.mine as i64, counts.failing as i64, counts.review as i64),
+            (
+                entry["counts"]["mine"].as_i64().unwrap(),
+                entry["counts"]["failing"].as_i64().unwrap(),
+                entry["counts"]["review"].as_i64().unwrap()
+            )
+        );
         let attention = summarize_attention(Some(&sections), &[]);
         let theirs = &entry["attentionNoNotifications"];
-        assert_eq!((attention.total as i64, attention.review_requests as i64, attention.needs_attention as i64, attention.other_unread as i64), (theirs["total"].as_i64().unwrap(), theirs["reviewRequests"].as_i64().unwrap(), theirs["needsAttention"].as_i64().unwrap(), theirs["otherUnread"].as_i64().unwrap()));
+        assert_eq!(
+            (
+                attention.total as i64,
+                attention.review_requests as i64,
+                attention.needs_attention as i64,
+                attention.other_unread as i64
+            ),
+            (
+                theirs["total"].as_i64().unwrap(),
+                theirs["reviewRequests"].as_i64().unwrap(),
+                theirs["needsAttention"].as_i64().unwrap(),
+                theirs["otherUnread"].as_i64().unwrap()
+            )
+        );
     }
 }
 
@@ -165,12 +205,14 @@ fn remote_addresses_repository_labels_and_ages_match() {
     assert!(dump["remotes"].items().len() >= 9);
     for entry in dump["remotes"].items() {
         let url = entry["url"].text().unwrap_or("");
-        let ours = parse_remote_url(url).map(|remote| serde_json::json!({"host": remote.host, "owner": remote.owner, "name": remote.name}));
+        let ours = parse_remote_url(url)
+            .map(|remote| serde_json::json!({"host": remote.host, "owner": remote.owner, "name": remote.name}));
         assert_eq!(ours.unwrap_or(Value::Null), entry["ref"], "{url:?}");
     }
     for entry in dump["labels"].items() {
         let repos = strings(&entry["repos"]);
-        let ours: serde_json::Map<String, Value> = repo_labels(&repos).into_iter().map(|(repo, label)| (repo, Value::from(label))).collect();
+        let ours: serde_json::Map<String, Value> =
+            repo_labels(&repos).into_iter().map(|(repo, label)| (repo, Value::from(label))).collect();
         assert_eq!(Value::Object(ours), entry["labels"], "{repos:?}");
     }
     let now = parse_timestamp_ms(NOW).unwrap();
@@ -187,7 +229,11 @@ fn notifications(dump: &Value) -> Vec<Notification> {
 
 fn same_attention(ours: Attention, theirs: &Value) {
     let figures = |name: &str| theirs[name].as_i64().unwrap();
-    assert_eq!((ours.total as i64, ours.review_requests as i64, ours.needs_attention as i64, ours.other_unread as i64), (figures("total"), figures("reviewRequests"), figures("needsAttention"), figures("otherUnread")), "{theirs}");
+    assert_eq!(
+        (ours.total as i64, ours.review_requests as i64, ours.needs_attention as i64, ours.other_unread as i64),
+        (figures("total"), figures("reviewRequests"), figures("needsAttention"), figures("otherUnread")),
+        "{theirs}"
+    );
 }
 
 #[test]
@@ -230,7 +276,13 @@ fn the_attention_count_with_the_inbox_matches_for_every_option_set() {
     let unread = unread_threads(&notifications(dump));
     assert_eq!(unread.len(), 6, "the unread threads of the board, and the one with no number counts by its id");
     for entry in dump["groupings"].items() {
-        let sections = group_pull_requests(&mine, &review, entry["options"]["staleDays"].as_i64().unwrap() as u32, entry["options"]["ignoreBots"].as_bool().unwrap(), now);
+        let sections = group_pull_requests(
+            &mine,
+            &review,
+            entry["options"]["staleDays"].as_i64().unwrap() as u32,
+            entry["options"]["ignoreBots"].as_bool().unwrap(),
+            now,
+        );
         same_attention(summarize_attention(Some(&sections), &unread), &entry["attention"]);
         same_attention(summarize_attention(None, &unread), &entry["attentionUndefined"]);
     }
@@ -238,13 +290,16 @@ fn the_attention_count_with_the_inbox_matches_for_every_option_set() {
 
 #[test]
 fn the_words_for_a_reason_and_a_type_match_and_the_one_rule_that_differs_is_known() {
-    let Some(texts) = notification_texts() else { return eprintln!("skipped: needs node and the extension in apps/vscode") };
+    let Some(texts) = notification_texts() else {
+        return eprintln!("skipped: needs node and the extension in apps/vscode");
+    };
     assert_eq!(texts["reasons"].items().len(), 15);
     for entry in texts["reasons"].items() {
         let reason = entry["reason"].text().unwrap();
         assert_eq!(Some(reason_text(reason).as_str()), entry["text"].text(), "{reason:?}");
         // The extension also keeps a thread subscribed by hand out of "participating"; the macOS app, which is followed, does not.
-        let ours = NotificationView { participating_only: true, ..Default::default() }.matches(&Notification { reason: reason.into(), ..notifications_sample() });
+        let ours = NotificationView { participating_only: true, ..Default::default() }
+            .matches(&Notification { reason: reason.into(), ..notifications_sample() });
         let theirs = entry["participating"].as_bool().unwrap();
         assert_eq!(ours, theirs || reason == "manual", "{reason:?}");
     }
@@ -255,7 +310,17 @@ fn the_words_for_a_reason_and_a_type_match_and_the_one_rule_that_differs_is_know
 }
 
 fn notifications_sample() -> Notification {
-    Notification { id: "1".into(), unread: true, reason: String::new(), updated_at: String::new(), title: String::new(), subject_type: "Issue".into(), repo: "a/b".into(), web_url: String::new(), number: None }
+    Notification {
+        id: "1".into(),
+        unread: true,
+        reason: String::new(),
+        updated_at: String::new(),
+        title: String::new(),
+        subject_type: "Issue".into(),
+        repo: "a/b".into(),
+        web_url: String::new(),
+        number: None,
+    }
 }
 
 #[test]
@@ -277,12 +342,37 @@ fn the_detail_of_a_pull_request_maps_as_the_extension_does_on_the_board_and_on_o
         let ours = ours.unwrap_or_else(|| panic!("{key}: the extension maps it"));
         mapped_count += 1;
         let text = |name: &str| theirs[name].as_str().unwrap_or_default().to_string();
-        assert_eq!((ours.number, ours.title.as_str(), ours.url.as_str()), (theirs["number"].as_i64().unwrap(), text("title").as_str(), text("url").as_str()), "{key}");
-        assert_eq!((ours.lifecycle.as_str(), ours.is_draft, ours.author.as_str()), (text("state").as_str(), theirs["isDraft"].as_bool().unwrap(), text("author").as_str()), "{key}");
-        assert_eq!((ours.created_at.as_str(), ours.branch.as_str(), ours.base.as_str()), (text("createdAt").as_str(), text("branch").as_str(), text("base").as_str()), "{key}");
-        assert_eq!((ours.additions, ours.deletions, ours.changed_files), (theirs["additions"].as_i64().unwrap(), theirs["deletions"].as_i64().unwrap(), theirs["changedFiles"].as_i64().unwrap()), "{key}");
-        assert_eq!((ours.review.as_str(), ours.mergeable.as_str()), (text("review").as_str(), text("mergeable").as_str()), "{key}");
-        let requested: Vec<&str> = theirs["requested"].as_array().unwrap().iter().map(|who| who.as_str().unwrap()).collect();
+        assert_eq!(
+            (ours.number, ours.title.as_str(), ours.url.as_str()),
+            (theirs["number"].as_i64().unwrap(), text("title").as_str(), text("url").as_str()),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.lifecycle.as_str(), ours.is_draft, ours.author.as_str()),
+            (text("state").as_str(), theirs["isDraft"].as_bool().unwrap(), text("author").as_str()),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.created_at.as_str(), ours.branch.as_str(), ours.base.as_str()),
+            (text("createdAt").as_str(), text("branch").as_str(), text("base").as_str()),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.additions, ours.deletions, ours.changed_files),
+            (
+                theirs["additions"].as_i64().unwrap(),
+                theirs["deletions"].as_i64().unwrap(),
+                theirs["changedFiles"].as_i64().unwrap()
+            ),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.review.as_str(), ours.mergeable.as_str()),
+            (text("review").as_str(), text("mergeable").as_str()),
+            "{key}"
+        );
+        let requested: Vec<&str> =
+            theirs["requested"].as_array().unwrap().iter().map(|who| who.as_str().unwrap()).collect();
         assert_eq!(ours.requested_reviewers, requested, "{key}: reviewers");
         let checks: Vec<Value> = ours
             .checks
@@ -297,7 +387,11 @@ fn the_detail_of_a_pull_request_maps_as_the_extension_does_on_the_board_and_on_o
             .collect();
         assert_eq!(Value::Array(files), theirs["files"], "{key}: files");
     }
-    assert_eq!((mapped_count, dropped), (cases.len() - 2, 2), "two nodes lack a number or an address and are dropped by both");
+    assert_eq!(
+        (mapped_count, dropped),
+        (cases.len() - 2, 2),
+        "two nodes lack a number or an address and are dropped by both"
+    );
 }
 
 fn comment_json(comment: &atlas_github::pull_conversation::ConversationComment) -> Value {
@@ -308,7 +402,9 @@ fn comment_json(comment: &atlas_github::pull_conversation::ConversationComment) 
 #[test]
 fn the_conversation_of_a_pull_request_maps_as_the_extension_does_on_the_board_and_on_odd_nodes() {
     use atlas_github::pull_conversation::{ReviewVerdict, map_pull_conversation};
-    let Some(dump) = pull_conversations() else { return eprintln!("skipped: needs node and the extension in apps/vscode") };
+    let Some(dump) = pull_conversations() else {
+        return eprintln!("skipped: needs node and the extension in apps/vscode");
+    };
     let cases = dump["cases"].as_array().unwrap();
     assert!(cases.len() >= 6, "the board's two and four odd nodes");
     let (mut mapped_count, mut dropped) = (0, 0);
@@ -325,16 +421,54 @@ fn the_conversation_of_a_pull_request_maps_as_the_extension_does_on_the_board_an
         mapped_count += 1;
         let text = |name: &str| theirs[name].as_str().unwrap_or_default().to_string();
         let optional = |name: &str| theirs[name].as_str().map(str::to_string);
-        assert_eq!((ours.number, ours.title.as_str(), ours.url.as_str()), (theirs["number"].as_i64().unwrap(), text("title").as_str(), text("url").as_str()), "{key}");
-        assert_eq!((ours.lifecycle.as_str(), ours.is_draft, ours.author.as_str(), ours.avatar_url.as_str()), (text("state").as_str(), theirs["isDraft"].as_bool().unwrap(), text("author").as_str(), text("avatarUrl").as_str()), "{key}");
-        assert_eq!((ours.created_at.as_str(), ours.branch.as_str(), ours.base.as_str()), (text("createdAt").as_str(), text("branch").as_str(), text("base").as_str()), "{key}");
-        assert_eq!((ours.merged_at, ours.closed_at, ours.merged_by), (optional("mergedAt"), optional("closedAt"), optional("mergedBy")), "{key}");
-        assert_eq!((ours.commit_count, ours.description_html.as_str(), ours.merge_status.as_str()), (theirs["commitCount"].as_i64().unwrap(), text("descriptionHtml").as_str(), text("mergeStatus").as_str()), "{key}");
-        let labels: Vec<Value> = ours.labels.iter().map(|label| json!({"name": label.name, "color": label.color})).collect();
+        assert_eq!(
+            (ours.number, ours.title.as_str(), ours.url.as_str()),
+            (theirs["number"].as_i64().unwrap(), text("title").as_str(), text("url").as_str()),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.lifecycle.as_str(), ours.is_draft, ours.author.as_str(), ours.avatar_url.as_str()),
+            (
+                text("state").as_str(),
+                theirs["isDraft"].as_bool().unwrap(),
+                text("author").as_str(),
+                text("avatarUrl").as_str()
+            ),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.created_at.as_str(), ours.branch.as_str(), ours.base.as_str()),
+            (text("createdAt").as_str(), text("branch").as_str(), text("base").as_str()),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.merged_at, ours.closed_at, ours.merged_by),
+            (optional("mergedAt"), optional("closedAt"), optional("mergedBy")),
+            "{key}"
+        );
+        assert_eq!(
+            (ours.commit_count, ours.description_html.as_str(), ours.merge_status.as_str()),
+            (theirs["commitCount"].as_i64().unwrap(), text("descriptionHtml").as_str(), text("mergeStatus").as_str()),
+            "{key}"
+        );
+        let labels: Vec<Value> =
+            ours.labels.iter().map(|label| json!({"name": label.name, "color": label.color})).collect();
         assert_eq!(Value::Array(labels), theirs["labels"], "{key}: labels");
         assert_eq!(json!(ours.assignees), theirs["assignees"], "{key}: assignees");
-        assert_eq!((ours.comment_count, ours.review_count, ours.thread_count), (theirs["commentCount"].as_i64().unwrap(), theirs["reviewCount"].as_i64().unwrap(), theirs["threadCount"].as_i64().unwrap()), "{key}: totals");
-        assert_eq!(Value::Array(ours.comments.iter().map(comment_json).collect()), theirs["comments"], "{key}: comments");
+        assert_eq!(
+            (ours.comment_count, ours.review_count, ours.thread_count),
+            (
+                theirs["commentCount"].as_i64().unwrap(),
+                theirs["reviewCount"].as_i64().unwrap(),
+                theirs["threadCount"].as_i64().unwrap()
+            ),
+            "{key}: totals"
+        );
+        assert_eq!(
+            Value::Array(ours.comments.iter().map(comment_json).collect()),
+            theirs["comments"],
+            "{key}: comments"
+        );
         let reviews: Vec<Value> = ours
             .reviews
             .iter()

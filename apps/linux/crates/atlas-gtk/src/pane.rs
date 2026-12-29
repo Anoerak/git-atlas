@@ -40,7 +40,12 @@ impl Pane {
         let weak = Rc::downgrade(&pane);
         let id = Cell::new(Some(settings.connect_notify_local(Some(property), move |settings, _| {
             let Some(pane) = weak.upgrade() else { return };
-            let collapsed = pane.link.borrow().as_ref().and_then(|link| link.split.upgrade()).is_some_and(|split| split.is_collapsed());
+            let collapsed = pane
+                .link
+                .borrow()
+                .as_ref()
+                .and_then(|link| link.split.upgrade())
+                .is_some_and(|split| split.is_collapsed());
             if !collapsed {
                 pane.button.set_active(settings.property::<bool>(property));
             }
@@ -57,7 +62,11 @@ impl Pane {
     pub fn attach(&self, split: &adw::OverlaySplitView) {
         self.detach();
         // The pane takes the kept choice, unless the window is narrow and the pane is out of the way.
-        let shown = if split.is_collapsed() { split.shows_sidebar() } else { settings::shared().property::<bool>(self.property) };
+        let shown = if split.is_collapsed() {
+            split.shows_sidebar()
+        } else {
+            settings::shared().property::<bool>(self.property)
+        };
         self.button.set_active(shown);
         let binding = self.button.bind_property("active", split, "show-sidebar").bidirectional().sync_create().build();
         let property = self.property;

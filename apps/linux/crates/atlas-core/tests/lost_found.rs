@@ -8,7 +8,13 @@ fn head(repo: &Repo) -> String {
 }
 
 fn commit(hash: &str, parents: &[&str], time: i64) -> LostCommit {
-    LostCommit { hash: hash.into(), parents: parents.iter().map(|parent| parent.to_string()).collect(), time, author: "a".into(), subject: hash.into() }
+    LostCommit {
+        hash: hash.into(),
+        parents: parents.iter().map(|parent| parent.to_string()).collect(),
+        time,
+        author: "a".into(),
+        subject: hash.into(),
+    }
 }
 
 fn subjects(found: &[atlas_core::lost_found::LostTip]) -> Vec<(String, usize)> {
@@ -108,7 +114,10 @@ fn keeping_a_commit_gives_it_a_branch_and_moves_nothing_else() {
     repo.sh(&["branch", "-D", &name]);
     let again = keep(&repo.git(), &lost, "Fix the parser, again!").unwrap();
     let twice = keep(&repo.git(), &lost, "Fix the parser, again!").unwrap();
-    assert_eq!((again.as_str(), twice.as_str()), ("recovered/fix-the-parser-again", "recovered/fix-the-parser-again-2"));
+    assert_eq!(
+        (again.as_str(), twice.as_str()),
+        ("recovered/fix-the-parser-again", "recovered/fix-the-parser-again-2")
+    );
 }
 
 #[test]
@@ -125,7 +134,11 @@ fn the_detail_of_a_commit_is_its_message_and_the_files_it_changed_and_a_merge_li
     assert_eq!(found.files, [('M', "a.txt".to_string()), ('A', "b.txt".to_string())]);
     assert!(!found.merge && found.more == 0);
     let root = repo.sh(&["rev-list", "--max-parents=0", "HEAD"]);
-    assert_eq!(detail(&repo.git(), root.trim()).unwrap().files, [('A', "a.txt".to_string())], "a root commit has no parent to compare with");
+    assert_eq!(
+        detail(&repo.git(), root.trim()).unwrap().files,
+        [('A', "a.txt".to_string())],
+        "a root commit has no parent to compare with"
+    );
 
     repo.sh(&["checkout", "-q", "-b", "side", "HEAD~1"]);
     repo.commit_file("side", "s.txt", "s\n");
@@ -151,7 +164,12 @@ fn the_words_of_a_subject_make_a_branch_name_that_git_accepts_and_a_taken_one_ge
 #[test]
 fn lines_of_history_are_grouped_under_their_newest_commit_and_a_fork_gives_two_tips() {
     // a <- b <- c, and b <- d: two tips sharing a and b.
-    let set = vec![commit("aaaaaaa", &["root000"], 10), commit("bbbbbbb", &["aaaaaaa"], 20), commit("ccccccc", &["bbbbbbb"], 30), commit("ddddddd", &["bbbbbbb"], 40)];
+    let set = vec![
+        commit("aaaaaaa", &["root000"], 10),
+        commit("bbbbbbb", &["aaaaaaa"], 20),
+        commit("ccccccc", &["bbbbbbb"], 30),
+        commit("ddddddd", &["bbbbbbb"], 40),
+    ];
     let found = tips(set);
     let view: Vec<(&str, usize)> = found.iter().map(|tip| (tip.commit.hash.as_str(), tip.commits)).collect();
     assert_eq!(view, [("ddddddd", 3), ("ccccccc", 3)], "newest first; a parent outside the set is not counted");
@@ -162,5 +180,8 @@ fn a_line_of_the_scan_that_is_not_a_commit_is_skipped() {
     let text = "0123456789abcdef\u{1f}fedcba9876543210 0011223\u{1f}1700000000\u{1f}Ann\u{1f}A subject\nnot a hash\u{1f}\u{1f}1\u{1f}x\u{1f}y\n\n0123abc\u{1f}\u{1f}oops\u{1f}x\u{1f}y\n";
     let found = parse(text);
     assert_eq!(found.len(), 1);
-    assert_eq!((found[0].parents.len(), found[0].time, found[0].author.as_str(), found[0].subject.as_str()), (2, 1_700_000_000, "Ann", "A subject"));
+    assert_eq!(
+        (found[0].parents.len(), found[0].time, found[0].author.as_str(), found[0].subject.as_str()),
+        (2, 1_700_000_000, "Ann", "A subject")
+    );
 }

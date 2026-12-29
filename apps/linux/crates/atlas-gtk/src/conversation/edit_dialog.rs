@@ -33,7 +33,11 @@ pub fn open(writes: &Writes, actions: &PullActions) {
         }
         form.busy();
         let form = form.clone();
-        writes_in.run(n_("Saving the pull request"), move |client, repo, number| edit_pull(client, repo, number, &edit), move |result| form.finish(result));
+        writes_in.run(
+            n_("Saving the pull request"),
+            move |client, repo, number| edit_pull(client, repo, number, &edit),
+            move |result| form.finish(result),
+        );
     });
     form.present(writes.anchor());
 }

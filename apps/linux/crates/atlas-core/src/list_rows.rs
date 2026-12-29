@@ -71,11 +71,15 @@ fn is_plain(row: &GraphRow, context: &ListContext) -> bool {
     if row.wip.is_some() || row.parents.len() != 1 || row.lane.merge || !row.badges.is_empty() {
         return false;
     }
-    if context.selected.as_deref() == Some(&row.hash) || context.head_hash.as_deref() == Some(&row.hash) || context.pinned.contains(&row.hash) {
+    if context.selected.as_deref() == Some(&row.hash)
+        || context.head_hash.as_deref() == Some(&row.hash)
+        || context.pinned.contains(&row.hash)
+    {
         return false;
     }
     let column = row.lane.column;
-    let own: Vec<&LaneSegment> = row.lane.segments.iter().filter(|segment| segment.kind != SegmentKind::Through).collect();
+    let own: Vec<&LaneSegment> =
+        row.lane.segments.iter().filter(|segment| segment.kind != SegmentKind::Through).collect();
     own.len() == 2 && own.iter().all(|segment| segment.from == column && segment.to == column)
 }
 
@@ -89,7 +93,9 @@ fn fold_runs(rows: &[GraphRow], view: &ViewOptions, context: &ListContext, zone:
         if is_plain(first, context) {
             while end + 1 < rows.len() {
                 let next = &rows[end + 1];
-                let same = is_plain(next, context) && rows[end].parents[0] == next.hash && next.lane.column == first.lane.column;
+                let same = is_plain(next, context)
+                    && rows[end].parents[0] == next.hash
+                    && next.lane.column == first.lane.column;
                 if !same || rank(next) != rank(first) {
                     break;
                 }
@@ -118,7 +124,14 @@ fn lanes_below(lane: &RowLane) -> Vec<LaneSegment> {
     lane.segments
         .iter()
         .filter(|segment| segment.kind != SegmentKind::Into)
-        .map(|segment| LaneSegment { kind: SegmentKind::Through, from: segment.to, to: segment.to, color: segment.color, dashed: segment.dashed, via: segment.via.clone() })
+        .map(|segment| LaneSegment {
+            kind: SegmentKind::Through,
+            from: segment.to,
+            to: segment.to,
+            color: segment.color,
+            dashed: segment.dashed,
+            via: segment.via.clone(),
+        })
         .collect()
 }
 
@@ -133,7 +146,11 @@ fn with_headings(items: Vec<Item>, context: &ListContext, zone: &dyn Fn(i64) -> 
         if i64::from(bucket.rank) > rank {
             rank = i64::from(bucket.rank);
             current = Some(list.len());
-            list.push(ListRow::Sep { label: bucket.label, count: 0, segments: previous.as_ref().map(|row| lanes_below(&row.lane)).unwrap_or_default() });
+            list.push(ListRow::Sep {
+                label: bucket.label,
+                count: 0,
+                segments: previous.as_ref().map(|row| lanes_below(&row.lane)).unwrap_or_default(),
+            });
         }
         if let Some(ListRow::Sep { count, .. }) = current.and_then(|at| list.get_mut(at)) {
             *count += item.rows().iter().filter(|row| row.wip.is_none()).count();
@@ -146,19 +163,30 @@ fn with_headings(items: Vec<Item>, context: &ListContext, zone: &dyn Fn(i64) -> 
 
 /// The rows of the list, from the commits in the order the graph has them. `zone` gives the offset from UTC at an instant (see
 /// `buckets::local_offset`); it only matters when headings are on.
-pub fn build_list_rows(rows: &[GraphRow], view: &ViewOptions, context: &ListContext, zone: &dyn Fn(i64) -> i64) -> Vec<ListRow> {
-    let items: Vec<Item> = if view.collapse_runs { fold_runs(rows, view, context, zone) } else { rows.iter().cloned().map(Item::Commit).collect() };
-    if view.separators {
-        with_headings(items, context, zone)
+pub fn build_list_rows(
+    rows: &[GraphRow],
+    view: &ViewOptions,
+    context: &ListContext,
+    zone: &dyn Fn(i64) -> i64,
+) -> Vec<ListRow> {
+    let items: Vec<Item> = if view.collapse_runs {
+        fold_runs(rows, view, context, zone)
     } else {
-        items.into_iter().map(Item::list_row).collect()
-    }
+        rows.iter().cloned().map(Item::Commit).collect()
+    };
+    if view.separators { with_headings(items, context, zone) } else { items.into_iter().map(Item::list_row).collect() }
 }
 
 /// The lane of a plain commit as one line straight down its column, plus whatever passes by: what a folded run draws.
 pub fn straight_through(lane: &RowLane) -> RowLane {
-    let own = lane.segments.iter().rev().find(|segment| segment.kind == SegmentKind::Out).or_else(|| lane.segments.iter().find(|segment| segment.kind != SegmentKind::Through));
-    let mut segments: Vec<LaneSegment> = lane.segments.iter().filter(|segment| segment.kind == SegmentKind::Through).cloned().collect();
+    let own = lane
+        .segments
+        .iter()
+        .rev()
+        .find(|segment| segment.kind == SegmentKind::Out)
+        .or_else(|| lane.segments.iter().find(|segment| segment.kind != SegmentKind::Through));
+    let mut segments: Vec<LaneSegment> =
+        lane.segments.iter().filter(|segment| segment.kind == SegmentKind::Through).cloned().collect();
     if let Some(own) = own {
         segments.push(LaneSegment { kind: SegmentKind::Through, from: lane.column, to: lane.column, ..own.clone() });
     }

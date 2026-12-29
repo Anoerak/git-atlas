@@ -25,7 +25,11 @@ pub fn build_graph_rows(input: &RowsInput) -> GraphData {
         .iter()
         .map(|commit| LayoutEntry {
             hash: commit.hash.clone(),
-            parents: if input.first_parent { commit.parents.iter().take(1).cloned().collect() } else { commit.parents.clone() },
+            parents: if input.first_parent {
+                commit.parents.iter().take(1).cloned().collect()
+            } else {
+                commit.parents.clone()
+            },
             wip: false,
         })
         .collect();
@@ -66,7 +70,13 @@ pub fn build_graph_rows(input: &RowsInput) -> GraphData {
             wip: None,
         });
     }
-    GraphData { rows, lane_count: layout.lane_count, has_more: input.has_more, head_hash, head_name: input.refs.head.name.clone() }
+    GraphData {
+        rows,
+        lane_count: layout.lane_count,
+        has_more: input.has_more,
+        head_hash,
+        head_name: input.refs.head.name.clone(),
+    }
 }
 
 #[cfg(test)]
@@ -109,8 +119,22 @@ mod tests {
         }
     }
 
-    fn input<'a>(commits: &'a [CommitRecord], refs: &'a RefsData, wip: Option<WipSummary>, key: &'a dyn Fn(&str) -> String) -> RowsInput<'a> {
-        RowsInput { commits, refs, wip, has_more: false, show_tags: true, show_stashes: true, first_parent: false, avatar_key: key }
+    fn input<'a>(
+        commits: &'a [CommitRecord],
+        refs: &'a RefsData,
+        wip: Option<WipSummary>,
+        key: &'a dyn Fn(&str) -> String,
+    ) -> RowsInput<'a> {
+        RowsInput {
+            commits,
+            refs,
+            wip,
+            has_more: false,
+            show_tags: true,
+            show_stashes: true,
+            first_parent: false,
+            avatar_key: key,
+        }
     }
 
     #[test]
@@ -129,7 +153,8 @@ mod tests {
     fn a_repository_without_commits_still_gets_its_uncommitted_row() {
         let unborn = RefsData { head: HeadInfo { name: Some("main".into()), hash: None }, ..RefsData::default() };
         let key = |_: &str| String::new();
-        let built = build_graph_rows(&input(&[], &unborn, Some(WipSummary { staged: 0, changed: 0, untracked: 1 }), &key));
+        let built =
+            build_graph_rows(&input(&[], &unborn, Some(WipSummary { staged: 0, changed: 0, untracked: 1 }), &key));
         assert_eq!(built.rows.len(), 1);
         assert!(built.rows[0].parents.is_empty());
         assert_eq!(built.rows[0].lane.column, 0);
@@ -141,7 +166,8 @@ mod tests {
         let data = refs();
         let commits = [commit("h1", &[], "Only", "Ada@Example.com")];
         let key = |email: &str| format!("key:{email}");
-        let built = build_graph_rows(&input(&commits, &data, Some(WipSummary { staged: 1, changed: 0, untracked: 0 }), &key));
+        let built =
+            build_graph_rows(&input(&commits, &data, Some(WipSummary { staged: 1, changed: 0, untracked: 0 }), &key));
         assert_eq!(built.rows[0].avatar, "");
         assert_eq!(built.rows[1].avatar, "key:Ada@Example.com");
     }

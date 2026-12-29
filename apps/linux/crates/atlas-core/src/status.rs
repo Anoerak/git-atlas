@@ -49,7 +49,13 @@ pub struct ParsedStatus {
 const STATUS_ARGS: [&str; 5] = ["status", "--porcelain=v2", "-z", "--branch", "--untracked-files=all"];
 
 fn change(status: ChangeStatus, path: &str, old_path: Option<&str>) -> FileChange {
-    FileChange { path: path.to_string(), old_path: old_path.map(String::from), status, additions: None, deletions: None }
+    FileChange {
+        path: path.to_string(),
+        old_path: old_path.map(String::from),
+        status,
+        additions: None,
+        deletions: None,
+    }
 }
 
 fn letter(code: Option<char>) -> Option<ChangeStatus> {
@@ -116,7 +122,12 @@ pub fn parse_status(output: &str) -> ParsedStatus {
             add_entry(&mut result, fields.get(1).copied().unwrap_or(""), &from_field(&fields, 8), None);
         } else if record.starts_with("2 ") {
             i += 1;
-            add_entry(&mut result, fields.get(1).copied().unwrap_or(""), &from_field(&fields, 9), records.get(i).copied());
+            add_entry(
+                &mut result,
+                fields.get(1).copied().unwrap_or(""),
+                &from_field(&fields, 9),
+                records.get(i).copied(),
+            );
         } else if record.starts_with("u ") {
             result.conflicted.push(change(ChangeStatus::X, &from_field(&fields, 10), None));
         } else if let Some(path) = record.strip_prefix("? ") {
@@ -135,7 +146,8 @@ pub fn read_parsed_status(git: &Git) -> Result<ParsedStatus, GitError> {
 mod tests {
     use super::*;
 
-    const HEADER: &str = "# branch.oid 1234abcd\0# branch.head main\0# branch.upstream origin/main\0# branch.ab +2 -1\0";
+    const HEADER: &str =
+        "# branch.oid 1234abcd\0# branch.head main\0# branch.upstream origin/main\0# branch.ab +2 -1\0";
 
     #[test]
     fn the_header_gives_branch_upstream_head_and_the_distance() {

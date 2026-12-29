@@ -12,13 +12,20 @@ pub fn apply_undo(git: &Git, plan: &UndoPlan) -> Result<Option<String>, ActionEr
     guard_no_operation(git)?;
     let mut note = None;
     explain_local_changes(|| match plan.mode {
-        UndoMode::Soft | UndoMode::Keep => git.run(&["reset", &format!("--{}", plan.mode.name()), &plan.hash, "--"]).map(drop),
-        UndoMode::Checkout => match plan.branch.as_deref().filter(|branch| git.probe(&["rev-parse", "--verify", "-q", &format!("refs/heads/{branch}")]).is_some()) {
+        UndoMode::Soft | UndoMode::Keep => {
+            git.run(&["reset", &format!("--{}", plan.mode.name()), &plan.hash, "--"]).map(drop)
+        }
+        UndoMode::Checkout => match plan
+            .branch
+            .as_deref()
+            .filter(|branch| git.probe(&["rev-parse", "--verify", "-q", &format!("refs/heads/{branch}")]).is_some())
+        {
             Some(branch) => git.run(&["checkout", branch, "--"]).map(drop),
             None => {
                 git.run(&["checkout", "--detach", &plan.hash, "--"])?;
                 if let Some(branch) = &plan.branch {
-                    note = Some(format!("{branch} no longer exists, so HEAD is detached at {}.", short_hash(&plan.hash)));
+                    note =
+                        Some(format!("{branch} no longer exists, so HEAD is detached at {}.", short_hash(&plan.hash)));
                 }
                 Ok(())
             }
@@ -46,7 +53,9 @@ impl RestorePlan {
             1 => format!("1 commit leaves {} and stays in the reflog for a while.", self.branch),
             n => format!("{n} commits leave {} and stay in the reflog for a while.", self.branch),
         };
-        format!("{moves} Files are put back too. Uncommitted changes are kept, and if they would be overwritten git stops and nothing changes.")
+        format!(
+            "{moves} Files are put back too. Uncommitted changes are kept, and if they would be overwritten git stops and nothing changes."
+        )
     }
 }
 
@@ -55,7 +64,8 @@ pub fn plan_restore(git: &Git, hash: &str) -> Result<RestorePlan, ActionError> {
     guard_no_operation(git)?;
     let branch = require_branch(git, "restoring it")?;
     let range = format!("{hash}..HEAD");
-    let leaving = git.probe(&["rev-list", "--count", &range, "--"]).and_then(|text| text.trim().parse().ok()).unwrap_or(0);
+    let leaving =
+        git.probe(&["rev-list", "--count", &range, "--"]).and_then(|text| text.trim().parse().ok()).unwrap_or(0);
     Ok(RestorePlan { branch, hash: hash.to_string(), leaving })
 }
 

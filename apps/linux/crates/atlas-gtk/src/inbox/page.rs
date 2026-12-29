@@ -14,8 +14,8 @@ use gtk::glib;
 use super::model::{self, Model};
 use super::rows::{Order, Sort, days, flatten, reason_label};
 use super::table::{Callbacks, InboxTable};
-use crate::pulls::filter_bar::{MenuFilter, Options, flip};
 use crate::i18n::{n_, tr, tr_f};
+use crate::pulls::filter_bar::{MenuFilter, Options, flip};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tab {
@@ -64,8 +64,13 @@ fn with(slot: &Slot, run: impl FnOnce(&InboxPage)) {
 }
 
 fn thread_buttons() -> (gtk::Button, gtk::Button, gtk::Button) {
-    let button = |label: &str, tip: &str| gtk::Button::builder().label(label).tooltip_text(tip).sensitive(false).build();
-    (button(&tr("Open"), &tr_f!("{open}. Return does the same.", open = crate::github::open_on())), button(&tr("Done"), &tr("Take it out of the inbox. D does the same.")), button(&tr("Mute"), &tr("Stop being told about it, and take it out. M does the same.")))
+    let button =
+        |label: &str, tip: &str| gtk::Button::builder().label(label).tooltip_text(tip).sensitive(false).build();
+    (
+        button(&tr("Open"), &tr_f!("{open}. Return does the same.", open = crate::github::open_on())),
+        button(&tr("Done"), &tr("Take it out of the inbox. D does the same.")),
+        button(&tr("Mute"), &tr("Stop being told about it, and take it out. M does the same.")),
+    )
 }
 
 impl InboxPage {
@@ -73,7 +78,8 @@ impl InboxPage {
         let slot: Slot = Rc::default();
         let model = model::shared();
         // The underlined letters are the keys: Alt+U, Alt+A and Alt+P, so that the tabs can be reached from the list.
-        let tabs = [(Tab::Unread, "_Unread"), (Tab::All, "_All"), (Tab::Participating, "_Participating")].map(|(tab, title)| (tab, gtk::ToggleButton::builder().label(title).use_underline(true).build()));
+        let tabs = [(Tab::Unread, "_Unread"), (Tab::All, "_All"), (Tab::Participating, "_Participating")]
+            .map(|(tab, title)| (tab, gtk::ToggleButton::builder().label(title).use_underline(true).build()));
         tabs[1].1.set_group(Some(&tabs[0].1));
         tabs[2].1.set_group(Some(&tabs[0].1));
         tabs[0].1.set_active(true);
@@ -83,14 +89,41 @@ impl InboxPage {
         }
         let (reasons, repos) = (MenuFilter::new(n_("Reason")), MenuFilter::new(n_("Repository")));
         let clear = gtk::Button::builder().label(tr("Clear")).css_classes(["flat"]).visible(false).build();
-        let mark_all = gtk::Button::builder().label(tr("Mark all done")).tooltip_text(tr("Take everything this tab shows out of the inbox")).build();
-        let search = gtk::SearchEntry::builder().placeholder_text(tr("Filter by title or repository")).hexpand(true).halign(gtk::Align::End).width_chars(24).max_width_chars(28).build();
-        let bar = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar", "filter-row"]).build();
-        for widget in [tab_box.upcast::<gtk::Widget>(), reasons.button.clone().upcast(), repos.button.clone().upcast(), clear.clone().upcast(), search.clone().upcast(), mark_all.clone().upcast()] {
+        let mark_all = gtk::Button::builder()
+            .label(tr("Mark all done"))
+            .tooltip_text(tr("Take everything this tab shows out of the inbox"))
+            .build();
+        let search = gtk::SearchEntry::builder()
+            .placeholder_text(tr("Filter by title or repository"))
+            .hexpand(true)
+            .halign(gtk::Align::End)
+            .width_chars(24)
+            .max_width_chars(28)
+            .build();
+        let bar = gtk::Box::builder()
+            .spacing(4)
+            .margin_start(8)
+            .margin_end(8)
+            .css_classes(["changes-bar", "filter-row"])
+            .build();
+        for widget in [
+            tab_box.upcast::<gtk::Widget>(),
+            reasons.button.clone().upcast(),
+            repos.button.clone().upcast(),
+            clear.clone().upcast(),
+            search.clone().upcast(),
+            mark_all.clone().upcast(),
+        ] {
             bar.append(&widget);
         }
         // A narrow window scrolls the bar sideways instead of making the window wider than the screen.
-        let scroller = gtk::ScrolledWindow::builder().child(&bar).hscrollbar_policy(gtk::PolicyType::Automatic).vscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).min_content_width(0).build();
+        let scroller = gtk::ScrolledWindow::builder()
+            .child(&bar)
+            .hscrollbar_policy(gtk::PolicyType::Automatic)
+            .vscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_height(true)
+            .min_content_width(0)
+            .build();
 
         let callbacks = Callbacks {
             toggle_group: Rc::new({
@@ -123,21 +156,46 @@ impl InboxPage {
             }),
         };
         let table = InboxTable::new(callbacks);
-        let none = adw::StatusPage::builder().vexpand(true).icon_name("preferences-system-notifications-symbolic").build();
+        let none =
+            adw::StatusPage::builder().vexpand(true).icon_name("preferences-system-notifications-symbolic").build();
         let pages = gtk::Stack::new();
         pages.add_named(table.widget(), Some("list"));
         pages.add_named(&none, Some("none"));
-        let note = gtk::Label::builder().xalign(0.0).wrap(true).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).css_classes(["commit-context", "status-caution"]).visible(false).build();
+        let note = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_top(6)
+            .margin_bottom(6)
+            .css_classes(["commit-context", "status-caution"])
+            .visible(false)
+            .build();
 
         let (open, done, mute) = thread_buttons();
-        let hint = gtk::Label::builder().label(tr("Done threads come back only when something new happens in them. A muted thread does not notify again.")).xalign(0.0).hexpand(true).wrap(true).css_classes(["dim-label", "caption"]).build();
-        let footer = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).build();
+        let hint = gtk::Label::builder()
+            .label(tr(
+                "Done threads come back only when something new happens in them. A muted thread does not notify again.",
+            ))
+            .xalign(0.0)
+            .hexpand(true)
+            .wrap(true)
+            .css_classes(["dim-label", "caption"])
+            .build();
+        let footer =
+            gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).build();
         footer.append(&hint);
         for button in [&open, &done, &mute] {
             footer.append(button);
         }
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        for widget in [scroller.upcast::<gtk::Widget>(), note.clone().upcast(), pages.clone().upcast(), gtk::Separator::new(gtk::Orientation::Horizontal).upcast(), footer.upcast()] {
+        for widget in [
+            scroller.upcast::<gtk::Widget>(),
+            note.clone().upcast(),
+            pages.clone().upcast(),
+            gtk::Separator::new(gtk::Orientation::Horizontal).upcast(),
+            footer.upcast(),
+        ] {
             root.append(&widget);
         }
 
@@ -287,7 +345,12 @@ impl InboxPage {
         view.participating_only = self.tab.get() == Tab::Participating;
         let text = self.text.borrow().trim().to_lowercase();
         let items = self.model.items();
-        view.filter(&items).into_iter().filter(|item| text.is_empty() || item.title.to_lowercase().contains(&text) || item.repo.to_lowercase().contains(&text)).collect()
+        view.filter(&items)
+            .into_iter()
+            .filter(|item| {
+                text.is_empty() || item.title.to_lowercase().contains(&text) || item.repo.to_lowercase().contains(&text)
+            })
+            .collect()
     }
 
     fn buttons(&self) {
@@ -315,7 +378,19 @@ impl InboxPage {
         let mut reasons: Vec<String> = items.iter().map(|item| item.reason.clone()).collect();
         reasons.sort();
         reasons.dedup();
-        let mut reasons: Options = reasons.into_iter().map(|reason| (reason.clone(), if reason.is_empty() { tr("Other").to_string() } else { reason_label(&Notification { reason, ..items[0].clone() }) })).collect();
+        let mut reasons: Options = reasons
+            .into_iter()
+            .map(|reason| {
+                (
+                    reason.clone(),
+                    if reason.is_empty() {
+                        tr("Other").to_string()
+                    } else {
+                        reason_label(&Notification { reason, ..items[0].clone() })
+                    },
+                )
+            })
+            .collect();
         reasons.sort_by_key(|(_, words)| words.to_lowercase());
         let mut names: Vec<String> = Vec::new();
         for item in items {
@@ -324,7 +399,10 @@ impl InboxPage {
             }
         }
         let labels = repo_labels(&names);
-        let mut repos: Options = names.iter().map(|repo| (repo.clone(), labels.get(repo).cloned().unwrap_or_else(|| repo.clone()))).collect();
+        let mut repos: Options = names
+            .iter()
+            .map(|repo| (repo.clone(), labels.get(repo).cloned().unwrap_or_else(|| repo.clone())))
+            .collect();
         repos.sort_by_key(|(_, label)| label.to_lowercase());
         let view = self.view.borrow().clone();
         let slot: Slot = Rc::new(RefCell::new(Rc::downgrade(&self.0)));
@@ -338,7 +416,11 @@ impl InboxPage {
             }
         };
         if *self.reason_options.borrow() != reasons || *self.repo_options.borrow() != repos {
-            self.reasons.offer(&reasons, &view.reasons, toggled(|view, key, on| flip(&mut view.reasons, key.to_string(), on)));
+            self.reasons.offer(
+                &reasons,
+                &view.reasons,
+                toggled(|view, key, on| flip(&mut view.reasons, key.to_string(), on)),
+            );
             self.repos.offer(&repos, &view.repos, toggled(|view, key, on| flip(&mut view.repos, key.to_string(), on)));
             self.reason_options.replace(reasons);
             self.repo_options.replace(repos);
@@ -367,7 +449,14 @@ impl InboxPage {
                 names.push(item.repo.clone());
             }
         }
-        let grouped = if self.tab.get() == Tab::All { days(&glib::DateTime::now_local().unwrap_or_else(|_| glib::DateTime::from_unix_utc(glib::real_time() / 1_000_000).expect("a time"))) } else { None };
+        let grouped = if self.tab.get() == Tab::All {
+            days(
+                &glib::DateTime::now_local()
+                    .unwrap_or_else(|_| glib::DateTime::from_unix_utc(glib::real_time() / 1_000_000).expect("a time")),
+            )
+        } else {
+            None
+        };
         let entries = flatten(&shown, grouped, &self.collapsed.borrow(), &repo_labels(&names), self.order.get());
         self.table.set(entries, self.order.get());
         if shown.is_empty() {

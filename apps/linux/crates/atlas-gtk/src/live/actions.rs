@@ -3,10 +3,10 @@
 
 use std::rc::Rc;
 
-use atlas_core::operation::OperationKind;
-use atlas_core::operation_actions::{abort_operation, continue_operation};
 use atlas_core::health_actions::delete_branches;
 use atlas_core::health_model::DeleteItem;
+use atlas_core::operation::OperationKind;
+use atlas_core::operation_actions::{abort_operation, continue_operation};
 use atlas_core::ref_actions::RefAction;
 use atlas_core::reflog::UndoPlan;
 use atlas_core::reflog_actions::{apply_undo, restore};
@@ -22,7 +22,10 @@ pub(super) enum Job {
     Stage(Request),
     /// Files the person was asked about and said yes to.
     Discard(Vec<DiscardTarget>),
-    Commit { message: String, amend: bool },
+    Commit {
+        message: String,
+        amend: bool,
+    },
     Continue(OperationKind),
     Abort(OperationKind),
     /// What a menu of a commit or of a ref asked for.
@@ -100,7 +103,14 @@ pub(super) fn pump(live: &Rc<Live>) {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
         let committing = match &job {
             Job::Commit { message, .. } => Some(message.clone()),
-            Job::Stage(_) | Job::Discard(_) | Job::Continue(_) | Job::Abort(_) | Job::Ref(_) | Job::Undo(_) | Job::Restore(_) | Job::DeleteBranches(_) => None,
+            Job::Stage(_)
+            | Job::Discard(_)
+            | Job::Continue(_)
+            | Job::Abort(_)
+            | Job::Ref(_)
+            | Job::Undo(_)
+            | Job::Restore(_)
+            | Job::DeleteBranches(_) => None,
         };
         // A menu of the graph or the sidebar runs while the Changes page, where the note is, is not shown: its failure is also said in a dialog.
         let noun = match &job {
@@ -126,7 +136,12 @@ pub(super) fn pump(live: &Rc<Live>) {
                 crate::feed::poke();
                 commit_box.set_failure(Some((&error.message(), error.output().as_deref())));
                 if let Some(noun) = noun {
-                    crate::prompts::failed(&live.ui, &tr_f!("{noun} did not finish", noun = tr(noun)), &error.message(), error.output().as_deref());
+                    crate::prompts::failed(
+                        &live.ui,
+                        &tr_f!("{noun} did not finish", noun = tr(noun)),
+                        &error.message(),
+                        error.output().as_deref(),
+                    );
                 }
             }
         }
@@ -157,7 +172,11 @@ pub(super) fn amend_toggled(live: &Rc<Live>, on: bool) {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
         let read = gio::spawn_blocking(move || commit_message(&Git::new(root).with_cancel(cancel), &head)).await;
         // Only the last tick counts, and only while the field is still empty.
-        if live.amend_asked.get() != asked || live.cancel.is_cancelled() || !commit_box.amending() || !commit_box.message().trim().is_empty() {
+        if live.amend_asked.get() != asked
+            || live.cancel.is_cancelled()
+            || !commit_box.amending()
+            || !commit_box.message().trim().is_empty()
+        {
             return;
         }
         if let Ok(Some(text)) = read {

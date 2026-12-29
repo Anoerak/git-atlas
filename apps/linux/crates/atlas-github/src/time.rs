@@ -54,11 +54,17 @@ pub fn parse_timestamp_ms(text: &str) -> Option<i64> {
     let (clock, fraction) = clock.split_once('.').map_or((clock, ""), |(clock, fraction)| (clock, fraction));
     let mut parts = clock.split(':');
     let (hour, minute, second) = (digits(parts.next()?, 2)?, digits(parts.next()?, 2)?, digits(parts.next()?, 2)?);
-    if parts.next().is_some() || hour > 23 || minute > 59 || second > 59 || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+    if parts.next().is_some()
+        || hour > 23
+        || minute > 59
+        || second > 59
+        || !fraction.bytes().all(|b| b.is_ascii_digit())
+    {
         return None;
     }
     let millis = format!("{fraction:0<3}")[..3].parse::<i64>().ok()?;
-    let seconds = days_from_civil(year, month, day) * 86_400 + hour * 3600 + minute * 60 + second - offset_minutes(zone)? * 60;
+    let seconds =
+        days_from_civil(year, month, day) * 86_400 + hour * 3600 + minute * 60 + second - offset_minutes(zone)? * 60;
     Some(seconds * 1000 + millis)
 }
 
@@ -111,7 +117,17 @@ mod tests {
 
     #[test]
     fn what_is_not_a_timestamp_is_none() {
-        for text in ["nonsense", "", "2026-12-16", "2026-13-16T09:00:00Z", "2026-02-30T09:00:00Z", "2026-12-16T25:00:00Z", "2026-12-16T09:00:00", "2026-12-16T09:00Z", "2026-12-16 09:00:00Z"] {
+        for text in [
+            "nonsense",
+            "",
+            "2026-12-16",
+            "2026-13-16T09:00:00Z",
+            "2026-02-30T09:00:00Z",
+            "2026-12-16T25:00:00Z",
+            "2026-12-16T09:00:00",
+            "2026-12-16T09:00Z",
+            "2026-12-16 09:00:00Z",
+        ] {
             assert_eq!(parse_timestamp_ms(text), None, "{text:?}");
         }
     }
@@ -119,7 +135,16 @@ mod tests {
     #[test]
     fn the_age_is_minutes_then_hours_then_days_and_never_negative() {
         let now = parse_timestamp_ms("2026-12-16T09:00:00Z").unwrap();
-        for (timestamp, age) in [("2026-12-16T08:59:40Z", "0m"), ("2026-12-16T08:30:00Z", "30m"), ("2026-12-16T08:00:01Z", "59m"), ("2026-12-16T08:00:00Z", "1h"), ("2026-12-16T03:00:00Z", "6h"), ("2026-12-14T09:00:00Z", "2d"), ("2026-12-17T09:00:00Z", "0m"), ("nonsense", "")] {
+        for (timestamp, age) in [
+            ("2026-12-16T08:59:40Z", "0m"),
+            ("2026-12-16T08:30:00Z", "30m"),
+            ("2026-12-16T08:00:01Z", "59m"),
+            ("2026-12-16T08:00:00Z", "1h"),
+            ("2026-12-16T03:00:00Z", "6h"),
+            ("2026-12-14T09:00:00Z", "2d"),
+            ("2026-12-17T09:00:00Z", "0m"),
+            ("nonsense", ""),
+        ] {
             assert_eq!(format_age(timestamp, now), age, "{timestamp}");
         }
     }

@@ -63,52 +63,52 @@ msgid "It runs in an empty folder, so no file of a repository is in reach."
 msgstr "빈 폴더에서 실행되므로 저장소의 어떤 파일도 닿지 않습니다."
 
 #: crates/atlas-core/src/buckets.rs
-msgid "April"
-msgstr "4월"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "August"
-msgstr "8월"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "December"
-msgstr "12월"
+msgid "January"
+msgstr "1월"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "February"
 msgstr "2월"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "January"
-msgstr "1월"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "July"
-msgstr "7월"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "June"
-msgstr "6월"
-
-#: crates/atlas-core/src/buckets.rs
 msgid "March"
 msgstr "3월"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "April"
+msgstr "4월"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "May"
 msgstr "5월"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "November"
-msgstr "11월"
+msgid "June"
+msgstr "6월"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "July"
+msgstr "7월"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "August"
+msgstr "8월"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "September"
+msgstr "9월"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "October"
 msgstr "10월"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "September"
-msgstr "9월"
+msgid "November"
+msgstr "11월"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "December"
+msgstr "12월"
 
 #: crates/atlas-core/src/buckets.rs
 #: crates/atlas-github/src/notification_view.rs
@@ -829,14 +829,14 @@ msgid "#{number} merged into {base}"
 msgstr "#{number}을(를) {base}에 병합함"
 
 #: crates/atlas-github/src/notice_plan.rs
-msgid "Push finished"
-msgstr "푸시 완료"
-
-#: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "Pushed {count} commit"
 msgid_plural "Pushed {count} commits"
 msgstr[0] "커밋 {count}개를 푸시했습니다"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Push finished"
+msgstr "푸시 완료"
 
 #: crates/atlas-github/src/notification.rs
 msgid "approval requested"
@@ -891,25 +891,25 @@ msgid "your team was mentioned"
 msgstr "내 팀이 멘션됨"
 
 #: crates/atlas-github/src/notification.rs
-msgid "CI run"
-msgstr "CI 실행"
-
-#: crates/atlas-github/src/notification.rs
-msgid "Discussion"
-msgstr "토론"
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Pull request"
+msgstr "풀 리퀘스트"
 
 #: crates/atlas-github/src/notification.rs
 msgid "Issue"
 msgstr "이슈"
 
 #: crates/atlas-github/src/notification.rs
-#: crates/atlas-gtk/src/live/notes_dialog.rs
-msgid "Pull request"
-msgstr "풀 리퀘스트"
+msgid "CI run"
+msgstr "CI 실행"
 
 #: crates/atlas-github/src/notification.rs
 msgid "Release"
 msgstr "릴리스"
+
+#: crates/atlas-github/src/notification.rs
+msgid "Discussion"
+msgstr "토론"
 
 #: crates/atlas-github/src/notification.rs
 msgid "notification"
@@ -1086,12 +1086,12 @@ msgid "List"
 msgstr "목록"
 
 #: crates/atlas-gtk/src/changes/mod.rs
-msgid "Closes every folder, or opens them all when none is open"
-msgstr "모든 폴더를 닫습니다. 열린 폴더가 없으면 모두 엽니다"
-
-#: crates/atlas-gtk/src/changes/mod.rs
 msgid "Collapse all"
 msgstr "모두 접기"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "Closes every folder, or opens them all when none is open"
+msgstr "모든 폴더를 닫습니다. 열린 폴더가 없으면 모두 엽니다"
 
 #: crates/atlas-gtk/src/changes/mod.rs
 msgid "Expand all"
@@ -1115,12 +1115,12 @@ msgid "Discard changes in this folder"
 msgstr "이 폴더의 변경 버리기"
 
 #: crates/atlas-gtk/src/changes/row.rs
-msgid "Stage this folder"
-msgstr "이 폴더 스테이지"
-
-#: crates/atlas-gtk/src/changes/row.rs
 msgid "Unstage this folder"
 msgstr "이 폴더 스테이지 해제"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Stage this folder"
+msgstr "이 폴더 스테이지"
 
 #: crates/atlas-gtk/src/changes/staging.rs
 msgid "Stage all"
@@ -1214,13 +1214,13 @@ msgid "Continue"
 msgstr "계속"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "Resolve the files in conflict first"
+msgstr "먼저 충돌한 파일을 해결하세요"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
 #, rust-format
 msgid "Continue the {word}"
 msgstr "{word} 계속"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-msgid "Resolve the files in conflict first"
-msgstr "먼저 충돌한 파일을 해결하세요"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
 #, rust-format
@@ -1278,14 +1278,14 @@ msgstr "기준과, 그것과 비교할 브랜치, 태그 또는 커밋을 고르
 msgid "These refs cannot be compared"
 msgstr "이 참조들은 비교할 수 없습니다"
 
-#: crates/atlas-gtk/src/compare/mod.rs
-msgid "Copy Hash"
-msgstr "해시 복사"
-
 #: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
 #: crates/atlas-gtk/src/pulls/table.rs
 msgid "Show in Graph"
 msgstr "그래프에서 보기"
+
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "Copy Hash"
+msgstr "해시 복사"
 
 #: crates/atlas-gtk/src/compare/rows.rs
 #, rust-format
@@ -1353,7 +1353,9 @@ msgstr "이 텍스트의 나머지는 {service}에 있습니다."
 msgid ""
 "\n"
 "… the rest of this code is on {service}"
-msgstr "\n… 이 코드의 나머지는 {service}에 있습니다"
+msgstr ""
+"\n"
+"… 이 코드의 나머지는 {service}에 있습니다"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Adding the reaction"
@@ -1440,12 +1442,12 @@ msgid "Reopen pull request"
 msgstr "풀 리퀘스트 다시 열기"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
-msgid "Approve, ask for changes or comment as a review"
-msgstr "리뷰로 승인하거나, 변경을 요청하거나, 댓글을 남기세요"
-
-#: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Review…"
 msgstr "리뷰…"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Approve, ask for changes or comment as a review"
+msgstr "리뷰로 승인하거나, 변경을 요청하거나, 댓글을 남기세요"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Posting the comment"
@@ -1527,12 +1529,12 @@ msgid "Convert to draft"
 msgstr "초안으로 전환"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
-msgid "Mark it as not ready"
-msgstr "준비 안 됨으로 표시"
-
-#: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Ready for review"
 msgstr "리뷰 준비 완료"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Mark it as not ready"
+msgstr "준비 안 됨으로 표시"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Take the draft mark off"
@@ -1677,16 +1679,16 @@ msgid "Changing the labels"
 msgstr "레이블 변경 중"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
-msgid "Merge pull request"
-msgstr "풀 리퀘스트 병합"
+msgid "Turn on auto-merge"
+msgstr "자동 병합 켜기"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Merge without waiting"
 msgstr "기다리지 않고 병합"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
-msgid "Turn on auto-merge"
-msgstr "자동 병합 켜기"
+msgid "Merge pull request"
+msgstr "풀 리퀘스트 병합"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Auto-merge"
@@ -1933,7 +1935,9 @@ msgstr "읽는 중"
 msgid ""
 "This file's changes could not be read.\n"
 "{error}"
-msgstr "이 파일의 변경을 읽을 수 없었습니다.\n{error}"
+msgstr ""
+"이 파일의 변경을 읽을 수 없었습니다.\n"
+"{error}"
 
 #: crates/atlas-gtk/src/diff/row.rs
 msgid "The file has more lines than the panel shows."
@@ -2158,16 +2162,16 @@ msgid "Reset {into} to Here"
 msgstr "{into}을(를) 여기로 리셋"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
-msgid "Hard: Discard All Changes"
-msgstr "Hard: 모든 변경 버리기"
+msgid "Soft: Keep All Changes"
+msgstr "Soft: 모든 변경 유지"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Mixed: Keep Changes, Unstaged"
 msgstr "Mixed: 변경 유지, 스테이지 안 함"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
-msgid "Soft: Keep All Changes"
-msgstr "Soft: 모든 변경 유지"
+msgid "Hard: Discard All Changes"
+msgstr "Hard: 모든 변경 버리기"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Where Did This Go?…"
@@ -2443,10 +2447,19 @@ msgstr[0] "{service}에서 스레드 {count}개를 받아들이지 않아 되돌
 msgid "Reading the notifications failed unexpectedly."
 msgstr "알림을 읽는 중 예기치 않게 실패했습니다."
 
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{open}. Return does the same."
+msgstr "{open}. Return도 같습니다."
+
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Done"
 msgstr "완료"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Take it out of the inbox. D does the same."
+msgstr "받은 편지함에서 뺍니다. D도 같습니다."
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/tray/menu.rs
@@ -2456,15 +2469,6 @@ msgstr "음소거"
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Stop being told about it, and take it out. M does the same."
 msgstr "이에 대한 알림을 더 받지 않고 목록에서 뺍니다. M도 같습니다."
-
-#: crates/atlas-gtk/src/inbox/page.rs
-msgid "Take it out of the inbox. D does the same."
-msgstr "받은 편지함에서 뺍니다. D도 같습니다."
-
-#: crates/atlas-gtk/src/inbox/page.rs
-#, rust-format
-msgid "{open}. Return does the same."
-msgstr "{open}. Return도 같습니다."
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
@@ -2512,16 +2516,16 @@ msgstr "필터를 지우면 더 많이 볼 수 있습니다."
 msgid "No notification matches"
 msgstr "일치하는 알림이 없습니다"
 
+#: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} unread"
+msgstr "읽지 않음 {count}개"
+
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
 msgid "{count} notification"
 msgid_plural "{count} notifications"
 msgstr[0] "알림 {count}개"
-
-#: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
-#, rust-format
-msgid "{count} unread"
-msgstr "읽지 않음 {count}개"
 
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
@@ -2722,13 +2726,13 @@ msgid "Tick the branches to delete"
 msgstr "삭제할 브랜치를 선택하세요"
 
 #: crates/atlas-gtk/src/live/health.rs
-msgid "the main branch"
-msgstr "메인 브랜치"
-
-#: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "{count} of them have commits that {base} does not have"
 msgstr "그중 {count}개에는 {base}에 없는 커밋이 있습니다"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "the main branch"
+msgstr "메인 브랜치"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Delete the ticked branches"
@@ -2788,12 +2792,12 @@ msgid "Copy the hash"
 msgstr "해시 복사"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
-msgid "Give this commit a new branch"
-msgstr "이 커밋에 새 브랜치 만들기"
-
-#: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Keep as branch"
 msgstr "브랜치로 보관"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Give this commit a new branch"
+msgstr "이 커밋에 새 브랜치 만들기"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Keeping…"
@@ -3122,7 +3126,10 @@ msgid ""
 "\n"
 "\n"
 "It is a merge commit: its changes are taken against its first parent."
-msgstr "\n\n병합 커밋입니다. 변경은 첫 번째 부모를 기준으로 합니다."
+msgstr ""
+"\n"
+"\n"
+"병합 커밋입니다. 변경은 첫 번째 부모를 기준으로 합니다."
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3196,26 +3203,21 @@ msgid "Choose a new name for {name}."
 msgstr "{name}의 새 이름을 고르세요."
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "New name"
-msgstr "새 이름"
+#, rust-format
+msgid "Rename {name}"
+msgstr "{name} 이름 바꾸기"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Rename"
 msgstr "이름 바꾸기"
 
 #: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Rename {name}"
-msgstr "{name} 이름 바꾸기"
+msgid "New name"
+msgstr "새 이름"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "This repository has no remote."
 msgstr "이 저장소에는 원격이 없습니다."
-
-#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
-#: crates/atlas-gtk/src/shortcuts.rs
-msgid "Push"
-msgstr "푸시"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3225,6 +3227,11 @@ msgstr "태그 {name}을(를) 푸시할까요?"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Which remote should get it?"
 msgstr "어느 원격에 보낼까요?"
+
+#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Push"
+msgstr "푸시"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Only the tag goes; the commit stays. A copy of the tag on a remote is not touched."
@@ -3240,10 +3247,6 @@ msgid "Delete the tag {name}?"
 msgstr "태그 {name}을(를) 삭제할까요?"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "Drop"
-msgstr "버리기"
-
-#: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Drop {reference}?"
 msgstr "{reference}을(를) 버릴까요?"
@@ -3251,6 +3254,10 @@ msgstr "{reference}을(를) 버릴까요?"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "The stashed changes are deleted."
 msgstr "스태시된 변경이 삭제됩니다."
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Drop"
+msgstr "버리기"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3436,11 +3443,10 @@ msgid ""
 "{branch} and its upstream branch both have new commits. How should they be combined?\n"
 "\n"
 "Merge keeps both histories and adds a merge commit. Rebase replays your commits on top of theirs and rewrites them."
-msgstr "{branch}과(와) 그 업스트림 브랜치 모두에 새 커밋이 있습니다. 어떻게 합칠까요?\n\n병합은 두 기록을 모두 유지하고 병합 커밋을 추가합니다. 리베이스는 내 커밋을 상대 커밋 위에 다시 재생하며 다시 씁니다."
-
-#: crates/atlas-gtk/src/prompts.rs
-msgid "Publish"
-msgstr "게시"
+msgstr ""
+"{branch}과(와) 그 업스트림 브랜치 모두에 새 커밋이 있습니다. 어떻게 합칠까요?\n"
+"\n"
+"병합은 두 기록을 모두 유지하고 병합 커밋을 추가합니다. 리베이스는 내 커밋을 상대 커밋 위에 다시 재생하며 다시 씁니다."
 
 #: crates/atlas-gtk/src/prompts.rs
 #, rust-format
@@ -3450,6 +3456,10 @@ msgstr "{branch}을(를) 게시할까요?"
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Which remote should it go to? It becomes the upstream of the branch."
 msgstr "어느 원격으로 보낼까요? 브랜치의 업스트림이 됩니다."
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "Publish"
+msgstr "게시"
 
 #: crates/atlas-gtk/src/prompts.rs
 #, rust-format
@@ -3795,12 +3805,12 @@ msgid "Only commits by this author"
 msgstr "이 작성자의 커밋만"
 
 #: crates/atlas-gtk/src/search/mod.rs
-msgid "Only commits that touched this path"
-msgstr "이 경로를 건드린 커밋만"
-
-#: crates/atlas-gtk/src/search/mod.rs
 msgid "Path"
 msgstr "경로"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Only commits that touched this path"
+msgstr "이 경로를 건드린 커밋만"
 
 #: crates/atlas-gtk/src/search/mod.rs
 msgid "Only commits from this time"
@@ -3869,12 +3879,12 @@ msgid "How often the inbox asks {service} again. {service} may ask for a longer 
 msgstr "받은 편지함이 {service}에 다시 묻는 간격입니다. {service}가 더 긴 대기를 요구할 수 있으며, 앱은 그보다 빨라지지 않습니다."
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
-msgid "File changes under .git and the work tree, not a timer."
-msgstr ".git과 작업 트리의 파일 변경을 감지합니다. 타이머가 아닙니다."
-
-#: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Local repositories"
 msgstr "로컬 저장소"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "File changes under .git and the work tree, not a timer."
+msgstr ".git과 작업 트리의 파일 변경을 감지합니다. 타이머가 아닙니다."
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "automatic"
@@ -3945,12 +3955,12 @@ msgid "Writes commit messages and the title, text, labels and milestone of a pul
 msgstr "커밋 메시지와 풀 리퀘스트의 제목, 본문, 레이블, 마일스톤을 작성합니다. 변경 내용과 일부 커밋 제목이 선택한 도구로 전송되며, 이 도구는 자체 로그인을 사용합니다. 잠금 파일과 비밀이 들어 있을 수 있는 파일은 제외됩니다."
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
-msgid "In the commit box and in the forms of a pull request"
-msgstr "커밋 상자와 풀 리퀘스트 양식에서"
-
-#: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Show the Write buttons"
 msgstr "쓰기 버튼 표시"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "In the commit box and in the forms of a pull request"
+msgstr "커밋 상자와 풀 리퀘스트 양식에서"
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Ask before sending"
@@ -3995,13 +4005,13 @@ msgstr "다크"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title} in a dark window"
-msgstr "{title}, 어두운 창"
+msgid "{title}, dark"
+msgstr "{title}, 다크"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title}, dark"
-msgstr "{title}, 다크"
+msgid "{title} in a dark window"
+msgstr "{title}, 어두운 창"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgctxt "appearance"
@@ -4010,13 +4020,13 @@ msgstr "라이트"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title} in a light window"
-msgstr "{title}, 밝은 창"
+msgid "{title}, light"
+msgstr "{title}, 라이트"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title}, light"
-msgstr "{title}, 라이트"
+msgid "{title} in a light window"
+msgstr "{title}, 밝은 창"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgid "Diff"
@@ -4092,12 +4102,12 @@ msgid "The short tour of what each part is for. It marks itself as shown the fir
 msgstr "각 부분이 무엇에 쓰이는지 알려 주는 짧은 안내입니다. 처음 닫을 때 표시된 것으로 기록됩니다."
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Also in the main menu, as Welcome Guide."
-msgstr "메인 메뉴의 \"시작 가이드\"에도 있습니다."
-
-#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Show it now"
 msgstr "지금 표시"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Also in the main menu, as Welcome Guide."
+msgstr "메인 메뉴의 \"시작 가이드\"에도 있습니다."
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Show"

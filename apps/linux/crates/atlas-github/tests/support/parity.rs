@@ -19,7 +19,10 @@ fn has_node() -> bool {
 }
 
 fn run(script: &Path) -> Option<Value> {
-    if !has_node() || !script.exists() || !project().join("apps/vscode/src/core/pr/github/pull-request-mapper.ts").exists() {
+    if !has_node()
+        || !script.exists()
+        || !project().join("apps/vscode/src/core/pr/github/pull-request-mapper.ts").exists()
+    {
         return None;
     }
     let out = Command::new("node")
@@ -60,7 +63,9 @@ pub fn pull_conversations() -> Option<&'static Value> {
 pub fn strip(value: &Value) -> Value {
     match value {
         Value::Array(items) => Value::Array(items.iter().map(strip).collect()),
-        Value::Object(map) => Value::Object(map.iter().filter(|(_, v)| !v.is_null()).map(|(k, v)| (k.clone(), strip(v))).collect()),
+        Value::Object(map) => {
+            Value::Object(map.iter().filter(|(_, v)| !v.is_null()).map(|(k, v)| (k.clone(), strip(v))).collect())
+        }
         other => other.clone(),
     }
 }

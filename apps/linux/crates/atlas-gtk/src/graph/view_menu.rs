@@ -80,20 +80,52 @@ fn heading(text: &str) -> gtk::Label {
 }
 
 fn column() -> gtk::Box {
-    gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).margin_top(8).margin_bottom(8).margin_start(10).margin_end(10).build()
+    gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(4)
+        .margin_top(8)
+        .margin_bottom(8)
+        .margin_start(10)
+        .margin_end(10)
+        .build()
 }
 
 fn options_popover() -> gtk::Popover {
     let settings = settings::shared();
     let body = column();
     body.append(&heading(&trc("view options", "Show").to_uppercase()));
-    body.append(&check(&tr("Remote branches"), "", settings.remotes(), { let s = settings.clone(); move |on| s.set_remotes(on) }));
-    body.append(&check(&tr("Tags"), "", settings.tags(), { let s = settings.clone(); move |on| s.set_tags(on) }));
-    body.append(&check(&tr("Stashes"), "", settings.stashes(), { let s = settings.clone(); move |on| s.set_stashes(on) }));
-    body.append(&check(&tr("First-parent only"), &tr("Hides commits that were merged in from other branches"), settings.first_parent(), { let s = settings.clone(); move |on| s.set_first_parent(on) }));
+    body.append(&check(&tr("Remote branches"), "", settings.remotes(), {
+        let s = settings.clone();
+        move |on| s.set_remotes(on)
+    }));
+    body.append(&check(&tr("Tags"), "", settings.tags(), {
+        let s = settings.clone();
+        move |on| s.set_tags(on)
+    }));
+    body.append(&check(&tr("Stashes"), "", settings.stashes(), {
+        let s = settings.clone();
+        move |on| s.set_stashes(on)
+    }));
+    body.append(&check(
+        &tr("First-parent only"),
+        &tr("Hides commits that were merged in from other branches"),
+        settings.first_parent(),
+        {
+            let s = settings.clone();
+            move |on| s.set_first_parent(on)
+        },
+    ));
     body.append(&heading(&trc("view options", "List").to_uppercase()));
     let runs = settings.collapse_runs();
-    body.append(&check(&tr("Collapse plain commits"), &tr("Folds runs with no branch, tag or merge into one line"), runs, { let s = settings.clone(); move |on| s.set_collapse_runs(on) }));
+    body.append(&check(
+        &tr("Collapse plain commits"),
+        &tr("Folds runs with no branch, tag or merge into one line"),
+        runs,
+        {
+            let s = settings.clone();
+            move |on| s.set_collapse_runs(on)
+        },
+    ));
     let spin = gtk::SpinButton::with_range(f64::from(RUN_MIN), f64::from(RUN_MAX), 1.0);
     spin.set_value(f64::from(settings.run_length()));
     spin.set_sensitive(runs);
@@ -110,7 +142,15 @@ fn options_popover() -> gtk::Popover {
     row.append(&spin);
     row.append(&gtk::Label::new(Some(&tr("or more"))));
     body.append(&row);
-    body.append(&check(&tr("Date headings"), &tr("Today, Yesterday, Last 7 days, then by month"), settings.date_headings(), { let s = settings.clone(); move |on| s.set_date_headings(on) }));
+    body.append(&check(
+        &tr("Date headings"),
+        &tr("Today, Yesterday, Last 7 days, then by month"),
+        settings.date_headings(),
+        {
+            let s = settings.clone();
+            move |on| s.set_date_headings(on)
+        },
+    ));
     gtk::Popover::builder().child(&body).build()
 }
 
@@ -121,12 +161,20 @@ impl Chips {
         let inside = gtk::Box::builder().spacing(6).build();
         inside.append(&icons::image(icons::BRANCH, 12));
         inside.append(&label);
-        let branches = gtk::MenuButton::builder().child(&inside).tooltip_text(tr("The branches the graph draws")).css_classes(["flat", "graph-chip"]).build();
+        let branches = gtk::MenuButton::builder()
+            .child(&inside)
+            .tooltip_text(tr("The branches the graph draws"))
+            .css_classes(["flat", "graph-chip"])
+            .build();
         branches.set_create_popup_func({
             let state = state.clone();
             move |button| button.set_popover(Some(&branches_popover(&state)))
         });
-        let options = gtk::MenuButton::builder().icon_name(icons::VIEW_OPTIONS).tooltip_text(tr("View options")).css_classes(["flat", "graph-chip"]).build();
+        let options = gtk::MenuButton::builder()
+            .icon_name(icons::VIEW_OPTIONS)
+            .tooltip_text(tr("View options"))
+            .css_classes(["flat", "graph-chip"])
+            .build();
         options.set_create_popup_func(|button| button.set_popover(Some(&options_popover())));
         let widget = gtk::Box::builder().spacing(2).valign(gtk::Align::Center).build();
         widget.append(&branches);
@@ -202,7 +250,12 @@ fn branches_popover(state: &Rc<State>) -> gtk::Popover {
         names.remotes.iter().for_each(|name| add(&list, name));
     }
     body.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-    let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(360).child(&list).build();
+    let scroller = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .max_content_height(360)
+        .child(&list)
+        .build();
     body.append(&scroller);
     popover.set_child(Some(&body));
     popover

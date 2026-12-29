@@ -63,52 +63,52 @@ msgid "It runs in an empty folder, so no file of a repository is in reach."
 msgstr "它在空文件夹中运行，因此碰不到仓库里的任何文件。"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "April"
-msgstr "四月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "August"
-msgstr "八月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "December"
-msgstr "十二月"
+msgid "January"
+msgstr "一月"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "February"
 msgstr "二月"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "January"
-msgstr "一月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "July"
-msgstr "七月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "June"
-msgstr "六月"
-
-#: crates/atlas-core/src/buckets.rs
 msgid "March"
 msgstr "三月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "April"
+msgstr "四月"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "May"
 msgstr "五月"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "November"
-msgstr "十一月"
+msgid "June"
+msgstr "六月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "July"
+msgstr "七月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "August"
+msgstr "八月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "September"
+msgstr "九月"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "October"
 msgstr "十月"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "September"
-msgstr "九月"
+msgid "November"
+msgstr "十一月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "December"
+msgstr "十二月"
 
 #: crates/atlas-core/src/buckets.rs
 #: crates/atlas-github/src/notification_view.rs
@@ -829,14 +829,14 @@ msgid "#{number} merged into {base}"
 msgstr "#{number} 已合并到 {base}"
 
 #: crates/atlas-github/src/notice_plan.rs
-msgid "Push finished"
-msgstr "推送完成"
-
-#: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "Pushed {count} commit"
 msgid_plural "Pushed {count} commits"
 msgstr[0] "已推送 {count} 个提交"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Push finished"
+msgstr "推送完成"
 
 #: crates/atlas-github/src/notification.rs
 msgid "approval requested"
@@ -891,25 +891,25 @@ msgid "your team was mentioned"
 msgstr "你的团队被提到"
 
 #: crates/atlas-github/src/notification.rs
-msgid "CI run"
-msgstr "CI 运行"
-
-#: crates/atlas-github/src/notification.rs
-msgid "Discussion"
-msgstr "讨论"
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Pull request"
+msgstr "拉取请求"
 
 #: crates/atlas-github/src/notification.rs
 msgid "Issue"
 msgstr "议题"
 
 #: crates/atlas-github/src/notification.rs
-#: crates/atlas-gtk/src/live/notes_dialog.rs
-msgid "Pull request"
-msgstr "拉取请求"
+msgid "CI run"
+msgstr "CI 运行"
 
 #: crates/atlas-github/src/notification.rs
 msgid "Release"
 msgstr "发布"
+
+#: crates/atlas-github/src/notification.rs
+msgid "Discussion"
+msgstr "讨论"
 
 #: crates/atlas-github/src/notification.rs
 msgid "notification"
@@ -1086,12 +1086,12 @@ msgid "List"
 msgstr "列表"
 
 #: crates/atlas-gtk/src/changes/mod.rs
-msgid "Closes every folder, or opens them all when none is open"
-msgstr "关闭所有文件夹；如果没有打开的，则全部展开"
-
-#: crates/atlas-gtk/src/changes/mod.rs
 msgid "Collapse all"
 msgstr "全部折叠"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "Closes every folder, or opens them all when none is open"
+msgstr "关闭所有文件夹；如果没有打开的，则全部展开"
 
 #: crates/atlas-gtk/src/changes/mod.rs
 msgid "Expand all"
@@ -1115,12 +1115,12 @@ msgid "Discard changes in this folder"
 msgstr "丢弃此文件夹中的更改"
 
 #: crates/atlas-gtk/src/changes/row.rs
-msgid "Stage this folder"
-msgstr "暂存此文件夹"
-
-#: crates/atlas-gtk/src/changes/row.rs
 msgid "Unstage this folder"
 msgstr "取消暂存此文件夹"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Stage this folder"
+msgstr "暂存此文件夹"
 
 #: crates/atlas-gtk/src/changes/staging.rs
 msgid "Stage all"
@@ -1214,13 +1214,13 @@ msgid "Continue"
 msgstr "继续"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "Resolve the files in conflict first"
+msgstr "请先解决冲突的文件"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
 #, rust-format
 msgid "Continue the {word}"
 msgstr "继续{word}"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-msgid "Resolve the files in conflict first"
-msgstr "请先解决冲突的文件"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
 #, rust-format
@@ -1278,14 +1278,14 @@ msgstr "选择一个基础，以及一个与之比较的分支、标签或提交
 msgid "These refs cannot be compared"
 msgstr "这些引用无法比较"
 
-#: crates/atlas-gtk/src/compare/mod.rs
-msgid "Copy Hash"
-msgstr "复制哈希"
-
 #: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
 #: crates/atlas-gtk/src/pulls/table.rs
 msgid "Show in Graph"
 msgstr "在图中显示"
+
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "Copy Hash"
+msgstr "复制哈希"
 
 #: crates/atlas-gtk/src/compare/rows.rs
 #, rust-format
@@ -1353,7 +1353,9 @@ msgstr "此文本的其余部分在 {service} 上。"
 msgid ""
 "\n"
 "… the rest of this code is on {service}"
-msgstr "\n… 此代码的其余部分在 {service} 上"
+msgstr ""
+"\n"
+"… 此代码的其余部分在 {service} 上"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Adding the reaction"
@@ -1440,12 +1442,12 @@ msgid "Reopen pull request"
 msgstr "重新打开拉取请求"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
-msgid "Approve, ask for changes or comment as a review"
-msgstr "以审查形式批准、请求更改或评论"
-
-#: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Review…"
 msgstr "审查…"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Approve, ask for changes or comment as a review"
+msgstr "以审查形式批准、请求更改或评论"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Posting the comment"
@@ -1527,12 +1529,12 @@ msgid "Convert to draft"
 msgstr "转为草稿"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
-msgid "Mark it as not ready"
-msgstr "标记为未就绪"
-
-#: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Ready for review"
 msgstr "可以审查"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Mark it as not ready"
+msgstr "标记为未就绪"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Take the draft mark off"
@@ -1677,16 +1679,16 @@ msgid "Changing the labels"
 msgstr "正在更改标签"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
-msgid "Merge pull request"
-msgstr "合并拉取请求"
+msgid "Turn on auto-merge"
+msgstr "开启自动合并"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Merge without waiting"
 msgstr "不等待直接合并"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
-msgid "Turn on auto-merge"
-msgstr "开启自动合并"
+msgid "Merge pull request"
+msgstr "合并拉取请求"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Auto-merge"
@@ -1933,7 +1935,9 @@ msgstr "正在读取"
 msgid ""
 "This file's changes could not be read.\n"
 "{error}"
-msgstr "无法读取此文件的更改。\n{error}"
+msgstr ""
+"无法读取此文件的更改。\n"
+"{error}"
 
 #: crates/atlas-gtk/src/diff/row.rs
 msgid "The file has more lines than the panel shows."
@@ -2158,16 +2162,16 @@ msgid "Reset {into} to Here"
 msgstr "将 {into} 重置到此处"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
-msgid "Hard: Discard All Changes"
-msgstr "Hard：丢弃所有更改"
+msgid "Soft: Keep All Changes"
+msgstr "Soft：保留所有更改"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Mixed: Keep Changes, Unstaged"
 msgstr "Mixed：保留更改，不暂存"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
-msgid "Soft: Keep All Changes"
-msgstr "Soft：保留所有更改"
+msgid "Hard: Discard All Changes"
+msgstr "Hard：丢弃所有更改"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Where Did This Go?…"
@@ -2443,10 +2447,19 @@ msgstr[0] "{service} 没有接受 {count} 个讨论串，因此已放回。"
 msgid "Reading the notifications failed unexpectedly."
 msgstr "读取通知时意外失败。"
 
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{open}. Return does the same."
+msgstr "{open}。按 Return 效果相同。"
+
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Done"
 msgstr "完成"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Take it out of the inbox. D does the same."
+msgstr "从收件箱中移除。按 D 效果相同。"
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/tray/menu.rs
@@ -2456,15 +2469,6 @@ msgstr "静音"
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Stop being told about it, and take it out. M does the same."
 msgstr "不再收到关于它的通知，并将其移除。按 M 效果相同。"
-
-#: crates/atlas-gtk/src/inbox/page.rs
-msgid "Take it out of the inbox. D does the same."
-msgstr "从收件箱中移除。按 D 效果相同。"
-
-#: crates/atlas-gtk/src/inbox/page.rs
-#, rust-format
-msgid "{open}. Return does the same."
-msgstr "{open}。按 Return 效果相同。"
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
@@ -2512,16 +2516,16 @@ msgstr "清除筛选条件以查看更多。"
 msgid "No notification matches"
 msgstr "没有匹配的通知"
 
+#: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} unread"
+msgstr "{count} 条未读"
+
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
 msgid "{count} notification"
 msgid_plural "{count} notifications"
 msgstr[0] "{count} 条通知"
-
-#: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
-#, rust-format
-msgid "{count} unread"
-msgstr "{count} 条未读"
 
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
@@ -2722,13 +2726,13 @@ msgid "Tick the branches to delete"
 msgstr "请勾选要删除的分支"
 
 #: crates/atlas-gtk/src/live/health.rs
-msgid "the main branch"
-msgstr "主分支"
-
-#: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "{count} of them have commits that {base} does not have"
 msgstr "其中 {count} 个有 {base} 没有的提交"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "the main branch"
+msgstr "主分支"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Delete the ticked branches"
@@ -2788,12 +2792,12 @@ msgid "Copy the hash"
 msgstr "复制哈希"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
-msgid "Give this commit a new branch"
-msgstr "为此提交创建新分支"
-
-#: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Keep as branch"
 msgstr "保存为分支"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Give this commit a new branch"
+msgstr "为此提交创建新分支"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Keeping…"
@@ -3122,7 +3126,10 @@ msgid ""
 "\n"
 "\n"
 "It is a merge commit: its changes are taken against its first parent."
-msgstr "\n\n这是合并提交：它的更改是相对于第一个父提交计算的。"
+msgstr ""
+"\n"
+"\n"
+"这是合并提交：它的更改是相对于第一个父提交计算的。"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3196,26 +3203,21 @@ msgid "Choose a new name for {name}."
 msgstr "为 {name} 选择新名称。"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "New name"
-msgstr "新名称"
+#, rust-format
+msgid "Rename {name}"
+msgstr "重命名 {name}"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Rename"
 msgstr "重命名"
 
 #: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Rename {name}"
-msgstr "重命名 {name}"
+msgid "New name"
+msgstr "新名称"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "This repository has no remote."
 msgstr "此仓库没有远程。"
-
-#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
-#: crates/atlas-gtk/src/shortcuts.rs
-msgid "Push"
-msgstr "推送"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3225,6 +3227,11 @@ msgstr "推送标签 {name}？"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Which remote should get it?"
 msgstr "应该推送到哪个远程？"
+
+#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Push"
+msgstr "推送"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Only the tag goes; the commit stays. A copy of the tag on a remote is not touched."
@@ -3240,10 +3247,6 @@ msgid "Delete the tag {name}?"
 msgstr "删除标签 {name}？"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "Drop"
-msgstr "丢弃"
-
-#: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Drop {reference}?"
 msgstr "丢弃 {reference}？"
@@ -3251,6 +3254,10 @@ msgstr "丢弃 {reference}？"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "The stashed changes are deleted."
 msgstr "已储藏的更改会被删除。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Drop"
+msgstr "丢弃"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3436,11 +3443,10 @@ msgid ""
 "{branch} and its upstream branch both have new commits. How should they be combined?\n"
 "\n"
 "Merge keeps both histories and adds a merge commit. Rebase replays your commits on top of theirs and rewrites them."
-msgstr "{branch} 和它的上游分支都有新提交。要如何合并？\n\n合并会保留两边的历史并添加一个合并提交。变基会把你的提交在对方的提交之上重放并改写它们。"
-
-#: crates/atlas-gtk/src/prompts.rs
-msgid "Publish"
-msgstr "发布"
+msgstr ""
+"{branch} 和它的上游分支都有新提交。要如何合并？\n"
+"\n"
+"合并会保留两边的历史并添加一个合并提交。变基会把你的提交在对方的提交之上重放并改写它们。"
 
 #: crates/atlas-gtk/src/prompts.rs
 #, rust-format
@@ -3450,6 +3456,10 @@ msgstr "发布 {branch}？"
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Which remote should it go to? It becomes the upstream of the branch."
 msgstr "应该发布到哪个远程？它会成为该分支的上游。"
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "Publish"
+msgstr "发布"
 
 #: crates/atlas-gtk/src/prompts.rs
 #, rust-format
@@ -3795,12 +3805,12 @@ msgid "Only commits by this author"
 msgstr "仅此作者的提交"
 
 #: crates/atlas-gtk/src/search/mod.rs
-msgid "Only commits that touched this path"
-msgstr "仅修改过此路径的提交"
-
-#: crates/atlas-gtk/src/search/mod.rs
 msgid "Path"
 msgstr "路径"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Only commits that touched this path"
+msgstr "仅修改过此路径的提交"
 
 #: crates/atlas-gtk/src/search/mod.rs
 msgid "Only commits from this time"
@@ -3869,12 +3879,12 @@ msgid "How often the inbox asks {service} again. {service} may ask for a longer 
 msgstr "收件箱再次询问 {service} 的间隔。{service} 可能要求更长的等待，应用绝不会比它更快。"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
-msgid "File changes under .git and the work tree, not a timer."
-msgstr "监视 .git 和工作树下的文件变化，而不是计时器。"
-
-#: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Local repositories"
 msgstr "本地仓库"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "File changes under .git and the work tree, not a timer."
+msgstr "监视 .git 和工作树下的文件变化，而不是计时器。"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "automatic"
@@ -3945,12 +3955,12 @@ msgid "Writes commit messages and the title, text, labels and milestone of a pul
 msgstr "编写提交消息，以及拉取请求的标题、正文、标签和里程碑。更改和少量提交标题会发送给你选择的工具，该工具使用它自己的登录。锁文件和可能含有机密的文件不会发送。"
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
-msgid "In the commit box and in the forms of a pull request"
-msgstr "在提交框和拉取请求的表单中"
-
-#: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Show the Write buttons"
 msgstr "显示“编写”按钮"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "In the commit box and in the forms of a pull request"
+msgstr "在提交框和拉取请求的表单中"
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Ask before sending"
@@ -3995,13 +4005,13 @@ msgstr "深色"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title} in a dark window"
-msgstr "{title}，在深色窗口中"
+msgid "{title}, dark"
+msgstr "{title}，深色"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title}, dark"
-msgstr "{title}，深色"
+msgid "{title} in a dark window"
+msgstr "{title}，在深色窗口中"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgctxt "appearance"
@@ -4010,13 +4020,13 @@ msgstr "浅色"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title} in a light window"
-msgstr "{title}，在浅色窗口中"
+msgid "{title}, light"
+msgstr "{title}，浅色"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title}, light"
-msgstr "{title}，浅色"
+msgid "{title} in a light window"
+msgstr "{title}，在浅色窗口中"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgid "Diff"
@@ -4092,12 +4102,12 @@ msgid "The short tour of what each part is for. It marks itself as shown the fir
 msgstr "简短介绍每个部分的用途。它在第一次关闭时把自己标记为已显示。"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Also in the main menu, as Welcome Guide."
-msgstr "主菜单中也有，名为“欢迎指南”。"
-
-#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Show it now"
 msgstr "立即显示"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Also in the main menu, as Welcome Guide."
+msgstr "主菜单中也有，名为“欢迎指南”。"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Show"

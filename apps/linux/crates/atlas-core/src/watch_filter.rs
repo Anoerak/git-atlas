@@ -5,8 +5,18 @@ use std::path::Path;
 // What inside .git says that the repository changed. Everything else there (objects, logs, hooks, lock files, the
 // editor's message file) is noise that git writes while it works, and objects alone would drown the rest.
 const GIT_STATE_NAMES: [&str; 12] = [
-    "HEAD", "index", "refs", "packed-refs", "config", "shallow", "FETCH_HEAD", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD",
-    "rebase-merge", "rebase-apply",
+    "HEAD",
+    "index",
+    "refs",
+    "packed-refs",
+    "config",
+    "shallow",
+    "FETCH_HEAD",
+    "MERGE_HEAD",
+    "CHERRY_PICK_HEAD",
+    "REVERT_HEAD",
+    "rebase-merge",
+    "rebase-apply",
 ];
 
 /// `git_dirs` are the git directory and, for a linked work tree, the common one that holds the refs. All paths are real paths,
@@ -39,14 +49,26 @@ mod tests {
     #[test]
     fn the_filter_keeps_state_and_work_tree_files_and_drops_objects_locks_and_logs() {
         for path in [
-            "/r/src/a.ts", "/r/.git/HEAD", "/r/.git/index", "/r/.git/refs/heads/main", "/r/.git/rebase-merge/done", "/r/.git/MERGE_HEAD",
+            "/r/src/a.ts",
+            "/r/.git/HEAD",
+            "/r/.git/index",
+            "/r/.git/refs/heads/main",
+            "/r/.git/rebase-merge/done",
+            "/r/.git/MERGE_HEAD",
             "/r/.git/packed-refs",
         ] {
             assert!(relevant(path), "{path}");
         }
         for path in [
-            "/r/.git/objects/ab/cdef", "/r/.git/index.lock", "/r/.git/refs/heads/main.lock", "/r/.git/logs/HEAD", "/r/.git/COMMIT_EDITMSG",
-            "/r/.git/hooks/pre-commit", "/r/.git", "/r/vendor/lib/.git/HEAD", "/r/vendor/lib/.git",
+            "/r/.git/objects/ab/cdef",
+            "/r/.git/index.lock",
+            "/r/.git/refs/heads/main.lock",
+            "/r/.git/logs/HEAD",
+            "/r/.git/COMMIT_EDITMSG",
+            "/r/.git/hooks/pre-commit",
+            "/r/.git",
+            "/r/vendor/lib/.git/HEAD",
+            "/r/vendor/lib/.git",
         ] {
             assert!(!relevant(path), "{path}");
         }

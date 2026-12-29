@@ -80,7 +80,8 @@ pub fn kind_of(from: &str, to: &str, adds: usize, leaves: usize) -> MoveKind {
 }
 
 fn upstream_of(git: &Git, branch: &str) -> Option<MoveUpstream> {
-    let reference = git.probe(&["for-each-ref", "--format=%(upstream)", &format!("refs/heads/{branch}")])?.trim().to_string();
+    let reference =
+        git.probe(&["for-each-ref", "--format=%(upstream)", &format!("refs/heads/{branch}")])?.trim().to_string();
     if reference.is_empty() {
         return None;
     }
@@ -133,7 +134,9 @@ pub fn move_branch(git: &Git, branch: &str, hash: &str) -> Result<String, Action
         return Err(ActionError::refused(format!("{branch} is already at {}.", short_hash(&plan.to))));
     }
     if is_blocked(&plan) {
-        return Err(ActionError::refused(format!("{branch} is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere.")));
+        return Err(ActionError::refused(format!(
+            "{branch} is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+        )));
     }
     if plan.current {
         guard_conflicts("Move", || git.run_with(&["merge", "--ff-only", &plan.to, "--"], network()))?;
@@ -156,8 +159,12 @@ pub fn move_title(plan: &MovePlan) -> String {
 pub fn move_headline(plan: &MovePlan) -> (bool, String, String) {
     match plan.kind {
         MoveKind::Forward => (true, "Fast-forward".into(), "the branch only moves ahead".into()),
-        MoveKind::Back => (false, "Moves the branch back".into(), format!("{} would no longer be on it", commits(plan.leave_count))),
-        MoveKind::Diverged => (false, "Not a fast-forward".into(), format!("{} would no longer be on it", commits(plan.leave_count))),
+        MoveKind::Back => {
+            (false, "Moves the branch back".into(), format!("{} would no longer be on it", commits(plan.leave_count)))
+        }
+        MoveKind::Diverged => {
+            (false, "Not a fast-forward".into(), format!("{} would no longer be on it", commits(plan.leave_count)))
+        }
         MoveKind::Same => (false, "The branch is already here".into(), String::new()),
     }
 }
@@ -175,7 +182,11 @@ pub fn move_checkout_row(plan: &MovePlan) -> String {
 pub fn move_upstream_row(plan: &MovePlan) -> Option<String> {
     let upstream = plan.upstream.as_ref()?;
     let stays = format!("{} stays at {}", upstream.name, short_hash(&upstream.hash));
-    Some(if plan.kind == MoveKind::Forward && upstream.hash == plan.from { format!("{stays}, the branch will be {} ahead of it", plan.add_count) } else { stays })
+    Some(if plan.kind == MoveKind::Forward && upstream.hash == plan.from {
+        format!("{stays}, the branch will be {} ahead of it", plan.add_count)
+    } else {
+        stays
+    })
 }
 
 pub fn move_list_heading(plan: &MovePlan) -> String {

@@ -1,9 +1,9 @@
 //! The words of the hover cards, apart from the widgets that show them.
 
 use crate::hover_cards::{BranchCard, BranchTrack, ContainingRefs, LocalState, MergeCheck};
+use crate::status::FileChange;
 use crate::text::tl;
 use crate::{tlf, tlnf};
-use crate::status::FileChange;
 
 /// The files a commit card lists, the biggest changes first.
 pub const CARD_FILES: usize = 4;
@@ -69,13 +69,25 @@ pub fn merge_row(card: &BranchCard) -> Option<MergeRow> {
     let base = card.base.as_deref()?;
     match card.merge {
         MergeCheck::Itself | MergeCheck::Unknown => None,
-        MergeCheck::Merged => Some(MergeRow { warn: false, text: tlf!("Already merged into {base}", base = base), note: None }),
-        MergeCheck::Clean => Some(MergeRow { warn: false, text: tlf!("Merges cleanly into {base}", base = base), note: Some(MERGE_NOTE) }),
+        MergeCheck::Merged => {
+            Some(MergeRow { warn: false, text: tlf!("Already merged into {base}", base = base), note: None })
+        }
+        MergeCheck::Clean => Some(MergeRow {
+            warn: false,
+            text: tlf!("Merges cleanly into {base}", base = base),
+            note: Some(MERGE_NOTE),
+        }),
         MergeCheck::Conflict => {
             let first = card.conflicts.first().map_or("", String::as_str);
             let count = card.conflicts.len();
             let text = if count > 1 {
-                tlnf!("{count} conflict in {first} and {more} more", "{count} conflicts in {first} and {more} more", count, first = first, more = count - 1)
+                tlnf!(
+                    "{count} conflict in {first} and {more} more",
+                    "{count} conflicts in {first} and {more} more",
+                    count,
+                    first = first,
+                    more = count - 1
+                )
             } else {
                 tlnf!("{count} conflict in {first}", "{count} conflicts in {first}", count, first = first)
             };
@@ -111,7 +123,12 @@ pub fn file_summary(files: &[FileChange]) -> FileSummary<'_> {
 
 /// (heading, names with whether each is a remote branch, how many more there are).
 pub fn branch_names(refs: &ContainingRefs) -> (String, Vec<(String, bool)>, usize) {
-    let all: Vec<(String, bool)> = refs.branches.iter().map(|name| (name.clone(), false)).chain(refs.remotes.iter().map(|name| (name.clone(), true))).collect();
+    let all: Vec<(String, bool)> = refs
+        .branches
+        .iter()
+        .map(|name| (name.clone(), false))
+        .chain(refs.remotes.iter().map(|name| (name.clone(), true)))
+        .collect();
     let heading = tlnf!("{count} branch", "{count} branches", all.len());
     let more = all.len().saturating_sub(CARD_BRANCHES);
     (heading, all.into_iter().take(CARD_BRANCHES).collect(), more)
@@ -136,7 +153,13 @@ mod tests {
     use crate::status::ChangeStatus;
 
     fn file(path: &str, added: u32, removed: u32) -> FileChange {
-        FileChange { path: path.into(), old_path: None, status: ChangeStatus::M, additions: Some(added), deletions: Some(removed) }
+        FileChange {
+            path: path.into(),
+            old_path: None,
+            status: ChangeStatus::M,
+            additions: Some(added),
+            deletions: Some(removed),
+        }
     }
 
     fn card() -> BranchCard {
@@ -168,8 +191,14 @@ mod tests {
         card.upstream = Some(BranchTrack { name: "origin/topic".into(), ahead: 2, behind: 0, gone: false });
         assert_eq!(branch_kind_text(&card), "Local branch \u{b7} tracks origin/topic");
         assert_eq!(upstream_text(card.upstream.as_ref().unwrap()), "\u{2191}2 ahead \u{2193}0 behind origin/topic");
-        assert_eq!(upstream_text(&BranchTrack { ahead: 0, ..card.upstream.clone().unwrap() }), "In step with origin/topic");
-        assert_eq!(upstream_text(&BranchTrack { gone: true, ..card.upstream.clone().unwrap() }), "origin/topic no longer exists on the remote");
+        assert_eq!(
+            upstream_text(&BranchTrack { ahead: 0, ..card.upstream.clone().unwrap() }),
+            "In step with origin/topic"
+        );
+        assert_eq!(
+            upstream_text(&BranchTrack { gone: true, ..card.upstream.clone().unwrap() }),
+            "origin/topic no longer exists on the remote"
+        );
         card.is_remote = true;
         assert_eq!(branch_kind_text(&card), "Remote branch, as last fetched");
     }
@@ -177,9 +206,18 @@ mod tests {
     #[test]
     fn the_working_tree_and_the_fortnight_are_told_in_few_words() {
         assert_eq!(local_text(&LocalState { staged: 0, changed: 0, untracked: 0, stashes: 0 }), "Clean");
-        assert_eq!(local_text(&LocalState { staged: 2, changed: 1, untracked: 0, stashes: 1 }), "2 staged \u{b7} 1 changed \u{b7} 1 stash");
-        assert_eq!(local_text(&LocalState { staged: 0, changed: 0, untracked: 3, stashes: 2 }), "3 untracked \u{b7} 2 stashes");
-        assert_eq!((activity_text(0).as_str(), activity_text(1).as_str(), activity_text(5).as_str()), ("No commits", "1 commit", "5 commits"));
+        assert_eq!(
+            local_text(&LocalState { staged: 2, changed: 1, untracked: 0, stashes: 1 }),
+            "2 staged \u{b7} 1 changed \u{b7} 1 stash"
+        );
+        assert_eq!(
+            local_text(&LocalState { staged: 0, changed: 0, untracked: 3, stashes: 2 }),
+            "3 untracked \u{b7} 2 stashes"
+        );
+        assert_eq!(
+            (activity_text(0).as_str(), activity_text(1).as_str(), activity_text(5).as_str()),
+            ("No commits", "1 commit", "5 commits")
+        );
         assert_eq!(started_tail("main", 1), "1 commit after it left main");
         assert_eq!(counts_text(2, 1, "main"), "\u{2191}2 ahead \u{2193}1 behind main");
     }
@@ -188,7 +226,10 @@ mod tests {
     fn the_merge_check_row_is_there_only_when_it_says_something() {
         let mut card = card();
         let clean = merge_row(&card).unwrap();
-        assert_eq!((clean.warn, clean.text.as_str(), clean.note), (false, "Merges cleanly into main", Some("git merge-tree, nothing is changed")));
+        assert_eq!(
+            (clean.warn, clean.text.as_str(), clean.note),
+            (false, "Merges cleanly into main", Some("git merge-tree, nothing is changed"))
+        );
         card.merge = MergeCheck::Merged;
         assert_eq!(merge_row(&card).map(|row| (row.text, row.note)), Some(("Already merged into main".into(), None)));
         card.merge = MergeCheck::Conflict;
@@ -211,17 +252,36 @@ mod tests {
         let files: Vec<FileChange> = (0..6).map(|index| file(&format!("dir/f{index}.rs"), index, 1)).collect();
         let summary = file_summary(&files);
         assert_eq!((summary.total, summary.added, summary.removed, summary.more), (6, 15, 6, 2));
-        assert_eq!(summary.shown.iter().map(|file| file.path.as_str()).collect::<Vec<_>>(), ["dir/f5.rs", "dir/f4.rs", "dir/f3.rs", "dir/f2.rs"]);
-        assert_eq!((file_name_of("dir/sub/f.rs"), directory_of("dir/sub/f.rs"), file_name_of("f.rs"), directory_of("f.rs")), ("f.rs", "dir/sub", "f.rs", ""));
+        assert_eq!(
+            summary.shown.iter().map(|file| file.path.as_str()).collect::<Vec<_>>(),
+            ["dir/f5.rs", "dir/f4.rs", "dir/f3.rs", "dir/f2.rs"]
+        );
+        assert_eq!(
+            (file_name_of("dir/sub/f.rs"), directory_of("dir/sub/f.rs"), file_name_of("f.rs"), directory_of("f.rs")),
+            ("f.rs", "dir/sub", "f.rs", "")
+        );
     }
 
     #[test]
     fn the_branches_that_reach_a_commit_are_listed_eight_at_most() {
-        let refs = ContainingRefs { branches: (0..7).map(|index| format!("b{index}")).collect(), remotes: vec!["origin/a".into(), "origin/b".into(), "origin/c".into()], tags: vec![] };
+        let refs = ContainingRefs {
+            branches: (0..7).map(|index| format!("b{index}")).collect(),
+            remotes: vec!["origin/a".into(), "origin/b".into(), "origin/c".into()],
+            tags: vec![],
+        };
         let (heading, names, more) = branch_names(&refs);
-        assert_eq!((heading.as_str(), names.len(), more, names[7].clone()), ("10 branches", 8, 2, ("origin/a".to_string(), true)));
-        assert_eq!(branch_names(&ContainingRefs { branches: vec!["main".into()], ..ContainingRefs::default() }).0, "1 branch");
+        assert_eq!(
+            (heading.as_str(), names.len(), more, names[7].clone()),
+            ("10 branches", 8, 2, ("origin/a".to_string(), true))
+        );
+        assert_eq!(
+            branch_names(&ContainingRefs { branches: vec!["main".into()], ..ContainingRefs::default() }).0,
+            "1 branch"
+        );
         assert_eq!(first_tag_text(&refs), "Not in any tag yet");
-        assert_eq!(first_tag_text(&ContainingRefs { tags: vec!["v1".into(), "v2".into()], ..ContainingRefs::default() }), "First in v1");
+        assert_eq!(
+            first_tag_text(&ContainingRefs { tags: vec!["v1".into(), "v2".into()], ..ContainingRefs::default() }),
+            "First in v1"
+        );
     }
 }

@@ -126,22 +126,35 @@ mod tests {
         assert_eq!(parse("gitatlas://pulls"), Some(Link::Pulls));
         assert_eq!(parse("gitatlas://inbox"), Some(Link::Inbox));
         assert_eq!(parse("gitatlas://fetch-all"), Some(Link::FetchAll));
-        assert_eq!(parse("gitatlas://graph?path=%2Fhome%2Fana%2Fwork%2Fapp"), Some(Link::Graph("/home/ana/work/app".into())));
+        assert_eq!(
+            parse("gitatlas://graph?path=%2Fhome%2Fana%2Fwork%2Fapp"),
+            Some(Link::Graph("/home/ana/work/app".into()))
+        );
         assert_eq!(parse("gitatlas://changes?path=/srv/repo"), Some(Link::Changes("/srv/repo".into())));
         assert_eq!(parse("gitatlas://editor?path=%2Fsrv%2Frepo"), Some(Link::Editor("/srv/repo".into())));
-        assert_eq!(parse("gitatlas://pull?url=https%3A%2F%2Fgithub.com%2Facme%2Fapp%2Fpull%2F12"), pull("https://github.com/acme/app/pull/12"));
+        assert_eq!(
+            parse("gitatlas://pull?url=https%3A%2F%2Fgithub.com%2Facme%2Fapp%2Fpull%2F12"),
+            pull("https://github.com/acme/app/pull/12")
+        );
     }
 
     #[test]
     fn a_path_is_decoded_whole_with_spaces_accents_and_a_percent() {
-        assert_eq!(parse("gitatlas://graph?path=%2Ftmp%2Fmy%20repo%2Fcaf%C3%A9%2F100%25"), Some(Link::Graph("/tmp/my repo/café/100%".into())));
+        assert_eq!(
+            parse("gitatlas://graph?path=%2Ftmp%2Fmy%20repo%2Fcaf%C3%A9%2F100%25"),
+            Some(Link::Graph("/tmp/my repo/café/100%".into()))
+        );
         assert_eq!(parse("gitatlas://graph?path=/tmp/a+b"), Some(Link::Graph("/tmp/a+b".into())), "a plus is a plus");
     }
 
     #[test]
     fn the_first_value_counts_and_other_parameters_and_a_fragment_are_ignored() {
         assert_eq!(parse("gitatlas://graph?x=1&path=%2Fa&path=%2Fb#top"), Some(Link::Graph("/a".into())));
-        assert_eq!(parse("gitatlas://graph?path=%2Fa#top"), Some(Link::Graph("/a".into())), "a fragment is not part of the value");
+        assert_eq!(
+            parse("gitatlas://graph?path=%2Fa#top"),
+            Some(Link::Graph("/a".into())),
+            "a fragment is not part of the value"
+        );
         assert_eq!(parse("gitatlas://pulls#top"), Some(Link::Pulls));
         assert_eq!(parse("gitatlas://pulls?path=/a"), Some(Link::Pulls));
         assert_eq!(parse("gitatlas://pulls/extra/segments"), Some(Link::Pulls), "the route is the first segment");
@@ -204,8 +217,14 @@ mod tests {
     fn the_links_that_open_what_a_notice_opens_say_so() {
         assert_eq!(parse("gitatlas://pulls").and_then(|link| link.target()), None);
         assert_eq!(parse("gitatlas://graph?path=/a").and_then(|link| link.target()), Some(Target::Graph("/a".into())));
-        assert_eq!(parse("gitatlas://changes?path=/a").and_then(|link| link.target()), Some(Target::Changes("/a".into())));
-        assert_eq!(parse("gitatlas://editor?path=/a").and_then(|link| link.target()), Some(Target::Editor("/a".into())));
+        assert_eq!(
+            parse("gitatlas://changes?path=/a").and_then(|link| link.target()),
+            Some(Target::Changes("/a".into()))
+        );
+        assert_eq!(
+            parse("gitatlas://editor?path=/a").and_then(|link| link.target()),
+            Some(Target::Editor("/a".into()))
+        );
         assert_eq!(
             parse("gitatlas://pull?url=https%3A%2F%2Fgithub.com%2Fa%2Fb%2Fpull%2F1").and_then(|link| link.target()),
             Some(Target::Pull("https://github.com/a/b/pull/1".into()))

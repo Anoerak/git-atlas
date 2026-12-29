@@ -14,9 +14,26 @@ pub enum Mode {
 
 #[derive(Clone, PartialEq, Eq)]
 pub enum Entry {
-    Group { group: ChangeGroup, count: usize, open: bool },
-    Dir { group: ChangeGroup, path: String, name: String, depth: usize, folded: bool, additions: Option<u32>, deletions: Option<u32> },
-    File { group: ChangeGroup, file: FileChange, depth: usize, tree: bool },
+    Group {
+        group: ChangeGroup,
+        count: usize,
+        open: bool,
+    },
+    Dir {
+        group: ChangeGroup,
+        path: String,
+        name: String,
+        depth: usize,
+        folded: bool,
+        additions: Option<u32>,
+        deletions: Option<u32>,
+    },
+    File {
+        group: ChangeGroup,
+        file: FileChange,
+        depth: usize,
+        tree: bool,
+    },
 }
 
 /// Which groups and folders the user closed. Kept across reads: a folder is named by its group and path.
@@ -43,7 +60,9 @@ pub fn entries(status: &ParsedStatus, mode: Mode, closed: &Closed) -> Vec<Entry>
             continue;
         }
         match mode {
-            Mode::List => out.extend(sorted(files).into_iter().map(|file| Entry::File { group, file, depth: 0, tree: false })),
+            Mode::List => {
+                out.extend(sorted(files).into_iter().map(|file| Entry::File { group, file, depth: 0, tree: false }))
+            }
             Mode::Tree => {
                 let tree = build_file_tree(files);
                 let folded = |dir: &DirNode| closed.folders.contains(&folder_key(group, &dir.path));
@@ -80,11 +99,21 @@ mod tests {
     use atlas_core::status::ChangeStatus;
 
     fn file(path: &str) -> FileChange {
-        FileChange { path: path.into(), old_path: None, status: ChangeStatus::M, additions: Some(1), deletions: Some(0) }
+        FileChange {
+            path: path.into(),
+            old_path: None,
+            status: ChangeStatus::M,
+            additions: Some(1),
+            deletions: Some(0),
+        }
     }
 
     fn status() -> ParsedStatus {
-        ParsedStatus { staged: vec![file("b.txt")], changed: vec![file("src/a.rs"), file("src/b.rs"), file("z.rs")], ..ParsedStatus::default() }
+        ParsedStatus {
+            staged: vec![file("b.txt")],
+            changed: vec![file("src/a.rs"), file("src/b.rs"), file("z.rs")],
+            ..ParsedStatus::default()
+        }
     }
 
     fn kinds(list: &[Entry]) -> Vec<String> {
@@ -100,13 +129,26 @@ mod tests {
     #[test]
     fn a_group_with_no_files_has_no_header_and_the_groups_come_in_order() {
         let list = entries(&status(), Mode::List, &Closed::default());
-        assert_eq!(kinds(&list), ["Staged 1 true", "0 file b.txt false", "Changes 3 true", "0 file src/a.rs false", "0 file src/b.rs false", "0 file z.rs false"]);
+        assert_eq!(
+            kinds(&list),
+            [
+                "Staged 1 true",
+                "0 file b.txt false",
+                "Changes 3 true",
+                "0 file src/a.rs false",
+                "0 file src/b.rs false",
+                "0 file z.rs false"
+            ]
+        );
     }
 
     #[test]
     fn the_tree_puts_folders_before_files_and_indents_what_is_in_them() {
         let list = entries(&status(), Mode::Tree, &Closed::default());
-        assert_eq!(&kinds(&list)[2..], ["Changes 3 true", "0 dir src/ false", "1 file src/a.rs true", "1 file src/b.rs true", "0 file z.rs true"]);
+        assert_eq!(
+            &kinds(&list)[2..],
+            ["Changes 3 true", "0 dir src/ false", "1 file src/a.rs true", "1 file src/b.rs true", "0 file z.rs true"]
+        );
     }
 
     #[test]
@@ -120,9 +162,13 @@ mod tests {
 
     #[test]
     fn the_same_folder_in_two_groups_folds_on_its_own() {
-        let both = ParsedStatus { staged: vec![file("src/a.rs")], changed: vec![file("src/a.rs")], ..ParsedStatus::default() };
+        let both =
+            ParsedStatus { staged: vec![file("src/a.rs")], changed: vec![file("src/a.rs")], ..ParsedStatus::default() };
         let mut closed = Closed::default();
         closed.folders.insert(folder_key(ChangeGroup::Staged, "src/"));
-        assert_eq!(kinds(&entries(&both, Mode::Tree, &closed)), ["Staged 1 true", "0 dir src/ true", "Changes 1 true", "0 dir src/ false", "1 file src/a.rs true"]);
+        assert_eq!(
+            kinds(&entries(&both, Mode::Tree, &closed)),
+            ["Staged 1 true", "0 dir src/ true", "Changes 1 true", "0 dir src/ false", "1 file src/a.rs true"]
+        );
     }
 }

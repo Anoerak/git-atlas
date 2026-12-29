@@ -4,7 +4,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use atlas_github::pull_projects::{Change, ProjectItem, PullProjects, change_projects, fetch_pull_projects, looks_like_missing_scope};
+use atlas_github::pull_projects::{
+    Change, ProjectItem, PullProjects, change_projects, fetch_pull_projects, looks_like_missing_scope,
+};
 use gtk::prelude::*;
 
 use super::form::{Form, caption};
@@ -23,7 +25,9 @@ struct Rows {
 fn line(tick: &gtk::CheckButton, title: &str, note: &str) -> gtk::ListBoxRow {
     let line = gtk::Box::builder().spacing(10).margin_top(6).margin_bottom(6).margin_start(8).margin_end(8).build();
     line.append(tick);
-    line.append(&gtk::Label::builder().label(title).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build());
+    line.append(
+        &gtk::Label::builder().label(title).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build(),
+    );
     if !note.is_empty() {
         line.append(&gtk::Label::builder().label(note).css_classes(["convo-dim"]).build());
     }
@@ -60,11 +64,25 @@ fn list_of(read: &PullProjects) -> (gtk::ListBox, Rows) {
 /// Why the projects could not be read, and what to do about it when it is the scope.
 fn refusal(text: &str) -> gtk::Widget {
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
-    column.append(&gtk::Label::builder().label(tr("The projects could not be read.")).xalign(0.0).css_classes(["heading"]).build());
+    column.append(
+        &gtk::Label::builder()
+            .label(tr("The projects could not be read."))
+            .xalign(0.0)
+            .css_classes(["heading"])
+            .build(),
+    );
     if looks_like_missing_scope(text) {
         column.append(&gtk::Label::builder().label(tr("Projects need the project scope on the token. Turn on Ask for access to Projects in Settings, under Accounts, then sign in again, or make a new token with that scope.")).wrap(true).xalign(0.0).build());
     }
-    column.append(&gtk::Label::builder().label(tr_f!("{service} said: {text}", service = atlas_github::hosts::service(), text = text)).wrap(true).selectable(true).xalign(0.0).css_classes(["convo-dim"]).build());
+    column.append(
+        &gtk::Label::builder()
+            .label(tr_f!("{service} said: {text}", service = atlas_github::hosts::service(), text = text))
+            .wrap(true)
+            .selectable(true)
+            .xalign(0.0)
+            .css_classes(["convo-dim"])
+            .build(),
+    );
     column.upcast()
 }
 
@@ -84,24 +102,30 @@ fn load(writes: &Writes, form: &Form, content: &gtk::Box, rows: &Shared) {
     clear(content);
     content.append(&caption(n_("Reading the projects…")));
     let (form, content, rows) = (form.clone(), content.clone(), rows.clone());
-    writes.read(
-        fetch_pull_projects,
-        move |result| {
-            clear(&content);
-            match result {
-                Err(text) => content.append(&refusal(&text)),
-                Ok(read) if read.items.is_empty() && read.offered.is_empty() => {
-                    content.append(&caption(n_("It is in no project, and the repository and its owner have no open project you can add it to.")));
-                }
-                Ok(read) => {
-                    let (list, found) = list_of(&read);
-                    content.append(&gtk::ScrolledWindow::builder().child(&list).min_content_height(300).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build());
-                    rows.replace(Some(found));
-                    form.allow(true);
-                }
+    writes.read(fetch_pull_projects, move |result| {
+        clear(&content);
+        match result {
+            Err(text) => content.append(&refusal(&text)),
+            Ok(read) if read.items.is_empty() && read.offered.is_empty() => {
+                content.append(&caption(n_(
+                    "It is in no project, and the repository and its owner have no open project you can add it to.",
+                )));
             }
-        },
-    );
+            Ok(read) => {
+                let (list, found) = list_of(&read);
+                content.append(
+                    &gtk::ScrolledWindow::builder()
+                        .child(&list)
+                        .min_content_height(300)
+                        .vexpand(true)
+                        .hscrollbar_policy(gtk::PolicyType::Never)
+                        .build(),
+                );
+                rows.replace(Some(found));
+                form.allow(true);
+            }
+        }
+    });
 }
 
 pub fn open(writes: &Writes) {
@@ -117,8 +141,19 @@ pub fn open(writes: &Writes) {
         let (content_id, changes) = {
             let borrowed = rows_in.borrow();
             let Some(rows) = borrowed.as_ref() else { return };
-            let removals = rows.kept.iter().filter(|(_, tick)| tick.is_sensitive() && !tick.is_active()).map(|(item, _)| Change::Remove { project_id: item.project.id.clone(), item_id: item.id.clone(), title: item.project.title.clone() });
-            let additions = rows.offered.iter().filter(|(_, _, tick)| tick.is_active()).map(|(id, title, _)| Change::Add { project_id: id.clone(), title: title.clone() });
+            let removals =
+                rows.kept.iter().filter(|(_, tick)| tick.is_sensitive() && !tick.is_active()).map(|(item, _)| {
+                    Change::Remove {
+                        project_id: item.project.id.clone(),
+                        item_id: item.id.clone(),
+                        title: item.project.title.clone(),
+                    }
+                });
+            let additions = rows
+                .offered
+                .iter()
+                .filter(|(_, _, tick)| tick.is_active())
+                .map(|(id, title, _)| Change::Add { project_id: id.clone(), title: title.clone() });
             (rows.content_id.clone(), removals.chain(additions).collect::<Vec<Change>>())
         };
         if changes.is_empty() {
@@ -126,13 +161,17 @@ pub fn open(writes: &Writes) {
         }
         form.busy();
         let (form, writes, content, rows) = (form.clone(), writes_in.clone(), content_in.clone(), rows_in.clone());
-        writes_in.run(n_("Changing the projects"), move |client, _, _| change_projects(client, &content_id, &changes), move |result| match result {
-            Ok(()) => form.finish(Ok(())),
-            Err(text) => {
-                form.fail(&text);
-                load(&writes, &form, &content, &rows);
-            }
-        });
+        writes_in.run(
+            n_("Changing the projects"),
+            move |client, _, _| change_projects(client, &content_id, &changes),
+            move |result| match result {
+                Ok(()) => form.finish(Ok(())),
+                Err(text) => {
+                    form.fail(&text);
+                    load(&writes, &form, &content, &rows);
+                }
+            },
+        );
     });
     form.present(writes.anchor());
     load(writes, &form, &content, &rows);

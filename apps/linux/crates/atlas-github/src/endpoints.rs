@@ -24,7 +24,8 @@ pub fn normalize_host(input: &str) -> String {
 
 fn is_scheme(text: &str) -> bool {
     let mut chars = text.chars();
-    chars.next().is_some_and(|first| first.is_ascii_alphabetic()) && chars.all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c))
+    chars.next().is_some_and(|first| first.is_ascii_alphabetic())
+        && chars.all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c))
 }
 
 impl Endpoints {
@@ -82,17 +83,29 @@ mod tests {
     #[test]
     fn the_api_lives_where_the_kind_of_host_says() {
         let dot = Endpoints::new("", None);
-        assert_eq!((dot.graphql.as_str(), dot.rest.as_str(), dot.login.as_str()), ("https://api.github.com/graphql", "https://api.github.com", "https://github.com"));
+        assert_eq!(
+            (dot.graphql.as_str(), dot.rest.as_str(), dot.login.as_str()),
+            ("https://api.github.com/graphql", "https://api.github.com", "https://github.com")
+        );
         let tenant = Endpoints::new("https://Acme.GHE.com/", None);
-        assert_eq!((tenant.graphql.as_str(), tenant.rest.as_str()), ("https://api.acme.ghe.com/graphql", "https://api.acme.ghe.com"));
+        assert_eq!(
+            (tenant.graphql.as_str(), tenant.rest.as_str()),
+            ("https://api.acme.ghe.com/graphql", "https://api.acme.ghe.com")
+        );
         let server = Endpoints::new("git.corp.example", None);
-        assert_eq!((server.graphql.as_str(), server.rest.as_str()), ("https://git.corp.example/api/graphql", "https://git.corp.example/api/v3"));
+        assert_eq!(
+            (server.graphql.as_str(), server.rest.as_str()),
+            ("https://git.corp.example/api/graphql", "https://git.corp.example/api/v3")
+        );
     }
 
     #[test]
     fn a_base_replaces_the_real_api() {
         let local = Endpoints::new("github.com", Some("http://127.0.0.1:9/"));
-        assert_eq!((local.graphql.as_str(), local.rest.as_str(), local.login.as_str()), ("http://127.0.0.1:9/graphql", "http://127.0.0.1:9", "http://127.0.0.1:9"));
+        assert_eq!(
+            (local.graphql.as_str(), local.rest.as_str(), local.login.as_str()),
+            ("http://127.0.0.1:9/graphql", "http://127.0.0.1:9", "http://127.0.0.1:9")
+        );
         assert_eq!(local.tokens_page(), "https://github.com/settings/tokens");
         assert!(local.new_token_page().ends_with("scopes=repo,read:org&description=Git%20Atlas"));
         assert!(local.new_token_page_for(true).ends_with("scopes=repo,read:org,project&description=Git%20Atlas"));

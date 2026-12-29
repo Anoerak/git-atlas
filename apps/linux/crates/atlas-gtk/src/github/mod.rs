@@ -3,8 +3,8 @@ mod secret;
 mod session;
 mod transport;
 
-use gtk::gio;
 use crate::i18n::tr_f;
+use gtk::gio;
 
 pub use dialog::{AccountPage, present as present_account};
 pub use session::{Link, Source, State, shared as session};

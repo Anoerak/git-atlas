@@ -17,7 +17,8 @@ fn busy() -> View {
     view.pulls = "Pull requests (2 need you)".into();
     view.inbox = "Inbox (3 unread)".into();
     view.pull_items = vec![pull(12, "Add the views"), pull(7, "Fix_the_thing")];
-    view.thread_items = vec![thread("t1", "A thread", "https://github.com/o/r/issues/3"), thread("t2", "No address", "")];
+    view.thread_items =
+        vec![thread("t1", "A thread", "https://github.com/o/r/issues/3"), thread("t2", "No address", "")];
     view
 }
 
@@ -79,14 +80,32 @@ fn the_group_of_properties_answers_for_the_ids_asked_or_for_all() {
 #[test]
 fn what_needs_the_user_is_listed_between_the_fixed_entries_each_with_a_submenu() {
     let menu = entries(&busy());
-    assert_eq!(labels(&menu), ["Open Git Atlas", "Pull requests (2 need you)", "Inbox (3 unread)", "#12 Add the views (review asked)", "#7 Fix_the_thing (review asked)", "A thread \u{b7} r", "No address \u{b7} r", "Quiet for 1 hour", "Settings", "Quit Git Atlas"]);
+    assert_eq!(
+        labels(&menu),
+        [
+            "Open Git Atlas",
+            "Pull requests (2 need you)",
+            "Inbox (3 unread)",
+            "#12 Add the views (review asked)",
+            "#7 Fix_the_thing (review asked)",
+            "A thread \u{b7} r",
+            "No address \u{b7} r",
+            "Quiet for 1 hour",
+            "Settings",
+            "Quit Git Atlas"
+        ]
+    );
     let separators: Vec<i32> = menu.iter().filter(|entry| entry.is_separator()).map(|entry| entry.id).collect();
     assert_eq!(separators, [4, 7], "one before the lists and one after");
     let whole = layout(&menu, 0, -1).expect("the root");
     let children = root_children(&whole);
     assert_eq!(children.len(), 12);
     let first_item = &children[4];
-    assert_eq!(first_item.child_value(2).n_children(), 5, "a pull request's submenu is in the layout when all levels are asked");
+    assert_eq!(
+        first_item.child_value(2).n_children(),
+        5,
+        "a pull request's submenu is in the layout when all levels are asked"
+    );
     let props: Props = first_item.child_value(1).get().expect("properties");
     assert_eq!(props["children-display"].get::<String>().as_deref(), Some("submenu"));
 }
@@ -95,7 +114,10 @@ fn what_needs_the_user_is_listed_between_the_fixed_entries_each_with_a_submenu()
 fn the_depth_the_host_asks_for_is_the_depth_it_gets() {
     let menu = entries(&busy());
     let flat_root = layout(&menu, 0, 1).expect("one level");
-    assert!(root_children(&flat_root).iter().all(|child| child.child_value(2).n_children() == 0), "no grandchildren at depth one");
+    assert!(
+        root_children(&flat_root).iter().all(|child| child.child_value(2).n_children() == 0),
+        "no grandchildren at depth one"
+    );
     let none = layout(&menu, 0, 0).expect("no level");
     assert_eq!(none.child_value(2).n_children(), 0);
     let item = menu.iter().find(|entry| !entry.children.is_empty()).expect("an item").id;
@@ -137,13 +159,17 @@ fn the_id_of_an_item_follows_what_it_is_and_an_old_one_names_nothing() {
     let mut moved = busy();
     moved.pull_items.reverse();
     let after = entries(&moved);
-    let id_of = |menu: &[Entry], text: &str| menu.iter().find(|entry| entry.label.starts_with(text)).expect("the item").id;
+    let id_of =
+        |menu: &[Entry], text: &str| menu.iter().find(|entry| entry.label.starts_with(text)).expect("the item").id;
     assert_eq!(id_of(&before, "#12"), id_of(&after, "#12"), "the list moved, the pull request kept its id");
     assert_eq!(id_of(&before, "A thread"), id_of(&after, "A thread"));
     let mut gone = busy();
     gone.thread_items.remove(0);
     let done = before.iter().find(|entry| entry.label.starts_with("A thread")).expect("the thread").children[2].id;
-    assert!(action_of(&entries(&gone), done, "clicked").is_none(), "a click on Done of a thread that has left does nothing");
+    assert!(
+        action_of(&entries(&gone), done, "clicked").is_none(),
+        "a click on Done of a thread that has left does nothing"
+    );
 }
 
 #[test]

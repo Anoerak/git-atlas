@@ -37,7 +37,8 @@ impl Target {
             chip.set_active(draft.labels.contains(name));
         }
         if let Some(picker) = &self.milestone {
-            let at = draft.milestone.as_ref().and_then(|title| self.milestones.iter().position(|offered| offered == title));
+            let at =
+                draft.milestone.as_ref().and_then(|title| self.milestones.iter().position(|offered| offered == title));
             picker.set_selected(at.map_or(0, |index| index as u32 + 1));
         }
     }
@@ -62,21 +63,44 @@ pub(super) fn write(live: &Rc<Live>, form: &Form, button: &gtk::Button, target: 
     });
 }
 
-async fn ask(live: &Rc<Live>, config: &atlas_core::assist_run::AssistConfig, target: &Target) -> Result<Option<PullDraft>, String> {
+async fn ask(
+    live: &Rc<Live>,
+    config: &atlas_core::assist_run::AssistConfig,
+    target: &Target,
+) -> Result<Option<PullDraft>, String> {
     let base = target.bases.get(target.base.selected() as usize).cloned().unwrap_or_default();
     let (root, cancel, destination) = (live.root.clone(), live.cancel.clone(), config.destination());
-    let (branch, remote, template, labels, milestones) = (target.branch.clone(), target.remote.clone(), target.template.clone(), target.labels.clone(), target.milestones.clone());
+    let (branch, remote, template, labels, milestones) = (
+        target.branch.clone(),
+        target.remote.clone(),
+        target.template.clone(),
+        target.labels.clone(),
+        target.milestones.clone(),
+    );
     let prepared = gio::spawn_blocking(move || {
-        let request = PullTextRequest { remote: &remote, base: &base, branch: &branch, template: template.as_deref(), labels: &labels, milestones: &milestones, to: &destination };
+        let request = PullTextRequest {
+            remote: &remote,
+            base: &base,
+            branch: &branch,
+            template: template.as_deref(),
+            labels: &labels,
+            milestones: &milestones,
+            to: &destination,
+        };
         prepare_pull_text(&Git::new(root).with_cancel(cancel), &request)
     })
     .await
     .unwrap_or_else(|_| Err(tr("Reading the branch stopped unexpectedly.")))?;
-    if live.cancel.is_cancelled() || !agreed(&live.ui, &tr_f!("Send the changes of this branch to {who}?", who = config.who()), &prepared.consent).await {
+    if live.cancel.is_cancelled()
+        || !agreed(&live.ui, &tr_f!("Send the changes of this branch to {who}?", who = config.who()), &prepared.consent)
+            .await
+    {
         return Ok(None);
     }
     let (config, cancel, prompt) = (config.clone(), live.cancel.clone(), prepared.prompt);
-    let reply = gio::spawn_blocking(move || run_assistant(&config, &prompt, Some(&cancel))).await.unwrap_or_else(|_| Err(AssistError::Failed(tr("The action stopped unexpectedly."))));
+    let reply = gio::spawn_blocking(move || run_assistant(&config, &prompt, Some(&cancel)))
+        .await
+        .unwrap_or_else(|_| Err(AssistError::Failed(tr("The action stopped unexpectedly."))));
     match reply {
         Ok(reply) => {
             let labels: Vec<String> = target.labels.iter().map(|(name, _)| name.clone()).collect();

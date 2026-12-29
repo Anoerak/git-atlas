@@ -5,11 +5,11 @@ use adw::prelude::*;
 use atlas_core::{CancelToken, Failure, Git, GitError, GraphFilter, Snapshot, read_snapshot};
 use gtk::{gio, glib};
 
+use crate::i18n::{tr, tr_f};
 use crate::live;
 use crate::registry::Registry;
 use crate::session::Session;
 use crate::window::{RepoView, Ui, name_of};
-use crate::i18n::{tr, tr_f};
 
 #[derive(Clone)]
 pub struct Ctx {
@@ -45,14 +45,21 @@ pub fn choose(ctx: &Ctx, ui: &Ui) {
 
 /// Asks for a folder that holds repositories (three levels down are searched), opens each one found in `ui` and says how many were new.
 pub fn scan(ctx: &Ctx, ui: &Ui) {
-    let dialog = gtk::FileDialog::builder().title(tr("Scan a folder for repositories")).accept_label(tr("Scan")).build();
+    let dialog =
+        gtk::FileDialog::builder().title(tr("Scan a folder for repositories")).accept_label(tr("Scan")).build();
     let (ctx, ui) = (ctx.clone(), ui.clone());
     dialog.clone().select_folder(Some(&ui.window.clone()), gio::Cancellable::NONE, move |result| {
         let Some(folder) = result.ok().and_then(|file| file.path()) else { return };
         glib::spawn_future_local(async move {
             let there = folder.clone();
-            let found = gio::spawn_blocking(move || atlas_core::find_repositories::find_repositories(&there, atlas_core::find_repositories::SCAN_DEPTH)).await.unwrap_or_default();
-            let name = folder.file_name().map_or_else(|| folder.display().to_string(), |name| name.to_string_lossy().into_owned());
+            let found = gio::spawn_blocking(move || {
+                atlas_core::find_repositories::find_repositories(&there, atlas_core::find_repositories::SCAN_DEPTH)
+            })
+            .await
+            .unwrap_or_default();
+            let name = folder
+                .file_name()
+                .map_or_else(|| folder.display().to_string(), |name| name.to_string_lossy().into_owned());
             if found.is_empty() {
                 return ui.toast(&tr_f!("No repository found under {name}.", name = name));
             }
@@ -132,7 +139,14 @@ fn settle(ui: &Ui, created: bool) {
     }
 }
 
-fn finish(ctx: &Ctx, ui: &Ui, view: &RepoView, created: bool, key: &Path, result: Result<Loaded, Box<dyn std::any::Any + Send>>) {
+fn finish(
+    ctx: &Ctx,
+    ui: &Ui,
+    view: &RepoView,
+    created: bool,
+    key: &Path,
+    result: Result<Loaded, Box<dyn std::any::Any + Send>>,
+) {
     // The repository was taken out of the window while it was being read.
     if view.cancel.is_cancelled() {
         return;

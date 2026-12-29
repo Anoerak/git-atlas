@@ -96,7 +96,8 @@ pub fn map_pull_projects(repository: &Value) -> Option<PullProjects> {
     let mut offered: Vec<Project> = Vec::new();
     for list in [&repository["projectsV2"]["nodes"], &repository["owner"]["projectsV2"]["nodes"]] {
         for project in list.items().iter().filter_map(map_project) {
-            let taken = items.iter().any(|item| item.project.id == project.id) || offered.iter().any(|known| known.id == project.id);
+            let taken = items.iter().any(|item| item.project.id == project.id)
+                || offered.iter().any(|known| known.id == project.id);
             if !taken && !project.closed && project.can_update {
                 offered.push(project);
             }
@@ -108,11 +109,18 @@ pub fn map_pull_projects(repository: &Value) -> Option<PullProjects> {
 /// Whether GitHub's sentence is about a token that lacks what projects need, so the window can say what to do.
 pub fn looks_like_missing_scope(message: &str) -> bool {
     let text = message.to_lowercase();
-    text.contains("scope") || text.contains("insufficient") || text.contains("forbidden") || text.contains("not accessible")
+    text.contains("scope")
+        || text.contains("insufficient")
+        || text.contains("forbidden")
+        || text.contains("not accessible")
 }
 
 pub fn fetch_pull_projects(client: &Client, repo: &str, number: i64) -> Result<PullProjects, GitHubError> {
-    let Some((owner, name)) = repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/')).filter(|_| number > 0) else {
+    let Some((owner, name)) = repo
+        .split_once('/')
+        .filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/'))
+        .filter(|_| number > 0)
+    else {
         return Err(refused("That is not a pull request of a repository."));
     };
     let response = client.graphql(&read_document(), json!({"owner": owner, "name": name, "number": number}))?;
@@ -120,7 +128,8 @@ pub fn fetch_pull_projects(client: &Client, repo: &str, number: i64) -> Result<P
     if let Some(problem) = response.warnings.first() {
         return Err(GitHubError::Api(problem.clone()));
     }
-    map_pull_projects(&response.data["repository"]).ok_or_else(|| GitHubError::Api(format!("{} did not give this pull request.", service())))
+    map_pull_projects(&response.data["repository"])
+        .ok_or_else(|| GitHubError::Api(format!("{} did not give this pull request.", service())))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -148,12 +157,28 @@ pub fn change_projects(client: &Client, content_id: &str, changes: &[Change]) ->
     let mut failed: Vec<String> = Vec::new();
     for change in changes {
         let result = match change {
-            Change::Add { project_id, .. } => mutate(client, ADD, "addProjectV2ItemById", json!({"project": node_ok(project_id)?, "content": content})),
-            Change::Remove { project_id, item_id, .. } => mutate(client, REMOVE, "deleteProjectV2Item", json!({"project": node_ok(project_id)?, "item": node_ok(item_id)?})),
+            Change::Add { project_id, .. } => mutate(
+                client,
+                ADD,
+                "addProjectV2ItemById",
+                json!({"project": node_ok(project_id)?, "content": content}),
+            ),
+            Change::Remove { project_id, item_id, .. } => mutate(
+                client,
+                REMOVE,
+                "deleteProjectV2Item",
+                json!({"project": node_ok(project_id)?, "item": node_ok(item_id)?}),
+            ),
         };
         match result {
             Ok(()) => {}
-            Err(error @ (GitHubError::Rejected | GitHubError::NotSignedIn | GitHubError::Saml | GitHubError::RateLimited { .. } | GitHubError::Cancelled)) => return Err(error),
+            Err(
+                error @ (GitHubError::Rejected
+                | GitHubError::NotSignedIn
+                | GitHubError::Saml
+                | GitHubError::RateLimited { .. }
+                | GitHubError::Cancelled),
+            ) => return Err(error),
             Err(error) => failed.push(format!("{}: {}", change.title(), error.message())),
         }
     }
@@ -182,8 +207,18 @@ mod tests {
         });
         let read = map_pull_projects(&repository).unwrap();
         assert_eq!(read.content_id, "PR_1");
-        assert_eq!(read.items.iter().map(|item| (item.id.as_str(), item.project.title.as_str(), item.status.as_deref())).collect::<Vec<_>>(), [("PVTI_1", "Taken", Some("In progress")), ("PVTI_2", "Archived board", None)]);
-        assert_eq!(read.offered.iter().map(|project| project.title.as_str()).collect::<Vec<_>>(), ["Roadmap", "Backlog"], "linked first, no duplicate, no closed, no read-only, none it is in");
+        assert_eq!(
+            read.items
+                .iter()
+                .map(|item| (item.id.as_str(), item.project.title.as_str(), item.status.as_deref()))
+                .collect::<Vec<_>>(),
+            [("PVTI_1", "Taken", Some("In progress")), ("PVTI_2", "Archived board", None)]
+        );
+        assert_eq!(
+            read.offered.iter().map(|project| project.title.as_str()).collect::<Vec<_>>(),
+            ["Roadmap", "Backlog"],
+            "linked first, no duplicate, no closed, no read-only, none it is in"
+        );
     }
 
     #[test]
@@ -204,7 +239,14 @@ mod tests {
     #[test]
     fn the_query_asks_for_the_fields_the_reader_maps() {
         let query = read_document();
-        for word in ["projectsV2", "projectItems", "fieldValueByName", "ProjectV2Owner", "viewerCanUpdate", "includeArchived: false"] {
+        for word in [
+            "projectsV2",
+            "projectItems",
+            "fieldValueByName",
+            "ProjectV2Owner",
+            "viewerCanUpdate",
+            "includeArchived: false",
+        ] {
             assert!(query.contains(word), "{word}");
         }
     }

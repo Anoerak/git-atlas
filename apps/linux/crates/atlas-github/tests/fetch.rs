@@ -18,7 +18,10 @@ fn node(number: i64, repo: &str) -> Value {
 }
 
 fn page(nodes: &[Value], next: Option<&str>) -> Result<Response, TransportError> {
-    let info = next.map_or(json!({"hasNextPage": false, "endCursor": null}), |cursor| json!({"hasNextPage": true, "endCursor": cursor}));
+    let info = next.map_or(
+        json!({"hasNextPage": false, "endCursor": null}),
+        |cursor| json!({"hasNextPage": true, "endCursor": cursor}),
+    );
     ok(&json!({"data": {"search": {"pageInfo": info, "nodes": nodes}}}).to_string())
 }
 
@@ -32,7 +35,13 @@ fn numbers(prs: &[atlas_github::pull_request::PullRequest]) -> Vec<i64> {
 }
 
 fn scope(repos: &[&str], orgs: &[&str]) -> FetchScope {
-    FetchScope { search: SearchScope { repos: repos.iter().map(|s| s.to_string()).collect(), orgs: orgs.iter().map(|s| s.to_string()).collect() }, exclude_patterns: vec![] }
+    FetchScope {
+        search: SearchScope {
+            repos: repos.iter().map(|s| s.to_string()).collect(),
+            orgs: orgs.iter().map(|s| s.to_string()).collect(),
+        },
+        exclude_patterns: vec![],
+    }
 }
 
 #[test]
@@ -42,14 +51,22 @@ fn pages_are_followed_and_duplicates_across_queries_dropped() {
         if !query.contains("author:@me") {
             return page(&[node(7, "acme/app")], None);
         }
-        if after.is_none() { page(&[node(1, "acme/app"), node(2, "acme/app")], Some("c1")) } else { page(&[node(2, "acme/app"), node(3, "acme/app")], None) }
+        if after.is_none() {
+            page(&[node(1, "acme/app"), node(2, "acme/app")], Some("c1"))
+        } else {
+            page(&[node(2, "acme/app"), node(3, "acme/app")], None)
+        }
     });
     let result = fetch_pull_requests(&client(&stub), &scope(&["acme/app"], &[])).unwrap();
     assert_eq!(numbers(&result.mine), [1, 2, 3]);
     assert_eq!(numbers(&result.review), [7]);
     assert_eq!(stub.requests().len(), 3);
     let cursors: Vec<Option<String>> = stub.requests().iter().map(|r| variables(r).1).collect();
-    assert_eq!(cursors.iter().filter(|c| c.as_deref() == Some("c1")).count(), 1, "the cursor of the first page is sent once");
+    assert_eq!(
+        cursors.iter().filter(|c| c.as_deref() == Some("c1")).count(),
+        1,
+        "the cursor of the first page is sent once"
+    );
 }
 
 #[test]
@@ -60,7 +77,10 @@ fn six_repositories_and_two_organisations_make_eight_queries() {
     fetch_pull_requests(&client(&stub), &scope(&repos, &["acme", "beta"])).unwrap();
     let queries: Vec<String> = stub.requests().iter().map(|r| variables(r).0).collect();
     assert_eq!(queries.len(), 8);
-    assert!(queries.iter().any(|q| q.contains("repo:acme/r1 repo:acme/r2 repo:acme/r3 repo:acme/r4 repo:acme/r5") && q.contains("author:@me")));
+    assert!(
+        queries.iter().any(|q| q.contains("repo:acme/r1 repo:acme/r2 repo:acme/r3 repo:acme/r4 repo:acme/r5")
+            && q.contains("author:@me"))
+    );
     assert!(queries.iter().any(|q| q.ends_with("repo:acme/r6") && q.contains("review-requested:@me")));
     assert!(queries.iter().any(|q| q.ends_with("org:beta archived:false")));
 }
@@ -77,19 +97,28 @@ fn excluded_repositories_are_dropped_and_problems_collected() {
     with_exclusion.exclude_patterns = vec!["skip/*".into()];
     let result = fetch_pull_requests(&client(&stub), &with_exclusion).unwrap();
     assert_eq!(result.mine.iter().map(|pr| pr.repo.as_str()).collect::<Vec<_>>(), ["acme/keep"]);
-    assert_eq!(result.warnings, ["warning one"], "the same warning from several queries is told once, and SAML is not a warning");
+    assert_eq!(
+        result.warnings,
+        ["warning one"],
+        "the same warning from several queries is told once, and SAML is not a warning"
+    );
     assert!(result.saml_blocked);
 }
 
 #[test]
 fn a_missing_search_result_is_an_error() {
     let stub = Stub::new(|_, _| ok(r#"{"data":{"other":1}}"#));
-    assert_eq!(fetch_pull_requests(&client(&stub), &scope(&[], &[])).unwrap_err(), GitHubError::Api("Unexpected response: missing search result".into()));
+    assert_eq!(
+        fetch_pull_requests(&client(&stub), &scope(&[], &[])).unwrap_err(),
+        GitHubError::Api("Unexpected response: missing search result".into())
+    );
 }
 
 #[test]
 fn a_failing_query_fails_the_fetch() {
-    let stub = Stub::new(|request, _| if variables(request).0.contains("review-requested") { Ok(Response::new(401, "{}")) } else { page(&[], None) });
+    let stub = Stub::new(|request, _| {
+        if variables(request).0.contains("review-requested") { Ok(Response::new(401, "{}")) } else { page(&[], None) }
+    });
     assert_eq!(fetch_pull_requests(&client(&stub), &scope(&[], &[])).unwrap_err(), GitHubError::Rejected);
 }
 

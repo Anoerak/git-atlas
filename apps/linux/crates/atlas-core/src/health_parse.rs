@@ -43,10 +43,16 @@ pub struct HealthInput<'a> {
     pub now: i64,
 }
 
-const MAIN_NAMES: [&str; 10] = ["main", "master", "develop", "development", "dev", "trunk", "stable", "production", "prod", "staging"];
+const MAIN_NAMES: [&str; 10] =
+    ["main", "master", "develop", "development", "dev", "trunk", "stable", "production", "prod", "staging"];
 
 /// Branches that Git Atlas will not delete from the health list. `name` is the branch name without its remote.
-pub fn protected_reason(name: &str, current: bool, other_worktree: bool, base_name: Option<&str>) -> Option<&'static str> {
+pub fn protected_reason(
+    name: &str,
+    current: bool,
+    other_worktree: bool,
+    base_name: Option<&str>,
+) -> Option<&'static str> {
     if current {
         Some("Checked out here")
     } else if other_worktree {
@@ -114,7 +120,12 @@ pub fn parse_health(output: &str, input: &HealthInput) -> Vec<HealthBranch> {
             gone,
             stale: seconds > 0 && input.now - seconds > STALE_DAYS * DAY,
             local_only: local && !merged && (upstream.is_empty() || gone),
-            protected_reason: protected_reason(&short, current, local && !current && !worktree.is_empty(), input.base_name),
+            protected_reason: protected_reason(
+                &short,
+                current,
+                local && !current && !worktree.is_empty(),
+                input.base_name,
+            ),
         });
     }
     branches

@@ -1,10 +1,10 @@
 //! Port of compare-models.swift and merge-text.swift: what Compare shows about two refs, and what a merge of one into the other would
 //! do, worked out without touching the repository.
 
-use crate::text::{n_, tl};
-use crate::{tlf, tlnf};
 use crate::commit::CommitRecord;
 use crate::status::FileChange;
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CompareMode {
@@ -130,11 +130,25 @@ pub fn merge_banner(preview: &MergePreview) -> Option<MergeBanner> {
         return Some(MergeBanner {
             warns: true,
             title: tlnf!("Would conflict in {count} file", "Would conflict in {count} files", preview.conflicts.len()),
-            text: format!("{} {checked}", tlf!("Merging {target} into {base} would stop on conflicts.", target = target, base = base)),
+            text: format!(
+                "{} {checked}",
+                tlf!("Merging {target} into {base} would stop on conflicts.", target = target, base = base)
+            ),
         });
     }
-    let size = tlf!("{commits}, {files}", commits = tlnf!("{count} commit", "{count} commits", preview.incoming_count), files = tlnf!("{count} file", "{count} files", preview.files));
-    Some(MergeBanner { warns: false, title: tl("Merges cleanly"), text: format!("{} {checked}", tlf!("Merging {target} into {base} has no conflicts: {size}.", target = target, base = base, size = size)) })
+    let size = tlf!(
+        "{commits}, {files}",
+        commits = tlnf!("{count} commit", "{count} commits", preview.incoming_count),
+        files = tlnf!("{count} file", "{count} files", preview.files)
+    );
+    Some(MergeBanner {
+        warns: false,
+        title: tl("Merges cleanly"),
+        text: format!(
+            "{} {checked}",
+            tlf!("Merging {target} into {base} has no conflicts: {size}.", target = target, base = base, size = size)
+        ),
+    })
 }
 
 #[cfg(test)]
@@ -173,13 +187,21 @@ mod tests {
     fn the_banner_says_what_a_merge_would_do_and_nothing_when_nothing_comes_in() {
         let clean = merge_banner(&preview()).unwrap();
         assert_eq!((clean.warns, clean.title.as_str()), (false, "Merges cleanly"));
-        assert_eq!(clean.text, "Merging topic into main has no conflicts: 2 commits, 1 file. Checked with git merge-tree, nothing was changed.");
+        assert_eq!(
+            clean.text,
+            "Merging topic into main has no conflicts: 2 commits, 1 file. Checked with git merge-tree, nothing was changed."
+        );
         let conflicting = MergePreview { conflicts: vec!["a.txt".into(), "b.txt".into()], ..preview() };
         let banner = merge_banner(&conflicting).unwrap();
         assert_eq!((banner.warns, banner.title.as_str()), (true, "Would conflict in 2 files"));
         assert_eq!(merge_banner(&MergePreview { incoming_count: 0, ..preview() }), None);
         assert_eq!(merge_banner(&MergePreview { supported: false, ..preview() }), None);
-        let failed = merge_banner(&MergePreview { error: Some("refusing to merge unrelated histories".into()), ..preview() }).unwrap();
-        assert_eq!((failed.warns, failed.title.as_str(), failed.text.as_str()), (true, "Cannot be merged", "refusing to merge unrelated histories"));
+        let failed =
+            merge_banner(&MergePreview { error: Some("refusing to merge unrelated histories".into()), ..preview() })
+                .unwrap();
+        assert_eq!(
+            (failed.warns, failed.title.as_str(), failed.text.as_str()),
+            (true, "Cannot be merged", "refusing to merge unrelated histories")
+        );
     }
 }

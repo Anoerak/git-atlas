@@ -52,7 +52,13 @@ pub fn commit_json(view: &CommitView) -> String {
             .iter()
             .map(|file| {
                 let old = file.old_path.as_deref().map_or_else(|| "null".to_string(), quote);
-                format!("{{\"path\":{},\"oldPath\":{old},\"status\":\"{:?}\",\"additions\":{},\"deletions\":{}}}", quote(&file.path), file.status, number(file.additions), number(file.deletions))
+                format!(
+                    "{{\"path\":{},\"oldPath\":{old},\"status\":\"{:?}\",\"additions\":{},\"deletions\":{}}}",
+                    quote(&file.path),
+                    file.status,
+                    number(file.additions),
+                    number(file.deletions)
+                )
             })
             .collect(),
     );
@@ -73,13 +79,24 @@ pub fn commit_json(view: &CommitView) -> String {
 
 /// Panics with the difference when the extension reads any of these commits differently.
 pub fn same_commits(repo: &Path, views: &[CommitView], label: &str) {
-    let work = std::env::temp_dir().join(format!("atlas-commit-parity-{}-{}", std::process::id(), label.replace([' ', '/'], "-")));
+    let work = std::env::temp_dir().join(format!(
+        "atlas-commit-parity-{}-{}",
+        std::process::id(),
+        label.replace([' ', '/'], "-")
+    ));
     std::fs::create_dir_all(&work).unwrap();
     let hashes: Vec<&str> = views.iter().map(|view| view.detail.hash.as_str()).collect();
     let script = project().join("apps/macos/tools/dump-core.mts");
     let dump = node(&[script.to_str().unwrap(), repo.to_str().unwrap(), FILTER, "50", &hashes.join(",")]);
     assert!(dump.status.success(), "{label}: the extension failed: {}", String::from_utf8_lossy(&dump.stderr));
-    let ours = format!("{{{}}}", views.iter().map(|view| format!("{}:{}", quote(&view.detail.hash), commit_json(view))).collect::<Vec<_>>().join(","));
+    let ours = format!(
+        "{{{}}}",
+        views
+            .iter()
+            .map(|view| format!("{}:{}", quote(&view.detail.hash), commit_json(view)))
+            .collect::<Vec<_>>()
+            .join(",")
+    );
     let (theirs_file, ours_file) = (work.join("dump.json"), work.join("ours.json"));
     std::fs::write(&theirs_file, &dump.stdout).unwrap();
     std::fs::write(&ours_file, ours).unwrap();

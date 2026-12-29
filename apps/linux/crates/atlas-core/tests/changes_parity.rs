@@ -29,7 +29,9 @@ fn cases(repo: &Repo, label: &str) -> Vec<(String, String, atlas_core::diff_mode
 // binary file, lines that look like diff markers and a file with several hundred changed lines.
 fn texty() -> Repo {
     let repo = Repo::new();
-    let function = |name: &str, body: &str| format!("fn {name}() {{\n{}}}\n\n", (0..12).map(|n| format!("    let v{n} = {body};\n")).collect::<String>());
+    let function = |name: &str, body: &str| {
+        format!("fn {name}() {{\n{}}}\n\n", (0..12).map(|n| format!("    let v{n} = {body};\n")).collect::<String>())
+    };
     repo.write("code.rs", &(function("alpha", "1") + &function("beta", "2") + &function("gamma", "3")));
     repo.write("uni.txt", "caf\u{e9}\n\u{4e16}\u{754c}\n\u{1f600} emoji\nend\n");
     repo.write("crlf.txt", "a\r\nb\r\nc\r\n");
@@ -48,7 +50,12 @@ fn texty() -> Repo {
     repo.write("nonl.txt", "one\ntwo\nthree");
     repo.write("blank.txt", "a\n\nB\n\n\n\nc\n");
     repo.write("markers.txt", "-- a changed comment\n++ plus\n@@ still not a hunk @@\ndiff --git a/y b/y\nkeep\n");
-    repo.write("big.txt", &(0..900).map(|n| if n % 3 == 0 { format!("changed {n}\n") } else { format!("line {n}\n") }).collect::<String>());
+    repo.write(
+        "big.txt",
+        &(0..900)
+            .map(|n| if n % 3 == 0 { format!("changed {n}\n") } else { format!("line {n}\n") })
+            .collect::<String>(),
+    );
     std::fs::write(repo.path.join("bin.dat"), [0u8, 9, 9, 9]).unwrap();
     repo.sh(&["update-index", "--chmod=+x", "script.sh"]);
     repo.sh(&["add", "code.rs", "uni.txt", "script.sh"]);
@@ -63,7 +70,10 @@ fn diffs_equal_the_extensions_hunks_and_side_by_side_rows() {
     }
     let mut all = cases(&busy(), "busy");
     all.extend(cases(&texty(), "texty"));
-    assert!(all.iter().any(|(name, ..)| name.contains("code.rs") && name.contains("staged")), "the fixture must have a staged code file");
+    assert!(
+        all.iter().any(|(name, ..)| name.contains("code.rs") && name.contains("staged")),
+        "the fixture must have a staged code file"
+    );
     assert!(all.iter().any(|(_, _, diff)| diff.hunks.iter().any(|h| !h.section.is_empty())), "a hunk with a section");
     assert!(all.iter().any(|(_, _, diff)| diff.hunks.len() > 1), "a diff with several hunks");
     assert!(all.iter().any(|(_, _, diff)| diff.binary), "a binary file");
@@ -85,7 +95,10 @@ fn file_names_sort_the_way_the_extension_sorts_them() {
         return;
     }
     // A small generator, so the names are the same on every run.
-    let alphabet: Vec<char> = "aAbBzZ09_-. ~+$\u{e9}\u{c9}\u{fc}\u{f1}1\u{e0}\u{e7}\u{ef}\u{f6}\u{f8}\u{fd}\u{ff}\u{e5}\u{f4}\u{f9}".chars().collect();
+    let alphabet: Vec<char> =
+        "aAbBzZ09_-. ~+$\u{e9}\u{c9}\u{fc}\u{f1}1\u{e0}\u{e7}\u{ef}\u{f6}\u{f8}\u{fd}\u{ff}\u{e5}\u{f4}\u{f9}"
+            .chars()
+            .collect();
     let mut seed: u64 = 0x2545_f491_4f6c_dd1d;
     let mut next = move || {
         seed ^= seed << 13;

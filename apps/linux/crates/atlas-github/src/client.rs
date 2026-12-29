@@ -9,9 +9,9 @@ use serde_json::{Value, json};
 use crate::endpoints::Endpoints;
 use crate::error::{GitHubError, SECONDARY_LIMIT_WAIT, mentions_saml, rate_limit_wait, refusal_text};
 use crate::graphql::{GraphqlResponse, read_graphql};
+use crate::hosts::service;
 use crate::rest::{RestPage, next_link};
 use crate::transport::{Request, Response, Transport, TransportError};
-use crate::hosts::service;
 
 const MAX_ATTEMPTS: u32 = 3;
 const BASE_BACKOFF: f64 = 1.0;
@@ -55,7 +55,11 @@ pub fn sleep_until_cancelled(wait: Duration, cancel: &CancelToken) {
 }
 
 impl Client {
-    pub fn new(endpoints: Endpoints, transport: Box<dyn Transport>, token: impl Fn() -> Option<String> + Send + Sync + 'static) -> Self {
+    pub fn new(
+        endpoints: Endpoints,
+        transport: Box<dyn Transport>,
+        token: impl Fn() -> Option<String> + Send + Sync + 'static,
+    ) -> Self {
         Self {
             endpoints,
             transport,
@@ -106,7 +110,14 @@ impl Client {
         self.now() + wait.ceil() as i64
     }
 
-    fn request(&self, url: &str, method: &str, accept: &str, body: Option<Vec<u8>>, etag: Option<&str>) -> Result<Request, GitHubError> {
+    fn request(
+        &self,
+        url: &str,
+        method: &str,
+        accept: &str,
+        body: Option<Vec<u8>>,
+        etag: Option<&str>,
+    ) -> Result<Request, GitHubError> {
         let token = (self.token)().ok_or(GitHubError::NotSignedIn)?;
         let mut headers = vec![
             ("Authorization".to_string(), format!("bearer {token}")),
@@ -193,7 +204,10 @@ impl Client {
                 let error = GitHubError::RateLimited { retry_at: self.after(wait) };
                 if wait > MAX_WAIT { Err(error) } else { Ok(Attempt::Retry(wait, error)) }
             }
-            500.. => Ok(Attempt::Retry(backoff, GitHubError::Network(format!("{} is unavailable ({})", service(), result.status)))),
+            500.. => Ok(Attempt::Retry(
+                backoff,
+                GitHubError::Network(format!("{} is unavailable ({})", service(), result.status)),
+            )),
             status => Err(GitHubError::Api(format!("{} returned {status}", service()))),
         }
     }
@@ -227,7 +241,13 @@ impl Client {
     }
 
     pub fn rest_send(&self, method: &str, url: &str, body: Option<&Value>) -> Result<(), GitHubError> {
-        let request = self.request(url, method, "application/vnd.github+json", body.map(|body| body.to_string().into_bytes()), None)?;
+        let request = self.request(
+            url,
+            method,
+            "application/vnd.github+json",
+            body.map(|body| body.to_string().into_bytes()),
+            None,
+        )?;
         let result = self.send(&request)?;
         if (200..300).contains(&result.status) { Ok(()) } else { Err(self.failure(&result)) }
     }
@@ -235,13 +255,21 @@ impl Client {
     /// A write that returns what GitHub answered (`Null` for nothing), tried once. A refusal carries GitHub's own sentence, such as
     /// "Pull Request is not mergeable", since that is what says why.
     pub fn rest_write(&self, method: &str, url: &str, body: Option<&Value>) -> Result<Value, GitHubError> {
-        let request = self.request(url, method, "application/vnd.github+json", body.map(|body| body.to_string().into_bytes()), None)?;
+        let request = self.request(
+            url,
+            method,
+            "application/vnd.github+json",
+            body.map(|body| body.to_string().into_bytes()),
+            None,
+        )?;
         let result = self.send(&request)?;
         if (200..300).contains(&result.status) {
             return Ok(serde_json::from_slice(&result.body).unwrap_or(Value::Null));
         }
         Err(match self.failure(&result) {
-            GitHubError::Api(plain) => refusal_text(result.status, &result.body).map_or(GitHubError::Api(plain), GitHubError::Api),
+            GitHubError::Api(plain) => {
+                refusal_text(result.status, &result.body).map_or(GitHubError::Api(plain), GitHubError::Api)
+            }
             other => other,
         })
     }

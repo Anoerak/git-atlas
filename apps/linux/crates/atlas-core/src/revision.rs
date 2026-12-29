@@ -8,7 +8,13 @@ pub fn is_revision(text: &str) -> bool {
 
 /// The error for a commit name that is not one, in the shape git's own failures have.
 pub fn refused(verb: &str, text: &str) -> GitError {
-    GitError { args: vec![verb.to_string()], stdout: String::new(), stderr: format!("fatal: Commit {text} was not found."), code: Some(1), failure: Failure::Exited }
+    GitError {
+        args: vec![verb.to_string()],
+        stdout: String::new(),
+        stderr: format!("fatal: Commit {text} was not found."),
+        code: Some(1),
+        failure: Failure::Exited,
+    }
 }
 
 #[cfg(test)]

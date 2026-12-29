@@ -79,7 +79,14 @@ pub struct WhereData {
     pub text: String,
 }
 
-const UNITS: [(i64, i64, &str); 6] = [(3600, 60, "minute"), (86_400, 3600, "hour"), (604_800, 86_400, "day"), (2_592_000, 604_800, "week"), (31_536_000, 2_592_000, "month"), (i64::MAX, 31_536_000, "year")];
+const UNITS: [(i64, i64, &str); 6] = [
+    (3600, 60, "minute"),
+    (86_400, 3600, "hour"),
+    (604_800, 86_400, "day"),
+    (2_592_000, 604_800, "week"),
+    (31_536_000, 2_592_000, "month"),
+    (i64::MAX, 31_536_000, "year"),
+];
 
 /// "3 days ago"; `now` is in epoch seconds.
 pub fn relative_time(epoch: i64, now: i64) -> String {
@@ -122,7 +129,8 @@ fn is_ancestor(git: &Git, hash: &str, rev: &str) -> bool {
 /// The commit on the first-parent line of `tip` where `hash` came in: the oldest one that can reach it. None when the tip does not
 /// contain it, or when the line is longer than the scan and the entry point is further back.
 fn entry_on(git: &Git, hash: &str, tip: &str) -> Option<String> {
-    let line = lines(git.probe(&["rev-list", "--first-parent", &format!("--max-count={FIRST_PARENT_LIMIT}"), tip, "--"]));
+    let line =
+        lines(git.probe(&["rev-list", "--first-parent", &format!("--max-count={FIRST_PARENT_LIMIT}"), tip, "--"]));
     if !is_ancestor(git, hash, line.first()?) {
         return None;
     }
@@ -155,7 +163,10 @@ pub fn branch_of_rev(name: &str) -> Option<String> {
 
 fn written_on(git: &Git, hash: &str) -> Option<String> {
     ["refs/heads/*", "refs/remotes/*"].iter().find_map(|pattern| {
-        branch_of_rev(&git.probe(&["name-rev", "--name-only", "--no-undefined", &format!("--refs={pattern}"), hash]).unwrap_or_default())
+        branch_of_rev(
+            &git.probe(&["name-rev", "--name-only", "--no-undefined", &format!("--refs={pattern}"), hash])
+                .unwrap_or_default(),
+        )
     })
 }
 
@@ -218,10 +229,23 @@ pub fn read_where(git: &Git, hash: &str, now: i64) -> Result<WhereData, GitError
     let detected = detect_base(git, None, &remotes);
     let local = base_name_of(detected.as_deref(), &remotes);
     let base = match local {
-        Some(name) if git.probe(&["rev-parse", "--verify", "-q", &format!("refs/heads/{name}")]).is_some() => Some(name),
+        Some(name) if git.probe(&["rev-parse", "--verify", "-q", &format!("refs/heads/{name}")]).is_some() => {
+            Some(name)
+        }
         _ => detected,
     };
-    let contains = parse_containing(&git.probe(&["for-each-ref", "--contains", &commit.hash, "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags"]).unwrap_or_default());
+    let contains = parse_containing(
+        &git.probe(&[
+            "for-each-ref",
+            "--contains",
+            &commit.hash,
+            "--format=%(refname)",
+            "refs/heads",
+            "refs/remotes",
+            "refs/tags",
+        ])
+        .unwrap_or_default(),
+    );
     let have: Vec<String> = contains.branches.iter().chain(&contains.remotes).cloned().collect();
     let missing: Vec<String> = branch_names(git).into_iter().filter(|name| !have.contains(name)).collect();
     let in_base = base.as_ref().is_some_and(|base| have.contains(base));
@@ -237,7 +261,9 @@ pub fn read_where(git: &Git, hash: &str, now: i64) -> Result<WhereData, GitError
         .branches
         .iter()
         .filter(|branch| !skip.contains(branch))
-        .chain(contains.remotes.iter().filter(|remote| !skip.contains(remote) && !contains.branches.iter().any(|branch| branch == after_slash(remote))))
+        .chain(contains.remotes.iter().filter(|remote| {
+            !skip.contains(remote) && !contains.branches.iter().any(|branch| branch == after_slash(remote))
+        }))
         .cloned()
         .collect();
     let mut reached = Vec::new();
@@ -249,7 +275,19 @@ pub fn read_where(git: &Git, hash: &str, now: i64) -> Result<WhereData, GitError
     let tags = tags_of(git, &["--contains", &commit.hash, "--sort=creatordate"]);
     let latest_tag = tags_of(git, &["--sort=-creatordate", "--count=1"]).into_iter().next();
     let direct = entry.as_deref() == Some(commit.hash.as_str());
-    let facts = WhereFacts { commit, base, in_base, direct, written_on: written, merge, reached, have, missing, tags, latest_tag };
+    let facts = WhereFacts {
+        commit,
+        base,
+        in_base,
+        direct,
+        written_on: written,
+        merge,
+        reached,
+        have,
+        missing,
+        tags,
+        latest_tag,
+    };
     Ok(build_where(&facts, now))
 }
 
@@ -268,7 +306,8 @@ pub fn pull_request_number(subject: &str) -> Option<u64> {
 
 /// The branch a git-made merge subject names: "Merge branch 'x'" or "Merge remote-tracking branch 'origin/x'".
 pub fn merged_branch(subject: &str) -> Option<String> {
-    let rest = subject.strip_prefix("Merge remote-tracking branch '").or_else(|| subject.strip_prefix("Merge branch '"))?;
+    let rest =
+        subject.strip_prefix("Merge remote-tracking branch '").or_else(|| subject.strip_prefix("Merge branch '"))?;
     rest.split_once('\'').map(|(name, _)| name.to_string()).filter(|name| !name.is_empty())
 }
 
@@ -277,16 +316,34 @@ fn info(item: &WhereCommit, now: i64) -> String {
 }
 
 fn with_subject(item: &WhereCommit, now: i64) -> String {
-    format!("{} {} · {} · {}", short_hash(&item.hash), item.subject, short_name(&item.author), relative_time(item.time, now))
+    format!(
+        "{} {} · {} · {}",
+        short_hash(&item.hash),
+        item.subject,
+        short_name(&item.author),
+        relative_time(item.time, now)
+    )
 }
 
-fn step(strong: impl Into<String>, rest: impl Into<String>, chip: Option<String>, detail: String, pending: bool) -> WhereStep {
+fn step(
+    strong: impl Into<String>,
+    rest: impl Into<String>,
+    chip: Option<String>,
+    detail: String,
+    pending: bool,
+) -> WhereStep {
     WhereStep { strong: strong.into(), rest: rest.into(), chip, detail, pending }
 }
 
 fn release_step(facts: &WhereFacts, now: i64) -> WhereStep {
     if let Some(first) = facts.tags.first() {
-        return step(format!("First released in {}", first.name), "", None, format!("Tagged {}", relative_time(first.time, now)), false);
+        return step(
+            format!("First released in {}", first.name),
+            "",
+            None,
+            format!("Tagged {}", relative_time(first.time, now)),
+            false,
+        );
     }
     let Some(latest) = &facts.latest_tag else {
         return step("Not in a release yet", "", None, "This repository has no tags.".into(), true);
@@ -294,7 +351,10 @@ fn release_step(facts: &WhereFacts, now: i64) -> WhereStep {
     let cut = format!("The latest tag, {}, was cut {}", latest.name, relative_time(latest.time, now));
     let detail = match (&facts.base, facts.in_base) {
         (Some(base), true) => format!("{cut}, before this was merged. The next release from {base} will include it."),
-        _ => format!("{cut}. This commit is not in {} yet, so no release from there has it.", facts.base.as_deref().unwrap_or("the main branch")),
+        _ => format!(
+            "{cut}. This commit is not in {} yet, so no release from there has it.",
+            facts.base.as_deref().unwrap_or("the main branch")
+        ),
     };
     step("Not in a release yet", "", None, detail, true)
 }
@@ -303,14 +363,22 @@ fn steps(facts: &WhereFacts, now: i64) -> Vec<WhereStep> {
     let mut list = Vec::new();
     match (&facts.base, facts.direct) {
         (Some(base), true) => list.push(step("Committed", " on", Some(base.clone()), info(&facts.commit, now), false)),
-        _ => list.push(step("Written", if facts.written_on.is_some() { " on" } else { "" }, facts.written_on.clone(), info(&facts.commit, now), false)),
+        _ => list.push(step(
+            "Written",
+            if facts.written_on.is_some() { " on" } else { "" },
+            facts.written_on.clone(),
+            info(&facts.commit, now),
+            false,
+        )),
     }
     if let (Some(merge), Some(base)) = (&facts.merge, &facts.base) {
-        let number = pull_request_number(&merge.subject).map(|number| format!(" by pull request #{number}")).unwrap_or_default();
+        let number =
+            pull_request_number(&merge.subject).map(|number| format!(" by pull request #{number}")).unwrap_or_default();
         list.push(step(format!("Merged into {base}"), number, None, with_subject(merge, now), false));
     }
     for reach in &facts.reached {
-        let merged = merged_branch(&reach.via.subject).map(|name| format!(" when {name} was merged in")).unwrap_or_default();
+        let merged =
+            merged_branch(&reach.via.subject).map(|name| format!(" when {name} was merged in")).unwrap_or_default();
         list.push(step(format!("Reached {}", reach.branch), merged, None, with_subject(&reach.via, now), false));
     }
     list.push(release_step(facts, now));
@@ -326,7 +394,11 @@ fn plain(item: &WhereStep) -> String {
 pub fn build_where(facts: &WhereFacts, now: i64) -> WhereData {
     let commit = &facts.commit;
     let list = steps(facts, now);
-    let number = facts.merge.as_ref().and_then(|merge| pull_request_number(&merge.subject)).or_else(|| pull_request_number(&commit.subject));
+    let number = facts
+        .merge
+        .as_ref()
+        .and_then(|merge| pull_request_number(&merge.subject))
+        .or_else(|| pull_request_number(&commit.subject));
     let names = |names: &[String]| if names.is_empty() { "none".to_string() } else { names.join(", ") };
     let mut text = vec![
         format!("Where did {} go?", short_hash(&commit.hash)),
@@ -334,7 +406,11 @@ pub fn build_where(facts: &WhereFacts, now: i64) -> WhereData {
         String::new(),
     ];
     text.extend(list.iter().map(plain));
-    text.extend([String::new(), format!("Branches that have it: {}", names(&facts.have)), format!("Branches that do not: {}", names(&facts.missing))]);
+    text.extend([
+        String::new(),
+        format!("Branches that have it: {}", names(&facts.have)),
+        format!("Branches that do not: {}", names(&facts.missing)),
+    ]);
     WhereData {
         hash: commit.hash.clone(),
         subject: commit.subject.clone(),
@@ -387,7 +463,11 @@ mod tests {
 
     #[test]
     fn containing_refs_are_split_by_kind_and_a_remote_head_is_dropped() {
-        let found = parse_containing("refs/heads/main\nrefs/remotes/origin/main\nrefs/remotes/origin/HEAD\nrefs/tags/v1\n\n");
-        assert_eq!((found.branches, found.remotes, found.tags), (vec!["main".to_string()], vec!["origin/main".to_string()], vec!["v1".to_string()]));
+        let found =
+            parse_containing("refs/heads/main\nrefs/remotes/origin/main\nrefs/remotes/origin/HEAD\nrefs/tags/v1\n\n");
+        assert_eq!(
+            (found.branches, found.remotes, found.tags),
+            (vec!["main".to_string()], vec!["origin/main".to_string()], vec!["v1".to_string()])
+        );
     }
 }

@@ -8,9 +8,15 @@ pub enum Inline {
     Emphasis(Vec<Inline>),
     Strike(Vec<Inline>),
     /// `href` is as GitHub wrote it; [`super::safe_href`] says whether and where it may be opened.
-    Link { href: String, children: Vec<Inline> },
+    Link {
+        href: String,
+        children: Vec<Inline>,
+    },
     /// Never loaded here: the window shows `alt` and offers `src` as a link.
-    Image { src: String, alt: String },
+    Image {
+        src: String,
+        alt: String,
+    },
     LineBreak,
 }
 
@@ -45,14 +51,27 @@ pub struct Item {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Block {
     Paragraph(Vec<Inline>),
-    Heading { level: u8, inlines: Vec<Inline> },
-    Code { lang: String, text: String },
+    Heading {
+        level: u8,
+        inlines: Vec<Inline>,
+    },
+    Code {
+        lang: String,
+        text: String,
+    },
     Quote(Vec<Block>),
     /// `start` is the first number of a numbered list, `None` for bullets.
-    List { start: Option<u32>, items: Vec<Item> },
+    List {
+        start: Option<u32>,
+        items: Vec<Item>,
+    },
     Rule,
     Table(Table),
-    Details { summary: Vec<Inline>, open: bool, blocks: Vec<Block> },
+    Details {
+        summary: Vec<Inline>,
+        open: bool,
+        blocks: Vec<Block>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

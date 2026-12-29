@@ -10,12 +10,12 @@ use gtk::{gdk, gio, glib};
 
 use super::row_view::{DOT_WIDTH, InboxRow, REASON_WIDTH, TYPE_WIDTH};
 use super::rows::{Entry, Order, Sort};
-use crate::pulls::look::{REPO_WIDTH, UPDATED_WIDTH};
-use crate::pulls::row_view::text;
+use crate::i18n::{n_, tr};
 use crate::lock::{self, Views};
 use crate::menu;
+use crate::pulls::look::{REPO_WIDTH, UPDATED_WIDTH};
+use crate::pulls::row_view::text;
 use crate::splice::splice_store;
-use crate::i18n::{n_, tr};
 
 /// What the table asks the window to do.
 #[derive(Clone)]
@@ -130,10 +130,34 @@ fn actions(list: &gtk::ListView, callbacks: &Callbacks, target: &Rc<RefCell<Opti
         });
         group.add_action(&action);
     };
-    add("open", Box::new({ let f = callbacks.open.clone(); move |item| f(item) }));
-    add("done", Box::new({ let f = callbacks.done.clone(); move |item| f(item) }));
-    add("mute", Box::new({ let f = callbacks.mute.clone(); move |item| f(item) }));
-    add("only-repo", Box::new({ let f = callbacks.only_repo.clone(); move |item| f(&item.repo) }));
+    add(
+        "open",
+        Box::new({
+            let f = callbacks.open.clone();
+            move |item| f(item)
+        }),
+    );
+    add(
+        "done",
+        Box::new({
+            let f = callbacks.done.clone();
+            move |item| f(item)
+        }),
+    );
+    add(
+        "mute",
+        Box::new({
+            let f = callbacks.mute.clone();
+            move |item| f(item)
+        }),
+    );
+    add(
+        "only-repo",
+        Box::new({
+            let f = callbacks.only_repo.clone();
+            move |item| f(&item.repo)
+        }),
+    );
     let board = list.clone();
     add("copy-link", Box::new(move |item| board.clipboard().set_text(&item.web_url)));
     list.insert_action_group("thread", Some(&group));
@@ -158,7 +182,9 @@ impl InboxTable {
                 left.connect_pressed({
                     let (row, toggle) = (row.downgrade(), callbacks.toggle_group.clone());
                     move |_, presses, _, _| {
-                        if presses == 1 && let Some(Entry::Heading { title, .. }) = row.upgrade().and_then(|row| row.entry()) {
+                        if presses == 1
+                            && let Some(Entry::Heading { title, .. }) = row.upgrade().and_then(|row| row.entry())
+                        {
                             toggle(&title);
                         }
                     }
@@ -168,7 +194,9 @@ impl InboxTable {
                 right.connect_pressed({
                     let (row, target) = (row.downgrade(), target.clone());
                     move |_, _, x, y| {
-                        if let Some(row) = row.upgrade() && let Some(Entry::Thread { item, .. }) = row.entry() {
+                        if let Some(row) = row.upgrade()
+                            && let Some(Entry::Thread { item, .. }) = row.entry()
+                        {
                             popup(&row, &item, &target, x, y);
                         }
                     }
@@ -181,7 +209,11 @@ impl InboxTable {
             let locked = locked.clone();
             move |_, item| {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
-                let (Some(row), Some(object)) = (item.child().and_downcast::<InboxRow>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
+                let (Some(row), Some(object)) =
+                    (item.child().and_downcast::<InboxRow>(), item.item().and_downcast::<glib::BoxedAnyObject>())
+                else {
+                    return;
+                };
                 let entry = object.borrow::<Entry>().clone();
                 item.set_selectable(matches!(entry, Entry::Thread { .. }));
                 item.set_activatable(matches!(entry, Entry::Thread { .. }));
@@ -190,7 +222,12 @@ impl InboxTable {
             }
         });
         // A press on a line, or Return on it, locks it: the inspector shows that thread.
-        let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).css_classes(["pull-list"]).build();
+        let list = gtk::ListView::builder()
+            .model(&selection)
+            .factory(&factory)
+            .single_click_activate(true)
+            .css_classes(["pull-list"])
+            .build();
         let thread_at = {
             let shown = shown.clone();
             move |position: u32| match shown.borrow().get(position as usize) {
@@ -203,14 +240,19 @@ impl InboxTable {
             let (list, target) = (list.downgrade(), target.clone());
             move || {
                 let Some(list) = list.upgrade() else { return };
-                let Some(row) = menu::selected_row(&list).and_then(|wrapper| wrapper.first_child()).and_downcast::<InboxRow>() else { return };
+                let Some(row) =
+                    menu::selected_row(&list).and_then(|wrapper| wrapper.first_child()).and_downcast::<InboxRow>()
+                else {
+                    return;
+                };
                 if let Some(Entry::Thread { item, .. }) = row.entry() {
                     popup(&row, &item, &target, 120.0, f64::from(row.height()));
                 }
             }
         });
         list.connect_activate({
-            let (thread_at, locked, views, changed) = (thread_at.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
+            let (thread_at, locked, views, changed) =
+                (thread_at.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
             move |_, position| {
                 let Some(item) = thread_at(position) else { return };
                 if locked.borrow().as_deref() == Some(item.id.as_str()) {
@@ -225,7 +267,9 @@ impl InboxTable {
         keys.connect_key_pressed({
             let (selection, thread_at, callbacks) = (selection.clone(), thread_at.clone(), callbacks.clone());
             move |_, key, _, state| {
-                if state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK | gdk::ModifierType::SUPER_MASK) {
+                if state.intersects(
+                    gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK | gdk::ModifierType::SUPER_MASK,
+                ) {
                     return glib::Propagation::Proceed;
                 }
                 let Some(item) = thread_at(selection.selected()) else { return glib::Propagation::Proceed };
@@ -239,7 +283,8 @@ impl InboxTable {
         });
         list.add_controller(keys);
         actions(&list, &callbacks, &target);
-        let scroll = gtk::ScrolledWindow::builder().child(&list).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build();
+        let scroll =
+            gtk::ScrolledWindow::builder().child(&list).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build();
         let (head, heads) = header(&callbacks);
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         root.append(&head);
@@ -274,7 +319,14 @@ impl InboxTable {
         };
         let kept = self.locked.borrow().clone();
         splice_store(&self.store, &mut self.shown.borrow_mut(), entries);
-        let at = |id: &Option<String>| id.as_ref().and_then(|id| self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Thread { item, .. } if item.id == *id)));
+        let at = |id: &Option<String>| {
+            id.as_ref().and_then(|id| {
+                self.shown
+                    .borrow()
+                    .iter()
+                    .position(|entry| matches!(entry, Entry::Thread { item, .. } if item.id == *id))
+            })
+        };
         self.selection.set_selected(at(&cursor).map_or(gtk::INVALID_LIST_POSITION, |at| at as u32));
         if kept.is_some() && at(&kept).is_none() {
             self.locked.replace(None);
@@ -282,8 +334,13 @@ impl InboxTable {
         }
         mark_rows(&self.views, self.locked.borrow().as_deref());
         for (sort, label) in self.heads.iter() {
-            let base = COLUMNS.iter().find(|(known, ..)| known == sort).map_or(String::new(), |(_, title, ..)| tr(title));
-            label.set_label(&if *sort == order.sort { format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }).trim().to_string() } else { base.to_string() });
+            let base =
+                COLUMNS.iter().find(|(known, ..)| known == sort).map_or(String::new(), |(_, title, ..)| tr(title));
+            label.set_label(&if *sort == order.sort {
+                format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }).trim().to_string()
+            } else {
+                base.to_string()
+            });
         }
     }
 }

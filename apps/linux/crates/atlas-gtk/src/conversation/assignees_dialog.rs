@@ -22,16 +22,30 @@ pub fn open(writes: &Writes, actions: &PullActions) {
     let search = gtk::SearchEntry::builder().placeholder_text(tr("Filter the people")).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     // Someone assigned who is beyond the first fifty is still shown, so that they can be taken off.
-    let unlisted = actions.assignees.iter().filter(|login| !actions.assignable.iter().any(|known| &known.login == *login)).map(|login| (login.clone(), String::new()));
-    let people: Vec<(String, String)> = unlisted.chain(actions.assignable.iter().map(|person| (person.login.clone(), person.name.clone()))).collect();
+    let unlisted = actions
+        .assignees
+        .iter()
+        .filter(|login| !actions.assignable.iter().any(|known| &known.login == *login))
+        .map(|login| (login.clone(), String::new()));
+    let people: Vec<(String, String)> =
+        unlisted.chain(actions.assignable.iter().map(|person| (person.login.clone(), person.name.clone()))).collect();
     let mut rows: Vec<(String, gtk::CheckButton, gtk::ListBoxRow)> = Vec::new();
     for (login, name) in &people {
-        let tick = gtk::CheckButton::builder().active(actions.assignees.contains(login)).valign(gtk::Align::Center).build();
+        let tick =
+            gtk::CheckButton::builder().active(actions.assignees.contains(login)).valign(gtk::Align::Center).build();
         let line = gtk::Box::builder().spacing(10).margin_top(6).margin_bottom(6).margin_start(8).margin_end(8).build();
         line.append(&tick);
         line.append(&gtk::Label::builder().label(login).xalign(0.0).css_classes(["convo-who"]).build());
         if !name.is_empty() {
-            line.append(&gtk::Label::builder().label(name).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["convo-dim"]).build());
+            line.append(
+                &gtk::Label::builder()
+                    .label(name)
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .ellipsize(gtk::pango::EllipsizeMode::End)
+                    .css_classes(["convo-dim"])
+                    .build(),
+            );
         }
         let row = gtk::ListBoxRow::builder().child(&line).activatable(true).build();
         let toggled = tick.clone();
@@ -40,7 +54,10 @@ pub fn open(writes: &Writes, actions: &PullActions) {
         rows.push((format!("{} {}", login.to_lowercase(), name.to_lowercase()), tick, row));
     }
     if people.is_empty() {
-        form.add(&caption(&tr_f!("{service} listed nobody this pull request can be assigned to.", service = atlas_github::hosts::service())));
+        form.add(&caption(&tr_f!(
+            "{service} listed nobody this pull request can be assigned to.",
+            service = atlas_github::hosts::service()
+        )));
     }
     let shown: Vec<(String, gtk::ListBoxRow)> = rows.iter().map(|(text, _, row)| (text.clone(), row.clone())).collect();
     search.connect_search_changed(move |entry| {
@@ -50,14 +67,28 @@ pub fn open(writes: &Writes, actions: &PullActions) {
         }
     });
     form.add(&search);
-    form.add(&gtk::ScrolledWindow::builder().child(&list).min_content_height(60).max_content_height(300).propagate_natural_height(true).hscrollbar_policy(gtk::PolicyType::Never).build());
+    form.add(
+        &gtk::ScrolledWindow::builder()
+            .child(&list)
+            .min_content_height(60)
+            .max_content_height(300)
+            .propagate_natural_height(true)
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .build(),
+    );
     form.add(&caption(n_("Someone not in the list (user names, separated by commas or spaces)")));
     let other = gtk::Entry::builder().placeholder_text("mira-k").build();
     form.add(&other);
-    let (was, logins_listed) = (actions.assignees.clone(), people.iter().map(|(login, _)| login.clone()).collect::<Vec<_>>());
+    let (was, logins_listed) =
+        (actions.assignees.clone(), people.iter().map(|(login, _)| login.clone()).collect::<Vec<_>>());
     let writes_in = writes.clone();
     form.on_accept(move |form| {
-        let mut wanted: Vec<String> = logins_listed.iter().zip(&rows).filter(|(_, (_, tick, _))| tick.is_active()).map(|(login, _)| login.clone()).collect();
+        let mut wanted: Vec<String> = logins_listed
+            .iter()
+            .zip(&rows)
+            .filter(|(_, (_, tick, _))| tick.is_active())
+            .map(|(login, _)| login.clone())
+            .collect();
         for login in logins(&other.text()) {
             let login = login.trim_start_matches('@').to_string();
             if !wanted.contains(&login) {

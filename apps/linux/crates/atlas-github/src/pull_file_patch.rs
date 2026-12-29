@@ -5,8 +5,8 @@ use atlas_core::parse_diff::{MAX_DIFF_LINES, parse_diff};
 use atlas_core::status::{ChangeStatus, FileChange};
 use serde_json::Value;
 
-use crate::json::Lenient;
 use crate::hosts::service;
+use crate::json::Lenient;
 
 /// A hundred files a page, up to this many pages. GitHub returns at most 3000 files for a pull request.
 pub const MAX_PATCH_PAGES: usize = 5;
@@ -54,7 +54,13 @@ pub fn map_pull_file_patches(body: &Value) -> Vec<PullFilePatch> {
 
 impl PullFilePatch {
     pub fn change(&self) -> FileChange {
-        FileChange { path: self.path.clone(), old_path: self.old_path.clone(), status: self.status, additions: Some(self.additions), deletions: Some(self.deletions) }
+        FileChange {
+            path: self.path.clone(),
+            old_path: self.old_path.clone(),
+            status: self.status,
+            additions: Some(self.additions),
+            deletions: Some(self.deletions),
+        }
     }
 
     /// The patch as the diff panel shows a file. Without a patch it says why there is nothing to show.
@@ -67,7 +73,9 @@ impl PullFilePatch {
                 "This file has no line changes, or it is binary.".to_string()
             } else {
                 let service = service();
-                format!("{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it.")
+                format!(
+                    "{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it."
+                )
             });
             return empty;
         };
@@ -90,21 +98,56 @@ mod tests {
 
     #[test]
     fn a_file_keeps_its_name_status_counts_and_patch() {
-        let file = one(json!({"filename": "src/a.rs", "status": "renamed", "previous_filename": "src/b.rs", "additions": 3, "deletions": 1, "patch": "@@ -1 +1 @@\n-a\n+b"}));
-        assert_eq!((file.path.as_str(), file.old_path.as_deref(), file.status, file.additions, file.deletions), ("src/a.rs", Some("src/b.rs"), ChangeStatus::R, 3, 1));
+        let file = one(
+            json!({"filename": "src/a.rs", "status": "renamed", "previous_filename": "src/b.rs", "additions": 3, "deletions": 1, "patch": "@@ -1 +1 @@\n-a\n+b"}),
+        );
+        assert_eq!(
+            (file.path.as_str(), file.old_path.as_deref(), file.status, file.additions, file.deletions),
+            ("src/a.rs", Some("src/b.rs"), ChangeStatus::R, 3, 1)
+        );
         assert_eq!(file.patch.as_deref(), Some("@@ -1 +1 @@\n-a\n+b"));
-        assert_eq!(file.change(), FileChange { path: "src/a.rs".into(), old_path: Some("src/b.rs".into()), status: ChangeStatus::R, additions: Some(3), deletions: Some(1) });
+        assert_eq!(
+            file.change(),
+            FileChange {
+                path: "src/a.rs".into(),
+                old_path: Some("src/b.rs".into()),
+                status: ChangeStatus::R,
+                additions: Some(3),
+                deletions: Some(1)
+            }
+        );
     }
 
     #[test]
     fn the_words_of_the_status_are_the_ones_the_detail_uses() {
         let status = |word: &str| one(json!({"filename": "f", "status": word})).status;
-        assert_eq!((status("added"), status("removed"), status("renamed"), status("copied"), status("changed"), status("modified"), status("")), (ChangeStatus::A, ChangeStatus::D, ChangeStatus::R, ChangeStatus::C, ChangeStatus::T, ChangeStatus::M, ChangeStatus::M));
+        assert_eq!(
+            (
+                status("added"),
+                status("removed"),
+                status("renamed"),
+                status("copied"),
+                status("changed"),
+                status("modified"),
+                status("")
+            ),
+            (
+                ChangeStatus::A,
+                ChangeStatus::D,
+                ChangeStatus::R,
+                ChangeStatus::C,
+                ChangeStatus::T,
+                ChangeStatus::M,
+                ChangeStatus::M
+            )
+        );
     }
 
     #[test]
     fn what_is_not_a_file_with_a_name_is_left_out_and_odd_counts_read_as_zero() {
-        let files = map_pull_file_patches(&json!([{"status": "added"}, null, 4, {"filename": "ok", "additions": -5, "deletions": "x"}]));
+        let files = map_pull_file_patches(
+            &json!([{"status": "added"}, null, 4, {"filename": "ok", "additions": -5, "deletions": "x"}]),
+        );
         assert_eq!(files.len(), 1);
         assert_eq!((files[0].additions, files[0].deletions, files[0].patch.clone()), (0, 0, None));
         assert!(map_pull_file_patches(&json!({"message": "Not Found"})).is_empty());
@@ -112,7 +155,9 @@ mod tests {
 
     #[test]
     fn a_patch_is_read_as_hunks_with_the_counts_github_gave() {
-        let file = one(json!({"filename": "c.ts", "status": "modified", "additions": 2, "deletions": 1, "patch": "@@ -3,3 +3,4 @@ export const config = {\n   port: 8080,\n-  a: 1,\n+  window: 60_000,\n+  b: 2,\n }"}));
+        let file = one(
+            json!({"filename": "c.ts", "status": "modified", "additions": 2, "deletions": 1, "patch": "@@ -3,3 +3,4 @@ export const config = {\n   port: 8080,\n-  a: 1,\n+  window: 60_000,\n+  b: 2,\n }"}),
+        );
         let diff = file.diff();
         assert_eq!((diff.additions, diff.deletions, diff.hunks.len(), diff.note), (2, 1, 1, None));
         assert_eq!(diff.hunks[0].header, "@@ -3,3 +3,4 @@");
@@ -125,8 +170,16 @@ mod tests {
         let binary = one(json!({"filename": "logo.png", "status": "modified", "additions": 0, "deletions": 0})).diff();
         assert!(binary.hunks.is_empty());
         assert_eq!(binary.note.as_deref(), Some("This file has no line changes, or it is binary."));
-        let large = one(json!({"filename": "big.json", "status": "modified", "additions": 9000, "deletions": 4, "patch": ""})).diff();
+        let large =
+            one(json!({"filename": "big.json", "status": "modified", "additions": 9000, "deletions": 4, "patch": ""}))
+                .diff();
         assert_eq!((large.additions, large.deletions), (9000, 4));
-        assert!(large.note.as_deref().unwrap().starts_with("GitHub does not send the diff of this file, because it is too large."));
+        assert!(
+            large
+                .note
+                .as_deref()
+                .unwrap()
+                .starts_with("GitHub does not send the diff of this file, because it is too large.")
+        );
     }
 }

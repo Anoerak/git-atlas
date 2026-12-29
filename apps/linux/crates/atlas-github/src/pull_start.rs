@@ -4,7 +4,12 @@
 use crate::repo_names::{RemoteRef, parse_remote_url};
 
 /// The places a template of the description may be, in the order GitHub looks.
-pub const TEMPLATE_PATHS: [&str; 4] = [".github/pull_request_template.md", ".github/PULL_REQUEST_TEMPLATE.md", "docs/pull_request_template.md", "pull_request_template.md"];
+pub const TEMPLATE_PATHS: [&str; 4] = [
+    ".github/pull_request_template.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "docs/pull_request_template.md",
+    "pull_request_template.md",
+];
 
 /// A template is read up to this many bytes; a longer one is not a template.
 pub const MAX_TEMPLATE: u64 = 65_536;
@@ -13,20 +18,38 @@ pub const MAX_TEMPLATE: u64 = 65_536;
 /// `remotes` are (name, address) pairs; a remote on another host or with an address that is a path is left out.
 pub fn target_remote(remotes: &[(String, String)], tracked: Option<&str>, host: &str) -> Option<(String, RemoteRef)> {
     let host = host.trim().to_lowercase();
-    let on_host: Vec<(&str, RemoteRef)> = remotes.iter().filter_map(|(name, url)| parse_remote_url(url).filter(|remote| remote.host == host).map(|remote| (name.as_str(), remote))).collect();
+    let on_host: Vec<(&str, RemoteRef)> = remotes
+        .iter()
+        .filter_map(|(name, url)| {
+            parse_remote_url(url).filter(|remote| remote.host == host).map(|remote| (name.as_str(), remote))
+        })
+        .collect();
     let named = |wanted: &str| on_host.iter().find(|(name, _)| *name == wanted);
-    tracked.and_then(named).or_else(|| named("origin")).or_else(|| on_host.first()).map(|(name, remote)| (name.to_string(), remote.clone()))
+    tracked
+        .and_then(named)
+        .or_else(|| named("origin"))
+        .or_else(|| on_host.first())
+        .map(|(name, remote)| (name.to_string(), remote.clone()))
 }
 
 /// The branch as `remote` knows it: a branch that tracks `origin/other` goes up as `other`; one that tracks nothing, or a branch of
 /// another remote, goes up under its own name.
 pub fn head_on_remote(branch: &str, tracked: Option<&str>, remote: &str) -> String {
-    tracked.and_then(|upstream| upstream.strip_prefix(remote)).and_then(|rest| rest.strip_prefix('/')).filter(|name| !name.is_empty()).unwrap_or(branch).to_string()
+    tracked
+        .and_then(|upstream| upstream.strip_prefix(remote))
+        .and_then(|rest| rest.strip_prefix('/'))
+        .filter(|name| !name.is_empty())
+        .unwrap_or(branch)
+        .to_string()
 }
 
 /// The bases to offer, the default branch first and the others by name. The branch itself and `HEAD` are not among them.
 pub fn base_choices(default: &str, remote_branches: &[String], head: &str) -> Vec<String> {
-    let mut others: Vec<String> = remote_branches.iter().filter(|name| name.as_str() != head && name.as_str() != "HEAD" && name.as_str() != default && !name.is_empty()).cloned().collect();
+    let mut others: Vec<String> = remote_branches
+        .iter()
+        .filter(|name| name.as_str() != head && name.as_str() != "HEAD" && name.as_str() != default && !name.is_empty())
+        .cloned()
+        .collect();
     others.sort();
     others.dedup();
     let mut out = Vec::with_capacity(others.len() + 1);
@@ -61,7 +84,8 @@ pub fn default_body(template: Option<&str>, commit_body: &str, commits: usize) -
 /// Splits `labels` typed as one text (commas, lines) into names, once each.
 pub fn typed_names(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for name in text.split([',', '\n']).map(|part| part.trim().trim_start_matches('@')).filter(|part| !part.is_empty()) {
+    for name in text.split([',', '\n']).map(|part| part.trim().trim_start_matches('@')).filter(|part| !part.is_empty())
+    {
         if !out.iter().any(|known| known == name) {
             out.push(name.to_string());
         }
@@ -82,7 +106,13 @@ pub fn partial_note(refused: &[(&str, String)]) -> Option<String> {
         let all: Vec<&str> = refused.iter().map(|(name, _)| *name).collect();
         return Some(format!("the {} could not be set: {}", names(&all), first.1));
     }
-    Some(refused.iter().map(|(name, message)| format!("the {name} could not be set: {message}")).collect::<Vec<_>>().join("; "))
+    Some(
+        refused
+            .iter()
+            .map(|(name, message)| format!("the {name} could not be set: {message}"))
+            .collect::<Vec<_>>()
+            .join("; "),
+    )
 }
 
 #[cfg(test)]
@@ -92,11 +122,17 @@ mod tests {
     #[test]
     fn what_was_refused_after_the_pull_request_is_said_in_one_breath() {
         assert_eq!(partial_note(&[]), None);
-        assert_eq!(partial_note(&[("labels", "Not Found (404)".into())]).as_deref(), Some("the labels could not be set: Not Found (404)"));
+        assert_eq!(
+            partial_note(&[("labels", "Not Found (404)".into())]).as_deref(),
+            Some("the labels could not be set: Not Found (404)")
+        );
         let same = [("labels", "No.".to_string()), ("assignees", "No.".to_string()), ("milestone", "No.".to_string())];
         assert_eq!(partial_note(&same).as_deref(), Some("the labels, assignees and milestone could not be set: No."));
         let two = [("labels", "A".to_string()), ("milestone", "B".to_string())];
-        assert_eq!(partial_note(&two).as_deref(), Some("the labels could not be set: A; the milestone could not be set: B"));
+        assert_eq!(
+            partial_note(&two).as_deref(),
+            Some("the labels could not be set: A; the milestone could not be set: B")
+        );
     }
 
     fn remotes(items: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -105,12 +141,24 @@ mod tests {
 
     #[test]
     fn the_remote_is_the_one_the_branch_tracks_then_origin_then_the_first_on_the_host() {
-        let all = remotes(&[("fork", "git@github.com:me/app.git"), ("origin", "https://github.com/acme/app"), ("backup", "https://gitlab.com/acme/app"), ("path", "/srv/git/app.git")]);
-        assert_eq!(target_remote(&all, Some("fork"), "github.com").map(|found| (found.0, found.1.slug())), Some(("fork".into(), "me/app".into())));
-        assert_eq!(target_remote(&all, None, "github.com").map(|found| (found.0, found.1.slug())), Some(("origin".into(), "acme/app".into())));
+        let all = remotes(&[
+            ("fork", "git@github.com:me/app.git"),
+            ("origin", "https://github.com/acme/app"),
+            ("backup", "https://gitlab.com/acme/app"),
+            ("path", "/srv/git/app.git"),
+        ]);
+        assert_eq!(
+            target_remote(&all, Some("fork"), "github.com").map(|found| (found.0, found.1.slug())),
+            Some(("fork".into(), "me/app".into()))
+        );
+        assert_eq!(
+            target_remote(&all, None, "github.com").map(|found| (found.0, found.1.slug())),
+            Some(("origin".into(), "acme/app".into()))
+        );
         // A tracked remote on another host is not taken.
         assert_eq!(target_remote(&all, Some("backup"), "github.com").map(|found| found.0), Some("origin".into()));
-        let no_origin = remotes(&[("up", "https://github.com/acme/app.git"), ("fork", "https://github.com/me/app.git")]);
+        let no_origin =
+            remotes(&[("up", "https://github.com/acme/app.git"), ("fork", "https://github.com/me/app.git")]);
         assert_eq!(target_remote(&no_origin, None, "GitHub.com").map(|found| found.0), Some("up".into()));
         assert_eq!(target_remote(&all, None, "example.org"), None);
         assert_eq!(target_remote(&[], None, "github.com"), None);
@@ -129,7 +177,8 @@ mod tests {
 
     #[test]
     fn the_default_base_comes_first_and_the_branch_itself_never() {
-        let found: Vec<String> = ["release/1", "main", "feature/x", "HEAD", "dev", "dev", ""].iter().map(|name| name.to_string()).collect();
+        let found: Vec<String> =
+            ["release/1", "main", "feature/x", "HEAD", "dev", "dev", ""].iter().map(|name| name.to_string()).collect();
         assert_eq!(base_choices("main", &found, "feature/x"), ["main", "dev", "release/1"]);
         assert_eq!(base_choices("", &found, "feature/x"), ["dev", "main", "release/1"]);
         assert_eq!(base_choices("feature/x", &found, "feature/x"), ["dev", "main", "release/1"]);

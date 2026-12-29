@@ -3,17 +3,17 @@
 use std::thread;
 
 use crate::avatar_key::avatar_key;
+use crate::fetch_time::read_fetched_at;
 use crate::git::Git;
 use crate::git_error::GitError;
 use crate::graph_filter::GraphFilter;
 use crate::graph_model::{GraphData, WipSummary};
 use crate::graph_rows::{RowsInput, build_graph_rows};
 use crate::log_args::build_log_args;
+use crate::numstat::{parse_numstat, with_stats};
+use crate::operation::{OperationKind, read_operation};
 use crate::parse_log::parse_log;
 use crate::read_refs::{RefsData, read_refs};
-use crate::numstat::{parse_numstat, with_stats};
-use crate::fetch_time::read_fetched_at;
-use crate::operation::{OperationKind, read_operation};
 use crate::rebase_progress::read_rebase_progress;
 use crate::status::{ParsedStatus, read_parsed_status};
 
@@ -68,7 +68,15 @@ fn read_parts(git: &Git, filter: &GraphFilter, limit: usize, stats: bool) -> Res
         let unstaged = scope.spawn(|| if stats { Some(git.run(&UNSTAGED_STATS)) } else { None });
         let operation = scope.spawn(|| read_operation(git));
         let fetched_at = scope.spawn(|| read_fetched_at(git));
-        (finish(log.join()), finish(refs.join()), finish(status.join()), finish(staged.join()), finish(unstaged.join()), finish(operation.join()), finish(fetched_at.join()))
+        (
+            finish(log.join()),
+            finish(refs.join()),
+            finish(status.join()),
+            finish(staged.join()),
+            finish(unstaged.join()),
+            finish(operation.join()),
+            finish(fetched_at.join()),
+        )
     });
     // An unborn branch has no commits, which git reports as an error.
     let all = parse_log(&log.unwrap_or_default());

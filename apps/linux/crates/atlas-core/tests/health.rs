@@ -5,7 +5,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use atlas_core::health_actions::{delete_branches, delete_question, deletion_blocked};
-use atlas_core::health_model::{DeleteItem, HealthBranch, HealthData, HealthFilter, HealthKind, HealthView, count_filters, ticked_branches, visible_branches};
+use atlas_core::health_model::{
+    DeleteItem, HealthBranch, HealthData, HealthFilter, HealthKind, HealthView, count_filters, ticked_branches,
+    visible_branches,
+};
 use atlas_core::health_parse::protected_reason;
 use atlas_core::health_read::read_health;
 use support::Repo;
@@ -17,7 +20,9 @@ fn branch_on_main(repo: &Repo, name: &str, file: &str, date: Option<&str>) {
     repo.write(file, &format!("{name}\n"));
     repo.sh(&["add", "-A"]);
     match date {
-        Some(date) => repo.attempt_with(&["commit", "-q", "-m", name], &[("GIT_AUTHOR_DATE", date), ("GIT_COMMITTER_DATE", date)]),
+        Some(date) => {
+            repo.attempt_with(&["commit", "-q", "-m", name], &[("GIT_AUTHOR_DATE", date), ("GIT_COMMITTER_DATE", date)])
+        }
         None => drop(repo.sh(&["commit", "-q", "-m", name])),
     }
     repo.sh(&["checkout", "-q", "main"]);
@@ -119,15 +124,25 @@ fn filters_count_and_order_the_rows() {
     assert!(shown.iter().all(|branch| branch.kind == HealthKind::Branch));
     assert_eq!(shown[0].name, "old/stale", "the oldest activity leads");
     let protected: Vec<&str> = shown.iter().rev().take(2).map(|branch| branch.name.as_str()).collect();
-    assert!(protected.contains(&"main") && protected.contains(&"release/1.0"), "the branches that cannot go are last: {protected:?}");
+    assert!(
+        protected.contains(&"main") && protected.contains(&"release/1.0"),
+        "the branches that cannot go are last: {protected:?}"
+    );
     let merged = visible_branches(&data.branches, &HealthView { filter: HealthFilter::Merged, ..view.clone() });
     assert!(merged.iter().all(|branch| branch.merged));
     let found = visible_branches(&data.branches, &HealthView { query: "  OPEN ".into(), ..view.clone() });
     assert_eq!(found.iter().map(|branch| branch.name.as_str()).collect::<Vec<_>>(), ["feature/open"]);
     // A tick on a row the filter hides, or on a branch that is protected, does not delete it.
-    let ticked: HashSet<String> = ["refs/heads/old/stale", "refs/heads/main", "refs/heads/feature/open"].map(String::from).into();
+    let ticked: HashSet<String> =
+        ["refs/heads/old/stale", "refs/heads/main", "refs/heads/feature/open"].map(String::from).into();
     let only_stale = HealthView { filter: HealthFilter::Stale, ..view };
-    assert_eq!(ticked_branches(&data.branches, &only_stale, &ticked).iter().map(|branch| branch.name.as_str()).collect::<Vec<_>>(), ["old/stale"]);
+    assert_eq!(
+        ticked_branches(&data.branches, &only_stale, &ticked)
+            .iter()
+            .map(|branch| branch.name.as_str())
+            .collect::<Vec<_>>(),
+        ["old/stale"]
+    );
 }
 
 #[test]
@@ -148,7 +163,11 @@ fn local_branches_go_and_the_message_says_how_to_bring_back_an_unmerged_one() {
     let items = [item(&data, "feature/done"), item(&data, "feature/local")];
     let result = delete_branches(&repo.git(), &items);
     assert!(result.ok() && result.deleted.len() == 2);
-    assert!(result.message.starts_with("Deleted 2 branches. To bring one back: feature/local was at "), "{}", result.message);
+    assert!(
+        result.message.starts_with("Deleted 2 branches. To bring one back: feature/local was at "),
+        "{}",
+        result.message
+    );
     assert!(repo.sh(&["branch", "--list", "feature/done", "feature/local"]).is_empty());
 }
 
@@ -164,7 +183,11 @@ fn a_branch_that_moved_since_the_list_was_read_is_kept() {
     assert!(!result.ok());
     assert_eq!(result.deleted.iter().map(|item| item.name.as_str()).collect::<Vec<_>>(), ["feature/done"]);
     assert_eq!(result.skipped, ["feature/open: it has new commits since the list was read"]);
-    assert!(result.message.starts_with("Deleted 1 of 2. feature/open: it has new commits since the list was read."), "{}", result.message);
+    assert!(
+        result.message.starts_with("Deleted 1 of 2. feature/open: it has new commits since the list was read."),
+        "{}",
+        result.message
+    );
     assert_eq!(repo.sh(&["branch", "--list", "feature/open"]).lines().count(), 1);
 }
 
@@ -197,9 +220,16 @@ fn the_first_failed_remote_ends_the_run_but_local_branches_still_go() {
     repo.sh(&["push", "-q", "-u", "origin", "feature/other"]);
     let data = read(&repo);
     repo.sh(&["remote", "set-url", "origin", "/nonexistent/path.git"]);
-    let result = delete_branches(&repo.git(), &[item(&data, "origin/feature/open"), item(&data, "origin/feature/other"), item(&data, "feature/done")]);
+    let result = delete_branches(
+        &repo.git(),
+        &[item(&data, "origin/feature/open"), item(&data, "origin/feature/other"), item(&data, "feature/done")],
+    );
     assert_eq!(result.deleted.iter().map(|item| item.name.as_str()).collect::<Vec<_>>(), ["feature/done"]);
-    assert!(result.skipped.len() == 1 && result.skipped[0].starts_with("origin/feature/open: "), "the run ended at the first remote: {:?}", result.skipped);
+    assert!(
+        result.skipped.len() == 1 && result.skipped[0].starts_with("origin/feature/open: "),
+        "the run ended at the first remote: {:?}",
+        result.skipped
+    );
 }
 
 #[test]
@@ -252,9 +282,14 @@ fn protection_matches_the_extension() {
     ];
     for (name, current, worktree, base) in cases {
         let base_json = base.map_or("null".to_string(), |base| format!("\"{base}\""));
-        let args = format!("[{{\"name\":\"{name}\",\"current\":{current},\"otherWorktree\":{worktree},\"baseName\":{base_json}}}]");
-        let Some(theirs) = call_core("core/health/protect.ts", "protectedReason", &args) else { return eprintln!("skipped: needs node and apps/vscode") };
-        let ours = protected_reason(name, current, worktree, base).map_or("null".to_string(), |reason| format!("\"{reason}\""));
+        let args = format!(
+            "[{{\"name\":\"{name}\",\"current\":{current},\"otherWorktree\":{worktree},\"baseName\":{base_json}}}]"
+        );
+        let Some(theirs) = call_core("core/health/protect.ts", "protectedReason", &args) else {
+            return eprintln!("skipped: needs node and apps/vscode");
+        };
+        let ours = protected_reason(name, current, worktree, base)
+            .map_or("null".to_string(), |reason| format!("\"{reason}\""));
         assert_eq!(ours, theirs, "{name}");
     }
 }
@@ -265,12 +300,29 @@ fn json_string(text: &str) -> String {
 
 #[test]
 fn the_delete_question_matches_the_extension() {
-    let item = |name: &str, hash: &str, remote: Option<&str>, unmerged| DeleteItem { name: name.into(), hash: hash.into(), remote: remote.map(String::from), unmerged };
+    let item = |name: &str, hash: &str, remote: Option<&str>, unmerged| DeleteItem {
+        name: name.into(),
+        hash: hash.into(),
+        remote: remote.map(String::from),
+        unmerged,
+    };
     let sets: Vec<(Vec<DeleteItem>, Option<&str>)> = vec![
         (vec![item("a", "1", None, false)], Some("origin/main")),
         (vec![item("a", "1", None, true), item("b", "2", None, false)], None),
         (vec![item("origin/a", "1", Some("origin"), true)], Some("origin/main")),
-        ((1..=10).map(|n| item(&format!("origin/b{n}"), &n.to_string(), Some(if n < 4 { "origin" } else { "upstream" }), n % 2 == 0)).collect(), Some("main")),
+        (
+            (1..=10)
+                .map(|n| {
+                    item(
+                        &format!("origin/b{n}"),
+                        &n.to_string(),
+                        Some(if n < 4 { "origin" } else { "upstream" }),
+                        n % 2 == 0,
+                    )
+                })
+                .collect(),
+            Some("main"),
+        ),
         ((1..=12).map(|n| item(&format!("local{n}"), &n.to_string(), None, true)).collect(), Some("main")),
     ];
     for (items, base) in sets {
@@ -287,9 +339,16 @@ fn the_delete_question_matches_the_extension() {
             })
             .collect();
         let args = format!("[[{}],{}]", json.join(","), base.map_or("null".to_string(), json_string));
-        let Some(theirs) = call_core("core/health/confirm.ts", "deletePrompt", &args) else { return eprintln!("skipped: needs node and apps/vscode") };
+        let Some(theirs) = call_core("core/health/confirm.ts", "deletePrompt", &args) else {
+            return eprintln!("skipped: needs node and apps/vscode");
+        };
         let ours = delete_question(&items, base);
-        let expected = format!("{{\"message\":{},\"detail\":{},\"label\":{}}}", json_string(&ours.heading), json_string(&ours.detail), json_string(ours.verb));
+        let expected = format!(
+            "{{\"message\":{},\"detail\":{},\"label\":{}}}",
+            json_string(&ours.heading),
+            json_string(&ours.detail),
+            json_string(ours.verb)
+        );
         let (a, b): (flat_json::Json, flat_json::Json) = (flat_json::parse(&expected), flat_json::parse(&theirs));
         assert_eq!(a, b, "ours: {expected}\ntheirs: {theirs}");
     }

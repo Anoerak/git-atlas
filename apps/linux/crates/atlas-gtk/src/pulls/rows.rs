@@ -54,7 +54,10 @@ fn review_rank(pr: &PullRequest) -> usize {
 }
 
 fn checks_rank(pr: &PullRequest) -> usize {
-    [ChecksState::Success, ChecksState::Failure, ChecksState::Pending, ChecksState::None].iter().position(|state| *state == pr.checks).unwrap_or(0)
+    [ChecksState::Success, ChecksState::Failure, ChecksState::Pending, ChecksState::None]
+        .iter()
+        .position(|state| *state == pr.checks)
+        .unwrap_or(0)
 }
 
 fn compare(left: &PullRequest, right: &PullRequest, labels: &HashMap<String, String>, sort: Sort) -> Ordering {
@@ -72,7 +75,12 @@ fn compare(left: &PullRequest, right: &PullRequest, labels: &HashMap<String, Str
 
 /// A collapsed group keeps its heading and loses its pull requests. The sort is stable and ties keep the order the groups came in, which
 /// is newest first.
-pub fn flatten(groups: &[TableGroup], collapsed: &HashSet<String>, labels: &HashMap<String, String>, order: Order) -> Vec<Entry> {
+pub fn flatten(
+    groups: &[TableGroup],
+    collapsed: &HashSet<String>,
+    labels: &HashMap<String, String>,
+    order: Order,
+) -> Vec<Entry> {
     let mut entries = Vec::new();
     for group in groups {
         let folded = collapsed.contains(&group.title);
@@ -127,12 +135,18 @@ mod tests {
     }
 
     fn numbers(entries: &[Entry]) -> Vec<i64> {
-        entries.iter().filter_map(|entry| if let Entry::Pull { pr, .. } = entry { Some(pr.number) } else { None }).collect()
+        entries
+            .iter()
+            .filter_map(|entry| if let Entry::Pull { pr, .. } = entry { Some(pr.number) } else { None })
+            .collect()
     }
 
     #[test]
     fn a_heading_comes_first_and_a_collapsed_group_keeps_only_it() {
-        let groups = [group("A", vec![pr(1, "x/y", "2026-12-01T00:00:00Z")]), group("B", vec![pr(2, "x/y", "2026-12-01T00:00:00Z")])];
+        let groups = [
+            group("A", vec![pr(1, "x/y", "2026-12-01T00:00:00Z")]),
+            group("B", vec![pr(2, "x/y", "2026-12-01T00:00:00Z")]),
+        ];
         let labels = HashMap::from([("x/y".to_string(), "y".to_string())]);
         let open = flatten(&groups, &HashSet::new(), &labels, Order::default());
         assert_eq!(open.len(), 4);
@@ -147,7 +161,12 @@ mod tests {
     #[test]
     fn the_same_pull_request_in_two_groups_is_two_different_lines() {
         let one = pr(1, "x/y", "2026-12-01T00:00:00Z");
-        let lines = flatten(&[group("A", vec![one.clone()]), group("B", vec![one])], &HashSet::new(), &HashMap::new(), Order::default());
+        let lines = flatten(
+            &[group("A", vec![one.clone()]), group("B", vec![one])],
+            &HashSet::new(),
+            &HashMap::new(),
+            Order::default(),
+        );
         assert_ne!(lines[1], lines[3]);
     }
 
@@ -159,7 +178,11 @@ mod tests {
         approved.review = ReviewState::Approved;
         let plain = pr(2, "c/web", "2026-12-02T00:00:00Z");
         let groups = [group("G", vec![red, approved, plain])];
-        let labels = HashMap::from([("b/api".to_string(), "api".to_string()), ("a/ui".to_string(), "ui".to_string()), ("c/web".to_string(), "web".to_string())]);
+        let labels = HashMap::from([
+            ("b/api".to_string(), "api".to_string()),
+            ("a/ui".to_string(), "ui".to_string()),
+            ("c/web".to_string(), "web".to_string()),
+        ]);
         let by = |sort, ascending| numbers(&flatten(&groups, &HashSet::new(), &labels, Order { sort, ascending }));
         assert_eq!(by(Sort::Updated, false), [3, 2, 1]);
         assert_eq!(by(Sort::Updated, true), [1, 2, 3]);

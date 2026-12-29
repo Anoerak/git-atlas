@@ -8,17 +8,17 @@ use atlas_core::commit::short_hash;
 use atlas_core::focus::BranchFocus;
 use atlas_core::person::{avatar_color, short_name};
 use atlas_core::{GraphRow, WipSummary};
+use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use gtk::glib;
 
 use super::lane_cell::LaneCell;
-use crate::i18n::{tr, tr_nf};
-use crate::avatars::Avatar;
-use crate::icons;
-use crate::status_line::changes_label;
 use super::{AUTHOR_WIDTH, AVATAR_SIZE, DATE_WIDTH, Entry, HASH_WIDTH, Handler, ROW_HEIGHT, RunItem, SepItem};
 use crate::age::age_text;
+use crate::avatars::Avatar;
+use crate::i18n::{tr, tr_nf};
+use crate::icons;
+use crate::status_line::changes_label;
 use crate::theme::graph_colors::LANES;
 
 mod imp {
@@ -78,14 +78,32 @@ mod imp {
             let hash = text(HASH_WIDTH, "", &["dim-label", "monospace", "graph-hash"]);
             let date = text(DATE_WIDTH, "", &["dim-label", "graph-date"]);
             date.set_xalign(1.0);
-            let columns = vec![lane.clone().upcast::<gtk::Widget>(), middle.clone().upcast(), avatar.widget().clone().upcast(), author.clone().upcast(), hash.clone().upcast(), date.clone().upcast()];
+            let columns = vec![
+                lane.clone().upcast::<gtk::Widget>(),
+                middle.clone().upcast(),
+                avatar.widget().clone().upcast(),
+                author.clone().upcast(),
+                hash.clone().upcast(),
+                date.clone().upcast(),
+            ];
             for child in &columns {
                 row.append(child);
             }
-            let more = gtk::Button::builder().label(tr("Show more commits")).halign(gtk::Align::Center).hexpand(true).visible(false).build();
+            let more = gtk::Button::builder()
+                .label(tr("Show more commits"))
+                .halign(gtk::Align::Center)
+                .hexpand(true)
+                .visible(false)
+                .build();
             more.add_css_class("flat");
             row.append(&more);
-            let run = gtk::Box::builder().spacing(6).valign(gtk::Align::Center).halign(gtk::Align::Start).hexpand(true).visible(false).build();
+            let run = gtk::Box::builder()
+                .spacing(6)
+                .valign(gtk::Align::Center)
+                .halign(gtk::Align::Start)
+                .hexpand(true)
+                .visible(false)
+                .build();
             run.add_css_class("graph-run");
             run.append(&gtk::Image::builder().icon_name("pan-end-symbolic").pixel_size(10).build());
             let run_label = gtk::Label::new(None);
@@ -98,7 +116,13 @@ mod imp {
             row.insert_child_after(&run, Some(&lane));
             row.insert_child_after(&sep, Some(&lane));
             let _ = (self.more.set(more), self.columns.set(columns));
-            let _ = (self.run.set(run), self.run_label.set(run_label), self.sep.set(sep), self.sep_label.set(sep_label), self.sep_count.set(sep_count));
+            let _ = (
+                self.run.set(run),
+                self.run_label.set(run_label),
+                self.sep.set(sep),
+                self.sep_label.set(sep_label),
+                self.sep_count.set(sep_count),
+            );
             let _ = (
                 self.lane.set(lane),
                 self.badges.set(badges),
@@ -123,7 +147,12 @@ glib::wrapper! {
 
 // A one line label of a fixed width (0 for none) that is cut with an ellipsis instead of widening its column.
 pub(super) fn text(width: i32, label: &str, classes: &[&str]) -> gtk::Label {
-    let label = gtk::Label::builder().label(label).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).build();
+    let label = gtk::Label::builder()
+        .label(label)
+        .xalign(0.0)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .valign(gtk::Align::Center)
+        .build();
     if width > 0 {
         label.set_width_request(width);
         label.set_max_width_chars(1);
@@ -156,7 +185,14 @@ fn badge(badge: &RefBadge, lane: i32) -> gtk::Box {
     };
     let pill = gtk::Box::builder().spacing(4).valign(gtk::Align::Center).css_classes(["badge", class]).build();
     pill.append(&icons::image(icon, BADGE_ICON));
-    pill.append(&gtk::Label::builder().label(&badge.label).ellipsize(gtk::pango::EllipsizeMode::Middle).max_width_chars(24).css_classes(["monospace"]).build());
+    pill.append(
+        &gtk::Label::builder()
+            .label(&badge.label)
+            .ellipsize(gtk::pango::EllipsizeMode::Middle)
+            .max_width_chars(24)
+            .css_classes(["monospace"])
+            .build(),
+    );
     if badge.both {
         pill.append(&icons::image(icons::CLOUD, BADGE_ICON));
     }
@@ -212,7 +248,14 @@ impl RowView {
             badges.append(&changes);
         }
         if item.pinned {
-            badges.append(&gtk::Image::builder().icon_name("view-pin-symbolic").pixel_size(12).tooltip_text(tr("Pinned")).css_classes(["dim-label"]).build());
+            badges.append(
+                &gtk::Image::builder()
+                    .icon_name("view-pin-symbolic")
+                    .pixel_size(12)
+                    .tooltip_text(tr("Pinned"))
+                    .css_classes(["dim-label"])
+                    .build(),
+            );
         }
         for item in &row.badges {
             badges.append(&badge(item, row.lane.color));
@@ -233,9 +276,17 @@ impl RowView {
         avatar.set(&row.author_name, key, avatar_color(&row.avatar, &row.author_name));
         imp.is_wip.set(wip.is_some());
 
-        imp.author.get().expect("built").set_label(&if wip.is_some() { String::new() } else { short_name(&row.author_name) });
+        imp.author.get().expect("built").set_label(&if wip.is_some() {
+            String::new()
+        } else {
+            short_name(&row.author_name)
+        });
         imp.hash.get().expect("built").set_label(if wip.is_some() { "" } else { short_hash(&row.hash) });
-        let date = if wip.is_some() { "now".to_string() } else { age_text(row.author_time, now, imp.zone.get().expect("built"), false) };
+        let date = if wip.is_some() {
+            "now".to_string()
+        } else {
+            age_text(row.author_time, now, imp.zone.get().expect("built"), false)
+        };
         imp.date.get().expect("built").set_label(&date);
         imp.hash_of_row.replace(row.hash.clone());
         self.apply_focus(focus);
@@ -252,8 +303,17 @@ impl RowView {
         imp.more.get().expect("built").set_visible(false);
         imp.lane.get().expect("built").set_bare(&item.lane, item.lane_count);
         imp.run_label.get().expect("built").set_label(&tr_nf!("{count} commit", "{count} commits", item.hashes.len()));
-        imp.date.get().expect("built").set_label(&age_text(item.newest_time, now, imp.zone.get().expect("built"), false));
-        self.set_tooltip_text(Some(&tr_nf!("Show this {count} commit", "Show these {count} commits", item.hashes.len())));
+        imp.date.get().expect("built").set_label(&age_text(
+            item.newest_time,
+            now,
+            imp.zone.get().expect("built"),
+            false,
+        ));
+        self.set_tooltip_text(Some(&tr_nf!(
+            "Show this {count} commit",
+            "Show these {count} commits",
+            item.hashes.len()
+        )));
         imp.run_hashes.replace(item.hashes.clone());
         self.apply_focus(focus);
     }
@@ -287,7 +347,11 @@ impl RowView {
         let hash = imp.hash_of_row.borrow();
         let run = imp.run_hashes.borrow();
         // A run fades while none of its commits belongs to the branch in focus.
-        let faded = if run.is_empty() { !hash.is_empty() && focus.is_some_and(|focus| !focus.lights(&hash)) } else { focus.is_some_and(|focus| !run.iter().any(|each| focus.lights(each))) };
+        let faded = if run.is_empty() {
+            !hash.is_empty() && focus.is_some_and(|focus| !focus.lights(&hash))
+        } else {
+            focus.is_some_and(|focus| !run.iter().any(|each| focus.lights(each)))
+        };
         imp.lane.get().expect("built").set_focus(focus.cloned(), faded);
         let fade = if faded { 0.32 } else { 1.0 };
         for column in imp.columns.get().expect("built").iter().skip(1) {

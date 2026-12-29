@@ -76,7 +76,8 @@ pub fn read_notes(git: &Git, from: &str, to: &str) -> Result<NotesData, GitError
     }
     let max = format!("--max-count={}", NOTES_LIMIT + 1);
     let format = format!("--format={BODY_FORMAT}");
-    let output = git.run(&["log", "-z", "--no-color", "--date-order", &max, &format, &format!("{from}..{to}"), "--"])?;
+    let output =
+        git.run(&["log", "-z", "--no-color", "--date-order", &max, &format, &format!("{from}..{to}"), "--"])?;
     let mut all = parse_log_with_body(&output);
     let truncated = all.len() > NOTES_LIMIT;
     all.truncate(NOTES_LIMIT);
@@ -108,14 +109,18 @@ pub fn merge_title(commit: &CommitWithBody) -> (String, Option<u64>) {
     if let Some(rest) = subject.strip_prefix("Merge pull request #") {
         let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
         let number = rest[..end].parse::<u64>().ok();
-        let branch = rest[end..].strip_prefix(" from ").and_then(|from| from.split_once('/')).map(|(_, branch)| branch.trim());
+        let branch =
+            rest[end..].strip_prefix(" from ").and_then(|from| from.split_once('/')).map(|(_, branch)| branch.trim());
         if let (Some(number), Some(branch)) = (number, branch.filter(|branch| !branch.is_empty())) {
             let first = commit.body.lines().next().unwrap_or("").trim();
             let first = first.strip_suffix('.').unwrap_or(first);
             return (if first.is_empty() { branch.to_string() } else { first.to_string() }, Some(number));
         }
     }
-    let branch = subject.strip_prefix("Merge remote-tracking branch '").or_else(|| subject.strip_prefix("Merge branch '")).and_then(|rest| rest.split_once('\''));
+    let branch = subject
+        .strip_prefix("Merge remote-tracking branch '")
+        .or_else(|| subject.strip_prefix("Merge branch '"))
+        .and_then(|rest| rest.split_once('\''));
     match branch {
         Some((name, _)) => (name.to_string(), None),
         None => (subject.clone(), None),
@@ -138,7 +143,8 @@ fn reach(start: &str, by_hash: &HashMap<&str, &CommitWithBody>) -> HashSet<Strin
 /// A merge owns what its later parents bring in on top of its first parent. The newest merge claims a commit first, and merges that
 /// happen inside a pull request (such as main merged into the branch) are not headings of their own.
 pub fn split_by_pull_request(commits: &[CommitWithBody]) -> PullRequestSplit {
-    let by_hash: HashMap<&str, &CommitWithBody> = commits.iter().map(|commit| (commit.record.hash.as_str(), commit)).collect();
+    let by_hash: HashMap<&str, &CommitWithBody> =
+        commits.iter().map(|commit| (commit.record.hash.as_str(), commit)).collect();
     let mut claimed: HashSet<String> = HashSet::new();
     let mut groups = Vec::new();
     for merge in commits.iter().filter(|commit| is_merge(commit)) {
@@ -147,17 +153,22 @@ pub fn split_by_pull_request(commits: &[CommitWithBody]) -> PullRequestSplit {
         }
         let parents = &merge.record.parents;
         let on_main_line = reach(&parents[0], &by_hash);
-        let owned: HashSet<String> =
-            parents[1..].iter().flat_map(|parent| reach(parent, &by_hash)).filter(|hash| !on_main_line.contains(hash) && !claimed.contains(hash)).collect();
+        let owned: HashSet<String> = parents[1..]
+            .iter()
+            .flat_map(|parent| reach(parent, &by_hash))
+            .filter(|hash| !on_main_line.contains(hash) && !claimed.contains(hash))
+            .collect();
         claimed.extend(owned.iter().cloned());
         claimed.insert(merge.record.hash.clone());
-        let members: Vec<CommitWithBody> = commits.iter().filter(|commit| owned.contains(&commit.record.hash) && !is_merge(commit)).cloned().collect();
+        let members: Vec<CommitWithBody> =
+            commits.iter().filter(|commit| owned.contains(&commit.record.hash) && !is_merge(commit)).cloned().collect();
         if !members.is_empty() {
             let (title, number) = merge_title(merge);
             groups.push(PullRequestGroup { title, number, merge: merge.clone(), commits: members });
         }
     }
-    let other = commits.iter().filter(|commit| !claimed.contains(&commit.record.hash) && !is_merge(commit)).cloned().collect();
+    let other =
+        commits.iter().filter(|commit| !claimed.contains(&commit.record.hash) && !is_merge(commit)).cloned().collect();
     PullRequestSplit { groups, other }
 }
 
@@ -193,11 +204,17 @@ pub fn build_release_notes(data: &NotesData, options: &NotesOptions) -> NotesRes
             let split = split_by_pull_request(&data.commits);
             pull_requests = split.groups.len();
             for group in &split.groups {
-                let title = group.number.map_or_else(|| group.title.clone(), |number| format!("{} (#{number})", group.title));
+                let title =
+                    group.number.map_or_else(|| group.title.clone(), |number| format!("{} (#{number})", group.title));
                 out.extend(section(&title, &group.commits, options, options.author));
             }
             if !split.other.is_empty() {
-                out.extend(section(if split.groups.is_empty() { "Changes" } else { OTHER_TITLE }, &split.other, options, options.author));
+                out.extend(section(
+                    if split.groups.is_empty() { "Changes" } else { OTHER_TITLE },
+                    &split.other,
+                    options,
+                    options.author,
+                ));
             }
         }
         NotesGroup::Author => {
@@ -225,12 +242,20 @@ pub fn build_release_notes(data: &NotesData, options: &NotesOptions) -> NotesRes
     NotesResult {
         markdown: format!("{}\n", out.join("\n")),
         lines: out.len(),
-        summary: NotesSummary { commits: data.commits.len(), changes: changes.len(), pull_requests, authors: authors.len() },
+        summary: NotesSummary {
+            commits: data.commits.len(),
+            changes: changes.len(),
+            pull_requests,
+            authors: authors.len(),
+        },
     }
 }
 
 fn plural(count: usize, one: &str, many: Option<&str>) -> String {
-    format!("{count} {}", if count == 1 { one.to_string() } else { many.map_or_else(|| format!("{one}s"), str::to_string) })
+    format!(
+        "{count} {}",
+        if count == 1 { one.to_string() } else { many.map_or_else(|| format!("{one}s"), str::to_string) }
+    )
 }
 
 /// The sentences under the options of the release notes dialog.
@@ -238,12 +263,20 @@ pub fn describe_notes(summary: &NotesSummary, group: NotesGroup, truncated: bool
     let lead = format!("{} in the range.", plural(summary.commits, "commit", None));
     let by = format!("by {}", plural(summary.authors, "author", None));
     let mut lines = if group == NotesGroup::PullRequest {
-        let second = format!("{} in {} {by}.", plural(summary.changes, "change", None), plural(summary.pull_requests, "pull request", None));
+        let second = format!(
+            "{} in {} {by}.",
+            plural(summary.changes, "change", None),
+            plural(summary.pull_requests, "pull request", None)
+        );
         let heads = summary.pull_requests;
         let note = if heads == 0 {
             String::new()
         } else {
-            format!(" The {} {}.", plural(heads, "merge commit", None), if heads == 1 { "becomes a heading" } else { "become headings" })
+            format!(
+                " The {} {}.",
+                plural(heads, "merge commit", None),
+                if heads == 1 { "becomes a heading" } else { "become headings" }
+            )
         };
         vec![lead, format!("{second}{note}")]
     } else {
@@ -278,7 +311,13 @@ mod tests {
     fn range() -> NotesData {
         let commits = vec![
             commit("dddddddd", &["mmmmmmmm"], "Mira Kovac", "Direct fix", ""),
-            commit("mmmmmmmm", &["aaaaaaaa", "b2b2b2b2"], "Sam Lee", "Merge pull request #12 from lumen/feature-x", "Add the exporter.\n\nMore text."),
+            commit(
+                "mmmmmmmm",
+                &["aaaaaaaa", "b2b2b2b2"],
+                "Sam Lee",
+                "Merge pull request #12 from lumen/feature-x",
+                "Add the exporter.\n\nMore text.",
+            ),
             commit("b2b2b2b2", &["b1b1b1b1"], "Mira Kovac", "Second step", "details here"),
             commit("b1b1b1b1", &["0000000"], "Mira Kovac", "First step", ""),
             commit("aaaaaaaa", &["0000000"], "Sam Lee", "Main line change", ""),
@@ -307,11 +346,26 @@ mod tests {
 
     #[test]
     fn the_grouping_by_author_and_the_flat_list_leave_merges_out_and_options_trim_the_details() {
-        let by_author = build_release_notes(&range(), &NotesOptions { group: NotesGroup::Author, hash: false, author: true, body: false });
-        assert!(by_author.markdown.contains("### Mira Kovac\n\n- Direct fix\n- Second step\n- First step\n\n### Sam Lee\n\n- Main line change\n"), "{}", by_author.markdown);
+        let by_author = build_release_notes(
+            &range(),
+            &NotesOptions { group: NotesGroup::Author, hash: false, author: true, body: false },
+        );
+        assert!(
+            by_author.markdown.contains(
+                "### Mira Kovac\n\n- Direct fix\n- Second step\n- First step\n\n### Sam Lee\n\n- Main line change\n"
+            ),
+            "{}",
+            by_author.markdown
+        );
         assert!(!by_author.markdown.contains("Merge pull request"));
-        let flat = build_release_notes(&range(), &NotesOptions { group: NotesGroup::None, hash: false, author: false, body: true });
-        assert_eq!(flat.markdown, "## v1...main\n\n- Direct fix\n- Second step\n  details here\n- First step\n- Main line change\n");
+        let flat = build_release_notes(
+            &range(),
+            &NotesOptions { group: NotesGroup::None, hash: false, author: false, body: true },
+        );
+        assert_eq!(
+            flat.markdown,
+            "## v1...main\n\n- Direct fix\n- Second step\n  details here\n- First step\n- Main line change\n"
+        );
         assert_eq!(flat.summary, NotesSummary { commits: 5, changes: 4, pull_requests: 0, authors: 2 });
     }
 
@@ -320,8 +374,19 @@ mod tests {
         let result = build_release_notes(&range(), &NotesOptions::default());
         assert_eq!(
             describe_notes(&result.summary, NotesGroup::PullRequest, true),
-            ["5 commits in the range.", "4 changes in 1 pull request by 2 authors. The 1 merge commit becomes a heading.", "Only the newest 2000 commits are included."]
+            [
+                "5 commits in the range.",
+                "4 changes in 1 pull request by 2 authors. The 1 merge commit becomes a heading.",
+                "Only the newest 2000 commits are included."
+            ]
         );
-        assert_eq!(describe_notes(&NotesSummary { commits: 1, changes: 1, pull_requests: 0, authors: 1 }, NotesGroup::Author, false), ["1 commit in the range.", "1 change by 1 author."]);
+        assert_eq!(
+            describe_notes(
+                &NotesSummary { commits: 1, changes: 1, pull_requests: 0, authors: 1 },
+                NotesGroup::Author,
+                false
+            ),
+            ["1 commit in the range.", "1 change by 1 author."]
+        );
     }
 }

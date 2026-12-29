@@ -18,13 +18,13 @@ mod header;
 mod items;
 mod labels_dialog;
 mod markup;
-mod milestone_dialog;
-mod projects_dialog;
 mod merge_box;
 mod merge_dialog;
+mod milestone_dialog;
 mod model;
 mod page;
 mod patches;
+mod projects_dialog;
 mod review_dialog;
 mod reviewers_dialog;
 mod writes;
@@ -42,8 +42,8 @@ use gtk::{gdk, glib};
 pub use dock::Dock;
 
 use crate::github;
-use crate::pull_detail::model as detail_model;
 use crate::i18n::{n_, tr};
+use crate::pull_detail::model as detail_model;
 
 /// How long a selection rests before the conversation is read, so that holding an arrow key down a list asks for the rows it stops on.
 const SETTLE: Duration = Duration::from_millis(150);
@@ -104,20 +104,59 @@ fn same<T: PartialEq>(a: &Option<Rc<T>>, b: &Option<Rc<T>>) -> bool {
 impl Conversation {
     pub fn new() -> Self {
         let bar = gtk::Box::builder().spacing(4).css_classes(["convo-bar"]).build();
-        bar.append(&gtk::Label::builder().label(tr("Conversation")).xalign(0.0).hexpand(true).margin_start(12).css_classes(["convo-bar-title"]).build());
-        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Read the conversation again")).css_classes(["flat"]).build();
-        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(tr("Close the panel")).css_classes(["flat"]).margin_end(4).build();
+        bar.append(
+            &gtk::Label::builder()
+                .label(tr("Conversation"))
+                .xalign(0.0)
+                .hexpand(true)
+                .margin_start(12)
+                .css_classes(["convo-bar-title"])
+                .build(),
+        );
+        let refresh = gtk::Button::builder()
+            .icon_name("view-refresh-symbolic")
+            .tooltip_text(tr("Read the conversation again"))
+            .css_classes(["flat"])
+            .build();
+        let close = gtk::Button::builder()
+            .icon_name("window-close-symbolic")
+            .tooltip_text(tr("Close the panel"))
+            .css_classes(["flat"])
+            .margin_end(4)
+            .build();
         bar.append(&refresh);
         bar.append(&close);
-        let note = gtk::Label::builder().label(tr(IDLE)).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).css_classes(["dim-label"]).build();
+        let note = gtk::Label::builder()
+            .label(tr(IDLE))
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .margin_start(24)
+            .margin_end(24)
+            .css_classes(["dim-label"])
+            .build();
         let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         let clamp = adw::Clamp::builder().maximum_size(940).tightening_threshold(700).child(&column).build();
-        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&clamp).css_classes(["convo-scroll"]).build();
+        let scroll = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .vexpand(true)
+            .child(&clamp)
+            .css_classes(["convo-scroll"])
+            .build();
         let stack = gtk::Stack::new();
         stack.add_named(&note, Some("note"));
         stack.add_named(&scroll, Some("page"));
         let convo = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        let status = gtk::Label::builder().xalign(0.0).wrap(true).selectable(true).visible(false).margin_start(16).margin_end(16).margin_top(6).margin_bottom(6).css_classes(["convo-status"]).build();
+        let status = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .selectable(true)
+            .visible(false)
+            .margin_start(16)
+            .margin_end(16)
+            .margin_top(6)
+            .margin_bottom(6)
+            .css_classes(["convo-status"])
+            .build();
         convo.append(&bar);
         convo.append(&status);
         convo.append(&stack);
@@ -151,7 +190,11 @@ impl Conversation {
                 Conversation(inner).rebuild();
             }
         };
-        view.0.links.set((model.connect(listener.clone()), details.connect(listener.clone()), actions.connect(listener)));
+        view.0.links.set((
+            model.connect(listener.clone()),
+            details.connect(listener.clone()),
+            actions.connect(listener),
+        ));
         refresh.connect_clicked({
             let weak = Rc::downgrade(&view.0);
             move |_| {
@@ -274,7 +317,8 @@ impl Conversation {
     fn rebuild(&self) {
         let inner = &self.0;
         let Some((repo, number)) = inner.subject.borrow().clone() else { return };
-        let (known, detail, actions) = (inner.model.known(&repo, number), inner.details.known(&repo, number), inner.actions.known(&repo, number));
+        let (known, detail, actions) =
+            (inner.model.known(&repo, number), inner.details.known(&repo, number), inner.actions.known(&repo, number));
         let Some(rendered) = known.value else {
             inner.built.replace(None);
             return self.say(&known.error.clone().unwrap_or_else(|| tr(READING)));
@@ -283,7 +327,12 @@ impl Conversation {
         let place = {
             let built = inner.built.borrow();
             match built.as_ref().filter(|built| built.key == key) {
-                Some(built) if (Rc::ptr_eq(&built.rendered, &rendered) || *built.rendered == *rendered) && same(&built.detail, &detail.value) && same(&built.actions, &actions.value) && built.error == known.error => {
+                Some(built)
+                    if (Rc::ptr_eq(&built.rendered, &rendered) || *built.rendered == *rendered)
+                        && same(&built.detail, &detail.value)
+                        && same(&built.actions, &actions.value)
+                        && built.error == known.error =>
+                {
                     inner.stack.set_visible_child_name("page");
                     return;
                 }
@@ -301,10 +350,20 @@ impl Conversation {
                 crate::pulls::shared().refresh();
             })
         };
-        let writes = writes::Writes::new(&repo, number, inner.root.clone().upcast(), inner.status.clone(), inner.busy.clone(), reload);
-        let page = page::build(&ctx::Ctx::new(&host), &rendered, detail.value.as_deref(), actions.value.as_deref(), &writes);
+        let writes = writes::Writes::new(
+            &repo,
+            number,
+            inner.root.clone().upcast(),
+            inner.status.clone(),
+            inner.busy.clone(),
+            reload,
+        );
+        let page =
+            page::build(&ctx::Ctx::new(&host), &rendered, detail.value.as_deref(), actions.value.as_deref(), &writes);
         if let Some(error) = &known.error {
-            page.prepend(&gtk::Label::builder().label(error).xalign(0.0).wrap(true).css_classes(["tone-failing"]).build());
+            page.prepend(
+                &gtk::Label::builder().label(error).xalign(0.0).wrap(true).css_classes(["tone-failing"]).build(),
+            );
         }
         while let Some(child) = inner.column.first_child() {
             inner.column.remove(&child);
@@ -313,6 +372,12 @@ impl Conversation {
         inner.stack.set_visible_child_name("page");
         let scroll = inner.scroll.clone();
         glib::idle_add_local_once(move || scroll.vadjustment().set_value(place));
-        inner.built.replace(Some(Built { key, rendered, detail: detail.value, actions: actions.value, error: known.error }));
+        inner.built.replace(Some(Built {
+            key,
+            rendered,
+            detail: detail.value,
+            actions: actions.value,
+            error: known.error,
+        }));
     }
 }

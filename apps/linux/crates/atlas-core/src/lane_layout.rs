@@ -83,7 +83,14 @@ pub fn layout_graph(entries: &[LayoutEntry], palette_size: usize) -> Layout {
                 let Some(lane) = lane else { continue };
                 let kind = if incoming.contains(&index) { SegmentKind::Into } else { SegmentKind::Through };
                 let to = if kind == SegmentKind::Into { column } else { index };
-                segments.push(LaneSegment { kind, from: index, to, color: lane.color, dashed: lane.dashed, via: lane_key(&lane.hash) });
+                segments.push(LaneSegment {
+                    kind,
+                    from: index,
+                    to,
+                    color: lane.color,
+                    dashed: lane.dashed,
+                    via: lane_key(&lane.hash),
+                });
             }
 
             for &index in incoming.iter().filter(|&&index| index != column) {
@@ -111,7 +118,14 @@ pub fn layout_graph(entries: &[LayoutEntry], palette_size: usize) -> Layout {
                         }
                     };
                     let color = lanes.slots[target].as_ref().map_or(0, |lane| lane.color);
-                    segments.push(LaneSegment { kind: SegmentKind::Out, from: column, to: target, color, dashed: false, via: lane_key(parent) });
+                    segments.push(LaneSegment {
+                        kind: SegmentKind::Out,
+                        from: column,
+                        to: target,
+                        color,
+                        dashed: false,
+                        via: lane_key(parent),
+                    });
                 }
             } else {
                 lanes.slots[column] = None;
@@ -160,8 +174,14 @@ mod tests {
 
     #[test]
     fn a_free_lane_is_reused_once_every_branch_has_ended() {
-        let entries =
-            [entry("m", &["a", "b"]), entry("b", &["base"]), entry("a", &["base"]), entry("base", &[]), entry("x", &["y"]), entry("y", &[])];
+        let entries = [
+            entry("m", &["a", "b"]),
+            entry("b", &["base"]),
+            entry("a", &["base"]),
+            entry("base", &[]),
+            entry("x", &["y"]),
+            entry("y", &[]),
+        ];
         let layout = layout_graph(&entries, PALETTE_SIZE);
         assert_eq!(layout.rows[4].column, 0);
         assert_eq!(layout.lane_count, 2);

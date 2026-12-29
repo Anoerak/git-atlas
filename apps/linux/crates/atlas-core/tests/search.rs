@@ -36,9 +36,15 @@ fn a_message_search_finds_the_subject_or_the_body_and_names_the_line_of_the_body
     assert_eq!(subjects(&body), ["Fix the parser"]);
     assert_eq!(body.hits[0].snippet.as_deref(), Some("The tokenizer lost a Needle on empty input."));
     assert_eq!(body.scanned, 3);
-    let exact = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Message, text: "needle".into(), match_case: true, ..SearchQuery::default() });
+    let exact = read_search(
+        &repo.git(),
+        &SearchQuery { mode: SearchMode::Message, text: "needle".into(), match_case: true, ..SearchQuery::default() },
+    );
     assert!(exact.hits.is_empty(), "the body says Needle");
-    let regex = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Message, text: "^Add .idget$".into(), regex: true, ..SearchQuery::default() });
+    let regex = read_search(
+        &repo.git(),
+        &SearchQuery { mode: SearchMode::Message, text: "^Add .idget$".into(), regex: true, ..SearchQuery::default() },
+    );
     assert_eq!(subjects(&regex), ["Add Widget"]);
     assert!(ask(&repo, SearchMode::Message, "   ").hits.is_empty());
 }
@@ -48,10 +54,26 @@ fn an_author_search_and_the_author_filter_narrow_the_other_modes() {
     let repo = history();
     assert_eq!(subjects(&ask(&repo, SearchMode::Author, "bob@example")), ["Add Widget"]);
     assert_eq!(ask(&repo, SearchMode::Author, "Ada").hits.len(), 2);
-    let both = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Message, text: "i".into(), author: Some("Ada".into()), ..SearchQuery::default() });
+    let both = read_search(
+        &repo.git(),
+        &SearchQuery {
+            mode: SearchMode::Message,
+            text: "i".into(),
+            author: Some("Ada".into()),
+            ..SearchQuery::default()
+        },
+    );
     assert_eq!(subjects(&both), ["Rename it", "Fix the parser"]);
     assert_eq!(ask(&repo, SearchMode::Message, "i").hits.len(), 3, "every subject has an i without the filter");
-    let past = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Message, text: "Fix".into(), range: DateRange::Week, ..SearchQuery::default() });
+    let past = read_search(
+        &repo.git(),
+        &SearchQuery {
+            mode: SearchMode::Message,
+            text: "Fix".into(),
+            range: DateRange::Week,
+            ..SearchQuery::default()
+        },
+    );
     assert!(past.hits.is_empty(), "the fixture's dates are old");
 }
 
@@ -71,14 +93,26 @@ fn a_content_search_names_the_files_and_the_first_line_that_changed_with_the_tex
     let found = ask(&repo, SearchMode::Content, "NEEDLE");
     assert_eq!(subjects(&found), ["Rename it"], "the body of another commit says Needle, but its content does not");
     assert_eq!(found.hits[0].matches.len(), 1);
-    assert_eq!((found.hits[0].matches[0].path.as_str(), found.hits[0].matches[0].line.as_deref()), ("parser.txt", Some("+needle = true")));
-    let exact = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Content, text: "NEEDLE".into(), match_case: true, ..SearchQuery::default() });
+    assert_eq!(
+        (found.hits[0].matches[0].path.as_str(), found.hits[0].matches[0].line.as_deref()),
+        ("parser.txt", Some("+needle = true"))
+    );
+    let exact = read_search(
+        &repo.git(),
+        &SearchQuery { mode: SearchMode::Content, text: "NEEDLE".into(), match_case: true, ..SearchQuery::default() },
+    );
     assert!(exact.hits.is_empty());
     let dotted = ask(&repo, SearchMode::Content, "fn widget(");
     assert_eq!(subjects(&dotted), ["Add Widget"], "a bracket in the text is not a pattern unless asked");
-    let regex = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Content, text: "token = [12]".into(), regex: true, ..SearchQuery::default() });
+    let regex = read_search(
+        &repo.git(),
+        &SearchQuery { mode: SearchMode::Content, text: "token = [12]".into(), regex: true, ..SearchQuery::default() },
+    );
     assert_eq!(subjects(&regex), ["Rename it", "Fix the parser"]);
-    assert!(regex.hits.iter().all(|hit| hit.matches.len() == 1 && hit.matches[0].line.is_none()), "a pattern names the file only");
+    assert!(
+        regex.hits.iter().all(|hit| hit.matches.len() == 1 && hit.matches[0].line.is_none()),
+        "a pattern names the file only"
+    );
 }
 
 #[test]
@@ -88,15 +122,34 @@ fn a_file_search_matches_the_path_and_the_path_filter_narrows_the_others() {
     assert_eq!(subjects(&found), ["Add Widget"]);
     assert_eq!(found.hits[0].matches[0].path, "src/widget.rs");
     assert!(ask(&repo, SearchMode::File, "*").hits.is_empty(), "a star is a character to look for, not a wildcard");
-    let narrowed = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Message, text: "it".into(), path: Some("parser.txt".into()), ..SearchQuery::default() });
+    let narrowed = read_search(
+        &repo.git(),
+        &SearchQuery {
+            mode: SearchMode::Message,
+            text: "it".into(),
+            path: Some("parser.txt".into()),
+            ..SearchQuery::default()
+        },
+    );
     assert_eq!(subjects(&narrowed), ["Rename it"]);
 }
 
 #[test]
 fn a_pattern_git_cannot_read_is_reported_on_its_first_line_and_hostile_text_changes_nothing() {
     let repo = history();
-    let broken = read_search(&repo.git(), &SearchQuery { mode: SearchMode::Message, text: "(".into(), regex: true, ..SearchQuery::default() });
-    assert!(broken.hits.is_empty() && broken.error.as_deref().is_some_and(|text| !text.is_empty() && !text.contains('\n') && !text.starts_with("fatal: ")), "{:?}", broken.error);
+    let broken = read_search(
+        &repo.git(),
+        &SearchQuery { mode: SearchMode::Message, text: "(".into(), regex: true, ..SearchQuery::default() },
+    );
+    assert!(
+        broken.hits.is_empty()
+            && broken
+                .error
+                .as_deref()
+                .is_some_and(|text| !text.is_empty() && !text.contains('\n') && !text.starts_with("fatal: ")),
+        "{:?}",
+        broken.error
+    );
     let target = repo.root.join("created-by-option");
     let hostile = format!("--output={}", target.display());
     for mode in SearchMode::ALL {
@@ -114,7 +167,11 @@ fn only_the_newest_matches_are_listed_and_the_rest_is_said_to_exist() {
     let mut input = String::new();
     for n in 0..SEARCH_LIMIT + 2 {
         let message = format!("commit {n}");
-        input.push_str(&format!("commit refs/heads/main\ncommitter Ada <a@x> {} +0000\ndata {}\n{message}\n", 1_700_000_000 + n, message.len()));
+        input.push_str(&format!(
+            "commit refs/heads/main\ncommitter Ada <a@x> {} +0000\ndata {}\n{message}\n",
+            1_700_000_000 + n,
+            message.len()
+        ));
         if n == 0 {
             input.push_str("from refs/heads/main^0\n");
         }

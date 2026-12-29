@@ -7,7 +7,20 @@ use crate::tlf;
 
 const FIRST_MONTH_RANK: u32 = 3;
 const DAY: i64 = 86_400;
-const MONTHS: [&str; 12] = [n_("January"), n_("February"), n_("March"), n_("April"), n_("May"), n_("June"), n_("July"), n_("August"), n_("September"), n_("October"), n_("November"), n_("December")];
+const MONTHS: [&str; 12] = [
+    n_("January"),
+    n_("February"),
+    n_("March"),
+    n_("April"),
+    n_("May"),
+    n_("June"),
+    n_("July"),
+    n_("August"),
+    n_("September"),
+    n_("October"),
+    n_("November"),
+    n_("December"),
+];
 
 /// Seconds east of UTC at that instant, in the zone of this machine.
 pub fn local_offset(epoch: i64) -> i64 {
@@ -55,5 +68,8 @@ pub fn bucket_of(epoch: i64, now: i64, zone: &dyn Fn(i64) -> i64) -> Bucket {
     if months_back <= 0 {
         return Bucket { rank: FIRST_MONTH_RANK, label: tlf!("Earlier in {month}", month = name) };
     }
-    Bucket { rank: FIRST_MONTH_RANK + months_back as u32, label: if year == this_year { name } else { format!("{name} {year}") } }
+    Bucket {
+        rank: FIRST_MONTH_RANK + months_back as u32,
+        label: if year == this_year { name } else { format!("{name} {year}") },
+    }
 }

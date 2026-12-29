@@ -98,7 +98,9 @@ fn git_speaks_the_users_language_unless_a_run_asks_for_english() {
         let missing = git.run(&["-C", "/nonexistent-atlas", "status"]).unwrap_err();
         assert!(missing.message().starts_with("fatal\u{a0}: "), "{setting:?}: {}", missing.message());
         // Hints and an explanation come first; the reason is the last line, as in English.
-        let unknown = nameless.run_with(&["-c", "user.useConfigOnly=true", "commit", "--allow-empty", "-m", "x"], no_config()).unwrap_err();
+        let unknown = nameless
+            .run_with(&["-c", "user.useConfigOnly=true", "commit", "--allow-empty", "-m", "x"], no_config())
+            .unwrap_err();
         assert!(unknown.stderr.lines().count() > 3, "{setting:?}: {}", unknown.stderr);
         assert!(unknown.message().starts_with("fatal\u{a0}: "), "{setting:?}: {}", unknown.message());
 
@@ -125,5 +127,8 @@ fn git_speaks_the_users_language_unless_a_run_asks_for_english() {
         assert_eq!(git.run_with(&args, in_english()).unwrap(), plain, "{args:?}");
         assert_eq!(git.run(&args).unwrap(), plain, "{args:?}");
     }
-    assert_eq!(git.run_with(&["log", "-i", "--grep=CAFÉ", "--format=%s"], in_english()).unwrap(), "café ☕ — déjà vu\n");
+    assert_eq!(
+        git.run_with(&["log", "-i", "--grep=CAFÉ", "--format=%s"], in_english()).unwrap(),
+        "café ☕ — déjà vu\n"
+    );
 }

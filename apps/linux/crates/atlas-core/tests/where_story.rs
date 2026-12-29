@@ -30,7 +30,11 @@ fn a_commit_written_on_a_branch_and_merged_into_main_tells_where_it_went_and_tha
     assert_eq!(story.pull_request, Some(7));
     let last = story.steps.last().unwrap();
     assert_eq!(last.strong, "Not in a release yet");
-    assert!(last.pending && last.detail.contains("The latest tag, v1,") && last.detail.contains("before this was merged"), "{}", last.detail);
+    assert!(
+        last.pending && last.detail.contains("The latest tag, v1,") && last.detail.contains("before this was merged"),
+        "{}",
+        last.detail
+    );
     assert!(story.have.contains(&"main".to_string()) && story.have.contains(&"feature/x".to_string()));
     assert!(story.text.starts_with("Where did ") && story.text.contains("Branches that have it: "), "{}", story.text);
 }

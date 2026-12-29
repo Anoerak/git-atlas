@@ -139,6 +139,9 @@ mod tests {
         assert_eq!(all.iter().map(|p| (p.dashed, p.cmds.len())).collect::<Vec<_>>(), vec![(false, 4), (true, 2)]);
         let focus: HashSet<String> = ["x".to_string()].into();
         let lit = row_paths(&g, &lane, Some(&focus));
-        assert_eq!(lit.iter().map(|p| (p.dashed, p.lit, p.cmds.len())).collect::<Vec<_>>(), vec![(false, true, 2), (false, false, 2), (true, true, 2)]);
+        assert_eq!(
+            lit.iter().map(|p| (p.dashed, p.lit, p.cmds.len())).collect::<Vec<_>>(),
+            vec![(false, true, 2), (false, false, 2), (true, true, 2)]
+        );
     }
 }

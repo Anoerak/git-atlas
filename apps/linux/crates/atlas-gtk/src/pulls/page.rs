@@ -21,6 +21,7 @@ use super::status::{Tone, plan};
 use super::table::{Callbacks, PullTable};
 use crate::conversation::Dock;
 use crate::github::{self, State};
+use crate::i18n::{n_, tr, tr_f};
 use crate::icons;
 use crate::inbox::{self, InboxPage};
 use crate::open::{Ctx, open};
@@ -28,7 +29,6 @@ use crate::panels::Panel;
 use crate::poll::now_secs;
 use crate::pull_detail::{self, Inspector, Subject};
 use crate::sidebar::{Place, Sidebar};
-use crate::i18n::{n_, tr, tr_f};
 
 const PULL_HINT: &str = n_("Select a pull request to see its details here.");
 const THREAD_HINT: &str = n_("Select a notification to read it here.");
@@ -105,7 +105,9 @@ fn none_text(scope: PullsScope, filtering: bool) -> (&'static str, &'static str)
         return (n_("Nothing matches"), n_("Clear the filters to see more."));
     }
     match scope {
-        PullsScope::NeedsYou => (n_("Nothing needs you"), n_("No review is asked of you and none of your pull requests needs attention.")),
+        PullsScope::NeedsYou => {
+            (n_("Nothing needs you"), n_("No review is asked of you and none of your pull requests needs attention."))
+        }
         PullsScope::Mine => (n_("No pull requests of yours"), n_("The open ones you wrote show here.")),
         PullsScope::Drafts => (n_("No drafts"), n_("Your pull requests that are drafts show here.")),
         PullsScope::AllOpen => (n_("No open pull requests"), ""),
@@ -116,7 +118,10 @@ impl PullsPage {
     pub fn new(ctx: &Ctx, window: &adw::ApplicationWindow, sidebar: &Sidebar) -> Self {
         let slot: Slot = Rc::default();
         let model = super::model::shared();
-        let (message, action) = (adw::StatusPage::builder().vexpand(true).build(), gtk::Button::builder().halign(gtk::Align::Center).css_classes(["pill", "suggested-action"]).build());
+        let (message, action) = (
+            adw::StatusPage::builder().vexpand(true).build(),
+            gtk::Button::builder().halign(gtk::Align::Center).css_classes(["pill", "suggested-action"]).build(),
+        );
         message.set_child(Some(&action));
         let inbox = InboxPage::new();
         let inbox_model = inbox::shared();
@@ -183,8 +188,24 @@ impl PullsPage {
         let pages = gtk::Stack::new();
         pages.add_named(table.widget(), Some("list"));
         pages.add_named(&none, Some("none"));
-        let note = gtk::Label::builder().xalign(0.0).wrap(true).hexpand(true).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).css_classes(["commit-context", "status-caution"]).visible(false).build();
-        let sso = gtk::Button::builder().label(tr("Authorize token for SSO…")).css_classes(["flat"]).valign(gtk::Align::Center).margin_end(8).visible(false).build();
+        let note = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .hexpand(true)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_top(6)
+            .margin_bottom(6)
+            .css_classes(["commit-context", "status-caution"])
+            .visible(false)
+            .build();
+        let sso = gtk::Button::builder()
+            .label(tr("Authorize token for SSO…"))
+            .css_classes(["flat"])
+            .valign(gtk::Align::Center)
+            .margin_end(8)
+            .visible(false)
+            .build();
         let note_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         note_row.append(&note);
         note_row.append(&sso);
@@ -195,9 +216,15 @@ impl PullsPage {
         let body = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         body.add_named(&content, Some("pulls"));
         body.add_named(inbox.widget(), Some("inbox"));
-        let convo_toggle = gtk::ToggleButton::builder().icon_name(icons::PANEL_BOTTOM).tooltip_text(tr("Show or hide the conversation")).visible(false).build();
+        let convo_toggle = gtk::ToggleButton::builder()
+            .icon_name(icons::PANEL_BOTTOM)
+            .tooltip_text(tr("Show or hide the conversation"))
+            .visible(false)
+            .build();
         let focus_slot = slot.clone();
-        let dock = Dock::new(body.upcast_ref(), &convo_toggle, move || with(&focus_slot, |ui| if ui.inbox_open.get() { ui.inbox.focus() } else { ui.table.focus() }));
+        let dock = Dock::new(body.upcast_ref(), &convo_toggle, move || {
+            with(&focus_slot, |ui| if ui.inbox_open.get() { ui.inbox.focus() } else { ui.table.focus() })
+        });
         dock.connect_file({
             let slot = slot.clone();
             move |path| with(&slot, |ui| ui.inspector.set_open_file(path))
@@ -219,8 +246,17 @@ impl PullsPage {
         let (core, tail) = (gtk::Box::builder().spacing(8).build(), gtk::Box::builder().spacing(8).build());
         status.append(&core);
         status.append(&tail);
-        let details_toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text(tr("Show or hide the pull request details")).visible(false).build();
-        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Refresh")).action_name("win.refresh").visible(false).build();
+        let details_toggle = gtk::ToggleButton::builder()
+            .icon_name("sidebar-show-right-symbolic")
+            .tooltip_text(tr("Show or hide the pull request details"))
+            .visible(false)
+            .build();
+        let refresh = gtk::Button::builder()
+            .icon_name("view-refresh-symbolic")
+            .tooltip_text(tr("Refresh"))
+            .action_name("win.refresh")
+            .visible(false)
+            .build();
         crate::pane::bind(&details_toggle, &details, "pull-details");
 
         let ui = PullsPage(Rc::new(Parts {
@@ -300,7 +336,9 @@ impl PullsPage {
         for button in self.header_buttons() {
             button.set_visible(active);
         }
-        if let Some(action) = self.window.lookup_action("refresh").and_then(|action| action.downcast::<gio::SimpleAction>().ok()) {
+        if let Some(action) =
+            self.window.lookup_action("refresh").and_then(|action| action.downcast::<gio::SimpleAction>().ok())
+        {
             action.set_enabled(active);
         }
     }
@@ -329,21 +367,30 @@ impl PullsPage {
     pub fn details_panel(&self) -> Panel {
         let (split, toggle, inspector) = (self.details.clone(), self.details_toggle.clone(), self.inspector.clone());
         let shown = split.clone();
-        Panel::new(self.inspector.widget(), move || shown.shows_sidebar(), move |on| {
-            if split.shows_sidebar() != on {
-                toggle.emit_clicked();
-            }
-        }, move || inspector.focus())
+        Panel::new(
+            self.inspector.widget(),
+            move || shown.shows_sidebar(),
+            move |on| {
+                if split.shows_sidebar() != on {
+                    toggle.emit_clicked();
+                }
+            },
+            move || inspector.focus(),
+        )
     }
 
     /// The conversation or the patch of a file, which the header button shows once a pull request is chosen.
     pub fn bottom_panel(&self) -> Panel {
         let (toggle, shown) = (self.convo_toggle.clone(), self.convo_toggle.clone());
-        Panel::with_body(self.dock.panel(), move || shown.is_sensitive() && shown.is_active(), move |on| {
-            if toggle.is_sensitive() && toggle.is_active() != on {
-                toggle.set_active(on);
-            }
-        })
+        Panel::with_body(
+            self.dock.panel(),
+            move || shown.is_sensitive() && shown.is_active(),
+            move |on| {
+                if toggle.is_sensitive() && toggle.is_active() != on {
+                    toggle.set_active(on);
+                }
+            },
+        )
     }
 
     /// The keyboard goes to the list of the inbox, which is what its shortcut is for.
@@ -476,7 +523,8 @@ impl PullsPage {
             match self.inbox.locked() {
                 Some(item) => {
                     let subject = inbox::inspect::subject(&item, &glib::TimeZone::local());
-                    self.dock.select(subject.number.filter(|_| subject.pull).map(|number| (subject.repo.as_str(), number)));
+                    self.dock
+                        .select(subject.number.filter(|_| subject.pull).map(|number| (subject.repo.as_str(), number)));
                     self.inspector.show(subject);
                 }
                 None => {
@@ -490,7 +538,16 @@ impl PullsPage {
             Some(pr) => {
                 let (repo, number, url) = (pr.repo.clone(), pr.number, pr.url.clone());
                 self.dock.select(Some((&repo, number)));
-                self.inspector.show(Subject { repo, number: Some(number), pull: true, title: None, fallback: Some(pr), reason: None, facts: Vec::new(), url: Some(url) });
+                self.inspector.show(Subject {
+                    repo,
+                    number: Some(number),
+                    pull: true,
+                    title: None,
+                    fallback: Some(pr),
+                    reason: None,
+                    facts: Vec::new(),
+                    url: Some(url),
+                });
             }
             None => {
                 self.dock.select(None);
@@ -529,7 +586,10 @@ impl PullsPage {
         // The counts are the sidebar's, so they follow the lists whether or not the page is shown.
         self.sidebar.set_unread(if signed_in { self.inbox_model.summary().unread } else { 0 });
         for scope in PullsScope::ALL {
-            self.sidebar.set_pulls(scope, sections.as_deref().filter(|_| signed_in).map_or(0, |sections| count(sections, scope)));
+            self.sidebar.set_pulls(
+                scope,
+                sections.as_deref().filter(|_| signed_in).map_or(0, |sections| count(sections, scope)),
+            );
         }
         if !self.active.get() {
             return;
@@ -547,15 +607,25 @@ impl PullsPage {
                 self.draw(&sections);
             }
             (State::SignedIn(_), None) => match self.model.error() {
-                Some(error) if github::session().needs_sso() => self.say(&tr("Could not read the pull requests"), &error, Some((&tr("Authorize token for SSO…"), Offer::Sso))),
-                Some(error) => self.say(&tr("Could not read the pull requests"), &error, Some((&tr("Try again"), Offer::TryAgain))),
+                Some(error) if github::session().needs_sso() => self.say(
+                    &tr("Could not read the pull requests"),
+                    &error,
+                    Some((&tr("Authorize token for SSO…"), Offer::Sso)),
+                ),
+                Some(error) => {
+                    self.say(&tr("Could not read the pull requests"), &error, Some((&tr("Try again"), Offer::TryAgain)))
+                }
                 None => self.say(&tr("Reading the pull requests"), "", None),
             },
             (State::Checking, _) => self.say(&tr("Checking the account"), "", None),
             (State::SignedOut(reason), _) => {
                 let fallback = tr("Add a token to see the pull requests that are yours or waiting for your review.");
                 let text = reason.as_deref().unwrap_or(&fallback);
-                self.say(&tr_f!("Sign in to {service}", service = atlas_github::hosts::service()), text, Some(("Sign in…", Offer::SignIn)));
+                self.say(
+                    &tr_f!("Sign in to {service}", service = atlas_github::hosts::service()),
+                    text,
+                    Some(("Sign in…", Offer::SignIn)),
+                );
             }
         }
         self.status_line();
@@ -604,7 +674,13 @@ impl PullsPage {
         };
         let sections = self.model.sections();
         let items = if self.inbox_open.get() {
-            inbox::plan(&self.inbox_model.summary(), self.inbox_model.refreshed(), now_secs(), &account.host, self.inbox_model.error().as_deref())
+            inbox::plan(
+                &self.inbox_model.summary(),
+                self.inbox_model.refreshed(),
+                now_secs(),
+                &account.host,
+                self.inbox_model.error().as_deref(),
+            )
         } else {
             let attention = self.inbox_model.attention(sections.as_deref());
             let summary = summarize_pulls(sections.as_deref(), &attention);

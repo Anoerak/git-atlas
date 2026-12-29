@@ -46,6 +46,9 @@ mod tests {
         let bad = ["s2", "base2", "", "x", "1"].join(&sep);
         let stashes = parse_stashes(&format!("{good}\n{bad}\n"));
         assert_eq!(stashes.len(), 1);
-        assert_eq!((stashes[0].reference.as_str(), stashes[0].base.as_str(), stashes[0].time), ("stash@{0}", "base1", 1_700_000_000));
+        assert_eq!(
+            (stashes[0].reference.as_str(), stashes[0].base.as_str(), stashes[0].time),
+            ("stash@{0}", "base1", 1_700_000_000)
+        );
     }
 }

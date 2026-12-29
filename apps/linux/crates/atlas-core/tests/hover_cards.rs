@@ -15,7 +15,10 @@ fn a_commit_card_has_the_detail_the_files_and_the_refs_that_reach_it() {
     let card = read_commit_card(&repo.git(), &first).unwrap();
     assert_eq!(card.view.detail.subject, "Start the project");
     assert_eq!(card.view.files.len(), 1);
-    assert_eq!((card.refs.branches.as_slice(), card.refs.tags.as_slice()), (&["main".to_string()][..], &["v1".to_string()][..]));
+    assert_eq!(
+        (card.refs.branches.as_slice(), card.refs.tags.as_slice()),
+        (&["main".to_string()][..], &["v1".to_string()][..])
+    );
     assert!(read_commit_card(&repo.git(), "--bad").is_err());
 }
 
@@ -34,8 +37,14 @@ fn a_branch_card_says_where_the_branch_stands_against_the_main_one_and_whether_i
     let git = repo.git();
 
     let clean = read_branch_card(&git, "clean", NOW).unwrap();
-    assert_eq!((clean.merge, clean.base.as_deref(), clean.base_ahead, clean.base_behind), (MergeCheck::Clean, Some("main"), Some(1), Some(1)));
-    assert_eq!((clean.is_remote, clean.current, clean.subject.as_str(), clean.upstream.is_none()), (false, false, "Add a clean file", true));
+    assert_eq!(
+        (clean.merge, clean.base.as_deref(), clean.base_ahead, clean.base_behind),
+        (MergeCheck::Clean, Some("main"), Some(1), Some(1))
+    );
+    assert_eq!(
+        (clean.is_remote, clean.current, clean.subject.as_str(), clean.upstream.is_none()),
+        (false, false, "Add a clean file", true)
+    );
     assert!(clean.started_time.is_some() && clean.local.is_none());
 
     let clash = read_branch_card(&git, "clash", NOW).unwrap();
@@ -47,7 +56,11 @@ fn a_branch_card_says_where_the_branch_stands_against_the_main_one_and_whether_i
 
     let main = read_branch_card(&git, "main", NOW).unwrap();
     assert_eq!((main.merge, main.current, main.base_ahead), (MergeCheck::Itself, true, None));
-    assert_eq!(main.local.map(|local| (local.staged, local.changed, local.untracked, local.stashes)), Some((0, 0, 0, 0)), "the checked-out branch carries the state of the working tree");
+    assert_eq!(
+        main.local.map(|local| (local.staged, local.changed, local.untracked, local.stashes)),
+        Some((0, 0, 0, 0)),
+        "the checked-out branch carries the state of the working tree"
+    );
 }
 
 #[test]

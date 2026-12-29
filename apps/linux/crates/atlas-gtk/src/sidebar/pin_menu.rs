@@ -6,8 +6,8 @@ use atlas_core::pins::Pin;
 use gtk::glib;
 use gtk::prelude::*;
 
-use crate::menu::{self, Item, Sections};
 use crate::i18n::tr;
+use crate::menu::{self, Item, Sections};
 use crate::pick::Pick;
 
 pub fn sections(pin: &Pin, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)>) -> Sections {
@@ -24,7 +24,10 @@ pub fn sections(pin: &Pin, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)>) -> Sect
         })
     };
     vec![
-        vec![item(&tr("Edit Note…"), Pick::EditPinNote { hash: pin.hash.clone() }).into(), item(&tr("Unpin Commit"), Pick::UnpinCommit { hash: pin.hash.clone() }).into()],
+        vec![
+            item(&tr("Edit Note…"), Pick::EditPinNote { hash: pin.hash.clone() }).into(),
+            item(&tr("Unpin Commit"), Pick::UnpinCommit { hash: pin.hash.clone() }).into(),
+        ],
         vec![copy.into()],
     ]
 }

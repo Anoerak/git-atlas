@@ -16,7 +16,8 @@ pub fn short_name(name: &str) -> String {
 
 /// Two letters: the first of the first and of the last word, or the first two of a single word. "?" for no name.
 pub fn initials(name: &str) -> String {
-    let words: Vec<&str> = name.split(|c: char| c.is_whitespace() || c == '-' || c == '_').filter(|word| !word.is_empty()).collect();
+    let words: Vec<&str> =
+        name.split(|c: char| c.is_whitespace() || c == '-' || c == '_').filter(|word| !word.is_empty()).collect();
     let letters: Vec<Option<char>> = match words.as_slice() {
         [] => Vec::new(),
         [only] => vec![only.chars().next(), only.chars().nth(1)],
@@ -31,7 +32,8 @@ pub const AVATAR_COLORS: usize = 8;
 /// Which of the eight avatar colours a person gets: from the hash of the address when there is one, else from the name.
 pub fn avatar_color(key: &str, name: &str) -> usize {
     let seed = if key.is_empty() { name } else { key };
-    seed.bytes().fold(0u32, |hash, byte| hash.wrapping_mul(31).wrapping_add(u32::from(byte)) & 0x7fff_ffff) as usize % AVATAR_COLORS
+    seed.bytes().fold(0u32, |hash, byte| hash.wrapping_mul(31).wrapping_add(u32::from(byte)) & 0x7fff_ffff) as usize
+        % AVATAR_COLORS
 }
 
 #[cfg(test)]

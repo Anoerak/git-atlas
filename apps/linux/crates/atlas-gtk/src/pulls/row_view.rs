@@ -9,7 +9,10 @@ use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 
-use super::look::{AVATAR_SIDE, CHECKS_WIDTH, ICON_SIZE, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WIDTH, UPDATED_WIDTH, checks_look, counts_text, state_look};
+use super::look::{
+    AVATAR_SIDE, CHECKS_WIDTH, ICON_SIZE, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WIDTH, UPDATED_WIDTH, checks_look,
+    counts_text, state_look,
+};
 use super::rows::Entry;
 use crate::avatars::Avatar;
 use crate::i18n::tr;
@@ -54,7 +57,13 @@ mod imp {
             group.set_hexpand(true);
             let count = text(0, &["dim-label", "group-count"]);
             // The line is a vertical box, so what is in it takes the height of its row (vexpand) and its parts centre inside.
-            let heading = gtk::Box::builder().spacing(6).margin_start(12).margin_end(12).vexpand(true).css_classes(["pull-heading"]).build();
+            let heading = gtk::Box::builder()
+                .spacing(6)
+                .margin_start(12)
+                .margin_end(12)
+                .vexpand(true)
+                .css_classes(["pull-heading"])
+                .build();
             for child in [chevron.clone().upcast::<gtk::Widget>(), group.clone().upcast(), count.clone().upcast()] {
                 heading.append(&child);
             }
@@ -65,11 +74,13 @@ mod imp {
             let title = text(0, &["pull-title"]);
             title.set_hexpand(true);
             let repo = text(REPO_WIDTH, &["dim-label", "pull-repo"]);
-            let (state_icon, state_text) = (gtk::Image::builder().pixel_size(ICON_SIZE).build(), text(0, &["pull-state-text"]));
+            let (state_icon, state_text) =
+                (gtk::Image::builder().pixel_size(ICON_SIZE).build(), text(0, &["pull-state-text"]));
             let state = gtk::Box::builder().spacing(6).width_request(REVIEW_WIDTH).valign(gtk::Align::Center).build();
             state.append(&state_icon);
             state.append(&state_text);
-            let (checks_icon, checks_text) = (gtk::Image::builder().pixel_size(ICON_SIZE).build(), text(0, &["pull-checks-text"]));
+            let (checks_icon, checks_text) =
+                (gtk::Image::builder().pixel_size(ICON_SIZE).build(), text(0, &["pull-checks-text"]));
             let checks = gtk::Box::builder().spacing(6).width_request(CHECKS_WIDTH).valign(gtk::Align::Center).build();
             checks.append(&checks_icon);
             checks.append(&checks_text);
@@ -89,9 +100,26 @@ mod imp {
             }
             row.append(&heading);
             row.append(&pull);
-            let _ = (self.heading.set(heading), self.chevron.set(chevron), self.group.set(group), self.count.set(count), self.pull.set(pull));
-            let _ = (self.number.set(number), self.avatar.set(avatar), self.title.set(title), self.repo.set(repo), self.state_icon.set(state_icon));
-            let _ = (self.state_text.set(state_text), self.checks_icon.set(checks_icon), self.checks_text.set(checks_text), self.updated.set(updated));
+            let _ = (
+                self.heading.set(heading),
+                self.chevron.set(chevron),
+                self.group.set(group),
+                self.count.set(count),
+                self.pull.set(pull),
+            );
+            let _ = (
+                self.number.set(number),
+                self.avatar.set(avatar),
+                self.title.set(title),
+                self.repo.set(repo),
+                self.state_icon.set(state_icon),
+            );
+            let _ = (
+                self.state_text.set(state_text),
+                self.checks_icon.set(checks_icon),
+                self.checks_text.set(checks_text),
+                self.updated.set(updated),
+            );
         }
     }
 
@@ -106,7 +134,8 @@ glib::wrapper! {
 
 /// A one line label that is cut with an ellipsis; `width` is fixed unless it is 0.
 pub fn text(width: i32, classes: &[&str]) -> gtk::Label {
-    let label = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).build();
+    let label =
+        gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).build();
     if width > 0 {
         label.set_width_request(width);
         label.set_max_width_chars(1);
@@ -147,7 +176,11 @@ impl PullRow {
                 pull.set_visible(false);
                 imp.group.get().expect("built").set_label(&super::look::heading_text(title));
                 imp.count.get().expect("built").set_label(&count.to_string());
-                imp.chevron.get().expect("built").set_icon_name(Some(if *collapsed { "pan-end-symbolic" } else { "pan-down-symbolic" }));
+                imp.chevron.get().expect("built").set_icon_name(Some(if *collapsed {
+                    "pan-end-symbolic"
+                } else {
+                    "pan-down-symbolic"
+                }));
             }
             Entry::Pull { pr, label, .. } => {
                 heading.set_visible(false);

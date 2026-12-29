@@ -164,7 +164,11 @@ pub fn entries(view: &View) -> Vec<Entry> {
     if !view.pull_items.is_empty() || !view.thread_items.is_empty() {
         all.push(Entry::separator(7));
     }
-    all.push(leaf(8, &if view.quiet { tr("End the quiet hour") } else { tr("Quiet for 1 hour") }, Run::Action("quiet-hour")));
+    all.push(leaf(
+        8,
+        &if view.quiet { tr("End the quiet hour") } else { tr("Quiet for 1 hour") },
+        Run::Action("quiet-hour"),
+    ));
     all.push(leaf(5, &tr("Settings"), Run::Action("open-settings")));
     all.push(leaf(6, &tr("Quit Git Atlas"), Run::Action("quit")));
     all
@@ -194,7 +198,11 @@ fn props(entry: &Entry) -> Props {
 
 /// The node of an entry and, down to `depth` levels (all of them when it is negative), what is under it.
 fn node(id: i32, props: Props, below: &[Entry], depth: i32) -> Node {
-    let children = if depth == 0 { Vec::new() } else { below.iter().map(|entry| node(entry.id, self::props(entry), &entry.children, depth - 1).to_variant()).collect() };
+    let children = if depth == 0 {
+        Vec::new()
+    } else {
+        below.iter().map(|entry| node(entry.id, self::props(entry), &entry.children, depth - 1).to_variant()).collect()
+    };
     (id, props, children)
 }
 
@@ -218,7 +226,11 @@ pub fn layout(entries: &[Entry], parent: i32, depth: i32) -> Option<Variant> {
 }
 
 fn group(entries: &[Entry], ids: &[i32]) -> Vec<(i32, Props)> {
-    flat(entries).into_iter().filter(|entry| ids.is_empty() || ids.contains(&entry.id)).map(|entry| (entry.id, props(entry))).collect()
+    flat(entries)
+        .into_iter()
+        .filter(|entry| ids.is_empty() || ids.contains(&entry.id))
+        .map(|entry| (entry.id, props(entry)))
+        .collect()
 }
 
 /// What a click on an entry runs.
@@ -248,8 +260,12 @@ pub fn register(
                     let parent = params.child_value(0).get::<i32>().unwrap_or(0);
                     let depth = params.child_value(1).get::<i32>().unwrap_or(-1);
                     match layout(&entries, parent, depth) {
-                        Some(layout) => invocation.return_value(Some(&Variant::tuple_from_iter([revision().to_variant(), layout]))),
-                        None => invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", "no such menu entry"),
+                        Some(layout) => {
+                            invocation.return_value(Some(&Variant::tuple_from_iter([revision().to_variant(), layout])))
+                        }
+                        None => {
+                            invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", "no such menu entry")
+                        }
                     }
                 }
                 "GetGroupProperties" => {
@@ -259,8 +275,12 @@ pub fn register(
                 "GetProperty" => {
                     let (id, name) = params.get::<(i32, String)>().unwrap_or((0, String::new()));
                     match find(&entries, id).and_then(|entry| props(entry).remove(&name)) {
-                        Some(value) => invocation.return_value(Some(&Variant::tuple_from_iter([Variant::from_variant(&value)]))),
-                        None => invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", "no such property"),
+                        Some(value) => {
+                            invocation.return_value(Some(&Variant::tuple_from_iter([Variant::from_variant(&value)])))
+                        }
+                        None => {
+                            invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", "no such property")
+                        }
                     }
                 }
                 "Event" => {
@@ -282,9 +302,10 @@ pub fn register(
                     invocation.return_value(Some(&Variant::tuple_from_iter([Vec::<i32>::new().to_variant()])));
                 }
                 "AboutToShow" => invocation.return_value(Some(&Variant::tuple_from_iter([false.to_variant()]))),
-                "AboutToShowGroup" => {
-                    invocation.return_value(Some(&Variant::tuple_from_iter([Vec::<i32>::new().to_variant(), Vec::<i32>::new().to_variant()])))
-                }
+                "AboutToShowGroup" => invocation.return_value(Some(&Variant::tuple_from_iter([
+                    Vec::<i32>::new().to_variant(),
+                    Vec::<i32>::new().to_variant(),
+                ]))),
                 _ => invocation.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", "no such method"),
             }
         })

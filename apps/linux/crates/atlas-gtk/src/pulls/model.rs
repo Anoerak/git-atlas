@@ -7,21 +7,22 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use atlas_core::{CancelToken, Git};
+use atlas_github::GitHubError;
 use atlas_github::fetch_pull_requests::{FetchResult, FetchScope, fetch_pull_requests};
+use atlas_github::pull_request::ChecksState;
 use atlas_github::repo_names::read_remote_slugs;
 use atlas_github::scopes::STALE_DAYS;
 use atlas_github::sections::{SectionMap, group_pull_requests};
-use atlas_github::GitHubError;
-use atlas_github::pull_request::ChecksState;
 use gtk::{gio, glib};
 
-use crate::github::{self, Link, Source, State};
-use crate::poll::{TICK_SECONDS, due, now_secs};
 use super::pace::Pace;
-use crate::settings;
+use crate::github::{self, Link, Source, State};
 use crate::i18n::{n_, tr};
+use crate::poll::{TICK_SECONDS, due, now_secs};
+use crate::settings;
 
-pub const SAML_NOTE: &str = n_("Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing.");
+pub const SAML_NOTE: &str =
+    n_("Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing.");
 
 type Listener = Rc<dyn Fn()>;
 
@@ -177,7 +178,10 @@ impl Model {
             Ok(Ok(loaded)) => {
                 let FetchResult { mine, review, warnings, saml_blocked } = loaded.result;
                 github::session().report_saml(Source::Pulls, saml_blocked);
-                self.0.pace.borrow_mut().seen(mine.iter().filter(|pr| pr.checks == ChecksState::Pending).count(), now_secs());
+                self.0
+                    .pace
+                    .borrow_mut()
+                    .seen(mine.iter().filter(|pr| pr.checks == ChecksState::Pending).count(), now_secs());
                 let sections = group_pull_requests(&mine, &review, STALE_DAYS, false, glib::real_time() / 1000);
                 self.0.sections.replace(Some(Rc::new(sections)));
                 self.0.refreshed.set(Some(now_secs()));
@@ -217,7 +221,8 @@ impl Model {
 
     fn tick(&self) {
         let now = now_secs();
-        let wait = self.0.pace.borrow().interval(settings::shared().pulls_refresh(), now, self.0.error.borrow().is_some());
+        let wait =
+            self.0.pace.borrow().interval(settings::shared().pulls_refresh(), now, self.0.error.borrow().is_some());
         if self.0.signed_in.get() && !self.0.loading.get() && due(self.0.last_try.get(), now, wait) {
             self.refresh();
         }

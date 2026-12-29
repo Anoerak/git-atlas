@@ -11,7 +11,10 @@ pub type Id = usize;
 
 pub enum Kind {
     Document,
-    Element { name: QualName, attrs: Vec<(String, String)> },
+    Element {
+        name: QualName,
+        attrs: Vec<(String, String)>,
+    },
     Text(String),
     /// Comments, processing instructions and doctypes: nothing to show.
     Other,
@@ -82,7 +85,12 @@ impl Sink {
             NodeOrText::AppendText(text) => {
                 let mut nodes = self.nodes.borrow_mut();
                 let before = match at {
-                    Some(sibling) => nodes[parent].children.iter().position(|child| *child == sibling).and_then(|index| index.checked_sub(1)).map(|index| nodes[parent].children[index]),
+                    Some(sibling) => nodes[parent]
+                        .children
+                        .iter()
+                        .position(|child| *child == sibling)
+                        .and_then(|index| index.checked_sub(1))
+                        .map(|index| nodes[parent].children[index]),
                     None => nodes[parent].children.last().copied(),
                 };
                 if let Some(before) = before
@@ -97,7 +105,9 @@ impl Sink {
         };
         let mut nodes = self.nodes.borrow_mut();
         nodes[node].parent = Some(parent);
-        let index = at.and_then(|sibling| nodes[parent].children.iter().position(|child| *child == sibling)).unwrap_or(nodes[parent].children.len());
+        let index = at
+            .and_then(|sibling| nodes[parent].children.iter().position(|child| *child == sibling))
+            .unwrap_or(nodes[parent].children.len());
         nodes[parent].children.insert(index, node);
     }
 }

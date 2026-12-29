@@ -22,13 +22,19 @@ fn body(request: &atlas_github::Request) -> Value {
 fn the_query_names_the_repository_and_the_number_and_asks_for_the_html() {
     let stub = Stub::new(|_, _| ok(&answer()));
     let found = fetch_pull_conversation(&client(&stub), "acme/tool", 9).unwrap().unwrap();
-    assert_eq!((found.number, found.repo.as_str(), found.lifecycle, found.comments.len()), (9, "acme/tool", Lifecycle::Open, 1));
+    assert_eq!(
+        (found.number, found.repo.as_str(), found.lifecycle, found.comments.len()),
+        (9, "acme/tool", Lifecycle::Open, 1)
+    );
     assert_eq!(found.description_html, "<p>Body</p>");
     let requests = stub.requests();
     assert_eq!((requests.len(), requests[0].url.as_str()), (1, "https://api.github.com/graphql"));
     let sent = body(&requests[0]);
     let variables = &sent["variables"];
-    assert_eq!((variables["owner"].as_str(), variables["name"].as_str(), variables["number"].as_i64()), (Some("acme"), Some("tool"), Some(9)));
+    assert_eq!(
+        (variables["owner"].as_str(), variables["name"].as_str(), variables["number"].as_i64()),
+        (Some("acme"), Some("tool"), Some(9))
+    );
     let query = sent["query"].as_str().unwrap();
     assert!(query.contains("bodyHTML") && query.contains("reviewThreads(first: 30)"), "{query}");
 }

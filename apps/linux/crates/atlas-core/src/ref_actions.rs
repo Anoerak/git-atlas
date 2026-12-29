@@ -2,14 +2,16 @@
 //! reset. The history actions stop at once when a merge, rebase, cherry-pick or revert is half done, and a run that stops on conflicts
 //! is told as such, the operation being left for the person to continue or abort.
 
-use crate::text::n_;
 use crate::action_error::ActionError;
-use crate::action_support::{explain_local_changes, guard_conflicts, guard_no_operation, network, require_branch, said};
+use crate::action_support::{
+    explain_local_changes, guard_conflicts, guard_no_operation, network, require_branch, said,
+};
+use crate::git::Git;
 use crate::move_plan::move_branch;
 use crate::pick_plan::pick_onto;
-use crate::git::Git;
 use crate::remote_actions::list_remotes;
 use crate::stash_actions::{apply_stash, drop_stash, pop_stash};
+use crate::text::n_;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CheckoutKind {
@@ -41,12 +43,18 @@ impl ResetMode {
 fn split_remote_ref(git: &Git, reference: &str) -> Option<(String, String)> {
     let mut remotes = list_remotes(git);
     remotes.sort_by_key(|name| std::cmp::Reverse(name.len()));
-    remotes.into_iter().find_map(|remote| reference.strip_prefix(&format!("{remote}/")).map(|branch| (remote.clone(), branch.to_string())))
+    remotes.into_iter().find_map(|remote| {
+        reference.strip_prefix(&format!("{remote}/")).map(|branch| (remote.clone(), branch.to_string()))
+    })
 }
 
 pub fn checkout(git: &Git, target: &str, kind: CheckoutKind) -> Result<(), ActionError> {
     let remote_branch = match kind {
-        CheckoutKind::Remote => Some(split_remote_ref(git, target).ok_or_else(|| ActionError::refused(format!("{target} is not a remote branch.")))?.1),
+        CheckoutKind::Remote => Some(
+            split_remote_ref(git, target)
+                .ok_or_else(|| ActionError::refused(format!("{target} is not a remote branch.")))?
+                .1,
+        ),
         _ => None,
     };
     explain_local_changes(|| match (kind, remote_branch) {
@@ -54,7 +62,12 @@ pub fn checkout(git: &Git, target: &str, kind: CheckoutKind) -> Result<(), Actio
             let exists = git.probe(&["rev-parse", "--verify", "-q", &format!("refs/heads/{branch}")]).is_some();
             // The local name is given, because `checkout --track origin/x` takes everything after the first slash as the name, which is
             // wrong for a remote called "team/origin".
-            if exists { git.run(&["checkout", &branch, "--"]) } else { git.run(&["checkout", "-b", &branch, "--track", target, "--"]) }.map(drop)
+            if exists {
+                git.run(&["checkout", &branch, "--"])
+            } else {
+                git.run(&["checkout", "-b", &branch, "--track", target, "--"])
+            }
+            .map(drop)
         }
         (CheckoutKind::Branch, _) => git.run(&["checkout", target, "--"]).map(drop),
         _ => git.run(&["checkout", "--detach", target, "--"]).map(drop),
@@ -67,7 +80,9 @@ pub fn branch_name_error(git: &Git, name: &str) -> Option<String> {
     if name.is_empty() {
         return Some("Enter a name.".into());
     }
-    git.probe(&["check-ref-format", "--branch", name]).is_none().then(|| format!("\"{name}\" is not a valid branch name."))
+    git.probe(&["check-ref-format", "--branch", name])
+        .is_none()
+        .then(|| format!("\"{name}\" is not a valid branch name."))
 }
 
 pub fn tag_name_error(git: &Git, name: &str) -> Option<String> {
@@ -75,7 +90,9 @@ pub fn tag_name_error(git: &Git, name: &str) -> Option<String> {
     if name.is_empty() {
         return Some("Enter a name.".into());
     }
-    git.probe(&["check-ref-format", &format!("refs/tags/{name}")]).is_none().then(|| format!("\"{name}\" is not a valid tag name."))
+    git.probe(&["check-ref-format", &format!("refs/tags/{name}")])
+        .is_none()
+        .then(|| format!("\"{name}\" is not a valid tag name."))
 }
 
 /// Makes the branch at `from` and switches to it.
@@ -129,7 +146,10 @@ pub fn delete_remote_branch(git: &Git, remote: &str, name: &str) -> Result<(), A
 
 /// The question before a branch is deleted on its remote: the heading and what it does.
 pub fn delete_remote_question(remote: &str, name: &str) -> (String, String) {
-    (format!("Delete {} from {remote}?", branch_on(remote, name)), "This removes the branch on the remote for everyone.".to_string())
+    (
+        format!("Delete {} from {remote}?", branch_on(remote, name)),
+        "This removes the branch on the remote for everyone.".to_string(),
+    )
 }
 
 /// Gives a local branch another name, the one that is checked out included. Only the local name changes.
@@ -151,7 +171,10 @@ pub fn rename_branch(git: &Git, from: &str, to: &str) -> Result<(), ActionError>
 /// What a person renaming `branch` should know first when it follows a remote branch, which keeps its name there; None when it follows none.
 pub fn rename_note(git: &Git, branch: &str) -> Option<String> {
     let upstream = git.probe(&["rev-parse", "--abbrev-ref", &format!("{branch}@{{upstream}}")])?;
-    Some(format!("{branch} follows {}. Only the local name changes: the branch keeps its name on the remote.", upstream.trim()))
+    Some(format!(
+        "{branch} follows {}. Only the local name changes: the branch keeps its name on the remote.",
+        upstream.trim()
+    ))
 }
 
 /// Sends one tag to a remote. A tag the remote has under another commit is refused by git, and the tag is not moved.
@@ -181,7 +204,9 @@ pub fn rebase(git: &Git, onto: &str) -> Result<(), ActionError> {
     guard_no_operation(git)?;
     require_branch(git, "rebasing")?;
     match guard_conflicts("Rebase", || git.run_with(&["rebase", onto, "--"], network())) {
-        Err(ActionError::Git(error)) if said(&error, &["cannot rebase"]) => Err(ActionError::refused("Rebase needs a clean working tree. Commit or stash your local changes, then try again.")),
+        Err(ActionError::Git(error)) if said(&error, &["cannot rebase"]) => Err(ActionError::refused(
+            "Rebase needs a clean working tree. Commit or stash your local changes, then try again.",
+        )),
         other => other.map(|_| ()),
     }
 }
@@ -220,27 +245,77 @@ pub fn reset(git: &Git, hash: &str, mode: ResetMode) -> Result<(), ActionError> 
 /// What the menus ask the window to run, one at a time off the UI thread.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RefAction {
-    Checkout { target: String, kind: CheckoutKind },
-    CreateBranch { name: String, from: String },
-    CreateTag { name: String, at: String, message: Option<String> },
-    DeleteBranch { name: String },
-    DeleteTag { name: String },
-    RenameBranch { from: String, to: String },
-    DeleteRemoteBranch { remote: String, name: String },
-    PushTag { remote: String, name: String },
-    Merge { target: String },
-    Rebase { onto: String },
+    Checkout {
+        target: String,
+        kind: CheckoutKind,
+    },
+    CreateBranch {
+        name: String,
+        from: String,
+    },
+    CreateTag {
+        name: String,
+        at: String,
+        message: Option<String>,
+    },
+    DeleteBranch {
+        name: String,
+    },
+    DeleteTag {
+        name: String,
+    },
+    RenameBranch {
+        from: String,
+        to: String,
+    },
+    DeleteRemoteBranch {
+        remote: String,
+        name: String,
+    },
+    PushTag {
+        remote: String,
+        name: String,
+    },
+    Merge {
+        target: String,
+    },
+    Rebase {
+        onto: String,
+    },
     /// A local branch to a commit; what it would do was shown first.
-    MoveBranch { branch: String, hash: String },
+    MoveBranch {
+        branch: String,
+        hash: String,
+    },
     /// A commit onto another local branch, built on a copy; `record` adds the line `git cherry-pick -x` adds.
-    PickOnto { hash: String, target: String, record: bool, checkout: bool },
-    CherryPick { hash: String, is_merge: bool },
-    Revert { hash: String, is_merge: bool },
-    Reset { hash: String, mode: ResetMode },
+    PickOnto {
+        hash: String,
+        target: String,
+        record: bool,
+        checkout: bool,
+    },
+    CherryPick {
+        hash: String,
+        is_merge: bool,
+    },
+    Revert {
+        hash: String,
+        is_merge: bool,
+    },
+    Reset {
+        hash: String,
+        mode: ResetMode,
+    },
     /// A stash is named by its commit; where it is listed is looked up when the action runs.
-    ApplyStash { hash: String },
-    PopStash { hash: String },
-    DropStash { hash: String },
+    ApplyStash {
+        hash: String,
+    },
+    PopStash {
+        hash: String,
+    },
+    DropStash {
+        hash: String,
+    },
 }
 
 impl RefAction {
@@ -294,9 +369,13 @@ impl RefAction {
     /// What is worth saying when it worked: the changes of a push or a deletion on a remote show nowhere in the window.
     pub fn done_note(&self) -> Option<String> {
         match self {
-            Self::Rebase { .. } => Some("Rebased. If the branch was already pushed, publishing it needs a force push.".to_string()),
+            Self::Rebase { .. } => {
+                Some("Rebased. If the branch was already pushed, publishing it needs a force push.".to_string())
+            }
             Self::PushTag { remote, name } => Some(format!("Pushed the tag {name} to {remote}.")),
-            Self::DeleteRemoteBranch { remote, name } => Some(format!("Deleted {} from {remote}.", branch_on(remote, name))),
+            Self::DeleteRemoteBranch { remote, name } => {
+                Some(format!("Deleted {} from {remote}.", branch_on(remote, name)))
+            }
             _ => None,
         }
     }
@@ -314,7 +393,9 @@ impl RefAction {
             Self::Merge { target } => merge(git, target),
             Self::Rebase { onto } => rebase(git, onto),
             Self::MoveBranch { branch, hash } => move_branch(git, branch, hash).map(|_| ()),
-            Self::PickOnto { hash, target, record, checkout } => pick_onto(git, hash, target, *record, *checkout).map(|_| ()),
+            Self::PickOnto { hash, target, record, checkout } => {
+                pick_onto(git, hash, target, *record, *checkout).map(|_| ())
+            }
             Self::CherryPick { hash, is_merge } => cherry_pick(git, hash, *is_merge),
             Self::Revert { hash, is_merge } => revert(git, hash, *is_merge),
             Self::Reset { hash, mode } => reset(git, hash, *mode),

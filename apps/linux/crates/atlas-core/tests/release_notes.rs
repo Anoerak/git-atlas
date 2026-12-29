@@ -12,11 +12,24 @@ fn notes_between_a_tag_and_main_group_a_real_merge_under_its_pull_request() {
     repo.commit_file("add exporter", "x.txt", "x\n");
     repo.sh(&["checkout", "-q", "main"]);
     repo.commit_file("main fix", "m.txt", "m\n");
-    repo.sh(&["merge", "-q", "--no-ff", "-m", "Merge pull request #9 from lumen/feature-x", "-m", "Export to CSV.", "feature-x"]);
+    repo.sh(&[
+        "merge",
+        "-q",
+        "--no-ff",
+        "-m",
+        "Merge pull request #9 from lumen/feature-x",
+        "-m",
+        "Export to CSV.",
+        "feature-x",
+    ]);
     let data = read_notes(&repo.git(), "v1", "main").unwrap();
     assert_eq!((data.commits.len(), data.truncated), (3, false));
     let result = build_release_notes(&data, &NotesOptions { hash: false, author: false, ..NotesOptions::default() });
-    assert!(result.markdown.starts_with("## v1...main\n\n### Export to CSV (#9)\n\n- add exporter\n"), "{}", result.markdown);
+    assert!(
+        result.markdown.starts_with("## v1...main\n\n### Export to CSV (#9)\n\n- add exporter\n"),
+        "{}",
+        result.markdown
+    );
     assert!(result.markdown.contains("### Other changes\n\n- main fix\n"), "{}", result.markdown);
     assert_eq!(result.summary.pull_requests, 1);
 }

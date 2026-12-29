@@ -68,8 +68,10 @@ impl Built {
 
 /// Opens the menu on `parent`: at `at` for a click, or along the left edge of the parent for a key.
 pub fn show(parent: &impl IsA<gtk::Widget>, sections: Sections, at: Option<(f64, f64)>) {
-    let previous: Option<glib::WeakRef<gtk::Widget>> = parent.root().and_then(|root| root.focus()).map(|widget| widget.downgrade());
-    let mut built = Built { menu: gio::Menu::new(), group: gio::SimpleActionGroup::new(), count: 0, chosen: Rc::default() };
+    let previous: Option<glib::WeakRef<gtk::Widget>> =
+        parent.root().and_then(|root| root.focus()).map(|widget| widget.downgrade());
+    let mut built =
+        Built { menu: gio::Menu::new(), group: gio::SimpleActionGroup::new(), count: 0, chosen: Rc::default() };
     for section in sections {
         let part = gio::Menu::new();
         for entry in section {

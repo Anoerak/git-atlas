@@ -10,10 +10,10 @@ use gtk::{gdk, gio, glib};
 use super::look::{AVATAR_SIDE, CHECKS_WIDTH, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WIDTH, UPDATED_WIDTH};
 use super::row_view::{PullRow, text};
 use super::rows::{Entry, Order, Sort};
+use crate::i18n::{n_, tr};
 use crate::lock::{self, Views};
 use crate::menu;
 use crate::splice::splice_store;
-use crate::i18n::{n_, tr};
 
 /// What the table asks the window to do.
 #[derive(Clone)]
@@ -29,7 +29,14 @@ pub struct Callbacks {
     pub locked: Rc<dyn Fn()>,
 }
 
-const COLUMNS: [(Sort, &str); 6] = [(Sort::Number, "#"), (Sort::Title, n_("Title")), (Sort::Repository, n_("Repository")), (Sort::Review, n_("Review")), (Sort::Checks, n_("Checks")), (Sort::Updated, n_("Updated"))];
+const COLUMNS: [(Sort, &str); 6] = [
+    (Sort::Number, "#"),
+    (Sort::Title, n_("Title")),
+    (Sort::Repository, n_("Repository")),
+    (Sort::Review, n_("Review")),
+    (Sort::Checks, n_("Checks")),
+    (Sort::Updated, n_("Updated")),
+];
 
 fn now_ms() -> i64 {
     glib::real_time() / 1000
@@ -134,12 +141,42 @@ fn actions(list: &gtk::ListView, callbacks: &Callbacks, target: &Rc<RefCell<Opti
         });
         group.add_action(&action);
     };
-    add("open", Box::new({ let f = callbacks.open_pull.clone(); move |pr| f(pr) }));
-    add("graph", Box::new({ let f = callbacks.show_in_graph.clone(); move |pr| f(pr) }));
-    add("only-repo", Box::new({ let f = callbacks.only_repo.clone(); move |pr| f(&pr.repo) }));
-    add("only-author", Box::new({ let f = callbacks.only_author.clone(); move |pr| f(&pr.author) }));
+    add(
+        "open",
+        Box::new({
+            let f = callbacks.open_pull.clone();
+            move |pr| f(pr)
+        }),
+    );
+    add(
+        "graph",
+        Box::new({
+            let f = callbacks.show_in_graph.clone();
+            move |pr| f(pr)
+        }),
+    );
+    add(
+        "only-repo",
+        Box::new({
+            let f = callbacks.only_repo.clone();
+            move |pr| f(&pr.repo)
+        }),
+    );
+    add(
+        "only-author",
+        Box::new({
+            let f = callbacks.only_author.clone();
+            move |pr| f(&pr.author)
+        }),
+    );
     let board = list.clone();
-    add("copy-link", Box::new({ let board = board.clone(); move |pr| board.clipboard().set_text(&pr.url) }));
+    add(
+        "copy-link",
+        Box::new({
+            let board = board.clone();
+            move |pr| board.clipboard().set_text(&pr.url)
+        }),
+    );
     add("copy-ref", Box::new(move |pr| board.clipboard().set_text(&format!("{}#{}", pr.repo, pr.number))));
     list.insert_action_group("pr", Some(&group));
 }
@@ -163,7 +200,9 @@ impl PullTable {
                 left.connect_pressed({
                     let (row, toggle) = (row.downgrade(), callbacks.toggle_group.clone());
                     move |_, presses, _, _| {
-                        if presses == 1 && let Some(Entry::Heading { title, .. }) = row.upgrade().and_then(|row| row.entry()) {
+                        if presses == 1
+                            && let Some(Entry::Heading { title, .. }) = row.upgrade().and_then(|row| row.entry())
+                        {
                             toggle(&title);
                         }
                     }
@@ -173,7 +212,9 @@ impl PullTable {
                 right.connect_pressed({
                     let (row, can_show, target) = (row.downgrade(), callbacks.can_show.clone(), target.clone());
                     move |_, _, x, y| {
-                        if let Some(row) = row.upgrade() && let Some(Entry::Pull { pr, .. }) = row.entry() {
+                        if let Some(row) = row.upgrade()
+                            && let Some(Entry::Pull { pr, .. }) = row.entry()
+                        {
                             popup(&row, &pr, can_show(&pr), &target, x, y);
                         }
                     }
@@ -186,7 +227,11 @@ impl PullTable {
             let locked = locked.clone();
             move |_, item| {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
-                let (Some(row), Some(object)) = (item.child().and_downcast::<PullRow>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
+                let (Some(row), Some(object)) =
+                    (item.child().and_downcast::<PullRow>(), item.item().and_downcast::<glib::BoxedAnyObject>())
+                else {
+                    return;
+                };
                 let entry = object.borrow::<Entry>().clone();
                 item.set_selectable(matches!(entry, Entry::Pull { .. }));
                 item.set_activatable(matches!(entry, Entry::Pull { .. }));
@@ -195,20 +240,30 @@ impl PullTable {
             }
         });
         // A press on a line, or Return on it, locks it: the inspector shows that pull request.
-        let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).css_classes(["pull-list"]).build();
+        let list = gtk::ListView::builder()
+            .model(&selection)
+            .factory(&factory)
+            .single_click_activate(true)
+            .css_classes(["pull-list"])
+            .build();
         // The Menu key opens the menu of the highlighted line, just under it, near its left edge.
         menu::on_menu_key(&list, {
             let (list, can_show, target) = (list.downgrade(), callbacks.can_show.clone(), target.clone());
             move || {
                 let Some(list) = list.upgrade() else { return };
-                let Some(row) = menu::selected_row(&list).and_then(|wrapper| wrapper.first_child()).and_downcast::<PullRow>() else { return };
+                let Some(row) =
+                    menu::selected_row(&list).and_then(|wrapper| wrapper.first_child()).and_downcast::<PullRow>()
+                else {
+                    return;
+                };
                 if let Some(Entry::Pull { pr, .. }) = row.entry() {
                     popup(&row, &pr, can_show(&pr), &target, 120.0, f64::from(row.height()));
                 }
             }
         });
         list.connect_activate({
-            let (shown, locked, views, changed) = (shown.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
+            let (shown, locked, views, changed) =
+                (shown.clone(), locked.clone(), views.clone(), callbacks.locked.clone());
             move |_, position| {
                 let url = match shown.borrow().get(position as usize) {
                     Some(Entry::Pull { pr, .. }) => pr.url.clone(),
@@ -223,7 +278,8 @@ impl PullTable {
             }
         });
         actions(&list, &callbacks, &target);
-        let scroll = gtk::ScrolledWindow::builder().child(&list).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build();
+        let scroll =
+            gtk::ScrolledWindow::builder().child(&list).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build();
         let (head, heads) = header(&callbacks);
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         root.append(&head);
@@ -269,7 +325,11 @@ impl PullTable {
         };
         let kept = self.locked.borrow().clone();
         splice_store(&self.store, &mut self.shown.borrow_mut(), entries);
-        let at = |url: &Option<String>| url.as_ref().and_then(|url| self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Pull { pr, .. } if pr.url == *url)));
+        let at = |url: &Option<String>| {
+            url.as_ref().and_then(|url| {
+                self.shown.borrow().iter().position(|entry| matches!(entry, Entry::Pull { pr, .. } if pr.url == *url))
+            })
+        };
         self.selection.set_selected(at(&cursor).map_or(gtk::INVALID_LIST_POSITION, |at| at as u32));
         if kept.is_some() && at(&kept).is_none() {
             self.locked.replace(None);
@@ -278,7 +338,11 @@ impl PullTable {
         mark_rows(&self.views, self.locked.borrow().as_deref());
         for (sort, label) in self.heads.iter() {
             let base = COLUMNS.iter().find(|(known, _)| known == sort).map_or(String::new(), |(_, title)| tr(title));
-            label.set_label(&if *sort == order.sort { format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }) } else { base.to_string() });
+            label.set_label(&if *sort == order.sort {
+                format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" })
+            } else {
+                base.to_string()
+            });
         }
     }
 }

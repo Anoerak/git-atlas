@@ -38,7 +38,14 @@ fn dim(text: &str) -> gtk::Label {
 /// A label for runs of text. Pango is asked first whether it takes the markup, and the plain text is shown if it does not.
 pub fn text_label(inlines: &[Inline], web_base: &str, selectable: bool, classes: &[&str]) -> gtk::Label {
     let markup = markup::markup(inlines, web_base);
-    let label = gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(pango::WrapMode::WordChar).selectable(selectable).hexpand(true).css_classes(classes).build();
+    let label = gtk::Label::builder()
+        .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(pango::WrapMode::WordChar)
+        .selectable(selectable)
+        .hexpand(true)
+        .css_classes(classes)
+        .build();
     if markup::takes(&markup) {
         label.set_markup(&markup);
     } else {
@@ -95,7 +102,10 @@ fn one(block: &Block, env: &Env) -> gtk::Widget {
         Block::Rule => gtk::Separator::new(gtk::Orientation::Horizontal).upcast(),
         Block::Table(table) => grid(table, env),
         Block::Details { summary, open, blocks: inner } => {
-            let expander = gtk::Expander::builder().expanded(*open).label_widget(&text_label(summary, env.web_base, false, &["convo-text", "convo-summary"])).build();
+            let expander = gtk::Expander::builder()
+                .expanded(*open)
+                .label_widget(&text_label(summary, env.web_base, false, &["convo-text", "convo-summary"]))
+                .build();
             expander.set_child(Some(&blocks(inner, env)));
             expander.upcast()
         }
@@ -119,7 +129,12 @@ fn heading(level: u8, inlines: &[Inline], env: &Env) -> gtk::Widget {
 
 /// A child that scrolls sideways when it is wider than the room, and takes the height it needs.
 pub fn sideways(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
-    gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Automatic).vscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).child(child).build()
+    gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Automatic)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .child(child)
+        .build()
 }
 
 fn code(lang: &str, text: &str) -> gtk::Widget {
@@ -132,7 +147,13 @@ fn code(lang: &str, text: &str) -> gtk::Widget {
     if more > 0 {
         shown.push_str(&tr_f!("\n… the rest of this code is on {service}", service = atlas_github::hosts::service()));
     }
-    let label = gtk::Label::builder().label(&shown).selectable(true).can_focus(false).xalign(0.0).css_classes(["convo-code-text"]).build();
+    let label = gtk::Label::builder()
+        .label(&shown)
+        .selectable(true)
+        .can_focus(false)
+        .xalign(0.0)
+        .css_classes(["convo-code-text"])
+        .build();
     let scroller = sideways(&label);
     scroller.add_css_class("convo-code");
     if !lang.is_empty() {
@@ -149,9 +170,29 @@ fn list(start: Option<u32>, items: &[Item], env: &Env) -> gtk::Widget {
             break;
         }
         let marker: gtk::Widget = match (item.task, start) {
-            (Some(done), _) => gtk::CheckButton::builder().active(done).sensitive(false).valign(gtk::Align::Start).css_classes(["convo-task"]).build().upcast(),
-            (None, Some(first)) => gtk::Label::builder().label(format!("{}.", first as usize + index)).xalign(1.0).width_chars(3).valign(gtk::Align::Start).css_classes(["convo-marker"]).build().upcast(),
-            (None, None) => gtk::Label::builder().label("•").xalign(1.0).width_chars(2).valign(gtk::Align::Start).css_classes(["convo-marker"]).build().upcast(),
+            (Some(done), _) => gtk::CheckButton::builder()
+                .active(done)
+                .sensitive(false)
+                .valign(gtk::Align::Start)
+                .css_classes(["convo-task"])
+                .build()
+                .upcast(),
+            (None, Some(first)) => gtk::Label::builder()
+                .label(format!("{}.", first as usize + index))
+                .xalign(1.0)
+                .width_chars(3)
+                .valign(gtk::Align::Start)
+                .css_classes(["convo-marker"])
+                .build()
+                .upcast(),
+            (None, None) => gtk::Label::builder()
+                .label("•")
+                .xalign(1.0)
+                .width_chars(2)
+                .valign(gtk::Align::Start)
+                .css_classes(["convo-marker"])
+                .build()
+                .upcast(),
         };
         let content = blocks(&item.blocks, env);
         content.set_spacing(4);

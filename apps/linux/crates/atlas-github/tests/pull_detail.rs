@@ -6,7 +6,9 @@ use serde_json::{Value, json};
 use support::{Stub, client, ok};
 
 fn files(from: usize, count: usize, more: bool) -> Value {
-    let nodes: Vec<Value> = (from..from + count).map(|i| json!({"path": format!("src/file-{i}.rs"), "additions": 1, "deletions": 0, "changeType": "MODIFIED"})).collect();
+    let nodes: Vec<Value> = (from..from + count)
+        .map(|i| json!({"path": format!("src/file-{i}.rs"), "additions": 1, "deletions": 0, "changeType": "MODIFIED"}))
+        .collect();
     json!({"nodes": nodes, "pageInfo": {"hasNextPage": more, "endCursor": (from + count).to_string()}})
 }
 
@@ -31,7 +33,10 @@ fn the_query_names_the_repository_and_the_number() {
     assert_eq!(requests.len(), 1, "one page of files means one request");
     assert_eq!(requests[0].url, "https://api.github.com/graphql");
     let variables = &body(&requests[0])["variables"];
-    assert_eq!((variables["owner"].as_str(), variables["name"].as_str(), variables["number"].as_i64()), (Some("acme"), Some("tool"), Some(9)));
+    assert_eq!(
+        (variables["owner"].as_str(), variables["name"].as_str(), variables["number"].as_i64()),
+        (Some("acme"), Some("tool"), Some(9))
+    );
     assert!(body(&requests[0])["query"].as_str().unwrap().contains("reviewRequests"));
 }
 
@@ -54,14 +59,17 @@ fn the_files_after_the_first_hundred_are_read_with_the_cursor() {
 
 #[test]
 fn a_pull_request_with_more_files_than_five_pages_stops_at_five() {
-    let stub = Stub::new(|_, call| if call == 1 { ok(&first_page(true)) } else { ok(&later_page((call - 1) * 100, 100, true)) });
+    let stub = Stub::new(
+        |_, call| if call == 1 { ok(&first_page(true)) } else { ok(&later_page((call - 1) * 100, 100, true)) },
+    );
     let detail = fetch_pull_request_detail(&client(&stub), "acme/tool", 9).unwrap().unwrap();
     assert_eq!((stub.requests().len(), detail.files.len()), (5, 500));
 }
 
 #[test]
 fn a_later_page_that_fails_leaves_the_files_already_read() {
-    let stub = Stub::new(|_, call| if call == 1 { ok(&first_page(true)) } else { ok(r#"{"errors":[{"message":"boom"}]}"#) });
+    let stub =
+        Stub::new(|_, call| if call == 1 { ok(&first_page(true)) } else { ok(r#"{"errors":[{"message":"boom"}]}"#) });
     let detail = fetch_pull_request_detail(&client(&stub), "acme/tool", 9).unwrap().unwrap();
     assert_eq!(detail.files.len(), 100);
 }

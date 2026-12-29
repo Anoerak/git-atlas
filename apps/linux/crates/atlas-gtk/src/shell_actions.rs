@@ -16,7 +16,11 @@ fn said(result: Result<(), &'static str>) {
 
 // Any window will do; with none open (the app is running in the background) one is made.
 fn some_window(ctx: &Ctx) -> adw::ApplicationWindow {
-    let open = ctx.app.active_window().or_else(|| ctx.app.windows().into_iter().next()).and_then(|window| window.downcast::<adw::ApplicationWindow>().ok());
+    let open = ctx
+        .app
+        .active_window()
+        .or_else(|| ctx.app.windows().into_iter().next())
+        .and_then(|window| window.downcast::<adw::ApplicationWindow>().ok());
     open.unwrap_or_else(|| {
         let ui = new_window(ctx);
         ui.empty();
@@ -90,5 +94,16 @@ pub fn register(ctx: &Ctx) {
             })
             .build()
     };
-    ctx.app.add_action_entries([stage, commit, operation("continue-operation", false), operation("abort-operation", true), thread, open_settings, quiet_hour, open_repository, page("open-pulls", "go-needs-you"), page("open-inbox", "go-inbox")]);
+    ctx.app.add_action_entries([
+        stage,
+        commit,
+        operation("continue-operation", false),
+        operation("abort-operation", true),
+        thread,
+        open_settings,
+        quiet_hour,
+        open_repository,
+        page("open-pulls", "go-needs-you"),
+        page("open-inbox", "go-inbox"),
+    ]);
 }

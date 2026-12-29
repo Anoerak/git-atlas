@@ -25,7 +25,11 @@ fn open_at(root: &str) -> Option<Rc<Live>> {
 /// ones, unstaging the staged ones. None when there is nothing to move.
 pub(super) fn request_for(status: &ParsedStatus, file: &str, stage: bool) -> Option<Request> {
     let groups: &[(ChangeGroup, &[atlas_core::status::FileChange])] = if stage {
-        &[(ChangeGroup::Conflicted, &status.conflicted), (ChangeGroup::Changed, &status.changed), (ChangeGroup::Untracked, &status.untracked)]
+        &[
+            (ChangeGroup::Conflicted, &status.conflicted),
+            (ChangeGroup::Changed, &status.changed),
+            (ChangeGroup::Untracked, &status.untracked),
+        ]
     } else {
         &[(ChangeGroup::Staged, &status.staged)]
     };
@@ -37,7 +41,9 @@ pub(super) fn request_for(status: &ParsedStatus, file: &str, stage: bool) -> Opt
             .collect();
         return (!paths.is_empty()).then_some(Request { stage, paths });
     }
-    groups.iter().find_map(|(group, files)| files.iter().find(|candidate| candidate.path == file).map(|found| staging::toggle(*group, found)))
+    groups.iter().find_map(|(group, files)| {
+        files.iter().find(|candidate| candidate.path == file).map(|found| staging::toggle(*group, found))
+    })
 }
 
 pub fn stage_for(root: &str, file: &str, stage: bool) -> Result<(), &'static str> {
@@ -104,9 +110,20 @@ mod tests {
     fn one_file_moves_to_the_other_side_and_a_staged_rename_takes_both_paths() {
         let status = status();
         assert_eq!(request_for(&status, "c.rs", true), Some(Request { stage: true, paths: vec!["c.rs".into()] }));
-        assert_eq!(request_for(&status, "b.txt", false), Some(Request { stage: false, paths: vec!["a.txt".into(), "b.txt".into()] }));
-        assert_eq!(request_for(&status, "x.rs", true), Some(Request { stage: true, paths: vec!["x.rs".into()] }), "a resolved file is staged");
-        assert_eq!(request_for(&status, "both.rs", true).map(|r| r.stage), Some(true), "a file in both lists is staged from the changed one");
+        assert_eq!(
+            request_for(&status, "b.txt", false),
+            Some(Request { stage: false, paths: vec!["a.txt".into(), "b.txt".into()] })
+        );
+        assert_eq!(
+            request_for(&status, "x.rs", true),
+            Some(Request { stage: true, paths: vec!["x.rs".into()] }),
+            "a resolved file is staged"
+        );
+        assert_eq!(
+            request_for(&status, "both.rs", true).map(|r| r.stage),
+            Some(true),
+            "a file in both lists is staged from the changed one"
+        );
         assert_eq!(request_for(&status, "both.rs", false).map(|r| r.stage), Some(false));
     }
 
@@ -123,7 +140,11 @@ mod tests {
     fn all_takes_what_can_move_and_leaves_the_conflicts_out() {
         let status = status();
         let staged = request_for(&status, "", true).expect("something to stage");
-        assert_eq!(staged.paths, ["both.rs", "c.rs", "new.rs"], "the changed and the untracked files, the conflicted ones one by one");
+        assert_eq!(
+            staged.paths,
+            ["both.rs", "c.rs", "new.rs"],
+            "the changed and the untracked files, the conflicted ones one by one"
+        );
         let unstaged = request_for(&status, "", false).expect("something to unstage");
         assert_eq!(unstaged.paths, ["a.txt", "b.txt", "both.rs"]);
         assert_eq!(request_for(&ParsedStatus::default(), "", true), None);

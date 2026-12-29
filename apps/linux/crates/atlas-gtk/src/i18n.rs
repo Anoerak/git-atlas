@@ -4,8 +4,8 @@
 //! that is generated on the machine. A language without a catalog, and a text that is not in one, show the English text itself.
 //! `tools/i18n.sh` extracts the texts from the calls below and builds the catalogs.
 
-use std::ffi::{CString, c_char, c_ulong};
 use gtk::glib;
+use std::ffi::{CString, c_char, c_ulong};
 use std::path::{Path, PathBuf};
 
 pub const DOMAIN: &str = "git-atlas";
@@ -116,8 +116,14 @@ mod tests {
     fn the_macros_fill_names_and_the_count() {
         let branch = "feature/x";
         assert_eq!(tr_f!("Merge {branch} into {base}", branch = branch, base = 3), "Merge feature/x into 3");
-        assert_eq!(tr_nf!("{count} commit ahead of {branch}", "{count} commits ahead of {branch}", 1, branch = branch), "1 commit ahead of feature/x");
-        assert_eq!(tr_nf!("{count} commit ahead of {branch}", "{count} commits ahead of {branch}", 5usize, branch = branch), "5 commits ahead of feature/x");
+        assert_eq!(
+            tr_nf!("{count} commit ahead of {branch}", "{count} commits ahead of {branch}", 1, branch = branch),
+            "1 commit ahead of feature/x"
+        );
+        assert_eq!(
+            tr_nf!("{count} commit ahead of {branch}", "{count} commits ahead of {branch}", 5usize, branch = branch),
+            "5 commits ahead of feature/x"
+        );
         assert_eq!(tr_f!("Plain"), "Plain");
     }
 
@@ -132,7 +138,11 @@ mod tests {
         std::fs::create_dir_all(data.join("locale")).unwrap();
         assert_eq!(first_catalog_dir(Some(&exe), Some(&data)), Some(data.join("locale")));
         std::fs::create_dir_all(beside.join("share/locale")).unwrap();
-        assert_eq!(first_catalog_dir(Some(&exe), Some(&data)), Some(beside.join("share/locale")), "beside the binary comes first");
+        assert_eq!(
+            first_catalog_dir(Some(&exe), Some(&data)),
+            Some(beside.join("share/locale")),
+            "beside the binary comes first"
+        );
         assert_eq!(first_catalog_dir(None, None), None);
         let _ = std::fs::remove_dir_all(&root);
     }

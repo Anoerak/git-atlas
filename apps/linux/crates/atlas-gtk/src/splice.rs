@@ -19,7 +19,8 @@ pub fn splice_store<T: Clone + PartialEq + 'static>(store: &gio::ListStore, show
     if removed == 0 && added.is_empty() {
         return false;
     }
-    let objects: Vec<glib::BoxedAnyObject> = items[added].iter().map(|item| glib::BoxedAnyObject::new(item.clone())).collect();
+    let objects: Vec<glib::BoxedAnyObject> =
+        items[added].iter().map(|item| glib::BoxedAnyObject::new(item.clone())).collect();
     store.splice(start as u32, removed as u32, &objects);
     *shown = items;
     true

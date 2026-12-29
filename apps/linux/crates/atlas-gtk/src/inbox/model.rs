@@ -6,19 +6,19 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use atlas_core::CancelToken;
+use atlas_github::GitHubError;
 use atlas_github::attention::{Attention, summarize_attention, unread_threads};
 use atlas_github::fetch_notifications::{Poll, mark_done, mark_read, mute_thread, poll_notifications};
 use atlas_github::fetch_pull_requests::map_concurrently;
 use atlas_github::notification::{Notification, newest_first};
 use atlas_github::notification_view::{InboxSummary, summarize_inbox};
 use atlas_github::sections::SectionMap;
-use atlas_github::GitHubError;
 use gtk::{gio, glib};
 
 use crate::github::{self, Source, State};
+use crate::i18n::{tr, tr_nf};
 use crate::poll::{TICK_SECONDS, due, now_secs};
 use crate::settings;
-use crate::i18n::{tr, tr_nf};
 
 // Threads done or muted at once, as in the macOS app.
 const WRITES_AT_ONCE: usize = 4;
@@ -52,7 +52,12 @@ pub fn interval(setting: u32, github_wait: f64) -> u32 {
 /// "GitHub did not accept one thread, so it was put back."
 pub fn put_back_text(count: usize) -> String {
     let service = atlas_github::hosts::service();
-    tr_nf!("{service} did not accept one thread, so it was put back.", "{service} did not accept {count} threads, so they were put back.", count, service = service)
+    tr_nf!(
+        "{service} did not accept one thread, so it was put back.",
+        "{service} did not accept {count} threads, so they were put back.",
+        count,
+        service = service
+    )
 }
 
 impl Model {
@@ -153,7 +158,9 @@ impl Model {
         glib::spawn_future_local(async move {
             let job = gio::spawn_blocking({
                 let cancel = cancel.clone();
-                move || -> Result<Poll, GitHubError> { poll_notifications(&link.client()?.with_cancel(cancel), etag.as_deref()) }
+                move || -> Result<Poll, GitHubError> {
+                    poll_notifications(&link.client()?.with_cancel(cancel), etag.as_deref())
+                }
             });
             let done = job.await;
             this.finish(&cancel, done);
@@ -256,7 +263,11 @@ impl Model {
                     Err(error) => return thread_ids.iter().map(|_| Some(error.clone())).collect(),
                 };
                 let work = |id: &String| -> Result<Option<GitHubError>, ()> {
-                    let sent = if mute { mute_thread(&client, id).and_then(|()| mark_done(&client, id)) } else { mark_done(&client, id) };
+                    let sent = if mute {
+                        mute_thread(&client, id).and_then(|()| mark_done(&client, id))
+                    } else {
+                        mark_done(&client, id)
+                    };
                     Ok(sent.err())
                 };
                 map_concurrently(&thread_ids, WRITES_AT_ONCE, work).unwrap_or_default()
@@ -271,7 +282,12 @@ impl Model {
             return github::session().reject();
         }
         // A job that did not come back at all counts as refused.
-        let refused: Vec<Notification> = removed.into_iter().enumerate().filter(|(index, _)| outcomes.get(*index).is_none_or(Option::is_some)).map(|(_, item)| item).collect();
+        let refused: Vec<Notification> = removed
+            .into_iter()
+            .enumerate()
+            .filter(|(index, _)| outcomes.get(*index).is_none_or(Option::is_some))
+            .map(|(_, item)| item)
+            .collect();
         if refused.is_empty() {
             self.0.error.replace(None);
         } else {

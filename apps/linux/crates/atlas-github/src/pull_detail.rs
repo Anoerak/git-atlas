@@ -164,7 +164,12 @@ fn check_item(node: &Value) -> Option<CheckItem> {
                 Some("FAILURE" | "ERROR") => CheckStatus::Failed,
                 _ => CheckStatus::Running,
             };
-            Some(CheckItem { name: node["context"].text()?.to_string(), status, started_at: node["createdAt"].text().map(str::to_string), completed_at: None })
+            Some(CheckItem {
+                name: node["context"].text()?.to_string(),
+                status,
+                started_at: node["createdAt"].text().map(str::to_string),
+                completed_at: None,
+            })
         }
         _ => None,
     }
@@ -186,7 +191,10 @@ pub fn map_pull_request_detail(node: &Value, repo: &str) -> Option<PullRequestDe
         Some("CLOSED") => Lifecycle::Closed,
         _ => Lifecycle::Open,
     };
-    let contexts = node["commits"]["nodes"].items().first().map_or(&[][..], |commit| commit["commit"]["statusCheckRollup"]["contexts"]["nodes"].items());
+    let contexts = node["commits"]["nodes"]
+        .items()
+        .first()
+        .map_or(&[][..], |commit| commit["commit"]["statusCheckRollup"]["contexts"]["nodes"].items());
     Some(PullRequestDetail {
         number,
         repo: repo.to_string(),
@@ -225,18 +233,47 @@ mod tests {
     use super::*;
 
     fn run(status: CheckStatus, started: Option<&str>, completed: Option<&str>) -> CheckItem {
-        CheckItem { name: "build".into(), status, started_at: started.map(str::to_string), completed_at: completed.map(str::to_string) }
+        CheckItem {
+            name: "build".into(),
+            status,
+            started_at: started.map(str::to_string),
+            completed_at: completed.map(str::to_string),
+        }
     }
 
     #[test]
     fn a_check_says_how_long_it_took_or_has_taken() {
         let now = parse_timestamp_ms("2026-12-16T09:05:00Z").unwrap();
-        assert_eq!(run(CheckStatus::Passed, Some("2026-12-16T09:00:00Z"), Some("2026-12-16T09:01:12Z")).duration(now).as_deref(), Some("1m 12s"));
-        assert_eq!(run(CheckStatus::Passed, Some("2026-12-16T09:00:00Z"), Some("2026-12-16T09:00:41Z")).duration(now).as_deref(), Some("41s"));
-        assert_eq!(run(CheckStatus::Running, Some("2026-12-16T09:00:00Z"), None).duration(now).as_deref(), Some("5m 0s"), "a running check counts up to now");
+        assert_eq!(
+            run(CheckStatus::Passed, Some("2026-12-16T09:00:00Z"), Some("2026-12-16T09:01:12Z"))
+                .duration(now)
+                .as_deref(),
+            Some("1m 12s")
+        );
+        assert_eq!(
+            run(CheckStatus::Passed, Some("2026-12-16T09:00:00Z"), Some("2026-12-16T09:00:41Z"))
+                .duration(now)
+                .as_deref(),
+            Some("41s")
+        );
+        assert_eq!(
+            run(CheckStatus::Running, Some("2026-12-16T09:00:00Z"), None).duration(now).as_deref(),
+            Some("5m 0s"),
+            "a running check counts up to now"
+        );
         assert_eq!(run(CheckStatus::Queued, None, None).duration(now), None);
-        assert_eq!(run(CheckStatus::Failed, Some("2026-12-16T09:00:00Z"), None).duration(now), None, "a finished check with no end has no time");
-        assert_eq!(run(CheckStatus::Passed, Some("2026-12-16T09:02:00Z"), Some("2026-12-16T09:00:00Z")).duration(now).as_deref(), Some("0s"), "never negative");
+        assert_eq!(
+            run(CheckStatus::Failed, Some("2026-12-16T09:00:00Z"), None).duration(now),
+            None,
+            "a finished check with no end has no time"
+        );
+        assert_eq!(
+            run(CheckStatus::Passed, Some("2026-12-16T09:02:00Z"), Some("2026-12-16T09:00:00Z"))
+                .duration(now)
+                .as_deref(),
+            Some("0s"),
+            "never negative"
+        );
     }
 
     #[test]
@@ -247,7 +284,8 @@ mod tests {
             value
         };
         let status = |value: Value| check_item(&value).map(|check| check.status);
-        let completed = |conclusion: &str| node("CheckRun", json!({"name": "a", "status": "COMPLETED", "conclusion": conclusion}));
+        let completed =
+            |conclusion: &str| node("CheckRun", json!({"name": "a", "status": "COMPLETED", "conclusion": conclusion}));
         assert_eq!(status(completed("SUCCESS")), Some(CheckStatus::Passed));
         assert_eq!(status(completed("NEUTRAL")), Some(CheckStatus::Passed));
         assert_eq!(status(completed("SKIPPED")), Some(CheckStatus::Passed));
@@ -255,9 +293,18 @@ mod tests {
         assert_eq!(status(completed("CANCELLED")), Some(CheckStatus::Failed));
         assert_eq!(status(node("CheckRun", json!({"name": "a", "status": "IN_PROGRESS"}))), Some(CheckStatus::Running));
         assert_eq!(status(node("CheckRun", json!({"name": "a", "status": "QUEUED"}))), Some(CheckStatus::Queued));
-        assert_eq!(status(node("StatusContext", json!({"context": "ci", "state": "SUCCESS"}))), Some(CheckStatus::Passed));
-        assert_eq!(status(node("StatusContext", json!({"context": "ci", "state": "ERROR"}))), Some(CheckStatus::Failed));
-        assert_eq!(status(node("StatusContext", json!({"context": "ci", "state": "PENDING"}))), Some(CheckStatus::Running));
+        assert_eq!(
+            status(node("StatusContext", json!({"context": "ci", "state": "SUCCESS"}))),
+            Some(CheckStatus::Passed)
+        );
+        assert_eq!(
+            status(node("StatusContext", json!({"context": "ci", "state": "ERROR"}))),
+            Some(CheckStatus::Failed)
+        );
+        assert_eq!(
+            status(node("StatusContext", json!({"context": "ci", "state": "PENDING"}))),
+            Some(CheckStatus::Running)
+        );
         assert_eq!(status(node("CheckRun", json!({"status": "COMPLETED"}))), None, "a check with no name is dropped");
         assert_eq!(status(node("Other", json!({"name": "a"}))), None);
     }
@@ -266,7 +313,10 @@ mod tests {
     fn a_pull_request_node_maps_with_its_defaults() {
         let node = json!({"number": 7, "url": "https://github.com/a/b/pull/7", "state": "MERGED", "reviewDecision": "APPROVED", "mergeable": "CONFLICTING"});
         let detail = map_pull_request_detail(&node, "a/b").unwrap();
-        assert_eq!((detail.lifecycle, detail.review, detail.mergeable, detail.author.as_str()), (Lifecycle::Merged, ReviewState::Approved, MergeableState::Conflicting, "ghost"));
+        assert_eq!(
+            (detail.lifecycle, detail.review, detail.mergeable, detail.author.as_str()),
+            (Lifecycle::Merged, ReviewState::Approved, MergeableState::Conflicting, "ghost")
+        );
         assert!(detail.checks.is_empty() && detail.files.is_empty() && detail.requested_reviewers.is_empty());
         assert!(map_pull_request_detail(&json!({"number": 7}), "a/b").is_none(), "no address, no detail");
         assert!(map_pull_request_detail(&json!({"url": "x"}), "a/b").is_none(), "no number, no detail");
@@ -286,7 +336,17 @@ mod tests {
     #[test]
     fn a_file_change_type_maps_to_a_status_and_a_file_without_a_path_is_dropped() {
         let status = |kind: &str| changed_file(&json!({"path": "p", "changeType": kind})).unwrap().status;
-        assert_eq!((status("ADDED"), status("DELETED"), status("RENAMED"), status("COPIED"), status("CHANGED"), status("MODIFIED")), (ChangeStatus::A, ChangeStatus::D, ChangeStatus::R, ChangeStatus::C, ChangeStatus::T, ChangeStatus::M));
+        assert_eq!(
+            (
+                status("ADDED"),
+                status("DELETED"),
+                status("RENAMED"),
+                status("COPIED"),
+                status("CHANGED"),
+                status("MODIFIED")
+            ),
+            (ChangeStatus::A, ChangeStatus::D, ChangeStatus::R, ChangeStatus::C, ChangeStatus::T, ChangeStatus::M)
+        );
         assert!(changed_file(&json!({"changeType": "ADDED"})).is_none());
         let file = changed_file(&json!({"path": "p", "additions": 3, "deletions": 1})).unwrap();
         assert_eq!((file.additions, file.deletions, file.old_path), (Some(3), Some(1), None));

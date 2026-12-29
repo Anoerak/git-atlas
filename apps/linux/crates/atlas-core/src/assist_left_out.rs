@@ -34,7 +34,11 @@ fn word(text: &str) -> bool {
 
 // `.env` or `.env.` and then word characters, dots and dashes.
 fn is_env(name: &str) -> bool {
-    name == ".env" || name.strip_prefix(".env.").is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-')))
+    name == ".env"
+        || name.strip_prefix(".env.").is_some_and(|rest| {
+            !rest.is_empty()
+                && rest.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-'))
+        })
 }
 
 fn is_env_sample(path: &str) -> bool {
@@ -53,7 +57,8 @@ fn is_credentials(name: &str) -> bool {
     if [".npmrc", ".netrc", ".pypirc"].contains(&lower.as_str()) {
         return true;
     }
-    let (base, extension) = lower.split_once('.').map_or((lower.as_str(), None), |(base, extension)| (base, Some(extension)));
+    let (base, extension) =
+        lower.split_once('.').map_or((lower.as_str(), None), |(base, extension)| (base, Some(extension)));
     ["credentials", "secret", "secrets"].contains(&base) && extension.is_none_or(word)
 }
 

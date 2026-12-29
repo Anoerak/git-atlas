@@ -32,7 +32,13 @@ pub fn parse_name_status(output: &str) -> Vec<FileChange> {
             i += 1;
             path = tokens.get(i).copied().unwrap_or("");
         }
-        files.push(FileChange { path: path.to_string(), old_path: is_move.then(|| first.to_string()), status, additions: None, deletions: None });
+        files.push(FileChange {
+            path: path.to_string(),
+            old_path: is_move.then(|| first.to_string()),
+            status,
+            additions: None,
+            deletions: None,
+        });
         i += 1;
     }
     files
@@ -44,12 +50,41 @@ mod tests {
 
     #[test]
     fn plain_renamed_and_copied_files_are_read_with_their_old_paths() {
-        let text = ["M", "src/a.ts", "A", "new file.txt", "D", "gone.txt", "R100", "old.ts", "moved.ts", "C75", "base.ts", "copy.ts", "T", "link", ""].join("\0");
+        let text = [
+            "M",
+            "src/a.ts",
+            "A",
+            "new file.txt",
+            "D",
+            "gone.txt",
+            "R100",
+            "old.ts",
+            "moved.ts",
+            "C75",
+            "base.ts",
+            "copy.ts",
+            "T",
+            "link",
+            "",
+        ]
+        .join("\0");
         let files = parse_name_status(&text);
-        let seen: Vec<(char, &str, Option<&str>)> = files.iter().map(|file| (format!("{:?}", file.status).chars().next().unwrap(), file.path.as_str(), file.old_path.as_deref())).collect();
+        let seen: Vec<(char, &str, Option<&str>)> = files
+            .iter()
+            .map(|file| {
+                (format!("{:?}", file.status).chars().next().unwrap(), file.path.as_str(), file.old_path.as_deref())
+            })
+            .collect();
         assert_eq!(
             seen,
-            [('M', "src/a.ts", None), ('A', "new file.txt", None), ('D', "gone.txt", None), ('R', "moved.ts", Some("old.ts")), ('C', "copy.ts", Some("base.ts")), ('T', "link", None)]
+            [
+                ('M', "src/a.ts", None),
+                ('A', "new file.txt", None),
+                ('D', "gone.txt", None),
+                ('R', "moved.ts", Some("old.ts")),
+                ('C', "copy.ts", Some("base.ts")),
+                ('T', "link", None)
+            ]
         );
         assert!(files.iter().all(|file| file.additions.is_none() && file.deletions.is_none()));
     }

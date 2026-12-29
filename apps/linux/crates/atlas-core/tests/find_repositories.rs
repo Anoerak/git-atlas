@@ -11,7 +11,11 @@ struct Tree(PathBuf);
 
 impl Tree {
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("atlas-find-{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::SeqCst)));
+        let root = std::env::temp_dir().join(format!(
+            "atlas-find-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::SeqCst)
+        ));
         fs::create_dir_all(&root).unwrap();
         Tree(root)
     }
@@ -30,7 +34,10 @@ impl Tree {
     }
 
     fn found(&self, depth: usize) -> Vec<String> {
-        find_repositories(&self.0, depth).iter().map(|path| path.strip_prefix(&self.0).unwrap_or(Path::new("?")).display().to_string()).collect()
+        find_repositories(&self.0, depth)
+            .iter()
+            .map(|path| path.strip_prefix(&self.0).unwrap_or(Path::new("?")).display().to_string())
+            .collect()
     }
 }
 

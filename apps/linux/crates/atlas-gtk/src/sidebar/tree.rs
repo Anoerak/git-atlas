@@ -47,7 +47,10 @@ impl Node {
         self.leaves.sort_by_key(|(name, _)| (name.to_lowercase(), name.clone()));
         for (name, node) in &mut self.folders {
             let path = if parent.is_empty() { name.clone() } else { format!("{parent}/{name}") };
-            out.push(Line { depth, item: Item::Folder { path: path.clone(), name: name.clone(), leaves: node.count() } });
+            out.push(Line {
+                depth,
+                item: Item::Folder { path: path.clone(), name: name.clone(), leaves: node.count() },
+            });
             node.lines(&path, depth + 1, out);
         }
         for (name, index) in &self.leaves {
@@ -77,7 +80,10 @@ pub fn lines(names: &[&str]) -> Vec<Line> {
 pub fn flat_lines(names: &[&str]) -> Vec<Line> {
     let mut order: Vec<usize> = (0..names.len()).collect();
     order.sort_by_key(|&index| (names[index].to_lowercase(), names[index]));
-    order.into_iter().map(|index| Line { depth: 0, item: Item::Leaf { index, name: names[index].to_string() } }).collect()
+    order
+        .into_iter()
+        .map(|index| Line { depth: 0, item: Item::Leaf { index, name: names[index].to_string() } })
+        .collect()
 }
 
 #[cfg(test)]
@@ -94,7 +100,10 @@ mod tests {
                 Item::Folder { .. } => panic!("no folders in a flat list"),
             })
             .collect();
-        assert_eq!(got, [(0, 3, "dev".into()), (0, 2, "Feature/a".into()), (0, 1, "feature/b".into()), (0, 0, "main".into())]);
+        assert_eq!(
+            got,
+            [(0, 3, "dev".into()), (0, 2, "Feature/a".into()), (0, 1, "feature/b".into()), (0, 0, "main".into())]
+        );
     }
 
     fn shape(names: &[&str]) -> Vec<String> {
@@ -125,7 +134,10 @@ mod tests {
     #[test]
     fn folders_come_before_names_and_both_ignore_case() {
         let shown = shape(&["Zed", "alpha", "Beta/one", "alpha2/two", "beta/three"]);
-        assert_eq!(shown, ["alpha2/ (1)", "  two #3", "Beta/ (1)", "  one #2", "beta/ (1)", "  three #4", "alpha #1", "Zed #0"]);
+        assert_eq!(
+            shown,
+            ["alpha2/ (1)", "  two #3", "Beta/ (1)", "  one #2", "beta/ (1)", "  three #4", "alpha #1", "Zed #0"]
+        );
     }
 
     #[test]

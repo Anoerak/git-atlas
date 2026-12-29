@@ -45,7 +45,10 @@ fn with_no_fatal_or_error_line_it_takes_the_first_line_that_is_not_noise() {
 #[test]
 fn keeps_the_files_that_follow_a_line_ending_in_a_colon() {
     let text = "error: Your local changes to the following files would be overwritten by merge:\n\ta.ts\n\tb.ts\nPlease commit your changes or stash them before you merge.\nAborting\n";
-    assert_eq!(git_message(text), "error: Your local changes to the following files would be overwritten by merge: a.ts b.ts");
+    assert_eq!(
+        git_message(text),
+        "error: Your local changes to the following files would be overwritten by merge: a.ts b.ts"
+    );
 }
 
 #[test]
@@ -58,7 +61,10 @@ fn nothing_in_nothing_out() {
 fn clean_output_removes_colours_and_keeps_only_the_last_redraw_of_a_line() {
     assert_eq!(clean_output(&(colour("1;32", "ok") + " done")), "ok done");
     assert_eq!(clean_output(&format!("{ESC}]0;title\u{7}text{ESC}[2K{ESC}[1Gmore")), "textmore");
-    assert_eq!(clean_output("Receiving 10%\rReceiving 60%\rReceiving 100%\ndone\r\nnext"), "Receiving 100%\ndone\nnext");
+    assert_eq!(
+        clean_output("Receiving 10%\rReceiving 60%\rReceiving 100%\ndone\r\nnext"),
+        "Receiving 100%\ndone\nnext"
+    );
 }
 
 #[test]

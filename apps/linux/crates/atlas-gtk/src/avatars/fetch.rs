@@ -123,7 +123,10 @@ mod tests {
     }
 
     fn answer(status: &str, content_type: &str, body: &[u8], extra: &str) -> Vec<u8> {
-        let head = format!("HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n{extra}\r\n", body.len());
+        let head = format!(
+            "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n{extra}\r\n",
+            body.len()
+        );
         [head.as_bytes(), body].concat()
     }
 
@@ -131,7 +134,9 @@ mod tests {
         let (port, server) = serve(answers);
         let context = glib::MainContext::new();
         let result = context
-            .with_thread_default(|| context.block_on(async { fetch(&session(), &format!("http://127.0.0.1:{port}{path}")).await }))
+            .with_thread_default(|| {
+                context.block_on(async { fetch(&session(), &format!("http://127.0.0.1:{port}{path}")).await })
+            })
             .expect("a main context");
         (result, server.join().expect("server"))
     }
@@ -144,7 +149,10 @@ mod tests {
         assert!(request.starts_with("get /avatar/abc?s=54&d=404 http/1.1"), "{request}");
         assert!(request.contains("user-agent: git-atlas-linux"), "{request}");
         assert!(request.contains("accept: image/*"), "{request}");
-        assert!(!request.contains("cookie") && !request.contains("authorization") && !request.contains("referer"), "{request}");
+        assert!(
+            !request.contains("cookie") && !request.contains("authorization") && !request.contains("referer"),
+            "{request}"
+        );
     }
 
     #[test]
@@ -170,7 +178,9 @@ mod tests {
         let port = TcpListener::bind("127.0.0.1:0").expect("a port").local_addr().expect("address").port();
         let context = glib::MainContext::new();
         let closed = context
-            .with_thread_default(|| context.block_on(async { fetch(&session(), &format!("http://127.0.0.1:{port}/a")).await }))
+            .with_thread_default(|| {
+                context.block_on(async { fetch(&session(), &format!("http://127.0.0.1:{port}/a")).await })
+            })
             .expect("a main context");
         assert!(matches!(closed, Fetched::Failed));
     }
@@ -183,7 +193,13 @@ mod tests {
         let hash = "d2f1927a621c536bf72d7694f17e3cab683b855a6f22b024804b02e0dff12cc1";
         let ask = |query: &str| {
             let context = glib::MainContext::new();
-            context.with_thread_default(|| context.block_on(async { fetch(&session(), &format!("https://gravatar.com/avatar/{hash}?{query}")).await })).expect("a main context")
+            context
+                .with_thread_default(|| {
+                    context.block_on(async {
+                        fetch(&session(), &format!("https://gravatar.com/avatar/{hash}?{query}")).await
+                    })
+                })
+                .expect("a main context")
         };
         assert!(matches!(ask("s=54&d=identicon"), Fetched::Image(bytes) if bytes.len() > 100));
         assert!(matches!(ask("s=54&d=404"), Fetched::Missing));
@@ -191,7 +207,10 @@ mod tests {
 
     #[test]
     fn a_redirect_to_the_picture_is_followed() {
-        let answers = vec![answer("302 Found", "text/plain", b"", "Location: /real\r\n"), answer("200 OK", "image/png", b"PNGBYTES", "")];
+        let answers = vec![
+            answer("302 Found", "text/plain", b"", "Location: /real\r\n"),
+            answer("200 OK", "image/png", b"PNGBYTES", ""),
+        ];
         let (result, seen) = get("/start", answers);
         assert!(matches!(&result, Fetched::Image(bytes) if &bytes[..] == b"PNGBYTES"));
         assert_eq!(seen.len(), 2);

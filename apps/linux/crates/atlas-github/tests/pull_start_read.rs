@@ -61,7 +61,11 @@ fn a_pushed_branch_is_read_with_its_remote_its_commit_and_the_branches_to_choose
     assert_eq!((facts.subject.as_str(), facts.body.as_str()), ("Add the limiter", "Why it is there."));
     assert_eq!(facts.template, None);
     assert_eq!(commits_ahead(&Git::new(&dir), "origin", "main", "feature/x"), 1);
-    assert_eq!(commits_ahead(&Git::new(&dir), "origin", "nope", "feature/x"), 2, "a base that was never fetched counts as more than one");
+    assert_eq!(
+        commits_ahead(&Git::new(&dir), "origin", "nope", "feature/x"),
+        2,
+        "a base that was never fetched counts as more than one"
+    );
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -71,7 +75,10 @@ fn a_branch_that_is_not_on_the_remote_says_so_and_a_remote_on_another_host_is_re
     let facts = read_start_facts(&Git::new(&dir), &dir, "wip", "github.com").unwrap();
     assert!(!facts.pushed);
     assert_eq!(facts.head, "wip");
-    assert_eq!(read_start_facts(&Git::new(&dir), &dir, "wip", "git.example.org"), Err("This repository has no remote on git.example.org.".into()));
+    assert_eq!(
+        read_start_facts(&Git::new(&dir), &dir, "wip", "git.example.org"),
+        Err("This repository has no remote on git.example.org.".into())
+    );
     assert!(read_start_facts(&Git::new(&dir), &dir, "-x", "github.com").is_err());
     assert!(read_start_facts(&Git::new(&dir), &dir, "", "github.com").is_err());
     let _ = std::fs::remove_dir_all(dir);
@@ -93,6 +100,9 @@ fn the_template_is_a_plain_file_of_the_repository_and_never_a_link_or_a_long_fil
     std::fs::remove_file(dir.join(".github/pull_request_template.md")).unwrap();
     std::fs::write(dir.join(".github/pull_request_template.md"), "x".repeat(70_000)).unwrap();
     std::fs::write(dir.join("pull_request_template.md"), "short one").unwrap();
-    assert_eq!(read_start_facts(&Git::new(&dir), &dir, "wip", "github.com").unwrap().template.as_deref(), Some("short one"));
+    assert_eq!(
+        read_start_facts(&Git::new(&dir), &dir, "wip", "github.com").unwrap().template.as_deref(),
+        Some("short one")
+    );
     let _ = std::fs::remove_dir_all(dir);
 }

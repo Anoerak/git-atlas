@@ -57,10 +57,15 @@ pub fn commit_url(remote_url: &str, hash: &str) -> Option<String> {
 /// The web page of a commit on origin, or on the first remote when there is no origin.
 pub fn remote_commit_page(git: &Git, hash: &str) -> Result<String, ActionError> {
     let remotes = crate::remote_actions::list_remotes(git);
-    let name = if remotes.iter().any(|remote| remote == "origin") { Some("origin".to_string()) } else { remotes.first().cloned() }
-        .ok_or_else(|| ActionError::refused("This repository has no remote."))?;
+    let name = if remotes.iter().any(|remote| remote == "origin") {
+        Some("origin".to_string())
+    } else {
+        remotes.first().cloned()
+    }
+    .ok_or_else(|| ActionError::refused("This repository has no remote."))?;
     let url = git.probe(&["remote", "get-url", &name]).unwrap_or_default();
-    commit_url(&url, hash).ok_or_else(|| ActionError::refused(format!("Cannot build a web address from the URL of remote {name}.")))
+    commit_url(&url, hash)
+        .ok_or_else(|| ActionError::refused(format!("Cannot build a web address from the URL of remote {name}.")))
 }
 
 #[cfg(test)]
@@ -89,15 +94,35 @@ mod tests {
 
     #[test]
     fn gitlab_and_bitbucket_have_their_own_segment_and_subgroups_stay() {
-        assert_eq!(commit_url("git@gitlab.com:group/sub/proj.git", HASH).as_deref(), Some("https://gitlab.com/group/sub/proj/-/commit/abc123"));
-        assert_eq!(commit_url("https://bitbucket.org/team/repo.git", HASH).as_deref(), Some("https://bitbucket.org/team/repo/commits/abc123"));
-        assert_eq!(commit_url("https://codeberg.org/o/r.git", HASH).as_deref(), Some("https://codeberg.org/o/r/commit/abc123"));
+        assert_eq!(
+            commit_url("git@gitlab.com:group/sub/proj.git", HASH).as_deref(),
+            Some("https://gitlab.com/group/sub/proj/-/commit/abc123")
+        );
+        assert_eq!(
+            commit_url("https://bitbucket.org/team/repo.git", HASH).as_deref(),
+            Some("https://bitbucket.org/team/repo/commits/abc123")
+        );
+        assert_eq!(
+            commit_url("https://codeberg.org/o/r.git", HASH).as_deref(),
+            Some("https://codeberg.org/o/r/commit/abc123")
+        );
         assert_eq!(commit_url("git@git.sr.ht:~o/r", HASH).as_deref(), Some("https://git.sr.ht/~o/r/commit/abc123"));
     }
 
     #[test]
     fn a_folder_on_disk_or_nonsense_is_no_address() {
-        for url in ["/srv/git/harbor.git", "../harbor", "C:/repo", "harbor", "", "file:///srv/harbor.git", "https://github.com", "https://github.com/", "ftp://github.com/a/b", "https://host:x/a/b"] {
+        for url in [
+            "/srv/git/harbor.git",
+            "../harbor",
+            "C:/repo",
+            "harbor",
+            "",
+            "file:///srv/harbor.git",
+            "https://github.com",
+            "https://github.com/",
+            "ftp://github.com/a/b",
+            "https://host:x/a/b",
+        ] {
             assert_eq!(commit_url(url, HASH), None, "{url}");
         }
     }

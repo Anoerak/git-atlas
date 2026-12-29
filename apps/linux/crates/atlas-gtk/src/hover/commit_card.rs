@@ -14,8 +14,8 @@ use gtk::{gio, glib};
 use super::parts::{column, line, note, section, separator, short};
 use crate::age::{absolute_text, age_text};
 use crate::avatars::Avatar;
-use crate::icons;
 use crate::i18n::{tr, tr_f};
+use crate::icons;
 
 const WIDTH: i32 = 360;
 
@@ -31,11 +31,17 @@ fn status_tone(status: ChangeStatus) -> &'static str {
 fn who(card: &CommitCard, now: i64, zone: &glib::TimeZone) -> gtk::Box {
     let detail = &card.view.detail;
     let avatar = Avatar::new(24);
-    avatar.set(&detail.author_name, &card.view.author_avatar, avatar_color(&card.view.author_avatar, &detail.author_name));
+    avatar.set(
+        &detail.author_name,
+        &card.view.author_avatar,
+        avatar_color(&card.view.author_avatar, &detail.author_name),
+    );
     let row = gtk::Box::builder().spacing(8).build();
     row.append(avatar.widget());
     row.append(&short(&detail.author_name, &["heading"]));
-    row.append(&gtk::Label::builder().label(age_text(detail.author_time, now, zone, true)).css_classes(["dim-label"]).build());
+    row.append(
+        &gtk::Label::builder().label(age_text(detail.author_time, now, zone, true)).css_classes(["dim-label"]).build(),
+    );
     row
 }
 
@@ -54,17 +60,30 @@ fn message(card: &CommitCard) -> gtk::Box {
 
 fn hashes(card: &CommitCard) -> gtk::Box {
     let detail = &card.view.detail;
-    let parents = if detail.parents.is_empty() { "none".to_string() } else { detail.parents.iter().map(|parent| short_hash(parent)).collect::<Vec<_>>().join(" \u{b7} ") };
+    let parents = if detail.parents.is_empty() {
+        "none".to_string()
+    } else {
+        detail.parents.iter().map(|parent| short_hash(parent)).collect::<Vec<_>>().join(" \u{b7} ")
+    };
     let row = gtk::Box::builder().spacing(6).build();
     row.append(&line(short_hash(&detail.hash), &["monospace"]));
     row.append(&line("\u{b7}", &["dim-label"]));
-    row.append(&short(&format!("{} {parents}", if detail.parents.len() > 1 { "parents" } else { "parent" }), &["monospace", "dim-label"]));
+    row.append(&short(
+        &format!("{} {parents}", if detail.parents.len() > 1 { "parents" } else { "parent" }),
+        &["monospace", "dim-label"],
+    ));
     row
 }
 
 fn file_row(file: &FileChange) -> gtk::Box {
     let row = gtk::Box::builder().spacing(6).build();
-    row.append(&gtk::Label::builder().label(format!("{:?}", file.status)).width_request(12).css_classes(["monospace", status_tone(file.status)]).build());
+    row.append(
+        &gtk::Label::builder()
+            .label(format!("{:?}", file.status))
+            .width_request(12)
+            .css_classes(["monospace", status_tone(file.status)])
+            .build(),
+    );
     row.append(&line(file_name_of(&file.path), &[]));
     row.append(&short(directory_of(&file.path), &["dim-label"]));
     if let Some(added) = file.additions.filter(|count| *count > 0) {
@@ -85,8 +104,18 @@ fn files(card: &CommitCard) -> Option<gtk::Box> {
     let block = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
     block.append(&separator());
     let head = gtk::Box::builder().spacing(6).build();
-    head.append(&gtk::Label::builder().label("FILES").xalign(0.0).hexpand(true).css_classes(["caption-heading", "dim-label"]).build());
-    head.append(&line(&format!("{} \u{b7} +{} \u{2212}{}", summary.total, summary.added, summary.removed), &["monospace", "dim-label"]));
+    head.append(
+        &gtk::Label::builder()
+            .label("FILES")
+            .xalign(0.0)
+            .hexpand(true)
+            .css_classes(["caption-heading", "dim-label"])
+            .build(),
+    );
+    head.append(&line(
+        &format!("{} \u{b7} +{} \u{2212}{}", summary.total, summary.added, summary.removed),
+        &["monospace", "dim-label"],
+    ));
     block.append(&head);
     for file in &summary.shown {
         block.append(&file_row(file));
@@ -102,11 +131,20 @@ fn refs(card: &CommitCard) -> gtk::Box {
     let block = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
     block.append(&separator());
     let part = section(&heading);
-    let chips = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(4).row_spacing(4).max_children_per_line(8).homogeneous(false).focusable(false).build();
+    let chips = gtk::FlowBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .column_spacing(4)
+        .row_spacing(4)
+        .max_children_per_line(8)
+        .homogeneous(false)
+        .focusable(false)
+        .build();
     for (name, remote) in &names {
         let chip = gtk::Box::builder().spacing(4).css_classes(["convo-chip"]).build();
         chip.append(&icons::image(if *remote { icons::CLOUD } else { icons::BRANCH }, 10));
-        chip.append(&gtk::Label::builder().label(name).ellipsize(gtk::pango::EllipsizeMode::Middle).max_width_chars(24).build());
+        chip.append(
+            &gtk::Label::builder().label(name).ellipsize(gtk::pango::EllipsizeMode::Middle).max_width_chars(24).build(),
+        );
         chips.append(&chip);
     }
     if more > 0 {
@@ -114,7 +152,10 @@ fn refs(card: &CommitCard) -> gtk::Box {
     }
     part.append(&chips);
     block.append(&part);
-    block.append(&line(&first_tag_text(&card.refs), &[if card.refs.tags.is_empty() { "dim-label" } else { "tone-running" }]));
+    block.append(&line(
+        &first_tag_text(&card.refs),
+        &[if card.refs.tags.is_empty() { "dim-label" } else { "tone-running" }],
+    ));
     block
 }
 
@@ -140,13 +181,16 @@ pub fn commit_card(root: PathBuf, cancel: CancelToken, hash: String) -> gtk::Wid
     glib::spawn_future_local({
         let holder = holder.clone();
         async move {
-            let result = gio::spawn_blocking(move || read_commit_card(&Git::new(root).with_cancel(cancel), &hash)).await;
+            let result =
+                gio::spawn_blocking(move || read_commit_card(&Git::new(root).with_cancel(cancel), &hash)).await;
             while let Some(child) = holder.first_child() {
                 holder.remove(&child);
             }
             match result {
                 Ok(Ok(card)) => holder.append(&content(&card)),
-                Ok(Err(error)) => holder.append(&note(&tr_f!("Could not read this commit. {error}", error = error.message()))),
+                Ok(Err(error)) => {
+                    holder.append(&note(&tr_f!("Could not read this commit. {error}", error = error.message())))
+                }
                 Err(_) => holder.append(&note(&tr("Could not read this commit."))),
             }
         }

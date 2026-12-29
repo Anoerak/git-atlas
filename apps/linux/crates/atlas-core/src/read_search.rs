@@ -3,14 +3,16 @@
 
 use std::collections::HashMap;
 
+use crate::avatar_key::avatar_key;
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
 use crate::log_args::revision_args;
 use crate::parse_log_body::{BODY_FORMAT, parse_log_with_body};
 use crate::search_args::{build_match_args, build_search_args};
 use crate::search_matches::{body_snippet, line_test, parse_name_matches, parse_patch_matches};
-use crate::search_model::{CommitWithBody, SEARCH_LIMIT, SearchHit, SearchMatch, SearchMode, SearchQuery, SearchResult};
-use crate::avatar_key::avatar_key;
+use crate::search_model::{
+    CommitWithBody, SEARCH_LIMIT, SearchHit, SearchMatch, SearchMode, SearchQuery, SearchResult,
+};
 
 const MIN_PREFIX: usize = 4;
 const MAX_CANDIDATES: usize = 50;
@@ -43,8 +45,17 @@ fn read_matches(git: &Git, query: &SearchQuery, commits: &[CommitWithBody]) -> H
 
 fn reachable(git: &Git, hash: &str) -> bool {
     let contains = format!("--contains={hash}");
-    let refs = git.probe(&["for-each-ref", "--count=1", &contains, "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags"]);
-    refs.is_some_and(|text| !text.trim().is_empty()) || git.probe(&["merge-base", "--is-ancestor", hash, "HEAD"]).is_some()
+    let refs = git.probe(&[
+        "for-each-ref",
+        "--count=1",
+        &contains,
+        "--format=%(refname)",
+        "refs/heads",
+        "refs/remotes",
+        "refs/tags",
+    ]);
+    refs.is_some_and(|text| !text.trim().is_empty())
+        || git.probe(&["merge-base", "--is-ancestor", hash, "HEAD"]).is_some()
 }
 
 /// Commits whose hash starts with `prefix`, found through the object database instead of walking history.
@@ -54,13 +65,23 @@ pub fn find_by_hash_prefix(git: &Git, prefix: &str) -> Vec<CommitWithBody> {
         return vec![];
     }
     let disambiguate = format!("--disambiguate={text}");
-    let objects: Vec<String> = git.probe(&["rev-parse", &disambiguate]).unwrap_or_default().lines().filter(|line| !line.is_empty()).take(MAX_CANDIDATES).map(String::from).collect();
+    let objects: Vec<String> = git
+        .probe(&["rev-parse", &disambiguate])
+        .unwrap_or_default()
+        .lines()
+        .filter(|line| !line.is_empty())
+        .take(MAX_CANDIDATES)
+        .map(String::from)
+        .collect();
     if objects.is_empty() {
         return vec![];
     }
     let options = RunOptions { stdin: Some(format!("{}\n", objects.join("\n")).into_bytes()), ..RunOptions::default() };
-    let Ok(types) = git.run_with(&["cat-file", "--batch-check=%(objectname) %(objecttype)"], options) else { return vec![] };
-    let hashes: Vec<&str> = types.lines().filter(|line| line.ends_with(" commit")).filter_map(|line| line.split(' ').next()).collect();
+    let Ok(types) = git.run_with(&["cat-file", "--batch-check=%(objectname) %(objecttype)"], options) else {
+        return vec![];
+    };
+    let hashes: Vec<&str> =
+        types.lines().filter(|line| line.ends_with(" commit")).filter_map(|line| line.split(' ').next()).collect();
     if hashes.is_empty() {
         return vec![];
     }
@@ -106,13 +127,19 @@ pub fn read_search(git: &Git, query: &SearchQuery) -> SearchResult {
     match found {
         Ok((commits, truncated)) => {
             let mut matches = read_matches(git, query, &commits);
-            let hits = commits.iter().map(|commit| to_hit(commit, query, matches.remove(&commit.record.hash).unwrap_or_default())).collect();
+            let hits = commits
+                .iter()
+                .map(|commit| to_hit(commit, query, matches.remove(&commit.record.hash).unwrap_or_default()))
+                .collect();
             SearchResult { hits, scanned, truncated, error: None }
         }
         Err(error) => {
             let message = error.message();
             let first = message.lines().next().unwrap_or(&message);
-            SearchResult { error: Some(first.strip_prefix("fatal: ").unwrap_or(first).to_string()), ..SearchResult::default() }
+            SearchResult {
+                error: Some(first.strip_prefix("fatal: ").unwrap_or(first).to_string()),
+                ..SearchResult::default()
+            }
         }
     }
 }

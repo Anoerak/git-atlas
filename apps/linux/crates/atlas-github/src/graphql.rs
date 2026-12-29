@@ -1,8 +1,8 @@
 use serde_json::Value;
 
 use crate::error::{GitHubError, SECONDARY_LIMIT_WAIT, mentions_saml};
-use crate::json::Lenient;
 use crate::hosts::service;
+use crate::json::Lenient;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct GraphqlResponse {
@@ -34,7 +34,9 @@ pub fn read_graphql(bytes: &[u8], now: i64) -> Result<GraphqlResponse, GitHubErr
         if saml {
             return Err(GitHubError::Saml);
         }
-        return Err(GitHubError::Api(errors.first().map_or_else(|| format!("{} returned no data", service()), |error| message(error))));
+        return Err(GitHubError::Api(
+            errors.first().map_or_else(|| format!("{} returned no data", service()), |error| message(error)),
+        ));
     }
     let warnings = errors.iter().filter(|error| !is_saml(error)).map(|error| message(error)).collect();
     Ok(GraphqlResponse { data: body["data"].clone(), warnings, saml_blocked: saml })
