@@ -9,6 +9,7 @@ use crate::live;
 use crate::registry::Registry;
 use crate::session::Session;
 use crate::window::{RepoView, Ui, name_of};
+use crate::i18n::{tr, tr_f};
 
 #[derive(Clone)]
 pub struct Ctx {
@@ -33,7 +34,7 @@ pub fn new_window(ctx: &Ctx) -> Ui {
 
 /// Asks for a folder and opens it in `ui`, the window the question came from.
 pub fn choose(ctx: &Ctx, ui: &Ui) {
-    let dialog = gtk::FileDialog::builder().title("Open a repository").build();
+    let dialog = gtk::FileDialog::builder().title(tr("Open a repository")).build();
     let (ctx, ui) = (ctx.clone(), ui.clone());
     dialog.clone().select_folder(Some(&ui.window.clone()), gio::Cancellable::NONE, move |result| {
         if let Some(path) = result.ok().and_then(|file| file.path()) {
@@ -44,7 +45,7 @@ pub fn choose(ctx: &Ctx, ui: &Ui) {
 
 /// Asks for a folder that holds repositories (three levels down are searched), opens each one found in `ui` and says how many were new.
 pub fn scan(ctx: &Ctx, ui: &Ui) {
-    let dialog = gtk::FileDialog::builder().title("Scan a folder for repositories").accept_label("Scan").build();
+    let dialog = gtk::FileDialog::builder().title(tr("Scan a folder for repositories")).accept_label(tr("Scan")).build();
     let (ctx, ui) = (ctx.clone(), ui.clone());
     dialog.clone().select_folder(Some(&ui.window.clone()), gio::Cancellable::NONE, move |result| {
         let Some(folder) = result.ok().and_then(|file| file.path()) else { return };
@@ -53,7 +54,7 @@ pub fn scan(ctx: &Ctx, ui: &Ui) {
             let found = gio::spawn_blocking(move || atlas_core::find_repositories::find_repositories(&there, atlas_core::find_repositories::SCAN_DEPTH)).await.unwrap_or_default();
             let name = folder.file_name().map_or_else(|| folder.display().to_string(), |name| name.to_string_lossy().into_owned());
             if found.is_empty() {
-                return ui.toast(&format!("No repository found under {name}."));
+                return ui.toast(&tr_f!("No repository found under {name}.", name = name));
             }
             let fresh = found.iter().filter(|path| ctx.registry.find(&canonical(path)).is_none()).count();
             for path in &found {
@@ -61,7 +62,7 @@ pub fn scan(ctx: &Ctx, ui: &Ui) {
             }
             // The first one found is the one shown: each open shows the repository it opens.
             ui.select(&canonical(&found[0]));
-            ui.toast(&format!("Found {}, {fresh} new.", found.len()));
+            ui.toast(&tr_f!("Found {total}, {fresh} new.", total = found.len(), fresh = fresh));
         });
     });
 }
@@ -160,7 +161,7 @@ fn finish(ctx: &Ctx, ui: &Ui, view: &RepoView, created: bool, key: &Path, result
         }
         Ok(Err(error)) if error.failure == Failure::Cancelled => {}
         Ok(Err(error)) => failed(ctx, ui, key, &error.message()),
-        Err(_) => failed(ctx, ui, key, "The read stopped unexpectedly."),
+        Err(_) => failed(ctx, ui, key, &tr("The read stopped unexpectedly.")),
     }
 }
 
@@ -172,7 +173,7 @@ fn failed(ctx: &Ctx, ui: &Ui, key: &Path, message: &str) {
     if ui.views().is_empty() {
         ui.fail(&name, message);
     } else {
-        ui.toast(&glib::markup_escape_text(&format!("Cannot open {name}: {message}")));
+        ui.toast(&glib::markup_escape_text(&tr_f!("Cannot open {name}: {message}", name = name, message = message)));
     }
     ui.save_session();
 }

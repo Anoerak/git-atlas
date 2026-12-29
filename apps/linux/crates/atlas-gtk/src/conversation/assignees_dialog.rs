@@ -8,6 +8,7 @@ use gtk::prelude::*;
 use super::form::{Form, caption};
 use super::reviewers_dialog::logins;
 use super::writes::Writes;
+use crate::i18n::{n_, tr, tr_f};
 
 /// What to add and what to take off to go from `was` to `wanted`.
 pub(super) fn changes(was: &[String], wanted: &[String]) -> (Vec<String>, Vec<String>) {
@@ -17,8 +18,8 @@ pub(super) fn changes(was: &[String], wanted: &[String]) -> (Vec<String>, Vec<St
 }
 
 pub fn open(writes: &Writes, actions: &PullActions) {
-    let form = Form::new("Assignees", "Apply", false, 460);
-    let search = gtk::SearchEntry::builder().placeholder_text("Filter the people").build();
+    let form = Form::new(n_("Assignees"), n_("Apply"), false, 460);
+    let search = gtk::SearchEntry::builder().placeholder_text(tr("Filter the people")).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     // Someone assigned who is beyond the first fifty is still shown, so that they can be taken off.
     let unlisted = actions.assignees.iter().filter(|login| !actions.assignable.iter().any(|known| &known.login == *login)).map(|login| (login.clone(), String::new()));
@@ -39,7 +40,7 @@ pub fn open(writes: &Writes, actions: &PullActions) {
         rows.push((format!("{} {}", login.to_lowercase(), name.to_lowercase()), tick, row));
     }
     if people.is_empty() {
-        form.add(&caption(&format!("{} listed nobody this pull request can be assigned to.", atlas_github::hosts::service())));
+        form.add(&caption(&tr_f!("{service} listed nobody this pull request can be assigned to.", service = atlas_github::hosts::service())));
     }
     let shown: Vec<(String, gtk::ListBoxRow)> = rows.iter().map(|(text, _, row)| (text.clone(), row.clone())).collect();
     search.connect_search_changed(move |entry| {
@@ -50,7 +51,7 @@ pub fn open(writes: &Writes, actions: &PullActions) {
     });
     form.add(&search);
     form.add(&gtk::ScrolledWindow::builder().child(&list).min_content_height(60).max_content_height(300).propagate_natural_height(true).hscrollbar_policy(gtk::PolicyType::Never).build());
-    form.add(&caption("Someone not in the list (user names, separated by commas or spaces)"));
+    form.add(&caption(n_("Someone not in the list (user names, separated by commas or spaces)")));
     let other = gtk::Entry::builder().placeholder_text("mira-k").build();
     form.add(&other);
     let (was, logins_listed) = (actions.assignees.clone(), people.iter().map(|(login, _)| login.clone()).collect::<Vec<_>>());
@@ -70,7 +71,7 @@ pub fn open(writes: &Writes, actions: &PullActions) {
         form.busy();
         let form = form.clone();
         writes_in.run(
-            "Changing the assignees",
+            n_("Changing the assignees"),
             move |client, repo, number| {
                 if !add.is_empty() {
                     add_assignees(client, repo, number, &add)?;

@@ -31,6 +31,7 @@ use crate::splice::splice_store;
 use placement::{LIST_MIN, PANEL_MIN, Placement};
 pub use staging::Request;
 use staging::Ask;
+use crate::i18n::tr;
 
 type Callback = Rc<RefCell<Option<Box<dyn Fn(&DiffTarget)>>>>;
 type StageCallback = Rc<RefCell<Option<Box<dyn Fn(Request)>>>>;
@@ -131,22 +132,22 @@ impl ChangesPage {
         list.add_css_class("changes-list");
         let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
         let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&scroller).build();
-        let none = adw::StatusPage::builder().icon_name("object-select-symbolic").title("No changes").description("The working tree matches the last commit.").build();
+        let none = adw::StatusPage::builder().icon_name("object-select-symbolic").title(tr("No changes")).description(tr("The working tree matches the last commit.")).build();
         let stack = gtk::Stack::builder().vexpand(true).build();
         stack.add_named(&clamp, Some("list"));
         stack.add_named(&none, Some("none"));
         stack.set_visible_child_name("none");
 
         let view = settings::shared().file_view();
-        let tree = gtk::ToggleButton::builder().label("Tree").active(true).build();
-        let flat = gtk::ToggleButton::builder().label("List").group(&tree).build();
+        let tree = gtk::ToggleButton::builder().label(tr("Tree")).active(true).build();
+        let flat = gtk::ToggleButton::builder().label(tr("List")).group(&tree).build();
         if view == FileView::List {
             flat.set_active(true);
         }
         let commit = CommitBox::new();
         stack.set_size_request(-1, LIST_MIN);
         let top = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        let fold_all = gtk::Button::builder().label("Collapse all").valign(gtk::Align::Center).css_classes(["flat"]).tooltip_text("Closes every folder, or opens them all when none is open").build();
+        let fold_all = gtk::Button::builder().label(tr("Collapse all")).valign(gtk::Align::Center).css_classes(["flat"]).tooltip_text(tr("Closes every folder, or opens them all when none is open")).build();
         top.append(&toolbar(&fold_all, &tree, &flat));
         top.append(&stack);
         top.append(commit.widget());
@@ -496,7 +497,7 @@ impl ChangesPage {
         self.0.cursor.hush();
         let any_open = list.iter().any(|entry| matches!(entry, Entry::Dir { folded: false, .. }));
         self.0.fold_all.set_visible(self.0.mode.get() == Mode::Tree && list.iter().any(|entry| matches!(entry, Entry::Dir { .. })));
-        self.0.fold_all.set_label(if any_open { "Collapse all" } else { "Expand all" });
+        self.0.fold_all.set_label(&if any_open { tr("Collapse all") } else { tr("Expand all") });
         splice_store(&self.0.store, &mut self.0.shown.borrow_mut(), list);
         self.restore_cursor();
         let page = self.clone();

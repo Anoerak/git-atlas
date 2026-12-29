@@ -12,6 +12,7 @@ use gtk::subclass::prelude::*;
 use super::look::{AVATAR_SIDE, CHECKS_WIDTH, ICON_SIZE, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WIDTH, UPDATED_WIDTH, checks_look, counts_text, state_look};
 use super::rows::Entry;
 use crate::avatars::Avatar;
+use crate::i18n::tr;
 
 mod imp {
     use super::*;
@@ -144,7 +145,7 @@ impl PullRow {
             Entry::Heading { title, count, collapsed } => {
                 heading.set_visible(true);
                 pull.set_visible(false);
-                imp.group.get().expect("built").set_label(title);
+                imp.group.get().expect("built").set_label(&super::look::heading_text(title));
                 imp.count.get().expect("built").set_label(&count.to_string());
                 imp.chevron.get().expect("built").set_icon_name(Some(if *collapsed { "pan-end-symbolic" } else { "pan-down-symbolic" }));
             }
@@ -161,7 +162,7 @@ impl PullRow {
                 let state_icon = imp.state_icon.get().expect("built");
                 state_icon.set_icon_name(Some(icon));
                 recolor(state_icon, "pull-state", &STATE_CLASSES, class);
-                imp.state_text.get().expect("built").set_label(word);
+                imp.state_text.get().expect("built").set_label(&tr(word));
                 let (checks_icon, checks_class) = checks_look(pr.checks);
                 let icon_widget = imp.checks_icon.get().expect("built");
                 icon_widget.set_icon_name(checks_icon);

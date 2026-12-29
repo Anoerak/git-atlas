@@ -13,6 +13,7 @@ use super::rows::{Entry, Order, Sort};
 use crate::lock::{self, Views};
 use crate::menu;
 use crate::splice::splice_store;
+use crate::i18n::{n_, tr};
 
 /// What the table asks the window to do.
 #[derive(Clone)]
@@ -28,7 +29,7 @@ pub struct Callbacks {
     pub locked: Rc<dyn Fn()>,
 }
 
-const COLUMNS: [(Sort, &str); 6] = [(Sort::Number, "#"), (Sort::Title, "Title"), (Sort::Repository, "Repository"), (Sort::Review, "Review"), (Sort::Checks, "Checks"), (Sort::Updated, "Updated")];
+const COLUMNS: [(Sort, &str); 6] = [(Sort::Number, "#"), (Sort::Title, n_("Title")), (Sort::Repository, n_("Repository")), (Sort::Review, n_("Review")), (Sort::Checks, n_("Checks")), (Sort::Updated, n_("Updated"))];
 
 fn now_ms() -> i64 {
     glib::real_time() / 1000
@@ -78,11 +79,11 @@ fn header(callbacks: &Callbacks) -> (gtk::Box, Vec<(Sort, gtk::Label)>) {
         heads.push((sort, label));
     };
     add(Sort::Number, "#", NUMBER_WIDTH, false);
-    add(Sort::Title, "Title", 0, true);
-    add(Sort::Repository, "Repository", REPO_WIDTH, false);
-    add(Sort::Review, "Review", REVIEW_WIDTH, false);
-    add(Sort::Checks, "Checks", CHECKS_WIDTH, false);
-    add(Sort::Updated, "Updated", UPDATED_WIDTH, false);
+    add(Sort::Title, &tr("Title"), 0, true);
+    add(Sort::Repository, &tr("Repository"), REPO_WIDTH, false);
+    add(Sort::Review, &tr("Review"), REVIEW_WIDTH, false);
+    add(Sort::Checks, &tr("Checks"), CHECKS_WIDTH, false);
+    add(Sort::Updated, &tr("Updated"), UPDATED_WIDTH, false);
     if let Some((_, label)) = heads.first() {
         label.set_xalign(1.0);
     }
@@ -97,16 +98,16 @@ fn popup(row: &PullRow, pr: &PullRequest, local: bool, target: &Rc<RefCell<Optio
     target.replace(Some(pr.clone()));
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
-    open.append(Some(&atlas_github::hosts::open_on()), Some("pr.open"));
+    open.append(Some(&crate::github::open_on()), Some("pr.open"));
     if local {
-        open.append(Some("Show in Graph"), Some("pr.graph"));
+        open.append(Some(&tr("Show in Graph")), Some("pr.graph"));
     }
     let copy = gio::Menu::new();
-    copy.append(Some("Copy Link"), Some("pr.copy-link"));
-    copy.append(Some("Copy Reference"), Some("pr.copy-ref"));
+    copy.append(Some(&tr("Copy Link")), Some("pr.copy-link"));
+    copy.append(Some(&tr("Copy Reference")), Some("pr.copy-ref"));
     let narrow = gio::Menu::new();
-    narrow.append(Some("Only This Repository"), Some("pr.only-repo"));
-    narrow.append(Some("Only This Author"), Some("pr.only-author"));
+    narrow.append(Some(&tr("Only This Repository")), Some("pr.only-repo"));
+    narrow.append(Some(&tr("Only This Author")), Some("pr.only-author"));
     for section in [&open, &copy, &narrow] {
         menu.append_section(None, section);
     }
@@ -276,7 +277,7 @@ impl PullTable {
         }
         mark_rows(&self.views, self.locked.borrow().as_deref());
         for (sort, label) in self.heads.iter() {
-            let base = COLUMNS.iter().find(|(known, _)| known == sort).map_or("", |(_, title)| *title);
+            let base = COLUMNS.iter().find(|(known, _)| known == sort).map_or(String::new(), |(_, title)| tr(title));
             label.set_label(&if *sort == order.sort { format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }) } else { base.to_string() });
         }
     }

@@ -1,6 +1,7 @@
 //! Port of the reflog reading of GitAtlasKit (parse-reflog.swift, reflog-models.swift, read-reflog.swift): where HEAD has been, newest
 //! first, and which entry of it can be put back. Checked against the extension's own code by tests/reflog_parity.rs.
 
+use crate::text::n_;
 use crate::git::Git;
 use crate::refs::FIELD;
 
@@ -24,16 +25,16 @@ pub enum ReflogKind {
 impl ReflogKind {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Commit => "Commit",
-            Self::Amend => "Amend",
-            Self::Merge => "Merge",
-            Self::Pull => "Pull",
-            Self::Rebase => "Rebase",
-            Self::Reset => "Reset",
-            Self::CherryPick => "Cherry-pick",
-            Self::Revert => "Revert",
-            Self::Checkout => "Checkout",
-            Self::Other => "Other",
+            Self::Commit => n_("Commit"),
+            Self::Amend => n_("Amend"),
+            Self::Merge => n_("Merge"),
+            Self::Pull => n_("Pull"),
+            Self::Rebase => n_("Rebase"),
+            Self::Reset => n_("Reset"),
+            Self::CherryPick => n_("Cherry-pick"),
+            Self::Revert => n_("Revert"),
+            Self::Checkout => n_("Checkout"),
+            Self::Other => n_("Other"),
         }
     }
 

@@ -1,6 +1,7 @@
 //! The small pieces both cards are built from.
 
 use gtk::prelude::*;
+use crate::i18n::tr;
 
 pub const MARGIN: i32 = 14;
 
@@ -11,7 +12,7 @@ pub fn column(width: i32) -> gtk::Box {
 
 /// What stands where a card is read: "Reading the commit..." and, when it fails, what went wrong.
 pub fn note(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text).xalign(0.0).wrap(true).margin_top(MARGIN).margin_bottom(MARGIN).margin_start(MARGIN).margin_end(MARGIN).css_classes(["dim-label"]).build()
+    gtk::Label::builder().label(tr(text)).xalign(0.0).wrap(true).margin_top(MARGIN).margin_bottom(MARGIN).margin_start(MARGIN).margin_end(MARGIN).css_classes(["dim-label"]).build()
 }
 
 pub fn separator() -> gtk::Separator {

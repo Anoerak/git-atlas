@@ -13,6 +13,7 @@ use gtk::glib;
 
 use crate::open::Ctx;
 use crate::poll::TICK_SECONDS;
+use crate::i18n::tr;
 
 /// What a replaced binary leaves in `/proc/self/exe`.
 const DELETED: &str = " (deleted)";
@@ -65,8 +66,8 @@ thread_local! {
 /// The banner at the top of a window. It stays hidden until the app has found out that it was replaced.
 pub fn banner() -> adw::Banner {
     let banner = adw::Banner::builder()
-        .title("Git Atlas was updated. Restart to use the new version.")
-        .button_label("Restart")
+        .title(tr("Git Atlas was updated. Restart to use the new version."))
+        .button_label(tr("Restart"))
         .action_name("app.restart")
         .revealed(OFFERED.get())
         .build();

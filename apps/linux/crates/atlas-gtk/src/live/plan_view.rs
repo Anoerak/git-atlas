@@ -1,6 +1,7 @@
 //! The pieces the dialogs of a plan share: a headline that says whether the move is safe, a note, and a short list.
 
 use gtk::prelude::*;
+use crate::i18n::tr_f;
 
 pub(super) fn note(text: &str) -> gtk::Label {
     gtk::Label::builder().label(text).xalign(0.0).wrap(true).selectable(true).css_classes(["convo-dim"]).build()
@@ -20,7 +21,7 @@ pub(super) fn list(heading: &str, rows: &[String], more: usize) -> gtk::Box {
         column.append(&gtk::Label::builder().label(row).xalign(0.0).wrap(true).selectable(true).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(60).css_classes(["monospace"]).build());
     }
     if more > 0 {
-        column.append(&note(&format!("and {more} more")));
+        column.append(&note(&tr_f!("and {more} more", more = more)));
     }
     column
 }

@@ -3,23 +3,24 @@
 use atlas_core::operation::OperationKind;
 use atlas_core::rebase_progress::RebaseProgress;
 use gtk::prelude::*;
+use crate::i18n::{tr, tr_f, tr_nf};
 
 pub fn operation_title(kind: OperationKind) -> String {
-    format!("A {} is in progress", kind.name())
+    tr_f!("A {kind} is in progress", kind = kind.name())
 }
 
 fn files(count: usize) -> String {
-    if count == 1 { "1 file".to_string() } else { format!("{count} files") }
+    tr_nf!("{count} file", "{count} files", count)
 }
 
 pub fn operation_detail(conflicted: usize, rebase: Option<&RebaseProgress>) -> String {
     let mut text = if conflicted == 0 {
-        "No file is in conflict.".to_string()
+        tr("No file is in conflict.").to_string()
     } else {
-        format!("{} in conflict. Resolve them in your editor, then stage them.", files(conflicted))
+        tr_f!("{files} in conflict. Resolve them in your editor, then stage them.", files = files(conflicted))
     };
     if let Some(rebase) = rebase.filter(|rebase| rebase.total > 0) {
-        text = format!("Step {} of {}, onto {}. {text}", rebase.step, rebase.total, rebase.onto);
+        text = tr_f!("Step {step} of {total}, onto {onto}. {text}", step = rebase.step, total = rebase.total, onto = rebase.onto, text = text);
     }
     text
 }

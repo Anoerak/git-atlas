@@ -3,19 +3,16 @@
 use atlas_github::notification_view::InboxSummary;
 
 use crate::pulls::status::{Item, Tone, narrow, refreshed_text, item};
-
-fn plural(count: usize, word: &str) -> String {
-    format!("{count} {word}{}", if count == 1 { "" } else { "s" })
-}
+use crate::i18n::{tr_f, tr_nf};
 
 /// The counts that are zero are left out, except the unread and the total. An error stays on the line while the old list is shown.
 pub fn plan(summary: &InboxSummary, refreshed: Option<i64>, now: i64, host: &str, error: Option<&str>) -> Vec<Item> {
-    let mut items = vec![item(Tone::Plain, format!("{} unread", summary.unread)), item(Tone::Plain, plural(summary.total, "notification"))];
+    let mut items = vec![item(Tone::Plain, tr_f!("{count} unread", count = summary.unread)), item(Tone::Plain, tr_nf!("{count} notification", "{count} notifications", summary.total))];
     if summary.review_requested > 0 {
-        items.push(item(Tone::Caution, format!("{} review requested", summary.review_requested)));
+        items.push(item(Tone::Caution, tr_f!("{count} review requested", count = summary.review_requested)));
     }
     if summary.ci_failures > 0 {
-        items.push(item(Tone::Caution, plural(summary.ci_failures, "CI failure")));
+        items.push(item(Tone::Caution, tr_nf!("{count} CI failure", "{count} CI failures", summary.ci_failures)));
     }
     items.push(narrow(refreshed_text(refreshed, now)));
     if !host.is_empty() {

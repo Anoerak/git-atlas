@@ -2,6 +2,7 @@
 //! reset. The history actions stop at once when a merge, rebase, cherry-pick or revert is half done, and a run that stops on conflicts
 //! is told as such, the operation being left for the person to continue or abort.
 
+use crate::text::n_;
 use crate::action_error::ActionError;
 use crate::action_support::{explain_local_changes, guard_conflicts, guard_no_operation, network, require_branch, said};
 use crate::move_plan::move_branch;
@@ -246,47 +247,47 @@ impl RefAction {
     /// The word for the status line while it runs.
     pub fn label(&self) -> &'static str {
         match self {
-            Self::Checkout { .. } => "Checking out",
-            Self::CreateBranch { .. } => "Creating the branch",
-            Self::CreateTag { .. } => "Creating the tag",
-            Self::DeleteBranch { .. } => "Deleting the branch",
-            Self::DeleteTag { .. } => "Deleting the tag",
-            Self::RenameBranch { .. } => "Renaming the branch",
-            Self::DeleteRemoteBranch { .. } => "Deleting the remote branch",
-            Self::PushTag { .. } => "Pushing the tag",
-            Self::Merge { .. } => "Merging",
-            Self::Rebase { .. } => "Rebasing",
-            Self::MoveBranch { .. } => "Moving the branch",
-            Self::PickOnto { .. } => "Cherry-picking",
-            Self::CherryPick { .. } => "Cherry-picking",
-            Self::Revert { .. } => "Reverting",
-            Self::Reset { .. } => "Resetting",
-            Self::ApplyStash { .. } | Self::PopStash { .. } => "Applying the stash",
-            Self::DropStash { .. } => "Dropping the stash",
+            Self::Checkout { .. } => n_("Checking out"),
+            Self::CreateBranch { .. } => n_("Creating the branch"),
+            Self::CreateTag { .. } => n_("Creating the tag"),
+            Self::DeleteBranch { .. } => n_("Deleting the branch"),
+            Self::DeleteTag { .. } => n_("Deleting the tag"),
+            Self::RenameBranch { .. } => n_("Renaming the branch"),
+            Self::DeleteRemoteBranch { .. } => n_("Deleting the remote branch"),
+            Self::PushTag { .. } => n_("Pushing the tag"),
+            Self::Merge { .. } => n_("Merging"),
+            Self::Rebase { .. } => n_("Rebasing"),
+            Self::MoveBranch { .. } => n_("Moving the branch"),
+            Self::PickOnto { .. } => n_("Cherry-picking"),
+            Self::CherryPick { .. } => n_("Cherry-picking"),
+            Self::Revert { .. } => n_("Reverting"),
+            Self::Reset { .. } => n_("Resetting"),
+            Self::ApplyStash { .. } | Self::PopStash { .. } => n_("Applying the stash"),
+            Self::DropStash { .. } => n_("Dropping the stash"),
         }
     }
 
     /// The name of the action as a noun, for the heading of the dialog that says it failed.
     pub fn noun(&self) -> &'static str {
         match self {
-            Self::Checkout { .. } => "Checkout",
-            Self::CreateBranch { .. } => "Branch creation",
-            Self::CreateTag { .. } => "Tag creation",
-            Self::DeleteBranch { .. } => "Branch deletion",
-            Self::DeleteTag { .. } => "Tag deletion",
-            Self::RenameBranch { .. } => "Branch rename",
-            Self::DeleteRemoteBranch { .. } => "Remote branch deletion",
-            Self::PushTag { .. } => "Tag push",
-            Self::Merge { .. } => "Merge",
-            Self::Rebase { .. } => "Rebase",
-            Self::MoveBranch { .. } => "Branch move",
-            Self::PickOnto { .. } => "Cherry-pick",
-            Self::CherryPick { .. } => "Cherry-pick",
-            Self::Revert { .. } => "Revert",
-            Self::Reset { .. } => "Reset",
-            Self::ApplyStash { .. } => "Stash apply",
-            Self::PopStash { .. } => "Stash pop",
-            Self::DropStash { .. } => "Stash drop",
+            Self::Checkout { .. } => n_("Checkout"),
+            Self::CreateBranch { .. } => n_("Branch creation"),
+            Self::CreateTag { .. } => n_("Tag creation"),
+            Self::DeleteBranch { .. } => n_("Branch deletion"),
+            Self::DeleteTag { .. } => n_("Tag deletion"),
+            Self::RenameBranch { .. } => n_("Branch rename"),
+            Self::DeleteRemoteBranch { .. } => n_("Remote branch deletion"),
+            Self::PushTag { .. } => n_("Tag push"),
+            Self::Merge { .. } => n_("Merge"),
+            Self::Rebase { .. } => n_("Rebase"),
+            Self::MoveBranch { .. } => n_("Branch move"),
+            Self::PickOnto { .. } => n_("Cherry-pick"),
+            Self::CherryPick { .. } => n_("Cherry-pick"),
+            Self::Revert { .. } => n_("Revert"),
+            Self::Reset { .. } => n_("Reset"),
+            Self::ApplyStash { .. } => n_("Stash apply"),
+            Self::PopStash { .. } => n_("Stash pop"),
+            Self::DropStash { .. } => n_("Stash drop"),
         }
     }
 

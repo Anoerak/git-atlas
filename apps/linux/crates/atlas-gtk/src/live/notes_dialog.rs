@@ -12,8 +12,9 @@ use gtk::{gio, glib};
 use super::Live;
 use super::plan_view::note;
 use crate::conversation::form::{Form, text_area, text_of};
+use crate::i18n::{n_, tr, tr_f};
 
-const GROUPS: [(&str, NotesGroup); 3] = [("Pull request", NotesGroup::PullRequest), ("Author", NotesGroup::Author), ("None", NotesGroup::None)];
+const GROUPS: [(&str, NotesGroup); 3] = [(n_("Pull request"), NotesGroup::PullRequest), (n_("Author"), NotesGroup::Author), (n_("None"), NotesGroup::None)];
 
 struct State {
     live: Rc<Live>,
@@ -58,8 +59,8 @@ pub(super) fn start(live: &Rc<Live>, from: String) {
             names.insert(0, wanted.clone());
         }
     }
-    let form = Form::new("Release notes", "Copy Markdown", false, 760);
-    form.add(&note("The commits the newer ref has and the older one does not. Titles come from the pull request merge commits, so a branch name is used when the merge has none."));
+    let form = Form::new(n_("Release notes"), n_("Copy Markdown"), false, 760);
+    form.add(&note(&tr("The commits the newer ref has and the older one does not. Titles come from the pull request merge commits, so a branch name is used when the merge has none.")));
     let model = gtk::StringList::new(&names.iter().map(String::as_str).collect::<Vec<_>>());
     let picker = |name: &str| {
         let drop = gtk::DropDown::builder().model(&model).enable_search(true).hexpand(true).build();
@@ -68,28 +69,28 @@ pub(super) fn start(live: &Rc<Live>, from: String) {
     };
     let (older, newer) = (picker(&from), picker(&to));
     let refs_row = gtk::Box::builder().spacing(8).build();
-    for (label, drop) in [("From (older)", &older), ("To", &newer)] {
-        refs_row.append(&gtk::Label::new(Some(label)));
+    for (label, drop) in [(tr("From (older)"), &older), (tr("To"), &newer)] {
+        refs_row.append(&gtk::Label::new(Some(&label)));
         refs_row.append(drop);
     }
     form.add(&refs_row);
 
-    let group = gtk::DropDown::from_strings(&GROUPS.map(|(label, _)| label));
-    let hash = gtk::CheckButton::builder().label("Hash").active(true).build();
-    let author = gtk::CheckButton::builder().label("Author").active(true).build();
-    let body = gtk::CheckButton::builder().label("Message body").build();
+    let group = gtk::DropDown::from_strings(&GROUPS.map(|(label, _)| tr(label)).iter().map(String::as_str).collect::<Vec<_>>());
+    let hash = gtk::CheckButton::builder().label(tr("Hash")).active(true).build();
+    let author = gtk::CheckButton::builder().label(tr("Author")).active(true).build();
+    let body = gtk::CheckButton::builder().label(tr("Message body")).build();
     let options_row = gtk::Box::builder().spacing(12).build();
-    options_row.append(&gtk::Label::new(Some("Group by")));
+    options_row.append(&gtk::Label::new(Some(&tr("Group by"))));
     for widget in [group.upcast_ref::<gtk::Widget>(), hash.upcast_ref(), author.upcast_ref(), body.upcast_ref()] {
         options_row.append(widget);
     }
     form.add(&options_row);
 
-    let summary = note("Reading the commits.");
+    let summary = note(&tr("Reading the commits."));
     form.add(&summary);
     let (scroll, buffer) = text_area("", 280, true);
     form.add(&scroll);
-    let save = gtk::Button::builder().label("Save…").sensitive(false).halign(gtk::Align::Start).build();
+    let save = gtk::Button::builder().label(tr("Save…")).sensitive(false).halign(gtk::Align::Start).build();
     form.add(&save);
     form.allow(false);
 
@@ -161,7 +162,7 @@ fn read(state: &Rc<State>, form: &Form) {
     let sequence = state.sequence.get() + 1;
     state.sequence.set(sequence);
     state.data.replace(None);
-    state.summary.set_label("Reading the commits.");
+    state.summary.set_label(&tr("Reading the commits."));
     state.buffer.set_text("");
     state.save.set_sensitive(false);
     form.allow(false);
@@ -173,7 +174,7 @@ fn read(state: &Rc<State>, form: &Form) {
         if state.sequence.get() != sequence || state.live.cancel.is_cancelled() {
             return;
         }
-        match result.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly."))) {
+        match result.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly.")))) {
             Ok(data) => {
                 state.data.replace(Some(data));
                 render(&state);
@@ -186,14 +187,14 @@ fn read(state: &Rc<State>, form: &Form) {
 
 fn save_to_file(state: &Rc<State>, parent: &adw::ApplicationWindow) {
     let name = format!("release-notes-{}.md", state.to.borrow().replace('/', "-"));
-    let dialog = gtk::FileDialog::builder().title("Save the release notes").initial_name(name).build();
+    let dialog = gtk::FileDialog::builder().title(tr("Save the release notes")).initial_name(name).build();
     let (text, state) = (text_of(&state.buffer), state.clone());
     dialog.save(Some(parent), gio::Cancellable::NONE, move |chosen| {
         let Ok(file) = chosen else { return };
         let Some(path) = file.path() else { return };
         match std::fs::write(&path, text) {
-            Ok(()) => state.live.ui.toast(&format!("Saved {}.", path.display())),
-            Err(error) => state.live.ui.toast(&format!("The notes could not be saved: {error}.")),
+            Ok(()) => state.live.ui.toast(&tr_f!("Saved {path}.", path = path.display())),
+            Err(error) => state.live.ui.toast(&tr_f!("The notes could not be saved: {error}.", error = error)),
         }
     });
 }

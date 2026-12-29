@@ -3,6 +3,7 @@
 
 use adw::prelude::*;
 use gtk::glib;
+use crate::i18n::tr;
 
 #[derive(Clone)]
 pub struct Form {
@@ -16,8 +17,8 @@ pub struct Form {
 
 impl Form {
     pub fn new(title: &str, verb: &str, destructive: bool, width: i32) -> Self {
-        let go = gtk::Button::builder().label(verb).css_classes([if destructive { "destructive-action" } else { "suggested-action" }]).build();
-        let cancel = gtk::Button::with_label("Cancel");
+        let go = gtk::Button::builder().label(tr(verb)).css_classes([if destructive { "destructive-action" } else { "suggested-action" }]).build();
+        let cancel = gtk::Button::with_label(&tr("Cancel"));
         let header = adw::HeaderBar::builder().show_end_title_buttons(false).show_start_title_buttons(false).build();
         header.pack_start(&cancel);
         header.pack_end(&go);
@@ -29,7 +30,7 @@ impl Form {
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         view.set_content(Some(&body));
-        let dialog = adw::Dialog::builder().title(title).content_width(width).follows_content_size(false).child(&view).build();
+        let dialog = adw::Dialog::builder().title(tr(title)).content_width(width).follows_content_size(false).child(&view).build();
         let closing = dialog.clone();
         cancel.connect_clicked(move |_| {
             closing.close();
@@ -56,7 +57,7 @@ impl Form {
 
     /// For a dialog that only shows something: its Cancel says Close.
     pub fn set_cancel_label(&self, label: &str) {
-        self.cancel.set_label(label);
+        self.cancel.set_label(&tr(label));
     }
 
     /// A field above the line that shows a refusal.
@@ -94,7 +95,7 @@ impl Form {
     }
 
     pub fn fail(&self, text: &str) {
-        self.error.set_text(text);
+        self.error.set_text(&tr(text));
         self.error.set_visible(true);
         self.body.set_sensitive(true);
         self.go.set_sensitive(true);
@@ -138,5 +139,5 @@ pub fn text_of(buffer: &gtk::TextBuffer) -> String {
 }
 
 pub fn caption(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text).xalign(0.0).css_classes(["convo-dim"]).build()
+    gtk::Label::builder().label(tr(text)).xalign(0.0).css_classes(["convo-dim"]).build()
 }

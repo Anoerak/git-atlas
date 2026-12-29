@@ -4,6 +4,7 @@
 use atlas_github::activity::Kind;
 
 use crate::icons;
+use crate::i18n::n_;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tint {
@@ -44,14 +45,14 @@ const fn sample(kind: Kind, icon: &'static str, tint: Tint, count: &'static str,
 pub const NEEDS: u32 = 3;
 
 const ALL: [Sample; 8] = [
-    sample(Kind::Operation, icons::BRANCH, Tint::Alert, "2", "Rebase stopped", "feature/x onto main", true),
-    sample(Kind::Push, icons::PUSH, Tint::Info, "", "Pushing", "main to origin", false),
-    sample(Kind::Sync, icons::FETCH, Tint::Info, "", "Fetching", "from origin", false),
-    sample(Kind::Checks, "view-refresh-symbolic", Tint::Running, "2/5", "Checks running", "#42 Add the bucket", false),
-    sample(Kind::Checks, "dialog-error-symbolic", Tint::Alert, "3/5", "Checks failing", "#42 Add the bucket", true),
-    sample(Kind::Checks, "emblem-ok-symbolic", Tint::Success, "5/5", "Checks passed", "#42 Add the bucket", false),
-    sample(Kind::Merged, icons::BRANCH, Tint::Success, "", "Merged", "#41 into main", true),
-    sample(Kind::ReviewRequested, "avatar-default-symbolic", Tint::Info, "", "Review requested", "devon asked for #7", true),
+    sample(Kind::Operation, icons::BRANCH, Tint::Alert, "2", n_("Rebase stopped"), n_("feature/x onto main"), true),
+    sample(Kind::Push, icons::PUSH, Tint::Info, "", n_("Pushing"), n_("main to origin"), false),
+    sample(Kind::Sync, icons::FETCH, Tint::Info, "", n_("Fetching"), n_("from origin"), false),
+    sample(Kind::Checks, "view-refresh-symbolic", Tint::Running, "2/5", n_("Checks running"), n_("#42 Add the bucket"), false),
+    sample(Kind::Checks, "dialog-error-symbolic", Tint::Alert, "3/5", n_("Checks failing"), n_("#42 Add the bucket"), true),
+    sample(Kind::Checks, "emblem-ok-symbolic", Tint::Success, "5/5", n_("Checks passed"), n_("#42 Add the bucket"), false),
+    sample(Kind::Merged, icons::BRANCH, Tint::Success, "", n_("Merged"), n_("#41 into main"), true),
+    sample(Kind::ReviewRequested, "avatar-default-symbolic", Tint::Info, "", n_("Review requested"), n_("devon asked for #7"), true),
 ];
 
 /// The samples of the kinds that are on, in the order of the list in the pane.

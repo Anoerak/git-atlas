@@ -11,6 +11,7 @@ use gtk::gio::ffi::GCancellable;
 use gtk::glib::ffi::{GError, gboolean};
 use gtk::glib::translate::FromGlibPtrFull;
 use gtk::glib;
+use crate::i18n::tr;
 
 // The schema is opaque here: `secret_schema_new` builds it, so the 32-slot layout of the C struct is not copied into this file.
 #[repr(C)]
@@ -134,14 +135,14 @@ impl SecretStore {
             )
         };
         if !error.is_null() {
-            return Err(failure(error, "The Secret Service could not be read"));
+            return Err(failure(error, &tr("The Secret Service could not be read")));
         }
         if found.is_null() {
             return Ok(None);
         }
         let token = unsafe { CStr::from_ptr(found) }.to_str().map(str::to_string);
         unsafe { secret_password_free(found) };
-        token.map(Some).map_err(|_| TokenStoreError("The saved token is not readable text".into()))
+        token.map(Some).map_err(|_| TokenStoreError(tr("The saved token is not readable text")))
     }
 
     fn save_once(&self, host: &str, token: &str) -> Result<(), TokenStoreError> {
@@ -163,7 +164,7 @@ impl SecretStore {
                 ptr::null::<c_char>(),
             )
         };
-        if stored == 0 { Err(failure(error, "The Secret Service refused the token")) } else { Ok(()) }
+        if stored == 0 { Err(failure(error, &tr("The Secret Service refused the token"))) } else { Ok(()) }
     }
 
     fn delete_once(&self, host: &str) -> Result<(), TokenStoreError> {
@@ -182,7 +183,7 @@ impl SecretStore {
                 ptr::null::<c_char>(),
             )
         };
-        if error.is_null() { Ok(()) } else { Err(failure(error, "The Secret Service could not remove the token")) }
+        if error.is_null() { Ok(()) } else { Err(failure(error, &tr("The Secret Service could not remove the token"))) }
     }
 }
 

@@ -1,6 +1,8 @@
 //! Port of compare-models.swift and merge-text.swift: what Compare shows about two refs, and what a merge of one into the other would
 //! do, worked out without touching the repository.
 
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 use crate::commit::CommitRecord;
 use crate::status::FileChange;
 
@@ -16,17 +18,17 @@ impl CompareMode {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Tips => "Tips",
-            Self::MergeBase => "Since split",
-            Self::WorkingTree => "Working tree",
+            Self::Tips => n_("Tips"),
+            Self::MergeBase => n_("Since split"),
+            Self::WorkingTree => n_("Working tree"),
         }
     }
 
     pub fn note(self) -> &'static str {
         match self {
-            Self::Tips => "The files that differ between the two refs as they are now.",
-            Self::MergeBase => "What the branch changed since it split from the base (git diff base...branch).",
-            Self::WorkingTree => "The base against your working tree, with your uncommitted changes.",
+            Self::Tips => n_("The files that differ between the two refs as they are now."),
+            Self::MergeBase => n_("What the branch changed since it split from the base (git diff base...branch)."),
+            Self::WorkingTree => n_("The base against your working tree, with your uncommitted changes."),
         }
     }
 
@@ -114,29 +116,25 @@ pub struct MergeBanner {
     pub text: String,
 }
 
-fn plural(count: usize, one: &str) -> String {
-    format!("{count} {one}{}", if count == 1 { "" } else { "s" })
-}
-
 /// The banner of Compare, which looks at the merge of the compared branch into the base; nothing when there is nothing to say.
 pub fn merge_banner(preview: &MergePreview) -> Option<MergeBanner> {
     let (base, target) = (&preview.base, &preview.target);
     if let Some(error) = &preview.error {
-        return Some(MergeBanner { warns: true, title: "Cannot be merged".into(), text: error.clone() });
+        return Some(MergeBanner { warns: true, title: tl("Cannot be merged"), text: error.clone() });
     }
     if !preview.supported || preview.incoming_count == 0 {
         return None;
     }
-    let checked = " Checked with git merge-tree, nothing was changed.";
+    let checked = tl("Checked with git merge-tree, nothing was changed.");
     if !preview.conflicts.is_empty() {
         return Some(MergeBanner {
             warns: true,
-            title: format!("Would conflict in {}", plural(preview.conflicts.len(), "file")),
-            text: format!("Merging {target} into {base} would stop on conflicts.{checked}"),
+            title: tlnf!("Would conflict in {count} file", "Would conflict in {count} files", preview.conflicts.len()),
+            text: format!("{} {checked}", tlf!("Merging {target} into {base} would stop on conflicts.", target = target, base = base)),
         });
     }
-    let size = format!("{}, {}", plural(preview.incoming_count, "commit"), plural(preview.files, "file"));
-    Some(MergeBanner { warns: false, title: "Merges cleanly".into(), text: format!("Merging {target} into {base} has no conflicts: {size}.{checked}") })
+    let size = tlf!("{commits}, {files}", commits = tlnf!("{count} commit", "{count} commits", preview.incoming_count), files = tlnf!("{count} file", "{count} files", preview.files));
+    Some(MergeBanner { warns: false, title: tl("Merges cleanly"), text: format!("{} {checked}", tlf!("Merging {target} into {base} has no conflicts: {size}.", target = target, base = base, size = size)) })
 }
 
 #[cfg(test)]

@@ -6,6 +6,7 @@ use gtk::prelude::*;
 
 use super::entries::Layout;
 use crate::changes::chip::{line_stats, status_chip};
+use crate::i18n::{tr, tr_f};
 
 pub struct Header {
     pub widget: gtk::Box,
@@ -20,14 +21,14 @@ pub struct Header {
 
 fn origin(target: &DiffTarget) -> String {
     match target {
-        DiffTarget::Staged(_) => "Staged".into(),
-        DiffTarget::Unstaged(_) => "Working tree".into(),
-        DiffTarget::Untracked(_) => "Untracked".into(),
-        DiffTarget::Conflicted(_) => "Conflict".into(),
-        DiffTarget::Commit { hash, .. } => format!("Commit {}", short_hash(hash)),
+        DiffTarget::Staged(_) => tr("Staged"),
+        DiffTarget::Unstaged(_) => tr("Working tree"),
+        DiffTarget::Untracked(_) => tr("Untracked"),
+        DiffTarget::Conflicted(_) => tr("Conflict"),
+        DiffTarget::Commit { hash, .. } => tr_f!("Commit {hash}", hash = short_hash(hash)),
         DiffTarget::Remote { origin, .. } => origin.clone(),
-        DiffTarget::Range { head: Some(head), .. } => format!("Comparison, up to {}", short_hash(head)),
-        DiffTarget::Range { head: None, .. } => "Comparison with the working tree".into(),
+        DiffTarget::Range { head: Some(head), .. } => tr_f!("Comparison, up to {hash}", hash = short_hash(head)),
+        DiffTarget::Range { head: None, .. } => tr("Comparison with the working tree"),
     }
 }
 
@@ -36,16 +37,16 @@ impl Header {
         let widget = gtk::Box::builder().spacing(8).margin_start(12).margin_end(8).build();
         widget.add_css_class("diff-header");
         let middle = gtk::Box::builder().spacing(8).hexpand(true).build();
-        let inline = gtk::ToggleButton::builder().label("Inline").active(true).build();
-        let split = gtk::ToggleButton::builder().label("Side by side").group(&inline).build();
+        let inline = gtk::ToggleButton::builder().label(tr("Inline")).active(true).build();
+        let split = gtk::ToggleButton::builder().label(tr("Side by side")).group(&inline).build();
         let layout = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         layout.append(&inline);
         layout.append(&split);
-        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text("Copy the path").css_classes(["flat"]).valign(gtk::Align::Center).build();
-        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text("Close (Esc)").css_classes(["flat"]).valign(gtk::Align::Center).build();
+        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text(tr("Copy the path")).css_classes(["flat"]).valign(gtk::Align::Center).build();
+        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(tr("Close (Esc)")).css_classes(["flat"]).valign(gtk::Align::Center).build();
         let back = gtk::Button::builder()
-            .child(&adw::ButtonContent::builder().icon_name("go-previous-symbolic").label("Conversation").build())
-            .tooltip_text("Back to the conversation")
+            .child(&adw::ButtonContent::builder().icon_name("go-previous-symbolic").label(tr("Conversation")).build())
+            .tooltip_text(tr("Back to the conversation"))
             .css_classes(["flat"])
             .valign(gtk::Align::Center)
             .visible(false)
@@ -80,7 +81,7 @@ impl Header {
         self.middle.append(&status_chip(file.status));
         self.middle.append(&gtk::Label::builder().label(name).css_classes(["heading"]).ellipsize(gtk::pango::EllipsizeMode::Middle).build());
         let place = match &file.old_path {
-            Some(old) => format!("from {old}"),
+            Some(old) => tr_f!("from {old}", old = old),
             None => folder.to_string(),
         };
         if !place.is_empty() {

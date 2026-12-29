@@ -10,6 +10,7 @@ use atlas_core::status::ParsedStatus;
 use gtk::prelude::*;
 
 use super::notes::{operation_detail, operation_title};
+use crate::i18n::{tr, tr_f};
 
 type OnKind = Rc<RefCell<Option<Box<dyn Fn(OperationKind)>>>>;
 
@@ -74,7 +75,7 @@ impl OperationPanel {
         let stopped = gtk::Box::builder().spacing(6).visible(false).build();
         let detail = text(&["dim-label"]);
         let files = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        let proceed = gtk::Button::builder().label("Continue").build();
+        let proceed = gtk::Button::builder().label(tr("Continue")).build();
         let abort = gtk::Button::builder().css_classes(["destructive-action"]).build();
         let buttons = gtk::Box::builder().spacing(8).halign(gtk::Align::End).build();
         buttons.append(&proceed);
@@ -133,8 +134,8 @@ impl OperationPanel {
         inner.proceed.set_sensitive(!waiting && !inner.busy.get());
         inner.abort.set_sensitive(!inner.busy.get());
         let word = inner.kind.get().map_or("operation", OperationKind::name);
-        inner.proceed.set_tooltip_text(Some(&if waiting { "Resolve the files in conflict first".to_string() } else { format!("Continue the {word}") }));
-        inner.abort.set_tooltip_text(Some(&format!("Abort the {word}. Asks first.")));
+        inner.proceed.set_tooltip_text(Some(&if waiting { tr("Resolve the files in conflict first") } else { tr_f!("Continue the {word}", word = word) }));
+        inner.abort.set_tooltip_text(Some(&tr_f!("Abort the {word}. Asks first.", word = word)));
     }
 
     pub fn set(&self, kind: OperationKind, status: &ParsedStatus) {
@@ -143,7 +144,7 @@ impl OperationPanel {
         inner.conflicted.set(status.conflicted.len());
         inner.title.set_label(&operation_title(kind));
         inner.detail.set_label(&operation_detail(status.conflicted.len(), status.rebase.as_ref()));
-        inner.abort.set_label(&format!("Abort {}", kind.name()));
+        inner.abort.set_label(&tr_f!("Abort {kind}", kind = kind.name()));
 
         clear(&inner.steps);
         let rebase = status.rebase.as_ref().filter(|rebase| rebase.total > 1 && rebase.total <= MAX_SEGMENTS);
@@ -158,7 +159,7 @@ impl OperationPanel {
         let stopped = status.rebase.as_ref().and_then(|rebase| rebase.stopped_hash.as_ref().map(|hash| (hash, &rebase.stopped_subject)));
         inner.stopped.set_visible(stopped.is_some());
         if let Some((hash, subject)) = stopped {
-            inner.stopped.append(&gtk::Label::builder().label("Stopped at").css_classes(["dim-label"]).build());
+            inner.stopped.append(&gtk::Label::builder().label(tr("Stopped at")).css_classes(["dim-label"]).build());
             inner.stopped.append(&gtk::Label::builder().label(short_hash(hash)).css_classes(["monospace"]).build());
             inner.stopped.append(&gtk::Label::builder().label(subject.as_str()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label"]).build());
         }
@@ -168,7 +169,7 @@ impl OperationPanel {
             inner.files.append(&file_row(&file.path));
         }
         if status.conflicted.len() > SHOWN_FILES {
-            inner.files.append(&gtk::Label::builder().label(format!("and {} more", status.conflicted.len() - SHOWN_FILES)).xalign(0.0).css_classes(["dim-label"]).build());
+            inner.files.append(&gtk::Label::builder().label(tr_f!("and {count} more", count = status.conflicted.len() - SHOWN_FILES)).xalign(0.0).css_classes(["dim-label"]).build());
         }
         inner.files.set_visible(!status.conflicted.is_empty());
         self.refresh();

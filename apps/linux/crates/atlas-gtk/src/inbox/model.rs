@@ -18,6 +18,7 @@ use gtk::{gio, glib};
 use crate::github::{self, Source, State};
 use crate::poll::{TICK_SECONDS, due, now_secs};
 use crate::settings;
+use crate::i18n::{tr, tr_nf};
 
 // Threads done or muted at once, as in the macOS app.
 const WRITES_AT_ONCE: usize = 4;
@@ -51,7 +52,7 @@ pub fn interval(setting: u32, github_wait: f64) -> u32 {
 /// "GitHub did not accept one thread, so it was put back."
 pub fn put_back_text(count: usize) -> String {
     let service = atlas_github::hosts::service();
-    if count == 1 { format!("{service} did not accept one thread, so it was put back.") } else { format!("{service} did not accept {count} threads, so they were put back.") }
+    tr_nf!("{service} did not accept one thread, so it was put back.", "{service} did not accept {count} threads, so they were put back.", count, service = service)
 }
 
 impl Model {
@@ -186,7 +187,7 @@ impl Model {
                 self.0.error.replace(Some(error.message()));
             }
             Err(_) => {
-                self.0.error.replace(Some("Reading the notifications failed unexpectedly.".into()));
+                self.0.error.replace(Some(tr("Reading the notifications failed unexpectedly.")));
             }
         }
         self.notify();

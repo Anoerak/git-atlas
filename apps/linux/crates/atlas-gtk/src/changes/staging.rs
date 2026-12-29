@@ -6,6 +6,7 @@ use std::rc::Rc;
 use atlas_core::diff_model::ChangeGroup;
 use atlas_core::status::FileChange;
 use atlas_core::worktree_actions::DiscardTarget;
+use crate::i18n::n_;
 
 /// What the person asked for. A staged rename names both its paths, so that unstaging puts both sides back.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -84,7 +85,7 @@ pub fn has_all(group: ChangeGroup) -> bool {
 }
 
 pub fn label(group: ChangeGroup) -> &'static str {
-    if group == ChangeGroup::Staged { "Unstage all" } else { "Stage all" }
+    if group == ChangeGroup::Staged { n_("Unstage all") } else { n_("Stage all") }
 }
 
 #[cfg(test)]

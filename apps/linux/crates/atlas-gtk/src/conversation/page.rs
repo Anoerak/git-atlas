@@ -9,6 +9,7 @@ use gtk::prelude::*;
 use super::ctx::Ctx;
 use super::writes::Writes;
 use super::{comment_controls, compose, controls, header, items, merge_box};
+use crate::i18n::{n_, tr_f};
 
 /// `actions` is what the person may do, once known: without it the page is read only, but for the comment box.
 pub fn build(ctx: &Ctx, rendered: &Rendered, detail: Option<&PullRequestDetail>, actions: Option<&PullActions>, writes: &Writes) -> gtk::Box {
@@ -18,9 +19,9 @@ pub fn build(ctx: &Ctx, rendered: &Rendered, detail: Option<&PullRequestDetail>,
     if let Some(row) = actions.and_then(|actions| controls::action_row(writes, conversation, actions)) {
         page.append(&row);
     }
-    let said = format!("commented {}", ctx.ago(&conversation.created_at));
+    let said = tr_f!("commented {when}", when = ctx.ago(&conversation.created_at));
     let description_footer = actions.and_then(|actions| comment_controls::pull_footer(writes, actions));
-    page.append(&items::comment(ctx, &conversation.author, said.trim_end(), "", &rendered.description, "No description provided.", description_footer));
+    page.append(&items::comment(ctx, &conversation.author, said.trim_end(), "", &rendered.description, n_("No description provided."), description_footer));
     for entry in timeline(conversation) {
         let widget = match entry {
             Entry::Comment(comment) => conversation.comments.iter().position(|known| std::ptr::eq(known, comment)).map(|at| {

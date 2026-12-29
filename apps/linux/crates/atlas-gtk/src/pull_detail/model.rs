@@ -4,6 +4,7 @@ use atlas_github::fetch_pull_detail::fetch_pull_request_detail;
 use atlas_github::pull_detail::PullRequestDetail;
 
 use crate::pull_cache::{Cache, Config};
+use crate::i18n::n_;
 
 pub type Model = Cache<PullRequestDetail>;
 pub type Known = crate::pull_cache::Known<PullRequestDetail>;
@@ -14,7 +15,7 @@ thread_local! {
         max_age: 30,
         keep: usize::MAX,
         missing: crate::pull_cache::missing,
-        failed: "Reading the pull request failed unexpectedly.",
+        failed: n_("Reading the pull request failed unexpectedly."),
     });
 }
 

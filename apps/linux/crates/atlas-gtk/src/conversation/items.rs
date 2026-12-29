@@ -9,6 +9,7 @@ use gtk::prelude::*;
 use super::body_view::{build, sideways};
 use super::ctx::Ctx;
 use crate::avatars::Avatar;
+use crate::i18n::{n_, tr, tr_f};
 
 fn circle(login: &str, side: i32) -> gtk::Widget {
     let avatar = Avatar::new(side);
@@ -23,7 +24,7 @@ fn label(text: &str, classes: &[&str]) -> gtk::Label {
 }
 
 fn tag(text: &str) -> gtk::Label {
-    label(text, &["convo-tag"])
+    label(&tr(text), &["convo-tag"])
 }
 
 fn line(who: &str, said: &str, tone: &str) -> gtk::Box {
@@ -57,7 +58,7 @@ pub fn comment(ctx: &Ctx, who: &str, said: &str, association: &str, body: &Body,
         head.append(&tag(association));
     }
     boxed.append(&head);
-    boxed.append(&build(body, &ctx.web_base, empty));
+    boxed.append(&build(body, &ctx.web_base, &tr(empty)));
     if let Some(footer) = footer {
         boxed.append(&footer);
     }
@@ -65,7 +66,7 @@ pub fn comment(ctx: &Ctx, who: &str, said: &str, association: &str, body: &Body,
 }
 
 pub fn issue_comment(ctx: &Ctx, comment_data: &ConversationComment, body: &Body, footer: Option<gtk::Widget>) -> gtk::Widget {
-    let said = format!("commented {}", ctx.ago(&comment_data.created_at));
+    let said = tr_f!("commented {when}", when = ctx.ago(&comment_data.created_at));
     comment(ctx, &comment_data.author, said.trim_end(), &comment_data.association, body, "", footer)
 }
 
@@ -110,10 +111,10 @@ pub fn thread(ctx: &Ctx, thread: &ReviewThread, bodies: &[Body], footer: &dyn Fn
     let head = gtk::Box::builder().spacing(6).css_classes(["convo-head"]).build();
     head.append(&gtk::Label::builder().label(thread_place(thread)).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::Start).css_classes(["convo-path"]).build());
     if thread.is_resolved {
-        head.append(&tag("Resolved"));
+        head.append(&tag(n_("Resolved")));
     }
     if thread.is_outdated {
-        head.append(&tag("Outdated"));
+        head.append(&tag(n_("Outdated")));
     }
     boxed.append(&head);
     if let Some(text) = thread.comments.first().map(|first| first.diff_hunk.as_str()).filter(|text| !text.is_empty()) {

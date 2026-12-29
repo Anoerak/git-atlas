@@ -4,6 +4,7 @@ use atlas_core::diff_model::{DiffLine, DiffLineKind};
 use gtk::prelude::*;
 
 use super::entries::Entry;
+use crate::i18n::tr;
 
 const INLINE_NUMBER: i32 = 46;
 const SPLIT_NUMBER: i32 = 40;
@@ -84,6 +85,6 @@ pub fn build(entry: &Entry) -> gtk::Widget {
             row.append(&half(pair.right.as_ref(), true));
             row.upcast()
         }
-        Entry::Truncated => gtk::Label::builder().label("The file has more lines than the panel shows.").xalign(0.0).css_classes(["diff-hunk"]).build().upcast(),
+        Entry::Truncated => gtk::Label::builder().label(tr("The file has more lines than the panel shows.")).xalign(0.0).css_classes(["diff-hunk"]).build().upcast(),
     }
 }

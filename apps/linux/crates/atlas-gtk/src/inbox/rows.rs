@@ -7,6 +7,7 @@ use atlas_github::notification::{Notification, reason_text};
 use atlas_github::notification_view::{Bucket, Days, bucket_of};
 use atlas_github::time::parse_timestamp_ms;
 use gtk::glib;
+use crate::i18n::tr;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sort {
@@ -46,7 +47,7 @@ pub enum Entry {
 
 /// "Review requested": the words for a reason with a capital.
 pub fn reason_label(item: &Notification) -> String {
-    let text = reason_text(&item.reason);
+    let text = tr(&reason_text(&item.reason));
     let mut letters = text.chars();
     letters.next().map_or_else(String::new, |first| first.to_uppercase().chain(letters).collect())
 }

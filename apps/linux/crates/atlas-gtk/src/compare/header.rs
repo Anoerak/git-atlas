@@ -8,6 +8,7 @@ use atlas_core::compare_model::{CompareMode, MergeBanner};
 use gtk::prelude::*;
 
 use crate::settings::FileView;
+use crate::i18n::{n_, tr};
 
 /// What the person picked. A side with no ref is None.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,12 +27,12 @@ struct Picker {
     names: gtk::StringList,
 }
 
-const NONE: &str = "Choose a ref";
+const NONE: &str = n_("Choose a ref");
 
 impl Picker {
     fn new(title: &str) -> Self {
-        let names = gtk::StringList::new(&[NONE]);
-        let widget = gtk::DropDown::builder().model(&names).enable_search(true).hexpand(true).tooltip_text(title).build();
+        let names = gtk::StringList::new(&[&tr(NONE)]);
+        let widget = gtk::DropDown::builder().model(&names).enable_search(true).hexpand(true).tooltip_text(tr(title)).build();
         widget.set_expression(Some(gtk::PropertyExpression::new(gtk::StringObject::static_type(), None::<gtk::Expression>, "string")));
         Self { widget, names }
     }
@@ -94,22 +95,23 @@ pub struct Header {
 }
 
 fn label(text: &str) -> gtk::Label {
+    let text = &tr(text);
     gtk::Label::builder().label(text).css_classes(["dim-label"]).build()
 }
 
 impl Header {
     pub fn new(view: FileView, on_view: impl Fn(FileView) + 'static) -> Rc<Self> {
-        let (base, target) = (Picker::new("The base: what the other ref is compared with"), Picker::new("The ref that is compared with the base"));
-        let swap = gtk::Button::builder().icon_name(crate::icons::COMPARE).tooltip_text("Swap the two refs").css_classes(["flat"]).sensitive(false).build();
+        let (base, target) = (Picker::new(n_("The base: what the other ref is compared with")), Picker::new(n_("The ref that is compared with the base")));
+        let swap = gtk::Button::builder().icon_name(crate::icons::COMPARE).tooltip_text(tr("Swap the two refs")).css_classes(["flat"]).sensitive(false).build();
         let refs = gtk::Box::builder().spacing(8).build();
-        for part in [label("Base").upcast::<gtk::Widget>(), base.widget.clone().upcast(), swap.clone().upcast(), label("Compare").upcast(), target.widget.clone().upcast()] {
+        for part in [label(n_("Base")).upcast::<gtk::Widget>(), base.widget.clone().upcast(), swap.clone().upcast(), label(n_("Compare")).upcast(), target.widget.clone().upcast()] {
             refs.append(&part);
         }
         let modes_box = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         let mut modes = Vec::new();
         let mut first: Option<gtk::ToggleButton> = None;
         for mode in CompareMode::ALL {
-            let button = gtk::ToggleButton::builder().label(mode.label()).tooltip_text(mode.note()).active(mode == CompareMode::Tips).build();
+            let button = gtk::ToggleButton::builder().label(tr(mode.label())).tooltip_text(tr(mode.note())).active(mode == CompareMode::Tips).build();
             if let Some(first) = &first {
                 button.set_group(Some(first));
             } else {
@@ -119,8 +121,8 @@ impl Header {
             modes.push((mode, button));
         }
         let spinner = gtk::Spinner::builder().visible(false).build();
-        let tree = gtk::ToggleButton::builder().label("Tree").active(view == FileView::Tree).build();
-        let list = gtk::ToggleButton::builder().label("List").group(&tree).active(view == FileView::List).build();
+        let tree = gtk::ToggleButton::builder().label(tr("Tree")).active(view == FileView::Tree).build();
+        let list = gtk::ToggleButton::builder().label(tr("List")).group(&tree).active(view == FileView::List).build();
         let views = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         views.append(&tree);
         views.append(&list);

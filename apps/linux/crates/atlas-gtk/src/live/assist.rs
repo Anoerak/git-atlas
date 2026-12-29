@@ -12,6 +12,7 @@ use gtk::{gio, glib};
 
 use super::Live;
 use crate::window::Ui;
+use crate::i18n::{tr, tr_f};
 
 /// The tool the settings name.
 pub(crate) fn config() -> AssistConfig {
@@ -29,9 +30,9 @@ enum Answer {
 
 async fn consent(ui: &Ui, heading: &str, body: &str) -> Answer {
     let dialog = adw::AlertDialog::new(Some(heading), Some(body));
-    dialog.add_response("no", "Cancel");
-    dialog.add_response("yes", "Send");
-    dialog.add_response("always", "Send, and do not ask again");
+    dialog.add_response("no", &tr("Cancel"));
+    dialog.add_response("yes", &tr("Send"));
+    dialog.add_response("always", &tr("Send, and do not ask again"));
     dialog.set_response_appearance("yes", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("yes"));
     dialog.set_close_response("no");
@@ -74,7 +75,7 @@ pub(super) fn write_message(live: &Rc<Live>, amend: bool) {
             Ok(Some(message)) => commit_box.set_message(&message),
             Ok(None) => {}
             Err(Said::Short(text)) => live.ui.toast(&text),
-            Err(Said::Failed(text)) => crate::prompts::failed(&live.ui, "The assistant could not write the message", &text, None),
+            Err(Said::Failed(text)) => crate::prompts::failed(&live.ui, &tr("The assistant could not write the message"), &text, None),
         }
     });
 }
@@ -90,20 +91,20 @@ async fn write(live: &Rc<Live>, config: &AssistConfig, amend: bool) -> Result<Op
     if live.cancel.is_cancelled() {
         return Ok(None);
     }
-    let job = match prepared.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly."))) {
+    let job = match prepared.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly.")))) {
         Ok(job) => job,
         Err(error) if error.is_cancelled() => return Ok(None),
         Err(error) => return Err(Said::Short(error.message())),
     };
-    if !agreed(&live.ui, &format!("Send the staged changes to {}?", config.who()), &job.consent).await || live.cancel.is_cancelled() {
+    if !agreed(&live.ui, &tr_f!("Send the staged changes to {who}?", who = config.who()), &job.consent).await || live.cancel.is_cancelled() {
         return Ok(None);
     }
     let (config, cancel, prompt) = (config.clone(), live.cancel.clone(), job.prompt);
     let reply = gio::spawn_blocking(move || run_assistant(&config, &prompt, Some(&cancel))).await;
-    match reply.unwrap_or_else(|_| Err(AssistError::Failed("The action stopped unexpectedly.".into()))) {
+    match reply.unwrap_or_else(|_| Err(AssistError::Failed(tr("The action stopped unexpectedly.")))) {
         Ok(reply) => {
             let message = clean_commit_message(&reply);
-            if message.is_empty() { Err(Said::Short("The assistant sent no message. Try again.".into())) } else { Ok(Some(message)) }
+            if message.is_empty() { Err(Said::Short(tr("The assistant sent no message. Try again."))) } else { Ok(Some(message)) }
         }
         Err(AssistError::Cancelled) => Ok(None),
         Err(error @ (AssistError::NotInstalled(_) | AssistError::TimedOut(_) | AssistError::Empty(_))) => Err(Said::Short(error.message())),

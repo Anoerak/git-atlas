@@ -15,6 +15,7 @@ use super::Live;
 use super::assist_pull::{self, Target};
 use crate::conversation::form::{Form, caption, text_area, text_of};
 use crate::github;
+use crate::i18n::{n_, tr, tr_f};
 
 pub(super) struct Setup {
     pub branch: String,
@@ -61,12 +62,12 @@ fn job(client: &Client, repo: &str, new: &NewPull, extras: &Extras) -> Result<Op
 
 fn run(repo: String, new: NewPull, extras: Extras, done: impl FnOnce(Result<Opened, String>) + 'static) {
     let Some(link) = github::session().link() else {
-        return done(Err(format!("Sign in to {} first.", atlas_github::hosts::service())));
+        return done(Err(tr_f!("Sign in to {service} first.", service = atlas_github::hosts::service())));
     };
     glib::spawn_future_local(async move {
         let result = gio::spawn_blocking(move || link.client().and_then(|client| job(&client, &repo, &new, &extras)))
             .await
-            .unwrap_or_else(|_| Err(GitHubError::Api("The pull request stopped unexpectedly.".into())));
+            .unwrap_or_else(|_| Err(GitHubError::Api(tr("The pull request stopped unexpectedly."))));
         match result {
             Ok(opened) => done(Ok(opened)),
             Err(GitHubError::Rejected) => {
@@ -80,11 +81,11 @@ fn run(repo: String, new: NewPull, extras: Extras, done: impl FnOnce(Result<Open
 
 pub(super) fn open(live: &Rc<Live>, setup: Setup) {
     let Setup { branch, facts, choices, bases, ahead } = setup;
-    let form = Form::new("Open a pull request", "Create", false, 640);
-    form.add(&caption(&format!("{} on {}, a branch of {}", facts.head, facts.remote, facts.repo)));
-    let title = gtk::Entry::builder().text(default_title(&branch, &facts.subject, ahead)).max_length(256).placeholder_text("Title").build();
+    let form = Form::new(n_("Open a pull request"), n_("Create"), false, 640);
+    form.add(&caption(&tr_f!("{head} on {remote}, a branch of {repo}", head = facts.head, remote = facts.remote, repo = facts.repo)));
+    let title = gtk::Entry::builder().text(default_title(&branch, &facts.subject, ahead)).max_length(256).placeholder_text(tr("Title")).build();
     let (area, buffer) = text_area(&default_body(facts.template.as_deref(), &facts.body, ahead), 200, true);
-    let write = gtk::Button::builder().child(&adw::ButtonContent::builder().label("Write").icon_name("document-edit-symbolic").build()).tooltip_text("Write the title, the description and the labels with the assistant. Replaces what is here.").build();
+    let write = gtk::Button::builder().child(&adw::ButtonContent::builder().label(tr("Write")).icon_name("document-edit-symbolic").build()).tooltip_text(tr("Write the title, the description and the labels with the assistant. Replaces what is here.")).build();
     write.set_visible(crate::settings::shared().assist_enabled());
     crate::settings::shared().bind_property("assist-enabled", &write, "visible").sync_create().build();
     title.set_hexpand(true);
@@ -92,13 +93,13 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
     title_line.append(&title);
     title_line.append(&write);
     form.add(&title_line);
-    form.add(&caption("Description (markdown)"));
+    form.add(&caption(n_("Description (markdown)")));
     form.add(&area);
     let names: Vec<&str> = bases.iter().map(String::as_str).collect();
     let base = gtk::DropDown::from_strings(&names);
-    let draft = gtk::CheckButton::builder().label("Create as a draft").build();
+    let draft = gtk::CheckButton::builder().label(tr("Create as a draft")).build();
     let line = gtk::Box::builder().spacing(12).build();
-    line.append(&gtk::Label::builder().label("Into").css_classes(["convo-dim"]).build());
+    line.append(&gtk::Label::builder().label(tr("Into")).css_classes(["convo-dim"]).build());
     line.append(&base);
     line.append(&draft);
     form.add(&line);
@@ -108,7 +109,7 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
     let assignees = gtk::Entry::builder().placeholder_text("user names, separated by commas or spaces").build();
     if choices.can_triage() {
         if !choices.labels.is_empty() {
-            form.add(&caption("Labels"));
+            form.add(&caption(n_("Labels")));
             let chips = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(4).row_spacing(4).max_children_per_line(30).homogeneous(false).focusable(false).build();
             for label in &choices.labels {
                 let chip = gtk::ToggleButton::builder().label(&label.label.name).tooltip_text(&label.description).css_classes(["flat", "convo-pick"]).build();
@@ -122,7 +123,8 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
             form.add(&gtk::ScrolledWindow::builder().child(&chips).max_content_height(88).propagate_natural_height(true).hscrollbar_policy(gtk::PolicyType::Never).build());
         }
         if !choices.milestones.is_empty() {
-            let titles: Vec<&str> = std::iter::once("No milestone").chain(choices.milestones.iter().map(|milestone| milestone.title.as_str())).collect();
+            let none = tr("No milestone");
+            let titles: Vec<&str> = std::iter::once(none.as_str()).chain(choices.milestones.iter().map(|milestone| milestone.title.as_str())).collect();
             let picker = gtk::DropDown::from_strings(&titles);
             let milestone_line = gtk::Box::builder().spacing(12).build();
             milestone_line.append(&gtk::Label::builder().label("Milestone").css_classes(["convo-dim"]).build());
@@ -176,8 +178,8 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
                 if let Some(live) = live_in.upgrade() {
                     let number = opened.made.number;
                     let text = match &opened.note {
-                        Some(note) => format!("Opened #{number}, but {note}"),
-                        None => format!("Opened #{number}"),
+                        Some(note) => tr_f!("Opened #{number}, but {note}", number = number, note = note),
+                        None => tr_f!("Opened #{number}", number = number),
                     };
                     live.ui.toast_with_link(&text, "Open", &opened.made.url);
                 }

@@ -8,6 +8,7 @@ use gtk::glib;
 
 use crate::age::{absolute_text, age_text};
 use crate::window::Ui;
+use crate::i18n::{n_, tr, tr_f};
 
 pub(super) enum Choice {
     Undo,
@@ -15,13 +16,12 @@ pub(super) enum Choice {
     Branch(String),
 }
 
-const NOTE: &str = "Git trims the reflog after 90 days, and after 30 for commits no branch reaches.";
+const NOTE: &str = n_("Git trims the reflog after 90 days, and after 30 for commits no branch reaches.");
 
 fn subtitle(data: &ReflogData) -> String {
-    let base = "Where HEAD has been, newest first.";
     match &data.branch {
-        None => format!("{base} HEAD is detached, so an entry can become a branch but the branch cannot be restored."),
-        Some(branch) => format!("{base} Restore puts {branch} back to an entry, and Branch keeps one as a new branch."),
+        None => tr("Where HEAD has been, newest first. HEAD is detached, so an entry can become a branch but the branch cannot be restored."),
+        Some(branch) => tr_f!("Where HEAD has been, newest first. Restore puts {branch} back to an entry, and Branch keeps one as a new branch.", branch = branch),
     }
 }
 
@@ -35,11 +35,11 @@ fn dim(text: &str, classes: &[&str]) -> gtk::Label {
 
 fn row(entry: &ReflogEntry, current: bool, now: i64, zone: &glib::TimeZone, choose: &Rc<dyn Fn(Choice)>, dialog: &adw::Dialog) -> gtk::Box {
     let line = gtk::Box::builder().spacing(10).css_classes(["dialog-row"]).build();
-    let kind = dim(entry.kind.label(), &[]);
+    let kind = dim(&tr(entry.kind.label()), &[]);
     kind.set_width_request(76);
     line.append(&kind);
     let text = entry.text();
-    let label = gtk::Label::builder().label(if text.is_empty() { "No description" } else { &text }).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).tooltip_text(&entry.subject).build();
+    let label = gtk::Label::builder().label(&if text.is_empty() { tr("No description") } else { text.clone() }).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).tooltip_text(&entry.subject).build();
     line.append(&label);
     if current {
         line.append(&gtk::Label::builder().label("now").css_classes(["reflog-now"]).valign(gtk::Align::Center).build());
@@ -72,8 +72,8 @@ fn row(entry: &ReflogEntry, current: bool, now: i64, zone: &glib::TimeZone, choo
 
 pub(super) fn show(ui: &Ui, data: &ReflogData, choose: Rc<dyn Fn(Choice)>) {
     let dialog = adw::Dialog::builder().title("Undo and reflog").content_width(660).content_height(520).build();
-    let close = gtk::Button::with_label("Close");
-    let undo = gtk::Button::builder().label(data.undo.as_ref().map_or("Undo", |plan| plan.title.as_str())).css_classes(["suggested-action"]).sensitive(data.undo.is_some()).build();
+    let close = gtk::Button::with_label(&tr("Close"));
+    let undo = gtk::Button::builder().label(data.undo.as_ref().map_or_else(|| tr("Undo"), |plan| plan.title.clone())).css_classes(["suggested-action"]).sensitive(data.undo.is_some()).build();
     undo.set_tooltip_text(Some(data.undo.as_ref().map(|plan| plan.detail.as_str()).or(data.undo_reason.as_deref()).unwrap_or("")));
     let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
     header.pack_start(&close);
@@ -97,7 +97,7 @@ pub(super) fn show(ui: &Ui, data: &ReflogData, choose: Rc<dyn Fn(Choice)>) {
     intro.set_margin_start(14);
     intro.set_margin_end(14);
     intro.set_margin_top(8);
-    let note = dim(NOTE, &["caption"]);
+    let note = dim(&tr(NOTE), &["caption"]);
     note.set_wrap(true);
     note.set_margin_start(14);
     note.set_margin_end(14);
