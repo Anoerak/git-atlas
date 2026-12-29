@@ -1,5 +1,13 @@
 # Contributing
 
+Be kind: the [code of conduct](CODE_OF_CONDUCT.md) applies. A vulnerability is not reported here but as [SECURITY.md](SECURITY.md) says.
+
+## Report a bug or suggest a feature
+
+Open an issue with the Bug or Feature template. Say which app and which version: for the Linux app `git-atlas --version` (and your
+distribution and desktop; the Linux app's main menu has Report a Bug…, which fills them in and opens or creates the issue), for the extension the version in VS Code's Extensions view, for the macOS app the version in its menu. Remove
+tokens and private names first.
+
 ## Set up
 
 `make help` lists every target, `make doctor` checks your machine. Each app has its own README under `apps/`.
@@ -10,9 +18,14 @@
 2. Make the change, then `make precommit`.
 3. `make commit`, then `make pr`.
 
+Linux text a person sees goes through the catalogs, see "Translations" in [`apps/linux/README.md`](apps/linux/README.md); the translations are
+machine made and a fix by a native speaker is welcome.
+
 A pull request needs a title starting with `[VSCode]`, `[macOS]`, `[Linux]` or `[Internal]`, and a milestone.
 Update `apps/vscode/CHANGELOG.md` when an extension user can notice the change.
 Update [`FEATURES.md`](FEATURES.md) when a feature is added, removed or changed in any app.
+
+By sending a change you agree that it is under the same licence as the rest, the MIT licence in [`LICENSE`](LICENSE).
 
 ## Releases
 

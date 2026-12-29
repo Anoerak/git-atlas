@@ -7,9 +7,9 @@ for the app that now has it, or add a row. A feature that exists in another app 
 The pull request template asks for it.
 
 How to read it: ☑ the app has it, ☐ it does not (yet), n/a it does not make sense there (for example a notch in an editor).
-A row says a feature exists, not that it was run on every machine: each app's own README and PLAN.md say what was run.
+A row says a feature exists, not that it was run on every machine: each app's own README and PLAN.md say what is verified and what is not.
 
-Read on 2026-12-25 from the code and READMEs: VS Code 0.8.0, macOS 0.1.0 beta 10 (`apps/macos/BETA.md`), Linux at branch
+Read on 2026-12-29 from the code and READMEs: VS Code 0.8.0, macOS 0.1.0 beta 10 (`apps/macos/BETA.md`), Linux 0.1.0 at branch
 `anørak/feature/linux/graph-changes-and-settings`. The macOS and VS Code columns come from their READMEs and a read of their sources,
 without running them.
 
@@ -26,7 +26,7 @@ without running them.
 | Select a commit for Compare | ☑ | ☑ | ☑ | |
 | Hover card on a commit | ☑ | ☑ | ☑ | |
 | Pinned commits with a note | ☑ | ☑ | ☑ | |
-| Hide one branch from the graph (the eye) | ☑ | ☑ | ☐ | Linux hides merged branches in the left panel only |
+| Hide one branch from the graph (the eye) | ☑ | ☑ | ☑ | Linux: the eye on a branch row; the eye on the Branches heading leaves out the merged ones |
 | Drag a branch label onto a commit to move it | ☑ | ☑ | ☐ | Removed from Linux on request; the menu does the same |
 | Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | |
 
@@ -63,6 +63,8 @@ without running them.
 | Compare two refs (tips, since merge base, working tree) with a conflict banner | ☑ | ☑ | ☑ | |
 | Undo the last action; Reflog | ☑ | ☑ | ☑ | |
 | Branch health | ☑ | ☑ | ☑ | |
+| Lost and Found: commits no ref reaches any more, kept as a branch | ☐ | ☐ | ☑ | Linux only so far; it also reads every object to find what the reflogs forgot |
+| Hide the branches merged into the main branch in the left panel | ☐ | ☐ | ☑ | macOS labels the branches merged into the checked out one and cannot hide them |
 | Fetch, Pull, Push | ☑ | ☑ | ☑ | |
 | Force push with lease after a rewrite, as a setting | ☑ | ☑ | ☑ | |
 | Several repositories in one window | ☑ | ☑ | ☑ | |
@@ -90,6 +92,8 @@ without running them.
 | Sign in with the editor's GitHub account | ☑ | n/a | n/a | |
 | Sign in in the browser (device flow) | n/a | ☑ | ☑ | |
 | Inbox: read, done, mute | ☑ | ☑ | ☑ | |
+| Open the inbox on the web from the inbox page | ☐ | ☐ | ☑ | Linux: a button under the list, for the messages the API does not carry; a security alert thread opens the repository's alerts page |
+| Choose what the inbox gathers, shows and counts | ☐ | ☐ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden" |
 | Alerts for a review request, failing checks, requested changes | ☑ | ☑ | ☑ | |
 | System notifications | ☐ | ☑ | ☑ | VS Code uses its own messages |
 | Quiet time | ☐ | ☑ | ☑ | |
@@ -108,6 +112,9 @@ without running them.
 | Settings window | ☑ | ☑ | ☑ | |
 | Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
 | Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated |
+| Choose the language of the window in Settings | ☐ | ☐ | ☑ | Linux: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop |
+| Check for a newer package of the app, fetch it and check it against GitHub's checksum | ☐ | ☐ | ☑ | Linux: from the releases of the repository, off until chosen, once a day; the app shows the install command and does not install |
+| Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☐ | ☑ | Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
 | Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
 | Pull request title, description and label suggestions | ☐ | ☐ | ☑ | |

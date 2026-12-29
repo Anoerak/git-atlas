@@ -66,6 +66,15 @@ After a merge, the Linux leg of the Release workflow builds the same two package
 `linux-edge` pre-release with them. When the push also raised the version or changed `apps/linux/release-channel`, the same files are
 attached to the release that it publishes. The repository is private, so a download needs the login: `gh release download linux-edge`.
 
+**The build number.** A package built with `BUILD_NUMBER=auto` carries the number of commits behind HEAD in its release:
+`git-atlas-0.1.0-1.102.fc45` for the RPM, `git-atlas-0.1.0-1.102` for Arch. The number only grows along main and a commit always gives
+the same one, so dnf and pacman see each edge package as an upgrade of the one before it, while a rebuild of the same commit is the same
+version. Both workflows set it; `BUILD_NUMBER=auto make linux-packages` does the same by hand. Without it the release is a plain `1`.
+The number is read with `git rev-list --count`, so it needs the whole history: `packaging/build-number.sh` refuses a shallow clone
+(CI checks out with `fetch-depth: 0`) and the scripts refuse a value that is neither digits nor `auto`.
+The program is told its own number when it is built (`GIT_ATLAS_BUILD`, taken from `BUILD_NUMBER` by the PKGBUILD and the spec), and the
+update check uses it to tell whether a release on GitHub is newer than the program that runs. A program built by hand has no number.
+
 `build-pkg.sh` is the Arch counterpart of `build-rpm.sh`. Where `makepkg` exists, which is Arch, it runs it here; otherwise it uses the
 official Arch image, installs what the PKGBUILD names with `pacman`, and runs `makepkg` as a normal user (`--container` forces that route
 on Arch too). Both scripts use podman, or docker where there is no podman (the runners have docker). The containers build for the
@@ -73,8 +82,8 @@ architecture of the machine, which on a runner is x86_64; an aarch64 runner is o
 workflow, once there is one to use. `list-packages.sh` prints what the two left behind and fails when either is missing, so that a
 release is never made without them.
 
-The packages are not signed. An edge package carries the version of `Cargo.toml`, the same as the release it precedes, so a package
-manager that compares versions sees nothing newer; that has not been tried on Bazzite.
+The packages are not signed. An edge package carries its build number in the release (see above), so the next one is an upgrade of the
+one it replaces; the ordering was checked with the comparers of pacman and rpm, and an upgrade of an installed package has not been tried, on Bazzite or elsewhere.
 
 ## No Flatpak
 
@@ -93,7 +102,7 @@ Plasma catalog inside the package comes out German; `desktop-file-validate` pass
 on the AppStream file (one pedantic note); `make-source.sh source` was run twice in the first run and gives the same bytes. The
 package was not installed.
 
-On the same machine, 2026-12-29, the Fedora route, with the downloads he approved (the Fedora images, the build packages, the crates):
+On the same machine, 2026-12-29, the Fedora route, with the downloads the author approved (the Fedora images, the build packages, the crates):
 `build-rpm.sh 43` and `build-rpm.sh 45` ran to the end in podman. `rpmbuild` ran the spec and its `%check` (the launcher entry and the
 AppStream file validate), 84 vendored crates compiled, and each RPM (2.4 to 2.7 MB) was installed with `dnf` into a clean container of the
 same Fedora release, where its dependencies resolved (Fedora 43 gives libadwaita 1.8.8 and GTK 4.20.4, Fedora 45 gives libadwaita 1.10.0
@@ -102,19 +111,26 @@ the first RPM (the Omarchy `install.sh` shipped without its execute bit, a descr
 that it counts as waste), and the unstripped binary as a warning (rpmlint 2.8.0, Fedora 43). The first, the second and the stripping are
 fixed; the duplicates are not (the Plasma and GNOME packages need the same catalogs, and the Omarchy copy of the logic is a second copy).
 The Fedora 45 RPM, built after the fixes and read by rpmlint 2.9.0, has 0 errors; that version reports the duplicates as warnings
-only, so I cannot say what 2.8.0 would say of it. What `rpmlint` still says: no manual page and no documentation, the license is not an SPDX one, the catalogs of the widgets
-have no `%lang` tag, and the Plasma and GNOME packages hold the same catalogs twice.
+only, so it is not known what 2.8.0 would say of it. What `rpmlint` still said then: no manual page and no documentation, a license that was not an SPDX one (it is `MIT` now, and rpmlint
+was not run again), the catalogs of the widgets have no `%lang` tag, and the Plasma and GNOME packages hold the same catalogs twice.
 
 On the same day the change that adds the CI builds was checked as far as this machine allows: `build-rpm.sh 45` ran again, with the
 spec's new `python3` build requirement (`shell/build.sh gnome` calls `python3`; the Arch recipe lacked it too, and the Arch base image
-has no Python, which I found by reading the script, not by a failed build), in about three minutes with the image cached. The two
+has no Python, found by reading the script, not by a failed build), in about three minutes with the image cached. The two
 workflows parse as YAML, the filter that decides which pull requests build packages was tried on sample file lists, and
 `list-packages.sh` was run with and without an Arch package. `make linux-packages` then built the Arch package natively with makepkg
 (aarch64, 227 files, integrity checked with `zstd -t`, not installed) and the Fedora 45 RPM in podman, in 5 minutes. That run showed that
 this machine's `makepkg.conf` names `.pkg.tar.xz` as the package extension, so the script pins `.pkg.tar.zst`.
 
-Not run: the container route of `build-pkg.sh` (the official Arch image is x86_64, this machine is aarch64, and I pulled no Arch image), the docker
+Not run: the container route of `build-pkg.sh` (the official Arch image is x86_64, this machine is aarch64, and no Arch image was pulled), the docker
 path of the two scripts (docker is installed here but this user cannot reach its daemon), the two workflows on GitHub (actionlint is not
 installed here; the job "Workflows and scripts" lints them on the pull request), and a build for x86_64 (this machine is aarch64, and the RPM is built for the machine that runs the script, so a Bazzite on
 x86_64 builds its own), the program from the RPM (the containers have no display), an install with `rpm-ostree` on Bazzite, and the
 widgets on Plasma or GNOME.
+
+On the same day the build number was added and run: `make linux-packages BUILD_NUMBER=auto` built both packages in 13 minutes (the
+cause of the longer time than the 5 of the first run was not looked into), `git-atlas-0.1.0-1.102.fc45` and
+`git-atlas-0.1.0-1.102`, and `pacman -Qip` and `rpm -qp` in the Fedora 45 container read those versions back. The ordering was checked
+with pacman's `vercmp` and with `rpm.vercmp` in the container: 1.102 is newer than the plain 1, 1.103 than 1.102, 1.1000 than 1.999,
+and the same number is equal. Values that are not digits or `auto` are refused by both scripts (exit 2), and a shallow clone is refused
+by `build-number.sh`. Not run: the workflows with `BUILD_NUMBER: auto` on GitHub, and an upgrade of a package over an installed one.
