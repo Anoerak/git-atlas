@@ -22,6 +22,7 @@ jobs:
       vscode: ${{ steps.diff.outputs.vscode }}
       macos: ${{ steps.diff.outputs.macos }}
       linux: ${{ steps.diff.outputs.linux }}
+      packages: ${{ steps.diff.outputs.packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +44,8 @@ jobs:
             # The macOS and Linux apps compare their results with the extension's own code.
             echo "macos=$(changed '^apps/(macos|vscode)/')"
             echo "linux=$(changed '^apps/(linux|vscode)/|^apps/macos/tools/')"
+            # What goes into the Linux packages, apart from the code: the recipes, the staging script and the version.
+            echo "packages=$(changed '^apps/linux/(packaging/|tools/install-files\.sh$|shell/build\.sh$|Cargo\.(toml|lock)$)|^\.github/workflows/release\.yml$')"
           } >> "$GITHUB_OUTPUT"
 
   vscode:
@@ -100,7 +103,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev libsoup-3.0-dev libsecret-1-dev gettext
       - name: Update Rust
-        run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -109,8 +112,18 @@ jobs:
             apps/linux/target
           key: cargo-${{ runner.os }}-${{ hashFiles('apps/linux/Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-
-      # The template matches the sources and every catalog compiles with its placeholders intact.
-      - run: bash tools/i18n.sh check
+      # The templates match the sources, every catalog compiles with its placeholders intact, and the JSON catalogs of the Omarchy plugin
+      # are current. The extraction needs gettext 0.25 or newer (the flags of Rust macros), and this runner has 0.23, so it runs in a
+      # Fedora container, where the same check gives the same template as gettext 1.0 on a developer's machine.
+      - name: Check the catalogs
+        run: |
+          docker run --rm -v "$PWD:/src:ro" registry.fedoraproject.org/fedora:43 bash -euc '
+            dnf -y -q install gettext diffutils python3
+            cd /src
+            bash tools/i18n.sh check
+            python3 -I tools/shell_i18n.py check'
+      # The code is formatted the way apps/linux/rustfmt.toml says; the commit that reformatted it is in .git-blame-ignore-revs.
+      - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked -p atlas-gtk
@@ -120,6 +133,38 @@ jobs:
         run: |
           node --disable-warning=ExperimentalWarning --test shell/anoerak.git-atlas/tests
           node --disable-warning=ExperimentalWarning --test shell/tests/widgets.test.mjs
+
+  # The packages are built when a pull request touches what goes into them, so that a broken recipe shows here and not after the merge.
+  # On a push to main the Release workflow builds them and attaches them to the linux-edge release.
+  linux-packages:
+    name: Linux packages
+    needs: changes
+    if: needs.changes.outputs.packages == 'true' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Bazzite runs Fedora 45. Both builds run in containers and take the architecture of the runner, x86_64.
+      - name: Build the RPM for Fedora 45
+        run: bash packaging/fedora/build-rpm.sh 45
+      - name: Build the Arch package
+        run: bash packaging/arch/build-pkg.sh
+      - name: List the packages
+        run: bash packaging/list-packages.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-packages
+          path: |
+            apps/linux/packaging/fedora/out/git-atlas-*.rpm
+            !apps/linux/packaging/fedora/out/*.src.rpm
+            apps/linux/packaging/arch/out/git-atlas-*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 7
 
   # GitHub's hosted images have no macOS 27 SDK yet. Set the repository variable MACOS_RUNNER to the label of a
   # runner that has one (a self-hosted Mac, or a hosted image once it exists) to turn this job on.
@@ -152,7 +197,7 @@ jobs:
   # The one check to require in branch protection: it passes when no job failed.
   gate:
     name: CI OK
-    needs: [changes, vscode, linux, macos, workflows]
+    needs: [changes, vscode, linux, linux-packages, macos, workflows]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
