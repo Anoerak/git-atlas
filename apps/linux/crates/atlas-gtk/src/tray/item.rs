@@ -92,9 +92,7 @@ pub fn register(connection: &gio::DBusConnection, view: impl Fn() -> View + 'sta
             }
             invocation.return_value(None);
         })
-        .property({
-            move |_, _, _, _, name| property(name, &view())
-        })
+        .property(move |_, _, _, _, name| property(name, &view()))
         .build()
 }
 
