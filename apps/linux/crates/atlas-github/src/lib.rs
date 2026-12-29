@@ -23,6 +23,7 @@ pub mod fetch_pull_requests;
 pub mod graphql;
 pub mod hosts;
 pub mod html_body;
+pub mod inbox_scope;
 pub mod json;
 pub mod link;
 pub mod notice_events;

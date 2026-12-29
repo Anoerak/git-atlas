@@ -92,6 +92,7 @@ const gone = new Set<string>()
 const raw = new Map<string, string>()
 const reactions = new Map<string, Map<string, { count: number; mine: boolean }>>()
 let created = 0
+const queries: string[] = []
 const replies = new Map<string, Json[]>()
 const pulls = new Map<string, Pull>()
 const writes: { method: string; path: string; body: unknown }[] = []
@@ -221,6 +222,30 @@ const server = createServer(async (req, res) => {
   if (process.env.MOCK_TRACE === '1' && !url.pathname.startsWith('/__mock')) console.log(`${new Date().toISOString().slice(11, 23)} request ${req.method} ${url.pathname} auth=${req.headers.authorization === 'bearer mock-token' ? 'ok' : JSON.stringify(req.headers.authorization)} type=${req.headers['content-type'] ?? '-'} length=${req.headers['content-length'] ?? '-'}`)
   try {
     if (url.pathname === '/__mock/writes') return send(res, 200, writes)
+    if (url.pathname === '/__mock/downloads') return send(res, 200, downloads)
+    if (url.pathname === '/__mock/queries') return send(res, 200, queries)
+    // The file itself, on another host name than the API: a request that carries the token there is what must never happen.
+    const file = /^\/__download\/(\d+)$/.exec(url.pathname)
+    if (file) {
+      downloads.push({ path: url.pathname, token: Boolean(req.headers.authorization) })
+      if (req.headers.authorization) return send(res, 400, { message: 'a token was sent to the file host' })
+      res.writeHead(200, { 'content-type': 'application/octet-stream' })
+      return void res.end(packageBytes(file[1]))
+    }
+    const origin = `http://${req.headers.host ?? '127.0.0.1'}`
+    if (url.pathname === '/repos/Anoerak/git-atlas/releases' && req.headers.authorization === `bearer ${TOKEN}`) {
+      const text = JSON.stringify(releasesBody(origin))
+      const etag = `"${createHash('sha256').update(text).digest('hex').slice(0, 12)}"`
+      if (req.headers['if-none-match'] === etag) { res.writeHead(304, { etag }); return void res.end() }
+      res.writeHead(200, { 'content-type': 'application/json', etag })
+      return void res.end(text)
+    }
+    // The inbox with threads of several reasons and places, answering by the query: no `all` is only the unread ones, and `participating`
+    // is the threads of a person's own part (a stand-in's idea of it). The queries are kept at GET /__mock/queries.
+    if (url.pathname === '/notifications' && process.env.MOCK_NOTES === 'mixed' && req.headers.authorization === `bearer ${TOKEN}`) {
+      queries.push(url.search)
+      const thread = (id: string, unread: boolean, reason: string, title: string, repo: string, type: string, number: number | null) => ({
+        id, unread, reason, updated_at: `2026-12-29T${String(10 + Number(id.slice(-1))).padStart(2, '0')}:00:00Z`,
         subject: { title, url: number === null ? null : `https://api.github.com/repos/${repo}/${type === 'PullRequest' ? 'pulls' : 'issues'}/${number}`, type },
         repository: { full_name: repo, html_url: `https://github.com/${repo}` },
       })
@@ -238,6 +263,21 @@ const server = createServer(async (req, res) => {
       return void res.end(JSON.stringify(all))
     }
     // A security alert thread of a type the app has no words for and with no subject address, next to an ordinary one.
+    if (url.pathname === '/notifications' && process.env.MOCK_NOTES === 'alert' && req.headers.authorization === `bearer ${TOKEN}`) {
+      const repository = { full_name: 'Anoerak/git-atlas', html_url: 'https://github.com/Anoerak/git-atlas' }
+      res.writeHead(200, { 'content-type': 'application/json', 'x-poll-interval': '60' })
+      return void res.end(JSON.stringify([
+        { id: '9001', unread: true, reason: 'security_alert', updated_at: '2026-12-29T20:00:00Z', subject: { title: 'A security vulnerability in http-cache-semantics affects this repository', url: null, type: 'RepositoryVulnerabilityAlert' }, repository },
+        { id: '9002', unread: true, reason: 'review_requested', updated_at: '2026-12-29T19:00:00Z', subject: { title: 'Add the thing', url: 'https://api.github.com/repos/Anoerak/git-atlas/pulls/5', type: 'PullRequest' }, repository },
+      ]))
+    }
+    const asset = /^\/repos\/Anoerak\/git-atlas\/releases\/assets\/(\d+)$/.exec(url.pathname)
+    if (asset && req.headers.authorization === `bearer ${TOKEN}` && PACKAGES[asset[1]]) {
+      downloads.push({ path: url.pathname, token: true })
+      const other = origin.replace('127.0.0.1', 'localhost')
+      res.writeHead(302, { location: `${other}/__download/${asset[1]}` })
+      return void res.end()
+    }
     const authorised = req.headers.authorization === `bearer ${TOKEN}`
     const body: Json = raw && req.headers['content-type']?.includes('json') ? JSON.parse(raw) : {}
 
