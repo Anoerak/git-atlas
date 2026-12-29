@@ -811,7 +811,7 @@ msgstr ""
 
 #: crates/atlas-github/src/notice_plan.rs
 #: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
 msgid "Open"
 msgstr ""
 
@@ -1034,6 +1034,78 @@ msgstr ""
 #: crates/atlas-gtk/src/age.rs
 msgctxt "date format"
 msgid "%a, %-d %b %Y, %H:%M"
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/writes.rs
+#: crates/atlas-gtk/src/live/open_pull.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#, rust-format
+msgid "Sign in to {service} first."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report stopped unexpectedly."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+msgid "The title is empty."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Write what happens first: the report holds only the system so far."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#, rust-format
+msgid "Issue #{number} created"
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Thank you for the report. It is on GitHub now."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs crates/atlas-gtk/src/prompts.rs
+msgid "Close"
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue"
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Report a bug"
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#: crates/atlas-gtk/src/pulls/table.rs
+msgid "Title"
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report, as it will be sent. Read it and take out anything private."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue makes it with your account on github.com, in the Git Atlas repository."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "To create the issue here, sign in with a github.com account. Otherwise open it on GitHub."
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Open on GitHub"
+msgstr ""
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report is too long for an address, so it is copied: paste it into the page."
 msgstr ""
 
 #: crates/atlas-gtk/src/changes/file_menu.rs
@@ -1638,17 +1710,7 @@ msgstr ""
 
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 #: crates/atlas-gtk/src/live/open_pull_form.rs
-#: crates/atlas-gtk/src/pulls/table.rs
-msgid "Title"
-msgstr ""
-
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Description (markdown)"
-msgstr ""
-
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-msgid "The title is empty."
 msgstr ""
 
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
@@ -1849,13 +1911,6 @@ msgstr ""
 
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Asking for a review"
-msgstr ""
-
-#: crates/atlas-gtk/src/conversation/writes.rs
-#: crates/atlas-gtk/src/live/open_pull.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
-#, rust-format
-msgid "Sign in to {service} first."
 msgstr ""
 
 #: crates/atlas-gtk/src/conversation/writes.rs
@@ -2462,6 +2517,16 @@ msgstr ""
 
 #: crates/atlas-gtk/src/inbox/page.rs
 #, rust-format
+msgid "{service} inbox"
+msgstr ""
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{service} does not give apps every message. Some, such as security advisories, may be only in the inbox on the web."
+msgstr ""
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
 msgid "{open}. Return does the same."
 msgstr ""
 
@@ -2498,6 +2563,10 @@ msgid "Clear"
 msgstr ""
 
 #: crates/atlas-gtk/src/inbox/page.rs
+msgid "Threads that Settings, Inbox leaves out of the list and of the count."
+msgstr ""
+
+#: crates/atlas-gtk/src/inbox/page.rs
 msgid "Mark all done"
 msgstr ""
 
@@ -2511,6 +2580,11 @@ msgstr ""
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Done threads come back only when something new happens in them. A muted thread does not notify again."
+msgstr ""
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "Show hidden ({count})"
 msgstr ""
 
 #: crates/atlas-gtk/src/inbox/page.rs
@@ -2671,13 +2745,6 @@ msgstr ""
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branch health"
-msgstr ""
-
-#: crates/atlas-gtk/src/live/health.rs
-#: crates/atlas-gtk/src/live/lost_found_dialog.rs
-#: crates/atlas-gtk/src/live/reflog_dialog.rs
-#: crates/atlas-gtk/src/live/where_dialog.rs crates/atlas-gtk/src/prompts.rs
-msgid "Close"
 msgstr ""
 
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/sidebar/mod.rs
@@ -3412,6 +3479,10 @@ msgstr ""
 msgid "Start without a window and keep running"
 msgstr ""
 
+#: crates/atlas-gtk/src/main.rs
+msgid "Print the version and exit"
+msgstr ""
+
 #: crates/atlas-gtk/src/notices/quiet.rs
 #, rust-format
 msgid "About {count} minute left"
@@ -3800,6 +3871,7 @@ msgid "Git Atlas was updated. Restart to use the new version."
 msgstr ""
 
 #: crates/atlas-gtk/src/restart.rs
+#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Restart"
 msgstr ""
 
@@ -4069,6 +4141,26 @@ msgid "Reset the colours"
 msgstr ""
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "The window, its dialogs, the tray and the notices. The widgets on the bar follow the language of the desktop."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Language"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "System default"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Display language"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Restart Git Atlas to use the new language."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Pictures"
 msgstr ""
 
@@ -4199,6 +4291,81 @@ msgstr ""
 msgid "After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch."
 msgstr ""
 
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What to gather"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "What the inbox asks {service} for. A change asks again at once."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Everything not done"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "Read and unread threads, without the ones you marked done: the inbox as {service} shows it."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only unread"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The threads you have not read."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only where you take part"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "{service}'s own filter: the threads you are in or are mentioned in, read or not."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show threads about"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Turn one off to leave its threads out of the list and the count. They stay one click away under Show hidden in the inbox."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show it again"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave out repositories and organizations"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Type owner/name for one repository, or owner for all the repositories of an organization. Press Enter to add."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Repository or organization"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave it out"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What the count counts"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Count only what needs you"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The number in the notch, the tray and the window counts the unread threads where you were asked to review, mentioned or assigned, and no others. Pull requests that need you are counted either way, and threads you left out never are."
+msgstr ""
+
 #: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "General"
 msgstr ""
@@ -4217,6 +4384,12 @@ msgstr ""
 
 #: crates/atlas-gtk/src/settings/panes/mod.rs
 msgid "Accounts"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
+#: crates/atlas-gtk/src/window.rs
+msgid "Inbox"
 msgstr ""
 
 #: crates/atlas-gtk/src/settings/panes/mod.rs
@@ -4366,17 +4539,52 @@ msgstr ""
 msgid "Every key the app has. The same list is on Ctrl+? and in the main menu."
 msgstr ""
 
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Checks the releases of the Git Atlas repository on GitHub with your account, once a day. Installing stays with you: it needs your password, so Git Atlas shows the command."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Updates"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for updates"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Download them"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Never"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Tell me"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Include builds from main"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Untested builds of the latest main, which come before the releases."
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for an update"
+msgstr ""
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check now"
+msgstr ""
+
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Go"
 msgstr ""
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pull requests: Needs you"
-msgstr ""
-
-#: crates/atlas-gtk/src/shortcuts.rs crates/atlas-gtk/src/sidebar/mod.rs
-#: crates/atlas-gtk/src/tray/view.rs crates/atlas-gtk/src/window.rs
-msgid "Inbox"
 msgstr ""
 
 #: crates/atlas-gtk/src/shortcuts.rs
@@ -4567,15 +4775,15 @@ msgstr ""
 
 #: crates/atlas-gtk/src/sidebar/mod.rs
 #, rust-format
-msgid "{count} branch merged into the branch checked out is hidden. Press to show it"
-msgid_plural "{count} branches merged into the branch checked out are hidden. Press to show them"
+msgid "{count} branch merged into {base} is hidden. Press to show it"
+msgid_plural "{count} branches merged into {base} are hidden. Press to show them"
 msgstr[0] ""
 msgstr[1] ""
 
 #: crates/atlas-gtk/src/sidebar/mod.rs
 #, rust-format
-msgid "Hide the {count} branch merged into the branch checked out"
-msgid_plural "Hide the {count} branches merged into the branch checked out"
+msgid "Hide the {count} branch merged into {base}"
+msgid_plural "Hide the {count} branches merged into {base}"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4775,6 +4983,124 @@ msgstr ""
 msgid "Inbox ({count} unread)"
 msgstr ""
 
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The check stopped before it was done."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "Sign in again to download it."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The download stopped before it was done."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build} from main"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build}"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Git Atlas {version} is available."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Download"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloading {file}…"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked. To install it, run: {command}"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Copy command"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The update could not be downloaded: {reason}"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Open the release page"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking for updates…"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Git Atlas is up to date."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check for updates: {reason}"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in to check for updates: the releases are in a repository that needs an account."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system. The releases are on GitHub."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Not checked yet."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking…"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked: {path}"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in with an account that can read the repository."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check: {reason}"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The download failed: {reason}"
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "GitHub gave no checksum for this file, so it is not fetched."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file is not the size GitHub lists for it."
+msgstr ""
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file does not match its checksum, so it was thrown away."
+msgstr ""
+
 #: crates/atlas-gtk/src/welcome/mod.rs
 msgid "Welcome"
 msgstr ""
@@ -4895,6 +5221,14 @@ msgstr ""
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Authorize Token for SSO…"
+msgstr ""
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Check for Updates…"
+msgstr ""
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Report a Bug…"
 msgstr ""
 
 #: crates/atlas-gtk/src/window.rs

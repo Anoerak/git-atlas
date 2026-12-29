@@ -796,7 +796,7 @@ msgstr "{author} 请求你审查"
 
 #: crates/atlas-github/src/notice_plan.rs
 #: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
 msgid "Open"
 msgstr "打开"
 
@@ -1019,6 +1019,78 @@ msgstr "{date}"
 msgctxt "date format"
 msgid "%a, %-d %b %Y, %H:%M"
 msgstr "%Y年%b%-d日 %a %H:%M"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/writes.rs
+#: crates/atlas-gtk/src/live/open_pull.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#, rust-format
+msgid "Sign in to {service} first."
+msgstr "请先登录 {service}。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report stopped unexpectedly."
+msgstr "报告的发送意外中断。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+msgid "The title is empty."
+msgstr "标题为空。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Write what happens first: the report holds only the system so far."
+msgstr "请先写下发生了什么：目前报告中只有系统信息。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#, rust-format
+msgid "Issue #{number} created"
+msgstr "已创建议题 #{number}"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Thank you for the report. It is on GitHub now."
+msgstr "感谢你的报告。它现在已在 GitHub 上。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs crates/atlas-gtk/src/prompts.rs
+msgid "Close"
+msgstr "关闭"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue"
+msgstr "创建议题"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Report a bug"
+msgstr "报告错误"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#: crates/atlas-gtk/src/pulls/table.rs
+msgid "Title"
+msgstr "标题"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report, as it will be sent. Read it and take out anything private."
+msgstr "报告将按此原样发送。请通读并删除任何私密内容。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue makes it with your account on github.com, in the Git Atlas repository."
+msgstr "“创建议题”会使用你的 github.com 账户，在 Git Atlas 仓库中创建。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "To create the issue here, sign in with a github.com account. Otherwise open it on GitHub."
+msgstr "要在此处创建议题，请使用 github.com 账户登录。否则请在 GitHub 上打开。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Open on GitHub"
+msgstr "在 GitHub 上打开"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report is too long for an address, so it is copied: paste it into the page."
+msgstr "报告太长，无法放进地址，因此已复制：请粘贴到页面中。"
 
 #: crates/atlas-gtk/src/changes/file_menu.rs
 #: crates/atlas-gtk/src/changes/row.rs
@@ -1624,18 +1696,8 @@ msgstr "编辑拉取请求"
 
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 #: crates/atlas-gtk/src/live/open_pull_form.rs
-#: crates/atlas-gtk/src/pulls/table.rs
-msgid "Title"
-msgstr "标题"
-
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Description (markdown)"
 msgstr "描述（Markdown）"
-
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-msgid "The title is empty."
-msgstr "标题为空。"
 
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 msgid "Saving the pull request"
@@ -1836,13 +1898,6 @@ msgstr "请至少输入一个登录名。"
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Asking for a review"
 msgstr "正在请求审查"
-
-#: crates/atlas-gtk/src/conversation/writes.rs
-#: crates/atlas-gtk/src/live/open_pull.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
-#, rust-format
-msgid "Sign in to {service} first."
-msgstr "请先登录 {service}。"
 
 #: crates/atlas-gtk/src/conversation/writes.rs
 #: crates/atlas-gtk/src/live/commits.rs crates/atlas-gtk/src/live/compare.rs
@@ -2449,6 +2504,16 @@ msgstr "读取通知时意外失败。"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 #, rust-format
+msgid "{service} inbox"
+msgstr "{service} 收件箱"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{service} does not give apps every message. Some, such as security advisories, may be only in the inbox on the web."
+msgstr "{service} 不会把每条消息都提供给应用。有些消息，例如安全公告，可能只在网页版收件箱里。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
 msgid "{open}. Return does the same."
 msgstr "{open}。按 Return 效果相同。"
 
@@ -2485,6 +2550,10 @@ msgid "Clear"
 msgstr "清除"
 
 #: crates/atlas-gtk/src/inbox/page.rs
+msgid "Threads that Settings, Inbox leaves out of the list and of the count."
+msgstr "在设置、收件箱中被排除在列表和计数之外的讨论串。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
 msgid "Mark all done"
 msgstr "全部标为完成"
 
@@ -2499,6 +2568,11 @@ msgstr "按标题或仓库筛选"
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Done threads come back only when something new happens in them. A muted thread does not notify again."
 msgstr "已完成的讨论串只有在其中有新动态时才会回来。已静音的讨论串不会再通知。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "Show hidden ({count})"
+msgstr "显示已隐藏 ({count})"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Reading your notifications"
@@ -2657,13 +2731,6 @@ msgstr "删除远程分支会让它在远程上对所有人消失。Git Atlas �
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branch health"
 msgstr "分支状况"
-
-#: crates/atlas-gtk/src/live/health.rs
-#: crates/atlas-gtk/src/live/lost_found_dialog.rs
-#: crates/atlas-gtk/src/live/reflog_dialog.rs
-#: crates/atlas-gtk/src/live/where_dialog.rs crates/atlas-gtk/src/prompts.rs
-msgid "Close"
-msgstr "关闭"
 
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/sidebar/mod.rs
 msgid "Branches"
@@ -3399,6 +3466,10 @@ msgstr "你自己的样式"
 msgid "Start without a window and keep running"
 msgstr "不显示窗口启动并保持运行"
 
+#: crates/atlas-gtk/src/main.rs
+msgid "Print the version and exit"
+msgstr "显示版本并退出"
+
 #: crates/atlas-gtk/src/notices/quiet.rs
 #, rust-format
 msgid "About {count} minute left"
@@ -3785,6 +3856,7 @@ msgid "Git Atlas was updated. Restart to use the new version."
 msgstr "Git Atlas 已更新。请重新启动以使用新版本。"
 
 #: crates/atlas-gtk/src/restart.rs
+#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Restart"
 msgstr "重新启动"
 
@@ -4053,6 +4125,26 @@ msgid "Reset the colours"
 msgstr "重置颜色"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "The window, its dialogs, the tray and the notices. The widgets on the bar follow the language of the desktop."
+msgstr "窗口、对话框、托盘和通知。栏上的小组件跟随桌面的语言。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Language"
+msgstr "语言"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "System default"
+msgstr "系统默认"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Display language"
+msgstr "显示语言"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Restart Git Atlas to use the new language."
+msgstr "重新启动 Git Atlas 以使用新语言。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Pictures"
 msgstr "头像"
 
@@ -4183,6 +4275,81 @@ msgstr "允许强制推送（带 lease）"
 msgid "After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch."
 msgstr "变基或重置之后，发布分支需要强制推送。如果自你上次提取以来别人推送过，它会拒绝。"
 
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What to gather"
+msgstr "要收取的内容"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "What the inbox asks {service} for. A change asks again at once."
+msgstr "收件箱向 {service} 请求的内容。更改后会立即重新请求。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Everything not done"
+msgstr "所有未完成的内容"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "Read and unread threads, without the ones you marked done: the inbox as {service} shows it."
+msgstr "已读和未读的讨论串，不含你标记为已完成的：与 {service} 所示一致的收件箱。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only unread"
+msgstr "仅未读"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The threads you have not read."
+msgstr "你还没读过的讨论串。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only where you take part"
+msgstr "仅你参与的"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "{service}'s own filter: the threads you are in or are mentioned in, read or not."
+msgstr "{service} 自带的过滤器：你参与或被提及的讨论串，无论已读与否。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show threads about"
+msgstr "显示以下原因的讨论串"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Turn one off to leave its threads out of the list and the count. They stay one click away under Show hidden in the inbox."
+msgstr "关闭一项即可让它的讨论串不出现在列表和计数中。它们仍可在收件箱的“显示已隐藏”下一键查看。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show it again"
+msgstr "重新显示"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave out repositories and organizations"
+msgstr "排除仓库和组织"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Type owner/name for one repository, or owner for all the repositories of an organization. Press Enter to add."
+msgstr "输入 owner/name 排除一个仓库，输入 owner 排除组织的所有仓库。按 Enter 添加。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Repository or organization"
+msgstr "仓库或组织"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave it out"
+msgstr "排除"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What the count counts"
+msgstr "计数所包含的内容"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Count only what needs you"
+msgstr "只计需要你处理的"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The number in the notch, the tray and the window counts the unread threads where you were asked to review, mentioned or assigned, and no others. Pull requests that need you are counted either way, and threads you left out never are."
+msgstr "notch、托盘和窗口中的数字只计你被请求审查、被提及或被分配的未读讨论串，不计其他。需要你处理的拉取请求无论如何都会计入，被你排除的讨论串则永远不计。"
+
 #: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "General"
 msgstr "常规"
@@ -4202,6 +4369,12 @@ msgstr "通知"
 #: crates/atlas-gtk/src/settings/panes/mod.rs
 msgid "Accounts"
 msgstr "账户"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
+#: crates/atlas-gtk/src/window.rs
+msgid "Inbox"
+msgstr "收件箱"
 
 #: crates/atlas-gtk/src/settings/panes/mod.rs
 msgid "Shortcuts"
@@ -4350,6 +4523,46 @@ msgstr "静默 1 小时"
 msgid "Every key the app has. The same list is on Ctrl+? and in the main menu."
 msgstr "应用的每个按键。同一份列表在 Ctrl+? 和主菜单中也有。"
 
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Checks the releases of the Git Atlas repository on GitHub with your account, once a day. Installing stays with you: it needs your password, so Git Atlas shows the command."
+msgstr "每天一次用你的账户查看 GitHub 上 Git Atlas 仓库的发布。安装由你自己来做：需要你的密码，所以 Git Atlas 只显示命令。"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Updates"
+msgstr "更新"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for updates"
+msgstr "检查更新"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Download them"
+msgstr "下载更新"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Never"
+msgstr "从不"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Tell me"
+msgstr "提醒我"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Include builds from main"
+msgstr "包含 main 的构建"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Untested builds of the latest main, which come before the releases."
+msgstr "最新 main 的未经测试构建，比正式发布更早出现。"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for an update"
+msgstr "检查更新"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check now"
+msgstr "立即检查"
+
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Go"
 msgstr "转到"
@@ -4357,11 +4570,6 @@ msgstr "转到"
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pull requests: Needs you"
 msgstr "拉取请求：需要你处理"
-
-#: crates/atlas-gtk/src/shortcuts.rs crates/atlas-gtk/src/sidebar/mod.rs
-#: crates/atlas-gtk/src/tray/view.rs crates/atlas-gtk/src/window.rs
-msgid "Inbox"
-msgstr "收件箱"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Compare two refs"
@@ -4551,15 +4759,15 @@ msgstr "{count} / {total}"
 
 #: crates/atlas-gtk/src/sidebar/mod.rs
 #, rust-format
-msgid "{count} branch merged into the branch checked out is hidden. Press to show it"
-msgid_plural "{count} branches merged into the branch checked out are hidden. Press to show them"
-msgstr[0] "已合并到当前检出分支的 {count} 个分支被隐藏。按下可显示"
+msgid "{count} branch merged into {base} is hidden. Press to show it"
+msgid_plural "{count} branches merged into {base} are hidden. Press to show them"
+msgstr[0] "已合并到 {base} 的 {count} 个分支被隐藏。按下可显示"
 
 #: crates/atlas-gtk/src/sidebar/mod.rs
 #, rust-format
-msgid "Hide the {count} branch merged into the branch checked out"
-msgid_plural "Hide the {count} branches merged into the branch checked out"
-msgstr[0] "隐藏已合并到当前检出分支的 {count} 个分支"
+msgid "Hide the {count} branch merged into {base}"
+msgid_plural "Hide the {count} branches merged into {base}"
+msgstr[0] "隐藏已合并到 {base} 的 {count} 个分支"
 
 #: crates/atlas-gtk/src/sidebar/pin_menu.rs
 msgid "Edit Note…"
@@ -4752,6 +4960,124 @@ msgstr "拉取请求（{count} 个需要你）"
 msgid "Inbox ({count} unread)"
 msgstr "收件箱（{count} 条未读）"
 
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The check stopped before it was done."
+msgstr "检查在完成前中断了。"
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "Sign in again to download it."
+msgstr "请重新登录后再下载更新。"
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The download stopped before it was done."
+msgstr "下载在完成前中断了。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build} from main"
+msgstr "{version}，main 构建 {build}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build}"
+msgstr "{version}，构建 {build}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Git Atlas {version} is available."
+msgstr "Git Atlas {version} 可用。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Download"
+msgstr "下载"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloading {file}…"
+msgstr "正在下载 {file}…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked. To install it, run: {command}"
+msgstr "已下载并校验。要安装，请运行：{command}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Copy command"
+msgstr "复制命令"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The update could not be downloaded: {reason}"
+msgstr "无法下载更新：{reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Open the release page"
+msgstr "打开发布页面"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking for updates…"
+msgstr "正在检查更新…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Git Atlas is up to date."
+msgstr "Git Atlas 已是最新。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check for updates: {reason}"
+msgstr "无法检查更新：{reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in to check for updates: the releases are in a repository that needs an account."
+msgstr "请登录后检查更新：发布放在需要账户的仓库里。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system. The releases are on GitHub."
+msgstr "这个系统没有对应的安装包。发布在 GitHub 上。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Not checked yet."
+msgstr "尚未检查。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking…"
+msgstr "正在检查…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked: {path}"
+msgstr "已下载并校验：{path}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in with an account that can read the repository."
+msgstr "请用能读取该仓库的账户登录。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system."
+msgstr "这个系统没有对应的安装包。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check: {reason}"
+msgstr "无法检查：{reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The download failed: {reason}"
+msgstr "下载失败：{reason}"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "GitHub gave no checksum for this file, so it is not fetched."
+msgstr "GitHub 没有给出这个文件的校验和，所以不下载。"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file is not the size GitHub lists for it."
+msgstr "文件大小与 GitHub 给出的不符。"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file does not match its checksum, so it was thrown away."
+msgstr "文件与其校验和不符，已丢弃。"
+
 #: crates/atlas-gtk/src/welcome/mod.rs
 msgid "Welcome"
 msgstr "欢迎"
@@ -4873,6 +5199,14 @@ msgstr "账户…"
 #: crates/atlas-gtk/src/window.rs
 msgid "Authorize Token for SSO…"
 msgstr "为 SSO 授权令牌…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Check for Updates…"
+msgstr "检查更新…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Report a Bug…"
+msgstr "报告错误…"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Welcome Guide"

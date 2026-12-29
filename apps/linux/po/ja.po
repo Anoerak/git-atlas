@@ -796,7 +796,7 @@ msgstr "{author} があなたのレビューを依頼しました"
 
 #: crates/atlas-github/src/notice_plan.rs
 #: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
 msgid "Open"
 msgstr "開く"
 
@@ -1019,6 +1019,78 @@ msgstr "{date}"
 msgctxt "date format"
 msgid "%a, %-d %b %Y, %H:%M"
 msgstr "%Y年%b%-d日(%a) %H:%M"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/writes.rs
+#: crates/atlas-gtk/src/live/open_pull.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#, rust-format
+msgid "Sign in to {service} first."
+msgstr "先に {service} にサインインしてください。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report stopped unexpectedly."
+msgstr "レポートの送信が予期せず止まりました。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+msgid "The title is empty."
+msgstr "タイトルが空です。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Write what happens first: the report holds only the system so far."
+msgstr "まず何が起きるかを書いてください。今のところレポートにはシステム情報しかありません。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#, rust-format
+msgid "Issue #{number} created"
+msgstr "Issue #{number} を作成しました"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Thank you for the report. It is on GitHub now."
+msgstr "レポートありがとうございます。GitHub に登録されました。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs crates/atlas-gtk/src/prompts.rs
+msgid "Close"
+msgstr "閉じる"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue"
+msgstr "Issue を作成"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Report a bug"
+msgstr "バグを報告"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#: crates/atlas-gtk/src/pulls/table.rs
+msgid "Title"
+msgstr "タイトル"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report, as it will be sent. Read it and take out anything private."
+msgstr "送信される内容そのままのレポートです。読み返して、プライベートな情報は削除してください。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue makes it with your account on github.com, in the Git Atlas repository."
+msgstr "「Issue を作成」は、github.com のアカウントで Git Atlas のリポジトリに作成します。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "To create the issue here, sign in with a github.com account. Otherwise open it on GitHub."
+msgstr "ここで Issue を作成するには、github.com のアカウントでサインインしてください。そうでなければ GitHub で開いてください。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Open on GitHub"
+msgstr "GitHub で開く"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report is too long for an address, so it is copied: paste it into the page."
+msgstr "レポートが長すぎてアドレスに入らないため、コピーしました。ページに貼り付けてください。"
 
 #: crates/atlas-gtk/src/changes/file_menu.rs
 #: crates/atlas-gtk/src/changes/row.rs
@@ -1624,18 +1696,8 @@ msgstr "プルリクエストを編集"
 
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 #: crates/atlas-gtk/src/live/open_pull_form.rs
-#: crates/atlas-gtk/src/pulls/table.rs
-msgid "Title"
-msgstr "タイトル"
-
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Description (markdown)"
 msgstr "説明（Markdown）"
-
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-msgid "The title is empty."
-msgstr "タイトルが空です。"
 
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 msgid "Saving the pull request"
@@ -1836,13 +1898,6 @@ msgstr "ログイン名を少なくとも1つ入力してください。"
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Asking for a review"
 msgstr "レビューを依頼中"
-
-#: crates/atlas-gtk/src/conversation/writes.rs
-#: crates/atlas-gtk/src/live/open_pull.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
-#, rust-format
-msgid "Sign in to {service} first."
-msgstr "先に {service} にサインインしてください。"
 
 #: crates/atlas-gtk/src/conversation/writes.rs
 #: crates/atlas-gtk/src/live/commits.rs crates/atlas-gtk/src/live/compare.rs
@@ -2449,6 +2504,16 @@ msgstr "通知の読み込みが予期せず失敗しました。"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 #, rust-format
+msgid "{service} inbox"
+msgstr "{service} の受信トレイ"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{service} does not give apps every message. Some, such as security advisories, may be only in the inbox on the web."
+msgstr "{service} はすべてのメッセージをアプリに渡すわけではありません。セキュリティ アドバイザリーなど一部は、Web の受信トレイにしかない場合があります。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
 msgid "{open}. Return does the same."
 msgstr "{open}。Return でも同じです。"
 
@@ -2485,6 +2550,10 @@ msgid "Clear"
 msgstr "クリア"
 
 #: crates/atlas-gtk/src/inbox/page.rs
+msgid "Threads that Settings, Inbox leaves out of the list and of the count."
+msgstr "設定、受信トレイで一覧と件数から外したスレッド。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
 msgid "Mark all done"
 msgstr "すべて完了にする"
 
@@ -2499,6 +2568,11 @@ msgstr "タイトルまたはリポジトリで絞り込み"
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Done threads come back only when something new happens in them. A muted thread does not notify again."
 msgstr "完了したスレッドは、新しい動きがあったときだけ戻ります。ミュートしたスレッドは二度と通知しません。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "Show hidden ({count})"
+msgstr "非表示を表示 ({count})"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Reading your notifications"
@@ -2657,13 +2731,6 @@ msgstr "リモートブランチを削除すると、リモート上でも全員
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branch health"
 msgstr "ブランチの状態"
-
-#: crates/atlas-gtk/src/live/health.rs
-#: crates/atlas-gtk/src/live/lost_found_dialog.rs
-#: crates/atlas-gtk/src/live/reflog_dialog.rs
-#: crates/atlas-gtk/src/live/where_dialog.rs crates/atlas-gtk/src/prompts.rs
-msgid "Close"
-msgstr "閉じる"
 
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/sidebar/mod.rs
 msgid "Branches"
@@ -3399,6 +3466,10 @@ msgstr "自分のスタイル"
 msgid "Start without a window and keep running"
 msgstr "ウィンドウなしで起動し、実行を続ける"
 
+#: crates/atlas-gtk/src/main.rs
+msgid "Print the version and exit"
+msgstr "バージョンを表示して終了"
+
 #: crates/atlas-gtk/src/notices/quiet.rs
 #, rust-format
 msgid "About {count} minute left"
@@ -3785,6 +3856,7 @@ msgid "Git Atlas was updated. Restart to use the new version."
 msgstr "Git Atlas が更新されました。新しいバージョンを使うには再起動してください。"
 
 #: crates/atlas-gtk/src/restart.rs
+#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Restart"
 msgstr "再起動"
 
@@ -4053,6 +4125,26 @@ msgid "Reset the colours"
 msgstr "色をリセット"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "The window, its dialogs, the tray and the notices. The widgets on the bar follow the language of the desktop."
+msgstr "ウィンドウ、ダイアログ、トレイ、通知。バーのウィジェットはデスクトップの言語に従います。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Language"
+msgstr "言語"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "System default"
+msgstr "システムの既定"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Display language"
+msgstr "表示言語"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Restart Git Atlas to use the new language."
+msgstr "新しい言語を使うには Git Atlas を再起動してください。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Pictures"
 msgstr "画像"
 
@@ -4183,6 +4275,81 @@ msgstr "強制プッシュを許可（lease 付き）"
 msgid "After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch."
 msgstr "リベースやリセットのあと、ブランチを公開するには強制プッシュが必要です。最後のフェッチ以降に他の人がプッシュしていた場合は拒否されます。"
 
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What to gather"
+msgstr "取得するもの"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "What the inbox asks {service} for. A change asks again at once."
+msgstr "受信トレイが{service}に尋ねる内容です。変更するとすぐに取り直します。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Everything not done"
+msgstr "完了していないものすべて"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "Read and unread threads, without the ones you marked done: the inbox as {service} shows it."
+msgstr "既読と未読のスレッドで、完了にしたものは含みません。{service}が表示するとおりの受信トレイです。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only unread"
+msgstr "未読のみ"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The threads you have not read."
+msgstr "まだ読んでいないスレッド。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only where you take part"
+msgstr "参加しているものだけ"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "{service}'s own filter: the threads you are in or are mentioned in, read or not."
+msgstr "{service}独自のフィルターです。あなたが参加している、または言及されているスレッドを、既読か未読かを問わず表示します。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show threads about"
+msgstr "表示するスレッドの種類"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Turn one off to leave its threads out of the list and the count. They stay one click away under Show hidden in the inbox."
+msgstr "種類をオフにすると、そのスレッドは一覧と件数から外れます。受信トレイの「非表示を表示」からワンクリックで見られます。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show it again"
+msgstr "再び表示する"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave out repositories and organizations"
+msgstr "除外するリポジトリと組織"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Type owner/name for one repository, or owner for all the repositories of an organization. Press Enter to add."
+msgstr "リポジトリ1つなら owner/name、組織のすべてのリポジトリなら owner を入力します。Enterキーで追加します。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Repository or organization"
+msgstr "リポジトリまたは組織"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave it out"
+msgstr "除外する"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What the count counts"
+msgstr "件数に含めるもの"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Count only what needs you"
+msgstr "対応が必要なものだけ数える"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The number in the notch, the tray and the window counts the unread threads where you were asked to review, mentioned or assigned, and no others. Pull requests that need you are counted either way, and threads you left out never are."
+msgstr "notch、トレイ、ウィンドウの数字は、あなたがレビューを依頼された、言及された、または割り当てられた未読スレッドだけを数えます。対応が必要なプルリクエストはどちらの場合も数え、除外したスレッドは数えません。"
+
 #: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "General"
 msgstr "一般"
@@ -4202,6 +4369,12 @@ msgstr "通知"
 #: crates/atlas-gtk/src/settings/panes/mod.rs
 msgid "Accounts"
 msgstr "アカウント"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
+#: crates/atlas-gtk/src/window.rs
+msgid "Inbox"
+msgstr "受信トレイ"
 
 #: crates/atlas-gtk/src/settings/panes/mod.rs
 msgid "Shortcuts"
@@ -4350,6 +4523,46 @@ msgstr "1 時間静音"
 msgid "Every key the app has. The same list is on Ctrl+? and in the main menu."
 msgstr "アプリのすべてのキー。同じリストが Ctrl+? とメインメニューにもあります。"
 
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Checks the releases of the Git Atlas repository on GitHub with your account, once a day. Installing stays with you: it needs your password, so Git Atlas shows the command."
+msgstr "GitHub 上の Git Atlas リポジトリのリリースを、あなたのアカウントで 1 日に 1 回確認します。インストールはあなたの手で行います。パスワードが必要なので、Git Atlas はコマンドを表示します。"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Updates"
+msgstr "アップデート"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for updates"
+msgstr "アップデートを確認"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Download them"
+msgstr "ダウンロードする"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Never"
+msgstr "しない"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Tell me"
+msgstr "通知する"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Include builds from main"
+msgstr "main のビルドを含める"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Untested builds of the latest main, which come before the releases."
+msgstr "最新の main の未検証ビルドで、リリースより先に出ます。"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for an update"
+msgstr "アップデートを確認"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check now"
+msgstr "今すぐ確認"
+
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Go"
 msgstr "移動"
@@ -4357,11 +4570,6 @@ msgstr "移動"
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pull requests: Needs you"
 msgstr "プルリクエスト：対応が必要"
-
-#: crates/atlas-gtk/src/shortcuts.rs crates/atlas-gtk/src/sidebar/mod.rs
-#: crates/atlas-gtk/src/tray/view.rs crates/atlas-gtk/src/window.rs
-msgid "Inbox"
-msgstr "受信トレイ"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Compare two refs"
@@ -4551,15 +4759,15 @@ msgstr "{count} / {total}"
 
 #: crates/atlas-gtk/src/sidebar/mod.rs
 #, rust-format
-msgid "{count} branch merged into the branch checked out is hidden. Press to show it"
-msgid_plural "{count} branches merged into the branch checked out are hidden. Press to show them"
-msgstr[0] "チェックアウト中のブランチにマージ済みのブランチ {count} 件を隠しています。押すと表示します"
+msgid "{count} branch merged into {base} is hidden. Press to show it"
+msgid_plural "{count} branches merged into {base} are hidden. Press to show them"
+msgstr[0] "{base} にマージ済みのブランチ {count} 件を隠しています。押すと表示します"
 
 #: crates/atlas-gtk/src/sidebar/mod.rs
 #, rust-format
-msgid "Hide the {count} branch merged into the branch checked out"
-msgid_plural "Hide the {count} branches merged into the branch checked out"
-msgstr[0] "チェックアウト中のブランチにマージ済みのブランチ {count} 件を隠す"
+msgid "Hide the {count} branch merged into {base}"
+msgid_plural "Hide the {count} branches merged into {base}"
+msgstr[0] "{base} にマージ済みのブランチ {count} 件を隠す"
 
 #: crates/atlas-gtk/src/sidebar/pin_menu.rs
 msgid "Edit Note…"
@@ -4752,6 +4960,124 @@ msgstr "プルリクエスト（対応が必要 {count} 件）"
 msgid "Inbox ({count} unread)"
 msgstr "受信トレイ（未読 {count} 件）"
 
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The check stopped before it was done."
+msgstr "確認が終わる前に止まりました。"
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "Sign in again to download it."
+msgstr "アップデートをダウンロードするには、もう一度サインインしてください。"
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The download stopped before it was done."
+msgstr "ダウンロードが終わる前に止まりました。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build} from main"
+msgstr "{version}、main のビルド {build}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build}"
+msgstr "{version}、ビルド {build}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Git Atlas {version} is available."
+msgstr "Git Atlas {version} を利用できます。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Download"
+msgstr "ダウンロード"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloading {file}…"
+msgstr "{file} をダウンロード中…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked. To install it, run: {command}"
+msgstr "ダウンロードして確認しました。インストールするには次を実行します: {command}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Copy command"
+msgstr "コマンドをコピー"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The update could not be downloaded: {reason}"
+msgstr "アップデートをダウンロードできませんでした: {reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Open the release page"
+msgstr "リリースのページを開く"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking for updates…"
+msgstr "アップデートを確認中…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Git Atlas is up to date."
+msgstr "Git Atlas は最新です。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check for updates: {reason}"
+msgstr "アップデートを確認できませんでした: {reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in to check for updates: the releases are in a repository that needs an account."
+msgstr "アップデートを確認するにはサインインしてください。リリースはアカウントが必要なリポジトリにあります。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system. The releases are on GitHub."
+msgstr "このシステム向けのパッケージはありません。リリースは GitHub にあります。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Not checked yet."
+msgstr "まだ確認していません。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking…"
+msgstr "確認中…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked: {path}"
+msgstr "ダウンロードして確認しました: {path}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in with an account that can read the repository."
+msgstr "リポジトリを読めるアカウントでサインインしてください。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system."
+msgstr "このシステム向けのパッケージはありません。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check: {reason}"
+msgstr "確認できませんでした: {reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The download failed: {reason}"
+msgstr "ダウンロードに失敗しました: {reason}"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "GitHub gave no checksum for this file, so it is not fetched."
+msgstr "GitHub がこのファイルのチェックサムを示さないため、取得しません。"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file is not the size GitHub lists for it."
+msgstr "ファイルのサイズが GitHub の示す値と合いません。"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file does not match its checksum, so it was thrown away."
+msgstr "ファイルがチェックサムと一致しないため、破棄しました。"
+
 #: crates/atlas-gtk/src/welcome/mod.rs
 msgid "Welcome"
 msgstr "ようこそ"
@@ -4873,6 +5199,14 @@ msgstr "アカウント…"
 #: crates/atlas-gtk/src/window.rs
 msgid "Authorize Token for SSO…"
 msgstr "トークンを SSO に認可…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Check for Updates…"
+msgstr "アップデートを確認…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Report a Bug…"
+msgstr "バグを報告…"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Welcome Guide"
