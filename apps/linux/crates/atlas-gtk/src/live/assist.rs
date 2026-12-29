@@ -11,14 +11,19 @@ use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
 
 use super::Live;
-use crate::window::Ui;
 use crate::i18n::{tr, tr_f};
+use crate::window::Ui;
 
 /// The tool the settings name.
 pub(crate) fn config() -> AssistConfig {
     let settings = crate::settings::shared();
     let id = settings.assist_provider();
-    AssistConfig { provider: Provider::from_id(&id), tool_path: settings.assist_path(&id), model: settings.assist_model(&id), command: settings.assist_command() }
+    AssistConfig {
+        provider: Provider::from_id(&id),
+        tool_path: settings.assist_path(&id),
+        model: settings.assist_model(&id),
+        command: settings.assist_command(),
+    }
 }
 
 /// What the person said to a question about sending: no, yes, or yes and stop asking.
@@ -75,7 +80,9 @@ pub(super) fn write_message(live: &Rc<Live>, amend: bool) {
             Ok(Some(message)) => commit_box.set_message(&message),
             Ok(None) => {}
             Err(Said::Short(text)) => live.ui.toast(&text),
-            Err(Said::Failed(text)) => crate::prompts::failed(&live.ui, &tr("The assistant could not write the message"), &text, None),
+            Err(Said::Failed(text)) => {
+                crate::prompts::failed(&live.ui, &tr("The assistant could not write the message"), &text, None)
+            }
         }
     });
 }
@@ -87,7 +94,9 @@ enum Said {
 
 async fn write(live: &Rc<Live>, config: &AssistConfig, amend: bool) -> Result<Option<String>, Said> {
     let (root, cancel, destination) = (live.root.clone(), live.cancel.clone(), config.destination());
-    let prepared = gio::spawn_blocking(move || prepare_commit_message(&Git::new(root).with_cancel(cancel), amend, &destination)).await;
+    let prepared =
+        gio::spawn_blocking(move || prepare_commit_message(&Git::new(root).with_cancel(cancel), amend, &destination))
+            .await;
     if live.cancel.is_cancelled() {
         return Ok(None);
     }
@@ -96,7 +105,9 @@ async fn write(live: &Rc<Live>, config: &AssistConfig, amend: bool) -> Result<Op
         Err(error) if error.is_cancelled() => return Ok(None),
         Err(error) => return Err(Said::Short(error.message())),
     };
-    if !agreed(&live.ui, &tr_f!("Send the staged changes to {who}?", who = config.who()), &job.consent).await || live.cancel.is_cancelled() {
+    if !agreed(&live.ui, &tr_f!("Send the staged changes to {who}?", who = config.who()), &job.consent).await
+        || live.cancel.is_cancelled()
+    {
         return Ok(None);
     }
     let (config, cancel, prompt) = (config.clone(), live.cancel.clone(), job.prompt);
@@ -104,10 +115,16 @@ async fn write(live: &Rc<Live>, config: &AssistConfig, amend: bool) -> Result<Op
     match reply.unwrap_or_else(|_| Err(AssistError::Failed(tr("The action stopped unexpectedly.")))) {
         Ok(reply) => {
             let message = clean_commit_message(&reply);
-            if message.is_empty() { Err(Said::Short(tr("The assistant sent no message. Try again."))) } else { Ok(Some(message)) }
+            if message.is_empty() {
+                Err(Said::Short(tr("The assistant sent no message. Try again.")))
+            } else {
+                Ok(Some(message))
+            }
         }
         Err(AssistError::Cancelled) => Ok(None),
-        Err(error @ (AssistError::NotInstalled(_) | AssistError::TimedOut(_) | AssistError::Empty(_))) => Err(Said::Short(error.message())),
+        Err(error @ (AssistError::NotInstalled(_) | AssistError::TimedOut(_) | AssistError::Empty(_))) => {
+            Err(Said::Short(error.message()))
+        }
         Err(error) => Err(Said::Failed(error.message())),
     }
 }

@@ -14,7 +14,8 @@ use super::plan_view::note;
 use crate::conversation::form::{Form, text_area, text_of};
 use crate::i18n::{n_, tr, tr_f};
 
-const GROUPS: [(&str, NotesGroup); 3] = [(n_("Pull request"), NotesGroup::PullRequest), (n_("Author"), NotesGroup::Author), (n_("None"), NotesGroup::None)];
+const GROUPS: [(&str, NotesGroup); 3] =
+    [(n_("Pull request"), NotesGroup::PullRequest), (n_("Author"), NotesGroup::Author), (n_("None"), NotesGroup::None)];
 
 struct State {
     live: Rc<Live>,
@@ -34,7 +35,15 @@ pub(super) fn start_latest(live: &Rc<Live>) {
     let live = live.clone();
     glib::spawn_future_local(async move {
         let (root, cancel) = (live.root.clone(), live.cancel.clone());
-        let tag = gio::spawn_blocking(move || Git::new(root).with_cancel(cancel).probe(&["describe", "--tags", "--abbrev=0"]).map(|name| name.trim().to_string())).await.ok().flatten();
+        let tag = gio::spawn_blocking(move || {
+            Git::new(root)
+                .with_cancel(cancel)
+                .probe(&["describe", "--tags", "--abbrev=0"])
+                .map(|name| name.trim().to_string())
+        })
+        .await
+        .ok()
+        .flatten();
         if live.cancel.is_cancelled() {
             return;
         }
@@ -75,7 +84,8 @@ pub(super) fn start(live: &Rc<Live>, from: String) {
     }
     form.add(&refs_row);
 
-    let group = gtk::DropDown::from_strings(&GROUPS.map(|(label, _)| tr(label)).iter().map(String::as_str).collect::<Vec<_>>());
+    let group =
+        gtk::DropDown::from_strings(&GROUPS.map(|(label, _)| tr(label)).iter().map(String::as_str).collect::<Vec<_>>());
     let hash = gtk::CheckButton::builder().label(tr("Hash")).active(true).build();
     let author = gtk::CheckButton::builder().label(tr("Author")).active(true).build();
     let body = gtk::CheckButton::builder().label(tr("Message body")).build();
@@ -116,12 +126,19 @@ pub(super) fn start(live: &Rc<Live>, from: String) {
     on_name(&state, &older, false);
     on_name(&state, &newer, true);
     let on_option = {
-        let (state, group, hash, author, body) = (state.clone(), group.clone(), hash.clone(), author.clone(), body.clone());
+        let (state, group, hash, author, body) =
+            (state.clone(), group.clone(), hash.clone(), author.clone(), body.clone());
         Rc::new(move || {
-            let grouping = GROUPS.get(group.selected() as usize).map_or(NotesGroup::PullRequest, |(_, grouping)| *grouping);
+            let grouping =
+                GROUPS.get(group.selected() as usize).map_or(NotesGroup::PullRequest, |(_, grouping)| *grouping);
             // Grouped by author, the name is already the heading of each list.
             author.set_sensitive(grouping != NotesGroup::Author);
-            state.options.set(NotesOptions { group: grouping, hash: hash.is_active(), author: author.is_active(), body: body.is_active() });
+            state.options.set(NotesOptions {
+                group: grouping,
+                hash: hash.is_active(),
+                author: author.is_active(),
+                body: body.is_active(),
+            });
             render(&state);
         })
     };
@@ -170,7 +187,10 @@ fn read(state: &Rc<State>, form: &Form) {
     let (root, cancel) = (state.live.root.clone(), state.live.cancel.clone());
     let (from, to) = (state.from.borrow().clone(), state.to.borrow().clone());
     glib::spawn_future_local(async move {
-        let result = gio::spawn_blocking(move || read_notes(&Git::new(root).with_cancel(cancel), &from, &to).map_err(ActionError::from)).await;
+        let result = gio::spawn_blocking(move || {
+            read_notes(&Git::new(root).with_cancel(cancel), &from, &to).map_err(ActionError::from)
+        })
+        .await;
         if state.sequence.get() != sequence || state.live.cancel.is_cancelled() {
             return;
         }

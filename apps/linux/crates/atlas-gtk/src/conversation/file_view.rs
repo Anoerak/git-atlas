@@ -38,7 +38,15 @@ impl FileView {
         let panel = DiffPanel::new();
         mode.add_named(panel.widget(), Some("file"));
         let model = patches::shared();
-        let view = FileView(Rc::new(Inner { panel, mode: mode.clone(), model: model.clone(), link: Cell::new(0), subject: RefCell::default(), file: RefCell::default(), on_change: RefCell::default() }));
+        let view = FileView(Rc::new(Inner {
+            panel,
+            mode: mode.clone(),
+            model: model.clone(),
+            link: Cell::new(0),
+            subject: RefCell::default(),
+            file: RefCell::default(),
+            on_change: RefCell::default(),
+        }));
         view.0.panel.connect_back({
             let weak = Rc::downgrade(&view.0);
             move || {
@@ -101,14 +109,22 @@ impl FileView {
     }
 
     fn refresh(&self) {
-        let (Some((repo, number)), Some(file)) = (self.0.subject.borrow().clone(), self.0.file.borrow().clone()) else { return };
+        let (Some((repo, number)), Some(file)) = (self.0.subject.borrow().clone(), self.0.file.borrow().clone()) else {
+            return;
+        };
         let origin = tr_f!("Pull request #{number}", number = number);
         let target = |file: FileChange| DiffTarget::Remote { origin: origin.clone(), file };
         let known = self.0.model.known(&repo, number);
         match (known.value, known.error) {
             (Some(files), _) => match files.iter().find(|patch| patch.path == file.path) {
                 Some(patch) => self.0.panel.show(&target(patch.change()), Ok(patch.diff())),
-                None => self.0.panel.show(&target(file), Err(tr_f!("{service} does not list this file in the pull request.", service = atlas_github::hosts::service()))),
+                None => self.0.panel.show(
+                    &target(file),
+                    Err(tr_f!(
+                        "{service} does not list this file in the pull request.",
+                        service = atlas_github::hosts::service()
+                    )),
+                ),
             },
             (None, Some(error)) => self.0.panel.show(&target(file), Err(error)),
             (None, None) => self.0.panel.reading(&target(file)),

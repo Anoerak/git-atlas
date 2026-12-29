@@ -18,6 +18,8 @@ impl Ctx {
 
     /// "4 h ago" for a GitHub time, nothing when it has none.
     pub fn ago(&self, stamp: &str) -> String {
-        parse_timestamp_ms(stamp).map(|ms| age_text(ms / 1000, self.now_ms / 1000, &self.zone, true)).unwrap_or_default()
+        parse_timestamp_ms(stamp)
+            .map(|ms| age_text(ms / 1000, self.now_ms / 1000, &self.zone, true))
+            .unwrap_or_default()
     }
 }

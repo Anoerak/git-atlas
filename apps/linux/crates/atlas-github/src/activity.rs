@@ -31,7 +31,8 @@ impl Kind {
     }
 }
 
-pub const ALL_KINDS: [Kind; 6] = [Kind::Operation, Kind::Push, Kind::Sync, Kind::Checks, Kind::Merged, Kind::ReviewRequested];
+pub const ALL_KINDS: [Kind; 6] =
+    [Kind::Operation, Kind::Push, Kind::Sync, Kind::Checks, Kind::Merged, Kind::ReviewRequested];
 
 impl Kind {
     /// The name the settings file uses for it.

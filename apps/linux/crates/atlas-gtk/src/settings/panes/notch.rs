@@ -17,7 +17,9 @@ const KINDS: [(Kind, &str, &str); 6] = [
     (Kind::ReviewRequested, n_("Review requested"), n_("Shows for 6 seconds")),
 ];
 
-const WIDGET: &str = n_("The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.");
+const WIDGET: &str = n_(
+    "The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed.",
+);
 
 /// The preview stays at the top while the switches below it scroll, so that it can be watched as they are changed.
 pub fn page(settings: &Settings, persist: &Persist) -> gtk::Widget {
@@ -36,7 +38,10 @@ pub fn page(settings: &Settings, persist: &Persist) -> gtk::Widget {
             title,
             hint,
             kinds::has(&settings.activity_kinds(), kind),
-            { let s = settings.clone(); move |on| s.set_activity_kinds(kinds::with(&s.activity_kinds(), kind, on).as_str()) },
+            {
+                let s = settings.clone();
+                move |on| s.set_activity_kinds(kinds::with(&s.activity_kinds(), kind, on).as_str())
+            },
             persist,
         ));
     }

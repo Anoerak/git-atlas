@@ -32,10 +32,13 @@ fn read_small(path: &Path, max: u64) -> Option<String> {
 
 fn ini(dir: &Path) -> (Option<String>, Option<String>) {
     let keys = glib::KeyFile::new();
-    if read_small(&dir.join("look.ini"), COLORS_MAX).is_none_or(|text| keys.load_from_data(&text, glib::KeyFileFlags::NONE).is_err()) {
+    if read_small(&dir.join("look.ini"), COLORS_MAX)
+        .is_none_or(|text| keys.load_from_data(&text, glib::KeyFileFlags::NONE).is_err())
+    {
         return (None, None);
     }
-    let text = |key| keys.string("look", key).ok().map(|value| value.trim().to_string()).filter(|value| !value.is_empty());
+    let text =
+        |key| keys.string("look", key).ok().map(|value| value.trim().to_string()).filter(|value| !value.is_empty());
     (text("name"), text("about"))
 }
 
@@ -62,7 +65,11 @@ pub fn read_look(dir: &Path) -> Option<Look> {
 /// Every look in the folder, by name.
 pub fn read_all(root: &Path) -> Vec<Look> {
     let Ok(entries) = fs::read_dir(root) else { return Vec::new() };
-    let mut looks: Vec<Look> = entries.filter_map(Result::ok).filter(|entry| entry.path().is_dir()).filter_map(|entry| read_look(&entry.path())).collect();
+    let mut looks: Vec<Look> = entries
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().is_dir())
+        .filter_map(|entry| read_look(&entry.path()))
+        .collect();
     looks.sort_by_key(|look| look.name.to_lowercase());
     looks
 }
@@ -121,7 +128,10 @@ mod tests {
         write(&dir, "look-dark.css", "b {}");
         write(&dir, "look-light.css", "c {}");
         let look = read_look(&dir).unwrap();
-        assert_eq!((look.sheets.all.as_str(), look.sheets.dark.as_str(), look.sheets.light.as_str()), ("a {}", "b {}", "c {}"));
+        assert_eq!(
+            (look.sheets.all.as_str(), look.sheets.dark.as_str(), look.sheets.light.as_str()),
+            ("a {}", "b {}", "c {}")
+        );
         fs::remove_dir_all(&root).unwrap();
     }
 

@@ -65,7 +65,10 @@ fn strip_escapes(text: &str) -> String {
 /// No escape codes, and only the last version of a line that was redrawn.
 pub fn clean_output(text: &str) -> String {
     let stripped = strip_escapes(text).replace("\r\n", "\n");
-    let lines: Vec<&str> = stripped.split('\n').map(|line| line.split('\r').rev().find(|part| !part.is_empty()).unwrap_or("").trim_end()).collect();
+    let lines: Vec<&str> = stripped
+        .split('\n')
+        .map(|line| line.split('\r').rev().find(|part| !part.is_empty()).unwrap_or("").trim_end())
+        .collect();
     lines.join("\n").trim().to_string()
 }
 
@@ -87,7 +90,11 @@ pub fn git_message(raw: &str) -> String {
     if !head.ends_with(':') {
         return head.to_string();
     }
-    let items: Vec<&str> =
-        lines[start + 1..].iter().copied().take_while(|line| line.starts_with(char::is_whitespace) && !blank(line)).map(str::trim).collect();
+    let items: Vec<&str> = lines[start + 1..]
+        .iter()
+        .copied()
+        .take_while(|line| line.starts_with(char::is_whitespace) && !blank(line))
+        .map(str::trim)
+        .collect();
     if items.is_empty() { head.to_string() } else { format!("{head} {}", items.join(" ")) }
 }

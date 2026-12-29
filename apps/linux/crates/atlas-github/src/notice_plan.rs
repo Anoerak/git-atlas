@@ -6,8 +6,8 @@ use atlas_core::operation::OperationKind;
 use atlas_core::text::tl;
 use atlas_core::{tlf, tlnf};
 
-use crate::notice_events::NoticeEvent;
 use crate::hosts::open_on;
+use crate::notice_events::NoticeEvent;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Level {
@@ -99,7 +99,12 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
                     step = step,
                     total = total
                 ),
-                _ => tlnf!("{place}. {count} file in conflict.", "{place}. {count} files in conflict.", *files, place = place),
+                _ => tlnf!(
+                    "{place}. {count} file in conflict.",
+                    "{place}. {count} files in conflict.",
+                    *files,
+                    place = place
+                ),
             };
             Plan {
                 id: format!("operation:{repo_path}"),
@@ -126,7 +131,11 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
         },
         NoticeEvent::ChecksFailed(pr) => {
             let how = match pr.check_counts {
-                Some(counts) => tlf!("{failed} of {total} failed.", failed = counts.failed, total = counts.passed + counts.failed + counts.pending),
+                Some(counts) => tlf!(
+                    "{failed} of {total} failed.",
+                    failed = counts.failed,
+                    total = counts.passed + counts.failed + counts.pending
+                ),
                 None => tl("A check failed."),
             };
             Plan {
@@ -135,7 +144,11 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
                 body: format!("{}: {how}", short_repo(&pr.repo)),
                 level: Level::Active,
                 open: Target::Pull(pr.url.clone()),
-                actions: vec![Action { id: "checks", title: tl("Open checks"), target: Target::Web(format!("{}/checks", pr.url)) }],
+                actions: vec![Action {
+                    id: "checks",
+                    title: tl("Open checks"),
+                    target: Target::Web(format!("{}/checks", pr.url)),
+                }],
             }
         }
         // Never delivered (the notch shows it for a few seconds), but the plan is what a settings preview or a test can read.
@@ -156,8 +169,15 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
             actions: vec![],
         },
         NoticeEvent::PushFinished { repo_name, repo_path, branch, remote, commits } => {
-            let title = if *commits > 0 { tlnf!("Pushed {count} commit", "Pushed {count} commits", *commits) } else { tl("Push finished") };
-            let to: Vec<String> = [branch.clone(), remote.as_ref().map(|remote| tlf!("to {remote}", remote = remote))].into_iter().flatten().collect();
+            let title = if *commits > 0 {
+                tlnf!("Pushed {count} commit", "Pushed {count} commits", *commits)
+            } else {
+                tl("Push finished")
+            };
+            let to: Vec<String> = [branch.clone(), remote.as_ref().map(|remote| tlf!("to {remote}", remote = remote))]
+                .into_iter()
+                .flatten()
+                .collect();
             Plan {
                 id: format!("push:{}", repo_path.as_deref().unwrap_or(repo_name)),
                 title,
@@ -185,8 +205,23 @@ mod tests {
     use crate::pull_detail::{Lifecycle, PullRequestDetail};
     use crate::pull_request::{CheckCounts, ChecksState, MergeableState, ReviewState};
 
-    fn stopped(files: usize, step: Option<u32>, total: Option<u32>, branch: Option<&str>, kind: OperationKind, name: &str) -> NoticeEvent {
-        NoticeEvent::OperationStopped { repo_name: name.into(), repo_path: "/r".into(), kind, files, step, total, branch: branch.map(String::from) }
+    fn stopped(
+        files: usize,
+        step: Option<u32>,
+        total: Option<u32>,
+        branch: Option<&str>,
+        kind: OperationKind,
+        name: &str,
+    ) -> NoticeEvent {
+        NoticeEvent::OperationStopped {
+            repo_name: name.into(),
+            repo_path: "/r".into(),
+            kind,
+            files,
+            step,
+            total,
+            branch: branch.map(String::from),
+        }
     }
 
     fn merged() -> PullRequestDetail {
@@ -218,8 +253,14 @@ mod tests {
         assert_eq!(plan.level, Level::TimeSensitive);
         assert_eq!(plan.title, "Rebase stopped on a conflict");
         assert_eq!(plan.body, "feature/x in harbor-api. 2 files in conflict at step 2 of 4.");
-        assert_eq!(plan.actions.iter().map(|action| action.title.as_str()).collect::<Vec<_>>(), ["Open in VS Code", "Show in graph"]);
-        assert!(plan.actions.iter().all(|action| !action.title.to_lowercase().contains("abort") && !action.title.to_lowercase().contains("merge")));
+        assert_eq!(
+            plan.actions.iter().map(|action| action.title.as_str()).collect::<Vec<_>>(),
+            ["Open in VS Code", "Show in graph"]
+        );
+        assert!(
+            plan.actions.iter().all(|action| !action.title.to_lowercase().contains("abort")
+                && !action.title.to_lowercase().contains("merge"))
+        );
         assert_eq!(plan.open, Target::Changes("/r".into()));
         assert_eq!(plan.id, "operation:/r");
     }
@@ -241,9 +282,15 @@ mod tests {
     #[test]
     fn a_review_request_is_active_and_leads_to_the_pull_request_or_the_web() {
         let plan = plan_for(&NoticeEvent::ReviewRequested(pull(231, ChecksState::Success)));
-        assert_eq!((plan.level, plan.title.as_str(), plan.body.as_str()), (Level::Active, "devon requested your review", "r #231: Title 231"));
+        assert_eq!(
+            (plan.level, plan.title.as_str(), plan.body.as_str()),
+            (Level::Active, "devon requested your review", "r #231: Title 231")
+        );
         assert_eq!(plan.open, Target::Pull("https://github.com/o/r/pull/231".into()));
-        assert_eq!(plan.actions.iter().map(|action| action.title.as_str()).collect::<Vec<_>>(), ["Open", "Open on GitHub"]);
+        assert_eq!(
+            plan.actions.iter().map(|action| action.title.as_str()).collect::<Vec<_>>(),
+            ["Open", "Open on GitHub"]
+        );
         assert_eq!(plan.actions[1].target, Target::Web("https://github.com/o/r/pull/231".into()));
     }
 
@@ -252,7 +299,10 @@ mod tests {
         let mut counted = pull(88, ChecksState::Failure);
         counted.check_counts = Some(CheckCounts { passed: 3, failed: 1, pending: 0 });
         let plan = plan_for(&NoticeEvent::ChecksFailed(counted));
-        assert_eq!((plan.level, plan.title.as_str(), plan.body.as_str()), (Level::Active, "Checks failed on #88", "r: 1 of 4 failed."));
+        assert_eq!(
+            (plan.level, plan.title.as_str(), plan.body.as_str()),
+            (Level::Active, "Checks failed on #88", "r: 1 of 4 failed.")
+        );
         assert_eq!(plan.actions[0].target, Target::Web("https://github.com/o/r/pull/88/checks".into()));
         let uncounted = plan_for(&NoticeEvent::ChecksFailed(pull(89, ChecksState::Failure)));
         assert_eq!(uncounted.body, "r: A check failed.");
@@ -261,7 +311,10 @@ mod tests {
     #[test]
     fn a_merge_is_passive_and_has_no_buttons() {
         let plan = plan_for(&NoticeEvent::Merged(merged()));
-        assert_eq!((plan.level, plan.title.as_str(), plan.body.as_str()), (Level::Passive, "#41 merged into main", "r: Add the bucket"));
+        assert_eq!(
+            (plan.level, plan.title.as_str(), plan.body.as_str()),
+            (Level::Passive, "#41 merged into main", "r: Add the bucket")
+        );
         assert!(plan.actions.is_empty());
         assert_eq!(plan.open, Target::Pull("https://github.com/o/r/pull/41".into()));
     }
@@ -269,18 +322,36 @@ mod tests {
     #[test]
     fn a_push_says_how_many_commits_and_where() {
         let pushed = |commits, branch: Option<&str>, remote: Option<&str>| {
-            plan_for(&NoticeEvent::PushFinished { repo_name: "r".into(), repo_path: Some("/r".into()), branch: branch.map(String::from), remote: remote.map(String::from), commits })
+            plan_for(&NoticeEvent::PushFinished {
+                repo_name: "r".into(),
+                repo_path: Some("/r".into()),
+                branch: branch.map(String::from),
+                remote: remote.map(String::from),
+                commits,
+            })
         };
         let plan = pushed(2, Some("x"), Some("origin"));
-        assert_eq!((plan.level, plan.title.as_str(), plan.body.as_str()), (Level::Passive, "Pushed 2 commits", "x to origin"));
+        assert_eq!(
+            (plan.level, plan.title.as_str(), plan.body.as_str()),
+            (Level::Passive, "Pushed 2 commits", "x to origin")
+        );
         assert_eq!(pushed(1, None, None).title, "Pushed 1 commit");
-        assert_eq!((pushed(0, None, Some("origin")).title, pushed(0, None, Some("origin")).body), ("Push finished".to_string(), "to origin".to_string()));
+        assert_eq!(
+            (pushed(0, None, Some("origin")).title, pushed(0, None, Some("origin")).body),
+            ("Push finished".to_string(), "to origin".to_string())
+        );
         assert_eq!(plan.open, Target::Graph("/r".into()));
     }
 
     #[test]
     fn a_target_survives_the_line_it_travels_in_even_with_a_bar_in_the_value() {
-        for target in [Target::Changes("/a b/c".into()), Target::Graph("/r".into()), Target::Editor("/r|x".into()), Target::Pull("https://github.com/o/r/pull/1".into()), Target::Web(String::new())] {
+        for target in [
+            Target::Changes("/a b/c".into()),
+            Target::Graph("/r".into()),
+            Target::Editor("/r|x".into()),
+            Target::Pull("https://github.com/o/r/pull/1".into()),
+            Target::Web(String::new()),
+        ] {
             assert_eq!(Target::decode(&target.encode()), Some(target));
         }
         assert_eq!(Target::decode("nothing"), None);

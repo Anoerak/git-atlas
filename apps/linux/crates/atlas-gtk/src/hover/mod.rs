@@ -143,7 +143,11 @@ impl State {
 }
 
 /// Gives `widget` a card. `source` is asked when the delay is over, so a recycled row gives the card of what it shows then.
-pub fn attach(widget: &impl IsA<gtk::Widget>, sideways: bool, source: impl Fn(&gtk::Widget) -> Option<gtk::Widget> + 'static) {
+pub fn attach(
+    widget: &impl IsA<gtk::Widget>,
+    sideways: bool,
+    source: impl Fn(&gtk::Widget) -> Option<gtk::Widget> + 'static,
+) {
     let widget = widget.as_ref();
     let state = Rc::new(State {
         widget: widget.downgrade(),

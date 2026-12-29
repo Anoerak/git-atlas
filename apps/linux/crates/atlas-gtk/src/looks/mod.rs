@@ -47,7 +47,8 @@ thread_local! {
 // A look of one's own is read again when its folder changes, so that a stylesheet can be written with the app open.
 fn watch(id: &str) {
     let monitor = user::dir_of(id).and_then(|dir| {
-        let monitor = gio::File::for_path(dir).monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE).ok()?;
+        let monitor =
+            gio::File::for_path(dir).monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE).ok()?;
         let pending: std::rc::Rc<RefCell<Option<glib::SourceId>>> = std::rc::Rc::default();
         let id = id.to_string();
         monitor.connect_changed(move |_, _, _, _| {
@@ -108,7 +109,7 @@ mod tests {
         ids.dedup();
         assert_eq!(ids.len(), looks.len());
         for look in &looks {
-            assert!(!look.name.is_empty() && !look.about.is_empty() , "{}", look.id);
+            assert!(!look.name.is_empty() && !look.about.is_empty(), "{}", look.id);
         }
     }
 
@@ -116,7 +117,12 @@ mod tests {
     fn the_nord_palette_gives_a_stylesheet_with_its_published_colours() {
         let Source::Palette(text) = &by_id("nord").source else { panic!("a palette") };
         let sheet = theme::stylesheet_of(text).expect("background, foreground and accent are there");
-        for value in ["--window-bg-color: #2e3440;", "--accent-bg-color: #88c0d0;", "--success-bg-color: #a3be8c;", "--destructive-bg-color: #bf616a;"] {
+        for value in [
+            "--window-bg-color: #2e3440;",
+            "--accent-bg-color: #88c0d0;",
+            "--success-bg-color: #a3be8c;",
+            "--destructive-bg-color: #bf616a;",
+        ] {
             assert!(sheet.contains(value), "{value}\n{sheet}");
         }
     }

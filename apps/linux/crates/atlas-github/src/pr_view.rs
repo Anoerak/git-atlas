@@ -18,7 +18,12 @@ fn any<T: PartialEq>(values: &[T], value: &T) -> bool {
 
 impl PrView {
     pub fn is_filtering(&self) -> bool {
-        self.attention_only || !self.checks.is_empty() || !self.reviews.is_empty() || !self.states.is_empty() || !self.repos.is_empty() || !self.authors.is_empty()
+        self.attention_only
+            || !self.checks.is_empty()
+            || !self.reviews.is_empty()
+            || !self.states.is_empty()
+            || !self.repos.is_empty()
+            || !self.authors.is_empty()
     }
 
     pub fn matches(&self, pr: &PullRequest) -> bool {

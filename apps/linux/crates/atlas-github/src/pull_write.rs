@@ -116,7 +116,11 @@ pub(crate) fn refused(text: &str) -> GitHubError {
 }
 
 fn name_ok(text: &str) -> bool {
-    !text.is_empty() && text.len() <= 100 && text != "." && text != ".." && text.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_'))
+    !text.is_empty()
+        && text.len() <= 100
+        && text != "."
+        && text != ".."
+        && text.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_'))
 }
 
 /// `owner/name` of a repository, checked so that nothing but a name reaches the address.
@@ -148,7 +152,9 @@ fn title_of(text: &str) -> Result<String, GitHubError> {
         return Err(refused("The title is empty."));
     }
     if title.chars().count() > MAX_TITLE || title.chars().any(char::is_control) {
-        return Err(GitHubError::Api(format!("The title is longer than {MAX_TITLE} characters or has more than one line.")));
+        return Err(GitHubError::Api(format!(
+            "The title is longer than {MAX_TITLE} characters or has more than one line."
+        )));
     }
     Ok(title.to_string())
 }
@@ -171,7 +177,10 @@ fn names_of(names: &[String], what: &str, mention: bool) -> Result<Vec<String>, 
 }
 
 pub(crate) fn node_ok(id: &str) -> Result<&str, GitHubError> {
-    if !id.is_empty() && id.len() <= 200 && id.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'=')) {
+    if !id.is_empty()
+        && id.len() <= 200
+        && id.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'='))
+    {
         Ok(id)
     } else {
         Err(refused(&format!("{} did not give an id for this.", service())))
@@ -226,7 +235,13 @@ pub fn remove_reviewers(client: &Client, repo: &str, number: i64, logins: &[Stri
     client.rest_write("DELETE", &url, Some(&json!({"reviewers": names_of(logins, "reviewer", true)?}))).map(|_| ())
 }
 
-pub fn submit_review(client: &Client, repo: &str, number: i64, event: ReviewEvent, text: &str) -> Result<(), GitHubError> {
+pub fn submit_review(
+    client: &Client,
+    repo: &str,
+    number: i64,
+    event: ReviewEvent,
+    text: &str,
+) -> Result<(), GitHubError> {
     let mut body = json!({"event": event.rest()});
     if event.needs_text() || !text.trim().is_empty() {
         body["body"] = json!(text_of(text, "review")?);
@@ -255,15 +270,22 @@ pub fn merge_pull(client: &Client, repo: &str, number: i64, request: &MergeReque
     let answer = client.rest_write("PUT", &url, Some(&body))?;
     // A 200 that says it did not merge is a refusal too.
     if answer["merged"].as_bool() == Some(false) {
-        return Err(GitHubError::Api(answer["message"].as_str().map_or_else(|| format!("{} did not merge the pull request", service()), str::to_string)));
+        return Err(GitHubError::Api(
+            answer["message"]
+                .as_str()
+                .map_or_else(|| format!("{} did not merge the pull request", service()), str::to_string),
+        ));
     }
     Ok(())
 }
 
-const READY: &str = "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { id } } }";
-const DRAFT: &str = "mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { pullRequest { id } } }";
+const READY: &str =
+    "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { id } } }";
+const DRAFT: &str =
+    "mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { pullRequest { id } } }";
 const AUTO_ON: &str = "mutation($id: ID!, $method: PullRequestMergeMethod!, $title: String, $body: String) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $method, commitHeadline: $title, commitBody: $body}) { pullRequest { id } } }";
-const AUTO_OFF: &str = "mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { pullRequest { id } } }";
+const AUTO_OFF: &str =
+    "mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { pullRequest { id } } }";
 const RESOLVE: &str = "mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { id } } }";
 const UNRESOLVE: &str = "mutation($id: ID!) { unresolveReviewThread(input: {threadId: $id}) { thread { id } } }";
 const REPLY: &str = "mutation($id: ID!, $body: String!) { addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $id, body: $body}) { comment { id } } }";
@@ -278,29 +300,49 @@ pub(crate) fn mutate(client: &Client, document: &str, name: &str, variables: Val
 }
 
 pub fn set_draft(client: &Client, node_id: &str, draft: bool) -> Result<(), GitHubError> {
-    let (document, name) = if draft { (DRAFT, "convertPullRequestToDraft") } else { (READY, "markPullRequestReadyForReview") };
+    let (document, name) =
+        if draft { (DRAFT, "convertPullRequestToDraft") } else { (READY, "markPullRequestReadyForReview") };
     mutate(client, document, name, json!({"id": node_ok(node_id)?}))
 }
 
 /// `Some` turns auto-merge on with that method and message; `None` turns it off.
-pub fn set_auto_merge(client: &Client, node_id: &str, on: Option<(MergeMethod, Option<String>, Option<String>)>) -> Result<(), GitHubError> {
+pub fn set_auto_merge(
+    client: &Client,
+    node_id: &str,
+    on: Option<(MergeMethod, Option<String>, Option<String>)>,
+) -> Result<(), GitHubError> {
     let id = node_ok(node_id)?;
     match on {
         None => mutate(client, AUTO_OFF, "disablePullRequestAutoMerge", json!({"id": id})),
         Some((method, title, body)) => {
-            let (title, body) = if method.has_message() { (title.map(|text| title_of(&text)).transpose()?, body) } else { (None, None) };
-            mutate(client, AUTO_ON, "enablePullRequestAutoMerge", json!({"id": id, "method": method.graphql(), "title": title, "body": body}))
+            let (title, body) = if method.has_message() {
+                (title.map(|text| title_of(&text)).transpose()?, body)
+            } else {
+                (None, None)
+            };
+            mutate(
+                client,
+                AUTO_ON,
+                "enablePullRequestAutoMerge",
+                json!({"id": id, "method": method.graphql(), "title": title, "body": body}),
+            )
         }
     }
 }
 
 pub fn resolve_thread(client: &Client, thread_id: &str, resolve: bool) -> Result<(), GitHubError> {
-    let (document, name) = if resolve { (RESOLVE, "resolveReviewThread") } else { (UNRESOLVE, "unresolveReviewThread") };
+    let (document, name) =
+        if resolve { (RESOLVE, "resolveReviewThread") } else { (UNRESOLVE, "unresolveReviewThread") };
     mutate(client, document, name, json!({"id": node_ok(thread_id)?}))
 }
 
 pub fn reply_in_thread(client: &Client, thread_id: &str, text: &str) -> Result<(), GitHubError> {
-    mutate(client, REPLY, "addPullRequestReviewThreadReply", json!({"id": node_ok(thread_id)?, "body": text_of(text, "reply")?}))
+    mutate(
+        client,
+        REPLY,
+        "addPullRequestReviewThreadReply",
+        json!({"id": node_ok(thread_id)?, "body": text_of(text, "reply")?}),
+    )
 }
 
 /// The reactions GitHub offers, in the order its own picker shows them.
@@ -379,10 +421,12 @@ pub enum CommentKind {
     Review,
 }
 
-const EDIT_ISSUE: &str = "mutation($id: ID!, $body: String!) { updateIssueComment(input: {id: $id, body: $body}) { issueComment { id } } }";
+const EDIT_ISSUE: &str =
+    "mutation($id: ID!, $body: String!) { updateIssueComment(input: {id: $id, body: $body}) { issueComment { id } } }";
 const EDIT_REVIEW: &str = "mutation($id: ID!, $body: String!) { updatePullRequestReviewComment(input: {pullRequestReviewCommentId: $id, body: $body}) { pullRequestReviewComment { id } } }";
 const DELETE_ISSUE: &str = "mutation($id: ID!) { deleteIssueComment(input: {id: $id}) { clientMutationId } }";
-const DELETE_REVIEW: &str = "mutation($id: ID!) { deletePullRequestReviewComment(input: {id: $id}) { clientMutationId } }";
+const DELETE_REVIEW: &str =
+    "mutation($id: ID!) { deletePullRequestReviewComment(input: {id: $id}) { clientMutationId } }";
 const REACT: &str = "mutation($id: ID!, $content: ReactionContent!) { addReaction(input: {subjectId: $id, content: $content}) { reaction { content } } }";
 const UNREACT: &str = "mutation($id: ID!, $content: ReactionContent!) { removeReaction(input: {subjectId: $id, content: $content}) { reaction { content } } }";
 
@@ -476,7 +520,11 @@ pub fn create_pull(client: &Client, repo: &str, new: &NewPull) -> Result<Created
     let number = answer["number"].as_i64().filter(|number| *number > 0);
     let url = answer["html_url"].as_str().filter(|url| !url.is_empty());
     match (number, url) {
-        (Some(number), Some(url)) => Ok(CreatedPull { number, url: url.to_string(), node_id: answer["node_id"].as_str().unwrap_or_default().to_string() }),
+        (Some(number), Some(url)) => Ok(CreatedPull {
+            number,
+            url: url.to_string(),
+            node_id: answer["node_id"].as_str().unwrap_or_default().to_string(),
+        }),
         _ => Err(GitHubError::Api(format!("{} did not say which pull request it made.", service()))),
     }
 }

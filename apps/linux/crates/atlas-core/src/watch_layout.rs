@@ -20,7 +20,8 @@ fn real(path: &str) -> PathBuf {
 
 impl Layout {
     pub fn read(git: &Git) -> Result<Layout, WatchError> {
-        let text = git.run(&["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"])?;
+        let text =
+            git.run(&["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"])?;
         let lines: Vec<&str> = text.lines().filter(|line| !line.is_empty()).collect();
         let [work, git_dir, common] = lines[..] else {
             return Err(WatchError("git rev-parse gave an unexpected answer".into()));

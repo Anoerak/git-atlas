@@ -14,7 +14,8 @@ fn paths(list: &[&str]) -> Vec<String> {
 }
 
 fn staged(repo: &Repo) -> Vec<String> {
-    let mut names: Vec<String> = read_parsed_status(&repo.git()).unwrap().staged.into_iter().map(|file| file.path).collect();
+    let mut names: Vec<String> =
+        read_parsed_status(&repo.git()).unwrap().staged.into_iter().map(|file| file.path).collect();
     names.sort();
     names
 }
@@ -46,10 +47,21 @@ fn base() -> Repo {
 #[test]
 fn names_with_pattern_characters_are_staged_as_themselves() {
     let repo = base();
-    for name in ["*.rs", "x.rs", "a[1].txt", "a1.txt", ":colon", "-dash", "with space.txt", "\u{e9}t\u{e9}.txt", "two\nlines.txt"] {
+    for name in [
+        "*.rs",
+        "x.rs",
+        "a[1].txt",
+        "a1.txt",
+        ":colon",
+        "-dash",
+        "with space.txt",
+        "\u{e9}t\u{e9}.txt",
+        "two\nlines.txt",
+    ] {
         repo.write(name, "x\n");
     }
-    let chosen = paths(&["*.rs", "a[1].txt", ":colon", "-dash", "with space.txt", "\u{e9}t\u{e9}.txt", "two\nlines.txt"]);
+    let chosen =
+        paths(&["*.rs", "a[1].txt", ":colon", "-dash", "with space.txt", "\u{e9}t\u{e9}.txt", "two\nlines.txt"]);
     stage(&repo.git(), &chosen).unwrap();
     let mut expected = chosen.clone();
     expected.sort();
@@ -110,7 +122,11 @@ fn unstaging_works_before_the_first_commit() {
 #[test]
 fn a_list_longer_than_the_limit_on_arguments_is_staged() {
     let repo = base();
-    let limit: usize = String::from_utf8(Command::new("getconf").arg("ARG_MAX").output().unwrap().stdout).unwrap().trim().parse().unwrap_or(2 << 20);
+    let limit: usize = String::from_utf8(Command::new("getconf").arg("ARG_MAX").output().unwrap().stdout)
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap_or(2 << 20);
     let long = "x".repeat(190);
     let count = limit / (long.len() + 8) + 500;
     let names: Vec<String> = (0..count).map(|n| format!("d/{n:06}_{long}")).collect();
@@ -205,7 +221,11 @@ fn a_commit_without_an_identity_says_so_instead_of_guessing_one() {
         .with_env("GIT_CONFIG_VALUE_0", "true");
     let error = commit(&nobody, "no author", false).unwrap_err();
     assert!(matches!(error, ActionError::Git(_)), "{error}");
-    assert!(error.output().is_some_and(|text| text.contains("user.email")), "git's hint on how to set an identity: {:?}", error.output());
+    assert!(
+        error.output().is_some_and(|text| text.contains("user.email")),
+        "git's hint on how to set an identity: {:?}",
+        error.output()
+    );
     assert_eq!(repo.sh(&["rev-list", "--count", "HEAD"]).trim(), "1");
 }
 
@@ -255,7 +275,11 @@ fn a_discard_keeps_what_is_staged() {
     repo.sh(&["add", "a.txt"]);
     repo.write("a.txt", "staged\nand more\n");
     discard(&repo.git(), &[target("a.txt", false)]).unwrap();
-    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "staged\n", "the unstaged edit goes, the staged one stays");
+    assert_eq!(
+        fs::read_to_string(repo.path.join("a.txt")).unwrap(),
+        "staged\n",
+        "the unstaged edit goes, the staged one stays"
+    );
     assert_eq!(staged(&repo), ["a.txt"]);
 }
 
@@ -298,7 +322,11 @@ fn a_discard_refuses_a_path_that_leaves_the_repository_or_names_gits_folder() {
     assert_eq!(fs::read_to_string(&outside).unwrap(), "mine\n");
     repo.write("a.txt", "edited\n");
     let _ = refused(discard(&repo.git(), &[target("a.txt", false), target("../outside.txt", true)]));
-    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "edited\n", "nothing is done when one name is refused");
+    assert_eq!(
+        fs::read_to_string(repo.path.join("a.txt")).unwrap(),
+        "edited\n",
+        "nothing is done when one name is refused"
+    );
 }
 
 #[test]

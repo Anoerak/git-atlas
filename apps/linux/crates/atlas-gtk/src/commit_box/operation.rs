@@ -60,9 +60,22 @@ fn file_row(path: &str) -> gtk::Box {
     let (dir, name) = path.rsplit_once('/').map_or(("", path), |(dir, name)| (dir, name));
     row.append(&gtk::Label::builder().label(name).css_classes(["op-file-name"]).build());
     if !dir.is_empty() {
-        row.append(&gtk::Label::builder().label(dir).ellipsize(gtk::pango::EllipsizeMode::Start).css_classes(["dim-label"]).build());
+        row.append(
+            &gtk::Label::builder()
+                .label(dir)
+                .ellipsize(gtk::pango::EllipsizeMode::Start)
+                .css_classes(["dim-label"])
+                .build(),
+        );
     }
-    row.append(&gtk::Label::builder().label("in conflict").hexpand(true).halign(gtk::Align::End).css_classes(["dim-label"]).build());
+    row.append(
+        &gtk::Label::builder()
+            .label("in conflict")
+            .hexpand(true)
+            .halign(gtk::Align::End)
+            .css_classes(["dim-label"])
+            .build(),
+    );
     row.set_tooltip_text(Some(path));
     row
 }
@@ -80,7 +93,14 @@ impl OperationPanel {
         let buttons = gtk::Box::builder().spacing(8).halign(gtk::Align::End).build();
         buttons.append(&proceed);
         buttons.append(&abort);
-        for part in [title.upcast_ref::<gtk::Widget>(), steps.upcast_ref(), stopped.upcast_ref(), detail.upcast_ref(), files.upcast_ref(), buttons.upcast_ref()] {
+        for part in [
+            title.upcast_ref::<gtk::Widget>(),
+            steps.upcast_ref(),
+            stopped.upcast_ref(),
+            detail.upcast_ref(),
+            files.upcast_ref(),
+            buttons.upcast_ref(),
+        ] {
             widget.append(part);
         }
         let this = OperationPanel(Rc::new(Inner {
@@ -134,7 +154,11 @@ impl OperationPanel {
         inner.proceed.set_sensitive(!waiting && !inner.busy.get());
         inner.abort.set_sensitive(!inner.busy.get());
         let word = inner.kind.get().map_or("operation", OperationKind::name);
-        inner.proceed.set_tooltip_text(Some(&if waiting { tr("Resolve the files in conflict first") } else { tr_f!("Continue the {word}", word = word) }));
+        inner.proceed.set_tooltip_text(Some(&if waiting {
+            tr("Resolve the files in conflict first")
+        } else {
+            tr_f!("Continue the {word}", word = word)
+        }));
         inner.abort.set_tooltip_text(Some(&tr_f!("Abort the {word}. Asks first.", word = word)));
     }
 
@@ -156,12 +180,21 @@ impl OperationPanel {
         }
 
         clear(&inner.stopped);
-        let stopped = status.rebase.as_ref().and_then(|rebase| rebase.stopped_hash.as_ref().map(|hash| (hash, &rebase.stopped_subject)));
+        let stopped = status
+            .rebase
+            .as_ref()
+            .and_then(|rebase| rebase.stopped_hash.as_ref().map(|hash| (hash, &rebase.stopped_subject)));
         inner.stopped.set_visible(stopped.is_some());
         if let Some((hash, subject)) = stopped {
             inner.stopped.append(&gtk::Label::builder().label(tr("Stopped at")).css_classes(["dim-label"]).build());
             inner.stopped.append(&gtk::Label::builder().label(short_hash(hash)).css_classes(["monospace"]).build());
-            inner.stopped.append(&gtk::Label::builder().label(subject.as_str()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label"]).build());
+            inner.stopped.append(
+                &gtk::Label::builder()
+                    .label(subject.as_str())
+                    .ellipsize(gtk::pango::EllipsizeMode::End)
+                    .css_classes(["dim-label"])
+                    .build(),
+            );
         }
 
         clear(&inner.files);
@@ -169,7 +202,13 @@ impl OperationPanel {
             inner.files.append(&file_row(&file.path));
         }
         if status.conflicted.len() > SHOWN_FILES {
-            inner.files.append(&gtk::Label::builder().label(tr_f!("and {count} more", count = status.conflicted.len() - SHOWN_FILES)).xalign(0.0).css_classes(["dim-label"]).build());
+            inner.files.append(
+                &gtk::Label::builder()
+                    .label(tr_f!("and {count} more", count = status.conflicted.len() - SHOWN_FILES))
+                    .xalign(0.0)
+                    .css_classes(["dim-label"])
+                    .build(),
+            );
         }
         inner.files.set_visible(!status.conflicted.is_empty());
         self.refresh();

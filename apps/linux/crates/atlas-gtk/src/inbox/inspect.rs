@@ -6,8 +6,8 @@ use gtk::glib;
 
 use super::rows::reason_label;
 use crate::age::absolute_text;
-use crate::pull_detail::Subject;
 use crate::i18n::{n_, tr};
+use crate::pull_detail::Subject;
 
 fn sentence(item: &Notification) -> String {
     match item.reason.as_str() {

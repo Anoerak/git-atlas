@@ -15,7 +15,11 @@ const MARKER: char = '\u{1}';
 pub type LineTest = Box<dyn Fn(&str) -> bool>;
 
 fn clip(line: &str, max: usize) -> String {
-    if line.chars().count() > max { format!("{}…", line.chars().take(max).collect::<String>()) } else { line.trim_end().to_string() }
+    if line.chars().count() > max {
+        format!("{}…", line.chars().take(max).collect::<String>())
+    } else {
+        line.trim_end().to_string()
+    }
 }
 
 fn clean_path(path: &str) -> String {
@@ -122,7 +126,11 @@ pub fn body_snippet(commit: &CommitWithBody, query: &SearchQuery) -> Option<Stri
         return None;
     }
     let row = commit.body.split('\n').find(|line| !match_ranges(line, query).is_empty())?.trim();
-    Some(if row.chars().count() > MAX_SNIPPET { format!("{}…", row.chars().take(MAX_SNIPPET).collect::<String>()) } else { row.to_string() })
+    Some(if row.chars().count() > MAX_SNIPPET {
+        format!("{}…", row.chars().take(MAX_SNIPPET).collect::<String>())
+    } else {
+        row.to_string()
+    })
 }
 
 #[cfg(test)]
@@ -144,12 +152,19 @@ mod tests {
         let test = line_test(&query("value")).unwrap();
         let found = parse_patch_matches(patch, Some(&*test));
         let list = &found["aaa"];
-        assert_eq!(list.iter().map(|m| m.path.as_str()).collect::<Vec<_>>(), ["x.txt", "gone.txt", "d.txt"], "three files at most, the deleted one by its old path");
+        assert_eq!(
+            list.iter().map(|m| m.path.as_str()).collect::<Vec<_>>(),
+            ["x.txt", "gone.txt", "d.txt"],
+            "three files at most, the deleted one by its old path"
+        );
         assert_eq!(list[0].line.as_deref(), Some("+New Value here"));
         assert!(!found.contains_key("bbb"));
         let exact = line_test(&SearchQuery { match_case: true, ..query("Value") }).unwrap();
         let only = &parse_patch_matches(patch, Some(&*exact))["aaa"];
-        assert_eq!(only.iter().map(|m| (m.path.as_str(), m.line.as_deref())).collect::<Vec<_>>(), [("x.txt", Some("+New Value here"))]);
+        assert_eq!(
+            only.iter().map(|m| (m.path.as_str(), m.line.as_deref())).collect::<Vec<_>>(),
+            [("x.txt", Some("+New Value here"))]
+        );
     }
 
     #[test]
@@ -173,7 +188,10 @@ mod tests {
         assert_eq!(exact.iter().map(|range| (range.start, range.end)).collect::<Vec<_>>(), [(8, 11)]);
         assert_eq!(match_ranges("café au café", &query("é")), [3..5, 12..14]);
         assert!(match_ranges("abc", &query("")).is_empty());
-        assert!(match_ranges("abc", &SearchQuery { regex: true, ..query("a.c") }).is_empty(), "no engine to draw a pattern with");
+        assert!(
+            match_ranges("abc", &SearchQuery { regex: true, ..query("a.c") }).is_empty(),
+            "no engine to draw a pattern with"
+        );
         let hash = SearchQuery { regex: true, mode: SearchMode::Hash, ..query("ab") };
         assert_eq!(match_ranges("abab", &hash), [0..2, 2..4]);
     }
@@ -181,10 +199,20 @@ mod tests {
     #[test]
     fn the_body_line_that_matched_is_the_snippet_only_when_the_subject_did_not() {
         let commit = |subject: &str, body: &str| CommitWithBody {
-            record: CommitRecord { hash: "a".into(), parents: vec![], author_name: "A".into(), author_email: "a@x".into(), author_time: 1, subject: subject.into() },
+            record: CommitRecord {
+                hash: "a".into(),
+                parents: vec![],
+                author_name: "A".into(),
+                author_email: "a@x".into(),
+                author_time: 1,
+                subject: subject.into(),
+            },
             body: body.into(),
         };
-        assert_eq!(body_snippet(&commit("other", "first\n  the Needle is here  \nlast"), &query("needle")).as_deref(), Some("the Needle is here"));
+        assert_eq!(
+            body_snippet(&commit("other", "first\n  the Needle is here  \nlast"), &query("needle")).as_deref(),
+            Some("the Needle is here")
+        );
         assert_eq!(body_snippet(&commit("a needle", "the needle again"), &query("needle")), None);
         let author = SearchQuery { mode: SearchMode::Author, ..query("needle") };
         assert_eq!(body_snippet(&commit("other", "needle"), &author), None);

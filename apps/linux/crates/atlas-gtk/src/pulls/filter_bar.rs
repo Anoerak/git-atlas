@@ -3,12 +3,12 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use crate::i18n::{n_, tr};
 use adw::prelude::*;
 use atlas_github::pr_view::PrView;
 use atlas_github::pull_request::{ChecksState, PullRequest};
 use atlas_github::pull_request_state::PrState;
 use atlas_github::repo_names::repo_labels;
-use crate::i18n::{n_, tr};
 
 type Changed = Rc<dyn Fn()>;
 // The key a menu line stands for and the words it shows.
@@ -61,19 +61,36 @@ impl MenuFilter {
     // Rebuilds the list when the options changed: an open popover is left alone while they are the same.
     pub(crate) fn offer(&self, options: &Options, selected: &[String], toggled: impl Fn(&str, bool) + Clone + 'static) {
         let same = *self.options.borrow() == *options;
-        self.button.set_label(&if selected.is_empty() { tr(self.title) } else { format!("{} ({})", tr(self.title), selected.len()) });
+        self.button.set_label(&if selected.is_empty() {
+            tr(self.title)
+        } else {
+            format!("{} ({})", tr(self.title), selected.len())
+        });
         if same {
             return;
         }
         self.options.replace(options.clone());
-        let list = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).margin_top(6).margin_bottom(6).margin_start(8).margin_end(8).build();
+        let list = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(2)
+            .margin_top(6)
+            .margin_bottom(6)
+            .margin_start(8)
+            .margin_end(8)
+            .build();
         for (key, words) in options {
             let check = gtk::CheckButton::builder().label(words).active(selected.contains(key)).build();
             let (key, toggled) = (key.clone(), toggled.clone());
             check.connect_toggled(move |check| toggled(&key, check.is_active()));
             list.append(&check);
         }
-        let scroll = gtk::ScrolledWindow::builder().child(&list).propagate_natural_height(true).max_content_height(320).min_content_width(200).hscrollbar_policy(gtk::PolicyType::Never).build();
+        let scroll = gtk::ScrolledWindow::builder()
+            .child(&list)
+            .propagate_natural_height(true)
+            .max_content_height(320)
+            .min_content_width(200)
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .build();
         self.button.set_popover(Some(&gtk::Popover::builder().child(&scroll).build()));
         self.button.set_sensitive(!options.is_empty());
     }
@@ -88,17 +105,53 @@ pub(crate) fn flip<T: PartialEq>(list: &mut Vec<T>, value: T, on: bool) {
 
 impl FilterBar {
     pub fn new(changed: Changed) -> Self {
-        let state = Rc::new(State { view: RefCell::default(), text: RefCell::default(), repos: RefCell::default(), authors: RefCell::default(), changed });
-        let root = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar", "filter-row"]).build();
-        let (repos, authors, states, checks) = (MenuFilter::new(n_("Repository")), MenuFilter::new(n_("Author")), MenuFilter::new(n_("State")), MenuFilter::new(n_("Checks")));
+        let state = Rc::new(State {
+            view: RefCell::default(),
+            text: RefCell::default(),
+            repos: RefCell::default(),
+            authors: RefCell::default(),
+            changed,
+        });
+        let root = gtk::Box::builder()
+            .spacing(4)
+            .margin_start(8)
+            .margin_end(8)
+            .css_classes(["changes-bar", "filter-row"])
+            .build();
+        let (repos, authors, states, checks) = (
+            MenuFilter::new(n_("Repository")),
+            MenuFilter::new(n_("Author")),
+            MenuFilter::new(n_("State")),
+            MenuFilter::new(n_("Checks")),
+        );
         let attention = gtk::ToggleButton::builder().label(tr("Needs attention")).css_classes(["flat"]).build();
         let clear = gtk::Button::builder().label(tr("Clear")).css_classes(["flat"]).visible(false).build();
-        let search = gtk::SearchEntry::builder().placeholder_text(tr("Filter by title or number")).hexpand(true).halign(gtk::Align::End).width_chars(24).max_width_chars(28).build();
-        for widget in [repos.button.clone().upcast::<gtk::Widget>(), authors.button.clone().upcast(), states.button.clone().upcast(), checks.button.clone().upcast(), attention.clone().upcast(), clear.clone().upcast(), search.clone().upcast()] {
+        let search = gtk::SearchEntry::builder()
+            .placeholder_text(tr("Filter by title or number"))
+            .hexpand(true)
+            .halign(gtk::Align::End)
+            .width_chars(24)
+            .max_width_chars(28)
+            .build();
+        for widget in [
+            repos.button.clone().upcast::<gtk::Widget>(),
+            authors.button.clone().upcast(),
+            states.button.clone().upcast(),
+            checks.button.clone().upcast(),
+            attention.clone().upcast(),
+            clear.clone().upcast(),
+            search.clone().upcast(),
+        ] {
             root.append(&widget);
         }
         // A narrow window scrolls the bar sideways instead of making the window wider than the screen.
-        let scroller = gtk::ScrolledWindow::builder().child(&root).hscrollbar_policy(gtk::PolicyType::Automatic).vscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).min_content_width(0).build();
+        let scroller = gtk::ScrolledWindow::builder()
+            .child(&root)
+            .hscrollbar_policy(gtk::PolicyType::Automatic)
+            .vscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_height(true)
+            .min_content_width(0)
+            .build();
         let bar = Self { scroller, state, search, attention, clear, repos, authors, states, checks };
         bar.wire();
         bar
@@ -196,7 +249,10 @@ impl FilterBar {
             }
         }
         let labels = repo_labels(&names);
-        let mut repos: Options = names.iter().map(|repo| (repo.clone(), labels.get(repo).cloned().unwrap_or_else(|| repo.clone()))).collect();
+        let mut repos: Options = names
+            .iter()
+            .map(|repo| (repo.clone(), labels.get(repo).cloned().unwrap_or_else(|| repo.clone())))
+            .collect();
         repos.sort_by_key(|(_, label)| label.to_lowercase());
         let mut authors: Vec<String> = prs.iter().map(|pr| pr.author.clone()).collect();
         authors.sort_by_key(|author| author.to_lowercase());
@@ -218,21 +274,34 @@ impl FilterBar {
             }
         };
         self.repos.offer(repos, &view.repos, toggled(|view, key, on| flip(&mut view.repos, key.to_string(), on)));
-        self.authors.offer(authors, &view.authors, toggled(|view, key, on| flip(&mut view.authors, key.to_string(), on)));
+        self.authors.offer(
+            authors,
+            &view.authors,
+            toggled(|view, key, on| flip(&mut view.authors, key.to_string(), on)),
+        );
         let states: Options = PrState::ALL.iter().map(|state| (state.key().to_string(), tr(state.text()))).collect();
         let picked: Vec<String> = view.states.iter().map(|state| state.key().to_string()).collect();
-        self.states.offer(&states, &picked, toggled(|view, key, on| {
-            if let Some(state) = PrState::from_key(key) {
-                flip(&mut view.states, state, on);
-            }
-        }));
-        let checks: Options = ChecksState::ALL.iter().map(|state| (state.as_str().to_string(), tr(checks_words(*state)))).collect();
+        self.states.offer(
+            &states,
+            &picked,
+            toggled(|view, key, on| {
+                if let Some(state) = PrState::from_key(key) {
+                    flip(&mut view.states, state, on);
+                }
+            }),
+        );
+        let checks: Options =
+            ChecksState::ALL.iter().map(|state| (state.as_str().to_string(), tr(checks_words(*state)))).collect();
         let picked: Vec<String> = view.checks.iter().map(|state| state.as_str().to_string()).collect();
-        self.checks.offer(&checks, &picked, toggled(|view, key, on| {
-            if let Some(state) = ChecksState::from_key(key) {
-                flip(&mut view.checks, state, on);
-            }
-        }));
+        self.checks.offer(
+            &checks,
+            &picked,
+            toggled(|view, key, on| {
+                if let Some(state) = ChecksState::from_key(key) {
+                    flip(&mut view.checks, state, on);
+                }
+            }),
+        );
     }
 }
 

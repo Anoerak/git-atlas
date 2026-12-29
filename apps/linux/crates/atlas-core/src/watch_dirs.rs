@@ -62,7 +62,8 @@ impl Dirs {
 
     /// The folder was removed or moved away, and so were the ones below it: the system dropped their watches.
     pub fn forget(&mut self, path: &Path) {
-        let below: Vec<PathBuf> = self.watched.range(path.to_path_buf()..).take_while(|dir| dir.starts_with(path)).cloned().collect();
+        let below: Vec<PathBuf> =
+            self.watched.range(path.to_path_buf()..).take_while(|dir| dir.starts_with(path)).cloned().collect();
         for dir in below {
             self.watched.remove(&dir);
         }
@@ -88,5 +89,10 @@ impl Dirs {
 
 // Real folders only: a link to a folder is not followed, so a cycle or a link out of the repository cannot be walked.
 pub fn subfolders(dir: &Path) -> impl Iterator<Item = PathBuf> {
-    fs::read_dir(dir).into_iter().flatten().flatten().filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir())).map(|entry| entry.path())
+    fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| entry.path())
 }

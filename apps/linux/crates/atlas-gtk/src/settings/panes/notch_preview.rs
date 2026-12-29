@@ -10,9 +10,9 @@ use adw::prelude::*;
 use gtk::glib;
 
 use super::notch_sample::{self, Bar, Sample};
+use crate::i18n::tr;
 use crate::icon_variants;
 use crate::settings::Settings;
-use crate::i18n::tr;
 
 const STEP: Duration = Duration::from_millis(2200);
 
@@ -63,7 +63,9 @@ fn rest_widget() -> gtk::Box {
     dot.add_css_class("guide-dot");
     dot.add_css_class("on");
     row.append(&dot);
-    row.append(&gtk::Label::builder().label(notch_sample::NEEDS.to_string()).css_classes(["notch-count", "tint-info"]).build());
+    row.append(
+        &gtk::Label::builder().label(notch_sample::NEEDS.to_string()).css_classes(["notch-count", "tint-info"]).build(),
+    );
     row
 }
 
@@ -77,7 +79,9 @@ fn pill(left: &Sample, right: Option<&Sample>) -> gtk::Box {
         pill.append(&count);
     }
     let text = format!("{} \u{b7} {}", tr(left.title), tr(left.subtitle));
-    pill.append(&gtk::Label::builder().label(text).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(34).build());
+    pill.append(
+        &gtk::Label::builder().label(text).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(34).build(),
+    );
     if let Some(right) = right {
         pill.append(&icon_of(right));
         if let Some(count) = count_of(right) {
@@ -97,7 +101,8 @@ impl State {
         clear(&self.strip);
         let middle = gtk::Box::builder().hexpand(true).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
         match &bar {
-            Bar::Hidden => middle.append(&gtk::Label::builder().label(tr("The bar widget is off")).css_classes(["dim-label"]).build()),
+            Bar::Hidden => middle
+                .append(&gtk::Label::builder().label(tr("The bar widget is off")).css_classes(["dim-label"]).build()),
             Bar::Rest => middle.append(&rest_widget()),
             Bar::Pill { left, right } => middle.append(&pill(left, *right)),
         }
@@ -118,10 +123,22 @@ impl State {
             _ => None,
         };
         if let Some(sample) = banner {
-            self.banner.append(&gtk::Image::builder().gicon(&icon_variants::preview(variant)).pixel_size(28).valign(gtk::Align::Center).build());
+            self.banner.append(
+                &gtk::Image::builder()
+                    .gicon(&icon_variants::preview(variant))
+                    .pixel_size(28)
+                    .valign(gtk::Align::Center)
+                    .build(),
+            );
             let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
             words.append(&gtk::Label::builder().label(tr(sample.title)).xalign(0.0).css_classes(["heading"]).build());
-            words.append(&gtk::Label::builder().label(tr(sample.subtitle)).xalign(0.0).css_classes(["dim-label", "caption"]).build());
+            words.append(
+                &gtk::Label::builder()
+                    .label(tr(sample.subtitle))
+                    .xalign(0.0)
+                    .css_classes(["dim-label", "caption"])
+                    .build(),
+            );
             self.banner.append(&words);
         } else {
             // Same height as a banner, empty.
@@ -142,11 +159,26 @@ impl State {
             }
         };
         live.heard = vec![
-            settings.connect_widget_notify({ let again = again.clone(); move |_| again() }),
-            settings.connect_tray_notify({ let again = again.clone(); move |_| again() }),
-            settings.connect_notifications_notify({ let again = again.clone(); move |_| again() }),
-            settings.connect_activities_notify({ let again = again.clone(); move |_| again() }),
-            settings.connect_activity_kinds_notify({ let again = again.clone(); move |_| again() }),
+            settings.connect_widget_notify({
+                let again = again.clone();
+                move |_| again()
+            }),
+            settings.connect_tray_notify({
+                let again = again.clone();
+                move |_| again()
+            }),
+            settings.connect_notifications_notify({
+                let again = again.clone();
+                move |_| again()
+            }),
+            settings.connect_activities_notify({
+                let again = again.clone();
+                move |_| again()
+            }),
+            settings.connect_activity_kinds_notify({
+                let again = again.clone();
+                move |_| again()
+            }),
             settings.connect_app_icon_notify(move |_| again()),
         ];
         let weak = Rc::downgrade(self);
@@ -184,7 +216,8 @@ pub fn group(settings: &Settings) -> adw::PreferencesGroup {
     column.append(&banner);
     group.add(&column);
 
-    let state = Rc::new(State { settings: settings.clone(), step: Cell::new(0), strip, banner, live: RefCell::default() });
+    let state =
+        Rc::new(State { settings: settings.clone(), step: Cell::new(0), strip, banner, live: RefCell::default() });
     column.connect_map({
         let state = state.clone();
         move |_| state.start()

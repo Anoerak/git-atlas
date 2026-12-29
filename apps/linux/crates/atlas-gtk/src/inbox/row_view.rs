@@ -8,10 +8,10 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 
 use super::rows::Entry;
+use crate::i18n::tr;
 use crate::icons;
 use crate::pulls::look::{ICON_SIZE, REPO_WIDTH, UPDATED_WIDTH};
 use crate::pulls::row_view::text;
-use crate::i18n::tr;
 
 pub const DOT_WIDTH: i32 = 22;
 pub const TYPE_WIDTH: i32 = 26;
@@ -54,15 +54,32 @@ mod imp {
             group.set_hexpand(true);
             let count = text(0, &["dim-label", "group-count"]);
             // The line is a vertical box, so what is in it takes the height of its row (vexpand) and its parts centre inside.
-            let heading = gtk::Box::builder().spacing(6).margin_start(12).margin_end(12).vexpand(true).css_classes(["pull-heading"]).build();
+            let heading = gtk::Box::builder()
+                .spacing(6)
+                .margin_start(12)
+                .margin_end(12)
+                .vexpand(true)
+                .css_classes(["pull-heading"])
+                .build();
             for child in [chevron.clone().upcast::<gtk::Widget>(), group.clone().upcast(), count.clone().upcast()] {
                 heading.append(&child);
             }
 
-            let dot = gtk::Box::builder().width_request(8).height_request(8).margin_start((DOT_WIDTH - 8) / 2).valign(gtk::Align::Center).css_classes(["inbox-dot"]).build();
-            let dot_cell = gtk::Box::builder().width_request(DOT_WIDTH).hexpand(false).halign(gtk::Align::Start).build();
+            let dot = gtk::Box::builder()
+                .width_request(8)
+                .height_request(8)
+                .margin_start((DOT_WIDTH - 8) / 2)
+                .valign(gtk::Align::Center)
+                .css_classes(["inbox-dot"])
+                .build();
+            let dot_cell =
+                gtk::Box::builder().width_request(DOT_WIDTH).hexpand(false).halign(gtk::Align::Start).build();
             dot_cell.append(&dot);
-            let kind = gtk::Image::builder().pixel_size(ICON_SIZE).width_request(TYPE_WIDTH).css_classes(["dim-label"]).build();
+            let kind = gtk::Image::builder()
+                .pixel_size(ICON_SIZE)
+                .width_request(TYPE_WIDTH)
+                .css_classes(["dim-label"])
+                .build();
             let repo = text(REPO_WIDTH, &["dim-label", "pull-repo"]);
             let subject = text(0, &["pull-title", "inbox-subject"]);
             subject.set_hexpand(true);
@@ -70,13 +87,33 @@ mod imp {
             let updated = text(UPDATED_WIDTH, &["dim-label", "pull-updated"]);
             updated.set_xalign(1.0);
             let thread = gtk::Box::builder().spacing(8).margin_end(12).vexpand(true).css_classes(["pull-row"]).build();
-            for child in [dot_cell.upcast::<gtk::Widget>(), kind.clone().upcast(), repo.clone().upcast(), subject.clone().upcast(), reason.clone().upcast(), updated.clone().upcast()] {
+            for child in [
+                dot_cell.upcast::<gtk::Widget>(),
+                kind.clone().upcast(),
+                repo.clone().upcast(),
+                subject.clone().upcast(),
+                reason.clone().upcast(),
+                updated.clone().upcast(),
+            ] {
                 thread.append(&child);
             }
             row.append(&heading);
             row.append(&thread);
-            let _ = (self.heading.set(heading), self.chevron.set(chevron), self.group.set(group), self.count.set(count), self.thread.set(thread));
-            let _ = (self.dot.set(dot), self.kind.set(kind), self.repo.set(repo), self.subject.set(subject), self.reason.set(reason), self.updated.set(updated));
+            let _ = (
+                self.heading.set(heading),
+                self.chevron.set(chevron),
+                self.group.set(group),
+                self.count.set(count),
+                self.thread.set(thread),
+            );
+            let _ = (
+                self.dot.set(dot),
+                self.kind.set(kind),
+                self.repo.set(repo),
+                self.subject.set(subject),
+                self.reason.set(reason),
+                self.updated.set(updated),
+            );
         }
     }
 
@@ -122,7 +159,11 @@ impl InboxRow {
                 thread.set_visible(false);
                 imp.group.get().expect("built").set_label(&tr(title));
                 imp.count.get().expect("built").set_label(&count.to_string());
-                imp.chevron.get().expect("built").set_icon_name(Some(if *collapsed { "pan-end-symbolic" } else { "pan-down-symbolic" }));
+                imp.chevron.get().expect("built").set_icon_name(Some(if *collapsed {
+                    "pan-end-symbolic"
+                } else {
+                    "pan-down-symbolic"
+                }));
             }
             Entry::Thread { item, label, reason } => {
                 heading.set_visible(false);

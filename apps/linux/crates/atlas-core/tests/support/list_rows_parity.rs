@@ -60,7 +60,14 @@ fn text(value: &Option<String>) -> String {
 }
 
 /// What the extension makes of the same rows. `tz` is the zone the tool runs in; None leaves the zone of this machine.
-pub fn same_as_extension(graph: &GraphData, cases: &[Case], dates: &[(i64, i64)], zone: &dyn Fn(i64) -> i64, tz: Option<&str>, label: &str) {
+pub fn same_as_extension(
+    graph: &GraphData,
+    cases: &[Case],
+    dates: &[(i64, i64)],
+    zone: &dyn Fn(i64) -> i64,
+    tz: Option<&str>,
+    label: &str,
+) {
     let case_json = cases.iter().map(|case| {
         let (view, context) = (&case.view, &case.context);
         format!(
@@ -70,8 +77,17 @@ pub fn same_as_extension(graph: &GraphData, cases: &[Case], dates: &[(i64, i64)]
         )
     });
     let date_json = dates.iter().map(|(epoch, now)| format!("{{\"epoch\":{epoch},\"nowMs\":{}}}", now * 1000));
-    let input = format!("{{\"graph\":{},\"cases\":{},\"buckets\":{}}}", graph_json(graph), list(case_json.collect()), list(date_json.collect()));
-    let file = std::env::temp_dir().join(format!("atlas-list-rows-{}-{}.json", std::process::id(), COUNTER.fetch_add(1, Ordering::SeqCst)));
+    let input = format!(
+        "{{\"graph\":{},\"cases\":{},\"buckets\":{}}}",
+        graph_json(graph),
+        list(case_json.collect()),
+        list(date_json.collect())
+    );
+    let file = std::env::temp_dir().join(format!(
+        "atlas-list-rows-{}-{}.json",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::SeqCst)
+    ));
     fs::write(&file, input).unwrap();
     let mut command = Command::new("node");
     atlas_core::git::without_repo_env(&mut command);
@@ -91,12 +107,20 @@ pub fn same_as_extension(graph: &GraphData, cases: &[Case], dates: &[(i64, i64)]
     let mut lines = printed.lines();
     for case in cases {
         let theirs = lines.next().unwrap_or_default();
-        let ours = format!("case\t{}\t{}", case.name, words(&build_list_rows(&graph.rows, &case.view, &case.context, zone)).join("\t"));
+        let ours = format!(
+            "case\t{}\t{}",
+            case.name,
+            words(&build_list_rows(&graph.rows, &case.view, &case.context, zone)).join("\t")
+        );
         assert_eq!(ours.trim_end(), theirs.trim_end(), "{label}: {}", case.name);
     }
     for (epoch, now) in dates {
         let theirs = lines.next().unwrap_or_default();
         let bucket = bucket_of(*epoch, *now, zone);
-        assert_eq!(format!("bucket\t{}\t{}", bucket.rank, bucket.label), theirs, "{label}: the heading of {epoch} seen at {now}");
+        assert_eq!(
+            format!("bucket\t{}\t{}", bucket.rank, bucket.label),
+            theirs,
+            "{label}: the heading of {epoch} seen at {now}"
+        );
     }
 }

@@ -3,19 +3,25 @@
 
 use std::rc::Rc;
 
-use atlas_core::remote_actions::{PullOutcome, PushOutcome, combine_with_upstream, fetch_all, force_push_with_lease, publish, pull, push};
+use atlas_core::remote_actions::{
+    PullOutcome, PushOutcome, combine_with_upstream, fetch_all, force_push_with_lease, publish, pull, push,
+};
 use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
 
 use atlas_github::remote_process::Verb;
 
 use super::{Live, actions, reload};
+use crate::i18n::{n_, tr, tr_f};
 use crate::remote_bar::Kind;
 use crate::{activities, feed, prompts, settings};
-use crate::i18n::{n_, tr, tr_f};
 
 // One run of git, shown in the bar for as long as it lasts: not while a question waits for its answer.
-async fn step<T: Send + 'static>(live: &Live, kind: Kind, work: impl FnOnce(&Git) -> Result<T, ActionError> + Send + 'static) -> Result<T, ActionError> {
+async fn step<T: Send + 'static>(
+    live: &Live,
+    kind: Kind,
+    work: impl FnOnce(&Git) -> Result<T, ActionError> + Send + 'static,
+) -> Result<T, ActionError> {
     let (root, cancel) = (live.root.clone(), live.cancel.clone());
     let (name, branch) = (live.name.clone(), live.shown.borrow().0.status.branch.clone());
     let verb = match kind {
@@ -25,7 +31,9 @@ async fn step<T: Send + 'static>(live: &Live, kind: Kind, work: impl FnOnce(&Git
     };
     activities::run_started(&root, &name, verb, branch.as_deref());
     let done = root.clone();
-    let result = gio::spawn_blocking(move || work(&Git::new(root).with_cancel(cancel))).await.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly."))));
+    let result = gio::spawn_blocking(move || work(&Git::new(root).with_cancel(cancel)))
+        .await
+        .unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly."))));
     activities::run_ended(&done);
     // Checks and a pull request follow a push: they are asked for now, and again every 20 seconds for a while, even when the push was too
     // quick to be seen in the process list.

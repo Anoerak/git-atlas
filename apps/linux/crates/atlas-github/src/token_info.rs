@@ -1,9 +1,9 @@
 use crate::client::Client;
 use crate::error::GitHubError;
+use crate::hosts::service;
 use crate::json::Lenient;
 use crate::sso::sso_authorize_url;
 use crate::time::{days_from_civil, days_in_month};
-use crate::hosts::service;
 
 /// What GitHub says about a token: whose it is, what it may do and when it stops working.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,12 +37,18 @@ impl TokenInfo {
 /// "2027-03-01 00:00:00 UTC", as GitHub's token expiry header writes it, in Unix seconds.
 pub fn parse_token_expiry(text: &str) -> Option<i64> {
     let (date, time) = text.trim().strip_suffix(" UTC")?.split_once(' ')?;
-    let number = |part: Option<&str>| part.filter(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit())).and_then(|p| p.parse::<i64>().ok());
+    let number = |part: Option<&str>| {
+        part.filter(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit())).and_then(|p| p.parse::<i64>().ok())
+    };
     let mut date = date.split('-');
     let (year, month, day) = (number(date.next())?, number(date.next())?, number(date.next())?);
     let mut time = time.split(':');
     let (hour, minute, second) = (number(time.next())?, number(time.next())?, number(time.next())?);
-    if date.next().is_some() || time.next().is_some() || !(1..=12).contains(&month) || !(1..=days_in_month(year, month)).contains(&day) {
+    if date.next().is_some()
+        || time.next().is_some()
+        || !(1..=12).contains(&month)
+        || !(1..=days_in_month(year, month)).contains(&day)
+    {
         return None;
     }
     if hour > 23 || minute > 59 || second > 59 {
@@ -60,7 +66,13 @@ pub fn check_token(client: &Client) -> Result<TokenInfo, GitHubError> {
     Ok(TokenInfo {
         login: login.to_string(),
         name: page.body["name"].text().map(str::to_string),
-        scopes: header("x-oauth-scopes").unwrap_or("").split(',').map(str::trim).filter(|scope| !scope.is_empty()).map(str::to_string).collect(),
+        scopes: header("x-oauth-scopes")
+            .unwrap_or("")
+            .split(',')
+            .map(str::trim)
+            .filter(|scope| !scope.is_empty())
+            .map(str::to_string)
+            .collect(),
         expires: header("github-authentication-token-expiration").and_then(parse_token_expiry),
         sso_required: header("x-github-sso").is_some(),
         sso_url: sso_authorize_url(header("x-github-sso")),
@@ -88,7 +100,16 @@ mod tests {
 
     #[test]
     fn a_classic_token_needs_the_repo_scope() {
-        let mut info = TokenInfo { login: "a".into(), name: None, scopes: vec![], expires: None, sso_required: false, sso_url: None, avatar_url: None, email: None };
+        let mut info = TokenInfo {
+            login: "a".into(),
+            name: None,
+            scopes: vec![],
+            expires: None,
+            sso_required: false,
+            sso_url: None,
+            avatar_url: None,
+            email: None,
+        };
         assert!(!info.is_classic() && !info.missing_repo_scope(), "a fine-grained token lists no scopes");
         info.scopes = vec!["read:org".into()];
         assert!(info.is_classic() && info.missing_repo_scope());

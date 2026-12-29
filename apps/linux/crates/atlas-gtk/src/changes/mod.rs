@@ -23,15 +23,15 @@ use crate::commit_box::CommitBox;
 use crate::cursor::Cursor;
 use crate::diff::DiffPanel;
 use crate::graph::MAX_WIDTH;
+use crate::i18n::tr;
 use crate::lock::Marks;
 use crate::menu;
 use crate::panels::Panel;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
 use placement::{LIST_MIN, PANEL_MIN, Placement};
-pub use staging::Request;
 use staging::Ask;
-use crate::i18n::tr;
+pub use staging::Request;
 
 type Callback = Rc<RefCell<Option<Box<dyn Fn(&DiffTarget)>>>>;
 type StageCallback = Rc<RefCell<Option<Box<dyn Fn(Request)>>>>;
@@ -115,24 +115,34 @@ impl ChangesPage {
         factory.connect_bind({
             let (asks, marks, locked) = (asks.clone(), marks.clone(), locked.clone());
             move |_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
-            let Some(object) = item.item().and_downcast::<glib::BoxedAnyObject>() else { return };
-            let entry = object.borrow::<Entry>();
-            // Headers and folders fold when pressed; only a file is selected, and a press or Return locks it.
-            item.set_selectable(matches!(*entry, Entry::File { .. }));
-            let line = row::build(&entry, &asks);
-            let child: gtk::Widget = match key_of(&entry) {
-                Some(key) => marks.frame(&line, &key, locked.borrow().as_deref()).upcast(),
-                None => line.upcast(),
-            };
-            item.set_child(Some(&child));
+                let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+                let Some(object) = item.item().and_downcast::<glib::BoxedAnyObject>() else { return };
+                let entry = object.borrow::<Entry>();
+                // Headers and folders fold when pressed; only a file is selected, and a press or Return locks it.
+                item.set_selectable(matches!(*entry, Entry::File { .. }));
+                let line = row::build(&entry, &asks);
+                let child: gtk::Widget = match key_of(&entry) {
+                    Some(key) => marks.frame(&line, &key, locked.borrow().as_deref()).upcast(),
+                    None => line.upcast(),
+                };
+                item.set_child(Some(&child));
             }
         });
         let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).build();
         list.add_css_class("changes-list");
-        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
-        let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&scroller).build();
-        let none = adw::StatusPage::builder().icon_name("object-select-symbolic").title(tr("No changes")).description(tr("The working tree matches the last commit.")).build();
+        let scroller =
+            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let clamp = adw::Clamp::builder()
+            .unit(adw::LengthUnit::Px)
+            .maximum_size(MAX_WIDTH)
+            .tightening_threshold(MAX_WIDTH)
+            .child(&scroller)
+            .build();
+        let none = adw::StatusPage::builder()
+            .icon_name("object-select-symbolic")
+            .title(tr("No changes"))
+            .description(tr("The working tree matches the last commit."))
+            .build();
         let stack = gtk::Stack::builder().vexpand(true).build();
         stack.add_named(&clamp, Some("list"));
         stack.add_named(&none, Some("none"));
@@ -147,7 +157,12 @@ impl ChangesPage {
         let commit = CommitBox::new();
         stack.set_size_request(-1, LIST_MIN);
         let top = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        let fold_all = gtk::Button::builder().label(tr("Collapse all")).valign(gtk::Align::Center).css_classes(["flat"]).tooltip_text(tr("Closes every folder, or opens them all when none is open")).build();
+        let fold_all = gtk::Button::builder()
+            .label(tr("Collapse all"))
+            .valign(gtk::Align::Center)
+            .css_classes(["flat"])
+            .tooltip_text(tr("Closes every folder, or opens them all when none is open"))
+            .build();
         top.append(&toolbar(&fold_all, &tree, &flat));
         top.append(&stack);
         top.append(commit.widget());
@@ -218,12 +233,15 @@ impl ChangesPage {
         // The arrow keys and the pointer only highlight a file; a press, or Return, opens it, and that locks it.
         inner.cursor.watch(&inner.selection, {
             let weak = Rc::downgrade(&self.0);
-            move |position| weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).and_then(key_of))
+            move |position| {
+                weak.upgrade().and_then(|inner| inner.shown.borrow().get(position as usize).and_then(key_of))
+            }
         });
         inner.fold_all.connect_clicked({
             let page = self.clone();
             move |_| {
-                let any_open = page.0.shown.borrow().iter().any(|entry| matches!(entry, Entry::Dir { folded: false, .. }));
+                let any_open =
+                    page.0.shown.borrow().iter().any(|entry| matches!(entry, Entry::Dir { folded: false, .. }));
                 page.fold_all(any_open);
             }
         });
@@ -267,7 +285,9 @@ impl ChangesPage {
         letters.connect_key_pressed({
             let page = self.clone();
             move |_, key, _, state| {
-                if state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK | gdk::ModifierType::SUPER_MASK) {
+                if state.intersects(
+                    gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK | gdk::ModifierType::SUPER_MASK,
+                ) {
                     return glib::Propagation::Proceed;
                 }
                 let stage = match key {
@@ -337,22 +357,33 @@ impl ChangesPage {
     /// The panel under the list, which is there while the diff of a file is open: a key enters it and closes it.
     pub fn bottom_panel(&self) -> Panel {
         let (shown, page) = (self.clone(), self.clone());
-        Panel::with_body(self.0.panel.widget(), move || shown.0.panel.widget().is_visible(), move |on| {
-            if !on {
-                page.close();
-            }
-        })
+        Panel::with_body(
+            self.0.panel.widget(),
+            move || shown.0.panel.widget().is_visible(),
+            move |on| {
+                if !on {
+                    page.close();
+                }
+            },
+        )
     }
 
     fn resolve(&self, ask: Ask) {
         let request = match ask {
             Ask::File(group, file) => Some(staging::toggle(group, &file)),
             Ask::Group(group) => staging::all(group, group.files(&self.0.status.borrow())),
-            Ask::Folder(group, path) => staging::all(group, &staging::in_folder(group.files(&self.0.status.borrow()), &path)),
+            Ask::Folder(group, path) => {
+                staging::all(group, &staging::in_folder(group.files(&self.0.status.borrow()), &path))
+            }
             Ask::DiscardFile(group, file) => return self.send_discard(staging::discard_targets(group, &[file])),
-            Ask::DiscardGroup(group) => return self.send_discard(staging::discard_targets(group, group.files(&self.0.status.borrow()))),
+            Ask::DiscardGroup(group) => {
+                return self.send_discard(staging::discard_targets(group, group.files(&self.0.status.borrow())));
+            }
             Ask::DiscardFolder(group, path) => {
-                return self.send_discard(staging::discard_targets(group, &staging::in_folder(group.files(&self.0.status.borrow()), &path)));
+                return self.send_discard(staging::discard_targets(
+                    group,
+                    &staging::in_folder(group.files(&self.0.status.borrow()), &path),
+                ));
             }
             Ask::Fold(group, path) => return self.toggle_folder(group, &path),
             Ask::FoldAll(close) => return self.fold_all(close),
@@ -383,7 +414,9 @@ impl ChangesPage {
                 closed.folders.clear();
             }
             for group in ChangeGroup::ALL.into_iter().filter(|_| close) {
-                closed.folders.extend(dir_paths(&build_file_tree(group.files(&status))).iter().map(|path| folder_key(group, path)));
+                closed.folders.extend(
+                    dir_paths(&build_file_tree(group.files(&status))).iter().map(|path| folder_key(group, path)),
+                );
             }
         }
         self.rebuild();
@@ -436,7 +469,8 @@ impl ChangesPage {
         self.0.status.replace(status.clone());
         self.0.commit.set_status(status);
         let before = self.current_key();
-        let followed = self.0.current.borrow().as_ref().map(|current| (current.group(), refresh_target(status, current)));
+        let followed =
+            self.0.current.borrow().as_ref().map(|current| (current.group(), refresh_target(status, current)));
         let mut moved = false;
         match followed {
             Some((group, Some(target))) => {
@@ -473,7 +507,9 @@ impl ChangesPage {
 
     fn restore_cursor(&self) {
         let shown = self.0.shown.borrow();
-        self.0.cursor.restore(&self.0.selection, |key| shown.iter().position(|entry| key_of(entry).as_deref() == Some(key)));
+        self.0
+            .cursor
+            .restore(&self.0.selection, |key| shown.iter().position(|entry| key_of(entry).as_deref() == Some(key)));
     }
 
     fn position_of_current(&self) -> Option<usize> {
@@ -496,18 +532,24 @@ impl ChangesPage {
         // the layout is done the highlight is put on its file again.
         self.0.cursor.hush();
         let any_open = list.iter().any(|entry| matches!(entry, Entry::Dir { folded: false, .. }));
-        self.0.fold_all.set_visible(self.0.mode.get() == Mode::Tree && list.iter().any(|entry| matches!(entry, Entry::Dir { .. })));
+        self.0.fold_all.set_visible(
+            self.0.mode.get() == Mode::Tree && list.iter().any(|entry| matches!(entry, Entry::Dir { .. })),
+        );
         self.0.fold_all.set_label(&if any_open { tr("Collapse all") } else { tr("Expand all") });
         splice_store(&self.0.store, &mut self.0.shown.borrow_mut(), list);
         self.restore_cursor();
         let page = self.clone();
         glib::idle_add_local_once(move || {
             page.restore_cursor();
-            if page.0.reveal.replace(false) && let Some(index) = page.position_of_current() {
+            if page.0.reveal.replace(false)
+                && let Some(index) = page.position_of_current()
+            {
                 page.0.list.scroll_to(index as u32, gtk::ListScrollFlags::NONE, None);
             }
             let key = page.0.refocus.take();
-            let at = key.and_then(|key| page.0.shown.borrow().iter().position(|entry| fold_key_of(entry).as_deref() == Some(&key)));
+            let at = key.and_then(|key| {
+                page.0.shown.borrow().iter().position(|entry| fold_key_of(entry).as_deref() == Some(&key))
+            });
             if let Some(index) = at {
                 page.0.list.scroll_to(index as u32, gtk::ListScrollFlags::FOCUS, None);
             }

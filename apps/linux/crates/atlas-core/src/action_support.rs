@@ -26,7 +26,9 @@ pub(crate) fn is_conflict(error: &GitError) -> bool {
 pub(crate) fn guard_conflicts<T>(label: &str, step: impl FnOnce() -> Result<T, GitError>) -> Result<T, ActionError> {
     step().map_err(|error| {
         if is_conflict(&error) {
-            ActionError::refused(format!("{label} stopped on conflicts. Resolve them in the Changes page, then continue or abort."))
+            ActionError::refused(format!(
+                "{label} stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+            ))
         } else {
             error.into()
         }
@@ -36,9 +38,15 @@ pub(crate) fn guard_conflicts<T>(label: &str, step: impl FnOnce() -> Result<T, G
 /// Git refuses a checkout or a reset that would overwrite local changes; this says what to do about it.
 pub(crate) fn explain_local_changes<T>(step: impl FnOnce() -> Result<T, GitError>) -> Result<T, ActionError> {
     step().map_err(|error| {
-        if said(&error, &["not uptodate", "would be overwritten", "cannot merge", "please commit your changes or stash"]) {
+        if said(
+            &error,
+            &["not uptodate", "would be overwritten", "cannot merge", "please commit your changes or stash"],
+        ) {
             let said = error.message();
-            ActionError::refused(format!("{}. Commit or stash your local changes, then try again.", said.trim_end_matches('.')))
+            ActionError::refused(format!(
+                "{}. Commit or stash your local changes, then try again.",
+                said.trim_end_matches('.')
+            ))
         } else {
             error.into()
         }
@@ -46,7 +54,9 @@ pub(crate) fn explain_local_changes<T>(step: impl FnOnce() -> Result<T, GitError
 }
 
 pub fn current_branch(git: &Git) -> Option<String> {
-    git.probe(&["symbolic-ref", "--short", "-q", "HEAD"]).map(|name| name.trim().to_string()).filter(|name| !name.is_empty())
+    git.probe(&["symbolic-ref", "--short", "-q", "HEAD"])
+        .map(|name| name.trim().to_string())
+        .filter(|name| !name.is_empty())
 }
 
 pub(crate) fn require_branch(git: &Git, doing: &str) -> Result<String, ActionError> {

@@ -47,7 +47,15 @@ impl Dock {
             .build();
         let placement = Placement::with_height(&paned, top, view.widget(), PANEL_HEIGHT);
         toggle.set_sensitive(false);
-        let dock = Dock(Rc::new(Inner { paned, view, placement, toggle: toggle.clone(), refocus: Box::new(refocus), subject: RefCell::default(), wanted: Cell::new(true) }));
+        let dock = Dock(Rc::new(Inner {
+            paned,
+            view,
+            placement,
+            toggle: toggle.clone(),
+            refocus: Box::new(refocus),
+            subject: RefCell::default(),
+            wanted: Cell::new(true),
+        }));
         let weak = Rc::downgrade(&dock.0);
         toggle.connect_toggled(move |button| {
             if let Some(inner) = weak.upgrade() {

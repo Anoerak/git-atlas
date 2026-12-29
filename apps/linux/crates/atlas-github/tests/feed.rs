@@ -22,7 +22,14 @@ fn now() -> i64 {
     parse_timestamp_ms(NOW).unwrap()
 }
 
-fn pr(number: i64, repo: &str, branch: &str, checks: ChecksState, review: ReviewState, counts: Option<CheckCounts>) -> PullRequest {
+fn pr(
+    number: i64,
+    repo: &str,
+    branch: &str,
+    checks: ChecksState,
+    review: ReviewState,
+    counts: Option<CheckCounts>,
+) -> PullRequest {
     PullRequest {
         number,
         title: format!("Title {number}"),
@@ -63,8 +70,23 @@ fn thread(id: &str, reason: &str, unread: bool, at: &str) -> Notification {
     }
 }
 
-fn input<'a>(signed_in: bool, sections: Option<&'a atlas_github::sections::SectionMap>, inbox: &'a [Notification], repos: &'a [RepoInput<'a>]) -> FeedInput<'a> {
-    FeedInput { running: true, signed_in, login: signed_in.then_some("mira"), sections, inbox, repos, held: &[], kinds: &ALL_KINDS, now_ms: now() }
+fn input<'a>(
+    signed_in: bool,
+    sections: Option<&'a atlas_github::sections::SectionMap>,
+    inbox: &'a [Notification],
+    repos: &'a [RepoInput<'a>],
+) -> FeedInput<'a> {
+    FeedInput {
+        running: true,
+        signed_in,
+        login: signed_in.then_some("mira"),
+        sections,
+        inbox,
+        repos,
+        held: &[],
+        kinds: &ALL_KINDS,
+        now_ms: now(),
+    }
 }
 
 fn row(hash: &str, subject: &str) -> GraphRow {
@@ -122,7 +144,8 @@ fn the_numbers_and_rows_come_from_the_sections_and_the_inbox() {
 #[test]
 fn the_lists_are_capped() {
     let many: Vec<_> = (1..=20).map(|number| plain(number, "o/harbor-api")).collect();
-    let inbox: Vec<_> = (1..=20).map(|number| thread(&number.to_string(), "mention", true, "2026-12-15T11:00:00Z")).collect();
+    let inbox: Vec<_> =
+        (1..=20).map(|number| thread(&number.to_string(), "mention", true, "2026-12-15T11:00:00Z")).collect();
     let sections = group_pull_requests(&[], &many, 30, false, now());
     let feed = make_feed(&input(true, Some(&sections), &inbox, &[]));
     assert_eq!((feed.pulls.len(), feed.threads.len()), (8, 6));
@@ -151,12 +174,17 @@ fn a_repository_carries_its_branch_head_and_linked_pull_request() {
         fetched_at: Some(1_800_000_000_000),
         ..ParsedStatus::default()
     };
-    let repos = [RepoInput { name: "work", path: "/home/u/work", graph: Some(&graph), status: Some(&status), failure: None }];
+    let repos =
+        [RepoInput { name: "work", path: "/home/u/work", graph: Some(&graph), status: Some(&status), failure: None }];
     let feed = make_feed(&input(true, Some(&sections), &[], &repos));
     let repo = &feed.repos[0];
     assert_eq!(repo.branch.as_deref(), Some("feature/x"));
     assert_eq!((repo.ahead, repo.behind, repo.changes, repo.staged), (2, 1, 4, 1));
-    assert_eq!((repo.head_hash.as_deref(), repo.head_subject.as_deref()), (Some("aaa"), Some("first")), "the head, not the uncommitted row");
+    assert_eq!(
+        (repo.head_hash.as_deref(), repo.head_subject.as_deref()),
+        (Some("aaa"), Some("first")),
+        "the head, not the uncommitted row"
+    );
     assert_eq!((repo.pr_number, repo.pr_checks, repo.pr_review), (Some(7), Some(counts), Some(ReviewState::Approved)));
     assert_eq!(repo.fetched_at, Some(1_800_000_000_000));
     assert_eq!(repo.operation, None);
@@ -187,7 +215,10 @@ fn a_stopped_rebase_keeps_its_branch_and_conflicts() {
     let repos = [RepoInput { name: "r", path: "/r", graph: None, status: Some(&status), failure: None }];
     let feed = make_feed(&input(false, None, &[], &repos));
     let repo = &feed.repos[0];
-    assert_eq!((repo.operation, repo.branch.as_deref(), repo.step, repo.total), (Some("rebase"), Some("other"), Some(1), Some(3)));
+    assert_eq!(
+        (repo.operation, repo.branch.as_deref(), repo.step, repo.total),
+        (Some("rebase"), Some("other"), Some(1), Some(3))
+    );
     assert_eq!(repo.conflicts, ["c.txt"]);
     assert_eq!(repo.changes, 1, "a conflicted file is a change");
 }
@@ -209,7 +240,23 @@ fn the_text_is_sorted_versioned_and_holds_no_secret() {
     let mut sorted = keys.clone();
     sorted.sort();
     assert_eq!(keys, sorted);
-    assert_eq!(keys, ["activities", "generatedAt", "inbox", "login", "needs", "pulls", "repos", "running", "signedIn", "threads", "version", "widget"]);
+    assert_eq!(
+        keys,
+        [
+            "activities",
+            "generatedAt",
+            "inbox",
+            "login",
+            "needs",
+            "pulls",
+            "repos",
+            "running",
+            "signedIn",
+            "threads",
+            "version",
+            "widget"
+        ]
+    );
     assert_eq!(value["version"], VERSION);
     assert_eq!(value["widget"], true, "the widgets show unless the app says to hide them");
     assert_eq!(value["pulls"][0]["checks"], "failure");
@@ -218,7 +265,11 @@ fn the_text_is_sorted_versioned_and_holds_no_secret() {
 
     // A value that is absent has no key: a repository with no pull request and no operation says nothing about them.
     let repo = value["repos"][0].as_object().unwrap();
-    assert!(["prNumber", "prChecks", "prReview", "operation", "step", "total", "fetchedAt", "headHash"].iter().all(|key| !repo.contains_key(*key)));
+    assert!(
+        ["prNumber", "prChecks", "prReview", "operation", "step", "total", "fetchedAt", "headHash"]
+            .iter()
+            .all(|key| !repo.contains_key(*key))
+    );
     assert_eq!(repo["conflicts"], serde_json::json!([]));
 
     let out = make_feed(&input(false, None, &[], &[])).to_json();
@@ -242,7 +293,13 @@ fn the_same_content_is_not_worth_a_write_and_a_change_is() {
 fn a_timestamp_is_written_in_the_form_it_is_read() {
     assert_eq!(format_timestamp(0), "1970-01-01T00:00:00Z");
     assert_eq!(format_timestamp(1_000_999), "1970-01-01T00:16:40Z");
-    for text in ["2026-12-16T09:00:00Z", "2028-02-29T23:59:59Z", "1999-12-31T23:59:59Z", "2100-03-01T00:00:00Z", "2000-02-29T12:00:00Z"] {
+    for text in [
+        "2026-12-16T09:00:00Z",
+        "2028-02-29T23:59:59Z",
+        "1999-12-31T23:59:59Z",
+        "2100-03-01T00:00:00Z",
+        "2000-02-29T12:00:00Z",
+    ] {
         assert_eq!(format_timestamp(parse_timestamp_ms(text).unwrap()), text);
     }
 }
@@ -278,7 +335,8 @@ fn a_write_that_cannot_be_made_leaves_the_old_file_and_no_temporary_one() {
     fs::create_dir_all(blocked.join("inner")).unwrap();
     assert!(write_feed(&blocked, "x").is_err());
     assert_eq!(fs::read_to_string(&path).unwrap(), "kept");
-    let mut left: Vec<_> = fs::read_dir(&folder).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    let mut left: Vec<_> =
+        fs::read_dir(&folder).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect();
     left.sort();
     assert_eq!(left, ["blocked", "feed.json"]);
     let _ = fs::remove_dir_all(&folder);

@@ -15,15 +15,74 @@ pub fn blocks(tree: &Tree) -> Vec<Block> {
 fn skipped(tag: &str) -> bool {
     matches!(
         tag,
-        "script" | "style" | "svg" | "math" | "iframe" | "object" | "embed" | "form" | "button" | "select" | "textarea" | "canvas" | "template" | "head" | "title" | "link" | "meta" | "noscript" | "input" | "source" | "track" | "wbr"
+        "script"
+            | "style"
+            | "svg"
+            | "math"
+            | "iframe"
+            | "object"
+            | "embed"
+            | "form"
+            | "button"
+            | "select"
+            | "textarea"
+            | "canvas"
+            | "template"
+            | "head"
+            | "title"
+            | "link"
+            | "meta"
+            | "noscript"
+            | "input"
+            | "source"
+            | "track"
+            | "wbr"
     )
 }
 
 fn is_block(tag: &str) -> bool {
     matches!(
         tag,
-        "p" | "div" | "section" | "article" | "aside" | "nav" | "header" | "footer" | "main" | "figure" | "figcaption" | "center" | "address" | "fieldset" | "dl" | "dt" | "dd" | "ul" | "ol" | "li"
-            | "blockquote" | "pre" | "hr" | "table" | "thead" | "tbody" | "tfoot" | "tr" | "td" | "th" | "caption" | "details" | "summary" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "body" | "html"
+        "p" | "div"
+            | "section"
+            | "article"
+            | "aside"
+            | "nav"
+            | "header"
+            | "footer"
+            | "main"
+            | "figure"
+            | "figcaption"
+            | "center"
+            | "address"
+            | "fieldset"
+            | "dl"
+            | "dt"
+            | "dd"
+            | "ul"
+            | "ol"
+            | "li"
+            | "blockquote"
+            | "pre"
+            | "hr"
+            | "table"
+            | "thead"
+            | "tbody"
+            | "tfoot"
+            | "tr"
+            | "td"
+            | "th"
+            | "caption"
+            | "details"
+            | "summary"
+            | "h1"
+            | "h2"
+            | "h3"
+            | "h4"
+            | "h5"
+            | "h6"
+            | "body"
+            | "html"
     )
 }
 
@@ -66,19 +125,24 @@ fn classes(tree: &Tree, id: Id) -> impl Iterator<Item = &str> {
 }
 
 fn language(name: &str) -> Option<String> {
-    let clean: String = name.chars().filter(|ch| ch.is_alphanumeric() || matches!(ch, '-' | '+' | '#' | '.' | '_')).collect();
+    let clean: String =
+        name.chars().filter(|ch| ch.is_alphanumeric() || matches!(ch, '-' | '+' | '#' | '.' | '_')).collect();
     (!clean.is_empty()).then_some(clean)
 }
 
 /// GitHub marks a highlighted block on its `div`: `highlight-source-rust`.
 fn highlight(tree: &Tree, id: Id) -> Option<String> {
-    classes(tree, id).find_map(|class| class.strip_prefix("highlight-source-").or_else(|| class.strip_prefix("highlight-text-")).and_then(language))
+    classes(tree, id).find_map(|class| {
+        class.strip_prefix("highlight-source-").or_else(|| class.strip_prefix("highlight-text-")).and_then(language)
+    })
 }
 
 fn code_language(tree: &Tree, pre: Id) -> Option<String> {
     tree.attr(pre, "lang").and_then(language).or_else(|| {
         let code = tree.children(pre).iter().copied().find(|&child| tree.tag(child) == Some("code"))?;
-        classes(tree, code).find_map(|class| class.strip_prefix("language-").or_else(|| class.strip_prefix("lang-")).and_then(language))
+        classes(tree, code).find_map(|class| {
+            class.strip_prefix("language-").or_else(|| class.strip_prefix("lang-")).and_then(language)
+        })
     })
 }
 
@@ -143,7 +207,10 @@ fn element(tree: &Tree, id: Id, depth: usize, flow: &mut Flow, hint: Option<&str
         }
         "pre" => {
             flow.flush();
-            flow.blocks.push(Block::Code { lang: code_language(tree, id).or_else(|| hint.map(str::to_string)).unwrap_or_default(), text: pre_text(tree, id) });
+            flow.blocks.push(Block::Code {
+                lang: code_language(tree, id).or_else(|| hint.map(str::to_string)).unwrap_or_default(),
+                text: pre_text(tree, id),
+            });
         }
         "blockquote" => {
             flow.flush();
@@ -188,7 +255,9 @@ fn find_checkbox(tree: &Tree, item: Id) -> Option<bool> {
     let mut stack: Vec<Id> = tree.children(item).iter().rev().copied().collect();
     while let Some(id) = stack.pop() {
         match tree.tag(id) {
-            Some("input") if tree.attr(id, "type").is_some_and(|kind| kind.eq_ignore_ascii_case("checkbox")) => return Some(tree.attr(id, "checked").is_some()),
+            Some("input") if tree.attr(id, "type").is_some_and(|kind| kind.eq_ignore_ascii_case("checkbox")) => {
+                return Some(tree.attr(id, "checked").is_some());
+            }
             Some("ul" | "ol" | "li" | "table" | "pre") | None => {}
             Some(_) => stack.extend(tree.children(id).iter().rev()),
         }
@@ -197,18 +266,23 @@ fn find_checkbox(tree: &Tree, item: Id) -> Option<bool> {
 }
 
 fn list(tree: &Tree, id: Id, depth: usize) -> Block {
-    let start = (tree.tag(id) == Some("ol")).then(|| tree.attr(id, "start").and_then(|value| value.trim().parse().ok()).unwrap_or(1));
+    let start = (tree.tag(id) == Some("ol"))
+        .then(|| tree.attr(id, "start").and_then(|value| value.trim().parse().ok()).unwrap_or(1));
     let mut items = Vec::new();
     for &child in tree.children(id) {
         match (tree.tag(child), tree.kind(child)) {
-            (Some("li"), _) => items.push(Item { task: find_checkbox(tree, child), blocks: blocks_in(tree, child, depth + 1) }),
+            (Some("li"), _) => {
+                items.push(Item { task: find_checkbox(tree, child), blocks: blocks_in(tree, child, depth + 1) })
+            }
             (Some(_), _) => {
                 let blocks = blocks_of(tree, child, depth + 1);
                 if !blocks.is_empty() {
                     items.push(Item { task: None, blocks });
                 }
             }
-            (None, Kind::Text(text)) if !text.trim().is_empty() => items.push(Item { task: None, blocks: vec![Block::Paragraph(tidy(vec![Inline::Text(text.clone())]))] }),
+            (None, Kind::Text(text)) if !text.trim().is_empty() => {
+                items.push(Item { task: None, blocks: vec![Block::Paragraph(tidy(vec![Inline::Text(text.clone())]))] })
+            }
             _ => {}
         }
     }
@@ -225,7 +299,8 @@ fn details(tree: &Tree, id: Id, depth: usize) -> Block {
             node(tree, child, depth + 1, &mut flow, None);
         }
     }
-    let summary = summary.filter(|inlines| !inlines.is_empty()).unwrap_or_else(|| vec![Inline::Text("Details".to_string())]);
+    let summary =
+        summary.filter(|inlines| !inlines.is_empty()).unwrap_or_else(|| vec![Inline::Text("Details".to_string())]);
     Block::Details { summary, open: tree.attr(id, "open").is_some(), blocks: flow.finish() }
 }
 
@@ -292,7 +367,11 @@ fn break_line(out: &mut Vec<Inline>) {
 
 fn media_source(tree: &Tree, id: Id) -> Option<String> {
     let direct = tree.attr(id, "src").filter(|src| !src.is_empty());
-    let nested = || tree.children(id).iter().find_map(|&child| (tree.tag(child) == Some("source")).then(|| tree.attr(child, "src")).flatten().filter(|src| !src.is_empty()));
+    let nested = || {
+        tree.children(id).iter().find_map(|&child| {
+            (tree.tag(child) == Some("source")).then(|| tree.attr(child, "src")).flatten().filter(|src| !src.is_empty())
+        })
+    };
     direct.or_else(nested).map(str::to_string)
 }
 

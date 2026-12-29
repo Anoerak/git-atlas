@@ -7,7 +7,10 @@ mod kinds;
 mod panes;
 mod rows;
 
-pub use choices::{DiffLayout, FileView, HOVER_DELAY_MAX, HOVER_DELAY_MIN, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH, RUN_MAX, RUN_MIN};
+pub use choices::{
+    DiffLayout, FileView, HOVER_DELAY_MAX, HOVER_DELAY_MIN, INBOX_REFRESH, PAGE_MAX, PAGE_MIN, PULLS_REFRESH, RUN_MAX,
+    RUN_MIN,
+};
 pub use dialog::present;
 
 use std::path::Path;
@@ -28,7 +31,9 @@ mod imp {
     use gtk::glib::prelude::*;
     use gtk::subclass::prelude::*;
 
-    use super::choices::{DiffLayout, FileView, clamp_hover_delay, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
+    use super::choices::{
+        DiffLayout, FileView, clamp_hover_delay, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length,
+    };
     use super::file::Prefs;
     use crate::theme::diff_colors::normalize;
 
@@ -532,7 +537,12 @@ impl Settings {
             page_size: self.page_size(),
             file_view: self.file_view(),
             diff_layout: self.diff_layout(),
-            diff_colors: [self.diff_added_light(), self.diff_removed_light(), self.diff_added_dark(), self.diff_removed_dark()],
+            diff_colors: [
+                self.diff_added_light(),
+                self.diff_removed_light(),
+                self.diff_added_dark(),
+                self.diff_removed_dark(),
+            ],
             commit_details: self.commit_details(),
             pull_details: self.pull_details(),
             hide_merged: self.hide_merged(),
@@ -561,11 +571,17 @@ impl Settings {
 
     /// The added and removed colours picked for an appearance, each empty when none is.
     pub fn diff_override(&self, dark: bool) -> (String, String) {
-        if dark { (self.diff_added_dark(), self.diff_removed_dark()) } else { (self.diff_added_light(), self.diff_removed_light()) }
+        if dark {
+            (self.diff_added_dark(), self.diff_removed_dark())
+        } else {
+            (self.diff_added_light(), self.diff_removed_light())
+        }
     }
 
     pub fn has_diff_overrides(&self) -> bool {
-        [self.diff_added_light(), self.diff_removed_light(), self.diff_added_dark(), self.diff_removed_dark()].iter().any(|color| !color.is_empty())
+        [self.diff_added_light(), self.diff_removed_light(), self.diff_added_dark(), self.diff_removed_dark()]
+            .iter()
+            .any(|color| !color.is_empty())
     }
 
     /// Lets the theme's own green and red show again, in both appearances.
@@ -589,12 +605,22 @@ impl Settings {
 
     /// What the graph reads: every branch, and the rest as set here.
     pub fn graph_filter(&self) -> GraphFilter {
-        GraphFilter { branches: BranchFilter::All, remotes: self.remotes(), tags: self.tags(), stashes: self.stashes(), first_parent: self.first_parent() }
+        GraphFilter {
+            branches: BranchFilter::All,
+            remotes: self.remotes(),
+            tags: self.tags(),
+            stashes: self.stashes(),
+            first_parent: self.first_parent(),
+        }
     }
 
     /// How the list draws the commits that were read.
     pub fn list_options(&self) -> atlas_core::list_rows::ViewOptions {
-        atlas_core::list_rows::ViewOptions { collapse_runs: self.collapse_runs(), run_length: self.run_length() as usize, separators: self.date_headings() }
+        atlas_core::list_rows::ViewOptions {
+            collapse_runs: self.collapse_runs(),
+            run_length: self.run_length() as usize,
+            separators: self.date_headings(),
+        }
     }
 
     /// Calls `f` when a setting that changes how the list draws the commits is changed. Nothing is read again.
@@ -777,7 +803,10 @@ mod tests {
         settings.set_github_projects(true);
         settings.save().expect("saved");
         assert!(Settings::open(&path).github_projects(), "and the choice is remembered");
-        assert!(settings.assist_enabled() && settings.assist_confirm(), "the assistant is shown and asks first, at first");
+        assert!(
+            settings.assist_enabled() && settings.assist_confirm(),
+            "the assistant is shown and asks first, at first"
+        );
         assert_eq!((settings.assist_provider().as_str(), settings.assist_command().as_str()), ("copilot", ""));
         settings.set_assist_provider("anything else");
         assert_eq!(settings.assist_provider(), "copilot", "what is not a provider is the default one");
@@ -787,21 +816,38 @@ mod tests {
         settings.set_assist_model("claude", " a-model ");
         settings.set_assist_model("gemini", "flash");
         settings.set_assist_path("openai", "/opt/tool/codex");
-        assert_eq!((settings.assist_model("claude").as_str(), settings.assist_model("copilot").as_str()), ("a-model", ""), "a model belongs to its provider");
+        assert_eq!(
+            (settings.assist_model("claude").as_str(), settings.assist_model("copilot").as_str()),
+            ("a-model", ""),
+            "a model belongs to its provider"
+        );
         settings.set_assist_confirm(false);
         settings.set_assist_enabled(false);
         settings.save().expect("saved");
         let again = Settings::open(&path);
         assert_eq!((again.assist_provider().as_str(), again.assist_command().as_str()), ("claude", "ask --brief"));
-        assert_eq!((again.assist_model("claude").as_str(), again.assist_model("gemini").as_str(), again.assist_model("openai").as_str()), ("a-model", "flash", ""));
-        assert_eq!((again.assist_path("openai").as_str(), again.assist_path("claude").as_str()), ("/opt/tool/codex", ""));
+        assert_eq!(
+            (
+                again.assist_model("claude").as_str(),
+                again.assist_model("gemini").as_str(),
+                again.assist_model("openai").as_str()
+            ),
+            ("a-model", "flash", "")
+        );
+        assert_eq!(
+            (again.assist_path("openai").as_str(), again.assist_path("claude").as_str()),
+            ("/opt/tool/codex", "")
+        );
         assert!(!again.assist_enabled() && !again.assist_confirm());
         settings.set_assist_model("claude", "  ");
         settings.set_assist_path("openai", "");
         settings.set_assist_command("");
         settings.save().expect("saved");
         let text = std::fs::read_to_string(&path).expect("read");
-        assert!(!text.contains("model_claude") && !text.contains("path_openai") && !text.contains("command="), "an empty text leaves no key: {text}");
+        assert!(
+            !text.contains("model_claude") && !text.contains("path_openai") && !text.contains("command="),
+            "an empty text leaves no key: {text}"
+        );
         assert!(text.contains("model_gemini=flash"), "the others stay: {text}");
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
@@ -880,7 +926,10 @@ mod tests {
         assert_eq!(Settings::open(&path).github_host(), "ghe.example.com");
         settings.set_github_host("");
         settings.save().expect("saved");
-        assert!(!std::fs::read_to_string(&path).expect("the file").contains("[github]"), "an empty host leaves no group");
+        assert!(
+            !std::fs::read_to_string(&path).expect("the file").contains("[github]"),
+            "an empty host leaves no group"
+        );
         let _ = std::fs::remove_dir_all(path.parent().expect("folder"));
     }
 
@@ -892,7 +941,16 @@ mod tests {
         settings.set_tags(false);
         settings.set_stashes(false);
         settings.set_first_parent(true);
-        assert_eq!(settings.graph_filter(), GraphFilter { branches: BranchFilter::All, remotes: false, tags: false, stashes: false, first_parent: true });
+        assert_eq!(
+            settings.graph_filter(),
+            GraphFilter {
+                branches: BranchFilter::All,
+                remotes: false,
+                tags: false,
+                stashes: false,
+                first_parent: true
+            }
+        );
     }
 
     #[test]
@@ -907,13 +965,19 @@ mod tests {
             let graph = graph.clone();
             move |_, _| graph.set(graph.get() + 1)
         });
-        assert_eq!(settings.list_options(), atlas_core::list_rows::ViewOptions { collapse_runs: false, run_length: 2, separators: false });
+        assert_eq!(
+            settings.list_options(),
+            atlas_core::list_rows::ViewOptions { collapse_runs: false, run_length: 2, separators: false }
+        );
         settings.set_collapse_runs(true);
         settings.set_collapse_runs(true);
         settings.set_date_headings(true);
         settings.set_run_length(5);
         assert_eq!((list.get(), graph.get()), (3, 0), "a repeated value wakes nobody, and nothing is read again");
-        assert_eq!(settings.list_options(), atlas_core::list_rows::ViewOptions { collapse_runs: true, run_length: 5, separators: true });
+        assert_eq!(
+            settings.list_options(),
+            atlas_core::list_rows::ViewOptions { collapse_runs: true, run_length: 5, separators: true }
+        );
         settings.set_run_length(40);
         assert_eq!(settings.run_length(), 9);
         settings.set_run_length(0);

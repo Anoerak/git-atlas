@@ -35,7 +35,9 @@ pub fn match_args(query: &SearchQuery) -> Vec<String> {
         SearchMode::Message => vec![format!("--grep={}", query.text)],
         SearchMode::Author => vec![format!("--author={}", query.text)],
         SearchMode::Content if !query.regex && query.match_case => vec![format!("-S{}", query.text)],
-        SearchMode::Content => vec![format!("-G{}", if query.regex { query.text.clone() } else { escape_regex(&query.text) })],
+        SearchMode::Content => {
+            vec![format!("-G{}", if query.regex { query.text.clone() } else { escape_regex(&query.text) })]
+        }
         SearchMode::Hash | SearchMode::File => vec![],
     }
 }
@@ -68,7 +70,9 @@ pub fn build_search_args(query: &SearchQuery, limit: usize) -> Vec<String> {
     args.push(format!("--format={BODY_FORMAT}"));
     args.extend(match_args(query));
     args.extend(pattern_flags(query));
-    if let Some(author) = query.author.as_deref().filter(|author| !author.is_empty() && query.mode != SearchMode::Author) {
+    if let Some(author) =
+        query.author.as_deref().filter(|author| !author.is_empty() && query.mode != SearchMode::Author)
+    {
         args.push(format!("--author={author}"));
     }
     if let Some(since) = query.range.since() {
@@ -114,7 +118,10 @@ mod tests {
         assert_eq!(match_args(&query(SearchMode::Message, "fix")), ["--grep=fix"]);
         assert_eq!(match_args(&query(SearchMode::Author, "ada")), ["--author=ada"]);
         assert_eq!(match_args(&query(SearchMode::Content, "a.b(")), ["-Ga\\.b\\("]);
-        assert!(match_args(&query(SearchMode::Hash, "abcd")).is_empty() && match_args(&query(SearchMode::File, "x")).is_empty());
+        assert!(
+            match_args(&query(SearchMode::Hash, "abcd")).is_empty()
+                && match_args(&query(SearchMode::File, "x")).is_empty()
+        );
         let exact = SearchQuery { match_case: true, ..query(SearchMode::Content, "a.b(") };
         assert_eq!(match_args(&exact), ["-Sa.b("]);
         let regex = SearchQuery { regex: true, match_case: true, ..query(SearchMode::Content, "a.b(") };
@@ -133,11 +140,21 @@ mod tests {
 
     #[test]
     fn the_command_asks_for_one_more_than_the_limit_and_puts_the_text_after_an_option() {
-        let hostile = SearchQuery { author: Some("--output=/tmp/x".into()), range: crate::search_model::DateRange::Week, ..query(SearchMode::Message, "--output=/tmp/y") };
+        let hostile = SearchQuery {
+            author: Some("--output=/tmp/x".into()),
+            range: crate::search_model::DateRange::Week,
+            ..query(SearchMode::Message, "--output=/tmp/y")
+        };
         let args = build_search_args(&hostile, 10);
         assert!(args.contains(&"--max-count=11".to_string()) && args.contains(&"--since=1.week.ago".to_string()));
-        assert!(args.contains(&"--grep=--output=/tmp/y".to_string()) && args.contains(&"--author=--output=/tmp/x".to_string()));
-        assert!(args.iter().all(|arg| arg != "--output=/tmp/y" && arg != "--output=/tmp/x"), "the text never stands alone");
+        assert!(
+            args.contains(&"--grep=--output=/tmp/y".to_string())
+                && args.contains(&"--author=--output=/tmp/x".to_string())
+        );
+        assert!(
+            args.iter().all(|arg| arg != "--output=/tmp/y" && arg != "--output=/tmp/x"),
+            "the text never stands alone"
+        );
         let dashes = args.iter().position(|arg| arg == "--").unwrap();
         assert_eq!(&args[dashes - 4..dashes], ["--branches", "--remotes", "--tags", "HEAD"]);
         assert!(args.contains(&"--fixed-strings".to_string()) && args.contains(&"--regexp-ignore-case".to_string()));

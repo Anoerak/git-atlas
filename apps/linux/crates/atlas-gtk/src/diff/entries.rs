@@ -1,8 +1,8 @@
 //! What the diff list holds: for each hunk a header line and its lines, one by one or in pairs for the side by side layout.
 
+use crate::i18n::tr;
 use atlas_core::diff_model::{DiffLine, FileDiff};
 use atlas_core::split_diff::{SplitRow, split_rows};
-use crate::i18n::tr;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Layout {
@@ -21,7 +21,11 @@ pub enum Entry {
 pub fn entries(diff: &FileDiff, layout: Layout) -> Vec<Entry> {
     let mut out = Vec::new();
     for hunk in &diff.hunks {
-        out.push(Entry::Hunk(if hunk.section.is_empty() { hunk.header.clone() } else { format!("{} {}", hunk.header, hunk.section) }));
+        out.push(Entry::Hunk(if hunk.section.is_empty() {
+            hunk.header.clone()
+        } else {
+            format!("{} {}", hunk.header, hunk.section)
+        }));
         match layout {
             Layout::Inline => out.extend(hunk.lines.iter().cloned().map(Entry::Line)),
             Layout::Split => out.extend(split_rows(hunk).into_iter().map(Entry::Pair)),
@@ -55,7 +59,11 @@ mod tests {
         diff.hunks.push(DiffHunk {
             header: "@@ -1,2 +1,2 @@".into(),
             section: "fn main".into(),
-            lines: vec![line(DiffLineKind::Context, "keep"), line(DiffLineKind::Removed, "old"), line(DiffLineKind::Added, "new")],
+            lines: vec![
+                line(DiffLineKind::Context, "keep"),
+                line(DiffLineKind::Removed, "old"),
+                line(DiffLineKind::Added, "new"),
+            ],
         });
         diff
     }
@@ -72,7 +80,10 @@ mod tests {
         let list = entries(&diff(), Layout::Split);
         assert_eq!(list.len(), 3);
         let Entry::Pair(pair) = &list[2] else { panic!("a pair") };
-        assert_eq!((pair.left.as_ref().map(|l| l.text.as_str()), pair.right.as_ref().map(|l| l.text.as_str())), (Some("old"), Some("new")));
+        assert_eq!(
+            (pair.left.as_ref().map(|l| l.text.as_str()), pair.right.as_ref().map(|l| l.text.as_str())),
+            (Some("old"), Some("new"))
+        );
     }
 
     #[test]

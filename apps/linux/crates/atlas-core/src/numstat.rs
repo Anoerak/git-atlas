@@ -66,12 +66,18 @@ mod tests {
     fn a_tab_in_a_path_stays_in_it_and_a_cut_off_rename_does_not_panic() {
         let stats = parse_numstat("1\t2\ta\tb.txt\0");
         assert!(stats.contains_key("a\tb.txt"));
-        assert_eq!(parse_numstat("4\t0\t\0old.ts")["" ], LineStat { additions: Some(4), deletions: Some(0) });
+        assert_eq!(parse_numstat("4\t0\t\0old.ts")[""], LineStat { additions: Some(4), deletions: Some(0) });
     }
 
     #[test]
     fn stats_go_to_the_files_with_that_path_and_others_stay_without() {
-        let file = |path: &str| FileChange { path: path.into(), old_path: None, status: crate::status::ChangeStatus::M, additions: None, deletions: None };
+        let file = |path: &str| FileChange {
+            path: path.into(),
+            old_path: None,
+            status: crate::status::ChangeStatus::M,
+            additions: None,
+            deletions: None,
+        };
         let stats = parse_numstat("5\t6\tx.rs\0");
         let merged = with_stats(vec![file("x.rs"), file("y.rs")], &stats);
         assert_eq!((merged[0].additions, merged[0].deletions), (Some(5), Some(6)));

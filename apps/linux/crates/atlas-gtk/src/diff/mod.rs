@@ -13,8 +13,8 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use header::Header;
 
-use crate::splice::splice_store;
 use crate::i18n::{tr, tr_f};
+use crate::splice::splice_store;
 
 type Callback = Rc<RefCell<Option<Box<dyn Fn()>>>>;
 
@@ -54,10 +54,18 @@ impl DiffPanel {
             item.set_activatable(false);
             item.set_child(Some(&row::build(&object.borrow::<Entry>())));
         });
-        let list = gtk::ListView::builder().model(&gtk::NoSelection::new(Some(store.clone()))).factory(&factory).build();
+        let list =
+            gtk::ListView::builder().model(&gtk::NoSelection::new(Some(store.clone()))).factory(&factory).build();
         list.add_css_class("diff-list");
-        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
-        let message = gtk::Label::builder().css_classes(["dim-label"]).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).build();
+        let scroller =
+            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let message = gtk::Label::builder()
+            .css_classes(["dim-label"])
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .margin_start(24)
+            .margin_end(24)
+            .build();
         let body = gtk::Stack::builder().vexpand(true).build();
         body.add_named(&scroller, Some("list"));
         body.add_named(&message, Some("message"));

@@ -25,7 +25,9 @@ pub fn tl(msgid: &str) -> String {
 
 /// The form of a text that goes with `n`.
 pub fn tl_n(singular: &str, plural: &str, n: u64) -> String {
-    LOOKUP.get().map_or_else(|| if n == 1 { singular } else { plural }.to_string(), |(_, many)| many(singular, plural, n))
+    LOOKUP
+        .get()
+        .map_or_else(|| if n == 1 { singular } else { plural }.to_string(), |(_, many)| many(singular, plural, n))
 }
 
 /// Puts the values where `{name}` stands in a text. Other braces stay as they are. A translation may move a name, never drop or invent one
@@ -39,7 +41,10 @@ pub fn fill(text: String, values: &[(&str, String)]) -> String {
     while let Some(open) = rest.find('{') {
         out.push_str(&rest[..open]);
         let after = &rest[open + 1..];
-        match after.find('}').and_then(|end| values.iter().find(|(name, _)| *name == &after[..end]).map(|(_, value)| (end, value))) {
+        match after
+            .find('}')
+            .and_then(|end| values.iter().find(|(name, _)| *name == &after[..end]).map(|(_, value)| (end, value)))
+        {
             Some((end, value)) => {
                 out.push_str(value);
                 rest = &after[end + 1..];

@@ -98,7 +98,8 @@ mod tests {
 
     #[test]
     fn the_window_takes_the_theme_background_and_accent() {
-        let css = sheet("background = \"#0b1220\"\nforeground = \"#e3edf8\"\naccent = \"#54e1d2\"\nred = \"#ff7088\"\n");
+        let css =
+            sheet("background = \"#0b1220\"\nforeground = \"#e3edf8\"\naccent = \"#54e1d2\"\nred = \"#ff7088\"\n");
         assert!(css.contains("--window-bg-color: #0b1220;"));
         assert!(css.contains("--window-fg-color: #e3edf8;"));
         assert!(css.contains("--accent-bg-color: #54e1d2;"));
@@ -112,7 +113,9 @@ mod tests {
 
     #[test]
     fn a_light_theme_keeps_plain_status_colours_and_light_text_on_dark_fills() {
-        let css = sheet("mode = \"light\"\nbackground = \"#fffcf0\"\nforeground = \"#100f0f\"\naccent = \"#205ea6\"\nred = \"#d14d41\"\n");
+        let css = sheet(
+            "mode = \"light\"\nbackground = \"#fffcf0\"\nforeground = \"#100f0f\"\naccent = \"#205ea6\"\nred = \"#d14d41\"\n",
+        );
         assert!(css.contains("--accent-fg-color: #fffcf0;"), "{css}");
         assert!(css.contains("--destructive-color: #d14d41;"));
         assert!(css.contains("--shade-color: rgba(0, 0, 0, 0.07);"));
@@ -120,16 +123,27 @@ mod tests {
 
     #[test]
     fn merged_takes_the_themes_magenta_and_its_bright_variant_on_a_dark_theme() {
-        let dark = sheet("background = \"#0b1220\"\nforeground = \"#e3edf8\"\naccent = \"#54e1d2\"\nmagenta = \"#c678dd\"\n");
+        let dark =
+            sheet("background = \"#0b1220\"\nforeground = \"#e3edf8\"\naccent = \"#54e1d2\"\nmagenta = \"#c678dd\"\n");
         // Magenta mixed 20 percent toward white.
         assert!(dark.contains("--atlas-merged-color: #d193e4;"), "{dark}");
-        let light = stylesheet(&Palette::parse("background = \"#fffcf0\"\nforeground = \"#100f0f\"\naccent = \"#205ea6\"\nmagenta = \"#a02f6f\"\n", true)).unwrap();
+        let light = stylesheet(&Palette::parse(
+            "background = \"#fffcf0\"\nforeground = \"#100f0f\"\naccent = \"#205ea6\"\nmagenta = \"#a02f6f\"\n",
+            true,
+        ))
+        .unwrap();
         assert!(light.contains("--atlas-merged-color: #a02f6f;"), "{light}");
     }
 
     #[test]
     fn a_theme_without_a_plain_colour_for_the_basics_gives_no_stylesheet() {
         assert!(stylesheet(&Palette::parse("accent = \"#54e1d2\"\n", false)).is_none());
-        assert!(stylesheet(&Palette::parse("background = \"#000000\"\nforeground = \"#ffffff\"\naccent = \"-45deg red blue\"\n", false)).is_none());
+        assert!(
+            stylesheet(&Palette::parse(
+                "background = \"#000000\"\nforeground = \"#ffffff\"\naccent = \"-45deg red blue\"\n",
+                false
+            ))
+            .is_none()
+        );
     }
 }

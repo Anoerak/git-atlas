@@ -36,7 +36,11 @@ fn show_repository(ctx: &Ctx, path: &str, action: &str) {
 /// Any window will do: the pull requests, the inbox and the repositories are pages of each. With none open (the app is running in
 /// the background) one is made, and it asks for a repository.
 pub fn any_window(ctx: &Ctx) -> adw::ApplicationWindow {
-    let open_window = ctx.app.active_window().or_else(|| ctx.app.windows().into_iter().next()).and_then(|window| window.downcast::<adw::ApplicationWindow>().ok());
+    let open_window = ctx
+        .app
+        .active_window()
+        .or_else(|| ctx.app.windows().into_iter().next())
+        .and_then(|window| window.downcast::<adw::ApplicationWindow>().ok());
     open_window.unwrap_or_else(|| {
         let ui = new_window(ctx);
         ui.empty();

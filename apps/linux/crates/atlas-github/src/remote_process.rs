@@ -72,7 +72,14 @@ pub fn parse_command(pid: u32, seconds: u64, command: &[&str]) -> Option<RemoteP
     };
     let arguments: Vec<&str> = command[index + 1..].iter().copied().filter(|word| !word.starts_with('-')).collect();
     let branch = arguments.get(1).map(|word| word.rsplit(':').next().unwrap_or(word).to_string());
-    Some(RemoteProcess { pid, verb, seconds, remote: arguments.first().map(|word| word.to_string()), branch, directory })
+    Some(RemoteProcess {
+        pid,
+        verb,
+        seconds,
+        remote: arguments.first().map(|word| word.to_string()),
+        branch,
+        directory,
+    })
 }
 
 #[cfg(test)]
@@ -107,15 +114,29 @@ mod tests {
         assert_eq!(found.iter().map(|p| p.pid).collect::<Vec<_>>(), [101, 103, 106, 108, 109, 110]);
         assert_eq!(
             found[0],
-            RemoteProcess { pid: 101, verb: Verb::Push, seconds: 7, remote: Some("origin".into()), branch: Some("feature/rate-limiter".into()), directory: None }
+            RemoteProcess {
+                pid: 101,
+                verb: Verb::Push,
+                seconds: 7,
+                remote: Some("origin".into()),
+                branch: Some("feature/rate-limiter".into()),
+                directory: None
+            }
         );
         assert_eq!(found[1].directory.as_deref(), Some("/work/harbor-api"));
         assert_eq!(found[1].remote.as_deref(), Some("origin"));
         assert_eq!(found[1].branch.as_deref(), Some("refs/heads/topic"));
         assert!(found[2].remote.is_none() && found[2].branch.is_none());
         assert_eq!((found[3].verb, found[3].remote.as_deref()), (Verb::Fetch, None), "a flag is not a remote");
-        assert_eq!((found[4].verb, found[4].remote.as_deref(), found[4].branch.as_deref()), (Verb::Pull, Some("origin"), Some("main")));
+        assert_eq!(
+            (found[4].verb, found[4].remote.as_deref(), found[4].branch.as_deref()),
+            (Verb::Pull, Some("origin"), Some("main"))
+        );
         assert_eq!(found[4].directory.as_deref(), Some("/work/r"));
-        assert_eq!((found[5].verb, found[5].remote.as_deref()), (Verb::Fetch, Some("origin")), "the fetch a pull starts is one too");
+        assert_eq!(
+            (found[5].verb, found[5].remote.as_deref()),
+            (Verb::Fetch, Some("origin")),
+            "the fetch a pull starts is one too"
+        );
     }
 }

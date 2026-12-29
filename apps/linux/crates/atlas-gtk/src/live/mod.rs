@@ -3,28 +3,28 @@
 
 mod actions;
 mod assist;
-mod cards;
 mod assist_pull;
+mod cards;
 mod commits;
 mod compare;
 mod health;
 mod health_row;
-mod pins;
-mod refs;
 mod lost_found;
+mod lost_found_dialog;
 mod move_dialog;
 mod notes_dialog;
-mod pick_dialog;
-mod plan_view;
-mod where_dialog;
-mod lost_found_dialog;
 mod open_pull;
 mod open_pull_form;
+mod pick_dialog;
+mod pins;
+mod plan_view;
 mod reflog;
 mod reflog_dialog;
+mod refs;
 mod remote;
 mod search;
 mod sync;
+mod where_dialog;
 
 pub use remote::{commit_for, operation_for, stage_for};
 
@@ -36,16 +36,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use adw::prelude::*;
 use atlas_core::diff_model::DiffTarget;
-use atlas_core::read_diff::read_diff;
 use atlas_core::graph_filter::BranchFilter;
 use atlas_core::pins::{Pin, pruning_branches};
+use atlas_core::read_diff::read_diff;
 use atlas_core::{CancelToken, Failure, Git, GraphFilter, RepoWatcher, Snapshot, read_refs, read_snapshot};
 use atlas_github::feed_build::RepoInput;
 use gtk::{gio, glib};
 
-use crate::{feed, settings};
-use crate::window::{RepoView, Ui};
 use crate::i18n::tr;
+use crate::window::{RepoView, Ui};
+use crate::{feed, settings};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -103,7 +103,8 @@ struct Live {
 
 /// Calls `build` with the repositories that have a window, in the order they were opened, as the feed needs them.
 pub fn with_repos<T>(build: impl FnOnce(&[RepoInput]) -> T) -> T {
-    let mut all: Vec<(u64, Rc<Live>)> = ALL.with(|all| all.borrow().iter().map(|(id, live)| (*id, live.clone())).collect());
+    let mut all: Vec<(u64, Rc<Live>)> =
+        ALL.with(|all| all.borrow().iter().map(|(id, live)| (*id, live.clone())).collect());
     all.sort_by_key(|(id, _)| *id);
     let paths: Vec<String> = all.iter().map(|(_, live)| live.root.to_string_lossy().into_owned()).collect();
     let shown: Vec<_> = all.iter().map(|(_, live)| live.shown.borrow()).collect();
@@ -440,7 +441,8 @@ fn reload(live: &Rc<Live>) {
             if matches!(filter.branches, BranchFilter::Only(_))
                 && let Ok(refs) = read_refs(&git)
             {
-                let all: Vec<String> = refs.branches.iter().chain(&refs.remotes).map(|record| record.name.clone()).collect();
+                let all: Vec<String> =
+                    refs.branches.iter().chain(&refs.remotes).map(|record| record.name.clone()).collect();
                 let next = pruning_branches(&filter.branches, &all);
                 if next != filter.branches {
                     filter.branches = next.clone();

@@ -42,8 +42,18 @@ impl Header {
         let layout = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         layout.append(&inline);
         layout.append(&split);
-        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text(tr("Copy the path")).css_classes(["flat"]).valign(gtk::Align::Center).build();
-        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(tr("Close (Esc)")).css_classes(["flat"]).valign(gtk::Align::Center).build();
+        let copy = gtk::Button::builder()
+            .icon_name("edit-copy-symbolic")
+            .tooltip_text(tr("Copy the path"))
+            .css_classes(["flat"])
+            .valign(gtk::Align::Center)
+            .build();
+        let close = gtk::Button::builder()
+            .icon_name("window-close-symbolic")
+            .tooltip_text(tr("Close (Esc)"))
+            .css_classes(["flat"])
+            .valign(gtk::Align::Center)
+            .build();
         let back = gtk::Button::builder()
             .child(&adw::ButtonContent::builder().icon_name("go-previous-symbolic").label(tr("Conversation")).build())
             .tooltip_text(tr("Back to the conversation"))
@@ -79,13 +89,25 @@ impl Header {
         let file = target.file();
         let (folder, name) = file.path.rsplit_once('/').unwrap_or(("", &file.path));
         self.middle.append(&status_chip(file.status));
-        self.middle.append(&gtk::Label::builder().label(name).css_classes(["heading"]).ellipsize(gtk::pango::EllipsizeMode::Middle).build());
+        self.middle.append(
+            &gtk::Label::builder()
+                .label(name)
+                .css_classes(["heading"])
+                .ellipsize(gtk::pango::EllipsizeMode::Middle)
+                .build(),
+        );
         let place = match &file.old_path {
             Some(old) => tr_f!("from {old}", old = old),
             None => folder.to_string(),
         };
         if !place.is_empty() {
-            self.middle.append(&gtk::Label::builder().label(place).css_classes(["dim-label"]).ellipsize(gtk::pango::EllipsizeMode::Start).build());
+            self.middle.append(
+                &gtk::Label::builder()
+                    .label(place)
+                    .css_classes(["dim-label"])
+                    .ellipsize(gtk::pango::EllipsizeMode::Start)
+                    .build(),
+            );
         }
         self.middle.append(&gtk::Label::builder().label(origin(target)).css_classes(["origin-chip"]).build());
         let (additions, deletions) = match diff {

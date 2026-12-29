@@ -24,7 +24,10 @@ fn a_comment_goes_to_the_issue_of_the_pull_request_with_its_text_as_data() {
     let text = "line one\n\"quoted\" $(rm -rf /) `x` %s\n";
     add_comment(&client(&stub), "lumen-labs/harbor-api", 421, text).unwrap();
     let request = &stub.requests()[0];
-    assert_eq!((request.method.as_str(), request.url.as_str()), ("POST", "https://api.github.com/repos/lumen-labs/harbor-api/issues/421/comments"));
+    assert_eq!(
+        (request.method.as_str(), request.url.as_str()),
+        ("POST", "https://api.github.com/repos/lumen-labs/harbor-api/issues/421/comments")
+    );
     assert_eq!(request.header("authorization"), Some("bearer test-token"));
     assert_eq!(body_of(&stub, 0), json!({"body": text}));
     assert_eq!(stub.requests().len(), 1);
@@ -52,17 +55,32 @@ fn an_edit_sends_only_what_changed_and_may_clear_the_description() {
     edit_pull(&github, "o/r", 5, &PullEdit { title: Some("  New title ".into()), ..PullEdit::default() }).unwrap();
     edit_pull(&github, "o/r", 5, &PullEdit { body: Some(String::new()), ..PullEdit::default() }).unwrap();
     edit_pull(&github, "o/r", 5, &PullEdit { state: Some(PullState::Closed), ..PullEdit::default() }).unwrap();
-    edit_pull(&github, "o/r", 5, &PullEdit { state: Some(PullState::Open), title: Some("T".into()), body: Some("B".into()) }).unwrap();
+    edit_pull(
+        &github,
+        "o/r",
+        5,
+        &PullEdit { state: Some(PullState::Open), title: Some("T".into()), body: Some("B".into()) },
+    )
+    .unwrap();
     let requests = stub.requests();
-    assert!(requests.iter().all(|request| request.method == "PATCH" && request.url == "https://api.github.com/repos/o/r/pulls/5"));
+    assert!(
+        requests
+            .iter()
+            .all(|request| request.method == "PATCH" && request.url == "https://api.github.com/repos/o/r/pulls/5")
+    );
     assert_eq!(body_of(&stub, 0), json!({"title": "New title"}));
     assert_eq!(body_of(&stub, 1), json!({"body": ""}));
     assert_eq!(body_of(&stub, 2), json!({"state": "closed"}));
     assert_eq!(body_of(&stub, 3), json!({"title": "T", "body": "B", "state": "open"}));
     assert!(edit_pull(&github, "o/r", 5, &PullEdit::default()).is_err());
     assert!(edit_pull(&github, "o/r", 5, &PullEdit { title: Some("  ".into()), ..PullEdit::default() }).is_err());
-    assert!(edit_pull(&github, "o/r", 5, &PullEdit { title: Some("two\nlines".into()), ..PullEdit::default() }).is_err());
-    assert!(edit_pull(&github, "o/r", 5, &PullEdit { title: Some("x".repeat(MAX_TITLE + 1)), ..PullEdit::default() }).is_err());
+    assert!(
+        edit_pull(&github, "o/r", 5, &PullEdit { title: Some("two\nlines".into()), ..PullEdit::default() }).is_err()
+    );
+    assert!(
+        edit_pull(&github, "o/r", 5, &PullEdit { title: Some("x".repeat(MAX_TITLE + 1)), ..PullEdit::default() })
+            .is_err()
+    );
     assert_eq!(stub.requests().len(), 4);
 }
 
@@ -75,9 +93,15 @@ fn labels_and_reviewers_are_cleaned_and_sent_to_their_own_addresses() {
     request_reviewers(&github, "o/r", 5, &texts(&["@mira-k", "priya", "mira-k"])).unwrap();
     remove_reviewers(&github, "o/r", 5, &texts(&["priya"])).unwrap();
     let requests = stub.requests();
-    assert_eq!((requests[0].method.as_str(), requests[0].url.as_str()), ("POST", "https://api.github.com/repos/o/r/issues/5/labels"));
+    assert_eq!(
+        (requests[0].method.as_str(), requests[0].url.as_str()),
+        ("POST", "https://api.github.com/repos/o/r/issues/5/labels")
+    );
     assert_eq!(body_of(&stub, 0), json!({"labels": ["bug", "@scope", "needs review"]}));
-    assert_eq!((requests[1].method.as_str(), requests[1].url.as_str()), ("DELETE", "https://api.github.com/repos/o/r/issues/5/labels/needs%20review%2Fx"));
+    assert_eq!(
+        (requests[1].method.as_str(), requests[1].url.as_str()),
+        ("DELETE", "https://api.github.com/repos/o/r/issues/5/labels/needs%20review%2Fx")
+    );
     assert!(requests[1].body.is_none());
     assert_eq!(requests[2].url, "https://api.github.com/repos/o/r/pulls/5/requested_reviewers");
     assert_eq!(body_of(&stub, 2), json!({"reviewers": ["mira-k", "priya"]}));
@@ -106,16 +130,45 @@ fn a_review_needs_text_unless_it_approves() {
 
 #[test]
 fn a_merge_names_its_method_and_the_head_the_person_saw() {
-    let stub = Stub::new(|_, _| answer(200, r#"{"merged":true,"sha":"abc","message":"Pull Request successfully merged"}"#, &[]));
+    let stub = Stub::new(|_, _| {
+        answer(200, r#"{"merged":true,"sha":"abc","message":"Pull Request successfully merged"}"#, &[])
+    });
     let github = client(&stub);
-    let squash = MergeRequest { method: MergeMethod::Squash, title: Some("Add the budget (#12)".into()), message: Some("Body\nof it".into()), head: Some("a1b2c3d".into()) };
+    let squash = MergeRequest {
+        method: MergeMethod::Squash,
+        title: Some("Add the budget (#12)".into()),
+        message: Some("Body\nof it".into()),
+        head: Some("a1b2c3d".into()),
+    };
     merge_pull(&github, "o/r", 12, &squash).unwrap();
-    merge_pull(&github, "o/r", 12, &MergeRequest { method: MergeMethod::Rebase, title: Some("ignored".into()), message: Some("ignored".into()), head: None }).unwrap();
+    merge_pull(
+        &github,
+        "o/r",
+        12,
+        &MergeRequest {
+            method: MergeMethod::Rebase,
+            title: Some("ignored".into()),
+            message: Some("ignored".into()),
+            head: None,
+        },
+    )
+    .unwrap();
     let requests = stub.requests();
-    assert_eq!((requests[0].method.as_str(), requests[0].url.as_str()), ("PUT", "https://api.github.com/repos/o/r/pulls/12/merge"));
-    assert_eq!(body_of(&stub, 0), json!({"merge_method": "squash", "commit_title": "Add the budget (#12)", "commit_message": "Body\nof it", "sha": "a1b2c3d"}));
+    assert_eq!(
+        (requests[0].method.as_str(), requests[0].url.as_str()),
+        ("PUT", "https://api.github.com/repos/o/r/pulls/12/merge")
+    );
+    assert_eq!(
+        body_of(&stub, 0),
+        json!({"merge_method": "squash", "commit_title": "Add the budget (#12)", "commit_message": "Body\nof it", "sha": "a1b2c3d"})
+    );
     assert_eq!(body_of(&stub, 1), json!({"merge_method": "rebase"}));
-    let bad_head = MergeRequest { method: MergeMethod::Merge, title: None, message: None, head: Some("a\",\"merge_method\":\"x".into()) };
+    let bad_head = MergeRequest {
+        method: MergeMethod::Merge,
+        title: None,
+        message: None,
+        head: Some("a\",\"merge_method\":\"x".into()),
+    };
     assert!(merge_pull(&github, "o/r", 12, &bad_head).is_err());
     assert_eq!(stub.requests().len(), 2);
 }
@@ -124,8 +177,16 @@ fn a_merge_names_its_method_and_the_head_the_person_saw() {
 fn a_refused_merge_says_why_in_githubs_words_and_is_not_repeated() {
     for (status, body, said) in [
         (405, r#"{"message":"Pull Request is not mergeable"}"#, "Pull Request is not mergeable (405)"),
-        (409, r#"{"message":"Head branch was modified. Review and try the merge again."}"#, "Head branch was modified. Review and try the merge again. (409)"),
-        (403, r#"{"message":"Resource not accessible by personal access token"}"#, "Resource not accessible by personal access token (403)"),
+        (
+            409,
+            r#"{"message":"Head branch was modified. Review and try the merge again."}"#,
+            "Head branch was modified. Review and try the merge again. (409)",
+        ),
+        (
+            403,
+            r#"{"message":"Resource not accessible by personal access token"}"#,
+            "Resource not accessible by personal access token (403)",
+        ),
         (404, r#"{"message":"Not Found"}"#, "Not Found (404)"),
     ] {
         let stub = Stub::new(move |_, _| answer(status, body, &[]));
@@ -135,7 +196,10 @@ fn a_refused_merge_says_why_in_githubs_words_and_is_not_repeated() {
     }
     let stub = Stub::new(|_, _| answer(200, r#"{"merged":false,"message":"Base branch was modified"}"#, &[]));
     let request = MergeRequest { method: MergeMethod::Merge, title: None, message: None, head: None };
-    assert_eq!(merge_pull(&client(&stub), "o/r", 3, &request), Err(GitHubError::Api("Base branch was modified".into())));
+    assert_eq!(
+        merge_pull(&client(&stub), "o/r", 3, &request),
+        Err(GitHubError::Api("Base branch was modified".into()))
+    );
     let stub = Stub::new(|_, _| answer(502, "", &[]));
     assert!(matches!(merge_pull(&client(&stub), "o/r", 3, &request), Err(GitHubError::Network(_))));
     assert_eq!(stub.requests().len(), 1);
@@ -145,7 +209,11 @@ fn a_refused_merge_says_why_in_githubs_words_and_is_not_repeated() {
 
 #[test]
 fn a_mutation_names_its_object_and_a_refusal_reads_as_a_sentence() {
-    let stub = Stub::new(|_, _| ok(r#"{"data":{"convertPullRequestToDraft":{"pullRequest":{"id":"PR_1"}},"markPullRequestReadyForReview":{"pullRequest":{"id":"PR_1"}}}}"#));
+    let stub = Stub::new(|_, _| {
+        ok(
+            r#"{"data":{"convertPullRequestToDraft":{"pullRequest":{"id":"PR_1"}},"markPullRequestReadyForReview":{"pullRequest":{"id":"PR_1"}}}}"#,
+        )
+    });
     set_draft(&client(&stub), "PR_1", true).unwrap();
     let body = body_of(&stub, 0);
     assert!(body["query"].as_str().unwrap().contains("convertPullRequestToDraft"));
@@ -153,10 +221,19 @@ fn a_mutation_names_its_object_and_a_refusal_reads_as_a_sentence() {
     set_draft(&client(&stub), "PR_1", false).unwrap();
     assert!(body_of(&stub, 1)["query"].as_str().unwrap().contains("markPullRequestReadyForReview"));
 
-    let stub = Stub::new(|_, _| ok(r#"{"data":{"resolveReviewThread":null},"errors":[{"message":"Resource not accessible by integration"}]}"#));
-    assert_eq!(resolve_thread(&client(&stub), "PRRT_1", true), Err(GitHubError::Api("Resource not accessible by integration".into())));
-    let stub = Stub::new(|_, _| ok(r#"{"errors":[{"message":"Could not resolve to a node with the global id of 'x'"}]}"#));
-    assert_eq!(reply_in_thread(&client(&stub), "PRRT_1", "hi"), Err(GitHubError::Api("Could not resolve to a node with the global id of 'x'".into())));
+    let stub = Stub::new(|_, _| {
+        ok(r#"{"data":{"resolveReviewThread":null},"errors":[{"message":"Resource not accessible by integration"}]}"#)
+    });
+    assert_eq!(
+        resolve_thread(&client(&stub), "PRRT_1", true),
+        Err(GitHubError::Api("Resource not accessible by integration".into()))
+    );
+    let stub =
+        Stub::new(|_, _| ok(r#"{"errors":[{"message":"Could not resolve to a node with the global id of 'x'"}]}"#));
+    assert_eq!(
+        reply_in_thread(&client(&stub), "PRRT_1", "hi"),
+        Err(GitHubError::Api("Could not resolve to a node with the global id of 'x'".into()))
+    );
     assert!(reply_in_thread(&client(&stub), "PRRT_1", "  ").is_err());
     assert!(resolve_thread(&client(&stub), "x\"}) { y", false).is_err());
     assert!(set_draft(&client(&stub), "", true).is_err());
@@ -176,12 +253,20 @@ fn a_mutation_is_tried_once_even_when_the_connection_fails() {
 
 #[test]
 fn auto_merge_carries_its_method_and_drops_a_message_a_rebase_does_not_have() {
-    let stub = Stub::new(|_, _| ok(r#"{"data":{"enablePullRequestAutoMerge":{"pullRequest":{"id":"PR_1"}},"disablePullRequestAutoMerge":{"pullRequest":{"id":"PR_1"}}}}"#));
+    let stub = Stub::new(|_, _| {
+        ok(
+            r#"{"data":{"enablePullRequestAutoMerge":{"pullRequest":{"id":"PR_1"}},"disablePullRequestAutoMerge":{"pullRequest":{"id":"PR_1"}}}}"#,
+        )
+    });
     let github = client(&stub);
-    set_auto_merge(&github, "PR_1", Some((MergeMethod::Squash, Some("Title (#1)".into()), Some("Body".into())))).unwrap();
+    set_auto_merge(&github, "PR_1", Some((MergeMethod::Squash, Some("Title (#1)".into()), Some("Body".into()))))
+        .unwrap();
     set_auto_merge(&github, "PR_1", Some((MergeMethod::Rebase, Some("Title".into()), Some("Body".into())))).unwrap();
     set_auto_merge(&github, "PR_1", None).unwrap();
-    assert_eq!(body_of(&stub, 0)["variables"], json!({"id": "PR_1", "method": "SQUASH", "title": "Title (#1)", "body": "Body"}));
+    assert_eq!(
+        body_of(&stub, 0)["variables"],
+        json!({"id": "PR_1", "method": "SQUASH", "title": "Title (#1)", "body": "Body"})
+    );
     assert_eq!(body_of(&stub, 1)["variables"], json!({"id": "PR_1", "method": "REBASE", "title": null, "body": null}));
     assert!(body_of(&stub, 2)["query"].as_str().unwrap().contains("disablePullRequestAutoMerge"));
 }
@@ -204,7 +289,10 @@ fn repository() -> Value {
 #[test]
 fn what_the_person_may_do_is_read_from_githubs_flags() {
     let actions = map_pull_actions(&repository()).unwrap();
-    assert_eq!((actions.node_id.as_str(), actions.lifecycle, actions.is_draft, actions.head_oid.as_str()), ("PR_kwDO1", Lifecycle::Open, false, "a1b2c3d"));
+    assert_eq!(
+        (actions.node_id.as_str(), actions.lifecycle, actions.is_draft, actions.head_oid.as_str()),
+        ("PR_kwDO1", Lifecycle::Open, false, "a1b2c3d")
+    );
     assert_eq!(actions.methods, [MergeMethod::Merge, MergeMethod::Squash]);
     assert!(actions.can_merge() && actions.can_update && actions.can_enable_auto_merge && actions.can_edit_labels());
     assert!(!actions.can_disable_auto_merge && !actions.can_merge_as_admin);
@@ -213,7 +301,11 @@ fn what_the_person_may_do_is_read_from_githubs_flags() {
     assert_eq!(actions.repo_labels.iter().map(|label| label.label.name.as_str()).collect::<Vec<_>>(), ["bug", "ui"]);
     assert_eq!(actions.repo_labels[0].description, "Something is broken");
     assert_eq!(actions.permission, Permission::Write);
-    assert!(actions.thread("PRRT_1").unwrap().can_resolve && actions.thread("PRRT_2").unwrap().can_unresolve && actions.thread("none").is_none());
+    assert!(
+        actions.thread("PRRT_1").unwrap().can_resolve
+            && actions.thread("PRRT_2").unwrap().can_unresolve
+            && actions.thread("none").is_none()
+    );
     assert!(actions.delete_branch_on_merge);
     assert_eq!((actions.title.as_str(), actions.body.as_str()), ("Add the retry budget", "## Why\n\n- one\n"));
 }
@@ -242,7 +334,11 @@ fn a_missing_flag_reads_as_not_allowed_and_a_missing_id_as_nothing_to_do() {
 
 #[test]
 fn a_comment_is_edited_or_deleted_by_the_call_of_its_own_kind() {
-    let stub = Stub::new(|_, _| ok(r#"{"data":{"updateIssueComment":{"issueComment":{"id":"IC_1"}},"updatePullRequestReviewComment":{"pullRequestReviewComment":{"id":"RC_1"}},"deleteIssueComment":{"clientMutationId":null},"deletePullRequestReviewComment":{"clientMutationId":null}}}"#));
+    let stub = Stub::new(|_, _| {
+        ok(
+            r#"{"data":{"updateIssueComment":{"issueComment":{"id":"IC_1"}},"updatePullRequestReviewComment":{"pullRequestReviewComment":{"id":"RC_1"}},"deleteIssueComment":{"clientMutationId":null},"deletePullRequestReviewComment":{"clientMutationId":null}}}"#,
+        )
+    });
     let github = client(&stub);
     edit_comment(&github, "IC_1", CommentKind::Issue, "new \"text\"").unwrap();
     edit_comment(&github, "RC_1", CommentKind::Review, "other").unwrap();
@@ -263,7 +359,11 @@ fn a_comment_is_edited_or_deleted_by_the_call_of_its_own_kind() {
 
 #[test]
 fn a_reaction_is_given_and_taken_back_with_the_name_github_uses() {
-    let stub = Stub::new(|_, _| ok(r#"{"data":{"addReaction":{"reaction":{"content":"ROCKET"}},"removeReaction":{"reaction":{"content":"ROCKET"}}}}"#));
+    let stub = Stub::new(|_, _| {
+        ok(
+            r#"{"data":{"addReaction":{"reaction":{"content":"ROCKET"}},"removeReaction":{"reaction":{"content":"ROCKET"}}}}"#,
+        )
+    });
     let github = client(&stub);
     set_reaction(&github, "IC_1", ReactionKind::Rocket, true).unwrap();
     set_reaction(&github, "IC_1", ReactionKind::ThumbsUp, false).unwrap();
@@ -288,11 +388,20 @@ fn assignees_and_the_milestone_go_to_the_issue_of_the_pull_request() {
     set_milestone(&github, "o/r", 5, Some(3)).unwrap();
     set_milestone(&github, "o/r", 5, None).unwrap();
     let requests = stub.requests();
-    assert_eq!((requests[0].method.as_str(), requests[0].url.as_str()), ("POST", "https://api.github.com/repos/o/r/issues/5/assignees"));
+    assert_eq!(
+        (requests[0].method.as_str(), requests[0].url.as_str()),
+        ("POST", "https://api.github.com/repos/o/r/issues/5/assignees")
+    );
     assert_eq!(body_of(&stub, 0), json!({"assignees": ["mira-k", "priya"]}));
-    assert_eq!((requests[1].method.as_str(), requests[1].url.as_str()), ("DELETE", "https://api.github.com/repos/o/r/issues/5/assignees"));
+    assert_eq!(
+        (requests[1].method.as_str(), requests[1].url.as_str()),
+        ("DELETE", "https://api.github.com/repos/o/r/issues/5/assignees")
+    );
     assert_eq!(body_of(&stub, 1), json!({"assignees": ["priya"]}));
-    assert_eq!((requests[2].method.as_str(), requests[2].url.as_str()), ("PATCH", "https://api.github.com/repos/o/r/issues/5"));
+    assert_eq!(
+        (requests[2].method.as_str(), requests[2].url.as_str()),
+        ("PATCH", "https://api.github.com/repos/o/r/issues/5")
+    );
     assert_eq!(body_of(&stub, 2), json!({"milestone": 3}));
     assert_eq!(body_of(&stub, 3), json!({"milestone": null}));
     assert!(add_assignees(&github, "o/r", 5, &[]).is_err());
@@ -303,15 +412,35 @@ fn assignees_and_the_milestone_go_to_the_issue_of_the_pull_request() {
 
 #[test]
 fn a_new_pull_request_is_checked_before_it_is_sent_and_answers_with_its_number() {
-    let stub = Stub::new(|_, _| answer(201, r#"{"number":77,"html_url":"https://github.com/o/r/pull/77","node_id":"PR_77"}"#, &[]));
+    let stub = Stub::new(|_, _| {
+        answer(201, r#"{"number":77,"html_url":"https://github.com/o/r/pull/77","node_id":"PR_77"}"#, &[])
+    });
     let github = client(&stub);
-    let new = NewPull { title: "  Add the thing ".into(), body: "Why.\n\n\"quoted\" $(x)".into(), head: "feature/x".into(), base: "main".into(), draft: true };
+    let new = NewPull {
+        title: "  Add the thing ".into(),
+        body: "Why.\n\n\"quoted\" $(x)".into(),
+        head: "feature/x".into(),
+        base: "main".into(),
+        draft: true,
+    };
     let made = create_pull(&github, "o/r", &new).unwrap();
     assert_eq!(made, CreatedPull { number: 77, url: "https://github.com/o/r/pull/77".into(), node_id: "PR_77".into() });
     let request = &stub.requests()[0];
     assert_eq!((request.method.as_str(), request.url.as_str()), ("POST", "https://api.github.com/repos/o/r/pulls"));
-    assert_eq!(body_of(&stub, 0), json!({"title": "Add the thing", "body": "Why.\n\n\"quoted\" $(x)", "head": "feature/x", "base": "main", "draft": true}));
-    for (head, base) in [("feature/x", "feature/x"), ("-x", "main"), ("a b", "main"), ("a..b", "main"), ("x.lock", "main"), ("main", "ref@{1}"), ("", "main"), ("a/", "main")] {
+    assert_eq!(
+        body_of(&stub, 0),
+        json!({"title": "Add the thing", "body": "Why.\n\n\"quoted\" $(x)", "head": "feature/x", "base": "main", "draft": true})
+    );
+    for (head, base) in [
+        ("feature/x", "feature/x"),
+        ("-x", "main"),
+        ("a b", "main"),
+        ("a..b", "main"),
+        ("x.lock", "main"),
+        ("main", "ref@{1}"),
+        ("", "main"),
+        ("a/", "main"),
+    ] {
         let bad = NewPull { head: head.into(), base: base.into(), ..new.clone() };
         assert!(create_pull(&github, "o/r", &bad).is_err(), "{head} {base}");
     }
@@ -323,7 +452,13 @@ fn a_new_pull_request_is_checked_before_it_is_sent_and_answers_with_its_number()
     let stub = Stub::new(|_, _| answer(201, "{}", &[]));
     assert!(create_pull(&client(&stub), "o/r", &new).is_err());
     // GitHub's own sentence comes back when the branch is not on the remote.
-    let stub = Stub::new(|_, _| answer(422, r#"{"message":"Validation Failed","errors":[{"message":"No commits between main and feature/x"}]}"#, &[]));
+    let stub = Stub::new(|_, _| {
+        answer(
+            422,
+            r#"{"message":"Validation Failed","errors":[{"message":"No commits between main and feature/x"}]}"#,
+            &[],
+        )
+    });
     assert!(create_pull(&client(&stub), "o/r", &new).is_err());
 }
 
@@ -343,12 +478,18 @@ fn the_actions_read_who_may_do_what_to_each_comment_and_the_reactions_on_it() {
     assert_eq!(actions.permission, Permission::Triage);
     assert!(actions.can_triage() && actions.can_react);
     assert_eq!(actions.assignees, texts(&["priya"]));
-    assert_eq!(actions.milestone.as_ref().map(|milestone| (milestone.number, milestone.title.as_str())), Some((4, "v2")));
+    assert_eq!(
+        actions.milestone.as_ref().map(|milestone| (milestone.number, milestone.title.as_str())),
+        Some((4, "v2"))
+    );
     assert_eq!(actions.assignable.len(), 1, "a person with no login is left out");
     assert_eq!(actions.milestones.len(), 1, "a milestone with no number is left out");
     // A group with nobody in it is not a reaction.
     assert_eq!(actions.reactions.len(), 1);
-    assert_eq!((actions.reactions[0].kind, actions.reactions[0].count, actions.reactions[0].mine), (ReactionKind::Rocket, 2, true));
+    assert_eq!(
+        (actions.reactions[0].kind, actions.reactions[0].count, actions.reactions[0].mine),
+        (ReactionKind::Rocket, 2, true)
+    );
     let mine = actions.comment("IC_1").unwrap();
     assert!(mine.can_update && mine.can_delete && mine.can_react);
     assert_eq!((mine.body.as_str(), mine.reactions.len()), ("mine", 1));

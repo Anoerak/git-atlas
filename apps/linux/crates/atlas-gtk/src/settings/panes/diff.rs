@@ -56,17 +56,32 @@ impl Pickers {
     }
 }
 
-fn color_row(title: &str, added: bool, settings: &Settings, persist: &Persist, pickers: &Rc<Pickers>) -> adw::ActionRow {
+fn color_row(
+    title: &str,
+    added: bool,
+    settings: &Settings,
+    persist: &Persist,
+    pickers: &Rc<Pickers>,
+) -> adw::ActionRow {
     let row = adw::ActionRow::builder().title(title).build();
     let suffix = gtk::Box::builder().spacing(14).valign(gtk::Align::Center).build();
     for dark in [false, true] {
         let (name, heading, tooltip) = if dark {
-            (trc("appearance", "Dark"), tr_f!("{title}, dark", title = title), tr_f!("{title} in a dark window", title = title))
+            (
+                trc("appearance", "Dark"),
+                tr_f!("{title}, dark", title = title),
+                tr_f!("{title} in a dark window", title = title),
+            )
         } else {
-            (trc("appearance", "Light"), tr_f!("{title}, light", title = title), tr_f!("{title} in a light window", title = title))
+            (
+                trc("appearance", "Light"),
+                tr_f!("{title}, light", title = title),
+                tr_f!("{title} in a light window", title = title),
+            )
         };
         let dialog = gtk::ColorDialog::builder().title(heading).with_alpha(false).modal(true).build();
-        let button = gtk::ColorDialogButton::builder().dialog(&dialog).valign(gtk::Align::Center).tooltip_text(tooltip).build();
+        let button =
+            gtk::ColorDialogButton::builder().dialog(&dialog).valign(gtk::Align::Center).tooltip_text(tooltip).build();
         if let Ok(color) = gdk::RGBA::parse(shown(settings, dark, added)) {
             button.set_rgba(&color);
         }
@@ -101,7 +116,11 @@ fn sample(dark: bool) -> gtk::Box {
     let label = |text: &str, class: &str, chars: i32, xalign: f32| {
         gtk::Label::builder().label(text).css_classes([class, "monospace"]).width_chars(chars).xalign(xalign).build()
     };
-    for (old, new, sign, text, kind) in [("12", "13", " ", "let limit = 20", ""), ("13", "", "-", "let limit = 10", "diff-removed"), ("", "14", "+", "let limit = 25", "diff-added")] {
+    for (old, new, sign, text, kind) in [
+        ("12", "13", " ", "let limit = 20", ""),
+        ("13", "", "-", "let limit = 10", "diff-removed"),
+        ("", "14", "+", "let limit = 25", "diff-added"),
+    ] {
         let row = gtk::Box::builder().css_classes(["diff-sample-row"]).build();
         if !kind.is_empty() {
             row.add_css_class(kind);
@@ -124,7 +143,10 @@ pub fn group(dialog: &adw::Dialog, settings: &Settings, persist: &Persist) -> ad
         n_("What a diff opens in. Its own button is per diff."),
         &[n_("Inline"), n_("Side by side")],
         settings.diff_layout() as u32,
-        { let s = settings.clone(); move |index| s.set_diff_layout(if index == 0 { DiffLayout::Inline } else { DiffLayout::Split }) },
+        {
+            let s = settings.clone();
+            move |index| s.set_diff_layout(if index == 0 { DiffLayout::Inline } else { DiffLayout::Split })
+        },
         persist,
     ));
     let pickers = Rc::new(Pickers { buttons: RefCell::default(), quiet: Cell::new(false) });
@@ -136,7 +158,8 @@ pub fn group(dialog: &adw::Dialog, settings: &Settings, persist: &Persist) -> ad
     samples.append(&sample(true));
     group.add(&samples);
 
-    let reset = gtk::Button::builder().label(tr("Reset the colours")).valign(gtk::Align::Center).css_classes(["flat"]).build();
+    let reset =
+        gtk::Button::builder().label(tr("Reset the colours")).valign(gtk::Align::Center).css_classes(["flat"]).build();
     reset.connect_clicked({
         let (settings, persist) = (settings.clone(), persist.clone());
         move |_| {

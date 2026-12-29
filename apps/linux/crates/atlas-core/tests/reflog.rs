@@ -17,7 +17,9 @@ fn head(repo: &Repo) -> String {
 }
 
 fn reflog_text(repo: &Repo) -> String {
-    repo.sh(&["reflog", "show", "--date=unix", "--format=%H%x1f%gd%x1f%gs", "--max-count=200", "HEAD", "--"]).trim_end().to_string()
+    repo.sh(&["reflog", "show", "--date=unix", "--format=%H%x1f%gd%x1f%gs", "--max-count=200", "HEAD", "--"])
+        .trim_end()
+        .to_string()
 }
 
 /// A history with every kind of move the reflog tells apart, ending on `clash` after a rebase that was aborted.
@@ -82,7 +84,12 @@ fn pulls_with_a_rebase_and_odd_subjects_read_like_the_extension() {
         "branch: Created from HEAD",
         "commit (initial): first",
     ];
-    let text = subjects.iter().enumerate().map(|(n, subject)| line((subjects.len() - n) as u32, subject)).collect::<Vec<_>>().join("\n");
+    let text = subjects
+        .iter()
+        .enumerate()
+        .map(|(n, subject)| line((subjects.len() - n) as u32, subject))
+        .collect::<Vec<_>>()
+        .join("\n");
     support::reflog_parity::same_reflog(&text, Some("main"), "pulls-attached");
     support::reflog_parity::same_reflog(&text, None, "pulls-detached");
 }
@@ -145,7 +152,11 @@ fn undoing_a_merge_puts_the_files_back_and_keeps_uncommitted_changes() {
     assert!(apply_undo(&repo.git(), &plan).unwrap().is_none());
     assert_eq!(head(&repo), before);
     assert!(!repo.path.join("f.txt").exists(), "the merged file is gone");
-    assert_eq!(std::fs::read_to_string(repo.path.join("a.txt")).unwrap(), "uncommitted\n", "the uncommitted edit stays");
+    assert_eq!(
+        std::fs::read_to_string(repo.path.join("a.txt")).unwrap(),
+        "uncommitted\n",
+        "the uncommitted edit stays"
+    );
 }
 
 #[test]
@@ -185,7 +196,13 @@ fn an_undo_waits_for_a_stopped_operation_and_for_local_changes_in_the_way() {
     assert_eq!(std::fs::read_to_string(repo.path.join("a.txt")).unwrap(), "local edit\n");
 
     let busy = support::conflict("merge");
-    let plan = atlas_core::reflog::UndoPlan { mode: UndoMode::Soft, title: "Undo".into(), detail: String::new(), hash: head(&busy), branch: None };
+    let plan = atlas_core::reflog::UndoPlan {
+        mode: UndoMode::Soft,
+        title: "Undo".into(),
+        detail: String::new(),
+        hash: head(&busy),
+        branch: None,
+    };
     assert!(refused(apply_undo(&busy.git(), &plan)).contains("in progress"));
 }
 
@@ -204,7 +221,13 @@ fn restore_moves_the_branch_back_and_counts_the_commits_that_leave() {
     assert_eq!(head(&repo), first);
     assert!(!repo.path.join("c.txt").exists());
     // Moving forward again, to where the branch was.
-    let tip = read_reflog(&repo.git()).entries.iter().find(|entry| entry.subject.starts_with("commit: three")).unwrap().hash.clone();
+    let tip = read_reflog(&repo.git())
+        .entries
+        .iter()
+        .find(|entry| entry.subject.starts_with("commit: three"))
+        .unwrap()
+        .hash
+        .clone();
     let forward = plan_restore(&repo.git(), &tip).unwrap();
     assert_eq!(forward.leaving, 0);
     assert!(forward.detail().starts_with(&format!("main moves forward to {}.", &tip[..7])));
@@ -240,13 +263,25 @@ fn restore_needs_a_branch_and_no_stopped_operation() {
 fn the_planner_gives_reasons_for_the_cases_it_cannot_undo() {
     let one = read_entries("aaaa\u{1f}HEAD@{1700000000}\u{1f}commit (initial): first", Some("main"));
     assert_eq!(plan_undo(&one).unwrap_err(), "This is the first entry of the history, so there is nothing before it.");
-    let odd = read_entries("bbbb\u{1f}HEAD@{1700000100}\u{1f}pull: Fast-forward\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x", Some("main"));
+    let odd = read_entries(
+        "bbbb\u{1f}HEAD@{1700000100}\u{1f}pull: Fast-forward\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x",
+        Some("main"),
+    );
     assert_eq!(plan_undo(&odd).unwrap().title, "Undo pull");
-    let unknown = read_entries("bbbb\u{1f}HEAD@{1700000100}\u{1f}merge --abort\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x", Some("main"));
+    let unknown = read_entries(
+        "bbbb\u{1f}HEAD@{1700000100}\u{1f}merge --abort\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x",
+        Some("main"),
+    );
     assert_eq!(plan_undo(&unknown).unwrap().title, "Undo merge");
-    let other = read_entries("bbbb\u{1f}HEAD@{1700000100}\u{1f}stash: anything\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x", Some("main"));
+    let other = read_entries(
+        "bbbb\u{1f}HEAD@{1700000100}\u{1f}stash: anything\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x",
+        Some("main"),
+    );
     assert_eq!(plan_undo(&other).unwrap_err(), "Git Atlas cannot undo \"stash: anything\".");
-    let same = read_entries("aaaa\u{1f}HEAD@{1700000100}\u{1f}commit: again\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x", Some("main"));
+    let same = read_entries(
+        "aaaa\u{1f}HEAD@{1700000100}\u{1f}commit: again\naaaa\u{1f}HEAD@{1700000000}\u{1f}clone: from x",
+        Some("main"),
+    );
     assert_eq!(plan_undo(&same).unwrap_err(), "The last action did not move anything.");
     let _ = Git::new(".");
 }

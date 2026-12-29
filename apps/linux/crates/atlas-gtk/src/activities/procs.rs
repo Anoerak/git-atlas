@@ -46,8 +46,11 @@ fn one(pid: u32, uptime: f64, hz: u64) -> Option<RemoteProcess> {
 pub fn read() -> Vec<RemoteProcess> {
     let (Some(uptime), Ok(entries)) = (uptime(), fs::read_dir("/proc")) else { return Vec::new() };
     let hz = u64::try_from(unsafe { libc::sysconf(libc::_SC_CLK_TCK) }).unwrap_or(100);
-    let mut found: Vec<RemoteProcess> =
-        entries.flatten().filter_map(|entry| entry.file_name().to_str()?.parse::<u32>().ok()).filter_map(|pid| one(pid, uptime, hz)).collect();
+    let mut found: Vec<RemoteProcess> = entries
+        .flatten()
+        .filter_map(|entry| entry.file_name().to_str()?.parse::<u32>().ok())
+        .filter_map(|pid| one(pid, uptime, hz))
+        .collect();
     // The pull first: it starts a fetch of its own, and of the two the pull is the one to show.
     found.sort_by_key(|process| (process.verb != Verb::Pull, process.pid));
     found
@@ -86,7 +89,17 @@ mod tests {
             assert!(done.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&done.stderr));
         };
         git(&["init", "-q", "-b", "main"]);
-        git(&["-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "-q", "--allow-empty", "-m", "first"]);
+        git(&[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.test",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "first",
+        ]);
         git(&["remote", "add", "origin", "ssh://nowhere.invalid/x.git"]);
         // The refspec needs a commit to resolve before git connects. The ssh program is a sleep, so the push waits on its connection.
         // In a group of its own, so that the sleep the ssh program starts goes with it when the test is done.

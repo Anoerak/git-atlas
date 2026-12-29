@@ -26,7 +26,11 @@ fn letter(status: ChangeStatus) -> &'static str {
 }
 
 pub fn status_chip(status: ChangeStatus) -> gtk::Label {
-    gtk::Label::builder().label(letter(status)).css_classes(["status-chip", class(status)]).valign(gtk::Align::Center).build()
+    gtk::Label::builder()
+        .label(letter(status))
+        .css_classes(["status-chip", class(status)])
+        .valign(gtk::Align::Center)
+        .build()
 }
 
 /// `+n` and `\u{2212}n`, each shown only when it is not zero. None when there is nothing to show.

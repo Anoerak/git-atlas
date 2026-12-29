@@ -22,13 +22,19 @@ pub fn open(writes: &Writes, actions: &PullActions) {
         form.add(&caption(n_("Still waited for")));
         for login in &actions.reviewers {
             let line = gtk::Box::builder().spacing(8).build();
-            line.append(&gtk::Label::builder().label(login).xalign(0.0).hexpand(true).css_classes(["convo-who"]).build());
+            line.append(
+                &gtk::Label::builder().label(login).xalign(0.0).hexpand(true).css_classes(["convo-who"]).build(),
+            );
             let take_back = gtk::Button::builder().label(tr("Take back")).css_classes(["flat"]).build();
             let (form_in, writes_in, who) = (form.clone(), writes.clone(), vec![login.clone()]);
             take_back.connect_clicked(move |_| {
                 form_in.busy();
                 let (form, who) = (form_in.clone(), who.clone());
-                writes_in.run(n_("Taking the request back"), move |client, repo, number| remove_reviewers(client, repo, number, &who), move |result| form.finish(result));
+                writes_in.run(
+                    n_("Taking the request back"),
+                    move |client, repo, number| remove_reviewers(client, repo, number, &who),
+                    move |result| form.finish(result),
+                );
             });
             line.append(&take_back);
             form.add(&line);
@@ -42,7 +48,11 @@ pub fn open(writes: &Writes, actions: &PullActions) {
         }
         form.busy();
         let form = form.clone();
-        writes_in.run(n_("Asking for a review"), move |client, repo, number| request_reviewers(client, repo, number, &who), move |result| form.finish(result));
+        writes_in.run(
+            n_("Asking for a review"),
+            move |client, repo, number| request_reviewers(client, repo, number, &who),
+            move |result| form.finish(result),
+        );
     });
     form.present(writes.anchor());
 }

@@ -19,7 +19,12 @@ fn hunk_start(line: &str) -> Option<Start> {
         return None;
     }
     let first = |range: &str| range[1..].split(',').next().and_then(|digits| digits.parse::<u32>().ok());
-    Some(Start { old: first(ranges[0])?, new: first(ranges[1])?, header: format!("@@ {}", &rest[..end + 3]), section: rest[end + 3..].trim().to_string() })
+    Some(Start {
+        old: first(ranges[0])?,
+        new: first(ranges[1])?,
+        header: format!("@@ {}", &rest[..end + 3]),
+        section: rest[end + 3..].trim().to_string(),
+    })
 }
 
 pub fn parse_diff(text: &str, path: &str, old_path: Option<&str>, limit: usize) -> FileDiff {
@@ -73,7 +78,12 @@ pub fn parse_diff(text: &str, path: &str, old_path: Option<&str>, limit: usize) 
             }
             Some('\\') => {
                 // The note is the text after "\ ".
-                current.lines.push(DiffLine { kind: DiffLineKind::Note, old_number: None, new_number: None, text: line.chars().skip(2).collect() });
+                current.lines.push(DiffLine {
+                    kind: DiffLineKind::Note,
+                    old_number: None,
+                    new_number: None,
+                    text: line.chars().skip(2).collect(),
+                });
                 continue;
             }
             // A context line, or a blank one whose single space an editor stripped.
@@ -90,7 +100,13 @@ pub fn parse_diff(text: &str, path: &str, old_path: Option<&str>, limit: usize) 
     if diff.binary {
         diff.note = Some("Binary file, not shown".into());
     } else if diff.hunks.is_empty() {
-        let why = if renamed { "Renamed, the content is the same" } else if mode_only { "Only the file mode changed" } else { "No differences" };
+        let why = if renamed {
+            "Renamed, the content is the same"
+        } else if mode_only {
+            "Only the file mode changed"
+        } else {
+            "No differences"
+        };
         diff.note = Some(why.into());
     }
     diff
@@ -110,13 +126,22 @@ mod tests {
     fn hunks_keep_their_numbers_kinds_and_section() {
         let diff = parse_diff(SAMPLE, "src/a.ts", None, MAX_DIFF_LINES);
         assert_eq!(diff.hunks.len(), 2);
-        assert_eq!((diff.hunks[0].header.as_str(), diff.hunks[0].section.as_str()), ("@@ -1,4 +1,5 @@", "function first()"));
+        assert_eq!(
+            (diff.hunks[0].header.as_str(), diff.hunks[0].section.as_str()),
+            ("@@ -1,4 +1,5 @@", "function first()")
+        );
         assert_eq!((diff.hunks[1].header.as_str(), diff.hunks[1].section.as_str()), ("@@ -20,2 +21,2 @@", ""));
         let kinds: Vec<_> = diff.hunks[0].lines.iter().map(|l| l.kind).collect();
         use DiffLineKind::*;
         assert_eq!(kinds, [Context, Removed, Added, Added, Context]);
-        assert_eq!(diff.hunks[0].lines.iter().map(|l| l.old_number).collect::<Vec<_>>(), [Some(1), Some(2), None, None, Some(3)]);
-        assert_eq!(diff.hunks[0].lines.iter().map(|l| l.new_number).collect::<Vec<_>>(), [Some(1), None, Some(2), Some(3), Some(4)]);
+        assert_eq!(
+            diff.hunks[0].lines.iter().map(|l| l.old_number).collect::<Vec<_>>(),
+            [Some(1), Some(2), None, None, Some(3)]
+        );
+        assert_eq!(
+            diff.hunks[0].lines.iter().map(|l| l.new_number).collect::<Vec<_>>(),
+            [Some(1), None, Some(2), Some(3), Some(4)]
+        );
         let texts: Vec<_> = diff.hunks[1].lines.iter().map(|l| l.text.as_str()).collect();
         assert_eq!(texts, ["twenty", "old", "No newline at end of file", "new"]);
         assert_eq!((diff.hunks[1].lines[1].old_number, diff.hunks[1].lines[3].new_number), (Some(21), Some(22)));
@@ -134,9 +159,18 @@ mod tests {
     #[test]
     fn nothing_to_show_says_why() {
         let note = |text: &str, old: Option<&str>| parse_diff(text, "p", old, MAX_DIFF_LINES).note;
-        assert_eq!(note("diff --git a/i.png b/i.png\nBinary files a/i.png and b/i.png differ\n", None).as_deref(), Some("Binary file, not shown"));
-        assert_eq!(note("diff --git a/a b/b\nsimilarity index 100%\nrename from a\nrename to b\n", Some("a")).as_deref(), Some("Renamed, the content is the same"));
-        assert_eq!(note("diff --git a/a b/a\nold mode 100644\nnew mode 100755\n", None).as_deref(), Some("Only the file mode changed"));
+        assert_eq!(
+            note("diff --git a/i.png b/i.png\nBinary files a/i.png and b/i.png differ\n", None).as_deref(),
+            Some("Binary file, not shown")
+        );
+        assert_eq!(
+            note("diff --git a/a b/b\nsimilarity index 100%\nrename from a\nrename to b\n", Some("a")).as_deref(),
+            Some("Renamed, the content is the same")
+        );
+        assert_eq!(
+            note("diff --git a/a b/a\nold mode 100644\nnew mode 100755\n", None).as_deref(),
+            Some("Only the file mode changed")
+        );
         assert_eq!(note("", None).as_deref(), Some("No differences"));
     }
 

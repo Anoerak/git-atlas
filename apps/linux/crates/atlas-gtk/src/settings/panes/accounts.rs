@@ -2,8 +2,8 @@
 
 use adw::prelude::*;
 
-use crate::i18n::{n_, tr, tr_f, tr_nf};
 use crate::github::{self, AccountPage, State};
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 use crate::settings::rows::{Persist, choice, switch};
 use crate::settings::{INBOX_REFRESH, PULLS_REFRESH, Settings};
 
@@ -63,7 +63,9 @@ fn account_group(dialog: &adw::Dialog) -> adw::PreferencesGroup {
 
 fn refresh_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title(tr("Refresh")).build();
-    let minutes = |choices: &[u32]| -> Vec<String> { choices.iter().map(|seconds| tr_nf!("{count} minute", "{count} minutes", seconds / 60)).collect() };
+    let minutes = |choices: &[u32]| -> Vec<String> {
+        choices.iter().map(|seconds| tr_nf!("{count} minute", "{count} minutes", seconds / 60)).collect()
+    };
     let words = minutes(&PULLS_REFRESH);
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     let selected = PULLS_REFRESH.iter().position(|seconds| *seconds == settings.pulls_refresh()).unwrap_or(2) as u32;
@@ -72,7 +74,10 @@ fn refresh_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
         &tr_f!("How often the pull request page asks {service} again.", service = atlas_github::hosts::service()),
         &words,
         selected,
-        { let s = settings.clone(); move |index| s.set_pulls_refresh(PULLS_REFRESH.get(index as usize).copied().unwrap_or(300)) },
+        {
+            let s = settings.clone();
+            move |index| s.set_pulls_refresh(PULLS_REFRESH.get(index as usize).copied().unwrap_or(300))
+        },
         persist,
     ));
     let words = minutes(&INBOX_REFRESH);
@@ -86,7 +91,11 @@ fn refresh_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
         { let s = settings.clone(); move |index| s.set_inbox_refresh(INBOX_REFRESH.get(index as usize).copied().unwrap_or(60)) },
         persist,
     ));
-    let local = adw::ActionRow::builder().title(tr("Local repositories")).subtitle(tr("File changes under .git and the work tree, not a timer.")).focusable(false).build();
+    let local = adw::ActionRow::builder()
+        .title(tr("Local repositories"))
+        .subtitle(tr("File changes under .git and the work tree, not a timer."))
+        .focusable(false)
+        .build();
     local.add_suffix(&gtk::Label::builder().label(tr("automatic")).css_classes(["dim-label"]).build());
     group.add(&local);
     group
@@ -97,7 +106,11 @@ fn browser_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
         .title(tr("Sign in with the browser"))
         .description(tr("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The account dialog then offers to sign in with the browser. The token goes to the Secret Service, as a pasted one does."))
         .build();
-    let id = adw::EntryRow::builder().title(tr("OAuth app client ID")).text(settings.github_client_id()).show_apply_button(true).build();
+    let id = adw::EntryRow::builder()
+        .title(tr("OAuth app client ID"))
+        .text(settings.github_client_id())
+        .show_apply_button(true)
+        .build();
     id.connect_apply({
         let (settings, persist) = (settings.clone(), persist.clone());
         move |row| {

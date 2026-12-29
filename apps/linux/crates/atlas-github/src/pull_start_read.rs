@@ -62,19 +62,39 @@ pub fn read_start_facts(git: &Git, root: &Path, branch: &str, host: &str) -> Res
         return Err("That is not a branch.".into());
     }
     let tracked_remote = probed(git, &["config", "--get", &format!("branch.{branch}.remote")]);
-    let upstream = probed(git, &["rev-parse", "--abbrev-ref", "--symbolic-full-name", &format!("{branch}@{{upstream}}")]);
-    let (remote, found) = target_remote(&remotes(git), tracked_remote.as_deref(), host).ok_or_else(|| format!("This repository has no remote on {host}."))?;
+    let upstream =
+        probed(git, &["rev-parse", "--abbrev-ref", "--symbolic-full-name", &format!("{branch}@{{upstream}}")]);
+    let (remote, found) = target_remote(&remotes(git), tracked_remote.as_deref(), host)
+        .ok_or_else(|| format!("This repository has no remote on {host}."))?;
     let head = head_on_remote(branch, upstream.as_deref(), &remote);
     let prefix = format!("refs/remotes/{remote}/");
     let listing = git.probe(&["for-each-ref", "--format=%(refname)", &prefix]).unwrap_or_default();
-    let remote_branches: Vec<String> = listing.lines().filter_map(|line| line.strip_prefix(prefix.as_str())).filter(|name| *name != "HEAD").map(str::to_string).collect();
+    let remote_branches: Vec<String> = listing
+        .lines()
+        .filter_map(|line| line.strip_prefix(prefix.as_str()))
+        .filter(|name| *name != "HEAD")
+        .map(str::to_string)
+        .collect();
     let pushed = remote_branches.contains(&head);
-    let last = |format: &str| probed(git, &["log", "-1", &format!("--format={format}"), "--end-of-options", branch, "--"]).unwrap_or_default();
-    Ok(StartFacts { remote, repo: found.slug(), head, pushed, remote_branches, subject: last("%s"), body: last("%b"), template: read_template(root) })
+    let last = |format: &str| {
+        probed(git, &["log", "-1", &format!("--format={format}"), "--end-of-options", branch, "--"]).unwrap_or_default()
+    };
+    Ok(StartFacts {
+        remote,
+        repo: found.slug(),
+        head,
+        pushed,
+        remote_branches,
+        subject: last("%s"),
+        body: last("%b"),
+        template: read_template(root),
+    })
 }
 
 /// How many commits `branch` has that `remote/base` lacks; 2 when that cannot be told (the base was never fetched), which is
 /// "more than one" for the title and the description.
 pub fn commits_ahead(git: &Git, remote: &str, base: &str, branch: &str) -> usize {
-    probed(git, &["rev-list", "--count", &format!("{remote}/{base}..{branch}"), "--"]).and_then(|text| text.parse().ok()).unwrap_or(2)
+    probed(git, &["rev-list", "--count", &format!("{remote}/{base}..{branch}"), "--"])
+        .and_then(|text| text.parse().ok())
+        .unwrap_or(2)
 }

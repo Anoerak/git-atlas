@@ -10,8 +10,8 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 
-pub use plan::{Plan, changes_label, plain, repository};
 use plan::{Item, Role, fetched_text};
+pub use plan::{Plan, changes_label, plain, repository};
 
 // How often the age of the last fetch is worded again. It moves in minutes, so a half minute is never more than that late.
 const TICK: Duration = Duration::from_secs(30);
@@ -77,7 +77,8 @@ impl StatusLine {
     pub fn new() -> Self {
         let part = || gtk::Box::builder().spacing(8).build();
         let root = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).css_classes(["status-line"]).build();
-        let inner = Inner { root, lead: part(), core: part(), tail: part(), notes: part(), fetched: RefCell::new(None) };
+        let inner =
+            Inner { root, lead: part(), core: part(), tail: part(), notes: part(), fetched: RefCell::new(None) };
         for piece in [&inner.lead, &inner.core, &inner.tail, &inner.notes] {
             inner.root.append(piece);
         }

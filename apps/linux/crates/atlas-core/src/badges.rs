@@ -54,7 +54,8 @@ pub fn index_badges(data: &RefsData, show_tags: bool, show_stashes: bool) -> Bad
 
 pub fn badges_for(hash: &str, index: &BadgeIndex) -> Vec<RefBadge> {
     let here: &[&RefRecord] = index.refs.get(hash).map_or(&[], Vec::as_slice);
-    let remote_names: HashSet<&str> = here.iter().filter(|r| r.kind == RefKind::Remote).map(|r| r.name.as_str()).collect();
+    let remote_names: HashSet<&str> =
+        here.iter().filter(|r| r.kind == RefKind::Remote).map(|r| r.name.as_str()).collect();
     let mut paired: HashSet<&str> = HashSet::new();
     let mut badges = Vec::new();
 
@@ -89,7 +90,14 @@ mod tests {
     use super::*;
     use crate::read_refs::HeadInfo;
 
-    fn record(name: &str, kind: RefKind, hash: &str, current: bool, upstream: Option<&str>, remote: Option<&str>) -> RefRecord {
+    fn record(
+        name: &str,
+        kind: RefKind,
+        hash: &str,
+        current: bool,
+        upstream: Option<&str>,
+        remote: Option<&str>,
+    ) -> RefRecord {
         RefRecord {
             full_name: String::new(),
             name: name.into(),
@@ -116,7 +124,13 @@ mod tests {
             ],
             remote_names: vec!["origin".into()],
             tags: vec![record("v1", RefKind::Tag, "h1", false, None, None)],
-            stashes: vec![StashRecord { reference: "stash@{0}".into(), hash: "s".into(), base: "h2".into(), message: "WIP".into(), time: 1 }],
+            stashes: vec![StashRecord {
+                reference: "stash@{0}".into(),
+                hash: "s".into(),
+                base: "h2".into(),
+                message: "WIP".into(),
+                time: 1,
+            }],
             head: HeadInfo { name: Some("main".into()), hash: Some("h1".into()) },
         }
     }
@@ -137,7 +151,8 @@ mod tests {
     #[test]
     fn remote_only_branches_and_stashes_keep_their_own_badges_and_tags_can_be_hidden() {
         let data = refs();
-        let kinds: Vec<BadgeKind> = badges_for("h2", &index_badges(&data, false, true)).iter().map(|b| b.kind).collect();
+        let kinds: Vec<BadgeKind> =
+            badges_for("h2", &index_badges(&data, false, true)).iter().map(|b| b.kind).collect();
         assert_eq!(kinds, [BadgeKind::Local, BadgeKind::Remote, BadgeKind::Stash]);
         assert!(badges_for("h1", &index_badges(&data, false, false)).iter().all(|b| b.kind != BadgeKind::Tag));
     }

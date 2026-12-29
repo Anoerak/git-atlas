@@ -38,7 +38,9 @@ pub fn checks_look(checks: ChecksState) -> (Option<&'static str>, &'static str) 
 /// "3/5": the checks that passed out of all of them; empty when GitHub sent no counts.
 pub fn counts_text(pr: &PullRequest) -> String {
     match pr.check_counts {
-        Some(counts) if counts.passed + counts.failed + counts.pending > 0 => format!("{}/{}", counts.passed, counts.passed + counts.failed + counts.pending),
+        Some(counts) if counts.passed + counts.failed + counts.pending > 0 => {
+            format!("{}/{}", counts.passed, counts.passed + counts.failed + counts.pending)
+        }
         _ => String::new(),
     }
 }
@@ -51,7 +53,11 @@ pub fn heading_text(title: &str) -> String {
         "WAITING FOR MY REVIEW" => tr("Waiting for my review"),
         "WAITING ON OTHERS" => tr("Waiting on others"),
         "DRAFTS" => tr("Drafts"),
-        other => match other.strip_prefix("NO UPDATES FOR ").and_then(|rest| rest.strip_suffix("+ DAYS")).and_then(|days| days.parse::<u32>().ok()) {
+        other => match other
+            .strip_prefix("NO UPDATES FOR ")
+            .and_then(|rest| rest.strip_suffix("+ DAYS"))
+            .and_then(|days| days.parse::<u32>().ok())
+        {
             Some(days) => tr_f!("No updates for {days}+ days", days = days),
             None => return other.to_string(),
         },

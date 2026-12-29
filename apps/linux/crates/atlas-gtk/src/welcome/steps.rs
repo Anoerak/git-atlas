@@ -26,13 +26,17 @@ pub fn steps() -> Vec<Step> {
         Step {
             icon: "folder-open-symbolic",
             title: tr("Open a repository"),
-            text: tr("Pick any folder inside a git repository. Open as many as you like in the same window: each is a row under Repositories, and Ctrl+Page Down goes to the next. Git Atlas follows the changes as they happen, so there is nothing to refresh."),
+            text: tr(
+                "Pick any folder inside a git repository. Open as many as you like in the same window: each is a row under Repositories, and Ctrl+Page Down goes to the next. Git Atlas follows the changes as they happen, so there is nothing to refresh.",
+            ),
             action: Some((tr("Open Repository…"), "win.open-repository")),
         },
         Step {
             icon: crate::icons::COMPARE,
             title: tr("Graph, Changes, Compare"),
-            text: tr("Click a commit to see its files, and a file to read its diff in the panel below. Right-click anything, or press Menu, for its menu. Ctrl+3, Ctrl+4 and Ctrl+5 switch between the pages."),
+            text: tr(
+                "Click a commit to see its files, and a file to read its diff in the panel below. Right-click anything, or press Menu, for its menu. Ctrl+3, Ctrl+4 and Ctrl+5 switch between the pages.",
+            ),
             action: Some((tr("Show the Graph"), "win.go-graph")),
         },
         Step {
@@ -47,13 +51,17 @@ pub fn steps() -> Vec<Step> {
         Step {
             icon: "video-display-symbolic",
             title: tr("The widget, the tray and the look"),
-            text: tr("On Omarchy the widget on the bar shows a rebase or merge that stopped, a push, the checks on your pull requests and a review asked of you, and opens a card with your pull requests and inbox. The tray icon says how many things need you. Settings turns each of them off, chooses where the notifications go, and picks the look and the icon of the app."),
+            text: tr(
+                "On Omarchy the widget on the bar shows a rebase or merge that stopped, a push, the checks on your pull requests and a review asked of you, and opens a card with your pull requests and inbox. The tray icon says how many things need you. Settings turns each of them off, chooses where the notifications go, and picks the look and the icon of the app.",
+            ),
             action: Some((tr("Open Settings"), "app.settings")),
         },
         Step {
             icon: "input-keyboard-symbolic",
             title: tr("Keyboard"),
-            text: tr("Ctrl+? lists every shortcut, and so does Settings. A few: Ctrl+1 to Ctrl+6 go to a page, Ctrl+B the sidebar, Ctrl+I the details, Ctrl+M the commit box, Ctrl+Shift+F, L and P fetch, pull and push. Arrow keys move through lists, Return opens, Escape leaves a box."),
+            text: tr(
+                "Ctrl+? lists every shortcut, and so does Settings. A few: Ctrl+1 to Ctrl+6 go to a page, Ctrl+B the sidebar, Ctrl+I the details, Ctrl+M the commit box, Ctrl+Shift+F, L and P fetch, pull and push. Arrow keys move through lists, Return opens, Escape leaves a box.",
+            ),
             action: Some((tr("Show the Shortcuts"), "app.shortcuts")),
         },
     ]
@@ -83,7 +91,9 @@ mod tests {
     #[test]
     fn the_keys_it_names_are_the_ones_of_the_cheat_sheet() {
         let table = crate::shortcuts::table();
-        let keys = |title: &str| table.iter().flat_map(|(_, items)| items.iter()).find(|(name, _)| *name == title).map(|(_, keys)| *keys);
+        let keys = |title: &str| {
+            table.iter().flat_map(|(_, items)| items.iter()).find(|(name, _)| *name == title).map(|(_, keys)| *keys)
+        };
         assert_eq!(keys("Keyboard shortcuts"), Some("<Primary>question"));
         assert_eq!(keys("Pull requests: Needs you"), Some("<Primary>1"));
         assert_eq!(keys("Search the history"), Some("<Primary>6"));
@@ -99,8 +109,13 @@ mod tests {
     #[test]
     fn no_text_has_a_dash_and_the_keyboard_step_points_at_the_cheat_sheet() {
         for step in steps() {
-            assert!(!step.text.contains(['\u{2013}', '\u{2014}']) && !step.title.contains(['\u{2013}', '\u{2014}']), "{}", step.title);
+            assert!(
+                !step.text.contains(['\u{2013}', '\u{2014}']) && !step.title.contains(['\u{2013}', '\u{2014}']),
+                "{}",
+                step.title
+            );
         }
-        assert!(steps().last().is_some_and(|step| step.text.starts_with("Ctrl+? lists every shortcut") && step.action == Some(("Show the Shortcuts".to_string(), "app.shortcuts"))));
+        assert!(steps().last().is_some_and(|step| step.text.starts_with("Ctrl+? lists every shortcut")
+            && step.action == Some(("Show the Shortcuts".to_string(), "app.shortcuts"))));
     }
 }

@@ -6,8 +6,8 @@ use atlas_core::operation::OperationKind;
 use atlas_core::operation_actions::abort_warning;
 use atlas_core::remote_actions::CombineHow;
 
-use crate::window::Ui;
 use crate::i18n::{tr, tr_f};
+use crate::window::Ui;
 
 const CANCEL: &str = "cancel";
 
@@ -43,7 +43,14 @@ pub async fn combine(ui: &Ui, branch: &str) -> Option<CombineHow> {
 
 /// Which remote a branch with no upstream goes to; None when the user cancels.
 pub async fn remote(ui: &Ui, branch: &str, remotes: &[String]) -> Option<String> {
-    choose_remote(ui, &tr_f!("Publish {branch}?", branch = branch), &tr("Which remote should it go to? It becomes the upstream of the branch."), &tr("Publish"), remotes).await
+    choose_remote(
+        ui,
+        &tr_f!("Publish {branch}?", branch = branch),
+        &tr("Which remote should it go to? It becomes the upstream of the branch."),
+        &tr("Publish"),
+        remotes,
+    )
+    .await
 }
 
 /// One of the remotes, picked from a list with `verb` on the button; None when the user cancels.
@@ -62,7 +69,9 @@ pub async fn choose_remote(ui: &Ui, heading: &str, body: &str, verb: &str, remot
 pub async fn force(ui: &Ui, branch: &str) -> bool {
     let dialog = alert(
         &tr_f!("Force push {branch}?", branch = branch),
-        &tr("The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch."),
+        &tr(
+            "The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch.",
+        ),
     );
     dialog.add_response("force", &tr("Force push"));
     dialog.set_response_appearance("force", adw::ResponseAppearance::Destructive);
@@ -85,8 +94,19 @@ pub fn failed(ui: &Ui, title: &str, message: &str, output: Option<&str>) {
     dialog.set_close_response("close");
     dialog.set_default_response(Some("close"));
     if let Some(output) = output.filter(|text| !text.trim().is_empty()) {
-        let text = gtk::Label::builder().label(output.trim_end()).selectable(true).xalign(0.0).wrap(true).css_classes(["monospace"]).build();
-        let scroll = gtk::ScrolledWindow::builder().child(&text).min_content_height(80).max_content_height(240).propagate_natural_height(true).build();
+        let text = gtk::Label::builder()
+            .label(output.trim_end())
+            .selectable(true)
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["monospace"])
+            .build();
+        let scroll = gtk::ScrolledWindow::builder()
+            .child(&text)
+            .min_content_height(80)
+            .max_content_height(240)
+            .propagate_natural_height(true)
+            .build();
         dialog.set_extra_child(Some(&scroll));
     }
     dialog.present(Some(&ui.window));

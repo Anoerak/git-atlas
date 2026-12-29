@@ -26,19 +26,38 @@ pub(super) fn start(live: &Rc<Live>, branch: Option<String>) {
         let Some(link) = github::session().link() else {
             return live.ui.toast(&tr_f!("Sign in to {service} first.", service = service));
         };
-        let (root, cancel, name, host) = (live.root.clone(), live.cancel.clone(), branch.clone(), link.host().to_string());
-        let facts = match gio::spawn_blocking(move || read_start_facts(&Git::new(&root).with_cancel(cancel), &root, &name, &host)).await {
+        let (root, cancel, name, host) =
+            (live.root.clone(), live.cancel.clone(), branch.clone(), link.host().to_string());
+        let facts = match gio::spawn_blocking(move || {
+            read_start_facts(&Git::new(&root).with_cancel(cancel), &root, &name, &host)
+        })
+        .await
+        {
             Ok(Ok(facts)) => facts,
             Ok(Err(text)) => return live.ui.toast(&text),
             Err(_) => return live.ui.toast(&tr("Reading the branch stopped unexpectedly.")),
         };
         if !facts.pushed {
-            return live.ui.toast(&tr_f!("{branch} is not on {remote} yet. Push it first, then open the pull request.", branch = branch, remote = facts.remote));
+            return live.ui.toast(&tr_f!(
+                "{branch} is not on {remote} yet. Push it first, then open the pull request.",
+                branch = branch,
+                remote = facts.remote
+            ));
         }
         let repo = facts.repo.clone();
-        let offered = match gio::spawn_blocking(move || link.client().and_then(|client| fetch_repo_choices(&client, &repo))).await {
+        let offered = match gio::spawn_blocking(move || {
+            link.client().and_then(|client| fetch_repo_choices(&client, &repo))
+        })
+        .await
+        {
             Ok(Ok(Some(choices))) => choices,
-            Ok(Ok(None)) => return live.ui.toast(&tr_f!("{service} did not answer for {repo}.", service = service, repo = facts.repo)),
+            Ok(Ok(None)) => {
+                return live.ui.toast(&tr_f!(
+                    "{service} did not answer for {repo}.",
+                    service = service,
+                    repo = facts.repo
+                ));
+            }
             Ok(Err(GitHubError::Rejected)) => {
                 github::session().reject();
                 return live.ui.toast(&GitHubError::Rejected.message());
@@ -48,10 +67,16 @@ pub(super) fn start(live: &Rc<Live>, branch: Option<String>) {
         };
         let bases = base_choices(&offered.default_branch, &facts.remote_branches, &facts.head);
         let Some(first) = bases.first().cloned() else {
-            return live.ui.toast(&tr_f!("{remote} has no other branch to open a pull request into.", remote = facts.remote));
+            return live
+                .ui
+                .toast(&tr_f!("{remote} has no other branch to open a pull request into.", remote = facts.remote));
         };
-        let (root, cancel, remote, name) = (live.root.clone(), live.cancel.clone(), facts.remote.clone(), branch.clone());
-        let ahead = gio::spawn_blocking(move || commits_ahead(&Git::new(root).with_cancel(cancel), &remote, &first, &name)).await.unwrap_or(2);
+        let (root, cancel, remote, name) =
+            (live.root.clone(), live.cancel.clone(), facts.remote.clone(), branch.clone());
+        let ahead =
+            gio::spawn_blocking(move || commits_ahead(&Git::new(root).with_cancel(cancel), &remote, &first, &name))
+                .await
+                .unwrap_or(2);
         if !live.cancel.is_cancelled() {
             open(&live, Setup { branch, facts, choices: offered, bases, ahead });
         }

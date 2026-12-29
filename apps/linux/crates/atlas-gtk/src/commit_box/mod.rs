@@ -50,10 +50,28 @@ struct Inner {
 }
 
 fn field() -> (gtk::Overlay, gtk::TextView, gtk::Label) {
-    let view = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).top_margin(6).bottom_margin(6).left_margin(8).right_margin(8).build();
-    let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).min_content_height(54).max_content_height(54).child(&view).build();
+    let view = gtk::TextView::builder()
+        .wrap_mode(gtk::WrapMode::WordChar)
+        .accepts_tab(false)
+        .top_margin(6)
+        .bottom_margin(6)
+        .left_margin(8)
+        .right_margin(8)
+        .build();
+    let scroller = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .min_content_height(54)
+        .max_content_height(54)
+        .child(&view)
+        .build();
     scroller.add_css_class("commit-message");
-    let placeholder = gtk::Label::builder().label(tr("Message (Ctrl+Enter to commit)")).halign(gtk::Align::Start).valign(gtk::Align::Start).margin_start(8).margin_top(6).build();
+    let placeholder = gtk::Label::builder()
+        .label(tr("Message (Ctrl+Enter to commit)"))
+        .halign(gtk::Align::Start)
+        .valign(gtk::Align::Start)
+        .margin_start(8)
+        .margin_top(6)
+        .build();
     placeholder.add_css_class("commit-placeholder");
     placeholder.set_can_target(false);
     let overlay = gtk::Overlay::builder().child(&scroller).build();
@@ -66,7 +84,12 @@ impl CommitBox {
         let (overlay, view, placeholder) = field();
         let context = gtk::Label::builder().xalign(0.0).css_classes(["commit-context"]).build();
         let amend = gtk::CheckButton::builder().label(tr("Amend previous commit")).build();
-        let left = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).hexpand(true).valign(gtk::Align::Center).build();
+        let left = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(4)
+            .hexpand(true)
+            .valign(gtk::Align::Center)
+            .build();
         left.append(&context);
         left.append(&amend);
         let spinner = gtk::Spinner::builder().spinning(true).build();
@@ -74,8 +97,15 @@ impl CommitBox {
         let running = gtk::Box::builder().spacing(6).valign(gtk::Align::Center).visible(false).build();
         running.append(&spinner);
         running.append(&running_label);
-        let submit = gtk::Button::builder().label(tr("Commit")).valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
-        let write = gtk::Button::builder().child(&adw::ButtonContent::builder().label(tr("Write")).icon_name("document-edit-symbolic").build()).valign(gtk::Align::Center).build();
+        let submit = gtk::Button::builder()
+            .label(tr("Commit"))
+            .valign(gtk::Align::Center)
+            .css_classes(["suggested-action"])
+            .build();
+        let write = gtk::Button::builder()
+            .child(&adw::ButtonContent::builder().label(tr("Write")).icon_name("document-edit-symbolic").build())
+            .valign(gtk::Align::Center)
+            .build();
         let footer = gtk::Box::builder().spacing(12).build();
         footer.append(&left);
         footer.append(&running);
@@ -89,10 +119,22 @@ impl CommitBox {
         let form = gtk::Stack::builder().hhomogeneous(true).vhomogeneous(false).build();
         form.add_named(&message, Some("message"));
         form.add_named(operation.widget(), Some("operation"));
-        let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).margin_top(10).margin_bottom(10).margin_start(12).margin_end(12).build();
+        let content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(10)
+            .margin_top(10)
+            .margin_bottom(10)
+            .margin_start(12)
+            .margin_end(12)
+            .build();
         content.append(&form);
         content.append(failure.widget());
-        let clamp = adw::Clamp::builder().unit(adw::LengthUnit::Px).maximum_size(MAX_WIDTH).tightening_threshold(MAX_WIDTH).child(&content).build();
+        let clamp = adw::Clamp::builder()
+            .unit(adw::LengthUnit::Px)
+            .maximum_size(MAX_WIDTH)
+            .tightening_threshold(MAX_WIDTH)
+            .child(&content)
+            .build();
         let widget = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         widget.add_css_class("commit-box");
         widget.append(&clamp);
@@ -235,9 +277,14 @@ impl CommitBox {
     pub fn set_status(&self, status: &ParsedStatus) {
         let inner = &self.0;
         inner.staged.set(status.staged.len());
-        inner.context.set_label(&tr_f!("Committing to {branch}", branch = status.branch.clone().unwrap_or_else(|| tr("a detached HEAD"))));
+        inner.context.set_label(&tr_f!(
+            "Committing to {branch}",
+            branch = status.branch.clone().unwrap_or_else(|| tr("a detached HEAD"))
+        ));
         match &status.head_hash {
-            Some(head) => inner.amend.set_label(Some(&tr_f!("Amend previous commit ({hash})", hash = short_hash(head)))),
+            Some(head) => {
+                inner.amend.set_label(Some(&tr_f!("Amend previous commit ({hash})", hash = short_hash(head))))
+            }
             None => self.set_amend_quietly(false),
         }
         inner.amend.set_visible(status.head_hash.is_some());

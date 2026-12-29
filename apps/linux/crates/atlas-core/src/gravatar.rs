@@ -45,7 +45,10 @@ mod tests {
 
     #[test]
     fn the_address_carries_the_hash_the_size_and_the_404_default() {
-        assert_eq!(gravatar_url(HASH, 54, GRAVATAR_BASE).as_deref(), Some(&*format!("https://gravatar.com/avatar/{HASH}?s=54&d=404")));
+        assert_eq!(
+            gravatar_url(HASH, 54, GRAVATAR_BASE).as_deref(),
+            Some(&*format!("https://gravatar.com/avatar/{HASH}?s=54&d=404"))
+        );
     }
 
     #[test]

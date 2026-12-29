@@ -2,7 +2,11 @@ mod support;
 
 use atlas_core::ActionError;
 use atlas_core::operation::{OperationKind, read_operation};
-use atlas_core::ref_actions::{CheckoutKind, RefAction, ResetMode, branch_name_error, checkout, create_branch, create_tag, cherry_pick, delete_branch, delete_remote_branch, delete_remote_question, delete_tag, merge, push_tag, rename_branch, rename_note, reset, revert, tag_name_error, unmerged_commits};
+use atlas_core::ref_actions::{
+    CheckoutKind, RefAction, ResetMode, branch_name_error, checkout, cherry_pick, create_branch, create_tag,
+    delete_branch, delete_remote_branch, delete_remote_question, delete_tag, merge, push_tag, rename_branch,
+    rename_note, reset, revert, tag_name_error, unmerged_commits,
+};
 use atlas_core::remote_url::remote_commit_page;
 use support::Repo;
 
@@ -206,7 +210,9 @@ fn a_revert_adds_a_commit_that_undoes_one_and_a_conflict_stops_it() {
 
 #[test]
 fn reset_moves_the_branch_and_each_mode_keeps_what_it_says() {
-    for (mode, index_keeps, file_keeps) in [(ResetMode::Soft, true, true), (ResetMode::Mixed, false, true), (ResetMode::Hard, false, false)] {
+    for (mode, index_keeps, file_keeps) in
+        [(ResetMode::Soft, true, true), (ResetMode::Mixed, false, true), (ResetMode::Hard, false, false)]
+    {
         let repo = forked();
         let before = repo.sh(&["rev-parse", "main~1"]).trim().to_string();
         reset(&repo.git(), &before, mode).unwrap();
@@ -232,11 +238,28 @@ fn a_menu_action_runs_through_the_enum_and_names_what_it_does() {
     for action in &actions {
         action.run(&git).unwrap_or_else(|error| panic!("{action:?}: {error}"));
     }
-    assert_eq!(actions.iter().map(RefAction::label).collect::<Vec<_>>(), ["Creating the branch", "Checking out", "Creating the tag", "Merging", "Deleting the tag", "Deleting the branch"]);
+    assert_eq!(
+        actions.iter().map(RefAction::label).collect::<Vec<_>>(),
+        [
+            "Creating the branch",
+            "Checking out",
+            "Creating the tag",
+            "Merging",
+            "Deleting the tag",
+            "Deleting the branch"
+        ]
+    );
     assert_eq!(RefAction::Merge { target: "x".into() }.noun(), "Merge");
     assert_eq!(RefAction::DeleteBranch { name: "x".into() }.noun(), "Branch deletion");
     let tail = RefAction::Reset { hash: "HEAD~1".into(), mode: ResetMode::Soft };
-    assert_eq!((RefAction::CherryPick { hash: "h".into(), is_merge: false }.label(), RefAction::Revert { hash: "h".into(), is_merge: false }.label(), tail.label()), ("Cherry-picking", "Reverting", "Resetting"));
+    assert_eq!(
+        (
+            RefAction::CherryPick { hash: "h".into(), is_merge: false }.label(),
+            RefAction::Revert { hash: "h".into(), is_merge: false }.label(),
+            tail.label()
+        ),
+        ("Cherry-picking", "Reverting", "Resetting")
+    );
 }
 
 #[test]
@@ -248,7 +271,10 @@ fn the_page_of_a_commit_comes_from_origin_or_the_first_remote() {
     repo.sh(&["remote", "add", "origin", "https://gitlab.com/g/s/p.git"]);
     assert_eq!(remote_commit_page(&repo.git(), "abc").unwrap(), "https://gitlab.com/g/s/p/-/commit/abc");
     repo.sh(&["remote", "set-url", "origin", "/srv/git/p.git"]);
-    assert_eq!(refused(remote_commit_page(&repo.git(), "abc")), "Cannot build a web address from the URL of remote origin.");
+    assert_eq!(
+        refused(remote_commit_page(&repo.git(), "abc")),
+        "Cannot build a web address from the URL of remote origin."
+    );
 }
 
 /// main pushed to a bare remote called origin, as the remote tests have it.
@@ -274,7 +300,11 @@ fn a_branch_is_renamed_even_when_it_is_checked_out_and_a_taken_or_bad_name_is_re
     assert!(git.probe(&["rev-parse", "-q", "--verify", "refs/heads/feature/topic"]).is_some());
     let was = head(&repo);
     rename_branch(&git, "main", "trunk").unwrap();
-    assert_eq!((branch(&repo).as_str(), head(&repo)), ("trunk", was), "the branch checked out keeps its commits and stays checked out");
+    assert_eq!(
+        (branch(&repo).as_str(), head(&repo)),
+        ("trunk", was),
+        "the branch checked out keeps its commits and stays checked out"
+    );
     assert_eq!(refused(rename_branch(&git, "trunk", "feature/topic")), "A branch named feature/topic exists already.");
     assert_eq!(refused(rename_branch(&git, "trunk", "bad name")), "\"bad name\" is not a valid branch name.");
     assert_eq!(refused(rename_branch(&git, "trunk", "  ")), "Enter a name.");
@@ -288,7 +318,10 @@ fn a_branch_is_renamed_even_when_it_is_checked_out_and_a_taken_or_bad_name_is_re
 fn renaming_a_branch_that_follows_a_remote_says_the_remote_keeps_its_name() {
     let repo = with_origin();
     let git = repo.git();
-    assert_eq!(rename_note(&git, "main").unwrap(), "main follows origin/main. Only the local name changes: the branch keeps its name on the remote.");
+    assert_eq!(
+        rename_note(&git, "main").unwrap(),
+        "main follows origin/main. Only the local name changes: the branch keeps its name on the remote."
+    );
     rename_branch(&git, "main", "trunk").unwrap();
     assert!(!on_origin(&repo, "refs/heads/main").is_empty(), "the remote still has main");
     assert_eq!(on_origin(&repo, "refs/heads/trunk"), "");
@@ -308,9 +341,16 @@ fn a_remote_branch_is_deleted_on_the_remote_with_or_without_the_remotes_name_in_
     delete_remote_branch(&git, "origin", "extra").unwrap();
     assert_eq!(on_origin(&repo, "refs/heads/extra"), "");
     assert!(!on_origin(&repo, "refs/heads/main").is_empty(), "the others stay");
-    delete_remote_branch(&git, "origin", "origin/topic").expect("git itself takes a branch that is gone already as done");
-    assert!(matches!(delete_remote_branch(&git, "nowhere", "topic"), Err(ActionError::Git(_))), "a remote that does not exist is an error");
-    assert_eq!(delete_remote_question("origin", "origin/topic"), ("Delete topic from origin?".to_string(), "This removes the branch on the remote for everyone.".to_string()));
+    delete_remote_branch(&git, "origin", "origin/topic")
+        .expect("git itself takes a branch that is gone already as done");
+    assert!(
+        matches!(delete_remote_branch(&git, "nowhere", "topic"), Err(ActionError::Git(_))),
+        "a remote that does not exist is an error"
+    );
+    assert_eq!(
+        delete_remote_question("origin", "origin/topic"),
+        ("Delete topic from origin?".to_string(), "This removes the branch on the remote for everyone.".to_string())
+    );
     assert_eq!(delete_remote_question("origin", "topic").0, "Delete topic from origin?");
     assert_eq!(delete_remote_question("up/stream", "up/stream/a/b").0, "Delete a/b from up/stream?");
 }
@@ -347,7 +387,10 @@ fn the_new_menu_actions_run_through_the_enum_and_say_what_they_did() {
     for action in [&push, &delete, &rename] {
         action.run(&git).unwrap_or_else(|error| panic!("{action:?}: {error}"));
     }
-    assert_eq!((push.label(), delete.label(), rename.label()), ("Pushing the tag", "Deleting the remote branch", "Renaming the branch"));
+    assert_eq!(
+        (push.label(), delete.label(), rename.label()),
+        ("Pushing the tag", "Deleting the remote branch", "Renaming the branch")
+    );
     assert_eq!((push.noun(), delete.noun(), rename.noun()), ("Tag push", "Remote branch deletion", "Branch rename"));
     assert_eq!(push.done_note().as_deref(), Some("Pushed the tag r1 to origin."));
     assert_eq!(delete.done_note().as_deref(), Some("Deleted topic from origin."));

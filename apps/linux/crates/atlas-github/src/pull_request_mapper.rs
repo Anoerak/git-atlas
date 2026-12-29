@@ -38,7 +38,8 @@ fn count_checks(contexts: &Value) -> Option<CheckCounts> {
         return None;
     }
     let mut counts = CheckCounts::default();
-    for entry in contexts["checkRunCountsByState"].items().iter().chain(contexts["statusContextCountsByState"].items()) {
+    for entry in contexts["checkRunCountsByState"].items().iter().chain(contexts["statusContextCountsByState"].items())
+    {
         let state = entry["state"].text().unwrap_or("");
         let count = entry["count"].int().unwrap_or(0);
         if PASSED.contains(&state) {
@@ -75,7 +76,11 @@ pub fn map_search_node(node: &Value) -> Option<PullRequest> {
         author_is_bot: author["__typename"].text() == Some("Bot"),
         branch: node["headRefName"].text().unwrap_or("").to_string(),
         is_cross_repository: node["isCrossRepository"].flag() == Some(true),
-        labels: node["labels"]["nodes"].items().iter().filter_map(|label| label["name"].text().map(str::to_string)).collect(),
+        labels: node["labels"]["nodes"]
+            .items()
+            .iter()
+            .filter_map(|label| label["name"].text().map(str::to_string))
+            .collect(),
         mergeable: mergeable_state(node["mergeable"].text().unwrap_or("")),
         checks: checks_state(rollup["state"].text().unwrap_or("")),
         check_counts: count_checks(&rollup["contexts"]),
@@ -101,9 +106,17 @@ mod tests {
     #[test]
     fn a_bare_node_gets_the_defaults() {
         let pr = map_search_node(&node()).unwrap();
-        assert_eq!((pr.author.as_str(), pr.branch.as_str(), pr.created_at.as_str()), ("ghost", "", "2026-12-15T10:00:00Z"));
-        assert_eq!((pr.mergeable, pr.checks, pr.review), (MergeableState::Unknown, ChecksState::None, ReviewState::None));
-        assert!(pr.check_counts.is_none() && pr.author_avatar.is_none() && !pr.is_draft && !pr.has_pending_review_requests);
+        assert_eq!(
+            (pr.author.as_str(), pr.branch.as_str(), pr.created_at.as_str()),
+            ("ghost", "", "2026-12-15T10:00:00Z")
+        );
+        assert_eq!(
+            (pr.mergeable, pr.checks, pr.review),
+            (MergeableState::Unknown, ChecksState::None, ReviewState::None)
+        );
+        assert!(
+            pr.check_counts.is_none() && pr.author_avatar.is_none() && !pr.is_draft && !pr.has_pending_review_requests
+        );
     }
 
     #[test]
@@ -142,8 +155,14 @@ mod tests {
         full["labels"] = json!({"nodes": [{"name": "api"}, {"nope": 1}, {"name": "ci"}]});
         full["reviewRequests"] = json!({"totalCount": 2});
         let pr = map_search_node(&full).unwrap();
-        assert_eq!((pr.review, pr.mergeable, pr.is_draft, pr.author_is_bot), (ReviewState::ChangesRequested, MergeableState::Conflicting, true, true));
-        assert_eq!((pr.author.as_str(), pr.author_avatar.as_deref(), pr.has_pending_review_requests), ("dependabot", Some("https://x/a.png"), true));
+        assert_eq!(
+            (pr.review, pr.mergeable, pr.is_draft, pr.author_is_bot),
+            (ReviewState::ChangesRequested, MergeableState::Conflicting, true, true)
+        );
+        assert_eq!(
+            (pr.author.as_str(), pr.author_avatar.as_deref(), pr.has_pending_review_requests),
+            ("dependabot", Some("https://x/a.png"), true)
+        );
         assert_eq!(pr.labels, ["api", "ci"]);
     }
 }

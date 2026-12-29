@@ -33,8 +33,11 @@ fn read(path: &Path) -> String {
 }
 
 fn onto_label(git: &Git, hash: &str) -> String {
-    let names = git.probe(&["for-each-ref", "--points-at", hash, "--format=%(refname:short)", "refs/heads", "refs/remotes"]);
-    names.and_then(|text| text.lines().find(|line| !line.is_empty()).map(String::from)).unwrap_or_else(|| short_hash(hash).to_string())
+    let names =
+        git.probe(&["for-each-ref", "--points-at", hash, "--format=%(refname:short)", "refs/heads", "refs/remotes"]);
+    names
+        .and_then(|text| text.lines().find(|line| !line.is_empty()).map(String::from))
+        .unwrap_or_else(|| short_hash(hash).to_string())
 }
 
 /// Where a rebase that stopped stands, from the files git keeps in the repository while it runs.

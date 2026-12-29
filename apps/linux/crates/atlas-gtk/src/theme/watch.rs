@@ -27,7 +27,8 @@ pub fn read(current: &Path) -> Option<Palette> {
 
 /// Calls `changed` once after a burst of writes to the generation file. The monitor must be kept alive.
 pub fn watch(current: &Path, changed: impl Fn() + 'static) -> Option<gio::FileMonitor> {
-    let monitor = gio::File::for_path(current).monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE).ok()?;
+    let monitor =
+        gio::File::for_path(current).monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE).ok()?;
     let pending: Rc<RefCell<Option<glib::SourceId>>> = Rc::default();
     let changed = Rc::new(changed);
     monitor.connect_changed(move |_, file, _, _| {

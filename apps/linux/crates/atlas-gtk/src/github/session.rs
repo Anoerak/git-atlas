@@ -14,8 +14,8 @@ use gtk::{gio, glib};
 
 use super::secret::SecretStore;
 use super::transport::SoupTransport;
-use crate::settings;
 use crate::i18n::{tr, tr_f};
+use crate::settings;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum State {
@@ -96,7 +96,9 @@ impl Link {
 }
 
 fn client_maker(base: Option<String>) -> impl Fn(&str, String) -> Client + Send + 'static {
-    move |host, token| Client::new(Endpoints::new(host, base.as_deref()), Box::new(SoupTransport), move || Some(token.clone()))
+    move |host, token| {
+        Client::new(Endpoints::new(host, base.as_deref()), Box::new(SoupTransport), move || Some(token.clone()))
+    }
 }
 
 impl Session {
@@ -166,7 +168,8 @@ impl Session {
         self.set(State::Checking);
         let (store, base, this) = (self.0.store.clone(), self.0.base.clone(), self.clone());
         glib::spawn_future_local(async move {
-            let done = gio::spawn_blocking(move || account::sign_in(&*store, &client_maker(base), &host_text, &token)).await;
+            let done =
+                gio::spawn_blocking(move || account::sign_in(&*store, &client_maker(base), &host_text, &token)).await;
             match done {
                 Ok(Ok(account)) => {
                     let settings = settings::shared();
@@ -185,7 +188,9 @@ impl Session {
     /// The way to GitHub of the account that is signed in now.
     pub fn link(&self) -> Option<Link> {
         match self.state() {
-            State::SignedIn(account) => Some(Link { store: self.0.store.clone(), base: self.0.base.clone(), host: account.host }),
+            State::SignedIn(account) => {
+                Some(Link { store: self.0.store.clone(), base: self.0.base.clone(), host: account.host })
+            }
             _ => None,
         }
     }
@@ -207,13 +212,16 @@ impl Session {
 
     /// The token needs authorising for an organisation: GitHub said so when it was checked, or a read was refused.
     pub fn needs_sso(&self) -> bool {
-        self.0.saml.get() != 0 || matches!(&*self.0.state.borrow(), State::SignedIn(account) if account.info.sso_required)
+        self.0.saml.get() != 0
+            || matches!(&*self.0.state.borrow(), State::SignedIn(account) if account.info.sso_required)
     }
 
     /// Where to authorise the token: the link GitHub gave, else the page of the host's tokens.
     pub fn sso_url(&self) -> Option<String> {
         match &*self.0.state.borrow() {
-            State::SignedIn(account) => Some(account.info.sso_url.clone().unwrap_or_else(|| Endpoints::new(&account.host, None).tokens_page())),
+            State::SignedIn(account) => {
+                Some(account.info.sso_url.clone().unwrap_or_else(|| Endpoints::new(&account.host, None).tokens_page()))
+            }
             _ => None,
         }
     }
@@ -241,32 +249,42 @@ impl Session {
         }
         let client_id = settings::shared().github_client_id();
         if client_id.is_empty() {
-            return self.set(State::SignedOut(Some(tr("Enter an OAuth app client ID in Settings to sign in with the browser."))));
+            return self.set(State::SignedOut(Some(tr(
+                "Enter an OAuth app client ID in Settings to sign in with the browser.",
+            ))));
         }
         let host = account::host_or_default(&host_text);
         let (id, cancel) = (self.0.device_ids.get() + 1, CancelToken::new());
         self.0.device_ids.set(id);
         self.0.device.replace(Some(Running { id, cancel: cancel.clone(), code: None }));
         self.set(self.state());
-        let (base, this, scope) = (self.0.base.clone(), self.clone(), scope(crate::settings::shared().github_projects()));
+        let (base, this, scope) =
+            (self.0.base.clone(), self.clone(), scope(crate::settings::shared().github_projects()));
         glib::spawn_future_local(async move {
             let asked = gio::spawn_blocking({
                 let (host, client_id, base, cancel) = (host.clone(), client_id.clone(), base.clone(), cancel.clone());
                 move || {
                     let endpoints = Endpoints::new(&host, base.as_deref());
-                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }.start(&scope, &cancel)
+                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }
+                        .start(&scope, &cancel)
                 }
             })
             .await;
             let code = match asked {
                 Ok(Ok(code)) => code,
                 Ok(Err(error)) => return this.device_ended(id, Some(error)),
-                Err(_) => return this.device_ended(id, Some(DeviceFlowError::Failed(tr("Signing in with the browser failed unexpectedly.")))),
+                Err(_) => {
+                    return this.device_ended(
+                        id,
+                        Some(DeviceFlowError::Failed(tr("Signing in with the browser failed unexpectedly."))),
+                    );
+                }
             };
             if cancel.is_cancelled() {
                 return this.device_ended(id, None);
             }
-            let shown = Code { user_code: code.user_code.clone(), url: code.verification_url.clone(), host: host.clone() };
+            let shown =
+                Code { user_code: code.user_code.clone(), url: code.verification_url.clone(), host: host.clone() };
             this.0.device.replace(Some(Running { id, cancel: cancel.clone(), code: Some(shown) }));
             this.set(this.state());
             // A stand-in server has no browser page to show.
@@ -277,7 +295,11 @@ impl Session {
                 let (host, client_id, base, cancel) = (host.clone(), client_id.clone(), base.clone(), cancel.clone());
                 move || {
                     let endpoints = Endpoints::new(&host, base.as_deref());
-                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }.token(&code, &cancel, sleep_until_cancelled)
+                    DeviceFlow { endpoints: &endpoints, client_id: &client_id, transport: &SoupTransport }.token(
+                        &code,
+                        &cancel,
+                        sleep_until_cancelled,
+                    )
                 }
             })
             .await;
@@ -288,7 +310,10 @@ impl Session {
                 }
                 Ok(Ok(_)) => {}
                 Ok(Err(error)) => this.device_ended(id, Some(error)),
-                Err(_) => this.device_ended(id, Some(DeviceFlowError::Failed(tr("Signing in with the browser failed unexpectedly.")))),
+                Err(_) => this.device_ended(
+                    id,
+                    Some(DeviceFlowError::Failed(tr("Signing in with the browser failed unexpectedly."))),
+                ),
             }
         });
     }
@@ -311,7 +336,10 @@ impl Session {
 
     /// The service refused the token: it is useless, so it is dropped and the dialog says why.
     pub fn reject(&self) {
-        self.leave(Some(tr_f!("{service} rejected the token. Create a new one and sign in again.", service = atlas_github::hosts::service())));
+        self.leave(Some(tr_f!(
+            "{service} rejected the token. Create a new one and sign in again.",
+            service = atlas_github::hosts::service()
+        )));
     }
 
     fn leave(&self, reason: Option<String>) {
@@ -322,7 +350,9 @@ impl Session {
             let done = gio::spawn_blocking(move || account::sign_out(&*store, &account.host)).await;
             this.set(State::SignedOut(match done {
                 Ok(Ok(())) => reason,
-                Ok(Err(error)) => Some(tr_f!("Signed out, but the Secret Service could not remove the token: {error}", error = error)),
+                Ok(Err(error)) => {
+                    Some(tr_f!("Signed out, but the Secret Service could not remove the token: {error}", error = error))
+                }
                 Err(_) => Some(tr("Signing out failed unexpectedly.")),
             }));
         });
@@ -336,7 +366,11 @@ thread_local! {
 // A debug build can be pointed at a local stand-in server. The release build never reads the variable, and a stand-in keeps its
 // token under another name, so that it never meets a real one.
 fn standard() -> Session {
-    let base = if cfg!(debug_assertions) { std::env::var("GIT_ATLAS_GITHUB_BASE").ok().filter(|text| !text.is_empty()) } else { None };
+    let base = if cfg!(debug_assertions) {
+        std::env::var("GIT_ATLAS_GITHUB_BASE").ok().filter(|text| !text.is_empty())
+    } else {
+        None
+    };
     let service = if base.is_some() { "git-atlas-stand-in" } else { "git-atlas" };
     Session::new(Arc::new(SecretStore::new(service)), base)
 }

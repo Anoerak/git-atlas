@@ -1,9 +1,9 @@
 //! The frame of the dialogs that change a pull request: Cancel and the verb in the title bar, the fields of the caller, and a line
 //! for what GitHub refused. The dialog stays open while the change is on its way and when it fails, so that what was typed is not lost.
 
+use crate::i18n::tr;
 use adw::prelude::*;
 use gtk::glib;
-use crate::i18n::tr;
 
 #[derive(Clone)]
 pub struct Form {
@@ -17,20 +17,41 @@ pub struct Form {
 
 impl Form {
     pub fn new(title: &str, verb: &str, destructive: bool, width: i32) -> Self {
-        let go = gtk::Button::builder().label(tr(verb)).css_classes([if destructive { "destructive-action" } else { "suggested-action" }]).build();
+        let go = gtk::Button::builder()
+            .label(tr(verb))
+            .css_classes([if destructive { "destructive-action" } else { "suggested-action" }])
+            .build();
         let cancel = gtk::Button::with_label(&tr("Cancel"));
         let header = adw::HeaderBar::builder().show_end_title_buttons(false).show_start_title_buttons(false).build();
         header.pack_start(&cancel);
         header.pack_end(&go);
-        let error = gtk::Label::builder().xalign(0.0).wrap(true).selectable(true).visible(false).css_classes(["tone-failing", "convo-error"]).build();
-        let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).margin_top(12).margin_bottom(12).margin_start(14).margin_end(14).build();
+        let error = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .selectable(true)
+            .visible(false)
+            .css_classes(["tone-failing", "convo-error"])
+            .build();
+        let body = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(8)
+            .margin_top(12)
+            .margin_bottom(12)
+            .margin_start(14)
+            .margin_end(14)
+            .build();
         let fields = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).vexpand(true).build();
         body.append(&fields);
         body.append(&error);
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         view.set_content(Some(&body));
-        let dialog = adw::Dialog::builder().title(tr(title)).content_width(width).follows_content_size(false).child(&view).build();
+        let dialog = adw::Dialog::builder()
+            .title(tr(title))
+            .content_width(width)
+            .follows_content_size(false)
+            .child(&view)
+            .build();
         let closing = dialog.clone();
         cancel.connect_clicked(move |_| {
             closing.close();
@@ -128,9 +149,23 @@ fn first_field(widget: &gtk::Widget) -> Option<gtk::Widget> {
 }
 
 pub fn text_area(initial: &str, height: i32, monospace: bool) -> (gtk::ScrolledWindow, gtk::TextBuffer) {
-    let view = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).top_margin(6).bottom_margin(6).left_margin(8).right_margin(8).monospace(monospace).build();
+    let view = gtk::TextView::builder()
+        .wrap_mode(gtk::WrapMode::WordChar)
+        .accepts_tab(false)
+        .top_margin(6)
+        .bottom_margin(6)
+        .left_margin(8)
+        .right_margin(8)
+        .monospace(monospace)
+        .build();
     view.buffer().set_text(initial);
-    let scroll = gtk::ScrolledWindow::builder().child(&view).min_content_height(height).hexpand(true).vexpand(true).has_frame(true).build();
+    let scroll = gtk::ScrolledWindow::builder()
+        .child(&view)
+        .min_content_height(height)
+        .hexpand(true)
+        .vexpand(true)
+        .has_frame(true)
+        .build();
     (scroll.clone(), view.buffer())
 }
 

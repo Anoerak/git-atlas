@@ -1,9 +1,9 @@
 //! Port of the reflog reading of GitAtlasKit (parse-reflog.swift, reflog-models.swift, read-reflog.swift): where HEAD has been, newest
 //! first, and which entry of it can be put back. Checked against the extension's own code by tests/reflog_parity.rs.
 
-use crate::text::n_;
 use crate::git::Git;
 use crate::refs::FIELD;
+use crate::text::n_;
 
 pub const REFLOG_FORMAT: &str = "--format=%H%x1f%gd%x1f%gs";
 pub const REFLOG_LIMIT: usize = 200;
@@ -154,7 +154,11 @@ pub fn is_full_hash(name: &str) -> bool {
 
 fn selector_time(selector: &str) -> i64 {
     let Some(at) = selector.rfind("@{") else { return 0 };
-    selector[at + 2..].strip_suffix('}').filter(|digits| !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())).and_then(|digits| digits.parse().ok()).unwrap_or(0)
+    selector[at + 2..]
+        .strip_suffix('}')
+        .filter(|digits| !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit()))
+        .and_then(|digits| digits.parse().ok())
+        .unwrap_or(0)
 }
 
 struct Raw {
@@ -167,7 +171,11 @@ fn parse_reflog(text: &str) -> Vec<Raw> {
     text.split('\n')
         .filter_map(|line| {
             let parts: Vec<&str> = line.split(FIELD).collect();
-            (parts.len() >= 3 && !parts[0].is_empty()).then(|| Raw { hash: parts[0].to_string(), time: selector_time(parts[1]), subject: parts[2].to_string() })
+            (parts.len() >= 3 && !parts[0].is_empty()).then(|| Raw {
+                hash: parts[0].to_string(),
+                time: selector_time(parts[1]),
+                subject: parts[2].to_string(),
+            })
         })
         .collect()
 }
@@ -232,7 +240,14 @@ pub fn read_entries(text: &str, current: Option<&str>) -> Vec<ReflogEntry> {
         .zip(branches)
         .map(|(entry, branch)| {
             let restorable = current.is_some() && branch.as_deref() == current && Some(&entry.hash) != head.as_ref();
-            ReflogEntry { kind: classify(&entry.subject), hash: entry.hash, time: entry.time, subject: entry.subject, branch, restorable }
+            ReflogEntry {
+                kind: classify(&entry.subject),
+                hash: entry.hash,
+                time: entry.time,
+                subject: entry.subject,
+                branch,
+                restorable,
+            }
         })
         .collect()
 }
@@ -297,7 +312,9 @@ fn keep_detail(title: &str, hash: &str) -> String {
 }
 
 fn plan_checkout(entry: &ReflogEntry, before: &ReflogEntry) -> Result<UndoPlan, String> {
-    let Some((from, _)) = checkout_move(&entry.subject) else { return none(format!("Git Atlas cannot undo \"{}\".", entry.subject)) };
+    let Some((from, _)) = checkout_move(&entry.subject) else {
+        return none(format!("Git Atlas cannot undo \"{}\".", entry.subject));
+    };
     let detached = is_full_hash(from);
     let place = if detached { crate::commit::short_hash(from) } else { from };
     Ok(UndoPlan {
@@ -334,23 +351,35 @@ pub fn plan_undo(entries: &[ReflogEntry]) -> Result<UndoPlan, String> {
         if step != Some("finish") && step != Some("abort") {
             return none("A rebase is in progress. Continue or abort it from the Changes page.");
         }
-        let Some(origin) = before_rebase(entries) else { return none("The start of that rebase is no longer in the reflog.") };
+        let Some(origin) = before_rebase(entries) else {
+            return none("The start of that rebase is no longer in the reflog.");
+        };
         target = origin;
     }
     if target.hash == last.hash {
         return none("The last action did not move anything.");
     }
-    let plan = |mode, title: &str, detail: String| UndoPlan { mode, title: title.into(), detail, hash: target.hash.clone(), branch: None };
+    let plan = |mode, title: &str, detail: String| UndoPlan {
+        mode,
+        title: title.into(),
+        detail,
+        hash: target.hash.clone(),
+        branch: None,
+    };
     match last.kind {
         ReflogKind::Commit => Ok(plan(
             UndoMode::Soft,
             "Undo commit",
-            format!("The commit \"{}\" is removed from the branch. Its changes stay staged, so nothing is lost.", entry_text(ReflogKind::Commit, &last.subject)),
+            format!(
+                "The commit \"{}\" is removed from the branch. Its changes stay staged, so nothing is lost.",
+                entry_text(ReflogKind::Commit, &last.subject)
+            ),
         )),
         ReflogKind::Amend => Ok(plan(
             UndoMode::Soft,
             "Undo amend",
-            "The commit goes back to how it was before the amend. The amended changes stay staged, so nothing is lost.".into(),
+            "The commit goes back to how it was before the amend. The amended changes stay staged, so nothing is lost."
+                .into(),
         )),
         kind => {
             let title = keep_title(kind);
@@ -363,7 +392,10 @@ pub fn plan_undo(entries: &[ReflogEntry]) -> Result<UndoPlan, String> {
 pub fn read_reflog(git: &Git) -> ReflogData {
     let limit = format!("--max-count={REFLOG_LIMIT}");
     let text = git.probe(&["reflog", "show", "--date=unix", REFLOG_FORMAT, &limit, "HEAD", "--"]).unwrap_or_default();
-    let current = git.probe(&["symbolic-ref", "--short", "-q", "HEAD"]).map(|name| name.trim().to_string()).filter(|name| !name.is_empty());
+    let current = git
+        .probe(&["symbolic-ref", "--short", "-q", "HEAD"])
+        .map(|name| name.trim().to_string())
+        .filter(|name| !name.is_empty());
     let entries = read_entries(text.trim_end_matches('\n'), current.as_deref());
     match plan_undo(&entries) {
         Ok(plan) => ReflogData { branch: current, entries, undo: Some(plan), undo_reason: None },

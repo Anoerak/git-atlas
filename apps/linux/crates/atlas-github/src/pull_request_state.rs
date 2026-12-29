@@ -1,6 +1,5 @@
-
-use atlas_core::text::n_;
 use crate::pull_request::{ChecksState, MergeableState, PullRequest, ReviewState};
+use atlas_core::text::n_;
 
 /// Where a pull request is in its life, which is what the row icon shows. Checks and conflicts are separate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -69,7 +68,9 @@ pub fn pr_state(pr: &PullRequest) -> PrState {
 
 /// Something the author or a reviewer has to act on: a red build, a change request or a merge conflict.
 pub fn needs_attention(pr: &PullRequest) -> bool {
-    pr.checks == ChecksState::Failure || pr.review == ReviewState::ChangesRequested || pr.mergeable == MergeableState::Conflicting
+    pr.checks == ChecksState::Failure
+        || pr.review == ReviewState::ChangesRequested
+        || pr.mergeable == MergeableState::Conflicting
 }
 
 pub fn checks_text(checks: ChecksState) -> &'static str {

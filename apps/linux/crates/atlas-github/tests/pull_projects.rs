@@ -35,7 +35,9 @@ fn the_projects_are_read_with_one_question_and_mapped() {
 #[test]
 fn a_field_github_refused_is_an_error_and_never_an_empty_list() {
     let stub = Stub::new(|_, _| {
-        ok(r#"{"data":{"repository":{"projectsV2":null,"owner":null,"pullRequest":{"id":"PR_1","projectItems":null}}},"errors":[{"type":"INSUFFICIENT_SCOPES","message":"Your token has not been granted the required scopes to execute this query."}]}"#)
+        ok(
+            r#"{"data":{"repository":{"projectsV2":null,"owner":null,"pullRequest":{"id":"PR_1","projectItems":null}}},"errors":[{"type":"INSUFFICIENT_SCOPES","message":"Your token has not been granted the required scopes to execute this query."}]}"#,
+        )
     });
     let result = fetch_pull_projects(&client(&stub), "o/r", 7);
     let Err(GitHubError::Api(text)) = result else { panic!("{result:?}") };
@@ -55,7 +57,11 @@ fn nothing_is_sent_for_a_name_that_is_not_a_pull_request() {
 
 #[test]
 fn a_change_adds_and_removes_with_the_ids_as_data_and_each_once() {
-    let stub = Stub::new(|_, _| ok(r#"{"data":{"addProjectV2ItemById":{"item":{"id":"PVTI_9"}},"deleteProjectV2Item":{"deletedItemId":"PVTI_1"}}}"#));
+    let stub = Stub::new(|_, _| {
+        ok(
+            r#"{"data":{"addProjectV2ItemById":{"item":{"id":"PVTI_9"}},"deleteProjectV2Item":{"deletedItemId":"PVTI_1"}}}"#,
+        )
+    });
     let changes = [
         Change::Remove { project_id: "P_3".into(), item_id: "PVTI_1".into(), title: "Sprint".into() },
         Change::Add { project_id: "P_1".into(), title: "Roadmap".into() },
@@ -72,7 +78,9 @@ fn a_change_adds_and_removes_with_the_ids_as_data_and_each_once() {
 fn a_refused_change_names_its_project_and_the_others_still_go_through() {
     let stub = Stub::new(|request, _| {
         if request.body.as_deref().is_some_and(|body| String::from_utf8_lossy(body).contains("P_BAD")) {
-            ok(r#"{"data":{"addProjectV2ItemById":null},"errors":[{"message":"Resource not accessible by personal access token"}]}"#)
+            ok(
+                r#"{"data":{"addProjectV2ItemById":null},"errors":[{"message":"Resource not accessible by personal access token"}]}"#,
+            )
         } else {
             ok(r#"{"data":{"addProjectV2ItemById":{"item":{"id":"PVTI_9"}}}}"#)
         }
@@ -91,8 +99,19 @@ fn a_bad_id_or_an_empty_list_is_refused_before_anything_is_sent() {
     let stub = Stub::new(|_, _| ok("{}"));
     let github = client(&stub);
     assert!(change_projects(&github, "PR_1", &[]).is_err());
-    assert!(change_projects(&github, "x\"}) { y", &[Change::Add { project_id: "P_1".into(), title: "t".into() }]).is_err());
-    assert!(change_projects(&github, "PR_1", &[Change::Add { project_id: "P\" 1".into(), title: "t".into() }]).is_err());
-    assert!(change_projects(&github, "PR_1", &[Change::Remove { project_id: "P_1".into(), item_id: "".into(), title: "t".into() }]).is_err());
+    assert!(
+        change_projects(&github, "x\"}) { y", &[Change::Add { project_id: "P_1".into(), title: "t".into() }]).is_err()
+    );
+    assert!(
+        change_projects(&github, "PR_1", &[Change::Add { project_id: "P\" 1".into(), title: "t".into() }]).is_err()
+    );
+    assert!(
+        change_projects(
+            &github,
+            "PR_1",
+            &[Change::Remove { project_id: "P_1".into(), item_id: "".into(), title: "t".into() }]
+        )
+        .is_err()
+    );
     assert!(stub.requests().is_empty());
 }

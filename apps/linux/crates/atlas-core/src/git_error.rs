@@ -47,7 +47,8 @@ impl GitError {
 
     /// Everything git and its hooks printed, as a terminal would have shown it.
     pub fn output(&self) -> String {
-        let parts: Vec<&str> = [self.stderr.as_str(), self.stdout.as_str()].into_iter().filter(|part| !part.trim().is_empty()).collect();
+        let parts: Vec<&str> =
+            [self.stderr.as_str(), self.stdout.as_str()].into_iter().filter(|part| !part.trim().is_empty()).collect();
         clean_output(&parts.join("\n"))
     }
 }

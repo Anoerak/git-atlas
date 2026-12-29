@@ -10,21 +10,54 @@ use crate::settings::{FileView, HOVER_DELAY_MAX, HOVER_DELAY_MIN, PAGE_MAX, PAGE
 
 fn graph_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title(tr("Graph")).build();
-    group.add(&switch(n_("Remote branches"), "", settings.remotes(), { let s = settings.clone(); move |on| s.set_remotes(on) }, persist));
-    group.add(&switch(n_("Tags"), "", settings.tags(), { let s = settings.clone(); move |on| s.set_tags(on) }, persist));
-    group.add(&switch(n_("Stashes"), "", settings.stashes(), { let s = settings.clone(); move |on| s.set_stashes(on) }, persist));
+    group.add(&switch(
+        n_("Remote branches"),
+        "",
+        settings.remotes(),
+        {
+            let s = settings.clone();
+            move |on| s.set_remotes(on)
+        },
+        persist,
+    ));
+    group.add(&switch(
+        n_("Tags"),
+        "",
+        settings.tags(),
+        {
+            let s = settings.clone();
+            move |on| s.set_tags(on)
+        },
+        persist,
+    ));
+    group.add(&switch(
+        n_("Stashes"),
+        "",
+        settings.stashes(),
+        {
+            let s = settings.clone();
+            move |on| s.set_stashes(on)
+        },
+        persist,
+    ));
     group.add(&switch(
         n_("First-parent only"),
         n_("Hides commits that were merged in from other branches"),
         settings.first_parent(),
-        { let s = settings.clone(); move |on| s.set_first_parent(on) },
+        {
+            let s = settings.clone();
+            move |on| s.set_first_parent(on)
+        },
         persist,
     ));
     group.add(&switch(
         n_("Collapse plain commits"),
         n_("Folds runs with no branch, tag or merge into one line"),
         settings.collapse_runs(),
-        { let s = settings.clone(); move |on| s.set_collapse_runs(on) },
+        {
+            let s = settings.clone();
+            move |on| s.set_collapse_runs(on)
+        },
         persist,
     ));
     let run = adw::SpinRow::with_range(f64::from(RUN_MIN), f64::from(RUN_MAX), 1.0);
@@ -45,12 +78,19 @@ fn graph_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup 
         n_("Date headings"),
         n_("Today, Yesterday, Last 7 days, then by month"),
         settings.date_headings(),
-        { let s = settings.clone(); move |on| s.set_date_headings(on) },
+        {
+            let s = settings.clone();
+            move |on| s.set_date_headings(on)
+        },
         persist,
     ));
     let page = adw::SpinRow::with_range(f64::from(PAGE_MIN), f64::from(PAGE_MAX), 50.0);
     page.set_title(&tr("Commits per page"));
-    page.set_subtitle(&tr_f!("{min} to {max}. The first read, and each press of Show more commits.", min = PAGE_MIN, max = PAGE_MAX));
+    page.set_subtitle(&tr_f!(
+        "{min} to {max}. The first read, and each press of Show more commits.",
+        min = PAGE_MIN,
+        max = PAGE_MAX
+    ));
     page.set_value(f64::from(settings.page_size()));
     page.connect_value_notify({
         let (settings, persist) = (settings.clone(), persist.clone());
@@ -95,7 +135,10 @@ fn changes_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGrou
         n_("In Changes. A tree folds its folders."),
         &[n_("List"), n_("Tree")],
         settings.file_view() as u32,
-        { let s = settings.clone(); move |index| s.set_file_view(if index == 0 { FileView::List } else { FileView::Tree }) },
+        {
+            let s = settings.clone();
+            move |index| s.set_file_view(if index == 0 { FileView::List } else { FileView::Tree })
+        },
         persist,
     ));
     group
@@ -107,7 +150,10 @@ fn branches_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGro
         n_("Flat branch list"),
         n_("One list with the whole name of each branch, remote branch and tag, instead of folders at each slash."),
         settings.flat_branches(),
-        { let s = settings.clone(); move |on| s.set_flat_branches(on) },
+        {
+            let s = settings.clone();
+            move |on| s.set_flat_branches(on)
+        },
         persist,
     ));
     group

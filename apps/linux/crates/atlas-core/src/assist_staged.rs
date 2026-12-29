@@ -4,7 +4,10 @@
 use crate::action_error::ActionError;
 use crate::action_support::current_branch;
 use crate::assist_left_out::{LeftOutReason, left_out_reason, left_out_text};
-use crate::assist_prompt::{FittedPatches, PATCH_BUDGET, PATCH_PER_FILE, PromptInput, RECENT_SUBJECTS, build_commit_prompt, fit_patches, split_patch};
+use crate::assist_prompt::{
+    FittedPatches, PATCH_BUDGET, PATCH_PER_FILE, PromptInput, RECENT_SUBJECTS, build_commit_prompt, fit_patches,
+    split_patch,
+};
 use crate::diff_files::{empty_tree, read_diff_files};
 use crate::git::Git;
 use crate::status::FileChange;
@@ -40,7 +43,10 @@ pub fn consent_text(to: &str, shown: usize, chars: usize, recent: usize, left_ou
     ];
     if !left_out.is_empty() {
         let reasons: Vec<LeftOutReason> = left_out.iter().map(|file| file.reason).collect();
-        lines.extend([String::new(), format!("{} left out: {}.", plural(left_out.len(), "file"), left_out_text(&reasons))]);
+        lines.extend([
+            String::new(),
+            format!("{} left out: {}.", plural(left_out.len(), "file"), left_out_text(&reasons)),
+        ]);
     }
     lines.extend([String::new(), "Nothing else leaves your computer.".to_string()]);
     lines.join("\n")
@@ -51,7 +57,8 @@ fn diff_base(git: &Git, amend: bool) -> Result<Vec<String>, ActionError> {
     if !amend {
         return Ok(vec!["--cached".to_string()]);
     }
-    let parent = git.probe(&["rev-parse", "--verify", "-q", "HEAD^"]).map(|text| text.trim().to_string()).unwrap_or_default();
+    let parent =
+        git.probe(&["rev-parse", "--verify", "-q", "HEAD^"]).map(|text| text.trim().to_string()).unwrap_or_default();
     Ok(vec!["--cached".to_string(), if parent.is_empty() { empty_tree(git)? } else { parent }])
 }
 
@@ -70,7 +77,11 @@ pub fn prepare_commit_message(git: &Git, amend: bool, to: &str) -> Result<Commit
     let base_args: Vec<&str> = base.iter().map(String::as_str).collect();
     let files = read_diff_files(git, &base_args)?;
     if files.is_empty() {
-        return Err(ActionError::refused(if amend { "This commit has no changes to describe." } else { "Nothing is staged. Stage some changes first." }));
+        return Err(ActionError::refused(if amend {
+            "This commit has no changes to describe."
+        } else {
+            "Nothing is staged. Stage some changes first."
+        }));
     }
     let mut left_out: Vec<LeftOutFile> = Vec::new();
     let mut included: Vec<&FileChange> = Vec::new();
@@ -93,7 +104,10 @@ pub fn prepare_commit_message(git: &Git, amend: bool, to: &str) -> Result<Commit
         split_patch(&git.run(&args)?)
     };
     if patches.is_empty() {
-        return Err(ActionError::refused(format!("Git Atlas does not send {}, and that is all that is staged. Write this message yourself.", left_out_text(&reasons))));
+        return Err(ActionError::refused(format!(
+            "Git Atlas does not send {}, and that is all that is staged. Write this message yourself.",
+            left_out_text(&reasons)
+        )));
     }
     let fitted: FittedPatches = fit_patches(&patches, PATCH_BUDGET, PATCH_PER_FILE);
     let mut lines: Vec<String> = included.iter().map(|file| format!("{} {}", status_letter(file), file.path)).collect();
@@ -105,9 +119,16 @@ pub fn prepare_commit_message(git: &Git, amend: bool, to: &str) -> Result<Commit
         .filter(|line| !line.is_empty())
         .map(str::to_string)
         .collect();
-    let amending = if amend { git.probe(&["log", "-1", "--format=%B"]).map(|text| text.trim().to_string()) } else { None };
+    let amending =
+        if amend { git.probe(&["log", "-1", "--format=%B"]).map(|text| text.trim().to_string()) } else { None };
     let branch = current_branch(git);
-    let prompt = build_commit_prompt(&PromptInput { branch: branch.as_deref(), recent: &recent, files: &lines, patches: &fitted, amending: amending.as_deref() });
+    let prompt = build_commit_prompt(&PromptInput {
+        branch: branch.as_deref(),
+        recent: &recent,
+        files: &lines,
+        patches: &fitted,
+        amending: amending.as_deref(),
+    });
     let consent = consent_text(to, fitted.shown, fitted.text.encode_utf16().count(), recent.len(), &left_out);
     Ok(CommitMessageJob { prompt, consent })
 }
@@ -124,6 +145,9 @@ mod tests {
             text,
             "Git Atlas sends these to a GitHub Copilot model to write the message:\n- the changes of 3 staged files (about 2 KB)\n- the subjects of your last 1 commit\n\n1 file left out: lock files and minified files.\n\nNothing else leaves your computer."
         );
-        assert!(consent_text("x", 1, 10, 12, &[]).contains("about 1 KB") && !consent_text("x", 1, 10, 12, &[]).contains("left out"));
+        assert!(
+            consent_text("x", 1, 10, 12, &[]).contains("about 1 KB")
+                && !consent_text("x", 1, 10, 12, &[]).contains("left out")
+        );
     }
 }

@@ -133,6 +133,10 @@ mod tests {
         assert_eq!(base(true), (ADDED_DARK.to_string(), REMOVED_DARK.to_string()));
         set_theme_base(true, Rgb(1, 2, 3), Rgb(4, 5, 6));
         assert_eq!(base(true), ("#010203".to_string(), "#040506".to_string()));
-        assert_eq!(base(false), (ADDED_LIGHT.to_string(), REMOVED_LIGHT.to_string()), "the theme says nothing about the other appearance");
+        assert_eq!(
+            base(false),
+            (ADDED_LIGHT.to_string(), REMOVED_LIGHT.to_string()),
+            "the theme says nothing about the other appearance"
+        );
     }
 }

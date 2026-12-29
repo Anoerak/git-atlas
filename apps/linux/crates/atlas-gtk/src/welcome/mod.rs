@@ -16,14 +16,28 @@ thread_local! {
 }
 
 fn page(step: &Step, leave: impl Fn(Option<&'static str>) + 'static) -> adw::Clamp {
-    let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(14).valign(gtk::Align::Center).margin_start(24).margin_end(24).build();
+    let column = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(14)
+        .valign(gtk::Align::Center)
+        .margin_start(24)
+        .margin_end(24)
+        .build();
     let icon = crate::icons::image(step.icon, 40);
     icon.add_css_class("accent");
     column.append(&icon);
     column.append(&gtk::Label::builder().label(&step.title).css_classes(["title-2"]).build());
-    column.append(&gtk::Label::builder().label(&step.text).wrap(true).justify(gtk::Justification::Center).css_classes(["dim-label"]).build());
+    column.append(
+        &gtk::Label::builder()
+            .label(&step.text)
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .css_classes(["dim-label"])
+            .build(),
+    );
     if let Some((label, name)) = &step.action {
-        let button = gtk::Button::builder().label(label.as_str()).halign(gtk::Align::Center).css_classes(["pill"]).build();
+        let button =
+            gtk::Button::builder().label(label.as_str()).halign(gtk::Align::Center).css_classes(["pill"]).build();
         let name = *name;
         button.connect_clicked(move |_| leave(Some(name)));
         column.append(&button);
@@ -50,7 +64,12 @@ pub fn present(parent: &impl IsA<gtk::Widget>, mark_seen: bool) {
     }
     let dialog = adw::Dialog::builder().title(tr("Welcome")).content_width(520).content_height(440).build();
     // A stack shows one page at rest, so no part of a neighbour can show beside it, whatever the size of the text or of the screen.
-    let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::SlideLeftRight).transition_duration(180).vexpand(true).hexpand(true).build();
+    let stack = gtk::Stack::builder()
+        .transition_type(gtk::StackTransitionType::SlideLeftRight)
+        .transition_duration(180)
+        .vexpand(true)
+        .hexpand(true)
+        .build();
     // A button of a step closes the guide and then goes, since the page behind it changes as the guide closes.
     let after: Rc<RefCell<Option<&'static str>>> = Rc::default();
     let leave = {
@@ -64,7 +83,13 @@ pub fn present(parent: &impl IsA<gtk::Widget>, mark_seen: bool) {
     for (index, step) in all.iter().enumerate() {
         stack.add_named(&page(step, leave.clone()), Some(&index.to_string()));
     }
-    let skip = gtk::Button::builder().label(tr("Skip")).css_classes(["flat"]).halign(gtk::Align::End).margin_top(8).margin_end(8).build();
+    let skip = gtk::Button::builder()
+        .label(tr("Skip"))
+        .css_classes(["flat"])
+        .halign(gtk::Align::End)
+        .margin_top(8)
+        .margin_end(8)
+        .build();
     let back = gtk::Button::builder().label(tr("Back")).build();
     let next = gtk::Button::builder().label(tr("Next")).css_classes(["suggested-action"]).build();
     let (dots, marks) = dots(all.len());

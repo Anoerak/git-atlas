@@ -17,17 +17,17 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use model::Model;
 use row_view::OnView;
-use rows::{Row, plan};
 pub use rows::Subject;
+use rows::{Row, plan};
 
 use crate::age::age_text;
 use crate::cursor::Cursor;
 use crate::details::files::{Line, folder_key};
+use crate::i18n::tr;
 use crate::lock::Marks;
 use crate::poll::TICK_SECONDS;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
-use crate::i18n::tr;
 
 /// How long the lock rests before the pull request is read, so that locking one row after another asks only for the one it stops on.
 const SETTLE: Duration = Duration::from_millis(150);
@@ -93,17 +93,44 @@ impl Inspector {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::SingleSelection::builder().model(&store).autoselect(false).can_unselect(true).build();
         let factory = gtk::SignalListItemFactory::new();
-        let list = gtk::ListView::builder().model(&selection).factory(&factory).single_click_activate(true).css_classes(["changes-list", "detail-list"]).build();
-        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
-        let note = gtk::Label::builder().css_classes(["dim-label"]).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).build();
+        let list = gtk::ListView::builder()
+            .model(&selection)
+            .factory(&factory)
+            .single_click_activate(true)
+            .css_classes(["changes-list", "detail-list"])
+            .build();
+        let scroller =
+            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let note = gtk::Label::builder()
+            .css_classes(["dim-label"])
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .margin_start(24)
+            .margin_end(24)
+            .build();
         let pages = gtk::Stack::new();
         pages.add_named(&scroller, Some("view"));
         pages.add_named(&note, Some("note"));
         pages.set_visible_child_name("note");
-        let open = gtk::Button::builder().label(crate::github::open_on()).css_classes(["suggested-action"]).hexpand(true).build();
+        let open = gtk::Button::builder()
+            .label(crate::github::open_on())
+            .css_classes(["suggested-action"])
+            .hexpand(true)
+            .build();
         let graph = gtk::Button::builder().label(tr("Show in Graph")).visible(false).build();
-        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text(tr("Copy the link")).sensitive(false).build();
-        let footer = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).margin_top(8).margin_bottom(8).visible(false).build();
+        let copy = gtk::Button::builder()
+            .icon_name("edit-copy-symbolic")
+            .tooltip_text(tr("Copy the link"))
+            .sensitive(false)
+            .build();
+        let footer = gtk::Box::builder()
+            .spacing(8)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_top(8)
+            .margin_bottom(8)
+            .visible(false)
+            .build();
         for button in [&open, &graph, &copy] {
             footer.append(button);
         }
@@ -151,7 +178,10 @@ impl Inspector {
         // Only the files of a pull request can be highlighted: a thread's details take the keyboard as they are.
         let opens = self.0.subject.borrow().as_ref().is_some_and(|subject| subject.pull && subject.number.is_some());
         crate::panels::focus_first_row(&self.0.list, &self.0.selection, move |object| {
-            opens && object.downcast_ref::<glib::BoxedAnyObject>().is_some_and(|boxed| matches!(*boxed.borrow::<Row>(), Row::File(Line::File { .. })))
+            opens
+                && object
+                    .downcast_ref::<glib::BoxedAnyObject>()
+                    .is_some_and(|boxed| matches!(*boxed.borrow::<Row>(), Row::File(Line::File { .. })))
         })
     }
 
@@ -172,7 +202,9 @@ impl Inspector {
                 let Some(object) = item.item().and_downcast::<glib::BoxedAnyObject>() else { return };
                 let row = object.borrow::<Row>();
                 // A folder folds when pressed. A file opens its patch, which only a pull request has.
-                let opens = weak.upgrade().is_some_and(|inner| inner.subject.borrow().as_ref().is_some_and(|subject| subject.pull && subject.number.is_some()));
+                let opens = weak.upgrade().is_some_and(|inner| {
+                    inner.subject.borrow().as_ref().is_some_and(|subject| subject.pull && subject.number.is_some())
+                });
                 let file = opens && matches!(*row, Row::File(Line::File { .. }));
                 item.set_activatable(matches!(*row, Row::File(Line::Dir { .. })) || file);
                 item.set_selectable(file);
@@ -219,7 +251,9 @@ impl Inspector {
         self.0.copy.connect_clicked({
             let inspector = self.clone();
             move |_| {
-                if let Some(url) = inspector.url() && let Some(display) = gdk::Display::default() {
+                if let Some(url) = inspector.url()
+                    && let Some(display) = gdk::Display::default()
+                {
                     display.clipboard().set_text(&url);
                 }
             }
@@ -227,7 +261,10 @@ impl Inspector {
         // The checks of the open pull request change while it is open, so it is read again on the inbox interval.
         glib::timeout_add_seconds_local(TICK_SECONDS, move || {
             let Some(inner) = weak.upgrade() else { return glib::ControlFlow::Break };
-            if let Some(subject) = inner.subject.borrow().as_ref() && subject.pull && let Some(number) = subject.number {
+            if let Some(subject) = inner.subject.borrow().as_ref()
+                && subject.pull
+                && let Some(number) = subject.number
+            {
                 inner.model.refresh_if_due(&subject.repo, number, settings::shared().inbox_refresh());
             }
             glib::ControlFlow::Continue
@@ -237,7 +274,11 @@ impl Inspector {
     /// Shows `subject`, in place of the one before it. The folders closed in the last pull request stay closed.
     pub fn show(&self, subject: Subject) {
         let read = subject.number.filter(|_| subject.pull).map(|number| (subject.repo.clone(), number));
-        let before = self.0.subject.replace(Some(subject)).and_then(|old| old.number.filter(|_| old.pull).map(|number| (old.repo, number)));
+        let before = self
+            .0
+            .subject
+            .replace(Some(subject))
+            .and_then(|old| old.number.filter(|_| old.pull).map(|number| (old.repo, number)));
         if before.as_ref() != read.as_ref() {
             self.set_open_file(None);
             self.0.cursor.set(None);
@@ -283,8 +324,12 @@ impl Inspector {
     fn url(&self) -> Option<String> {
         let subject = self.0.subject.borrow();
         let subject = subject.as_ref()?;
-        let detail = subject.number.filter(|_| subject.pull).and_then(|number| self.0.model.known(&subject.repo, number).value);
-        detail.map(|detail| detail.url.clone()).or_else(|| subject.fallback.as_ref().map(|pr| pr.url.clone())).or_else(|| subject.url.clone())
+        let detail =
+            subject.number.filter(|_| subject.pull).and_then(|number| self.0.model.known(&subject.repo, number).value);
+        detail
+            .map(|detail| detail.url.clone())
+            .or_else(|| subject.fallback.as_ref().map(|pr| pr.url.clone()))
+            .or_else(|| subject.url.clone())
     }
 
     fn buttons(&self) {
@@ -306,9 +351,15 @@ impl Inspector {
         let rows = {
             let subject = inner.subject.borrow();
             let Some(subject) = subject.as_ref() else { return };
-            let known = subject.number.filter(|_| subject.pull).map(|number| inner.model.known(&subject.repo, number)).unwrap_or_default();
+            let known = subject
+                .number
+                .filter(|_| subject.pull)
+                .map(|number| inner.model.known(&subject.repo, number))
+                .unwrap_or_default();
             let now = now_ms();
-            let ago = |at: &str| parse_timestamp_ms(at).map(|ms| age_text(ms / 1000, now / 1000, &inner.zone, true)).unwrap_or_default();
+            let ago = |at: &str| {
+                parse_timestamp_ms(at).map(|ms| age_text(ms / 1000, now / 1000, &inner.zone, true)).unwrap_or_default()
+            };
             plan(subject, &known, now, inner.view.get(), &inner.folded.borrow(), &ago)
         };
         // GTK adjusts the selection when the rows change and again when it lays them out: until then no selection counts as the
@@ -326,7 +377,9 @@ impl Inspector {
 
     fn restore_cursor(&self) {
         let shown = self.0.shown.borrow();
-        let found = |path: &str| shown.iter().position(|row| matches!(row, Row::File(Line::File { file, .. }) if file.path == path));
+        let found = |path: &str| {
+            shown.iter().position(|row| matches!(row, Row::File(Line::File { file, .. }) if file.path == path))
+        };
         self.0.cursor.restore(&self.0.selection, found);
     }
 
@@ -341,7 +394,9 @@ impl Inspector {
     fn activate(&self, position: u32) {
         let row = self.0.shown.borrow().get(position as usize).cloned();
         if let Some(Row::File(Line::File { file, .. })) = &row {
-            let pull = self.0.subject.borrow().as_ref().and_then(|subject| subject.number.filter(|_| subject.pull).map(|number| (subject.repo.clone(), number)));
+            let pull = self.0.subject.borrow().as_ref().and_then(|subject| {
+                subject.number.filter(|_| subject.pull).map(|number| (subject.repo.clone(), number))
+            });
             if let Some((repo, number)) = pull {
                 (self.0.callbacks.open_file)(&repo, number, file);
             }

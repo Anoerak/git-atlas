@@ -6,8 +6,8 @@ use atlas_core::stash::StashRecord;
 use gtk::glib;
 use gtk::prelude::*;
 
-use crate::menu::{self, Item, Sections};
 use crate::i18n::tr;
+use crate::menu::{self, Item, Sections};
 use crate::pick::Pick;
 
 pub fn sections(stash: &StashRecord, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)>) -> Sections {
@@ -25,7 +25,10 @@ pub fn sections(stash: &StashRecord, parent: &gtk::Widget, send: Rc<dyn Fn(Pick)
         })
     };
     vec![
-        vec![item(&tr("Apply Stash"), Pick::ApplyStash { hash: hash.clone() }).into(), item(&tr("Pop Stash"), Pick::PopStash { hash: hash.clone() }).into()],
+        vec![
+            item(&tr("Apply Stash"), Pick::ApplyStash { hash: hash.clone() }).into(),
+            item(&tr("Pop Stash"), Pick::PopStash { hash: hash.clone() }).into(),
+        ],
         vec![item(&tr("Drop Stash…"), Pick::DropStash { hash, reference: stash.reference.clone() }).into()],
         vec![copy.into()],
     ]

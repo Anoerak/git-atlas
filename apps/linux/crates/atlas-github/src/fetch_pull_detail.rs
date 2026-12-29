@@ -5,12 +5,20 @@ use serde_json::json;
 use crate::client::Client;
 use crate::error::GitHubError;
 use crate::json::Lenient;
-use crate::pull_detail::{DETAIL_DOCUMENT, MAX_FILE_PAGES, MORE_FILES_DOCUMENT, PullRequestDetail, changed_file, map_pull_request_detail};
+use crate::pull_detail::{
+    DETAIL_DOCUMENT, MAX_FILE_PAGES, MORE_FILES_DOCUMENT, PullRequestDetail, changed_file, map_pull_request_detail,
+};
 
 /// `None` when GitHub has no such pull request or this token cannot see it, or when `repo` is not `owner/name`.
 /// A page of files after the first that fails leaves a shorter list: the first page already arrived.
-pub fn fetch_pull_request_detail(client: &Client, repo: &str, number: i64) -> Result<Option<PullRequestDetail>, GitHubError> {
-    let Some((owner, name)) = repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/')) else {
+pub fn fetch_pull_request_detail(
+    client: &Client,
+    repo: &str,
+    number: i64,
+) -> Result<Option<PullRequestDetail>, GitHubError> {
+    let Some((owner, name)) =
+        repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/'))
+    else {
         return Ok(None);
     };
     let variables = json!({"owner": owner, "name": name, "number": number});

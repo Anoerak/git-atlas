@@ -8,8 +8,14 @@ use crate::error::GitHubError;
 use crate::pull_conversation::{CONVERSATION_DOCUMENT, PullConversation, map_pull_conversation};
 
 /// `None` when GitHub has no such pull request or this token cannot see it, or when `repo` is not `owner/name`.
-pub fn fetch_pull_conversation(client: &Client, repo: &str, number: i64) -> Result<Option<PullConversation>, GitHubError> {
-    let Some((owner, name)) = repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/')) else {
+pub fn fetch_pull_conversation(
+    client: &Client,
+    repo: &str,
+    number: i64,
+) -> Result<Option<PullConversation>, GitHubError> {
+    let Some((owner, name)) =
+        repo.split_once('/').filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/'))
+    else {
         return Ok(None);
     };
     let response = client.graphql(CONVERSATION_DOCUMENT, json!({"owner": owner, "name": name, "number": number}))?;

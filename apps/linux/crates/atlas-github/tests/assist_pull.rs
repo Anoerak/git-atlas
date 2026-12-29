@@ -48,7 +48,15 @@ fn repository(name: &str) -> PathBuf {
 }
 
 fn request<'a>(labels: &'a [(String, String)], milestones: &'a [String]) -> PullTextRequest<'a> {
-    PullTextRequest { remote: "origin", base: "main", branch: "feature/x", template: Some("## Why\n\n## Testing\n"), labels, milestones, to: "a GitHub Copilot model" }
+    PullTextRequest {
+        remote: "origin",
+        base: "main",
+        branch: "feature/x",
+        template: Some("## Why\n\n## Testing\n"),
+        labels,
+        milestones,
+        to: "a GitHub Copilot model",
+    }
 }
 
 #[test]
@@ -72,7 +80,13 @@ fn the_commits_and_the_changes_of_a_branch_go_into_the_prompt_with_what_the_repo
         assert!(job.prompt.contains(part), "{part}\n{}", job.prompt);
     }
     assert!(!job.prompt.contains("# lock"), "a lock file never reaches the prompt");
-    assert!(job.consent.contains("the changes of 1 file between main and feature/x") && job.consent.contains("the messages of its 2 commits") && job.consent.contains("1 file left out"), "{}", job.consent);
+    assert!(
+        job.consent.contains("the changes of 1 file between main and feature/x")
+            && job.consent.contains("the messages of its 2 commits")
+            && job.consent.contains("1 file left out"),
+        "{}",
+        job.consent
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -89,6 +103,10 @@ fn a_branch_with_nothing_new_a_base_that_is_unknown_or_only_kept_out_files_each_
     git(&dir, &["switch", "-q", "-c", "locks", "main"]);
     commit(&dir, "Cargo.lock", "# lock\n", "Update the lock file");
     let only = PullTextRequest { branch: "locks", ..request(&none, &[]) };
-    assert!(prepare_pull_text(&Git::new(&dir), &only).unwrap_err().contains("lock files and minified files, and that is all this branch changes"));
+    assert!(
+        prepare_pull_text(&Git::new(&dir), &only)
+            .unwrap_err()
+            .contains("lock files and minified files, and that is all this branch changes")
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }

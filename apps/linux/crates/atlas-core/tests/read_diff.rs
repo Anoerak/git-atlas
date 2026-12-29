@@ -15,7 +15,12 @@ fn file(path: &str, old: Option<&str>, status: ChangeStatus) -> FileChange {
 }
 
 fn changed_texts(diff: &FileDiff) -> Vec<&str> {
-    diff.hunks.iter().flat_map(|hunk| &hunk.lines).filter(|line| line.kind != DiffLineKind::Context).map(|line| line.text.as_str()).collect()
+    diff.hunks
+        .iter()
+        .flat_map(|hunk| &hunk.lines)
+        .filter(|line| line.kind != DiffLineKind::Context)
+        .map(|line| line.text.as_str())
+        .collect()
 }
 
 fn base() -> Repo {
@@ -65,7 +70,8 @@ fn a_deleted_file_is_all_removed_and_a_name_with_a_space_or_accent_is_found() {
     let repo = base();
     repo.commit_file("odd", "caf\u{e9} au lait.txt", "x\ny\n");
     std::fs::remove_file(repo.path.join("caf\u{e9} au lait.txt")).unwrap();
-    let diff = read_diff(&repo.git(), &DiffTarget::Unstaged(file("caf\u{e9} au lait.txt", None, ChangeStatus::D))).unwrap();
+    let diff =
+        read_diff(&repo.git(), &DiffTarget::Unstaged(file("caf\u{e9} au lait.txt", None, ChangeStatus::D))).unwrap();
     assert_eq!((diff.additions, diff.deletions), (0, 2));
 }
 
@@ -93,7 +99,8 @@ fn an_empty_file_a_folder_and_a_too_large_file_say_so() {
     repo.write("empty.txt", "");
     std::fs::create_dir(repo.path.join("dir")).unwrap();
     std::fs::write(repo.path.join("huge.txt"), vec![b'x'; 2 * 1024 * 1024 + 1]).unwrap();
-    let note = |path: &str| read_diff(&repo.git(), &DiffTarget::Untracked(file(path, None, ChangeStatus::U))).unwrap().note;
+    let note =
+        |path: &str| read_diff(&repo.git(), &DiffTarget::Untracked(file(path, None, ChangeStatus::U))).unwrap().note;
     assert_eq!(note("empty.txt").as_deref(), Some("Empty file"));
     assert_eq!(note("dir").as_deref(), Some("A folder"));
     assert_eq!(note("huge.txt").as_deref(), Some("File too large to show"));
@@ -145,7 +152,8 @@ fn a_conflicted_file_shows_its_markers() {
     let conflicted = status.conflicted.first().expect("a conflicted file").clone();
     let diff = read_diff(&repo.git(), &DiffTarget::Conflicted(conflicted)).unwrap();
     let lines: Vec<_> = diff.hunks.iter().flat_map(|h| &h.lines).collect();
-    let marked: Vec<String> = lines.iter().filter(|l| l.kind == DiffLineKind::Conflict).map(|l| l.text.chars().take(7).collect()).collect();
+    let marked: Vec<String> =
+        lines.iter().filter(|l| l.kind == DiffLineKind::Conflict).map(|l| l.text.chars().take(7).collect()).collect();
     assert_eq!(marked, ["<<<<<<<", "=======", ">>>>>>>"]);
     assert!(lines.iter().any(|l| l.kind == DiffLineKind::Context));
     assert_eq!(diff.additions, 0);
@@ -155,7 +163,10 @@ fn a_conflicted_file_shows_its_markers() {
 fn a_folder_that_is_not_a_repository_is_an_error_not_an_empty_diff() {
     let dir = std::env::temp_dir().join(format!("atlas-notrepo-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let result = read_diff(&atlas_core::Git::new(&dir).with_env("GIT_CEILING_DIRECTORIES", "/"), &DiffTarget::Unstaged(file("a.txt", None, ChangeStatus::M)));
+    let result = read_diff(
+        &atlas_core::Git::new(&dir).with_env("GIT_CEILING_DIRECTORIES", "/"),
+        &DiffTarget::Unstaged(file("a.txt", None, ChangeStatus::M)),
+    );
     let _ = std::fs::remove_dir_all(&dir);
     assert!(result.is_err());
 }

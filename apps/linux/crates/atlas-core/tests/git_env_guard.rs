@@ -50,7 +50,8 @@ fn every_place_that_starts_git_by_hand_clears_the_repository_variables() {
 
 #[test]
 fn the_list_has_every_variable_git_says_is_local_to_a_repository_except_the_config_ones() {
-    let out = Command::new("git").args(["rev-parse", "--local-env-vars"]).env_remove("GIT_DIR").output().expect("git to run");
+    let out =
+        Command::new("git").args(["rev-parse", "--local-env-vars"]).env_remove("GIT_DIR").output().expect("git to run");
     assert!(out.status.success());
     let theirs = String::from_utf8_lossy(&out.stdout);
     for name in theirs.lines().filter(|name| !name.starts_with("GIT_CONFIG")) {
@@ -87,13 +88,23 @@ fn a_repository_made_in_a_temporary_folder_is_made_there_whatever_the_environmen
             command.env("GIT_DIR", decoy.join(".git"));
         }
         without_repo_env(&mut command);
-        command.args(args).current_dir(dir).env("GIT_CONFIG_GLOBAL", "/dev/null").env("GIT_CONFIG_SYSTEM", "/dev/null").output().expect("git to run")
+        command
+            .args(args)
+            .current_dir(dir)
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_SYSTEM", "/dev/null")
+            .output()
+            .expect("git to run")
     };
     assert!(git(&decoy, &["init", "-q"], false).status.success());
     let before = fs::read_to_string(decoy.join(".git").join("config")).expect("config");
     assert!(git(&target, &["init", "-q"], true).status.success());
     assert!(git(&target, &["remote", "add", "origin", "https://example.invalid/x.git"], true).status.success());
     assert!(target.join(".git").join("config").exists(), "the repository was made in the folder it was asked for");
-    assert_eq!(fs::read_to_string(decoy.join(".git").join("config")).expect("config"), before, "the decoy was not touched");
+    assert_eq!(
+        fs::read_to_string(decoy.join(".git").join("config")).expect("config"),
+        before,
+        "the decoy was not touched"
+    );
     let _ = fs::remove_dir_all(&base);
 }

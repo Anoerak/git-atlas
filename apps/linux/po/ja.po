@@ -63,52 +63,52 @@ msgid "It runs in an empty folder, so no file of a repository is in reach."
 msgstr "空のフォルダーで動くため、リポジトリのファイルには手が届きません。"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "April"
-msgstr "4月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "August"
-msgstr "8月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "December"
-msgstr "12月"
+msgid "January"
+msgstr "1月"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "February"
 msgstr "2月"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "January"
-msgstr "1月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "July"
-msgstr "7月"
-
-#: crates/atlas-core/src/buckets.rs
-msgid "June"
-msgstr "6月"
-
-#: crates/atlas-core/src/buckets.rs
 msgid "March"
 msgstr "3月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "April"
+msgstr "4月"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "May"
 msgstr "5月"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "November"
-msgstr "11月"
+msgid "June"
+msgstr "6月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "July"
+msgstr "7月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "August"
+msgstr "8月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "September"
+msgstr "9月"
 
 #: crates/atlas-core/src/buckets.rs
 msgid "October"
 msgstr "10月"
 
 #: crates/atlas-core/src/buckets.rs
-msgid "September"
-msgstr "9月"
+msgid "November"
+msgstr "11月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "December"
+msgstr "12月"
 
 #: crates/atlas-core/src/buckets.rs
 #: crates/atlas-github/src/notification_view.rs
@@ -829,14 +829,14 @@ msgid "#{number} merged into {base}"
 msgstr "#{number} を {base} にマージしました"
 
 #: crates/atlas-github/src/notice_plan.rs
-msgid "Push finished"
-msgstr "プッシュが完了しました"
-
-#: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "Pushed {count} commit"
 msgid_plural "Pushed {count} commits"
 msgstr[0] "{count} 件のコミットをプッシュしました"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Push finished"
+msgstr "プッシュが完了しました"
 
 #: crates/atlas-github/src/notification.rs
 msgid "approval requested"
@@ -891,25 +891,25 @@ msgid "your team was mentioned"
 msgstr "チームへのメンション"
 
 #: crates/atlas-github/src/notification.rs
-msgid "CI run"
-msgstr "CI の実行"
-
-#: crates/atlas-github/src/notification.rs
-msgid "Discussion"
-msgstr "ディスカッション"
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Pull request"
+msgstr "プルリクエスト"
 
 #: crates/atlas-github/src/notification.rs
 msgid "Issue"
 msgstr "Issue"
 
 #: crates/atlas-github/src/notification.rs
-#: crates/atlas-gtk/src/live/notes_dialog.rs
-msgid "Pull request"
-msgstr "プルリクエスト"
+msgid "CI run"
+msgstr "CI の実行"
 
 #: crates/atlas-github/src/notification.rs
 msgid "Release"
 msgstr "リリース"
+
+#: crates/atlas-github/src/notification.rs
+msgid "Discussion"
+msgstr "ディスカッション"
 
 #: crates/atlas-github/src/notification.rs
 msgid "notification"
@@ -1086,12 +1086,12 @@ msgid "List"
 msgstr "リスト"
 
 #: crates/atlas-gtk/src/changes/mod.rs
-msgid "Closes every folder, or opens them all when none is open"
-msgstr "すべてのフォルダを閉じます。1つも開いていないときはすべて開きます"
-
-#: crates/atlas-gtk/src/changes/mod.rs
 msgid "Collapse all"
 msgstr "すべて折りたたむ"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "Closes every folder, or opens them all when none is open"
+msgstr "すべてのフォルダを閉じます。1つも開いていないときはすべて開きます"
 
 #: crates/atlas-gtk/src/changes/mod.rs
 msgid "Expand all"
@@ -1115,12 +1115,12 @@ msgid "Discard changes in this folder"
 msgstr "このフォルダの変更を破棄"
 
 #: crates/atlas-gtk/src/changes/row.rs
-msgid "Stage this folder"
-msgstr "このフォルダをステージ"
-
-#: crates/atlas-gtk/src/changes/row.rs
 msgid "Unstage this folder"
 msgstr "このフォルダのステージを解除"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Stage this folder"
+msgstr "このフォルダをステージ"
 
 #: crates/atlas-gtk/src/changes/staging.rs
 msgid "Stage all"
@@ -1214,13 +1214,13 @@ msgid "Continue"
 msgstr "続行"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "Resolve the files in conflict first"
+msgstr "先に競合しているファイルを解決してください"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
 #, rust-format
 msgid "Continue the {word}"
 msgstr "{word} を続行"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-msgid "Resolve the files in conflict first"
-msgstr "先に競合しているファイルを解決してください"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
 #, rust-format
@@ -1278,14 +1278,14 @@ msgstr "ベースと、それと比べるブランチ、タグ、コミットを
 msgid "These refs cannot be compared"
 msgstr "これらの参照は比較できません"
 
-#: crates/atlas-gtk/src/compare/mod.rs
-msgid "Copy Hash"
-msgstr "ハッシュをコピー"
-
 #: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
 #: crates/atlas-gtk/src/pulls/table.rs
 msgid "Show in Graph"
 msgstr "グラフで表示"
+
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "Copy Hash"
+msgstr "ハッシュをコピー"
 
 #: crates/atlas-gtk/src/compare/rows.rs
 #, rust-format
@@ -1353,7 +1353,9 @@ msgstr "このテキストの残りは {service} にあります。"
 msgid ""
 "\n"
 "… the rest of this code is on {service}"
-msgstr "\n… このコードの残りは {service} にあります"
+msgstr ""
+"\n"
+"… このコードの残りは {service} にあります"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Adding the reaction"
@@ -1440,12 +1442,12 @@ msgid "Reopen pull request"
 msgstr "プルリクエストを再オープン"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
-msgid "Approve, ask for changes or comment as a review"
-msgstr "レビューとして承認、変更の依頼、またはコメント"
-
-#: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Review…"
 msgstr "レビュー…"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Approve, ask for changes or comment as a review"
+msgstr "レビューとして承認、変更の依頼、またはコメント"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Posting the comment"
@@ -1527,12 +1529,12 @@ msgid "Convert to draft"
 msgstr "下書きに変換"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
-msgid "Mark it as not ready"
-msgstr "準備未完了にする"
-
-#: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Ready for review"
 msgstr "レビューの準備完了"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Mark it as not ready"
+msgstr "準備未完了にする"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Take the draft mark off"
@@ -1677,16 +1679,16 @@ msgid "Changing the labels"
 msgstr "ラベルを変更中"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
-msgid "Merge pull request"
-msgstr "プルリクエストをマージ"
+msgid "Turn on auto-merge"
+msgstr "自動マージをオンにする"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Merge without waiting"
 msgstr "待たずにマージ"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
-msgid "Turn on auto-merge"
-msgstr "自動マージをオンにする"
+msgid "Merge pull request"
+msgstr "プルリクエストをマージ"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Auto-merge"
@@ -1933,7 +1935,9 @@ msgstr "読み込み中"
 msgid ""
 "This file's changes could not be read.\n"
 "{error}"
-msgstr "このファイルの変更を読み込めませんでした。\n{error}"
+msgstr ""
+"このファイルの変更を読み込めませんでした。\n"
+"{error}"
 
 #: crates/atlas-gtk/src/diff/row.rs
 msgid "The file has more lines than the panel shows."
@@ -2158,16 +2162,16 @@ msgid "Reset {into} to Here"
 msgstr "{into} をここへリセット"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
-msgid "Hard: Discard All Changes"
-msgstr "Hard：すべての変更を破棄"
+msgid "Soft: Keep All Changes"
+msgstr "Soft：すべての変更を残す"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Mixed: Keep Changes, Unstaged"
 msgstr "Mixed：変更を残す（ステージなし）"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
-msgid "Soft: Keep All Changes"
-msgstr "Soft：すべての変更を残す"
+msgid "Hard: Discard All Changes"
+msgstr "Hard：すべての変更を破棄"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Where Did This Go?…"
@@ -2443,10 +2447,19 @@ msgstr[0] "{service} が {count} 件のスレッドを受け付けなかった�
 msgid "Reading the notifications failed unexpectedly."
 msgstr "通知の読み込みが予期せず失敗しました。"
 
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{open}. Return does the same."
+msgstr "{open}。Return でも同じです。"
+
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Done"
 msgstr "完了"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Take it out of the inbox. D does the same."
+msgstr "受信トレイから外します。D でも同じです。"
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/tray/menu.rs
@@ -2456,15 +2469,6 @@ msgstr "ミュート"
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Stop being told about it, and take it out. M does the same."
 msgstr "これについて通知されなくなり、一覧から外れます。M でも同じです。"
-
-#: crates/atlas-gtk/src/inbox/page.rs
-msgid "Take it out of the inbox. D does the same."
-msgstr "受信トレイから外します。D でも同じです。"
-
-#: crates/atlas-gtk/src/inbox/page.rs
-#, rust-format
-msgid "{open}. Return does the same."
-msgstr "{open}。Return でも同じです。"
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
@@ -2512,16 +2516,16 @@ msgstr "フィルタをクリアすると、もっと表示されます。"
 msgid "No notification matches"
 msgstr "一致する通知はありません"
 
+#: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} unread"
+msgstr "未読 {count} 件"
+
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
 msgid "{count} notification"
 msgid_plural "{count} notifications"
 msgstr[0] "{count} 件の通知"
-
-#: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
-#, rust-format
-msgid "{count} unread"
-msgstr "未読 {count} 件"
 
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
@@ -2722,13 +2726,13 @@ msgid "Tick the branches to delete"
 msgstr "削除するブランチをチェックしてください"
 
 #: crates/atlas-gtk/src/live/health.rs
-msgid "the main branch"
-msgstr "メインブランチ"
-
-#: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "{count} of them have commits that {base} does not have"
 msgstr "そのうち {count} 件には、{base} にないコミットがあります"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "the main branch"
+msgstr "メインブランチ"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Delete the ticked branches"
@@ -2788,12 +2792,12 @@ msgid "Copy the hash"
 msgstr "ハッシュをコピー"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
-msgid "Give this commit a new branch"
-msgstr "このコミットに新しいブランチを付ける"
-
-#: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Keep as branch"
 msgstr "ブランチとして残す"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Give this commit a new branch"
+msgstr "このコミットに新しいブランチを付ける"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Keeping…"
@@ -3122,7 +3126,10 @@ msgid ""
 "\n"
 "\n"
 "It is a merge commit: its changes are taken against its first parent."
-msgstr "\n\nマージコミットです。変更は最初の親との差分として扱われます。"
+msgstr ""
+"\n"
+"\n"
+"マージコミットです。変更は最初の親との差分として扱われます。"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3196,26 +3203,21 @@ msgid "Choose a new name for {name}."
 msgstr "{name} の新しい名前を選んでください。"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "New name"
-msgstr "新しい名前"
+#, rust-format
+msgid "Rename {name}"
+msgstr "{name} の名前を変更"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Rename"
 msgstr "名前を変更"
 
 #: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Rename {name}"
-msgstr "{name} の名前を変更"
+msgid "New name"
+msgstr "新しい名前"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "This repository has no remote."
 msgstr "このリポジトリにはリモートがありません。"
-
-#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
-#: crates/atlas-gtk/src/shortcuts.rs
-msgid "Push"
-msgstr "プッシュ"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3225,6 +3227,11 @@ msgstr "タグ {name} をプッシュしますか？"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Which remote should get it?"
 msgstr "どのリモートに送りますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Push"
+msgstr "プッシュ"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Only the tag goes; the commit stays. A copy of the tag on a remote is not touched."
@@ -3240,10 +3247,6 @@ msgid "Delete the tag {name}?"
 msgstr "タグ {name} を削除しますか？"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "Drop"
-msgstr "破棄"
-
-#: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Drop {reference}?"
 msgstr "{reference} を破棄しますか？"
@@ -3251,6 +3254,10 @@ msgstr "{reference} を破棄しますか？"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "The stashed changes are deleted."
 msgstr "スタッシュした変更は削除されます。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Drop"
+msgstr "破棄"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3436,11 +3443,10 @@ msgid ""
 "{branch} and its upstream branch both have new commits. How should they be combined?\n"
 "\n"
 "Merge keeps both histories and adds a merge commit. Rebase replays your commits on top of theirs and rewrites them."
-msgstr "{branch} とそのアップストリームのブランチの両方に新しいコミットがあります。どう組み合わせますか？\n\nマージは両方の履歴を保ち、マージコミットを追加します。リベースは、あなたのコミットを相手のコミットの上に再生して書き換えます。"
-
-#: crates/atlas-gtk/src/prompts.rs
-msgid "Publish"
-msgstr "公開"
+msgstr ""
+"{branch} とそのアップストリームのブランチの両方に新しいコミットがあります。どう組み合わせますか？\n"
+"\n"
+"マージは両方の履歴を保ち、マージコミットを追加します。リベースは、あなたのコミットを相手のコミットの上に再生して書き換えます。"
 
 #: crates/atlas-gtk/src/prompts.rs
 #, rust-format
@@ -3450,6 +3456,10 @@ msgstr "{branch} を公開しますか？"
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Which remote should it go to? It becomes the upstream of the branch."
 msgstr "どのリモートに送りますか？ ブランチのアップストリームになります。"
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "Publish"
+msgstr "公開"
 
 #: crates/atlas-gtk/src/prompts.rs
 #, rust-format
@@ -3795,12 +3805,12 @@ msgid "Only commits by this author"
 msgstr "この作成者のコミットのみ"
 
 #: crates/atlas-gtk/src/search/mod.rs
-msgid "Only commits that touched this path"
-msgstr "このパスを変更したコミットのみ"
-
-#: crates/atlas-gtk/src/search/mod.rs
 msgid "Path"
 msgstr "パス"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Only commits that touched this path"
+msgstr "このパスを変更したコミットのみ"
 
 #: crates/atlas-gtk/src/search/mod.rs
 msgid "Only commits from this time"
@@ -3869,12 +3879,12 @@ msgid "How often the inbox asks {service} again. {service} may ask for a longer 
 msgstr "受信トレイが {service} に再び問い合わせる間隔。{service} がより長い待ち時間を求めることがあり、アプリがそれより速くなることはありません。"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
-msgid "File changes under .git and the work tree, not a timer."
-msgstr ".git と作業ツリー内のファイルの変更を検知します。タイマーではありません。"
-
-#: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Local repositories"
 msgstr "ローカルリポジトリ"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "File changes under .git and the work tree, not a timer."
+msgstr ".git と作業ツリー内のファイルの変更を検知します。タイマーではありません。"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "automatic"
@@ -3945,12 +3955,12 @@ msgid "Writes commit messages and the title, text, labels and milestone of a pul
 msgstr "コミットメッセージと、プルリクエストのタイトル、本文、ラベル、マイルストーンを書きます。変更と少数のコミット件名が、選んだツールに送られます。ツールは独自のサインインを使います。ロックファイルと、機密を含む可能性のあるファイルは含まれません。"
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
-msgid "In the commit box and in the forms of a pull request"
-msgstr "コミット欄とプルリクエストのフォームに"
-
-#: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Show the Write buttons"
 msgstr "「書く」ボタンを表示"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "In the commit box and in the forms of a pull request"
+msgstr "コミット欄とプルリクエストのフォームに"
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Ask before sending"
@@ -3995,13 +4005,13 @@ msgstr "ダーク"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title} in a dark window"
-msgstr "{title}、暗いウィンドウ内"
+msgid "{title}, dark"
+msgstr "{title}、ダーク"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title}, dark"
-msgstr "{title}、ダーク"
+msgid "{title} in a dark window"
+msgstr "{title}、暗いウィンドウ内"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgctxt "appearance"
@@ -4010,13 +4020,13 @@ msgstr "ライト"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title} in a light window"
-msgstr "{title}、明るいウィンドウ内"
+msgid "{title}, light"
+msgstr "{title}、ライト"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 #, rust-format
-msgid "{title}, light"
-msgstr "{title}、ライト"
+msgid "{title} in a light window"
+msgstr "{title}、明るいウィンドウ内"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgid "Diff"
@@ -4092,12 +4102,12 @@ msgid "The short tour of what each part is for. It marks itself as shown the fir
 msgstr "各部分の役割を紹介する短いツアーです。最初に閉じたときに、表示済みとして記録されます。"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Also in the main menu, as Welcome Guide."
-msgstr "メインメニューの「ウェルカムガイド」にもあります。"
-
-#: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Show it now"
 msgstr "今すぐ表示"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Also in the main menu, as Welcome Guide."
+msgstr "メインメニューの「ウェルカムガイド」にもあります。"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Show"

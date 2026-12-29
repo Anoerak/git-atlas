@@ -63,5 +63,6 @@ fn known(ctx: &Ctx, path: &str) -> Option<PathBuf> {
     }
     let key = canonical(path);
     let open = ctx.registry.find(&key).is_some();
-    (open || ctx.session.saved().iter().flat_map(|group| &group.paths).any(|saved| canonical(saved) == key)).then_some(key)
+    (open || ctx.session.saved().iter().flat_map(|group| &group.paths).any(|saved| canonical(saved) == key))
+        .then_some(key)
 }

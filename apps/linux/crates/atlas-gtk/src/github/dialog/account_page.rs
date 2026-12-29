@@ -30,7 +30,9 @@ fn row(title: &str) -> adw::ActionRow {
 }
 
 fn date(seconds: i64) -> String {
-    glib::DateTime::from_unix_utc(seconds).and_then(|moment| moment.format("%-d %b %Y")).map_or_else(|_| String::new(), |text| text.to_string())
+    glib::DateTime::from_unix_utc(seconds)
+        .and_then(|moment| moment.format("%-d %b %Y"))
+        .map_or_else(|_| String::new(), |text| text.to_string())
 }
 
 impl AccountPage {
@@ -40,18 +42,61 @@ impl AccountPage {
         for part in [&who, &host, &expires] {
             group.add(part);
         }
-        let scope = gtk::Label::builder().label(tr("The token has no repo scope, so private repositories are missing.")).wrap(true).xalign(0.0).css_classes(["warning"]).build();
-        let sso_button = gtk::Button::builder().label(tr("Authorize token for SSO…")).halign(gtk::Align::Start).css_classes(["flat"]).build();
+        let scope = gtk::Label::builder()
+            .label(tr("The token has no repo scope, so private repositories are missing."))
+            .wrap(true)
+            .xalign(0.0)
+            .css_classes(["warning"])
+            .build();
+        let sso_button = gtk::Button::builder()
+            .label(tr("Authorize token for SSO…"))
+            .halign(gtk::Align::Start)
+            .css_classes(["flat"])
+            .build();
         let sso = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
-        sso.append(&gtk::Label::builder().label(tr_f!("The token needs SAML single sign-on authorisation on {service}.", service = atlas_github::hosts::service())).wrap(true).xalign(0.0).css_classes(["warning"]).build());
+        sso.append(
+            &gtk::Label::builder()
+                .label(tr_f!(
+                    "The token needs SAML single sign-on authorisation on {service}.",
+                    service = atlas_github::hosts::service()
+                ))
+                .wrap(true)
+                .xalign(0.0)
+                .css_classes(["warning"])
+                .build(),
+        );
         sso.append(&sso_button);
-        let out = gtk::Button::builder().label(tr("Sign out")).halign(gtk::Align::End).css_classes(["destructive-action", "pill"]).build();
-        let foot = gtk::Label::builder().label(tr("The token is kept in the Secret Service of your session. Git Atlas writes none to a file.")).wrap(true).xalign(0.0).css_classes(["caption", "dim-label"]).build();
-        let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).focusable(true).margin_top(12).margin_bottom(24).margin_start(24).margin_end(24).build();
-        for part in [group.upcast_ref::<gtk::Widget>(), scope.upcast_ref(), sso.upcast_ref(), out.upcast_ref(), foot.upcast_ref()] {
+        let out = gtk::Button::builder()
+            .label(tr("Sign out"))
+            .halign(gtk::Align::End)
+            .css_classes(["destructive-action", "pill"])
+            .build();
+        let foot = gtk::Label::builder()
+            .label(tr("The token is kept in the Secret Service of your session. Git Atlas writes none to a file."))
+            .wrap(true)
+            .xalign(0.0)
+            .css_classes(["caption", "dim-label"])
+            .build();
+        let root = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(12)
+            .focusable(true)
+            .margin_top(12)
+            .margin_bottom(24)
+            .margin_start(24)
+            .margin_end(24)
+            .build();
+        for part in [
+            group.upcast_ref::<gtk::Widget>(),
+            scope.upcast_ref(),
+            sso.upcast_ref(),
+            out.upcast_ref(),
+            foot.upcast_ref(),
+        ] {
             root.append(part);
         }
-        let page = Self(Rc::new(Parts { root, who, host, expires, scope, sso, sso_button, sso_url: Default::default() }));
+        let page =
+            Self(Rc::new(Parts { root, who, host, expires, scope, sso, sso_button, sso_url: Default::default() }));
         // The buttons hold the page weakly: the page holds them.
         let weak: Weak<Parts> = Rc::downgrade(&page.0);
         page.0.sso_button.connect_clicked(move |_| {

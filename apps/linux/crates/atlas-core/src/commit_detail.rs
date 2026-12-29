@@ -79,10 +79,23 @@ mod tests {
 
     #[test]
     fn a_commit_is_read_with_its_committer_and_a_trimmed_body() {
-        let record = text(&["aaa", "bbb ccc", "Ada", "ada@example.com", "1700000000", "Subject", "Grace", "1700000500", "\n\nFirst paragraph.\n\nSecond.\n\n"]) + "\0";
+        let record = text(&[
+            "aaa",
+            "bbb ccc",
+            "Ada",
+            "ada@example.com",
+            "1700000000",
+            "Subject",
+            "Grace",
+            "1700000500",
+            "\n\nFirst paragraph.\n\nSecond.\n\n",
+        ]) + "\0";
         let detail = parse_detail(&record).unwrap();
         assert_eq!((detail.hash.as_str(), detail.parents.len(), detail.subject.as_str()), ("aaa", 2, "Subject"));
-        assert_eq!((detail.committer_name.as_str(), detail.committer_time, detail.author_time), ("Grace", 1_700_000_500, 1_700_000_000));
+        assert_eq!(
+            (detail.committer_name.as_str(), detail.committer_time, detail.author_time),
+            ("Grace", 1_700_000_500, 1_700_000_000)
+        );
         assert_eq!(detail.body, "First paragraph.\n\nSecond.");
     }
 

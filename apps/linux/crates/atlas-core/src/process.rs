@@ -140,7 +140,12 @@ impl Run {
     }
 }
 
-pub fn execute(mut command: Command, input: Option<Vec<u8>>, timeout: Option<Duration>, cancel: Option<&CancelToken>) -> io::Result<Finished> {
+pub fn execute(
+    mut command: Command,
+    input: Option<Vec<u8>>,
+    timeout: Option<Duration>,
+    cancel: Option<&CancelToken>,
+) -> io::Result<Finished> {
     if cancel.is_some_and(CancelToken::is_cancelled) {
         return Ok(Finished { code: None, stdout: Vec::new(), stderr: Vec::new(), stop: Some(Failure::Cancelled) });
     }
@@ -173,7 +178,17 @@ pub fn execute(mut command: Command, input: Option<Vec<u8>>, timeout: Option<Dur
     });
     drop(tx);
 
-    let mut run = Run { pid, out: Vec::new(), err: Vec::new(), out_open: true, err_open: true, exited: false, stop: None, kill_at: None, abandon_at: None };
+    let mut run = Run {
+        pid,
+        out: Vec::new(),
+        err: Vec::new(),
+        out_open: true,
+        err_open: true,
+        exited: false,
+        stop: None,
+        kill_at: None,
+        abandon_at: None,
+    };
     let deadline = timeout.map(|limit| Instant::now() + limit);
     while !run.done() {
         let now = Instant::now();

@@ -22,7 +22,14 @@ pub struct Writes {
 }
 
 impl Writes {
-    pub fn new(repo: &str, number: i64, anchor: gtk::Widget, status: gtk::Label, busy: Rc<Cell<bool>>, reload: Rc<dyn Fn()>) -> Self {
+    pub fn new(
+        repo: &str,
+        number: i64,
+        anchor: gtk::Widget,
+        status: gtk::Label,
+        busy: Rc<Cell<bool>>,
+        reload: Rc<dyn Fn()>,
+    ) -> Self {
         Self { repo: repo.into(), number, anchor, status, busy, reload }
     }
 
@@ -50,7 +57,11 @@ impl Writes {
 
     /// Reads something for a dialog on a worker with the signed-in client. Nothing is said in the panel and the page is not read again;
     /// a failure comes back as the sentence to show.
-    pub fn read<T: Send + 'static>(&self, job: impl FnOnce(&Client, &str, i64) -> Result<T, GitHubError> + Send + 'static, done: impl FnOnce(Result<T, String>) + 'static) {
+    pub fn read<T: Send + 'static>(
+        &self,
+        job: impl FnOnce(&Client, &str, i64) -> Result<T, GitHubError> + Send + 'static,
+        done: impl FnOnce(Result<T, String>) + 'static,
+    ) {
         let Some(link) = github::session().link() else {
             return done(Err(tr_f!("Sign in to {service} first.", service = atlas_github::hosts::service())));
         };
@@ -71,7 +82,12 @@ impl Writes {
     }
 
     /// Runs `job` on a worker with the signed-in client, then reads the pull request again. `done` gets Ok, or the sentence to show.
-    pub fn run(&self, doing: &str, job: impl FnOnce(&Client, &str, i64) -> Result<(), GitHubError> + Send + 'static, done: impl FnOnce(Result<(), String>) + 'static) {
+    pub fn run(
+        &self,
+        doing: &str,
+        job: impl FnOnce(&Client, &str, i64) -> Result<(), GitHubError> + Send + 'static,
+        done: impl FnOnce(Result<(), String>) + 'static,
+    ) {
         let doing = &tr(doing);
         if self.busy.get() {
             return done(Err("Wait for the last change to finish.".into()));

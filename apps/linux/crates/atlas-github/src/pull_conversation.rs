@@ -206,7 +206,11 @@ pub fn map_pull_conversation(node: &Value, repo: &str) -> Option<PullConversatio
         commit_count: total(&node["commits"]),
         description_html: text(node, "bodyHTML"),
         labels: node["labels"]["nodes"].items().iter().filter_map(label).collect(),
-        assignees: node["assignees"]["nodes"].items().iter().filter_map(|who| who["login"].text().map(str::to_string)).collect(),
+        assignees: node["assignees"]["nodes"]
+            .items()
+            .iter()
+            .filter_map(|who| who["login"].text().map(str::to_string))
+            .collect(),
         milestone: node["milestone"]["title"].text().filter(|title| !title.is_empty()).map(str::to_string),
         merge_status: node["mergeStateStatus"].text().unwrap_or("UNKNOWN").to_string(),
         comments: node["comments"]["nodes"].items().iter().filter_map(comment).collect(),
@@ -269,7 +273,10 @@ mod tests {
     #[test]
     fn a_thread_without_a_line_keeps_the_path_and_its_flags() {
         let found = thread(&json!({"id": "T", "path": "src/a.rs", "line": null, "isResolved": true, "isOutdated": true, "comments": {"nodes": [{"id": "C"}, {"body": "no id"}]}})).unwrap();
-        assert_eq!((found.path.as_str(), found.line, found.is_resolved, found.is_outdated, found.comments.len()), ("src/a.rs", None, true, true, 1));
+        assert_eq!(
+            (found.path.as_str(), found.line, found.is_resolved, found.is_outdated, found.comments.len()),
+            ("src/a.rs", None, true, true, 1)
+        );
         assert_eq!(thread(&json!({"path": "x"})), None);
     }
 
@@ -281,9 +288,15 @@ mod tests {
             "reviewThreads": {"totalCount": 2, "nodes": [{"id": "T"}]}, "labels": {"nodes": [{"name": "x", "color": "00ff00"}]}, "assignees": {"nodes": [{"login": "mira"}]},
         });
         let found = map_pull_conversation(&node, "a/b").unwrap();
-        assert_eq!((found.number, found.lifecycle, found.merged_by.as_deref(), found.commit_count), (7, Lifecycle::Merged, Some("priya"), 3));
+        assert_eq!(
+            (found.number, found.lifecycle, found.merged_by.as_deref(), found.commit_count),
+            (7, Lifecycle::Merged, Some("priya"), 3)
+        );
         assert_eq!((found.comments.len(), found.comment_count, found.review_count, found.thread_count), (1, 60, 1, 2));
-        assert_eq!((found.merge_status.as_str(), found.author.as_str(), found.labels.len(), found.assignees.len()), ("UNKNOWN", "ghost", 1, 1));
+        assert_eq!(
+            (found.merge_status.as_str(), found.author.as_str(), found.labels.len(), found.assignees.len()),
+            ("UNKNOWN", "ghost", 1, 1)
+        );
         assert_eq!(map_pull_conversation(&json!({"title": "no number"}), "a/b"), None);
     }
 }

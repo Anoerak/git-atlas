@@ -54,7 +54,11 @@ pub fn parse(text: &str) -> Vec<LostCommit> {
 /// every commit of the set it reaches. Newest first.
 pub fn tips(commits: Vec<LostCommit>) -> Vec<LostTip> {
     let by_hash: HashMap<&str, &LostCommit> = commits.iter().map(|commit| (commit.hash.as_str(), commit)).collect();
-    let parents: HashSet<&str> = commits.iter().flat_map(|commit| commit.parents.iter().map(String::as_str)).filter(|parent| by_hash.contains_key(parent)).collect();
+    let parents: HashSet<&str> = commits
+        .iter()
+        .flat_map(|commit| commit.parents.iter().map(String::as_str))
+        .filter(|parent| by_hash.contains_key(parent))
+        .collect();
     let mut found: Vec<LostTip> = commits
         .iter()
         .filter(|commit| !parents.contains(commit.hash.as_str()))
@@ -66,7 +70,9 @@ pub fn tips(commits: Vec<LostCommit>) -> Vec<LostTip> {
                     continue;
                 }
                 if let Some(commit) = by_hash.get(hash) {
-                    stack.extend(commit.parents.iter().map(String::as_str).filter(|parent| by_hash.contains_key(parent)));
+                    stack.extend(
+                        commit.parents.iter().map(String::as_str).filter(|parent| by_hash.contains_key(parent)),
+                    );
                 }
             }
             LostTip { commit: tip.clone(), commits: seen.len() }
@@ -136,7 +142,17 @@ pub fn detail(git: &Git, hash: &str) -> Result<Detail, ActionError> {
     let merge = parents.split_whitespace().count() > 1;
     let mut files = Vec::new();
     if !merge {
-        let listed = git.run(&["-c", "core.quotepath=false", "diff-tree", "--root", "--no-commit-id", "--name-status", "-r", hash, "--"])?;
+        let listed = git.run(&[
+            "-c",
+            "core.quotepath=false",
+            "diff-tree",
+            "--root",
+            "--no-commit-id",
+            "--name-status",
+            "-r",
+            hash,
+            "--",
+        ])?;
         for line in listed.lines() {
             let Some((status, path)) = line.split_once('\t') else { continue };
             files.push((status.chars().next().unwrap_or('M'), path.to_string()));
@@ -159,14 +175,15 @@ pub fn branch_name(subject: &str, hash: &str, taken: impl Fn(&str) -> bool) -> S
     }
     let slug: String = slug.trim_matches('-').chars().take(40).collect();
     let slug = slug.trim_end_matches('-');
-    let base = if slug.is_empty() { format!("recovered/{}", crate::commit::short_hash(hash)) } else { format!("recovered/{slug}") };
+    let base = if slug.is_empty() {
+        format!("recovered/{}", crate::commit::short_hash(hash))
+    } else {
+        format!("recovered/{slug}")
+    };
     if !taken(&base) {
         return base;
     }
-    (2..)
-        .map(|n| format!("{base}-{n}"))
-        .find(|name| !taken(name))
-        .unwrap_or(base)
+    (2..).map(|n| format!("{base}-{n}")).find(|name| !taken(name)).unwrap_or(base)
 }
 
 /// Gives the commit a branch and nothing else: the checkout and the other branches stay as they are. Returns the name.

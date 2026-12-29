@@ -7,8 +7,11 @@ use atlas_core::assist_tools::Provider;
 use atlas_core::read_graph::PAGE_SIZE;
 use gtk::glib;
 
+use super::choices::{
+    DiffLayout, FileView, HOVER_DELAY_DEFAULT, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, RUN_MIN,
+    clamp_hover_delay, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length,
+};
 use super::kinds;
-use super::choices::{DiffLayout, FileView, HOVER_DELAY_DEFAULT, INBOX_REFRESH_DEFAULT, PULLS_REFRESH_DEFAULT, RUN_MIN, clamp_hover_delay, clamp_inbox_refresh, clamp_page, clamp_pulls_refresh, clamp_run_length};
 use crate::theme::diff_colors::normalize;
 
 const GENERAL: &str = "general";
@@ -174,17 +177,30 @@ pub fn read(path: &Path) -> Prefs {
         widget: flag(SURFACES, "widget", defaults.widget),
         tray: flag(SURFACES, "tray", defaults.tray),
         activities: flag(ACTIVITIES, "show", defaults.activities),
-        activity_kinds: keys.string(ACTIVITIES, "kinds").map(|text| kinds::upgrade(&text)).unwrap_or(defaults.activity_kinds),
+        activity_kinds: keys
+            .string(ACTIVITIES, "kinds")
+            .map(|text| kinds::upgrade(&text))
+            .unwrap_or(defaults.activity_kinds),
         remotes: flag(GRAPH, "remotes", defaults.remotes),
         tags: flag(GRAPH, "tags", defaults.tags),
         stashes: flag(GRAPH, "stashes", defaults.stashes),
         first_parent: flag(GRAPH, "first_parent", defaults.first_parent),
         collapse_runs: flag(GRAPH, "collapse_runs", defaults.collapse_runs),
-        run_length: keys.integer(GRAPH, "run_length").map_or(defaults.run_length, |count| clamp_run_length(i64::from(count))),
+        run_length: keys
+            .integer(GRAPH, "run_length")
+            .map_or(defaults.run_length, |count| clamp_run_length(i64::from(count))),
         date_headings: flag(GRAPH, "date_headings", defaults.date_headings),
         page_size: keys.integer(GRAPH, "page_size").map_or(defaults.page_size, |count| clamp_page(i64::from(count))),
-        file_view: keys.string(CHANGES, "file_view").ok().and_then(|word| FileView::from_key(&word)).unwrap_or(defaults.file_view),
-        diff_layout: keys.string(CHANGES, "diff_layout").ok().and_then(|word| DiffLayout::from_key(&word)).unwrap_or(defaults.diff_layout),
+        file_view: keys
+            .string(CHANGES, "file_view")
+            .ok()
+            .and_then(|word| FileView::from_key(&word))
+            .unwrap_or(defaults.file_view),
+        diff_layout: keys
+            .string(CHANGES, "diff_layout")
+            .ok()
+            .and_then(|word| DiffLayout::from_key(&word))
+            .unwrap_or(defaults.diff_layout),
         diff_colors: DIFF_KEYS.map(|key| keys.string(DIFF, key).map(|text| normalize(&text)).unwrap_or_default()),
         commit_details: flag(WINDOW, "commit_details", defaults.commit_details),
         pull_details: flag(WINDOW, "pull_details", defaults.pull_details),
@@ -194,10 +210,15 @@ pub fn read(path: &Path) -> Prefs {
         allow_force_push: flag(GIT, "allow_force_push", defaults.allow_force_push),
         github_projects: flag(GITHUB, "projects", defaults.github_projects),
         hover_cards: flag(GRAPH, "hover_cards", defaults.hover_cards),
-        hover_delay: keys.integer(GRAPH, "hover_delay").map_or(defaults.hover_delay, |ms| clamp_hover_delay(i64::from(ms))),
+        hover_delay: keys
+            .integer(GRAPH, "hover_delay")
+            .map_or(defaults.hover_delay, |ms| clamp_hover_delay(i64::from(ms))),
         assist_enabled: flag(ASSIST, "enabled", defaults.assist_enabled),
         assist_confirm: flag(ASSIST, "confirm", defaults.assist_confirm),
-        assist_provider: keys.string(ASSIST, "provider").map(|text| Provider::from_id(&text).id().to_string()).unwrap_or(defaults.assist_provider),
+        assist_provider: keys
+            .string(ASSIST, "provider")
+            .map(|text| Provider::from_id(&text).id().to_string())
+            .unwrap_or(defaults.assist_provider),
         assist_models: per_provider(&keys, "model"),
         assist_paths: per_provider(&keys, "path"),
         assist_command: keys.string(ASSIST, "command").map(|text| text.trim().to_string()).unwrap_or_default(),
@@ -206,8 +227,12 @@ pub fn read(path: &Path) -> Prefs {
         github_client_id: keys.string(GITHUB, "client_id").map(|text| text.trim().to_string()).unwrap_or_default(),
         app_icon: keys.string(APPEARANCE, "app_icon").map(|text| text.trim().to_string()).unwrap_or_default(),
         look: keys.string(APPEARANCE, "look").map(|text| text.trim().to_string()).unwrap_or_default(),
-        pulls_refresh: keys.integer(GITHUB, "pulls_refresh").map_or(defaults.pulls_refresh, |seconds| clamp_pulls_refresh(i64::from(seconds))),
-        inbox_refresh: keys.integer(GITHUB, "inbox_refresh").map_or(defaults.inbox_refresh, |seconds| clamp_inbox_refresh(i64::from(seconds))),
+        pulls_refresh: keys
+            .integer(GITHUB, "pulls_refresh")
+            .map_or(defaults.pulls_refresh, |seconds| clamp_pulls_refresh(i64::from(seconds))),
+        inbox_refresh: keys
+            .integer(GITHUB, "inbox_refresh")
+            .map_or(defaults.inbox_refresh, |seconds| clamp_inbox_refresh(i64::from(seconds))),
     }
 }
 
@@ -357,7 +382,10 @@ mod tests {
             assist_enabled: false,
             assist_confirm: false,
             assist_provider: "claude".into(),
-            assist_models: BTreeMap::from([("claude".to_string(), "a-model".to_string()), ("gemini".to_string(), "flash".to_string())]),
+            assist_models: BTreeMap::from([
+                ("claude".to_string(), "a-model".to_string()),
+                ("gemini".to_string(), "flash".to_string()),
+            ]),
             assist_paths: BTreeMap::from([("openai".to_string(), "/opt/tool/codex".to_string())]),
             assist_command: "ask --brief".into(),
             guide_seen: true,
@@ -379,7 +407,10 @@ mod tests {
         assert!(std::fs::read_to_string(&file).unwrap().contains("inbox_refresh=300"));
         write(&file, &Prefs::default()).expect("saved");
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(!text.contains("inbox_refresh") && !text.contains("[github]"), "the default leaves no key and no group: {text}");
+        assert!(
+            !text.contains("inbox_refresh") && !text.contains("[github]"),
+            "the default leaves no key and no group: {text}"
+        );
         for odd in ["0", "45", "1800", "many"] {
             std::fs::write(&file, format!("[github]\ninbox_refresh={odd}\n")).expect("seeded");
             assert_eq!(read(&file).inbox_refresh, 60, "{odd}");
@@ -396,7 +427,10 @@ mod tests {
         assert!(std::fs::read_to_string(&file).unwrap().contains("pulls_refresh=60"));
         write(&file, &Prefs::default()).expect("saved");
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(!text.contains("pulls_refresh") && !text.contains("[github]"), "the default leaves no key and no group: {text}");
+        assert!(
+            !text.contains("pulls_refresh") && !text.contains("[github]"),
+            "the default leaves no key and no group: {text}"
+        );
         for odd in ["0", "45", "-300", "many"] {
             std::fs::write(&file, format!("[github]\npulls_refresh={odd}\n")).expect("seeded");
             assert_eq!(read(&file).pulls_refresh, 300, "{odd}");
@@ -412,7 +446,10 @@ mod tests {
             std::fs::write(&file, format!("[graph]\nrun_length={written}\n")).expect("seeded");
             assert_eq!(read(&file).run_length, read_back, "{written}");
         }
-        assert!(!read(&file).collapse_runs && !read(&file).date_headings, "folding and headings are off until they are turned on");
+        assert!(
+            !read(&file).collapse_runs && !read(&file).date_headings,
+            "folding and headings are off until they are turned on"
+        );
         let _ = std::fs::remove_dir_all(folder);
     }
 
@@ -421,7 +458,15 @@ mod tests {
         let folder = folder("missing");
         let prefs = read(&folder.join("settings.ini"));
         assert_eq!(prefs, Prefs::default());
-        assert!(prefs.gravatar && prefs.remotes && prefs.tags && prefs.stashes && !prefs.first_parent && prefs.commit_details && prefs.pull_details);
+        assert!(
+            prefs.gravatar
+                && prefs.remotes
+                && prefs.tags
+                && prefs.stashes
+                && !prefs.first_parent
+                && prefs.commit_details
+                && prefs.pull_details
+        );
         assert!(!prefs.keep_running, "the app quits with its last window until it is asked not to");
         assert!(prefs.notifications, "the notices are sent until they are turned off, as on macOS");
         assert_eq!((prefs.page_size, prefs.file_view, prefs.diff_layout), (500, FileView::Tree, DiffLayout::Inline));
@@ -443,9 +488,16 @@ mod tests {
     fn a_diff_colour_is_read_as_six_digits_and_a_text_that_is_not_a_colour_is_no_pick() {
         let folder = folder("colors");
         let file = folder.join("settings.ini");
-        std::fs::write(&file, "[diff]\nadded_light=#2DA44E\nremoved_light=red\nadded_dark=#3fb95\nremoved_dark=  #F85149 \n").expect("seeded");
+        std::fs::write(
+            &file,
+            "[diff]\nadded_light=#2DA44E\nremoved_light=red\nadded_dark=#3fb95\nremoved_dark=  #F85149 \n",
+        )
+        .expect("seeded");
         let [added_light, removed_light, added_dark, removed_dark] = read(&file).diff_colors;
-        assert_eq!((added_light.as_str(), removed_light.as_str(), added_dark.as_str(), removed_dark.as_str()), ("#2da44e", "", "", "#f85149"));
+        assert_eq!(
+            (added_light.as_str(), removed_light.as_str(), added_dark.as_str(), removed_dark.as_str()),
+            ("#2da44e", "", "", "#f85149")
+        );
         let _ = std::fs::remove_dir_all(folder);
     }
 
@@ -453,7 +505,8 @@ mod tests {
     fn a_colour_that_is_reset_leaves_no_key_and_no_empty_group_but_other_keys_stay() {
         let folder = folder("reset");
         let file = folder.join("settings.ini");
-        let picked = Prefs { diff_colors: ["#112233".into(), String::new(), String::new(), String::new()], ..Prefs::default() };
+        let picked =
+            Prefs { diff_colors: ["#112233".into(), String::new(), String::new(), String::new()], ..Prefs::default() };
         write(&file, &picked).expect("written");
         assert!(std::fs::read_to_string(&file).expect("read").contains("added_light=#112233"));
         write(&file, &Prefs::default()).expect("written");
@@ -482,7 +535,8 @@ mod tests {
     fn the_single_model_and_path_of_an_older_file_are_the_copilot_ones_and_are_rewritten_per_provider() {
         let folder = folder("assist-old");
         let file = folder.join("settings.ini");
-        std::fs::write(&file, "[assistant]\nprovider=custom\nmodel=gpt-x\npath=/opt/copilot\ncommand=ask\n").expect("seeded");
+        std::fs::write(&file, "[assistant]\nprovider=custom\nmodel=gpt-x\npath=/opt/copilot\ncommand=ask\n")
+            .expect("seeded");
         let prefs = read(&file);
         assert_eq!(prefs.assist_provider, "custom");
         assert_eq!(prefs.assist_models, BTreeMap::from([("copilot".to_string(), "gpt-x".to_string())]));
@@ -490,11 +544,23 @@ mod tests {
         write(&file, &prefs).expect("written");
         let text = std::fs::read_to_string(&file).expect("read");
         assert!(text.contains("model_copilot=gpt-x") && text.contains("path_copilot=/opt/copilot"), "{text}");
-        assert!(!text.lines().any(|line| line.starts_with("model=") || line.starts_with("path=")), "the old keys are gone: {text}");
+        assert!(
+            !text.lines().any(|line| line.starts_with("model=") || line.starts_with("path=")),
+            "the old keys are gone: {text}"
+        );
         assert_eq!(read(&file), prefs, "and it reads back the same");
-        std::fs::write(&file, "[assistant]\nprovider=gemini\nmodel=old\nmodel_copilot=new\nmodel_claude=sonnet\n").expect("seeded");
+        std::fs::write(&file, "[assistant]\nprovider=gemini\nmodel=old\nmodel_copilot=new\nmodel_claude=sonnet\n")
+            .expect("seeded");
         let prefs = read(&file);
-        assert_eq!((prefs.assist_provider.as_str(), prefs.assist_models["copilot"].as_str(), prefs.assist_models["claude"].as_str()), ("gemini", "new", "sonnet"), "the key of its own wins");
+        assert_eq!(
+            (
+                prefs.assist_provider.as_str(),
+                prefs.assist_models["copilot"].as_str(),
+                prefs.assist_models["claude"].as_str()
+            ),
+            ("gemini", "new", "sonnet"),
+            "the key of its own wins"
+        );
         std::fs::write(&file, "[assistant]\nprovider=nonsense\n").expect("seeded");
         assert_eq!(read(&file).assist_provider, "copilot", "an unknown provider is the default one");
         let _ = std::fs::remove_dir_all(folder);
@@ -527,7 +593,9 @@ mod tests {
     fn a_page_outside_the_range_is_pulled_into_it() {
         let folder = folder("range");
         let file = folder.join("settings.ini");
-        for (text, expected) in [("0", 50), ("-5", 50), ("49", 50), ("50", 50), ("5000", 5000), ("5001", 5000), ("2000000000", 5000)] {
+        for (text, expected) in
+            [("0", 50), ("-5", 50), ("49", 50), ("50", 50), ("5000", 5000), ("5001", 5000), ("2000000000", 5000)]
+        {
             std::fs::write(&file, format!("[graph]\npage_size={text}\n")).expect("seeded");
             assert_eq!(read(&file).page_size, expected, "{text}");
         }

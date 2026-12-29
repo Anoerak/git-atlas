@@ -48,7 +48,8 @@ fn search_all_pages(client: &Client, query: &str) -> Result<Pages, GitHubError> 
             return Err(GitHubError::Api("Unexpected response: missing search result".into()));
         }
         found.prs.extend(search["nodes"].items().iter().filter_map(map_search_node));
-        let next = search["pageInfo"]["endCursor"].text().filter(|_| search["pageInfo"]["hasNextPage"].flag() == Some(true));
+        let next =
+            search["pageInfo"]["endCursor"].text().filter(|_| search["pageInfo"]["hasNextPage"].flag() == Some(true));
         match next {
             Some(cursor) => after = Some(cursor.to_string()),
             None => break,
@@ -58,7 +59,11 @@ fn search_all_pages(client: &Client, query: &str) -> Result<Pages, GitHubError> 
 }
 
 /// Runs the jobs a few at a time, on threads, and keeps their order. The first failure stops the jobs not yet started.
-pub fn map_concurrently<T: Sync, R: Send, E: Send>(items: &[T], limit: usize, work: impl Fn(&T) -> Result<R, E> + Sync) -> Result<Vec<R>, E> {
+pub fn map_concurrently<T: Sync, R: Send, E: Send>(
+    items: &[T],
+    limit: usize,
+    work: impl Fn(&T) -> Result<R, E> + Sync,
+) -> Result<Vec<R>, E> {
     let next = AtomicUsize::new(0);
     let failed = AtomicBool::new(false);
     let slots: Mutex<Vec<Option<Result<R, E>>>> = Mutex::new(items.iter().map(|_| None).collect());
@@ -97,7 +102,12 @@ pub fn fetch_pull_requests(client: &Client, scope: &FetchScope) -> Result<FetchR
     let jobs = build_search_jobs(&scope.search);
     let results = map_concurrently(&jobs, CONCURRENCY, |job| search_all_pages(client, &job.query))?;
     let collect = |kind: SearchKind| -> Vec<PullRequest> {
-        let all = jobs.iter().zip(&results).filter(|(job, _)| job.kind == kind).flat_map(|(_, pages)| pages.prs.iter().cloned()).collect();
+        let all = jobs
+            .iter()
+            .zip(&results)
+            .filter(|(job, _)| job.kind == kind)
+            .flat_map(|(_, pages)| pages.prs.iter().cloned())
+            .collect();
         unique_by_url(all).into_iter().filter(|pr| !is_excluded(&pr.repo, &scope.exclude_patterns)).collect()
     };
     let mut warnings: Vec<String> = Vec::new();
@@ -106,5 +116,10 @@ pub fn fetch_pull_requests(client: &Client, scope: &FetchScope) -> Result<FetchR
             warnings.push(warning.clone());
         }
     }
-    Ok(FetchResult { mine: collect(SearchKind::Mine), review: collect(SearchKind::Review), warnings, saml_blocked: results.iter().any(|pages| pages.saml_blocked) })
+    Ok(FetchResult {
+        mine: collect(SearchKind::Mine),
+        review: collect(SearchKind::Review),
+        warnings,
+        saml_blocked: results.iter().any(|pages| pages.saml_blocked),
+    })
 }

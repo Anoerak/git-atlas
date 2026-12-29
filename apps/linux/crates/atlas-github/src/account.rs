@@ -4,9 +4,9 @@
 use crate::client::Client;
 use crate::endpoints::{DOT_COM, normalize_host};
 use crate::error::GitHubError;
+use crate::hosts::service;
 use crate::token_info::{TokenInfo, check_token};
 use crate::token_store::{TokenStore, TokenStoreError};
-use crate::hosts::service;
 
 /// Whose token is signed in, and where.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,9 +46,16 @@ pub fn restore(store: &dyn TokenStore, make: MakeClient, host_text: &str) -> Res
         Ok(info) => Restored::SignedIn(Account { host, info }),
         Err(GitHubError::Rejected) => {
             let _ = store.delete(&host);
-            Restored::SignedOut(Some(format!("{} rejected the saved token. Create a new one and sign in again.", service())))
+            Restored::SignedOut(Some(format!(
+                "{} rejected the saved token. Create a new one and sign in again.",
+                service()
+            )))
         }
-        Err(error) => Restored::SignedOut(Some(format!("Could not reach {}: {}. The saved token is kept.", service(), error.message()))),
+        Err(error) => Restored::SignedOut(Some(format!(
+            "Could not reach {}: {}. The saved token is kept.",
+            service(),
+            error.message()
+        ))),
     }
 }
 

@@ -1,8 +1,7 @@
 // Port of GitAtlasKit's parse-refs.swift: the same format string and the same rules, so both apps read a repository alike.
 
 pub const FIELD: char = '\u{1f}';
-pub const REFS_FORMAT: &str =
-    "%(refname)%1f%(objectname)%1f%(*objectname)%1f%(upstream)%1f%(HEAD)%1f%(upstream:track)";
+pub const REFS_FORMAT: &str = "%(refname)%1f%(objectname)%1f%(*objectname)%1f%(upstream)%1f%(HEAD)%1f%(upstream:track)";
 
 const HEADS: &str = "refs/heads/";
 const REMOTES: &str = "refs/remotes/";

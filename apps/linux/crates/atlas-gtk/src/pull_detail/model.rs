@@ -3,8 +3,8 @@
 use atlas_github::fetch_pull_detail::fetch_pull_request_detail;
 use atlas_github::pull_detail::PullRequestDetail;
 
-use crate::pull_cache::{Cache, Config};
 use crate::i18n::n_;
+use crate::pull_cache::{Cache, Config};
 
 pub type Model = Cache<PullRequestDetail>;
 pub type Known = crate::pull_cache::Known<PullRequestDetail>;

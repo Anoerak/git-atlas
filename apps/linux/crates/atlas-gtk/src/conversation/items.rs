@@ -51,7 +51,15 @@ fn frame(extra: &str) -> gtk::Box {
 }
 
 /// The description or a comment. `said` is what the head says after the name; `footer` is what sits under the text.
-pub fn comment(ctx: &Ctx, who: &str, said: &str, association: &str, body: &Body, empty: &str, footer: Option<gtk::Widget>) -> gtk::Widget {
+pub fn comment(
+    ctx: &Ctx,
+    who: &str,
+    said: &str,
+    association: &str,
+    body: &Body,
+    empty: &str,
+    footer: Option<gtk::Widget>,
+) -> gtk::Widget {
     let boxed = frame("");
     let head = line(who, said, "convo-dim");
     if !association.is_empty() {
@@ -65,7 +73,12 @@ pub fn comment(ctx: &Ctx, who: &str, said: &str, association: &str, body: &Body,
     row(circle(who, 28), &boxed)
 }
 
-pub fn issue_comment(ctx: &Ctx, comment_data: &ConversationComment, body: &Body, footer: Option<gtk::Widget>) -> gtk::Widget {
+pub fn issue_comment(
+    ctx: &Ctx,
+    comment_data: &ConversationComment,
+    body: &Body,
+    footer: Option<gtk::Widget>,
+) -> gtk::Widget {
     let said = tr_f!("commented {when}", when = ctx.ago(&comment_data.created_at));
     comment(ctx, &comment_data.author, said.trim_end(), &comment_data.association, body, "", footer)
 }
@@ -106,10 +119,23 @@ fn hunk(text: &str) -> gtk::Widget {
 }
 
 /// A review thread: where it is, the lines it is about, and its replies. `footer` gives what sits under a reply, from its id.
-pub fn thread(ctx: &Ctx, thread: &ReviewThread, bodies: &[Body], footer: &dyn Fn(&str) -> Option<gtk::Widget>) -> gtk::Widget {
+pub fn thread(
+    ctx: &Ctx,
+    thread: &ReviewThread,
+    bodies: &[Body],
+    footer: &dyn Fn(&str) -> Option<gtk::Widget>,
+) -> gtk::Widget {
     let boxed = frame("convo-thread");
     let head = gtk::Box::builder().spacing(6).css_classes(["convo-head"]).build();
-    head.append(&gtk::Label::builder().label(thread_place(thread)).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::Start).css_classes(["convo-path"]).build());
+    head.append(
+        &gtk::Label::builder()
+            .label(thread_place(thread))
+            .xalign(0.0)
+            .hexpand(true)
+            .ellipsize(gtk::pango::EllipsizeMode::Start)
+            .css_classes(["convo-path"])
+            .build(),
+    );
     if thread.is_resolved {
         head.append(&tag(n_("Resolved")));
     }

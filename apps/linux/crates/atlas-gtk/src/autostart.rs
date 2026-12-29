@@ -102,12 +102,21 @@ mod tests {
         let keys = glib::KeyFile::new();
         keys.load_from_file(folder.join(FILE), glib::KeyFileFlags::NONE).expect("a file that loads");
         let exec = keys.string(GROUP, "Exec").expect("an Exec key");
-        glib::shell_parse_argv(exec.as_str()).expect("a command that parses").iter().map(|word| word.to_string_lossy().into_owned()).collect()
+        glib::shell_parse_argv(exec.as_str())
+            .expect("a command that parses")
+            .iter()
+            .map(|word| word.to_string_lossy().into_owned())
+            .collect()
     }
 
     #[test]
     fn a_program_comes_back_as_it_was_given_whatever_its_path_holds() {
-        let paths = ["/home/s/.local/bin/git-atlas", "/home/s/My Apps/git atlas", "/tmp/\"quoted\" $HOME `id` back\\slash", "/tmp/it's;(odd)*?#~|&<>"];
+        let paths = [
+            "/home/s/.local/bin/git-atlas",
+            "/home/s/My Apps/git atlas",
+            "/tmp/\"quoted\" $HOME `id` back\\slash",
+            "/tmp/it's;(odd)*?#~|&<>",
+        ];
         for (n, path) in paths.iter().enumerate() {
             let folder = folder(&format!("quote{n}"));
             set(&folder, Path::new(path), true).expect("written");
@@ -131,7 +140,13 @@ mod tests {
         let folder = folder("entry");
         set(&folder, Path::new("/home/s/.local/bin/git-atlas"), true).expect("written");
         let text = fs::read_to_string(folder.join(FILE)).expect("a file");
-        for line in ["[Desktop Entry]", "Type=Application", "Exec=/home/s/.local/bin/git-atlas --background", "TryExec=/home/s/.local/bin/git-atlas", "Terminal=false"] {
+        for line in [
+            "[Desktop Entry]",
+            "Type=Application",
+            "Exec=/home/s/.local/bin/git-atlas --background",
+            "TryExec=/home/s/.local/bin/git-atlas",
+            "Terminal=false",
+        ] {
             assert!(text.lines().any(|found| found == line), "{line} in {text}");
         }
         assert!(!text.contains("Hidden"), "{text}");
@@ -157,7 +172,8 @@ mod tests {
         let folder = folder("hidden");
         for disabled in ["Hidden=true", "X-GNOME-Autostart-enabled=false"] {
             fs::create_dir_all(&folder).expect("a folder");
-            fs::write(folder.join(FILE), format!("[Desktop Entry]\nType=Application\nExec=x\n{disabled}\n")).expect("seeded");
+            fs::write(folder.join(FILE), format!("[Desktop Entry]\nType=Application\nExec=x\n{disabled}\n"))
+                .expect("seeded");
             assert!(!is_on(&folder), "{disabled}");
         }
         fs::write(folder.join(FILE), "[Desktop Entry]\nType=Application\nExec=x\nHidden=false\n").expect("seeded");

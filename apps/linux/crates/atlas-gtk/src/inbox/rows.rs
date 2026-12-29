@@ -3,11 +3,11 @@
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
+use crate::i18n::tr;
 use atlas_github::notification::{Notification, reason_text};
 use atlas_github::notification_view::{Bucket, Days, bucket_of};
 use atlas_github::time::parse_timestamp_ms;
 use gtk::glib;
-use crate::i18n::tr;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sort {
@@ -35,7 +35,11 @@ impl Order {
     /// A second click on the column that sorts turns the order around; a click on another column sorts by it, newest first for the age,
     /// unread first and A to Z for the rest.
     pub fn after_click(self, sort: Sort) -> Self {
-        if self.sort == sort { Self { ascending: !self.ascending, ..self } } else { Self { sort, ascending: sort != Sort::Updated } }
+        if self.sort == sort {
+            Self { ascending: !self.ascending, ..self }
+        } else {
+            Self { sort, ascending: sort != Sort::Updated }
+        }
     }
 }
 
@@ -70,17 +74,28 @@ fn compare(left: &Notification, right: &Notification, labels: &HashMap<String, S
 
 /// With `days`, the threads are grouped by day, a collapsed group keeps its heading and loses its threads, and the groups with no
 /// thread are left out. Within a group, and without groups, the column sorts and ties go to the latest.
-pub fn flatten(items: &[Notification], days: Option<Days>, collapsed: &HashSet<String>, labels: &HashMap<String, String>, order: Order) -> Vec<Entry> {
+pub fn flatten(
+    items: &[Notification],
+    days: Option<Days>,
+    collapsed: &HashSet<String>,
+    labels: &HashMap<String, String>,
+    order: Order,
+) -> Vec<Entry> {
     let mut sorted: Vec<&Notification> = items.iter().collect();
     sorted.sort_by(|left, right| {
         let found = compare(left, right, labels, order.sort);
         (if order.ascending { found } else { found.reverse() }).then_with(|| moment(right).cmp(&moment(left)))
     });
-    let line = |item: &Notification| Entry::Thread { item: Box::new(item.clone()), label: labels.get(&item.repo).cloned().unwrap_or_else(|| item.repo.clone()), reason: reason_label(item) };
+    let line = |item: &Notification| Entry::Thread {
+        item: Box::new(item.clone()),
+        label: labels.get(&item.repo).cloned().unwrap_or_else(|| item.repo.clone()),
+        reason: reason_label(item),
+    };
     let Some(days) = days else { return sorted.into_iter().map(line).collect() };
     let mut entries = Vec::new();
     for bucket in Bucket::ALL {
-        let group: Vec<&Notification> = sorted.iter().copied().filter(|item| bucket_of(&item.updated_at, days) == bucket).collect();
+        let group: Vec<&Notification> =
+            sorted.iter().copied().filter(|item| bucket_of(&item.updated_at, days) == bucket).collect();
         if group.is_empty() {
             continue;
         }
@@ -97,7 +112,11 @@ pub fn flatten(items: &[Notification], days: Option<Days>, collapsed: &HashSet<S
 pub fn days(now: &glib::DateTime) -> Option<Days> {
     let start = glib::DateTime::new(&now.timezone(), now.year(), now.month(), now.day_of_month(), 0, 0, 0.0).ok()?;
     let millis = |at: &glib::DateTime| at.to_unix() * 1000;
-    Some(Days { today: millis(&start), yesterday: millis(&start.add_days(-1).ok()?), week: millis(&start.add_days(-6).ok()?) })
+    Some(Days {
+        today: millis(&start),
+        yesterday: millis(&start.add_days(-1).ok()?),
+        week: millis(&start.add_days(-6).ok()?),
+    })
 }
 
 #[cfg(test)]
@@ -128,12 +147,19 @@ mod tests {
     }
 
     fn ids(entries: &[Entry]) -> Vec<&str> {
-        entries.iter().filter_map(|entry| if let Entry::Thread { item, .. } = entry { Some(item.id.as_str()) } else { None }).collect()
+        entries
+            .iter()
+            .filter_map(|entry| if let Entry::Thread { item, .. } = entry { Some(item.id.as_str()) } else { None })
+            .collect()
     }
 
     fn day_starts() -> Days {
         let at = |text| parse_timestamp_ms(text).unwrap();
-        Days { today: at("2026-12-16T00:00:00Z"), yesterday: at("2026-12-15T00:00:00Z"), week: at("2026-12-10T00:00:00Z") }
+        Days {
+            today: at("2026-12-16T00:00:00Z"),
+            yesterday: at("2026-12-15T00:00:00Z"),
+            week: at("2026-12-10T00:00:00Z"),
+        }
     }
 
     #[test]
@@ -152,11 +178,22 @@ mod tests {
     #[test]
     fn with_groups_each_day_has_a_heading_and_a_folded_one_keeps_only_it() {
         let open = flatten(&sample(), Some(day_starts()), &HashSet::new(), &HashMap::new(), Order::default());
-        let headings: Vec<(&str, usize)> = open.iter().filter_map(|entry| if let Entry::Heading { title, count, .. } = entry { Some((title.as_str(), *count)) } else { None }).collect();
+        let headings: Vec<(&str, usize)> = open
+            .iter()
+            .filter_map(|entry| {
+                if let Entry::Heading { title, count, .. } = entry { Some((title.as_str(), *count)) } else { None }
+            })
+            .collect();
         assert_eq!(headings, [("Today", 2), ("This week", 2)], "Yesterday has nothing and has no heading");
         assert!(matches!(&open[0], Entry::Heading { title, .. } if title == "Today"));
         assert_eq!(ids(&open), ["1", "2", "4", "3"]);
-        let folded = flatten(&sample(), Some(day_starts()), &HashSet::from(["Today".to_string()]), &HashMap::new(), Order::default());
+        let folded = flatten(
+            &sample(),
+            Some(day_starts()),
+            &HashSet::from(["Today".to_string()]),
+            &HashMap::new(),
+            Order::default(),
+        );
         assert!(matches!(&folded[0], Entry::Heading { collapsed: true, count: 2, .. }));
         assert_eq!(ids(&folded), ["4", "3"]);
     }
@@ -165,7 +202,10 @@ mod tests {
     fn each_column_sorts_and_the_latest_breaks_a_tie() {
         let labels = HashMap::from([("a/api".to_string(), "api".to_string()), ("a/ui".to_string(), "ui".to_string())]);
         let by = |sort, ascending| -> Vec<String> {
-            flatten(&sample(), None, &HashSet::new(), &labels, Order { sort, ascending }).iter().filter_map(|entry| if let Entry::Thread { item, .. } = entry { Some(item.id.clone()) } else { None }).collect()
+            flatten(&sample(), None, &HashSet::new(), &labels, Order { sort, ascending })
+                .iter()
+                .filter_map(|entry| if let Entry::Thread { item, .. } = entry { Some(item.id.clone()) } else { None })
+                .collect()
         };
         assert_eq!(by(Sort::Updated, true), ["3", "4", "2", "1"]);
         assert_eq!(by(Sort::Unread, true), ["1", "2", "4", "3"], "unread first, the latest first among them");
@@ -173,7 +213,11 @@ mod tests {
         assert_eq!(by(Sort::Type, true), ["2", "4", "1", "3"], "CheckSuite, Issue, PullRequest, Release");
         assert_eq!(by(Sort::Repository, true), ["1", "4", "3", "2"], "api (the latest first), then ui");
         assert_eq!(by(Sort::Subject, true), ["2", "1", "3", "4"], "CI failed, Fix, Release, Rename");
-        assert_eq!(by(Sort::Reason, true), ["4", "2", "1", "3"], "Assigned, CI activity, Review requested, You are watching");
+        assert_eq!(
+            by(Sort::Reason, true),
+            ["4", "2", "1", "3"],
+            "Assigned, CI activity, Review requested, You are watching"
+        );
     }
 
     #[test]
@@ -181,14 +225,24 @@ mod tests {
         let start = Order::default();
         assert_eq!(start.after_click(Sort::Updated), Order { sort: Sort::Updated, ascending: true });
         assert_eq!(start.after_click(Sort::Unread), Order { sort: Sort::Unread, ascending: true });
-        assert_eq!(start.after_click(Sort::Reason).after_click(Sort::Reason), Order { sort: Sort::Reason, ascending: false });
+        assert_eq!(
+            start.after_click(Sort::Reason).after_click(Sort::Reason),
+            Order { sort: Sort::Reason, ascending: false }
+        );
     }
 
     #[test]
     fn the_day_groups_begin_at_midnight_of_the_local_calendar_even_when_a_day_is_short() {
         let utc = glib::DateTime::new(&glib::TimeZone::utc(), 2026, 12, 16, 15, 30, 0.0).unwrap();
         let found = days(&utc).unwrap();
-        assert_eq!((found.today, found.yesterday, found.week), (parse_timestamp_ms("2026-12-16T00:00:00Z").unwrap(), parse_timestamp_ms("2026-12-15T00:00:00Z").unwrap(), parse_timestamp_ms("2026-12-10T00:00:00Z").unwrap()));
+        assert_eq!(
+            (found.today, found.yesterday, found.week),
+            (
+                parse_timestamp_ms("2026-12-16T00:00:00Z").unwrap(),
+                parse_timestamp_ms("2026-12-15T00:00:00Z").unwrap(),
+                parse_timestamp_ms("2026-12-10T00:00:00Z").unwrap()
+            )
+        );
         // Paris moved its clocks on 29 March 2026: that day lasted 23 hours, so yesterday is not 24 hours before today.
         let Some(paris) = glib::TimeZone::from_identifier(Some("Europe/Paris")) else { return };
         let spring = glib::DateTime::new(&paris, 2026, 3, 30, 12, 0, 0.0).unwrap();

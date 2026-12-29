@@ -3,10 +3,10 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use crate::i18n::n_;
 use atlas_core::diff_model::ChangeGroup;
 use atlas_core::status::FileChange;
 use atlas_core::worktree_actions::DiscardTarget;
-use crate::i18n::n_;
 
 /// What the person asked for. A staged rename names both its paths, so that unstaging puts both sides back.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -45,7 +45,11 @@ fn unstage_paths(file: &FileChange) -> Vec<String> {
 
 /// The request that moves one file to the other side: a staged file is unstaged, any other is staged.
 pub fn toggle(group: ChangeGroup, file: &FileChange) -> Request {
-    if group == ChangeGroup::Staged { Request { stage: false, paths: unstage_paths(file) } } else { Request { stage: true, paths: vec![file.path.clone()] } }
+    if group == ChangeGroup::Staged {
+        Request { stage: false, paths: unstage_paths(file) }
+    } else {
+        Request { stage: true, paths: vec![file.path.clone()] }
+    }
 }
 
 /// The request for a whole group; conflicts have none, they are staged one by one once resolved.
@@ -53,7 +57,9 @@ pub fn all(group: ChangeGroup, files: &[FileChange]) -> Option<Request> {
     match group {
         ChangeGroup::Conflicted => None,
         ChangeGroup::Staged => Some(Request { stage: false, paths: files.iter().flat_map(unstage_paths).collect() }),
-        ChangeGroup::Changed | ChangeGroup::Untracked => Some(Request { stage: true, paths: files.iter().map(|file| file.path.clone()).collect() }),
+        ChangeGroup::Changed | ChangeGroup::Untracked => {
+            Some(Request { stage: true, paths: files.iter().map(|file| file.path.clone()).collect() })
+        }
     }
 }
 
@@ -77,7 +83,10 @@ pub fn discard_targets(group: ChangeGroup, files: &[FileChange]) -> Vec<DiscardT
     if !can_discard(group) {
         return Vec::new();
     }
-    files.iter().map(|file| DiscardTarget { path: file.path.clone(), untracked: group == ChangeGroup::Untracked }).collect()
+    files
+        .iter()
+        .map(|file| DiscardTarget { path: file.path.clone(), untracked: group == ChangeGroup::Untracked })
+        .collect()
 }
 
 pub fn has_all(group: ChangeGroup) -> bool {
@@ -94,13 +103,22 @@ mod tests {
     use atlas_core::status::ChangeStatus;
 
     fn file(path: &str, old: Option<&str>) -> FileChange {
-        FileChange { path: path.into(), old_path: old.map(String::from), status: ChangeStatus::R, additions: None, deletions: None }
+        FileChange {
+            path: path.into(),
+            old_path: old.map(String::from),
+            status: ChangeStatus::R,
+            additions: None,
+            deletions: None,
+        }
     }
 
     #[test]
     fn unstaging_a_rename_names_both_paths_and_staging_only_the_new_one() {
         let renamed = file("b.txt", Some("a.txt"));
-        assert_eq!(toggle(ChangeGroup::Staged, &renamed), Request { stage: false, paths: vec!["a.txt".into(), "b.txt".into()] });
+        assert_eq!(
+            toggle(ChangeGroup::Staged, &renamed),
+            Request { stage: false, paths: vec!["a.txt".into(), "b.txt".into()] }
+        );
         assert_eq!(toggle(ChangeGroup::Changed, &renamed), Request { stage: true, paths: vec!["b.txt".into()] });
         assert!(toggle(ChangeGroup::Conflicted, &renamed).stage, "a resolved file is staged");
     }
@@ -109,7 +127,10 @@ mod tests {
     fn a_group_stages_all_of_its_files_and_conflicts_have_no_such_button() {
         let files = [file("a", None), file("c", Some("b"))];
         assert_eq!(all(ChangeGroup::Untracked, &files).unwrap().paths, ["a", "c"]);
-        assert_eq!(all(ChangeGroup::Staged, &files).unwrap(), Request { stage: false, paths: vec!["a".into(), "b".into(), "c".into()] });
+        assert_eq!(
+            all(ChangeGroup::Staged, &files).unwrap(),
+            Request { stage: false, paths: vec!["a".into(), "b".into(), "c".into()] }
+        );
         assert_eq!(all(ChangeGroup::Conflicted, &files), None);
         assert_eq!(label(ChangeGroup::Staged), "Unstage all");
         assert_eq!(label(ChangeGroup::Changed), "Stage all");
@@ -121,7 +142,10 @@ mod tests {
         assert!(discard_targets(ChangeGroup::Staged, &files).is_empty());
         assert!(discard_targets(ChangeGroup::Conflicted, &files).is_empty());
         let changed = discard_targets(ChangeGroup::Changed, &files);
-        assert_eq!(changed.iter().map(|target| (target.path.as_str(), target.untracked)).collect::<Vec<_>>(), [("a", false), ("b", false)]);
+        assert_eq!(
+            changed.iter().map(|target| (target.path.as_str(), target.untracked)).collect::<Vec<_>>(),
+            [("a", false), ("b", false)]
+        );
         assert!(discard_targets(ChangeGroup::Untracked, &files).iter().all(|target| target.untracked));
         assert!(can_discard(ChangeGroup::Changed) && !can_discard(ChangeGroup::Staged));
     }

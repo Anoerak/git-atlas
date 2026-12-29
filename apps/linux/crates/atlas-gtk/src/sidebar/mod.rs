@@ -19,8 +19,8 @@ use atlas_core::stash::StashRecord;
 use atlas_core::{RefKind, RefRecord, RefsData};
 use atlas_github::scopes::PullsScope;
 
-use crate::icons;
 use crate::i18n::{tr, tr_f, tr_nf};
+use crate::icons;
 use crate::menu;
 use crate::pick::Pick;
 use gtk::glib;
@@ -229,7 +229,14 @@ fn badge() -> gtk::Label {
 
 // The name of a group of rows, in the style of the section titles of the refs below.
 fn caption(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text).xalign(0.0).margin_start(12).margin_top(10).margin_bottom(2).css_classes(["sidebar-title"]).build()
+    gtk::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .margin_start(12)
+        .margin_top(10)
+        .margin_bottom(2)
+        .css_classes(["sidebar-title"])
+        .build()
 }
 
 fn nav_row(title: &str, icon: Option<&str>, badge: Option<&gtk::Label>) -> gtk::ListBoxRow {
@@ -290,8 +297,16 @@ fn git_pages() -> (gtk::ListBox, gtk::Label) {
 
 fn repo_row(path: &Path, name: &str) -> RepoRow {
     let line = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).css_classes(["sidebar-row"]).build();
-    line.append(&gtk::Image::builder().icon_name("folder-symbolic").pixel_size(14).width_request(16).css_classes(["row-icon"]).build());
-    let label = gtk::Label::builder().label(name).xalign(0.0).hexpand(true).ellipsize(pango::EllipsizeMode::End).build();
+    line.append(
+        &gtk::Image::builder()
+            .icon_name("folder-symbolic")
+            .pixel_size(14)
+            .width_request(16)
+            .css_classes(["row-icon"])
+            .build(),
+    );
+    let label =
+        gtk::Label::builder().label(name).xalign(0.0).hexpand(true).ellipsize(pango::EllipsizeMode::End).build();
     line.append(&label);
     let count = badge();
     line.append(&count);
@@ -342,7 +357,11 @@ fn link_list(list: &gtk::ListBox, linked: &Linked) {
                 gtk::gdk::Key::Up => false,
                 _ => return glib::Propagation::Proceed,
             };
-            if state.intersects(gtk::gdk::ModifierType::CONTROL_MASK | gtk::gdk::ModifierType::ALT_MASK | gtk::gdk::ModifierType::SHIFT_MASK) {
+            if state.intersects(
+                gtk::gdk::ModifierType::CONTROL_MASK
+                    | gtk::gdk::ModifierType::ALT_MASK
+                    | gtk::gdk::ModifierType::SHIFT_MASK,
+            ) {
                 return glib::Propagation::Proceed;
             }
             let own = visible_rows(&list);
@@ -353,7 +372,8 @@ fn link_list(list: &gtk::ListBox, linked: &Linked) {
             }
             let all = linked.borrow();
             let Some(at) = all.iter().position(|each| *each == list) else { return glib::Propagation::Proceed };
-            let others: Vec<&gtk::ListBox> = if down { all[at + 1..].iter().collect() } else { all[..at].iter().rev().collect() };
+            let others: Vec<&gtk::ListBox> =
+                if down { all[at + 1..].iter().collect() } else { all[..at].iter().rev().collect() };
             for other in others.into_iter().filter(|other| other.is_visible()) {
                 let rows = visible_rows(other);
                 if let Some(row) = if down { rows.first() } else { rows.last() } {
@@ -369,18 +389,29 @@ fn link_list(list: &gtk::ListBox, linked: &Linked) {
 
 impl Sidebar {
     pub fn new() -> Self {
-        let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).margin_top(8).margin_bottom(12).build();
+        let content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(4)
+            .margin_top(8)
+            .margin_bottom(12)
+            .build();
         let (top, pulls_badges, inbox_badge) = top_list();
         let (git_list, changes_badge) = git_pages();
         let repos = list();
         repos.set_visible(false);
-        repos.set_header_func(|row, _| row.set_header((row.index() == 0).then(|| caption(&tr("Repositories"))).as_ref()));
+        repos.set_header_func(|row, _| {
+            row.set_header((row.index() == 0).then(|| caption(&tr("Repositories"))).as_ref())
+        });
         // One column for all of it, so that a long list of repositories scrolls with the branches under it.
         let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         for part in [top.upcast_ref::<gtk::Widget>(), repos.upcast_ref(), git_list.upcast_ref(), content.upcast_ref()] {
             column.append(part);
         }
-        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&column).build();
+        let scroller = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .vexpand(true)
+            .child(&column)
+            .build();
         scroller.add_css_class("refs-pane");
         let sidebar = Sidebar {
             widget: scroller.upcast(),
@@ -423,7 +454,9 @@ impl Sidebar {
         sidebar.repos.connect_row_activated({
             let (rows, pick) = (sidebar.repo_rows.clone(), sidebar.pick.clone());
             move |_, row| {
-                let path = usize::try_from(row.index()).ok().and_then(|index| rows.borrow().get(index).map(|entry| entry.path.clone()));
+                let path = usize::try_from(row.index())
+                    .ok()
+                    .and_then(|index| rows.borrow().get(index).map(|entry| entry.path.clone()));
                 if let Some(path) = path {
                     call(&pick, path.as_path());
                 }
@@ -492,7 +525,9 @@ impl Sidebar {
             _ => self.git_list.unselect_all(),
         }
         let chosen = self.chosen.borrow();
-        let row = chosen.as_deref().filter(|_| place.is_git()).and_then(|path| self.repo_rows.borrow().iter().find(|entry| entry.path == path).map(|entry| entry.row.clone()));
+        let row = chosen.as_deref().filter(|_| place.is_git()).and_then(|path| {
+            self.repo_rows.borrow().iter().find(|entry| entry.path == path).map(|entry| entry.row.clone())
+        });
         match row {
             Some(row) => self.repos.select_row(Some(&row)),
             None => self.repos.unselect_all(),
@@ -561,7 +596,10 @@ impl Sidebar {
     fn repo_menu(&self, row: &gtk::ListBoxRow) {
         let (rows, remove) = (self.repo_rows.clone(), self.remove.clone());
         let offer = move |row: &gtk::ListBoxRow, at: gtk::gdk::Rectangle| {
-            let Some(path) = rows.borrow().iter().find(|entry| entry.row == *row).map(|entry| entry.path.clone()) else { return };
+            let Some(path) = rows.borrow().iter().find(|entry| entry.row == *row).map(|entry| entry.path.clone())
+            else {
+                return;
+            };
             let item = gtk::Button::builder().label(tr("Remove from Git Atlas")).css_classes(["flat"]).build();
             let popover = gtk::Popover::builder().child(&item).has_arrow(false).build();
             popover.set_parent(row);
@@ -635,7 +673,9 @@ impl Sidebar {
 
     /// The count of one pull request list. A count of nothing shows no badge, as in the macOS sidebar.
     pub fn set_pulls(&self, scope: PullsScope, count: usize) {
-        if let Some(badge) = PullsScope::ALL.iter().position(|each| *each == scope).and_then(|index| self.pulls_badges.get(index)) {
+        if let Some(badge) =
+            PullsScope::ALL.iter().position(|each| *each == scope).and_then(|index| self.pulls_badges.get(index))
+        {
             count_on(badge, count);
         }
     }
@@ -708,17 +748,40 @@ impl Sidebar {
         let names: Vec<String> = branches.iter().map(|record| record.name.clone()).collect();
         let pins = self.marks.borrow().pins.clone();
         if !pins.is_empty() {
-            let entries = pins.iter().map(|pin| Entry { pin: Some(pin.clone()), ..Entry::plain(rows::pin_row(pin), Action::Reveal(pin.hash.clone()), None) }).collect();
+            let entries = pins
+                .iter()
+                .map(|pin| Entry {
+                    pin: Some(pin.clone()),
+                    ..Entry::plain(rows::pin_row(pin), Action::Reveal(pin.hash.clone()), None)
+                })
+                .collect();
             self.section("pinned", &tr("Pinned"), true, entries, None);
         }
-        self.section("branches", &tr("Branches"), true, self.tree("branches", &branches, &names, 0), Some(Merged { count: merged, hiding }));
+        self.section(
+            "branches",
+            &tr("Branches"),
+            true,
+            self.tree("branches", &branches, &names, 0),
+            Some(Merged { count: merged, hiding }),
+        );
         if !refs.remote_names.is_empty() {
             let mut entries = Vec::new();
             for remote in &refs.remote_names {
                 entries.push(Entry::plain(rows::remote_row(remote), Action::None, None));
-                let here: Vec<&RefRecord> = refs.remotes.iter().filter(|record| record.remote.as_deref() == Some(remote)).collect();
+                let here: Vec<&RefRecord> =
+                    refs.remotes.iter().filter(|record| record.remote.as_deref() == Some(remote)).collect();
                 // The remote's own name is the top of its tree, so the names below it start after it.
-                let names: Vec<String> = here.iter().map(|record| record.name.strip_prefix(remote.as_str()).and_then(|rest| rest.strip_prefix('/')).unwrap_or(&record.name).to_string()).collect();
+                let names: Vec<String> = here
+                    .iter()
+                    .map(|record| {
+                        record
+                            .name
+                            .strip_prefix(remote.as_str())
+                            .and_then(|rest| rest.strip_prefix('/'))
+                            .unwrap_or(&record.name)
+                            .to_string()
+                    })
+                    .collect();
                 entries.extend(self.tree(&format!("remotes/{remote}"), &here, &names, 1));
             }
             self.section("remotes", &tr("Remotes"), true, entries, None);
@@ -729,7 +792,19 @@ impl Sidebar {
             self.section("tags", &tr("Tags"), false, self.tree("tags", &tags, &names, 0), None);
         }
         if !refs.stashes.is_empty() {
-            self.section("stashes", &tr("Stashes"), true, refs.stashes.iter().map(|stash| Entry { stash: Some(stash.clone()), ..Entry::plain(rows::stash_row(stash), Action::Reveal(stash.base.clone()), None) }).collect(), None);
+            self.section(
+                "stashes",
+                &tr("Stashes"),
+                true,
+                refs.stashes
+                    .iter()
+                    .map(|stash| Entry {
+                        stash: Some(stash.clone()),
+                        ..Entry::plain(rows::stash_row(stash), Action::Reveal(stash.base.clone()), None)
+                    })
+                    .collect(),
+                None,
+            );
         }
         self.shown.replace(Some(refs.clone()));
     }
@@ -740,7 +815,8 @@ impl Sidebar {
         let shown: Vec<&str> = names.iter().map(String::as_str).collect();
         let mut above: Vec<String> = Vec::new();
         let mut entries = Vec::new();
-        let lines = if crate::settings::shared().flat_branches() { tree::flat_lines(&shown) } else { tree::lines(&shown) };
+        let lines =
+            if crate::settings::shared().flat_branches() { tree::flat_lines(&shown) } else { tree::lines(&shown) };
         for line in lines {
             above.truncate(line.depth);
             let indent = (depth + line.depth) as i32 * rows::INDENT;
@@ -749,9 +825,18 @@ impl Sidebar {
                     let key = format!("{scope}/{path}");
                     let open = self.open.borrow().get(&key).copied().unwrap_or(true);
                     let inside = format!("{path}/");
-                    let holds_current = records.iter().zip(names).any(|(record, each)| record.current && each.starts_with(&inside));
+                    let holds_current =
+                        records.iter().zip(names).any(|(record, each)| record.current && each.starts_with(&inside));
                     let (content, arrow) = rows::folder_row(&name, &path, indent, leaves, open, holds_current);
-                    entries.push(Entry { content, action: Action::Fold(key.clone()), record: None, stash: None, pin: None, above: above.clone(), arrow: Some(arrow) });
+                    entries.push(Entry {
+                        content,
+                        action: Action::Fold(key.clone()),
+                        record: None,
+                        stash: None,
+                        pin: None,
+                        above: above.clone(),
+                        arrow: Some(arrow),
+                    });
                     above.push(key);
                 }
                 tree::Item::Leaf { index, name } => {
@@ -764,7 +849,9 @@ impl Sidebar {
                             content.add_css_class("branch-hidden");
                         }
                         let (chose, branch) = (self.chose.clone(), record.name.clone());
-                        content.append(&rows::eye(visible, move || call(&chose, &Pick::ToggleBranch { name: branch.clone() })));
+                        content.append(&rows::eye(visible, move || {
+                            call(&chose, &Pick::ToggleBranch { name: branch.clone() })
+                        }));
                     }
                     entries.push(Entry {
                         content,
@@ -792,7 +879,11 @@ impl Sidebar {
         let mut actions = Vec::new();
         let mut rows = Vec::new();
         for entry in entries {
-            let row = gtk::ListBoxRow::builder().child(&entry.content).activatable(!matches!(entry.action, Action::None)).selectable(false).build();
+            let row = gtk::ListBoxRow::builder()
+                .child(&entry.content)
+                .activatable(!matches!(entry.action, Action::None))
+                .selectable(false)
+                .build();
             if let Some(record) = entry.record {
                 self.menu(&row, record);
             }
@@ -831,10 +922,17 @@ impl Sidebar {
                     gtk::gdk::Key::Right => false,
                     _ => return glib::Propagation::Proceed,
                 };
-                if state.intersects(gtk::gdk::ModifierType::CONTROL_MASK | gtk::gdk::ModifierType::ALT_MASK | gtk::gdk::ModifierType::SHIFT_MASK) {
+                if state.intersects(
+                    gtk::gdk::ModifierType::CONTROL_MASK
+                        | gtk::gdk::ModifierType::ALT_MASK
+                        | gtk::gdk::ModifierType::SHIFT_MASK,
+                ) {
                     return glib::Propagation::Proceed;
                 }
-                let at = list.focus_child().and_then(|child| child.downcast::<gtk::ListBoxRow>().ok()).and_then(|row| usize::try_from(row.index()).ok());
+                let at = list
+                    .focus_child()
+                    .and_then(|child| child.downcast::<gtk::ListBoxRow>().ok())
+                    .and_then(|row| usize::try_from(row.index()).ok());
                 match at.map(|index| fold.arrow_key(index, left)) {
                     Some(true) => glib::Propagation::Stop,
                     _ => glib::Propagation::Proceed,
@@ -865,7 +963,13 @@ impl Sidebar {
         // A section of branches that has merged ones carries the switch that leaves them out, at the end of its heading.
         match merged.filter(|merged| merged.count > 0) {
             Some(merged) => {
-                let toggle = gtk::ToggleButton::builder().icon_name("view-conceal-symbolic").active(merged.hiding).valign(gtk::Align::Center).margin_end(12).css_classes(["flat", "merged-toggle"]).build();
+                let toggle = gtk::ToggleButton::builder()
+                    .icon_name("view-conceal-symbolic")
+                    .active(merged.hiding)
+                    .valign(gtk::Align::Center)
+                    .margin_end(12)
+                    .css_classes(["flat", "merged-toggle"])
+                    .build();
                 toggle.set_tooltip_text(Some(&if merged.hiding {
                     tr_nf!(
                         "{count} branch merged into the branch checked out is hidden. Press to show it",
@@ -962,7 +1066,10 @@ impl Sidebar {
         }
         let (shown, focus, chose) = (self.shown.clone(), self.focus.clone(), self.chose.clone());
         let open = Rc::new(move |row: &gtk::ListBoxRow, at: Option<(f64, f64)>| {
-            let head = shown.borrow().as_ref().and_then(|refs| refs.branches.iter().find(|branch| branch.current).map(|branch| branch.name.clone()));
+            let head = shown
+                .borrow()
+                .as_ref()
+                .and_then(|refs| refs.branches.iter().find(|branch| branch.current).map(|branch| branch.name.clone()));
             let send: Rc<dyn Fn(Pick)> = Rc::new({
                 let chose = chose.clone();
                 move |pick| call(&chose, &pick)

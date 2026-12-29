@@ -1,7 +1,7 @@
 // Port of diff-models.swift: one file's diff as hunks of lines, and which two sides of a file are compared.
 
-use crate::text::n_;
 use crate::status::{FileChange, ParsedStatus};
+use crate::text::n_;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiffLineKind {
@@ -45,7 +45,16 @@ pub struct FileDiff {
 
 impl FileDiff {
     pub fn new(path: impl Into<String>, old_path: Option<String>) -> Self {
-        Self { path: path.into(), old_path, hunks: Vec::new(), binary: false, note: None, additions: 0, deletions: 0, truncated: false }
+        Self {
+            path: path.into(),
+            old_path,
+            hunks: Vec::new(),
+            binary: false,
+            note: None,
+            additions: 0,
+            deletions: 0,
+            truncated: false,
+        }
     }
 }
 
@@ -57,12 +66,23 @@ pub enum DiffTarget {
     Untracked(FileChange),
     Conflicted(FileChange),
     /// A file of a commit against its first parent, or against the empty tree when `parent` is None.
-    Commit { hash: String, parent: Option<String>, file: FileChange },
+    Commit {
+        hash: String,
+        parent: Option<String>,
+        file: FileChange,
+    },
     /// A file of something git here cannot read, such as a pull request on a host, whose patch comes from the host. `origin` is what the
     /// header of the panel names it by.
-    Remote { origin: String, file: FileChange },
+    Remote {
+        origin: String,
+        file: FileChange,
+    },
     /// A file between two commits that a comparison names, or between `base` and the working tree when `head` is None. Both are hashes.
-    Range { base: String, head: Option<String>, file: FileChange },
+    Range {
+        base: String,
+        head: Option<String>,
+        file: FileChange,
+    },
 }
 
 /// The four lists of the Changes page.
@@ -108,7 +128,13 @@ impl ChangeGroup {
 impl DiffTarget {
     pub fn file(&self) -> &FileChange {
         match self {
-            Self::Staged(file) | Self::Unstaged(file) | Self::Untracked(file) | Self::Conflicted(file) | Self::Commit { file, .. } | Self::Remote { file, .. } | Self::Range { file, .. } => file,
+            Self::Staged(file)
+            | Self::Unstaged(file)
+            | Self::Untracked(file)
+            | Self::Conflicted(file)
+            | Self::Commit { file, .. }
+            | Self::Remote { file, .. }
+            | Self::Range { file, .. } => file,
         }
     }
 
@@ -118,7 +144,9 @@ impl DiffTarget {
         match (self, other) {
             (Self::Commit { hash: a, .. }, Self::Commit { hash: b, .. }) => a == b && same_path,
             (Self::Remote { origin: a, .. }, Self::Remote { origin: b, .. }) => a == b && same_path,
-            (Self::Range { base: a, head: x, .. }, Self::Range { base: b, head: y, .. }) => a == b && x == y && same_path,
+            (Self::Range { base: a, head: x, .. }, Self::Range { base: b, head: y, .. }) => {
+                a == b && x == y && same_path
+            }
             _ => self.group().is_some() && self.group() == other.group() && same_path,
         }
     }
@@ -143,7 +171,12 @@ pub fn refresh_target(status: &ParsedStatus, current: &DiffTarget) -> Option<Dif
         return Some(current.clone());
     }
     let path = &current.file().path;
-    let found: Vec<DiffTarget> = ChangeGroup::ALL.iter().filter_map(|group| group.files(status).iter().find(|file| &file.path == path).map(|file| group.target(file.clone()))).collect();
+    let found: Vec<DiffTarget> = ChangeGroup::ALL
+        .iter()
+        .filter_map(|group| {
+            group.files(status).iter().find(|file| &file.path == path).map(|file| group.target(file.clone()))
+        })
+        .collect();
     found.iter().find(|target| target.group() == current.group()).or(found.first()).cloned()
 }
 
@@ -163,7 +196,12 @@ mod tests {
 
     fn status(staged: &[&str], changed: &[&str], untracked: &[&str]) -> ParsedStatus {
         let list = |names: &[&str]| names.iter().map(|name| file(name)).collect();
-        ParsedStatus { staged: list(staged), changed: list(changed), untracked: list(untracked), ..ParsedStatus::default() }
+        ParsedStatus {
+            staged: list(staged),
+            changed: list(changed),
+            untracked: list(untracked),
+            ..ParsedStatus::default()
+        }
     }
 
     #[test]

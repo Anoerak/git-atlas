@@ -318,6 +318,8 @@ fn a_folder_that_is_not_a_repository_cannot_be_watched() {
     let dir = std::env::temp_dir().join(format!("atlas-notrepo-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let _guard = support::Cleanup(dir.clone());
-    let error = RepoWatcher::start(&Git::new(&dir).with_env("GIT_CEILING_DIRECTORIES", "/tmp"), || {}).err().expect("not a repository");
+    let error = RepoWatcher::start(&Git::new(&dir).with_env("GIT_CEILING_DIRECTORIES", "/tmp"), || {})
+        .err()
+        .expect("not a repository");
     assert!(!error.to_string().is_empty());
 }

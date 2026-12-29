@@ -68,7 +68,13 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     if OPEN.with(|open| open.borrow().as_ref().and_then(glib::WeakRef::upgrade)).is_some() {
         return;
     }
-    let dialog = adw::Dialog::builder().title(tr("Settings")).content_width(760).content_height(640).width_request(360).height_request(300).build();
+    let dialog = adw::Dialog::builder()
+        .title(tr("Settings"))
+        .content_width(760)
+        .content_height(640)
+        .width_request(360)
+        .height_request(300)
+        .build();
     let toasts = adw::ToastOverlay::new();
     let persist: Persist = {
         let toasts = toasts.downgrade();
@@ -76,7 +82,10 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
             if let Err(message) = super::shared().save()
                 && let Some(toasts) = toasts.upgrade()
             {
-                toasts.add_toast(adw::Toast::new(&tr_f!("Not saved ({message}). It holds until you quit.", message = message)));
+                toasts.add_toast(adw::Toast::new(&tr_f!(
+                    "Not saved ({message}). It holds until you quit.",
+                    message = message
+                )));
             }
         })
     };
@@ -90,7 +99,9 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     }
     let side = adw::ToolbarView::new();
     side.add_top_bar(&adw::HeaderBar::new());
-    side.set_content(Some(&gtk::ScrolledWindow::builder().child(&list).hscrollbar_policy(gtk::PolicyType::Never).build()));
+    side.set_content(Some(
+        &gtk::ScrolledWindow::builder().child(&list).hscrollbar_policy(gtk::PolicyType::Never).build(),
+    ));
     let body = adw::ToolbarView::new();
     body.add_top_bar(&adw::HeaderBar::new());
     body.set_content(Some(&stack));

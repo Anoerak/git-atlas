@@ -18,12 +18,21 @@ pub struct Panel {
 
 impl Panel {
     /// `enter` puts the keyboard on the part of the panel that holds its rows; it answers false when there is nothing to put it on yet.
-    pub fn new(root: &impl IsA<gtk::Widget>, shown: impl Fn() -> bool + 'static, show: impl Fn(bool) + 'static, enter: impl Fn() -> bool + 'static) -> Self {
+    pub fn new(
+        root: &impl IsA<gtk::Widget>,
+        shown: impl Fn() -> bool + 'static,
+        show: impl Fn(bool) + 'static,
+        enter: impl Fn() -> bool + 'static,
+    ) -> Self {
         Self { root: root.clone().upcast(), shown: Rc::new(shown), show: Rc::new(show), enter: Rc::new(enter) }
     }
 
     /// A panel whose keyboard target is the first list or text in it.
-    pub fn with_body(root: &impl IsA<gtk::Widget>, shown: impl Fn() -> bool + 'static, show: impl Fn(bool) + 'static) -> Self {
+    pub fn with_body(
+        root: &impl IsA<gtk::Widget>,
+        shown: impl Fn() -> bool + 'static,
+        show: impl Fn(bool) + 'static,
+    ) -> Self {
         let body = root.clone().upcast::<gtk::Widget>();
         Self::new(root, shown, show, move || focus_body(&body))
     }
@@ -49,7 +58,11 @@ pub fn holds_focus(root: &gtk::Widget) -> bool {
 
 /// Puts the keyboard and the highlight on the first row of `list` that `can_highlight` accepts. A heading or a folder cannot take the
 /// highlight and Down from it does nothing, so the list is entered past them; with no such row it is entered as it is.
-pub fn focus_first_row(list: &gtk::ListView, selection: &gtk::SingleSelection, can_highlight: impl Fn(&glib::Object) -> bool) -> bool {
+pub fn focus_first_row(
+    list: &gtk::ListView,
+    selection: &gtk::SingleSelection,
+    can_highlight: impl Fn(&glib::Object) -> bool,
+) -> bool {
     let entered = list.grab_focus();
     for position in 0..selection.n_items() {
         if selection.item(position).is_some_and(|object| can_highlight(&object)) {
@@ -73,7 +86,12 @@ pub fn focus_soon(enter: Rc<dyn Fn() -> bool>) {
 
 /// Puts the keyboard on the first list or text in `root`, or else on its first scrolled area; a button of the header is not a target.
 pub fn focus_body(root: &gtk::Widget) -> bool {
-    let rows = |widget: &gtk::Widget| widget.is::<gtk::ListView>() || widget.is::<gtk::ColumnView>() || widget.is::<gtk::TextView>() || widget.is::<gtk::ListBox>();
+    let rows = |widget: &gtk::Widget| {
+        widget.is::<gtk::ListView>()
+            || widget.is::<gtk::ColumnView>()
+            || widget.is::<gtk::TextView>()
+            || widget.is::<gtk::ListBox>()
+    };
     let scrolled = |widget: &gtk::Widget| widget.is::<gtk::ScrolledWindow>();
     find(root, &rows).or_else(|| find(root, &scrolled)).is_some_and(|target| target.grab_focus())
 }
