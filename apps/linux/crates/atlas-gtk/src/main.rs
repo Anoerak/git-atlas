@@ -3,6 +3,7 @@ mod age;
 mod autostart;
 mod avatars;
 mod background;
+mod bug_report;
 mod changes;
 mod commit_box;
 mod commit_line;
@@ -217,6 +218,7 @@ fn main() -> gtk::glib::ExitCode {
             tray::start(app);
             restart::watch(&ctx);
             updates::start(app);
+            bug_report::register(app);
             github::session().restore();
             shortcuts::register(app);
             hold.follow();

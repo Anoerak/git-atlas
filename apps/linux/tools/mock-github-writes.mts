@@ -221,6 +221,23 @@ const server = createServer(async (req, res) => {
   if (process.env.MOCK_TRACE === '1' && !url.pathname.startsWith('/__mock')) console.log(`${new Date().toISOString().slice(11, 23)} request ${req.method} ${url.pathname} auth=${req.headers.authorization === 'bearer mock-token' ? 'ok' : JSON.stringify(req.headers.authorization)} type=${req.headers['content-type'] ?? '-'} length=${req.headers['content-length'] ?? '-'}`)
   try {
     if (url.pathname === '/__mock/writes') return send(res, 200, writes)
+        subject: { title, url: number === null ? null : `https://api.github.com/repos/${repo}/${type === 'PullRequest' ? 'pulls' : 'issues'}/${number}`, type },
+        repository: { full_name: repo, html_url: `https://github.com/${repo}` },
+      })
+      let all = [
+        thread('9001', true, 'security_alert', 'A security vulnerability affects this repository', 'Anoerak/git-atlas', 'RepositoryVulnerabilityAlert', null),
+        thread('9002', true, 'review_requested', 'Add the thing', 'Anoerak/git-atlas', 'PullRequest', 5),
+        thread('9003', true, 'ci_activity', 'Checks failed on main', 'acme/harbor-api', 'CheckSuite', null),
+        thread('9004', true, 'mention', 'Which port does it use?', 'acme/harbor-api', 'Issue', 12),
+        thread('9005', false, 'subscribed', 'A thread you only watch', 'lumen/other', 'Issue', 3),
+        thread('9006', true, 'comment', 'A new comment', 'lumen/other', 'Issue', 4),
+      ]
+      if (url.searchParams.get('all') !== 'true') all = all.filter((item) => item.unread)
+      if (url.searchParams.get('participating') === 'true') all = all.filter((item) => ['review_requested', 'mention', 'comment', 'assign', 'team_mention'].includes(item.reason))
+      res.writeHead(200, { 'content-type': 'application/json', 'x-poll-interval': '60' })
+      return void res.end(JSON.stringify(all))
+    }
+    // A security alert thread of a type the app has no words for and with no subject address, next to an ordinary one.
     const authorised = req.headers.authorization === `bearer ${TOKEN}`
     const body: Json = raw && req.headers['content-type']?.includes('json') ? JSON.parse(raw) : {}
 
@@ -323,6 +340,14 @@ const server = createServer(async (req, res) => {
       if (body.head === 'missing') return send(res, 422, { message: 'Validation Failed', errors: [{ resource: 'PullRequest', code: 'custom', message: `No commits between ${body.base} and missing` }] })
       const number = 900 + ++created
       return send(res, 201, { number, html_url: `https://github.com/${open[1]}/${open[2]}/pull/${number}`, node_id: `PR_${open[2]}_${number}` })
+    }
+
+    // A bug report: the issue of the Git Atlas repository. MOCK_ISSUES=refuse answers what GitHub says to a token that may not write.
+    if (url.pathname === '/repos/Anoerak/git-atlas/issues' && req.method === 'POST' && authorised) {
+      writes.push({ method: 'POST', path: url.pathname, body })
+      if (process.env.MOCK_ISSUES === 'refuse') return send(res, 403, { message: 'Resource not accessible by personal access token' })
+      const number = 17 + created++
+      return send(res, 201, { number, html_url: `https://github.com/Anoerak/git-atlas/issues/${number}` })
     }
 
     const rest = /^\/repos\/([^/]+)\/([^/]+)\/(pulls|issues)\/(\d+)(\/.*)?$/.exec(url.pathname)

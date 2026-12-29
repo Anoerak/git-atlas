@@ -6,6 +6,7 @@ pub mod activity;
 pub mod activity_build;
 pub mod assist_pull;
 pub mod attention;
+pub mod bug_report;
 pub mod client;
 pub mod conversation_view;
 pub mod device_flow;
