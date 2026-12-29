@@ -270,7 +270,8 @@ different on Linux.
 - **L5, write actions** as on macOS: branches, merge, rebase, release notes, where did this go, continuing and aborting an operation;
   Copilot commit messages through the `copilot` command line tool. (Stage, unstage and commit were done in L2 step 4.)
 - **L6, packaging.** A `PKGBUILD` for Arch (binary and source variants), an RPM and a Flatpak for Fedora, the same icon set as macOS in
-  hicolor sizes, a metainfo file.
+  hicolor sizes, a metainfo file. Built on 2026-12-25 (the sixth batch, at the end of this file) except the Flatpak, which was decided
+  against, and with one `PKGBUILD` that builds the checkout instead of two variants (there is no release to download).
 
 ## Not decided or not verified
 
@@ -511,7 +512,8 @@ L6 (packaging).
     `apps/linux/rustfmt.toml` (`max_width = 120`, `use_small_heuristics = "Max"`, close to how the code is written now), one commit that
     only reformats and is listed in `.git-blame-ignore-revs` so `git blame` skips it (the merged commit's id is added afterwards if the
     merge is a squash), and `cargo fmt --check` in the Linux CI job. Not run: formatting now would rewrite most of the Rust files
-    (194 of 237 files, from the note he pasted), which is why it waits.
+    (194 of 237 files, from the note he pasted), which is why it waits. Done in the working tree on 2026-12-25, at his word ("finish
+    that"), in the sixth batch below; what is left is the commit and the id of the merged commit if the merge is a squash.
 23. **Updates: nothing stale after an install (built, step 4.6) and an update button with settings (not built, decision needed).**
     Asked for by him, 2026-12-24, after the card on his bar kept the old look once the new plugin and app were installed. The first half
     is local and built. The second half, "an update button and a setting to download updates when
