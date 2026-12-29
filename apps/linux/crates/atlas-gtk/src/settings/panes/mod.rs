@@ -12,6 +12,7 @@ mod notch_preview;
 mod notch_sample;
 mod notifications;
 mod shortcuts;
+mod updates_group;
 
 use super::Settings;
 use super::rows::Persist;

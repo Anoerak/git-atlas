@@ -60,6 +60,9 @@ impl Transport for SoupTransport {
                 headers.append(name, value);
             }
         }
+        if request.no_redirect {
+            message.add_flags(soup::MessageFlags::NO_REDIRECT);
+        }
         if let Some(body) = &request.body {
             message.set_request_body_from_bytes(request.header("content-type"), Some(&glib::Bytes::from(body)));
         }
@@ -111,6 +114,7 @@ mod tests {
                 ("If-None-Match".into(), "\"v1\"".into()),
             ],
             body: None,
+            no_redirect: false,
         }
     }
 
@@ -179,6 +183,7 @@ mod tests {
             url: format!("http://127.0.0.1:{port}/notifications"),
             headers: vec![("Content-Type".into(), "application/json".into())],
             body: Some(br#"{"a":1}"#.to_vec()),
+            no_redirect: false,
         };
         let response = SoupTransport.send(&request, &CancelToken::new()).unwrap();
         assert_eq!((response.status, response.body.len()), (205, 0));
@@ -209,6 +214,22 @@ mod tests {
             Err(TransportError::Failed(text)) => assert!(!text.is_empty()),
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn a_request_marked_no_redirect_gets_the_redirect_itself() {
+        let (port, server) = serve(vec![
+            b"HTTP/1.1 302 Found\r\nLocation: https://release-assets.example/x?sig=1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                .to_vec(),
+        ]);
+        let request = Request { no_redirect: true, ..get(&format!("http://127.0.0.1:{port}/asset")) };
+        let response = SoupTransport.send(&request, &CancelToken::new()).unwrap();
+        assert_eq!(response.status, 302);
+        assert_eq!(
+            response.headers.get("location").map(String::as_str),
+            Some("https://release-assets.example/x?sig=1")
+        );
+        assert_eq!(server.join().unwrap().len(), 1, "one request, the redirect was not followed");
     }
 
     #[test]

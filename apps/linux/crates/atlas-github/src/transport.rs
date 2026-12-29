@@ -14,6 +14,8 @@ pub struct Request {
     pub url: String,
     pub headers: Vec<(String, String)>,
     pub body: Option<Vec<u8>>,
+    /// Answer with the redirect itself instead of following it: for a request whose headers must not reach the next address.
+    pub no_redirect: bool,
 }
 
 impl Request {
