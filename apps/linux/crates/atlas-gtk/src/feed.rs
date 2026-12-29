@@ -36,7 +36,7 @@ fn current(running: bool) -> Feed {
         _ => (false, None),
     };
     let sections = pulls::shared().sections();
-    let inbox = inbox::shared().items();
+    let inbox = inbox::shared().counted();
     let (held, kinds) = (activities::held(), settings::shared().shown_kinds());
     let mut feed = live::with_repos(|repos| {
         make_feed(&FeedInput {

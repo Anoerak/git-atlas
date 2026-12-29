@@ -425,7 +425,9 @@ mod tests {
         use atlas_github::fetch_notifications::{Poll, mark_done, mark_read, mute_thread, poll_notifications};
         let Some(mock) = mock() else { return };
         let signed_in = client(&mock, "mock-token");
-        let Poll::Updated { items, etag, interval } = poll_notifications(&signed_in, None).unwrap() else {
+        let Poll::Updated { items, etag, interval } =
+            poll_notifications(&signed_in, None, atlas_github::inbox_scope::InboxMode::default()).unwrap()
+        else {
             panic!("the first read has a list")
         };
         assert_eq!((items.len(), items.iter().filter(|item| item.unread).count(), interval), (7, 4, 60.0));
@@ -436,13 +438,15 @@ mod tests {
         );
         let etag = etag.expect("the stand-in sends an ETag");
         assert_eq!(
-            poll_notifications(&signed_in, Some(&etag)).unwrap(),
+            poll_notifications(&signed_in, Some(&etag), atlas_github::inbox_scope::InboxMode::default()).unwrap(),
             Poll::Unchanged { interval: 60.0 },
             "nothing changed, so GitHub answers 304"
         );
 
         mark_read(&signed_in, "1001").unwrap();
-        let Poll::Updated { items, etag: changed, .. } = poll_notifications(&signed_in, Some(&etag)).unwrap() else {
+        let Poll::Updated { items, etag: changed, .. } =
+            poll_notifications(&signed_in, Some(&etag), atlas_github::inbox_scope::InboxMode::default()).unwrap()
+        else {
             panic!("a thread was read, so the list is new")
         };
         assert!(!items.iter().find(|item| item.id == "1001").unwrap().unread);
@@ -450,11 +454,18 @@ mod tests {
 
         mute_thread(&signed_in, "1002").unwrap();
         mark_done(&signed_in, "1002").unwrap();
-        let Poll::Updated { items, .. } = poll_notifications(&signed_in, changed.as_deref()).unwrap() else {
+        let Poll::Updated { items, .. } =
+            poll_notifications(&signed_in, changed.as_deref(), atlas_github::inbox_scope::InboxMode::default())
+                .unwrap()
+        else {
             panic!("a thread is gone")
         };
         assert_eq!(items.len(), 6);
         assert!(items.iter().all(|item| item.id != "1002"));
-        assert_eq!(poll_notifications(&client(&mock, "wrong"), None).unwrap_err(), GitHubError::Rejected);
+        assert_eq!(
+            poll_notifications(&client(&mock, "wrong"), None, atlas_github::inbox_scope::InboxMode::default())
+                .unwrap_err(),
+            GitHubError::Rejected
+        );
     }
 }
