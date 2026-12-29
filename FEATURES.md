@@ -107,9 +107,9 @@ without running them.
 | Welcome guide | ☑ | ☑ | ☑ | |
 | Settings window | ☑ | ☑ | ☑ | |
 | Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
-| Translations | ☐ | ☐ | ☑ | Linux: 15 languages, machine translated |
+| Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated |
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
 | Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
 | Pull request title, description and label suggestions | ☐ | ☐ | ☑ | |
-| Installable package | ☑ | ☑ | ☐ | `.vsix`; a zip signed for one Mac; Linux has an install script only |
+| Installable package | ☑ | ☑ | ☑ | `.vsix`; a zip signed for one Mac; Linux: an Arch package and an RPM for Fedora and Bazzite, built here in containers (aarch64) and not installed on a real machine, built by CI on each merge to main and attached to linux-edge (written, not yet run on GitHub), no Flatpak |
 | Several accounts or hosts (GitLab, Codeberg and others) | ☐ | ☐ | ☐ | |
