@@ -34,6 +34,8 @@ Raising a version or changing the channel publishes it and creates the tag:
 | beta | `beta` in that file | `linux-v1.2.0-beta.1` |
 | edge | nothing to do: every push to `main` that touches the app | `linux-edge` (moves) |
 
+A release of the extension carries its `.vsix`; one of the Linux app carries an RPM for Fedora 45 and an Arch package.
+
 Run the Release workflow by hand to cut the next rc or beta of the same version. On macOS the number is
 `CURRENT_PROJECT_VERSION`, so raise that instead.
 
