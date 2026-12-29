@@ -1,6 +1,8 @@
 //! Git logic for Git Atlas on Linux. No UI in this crate, so it builds and tests on any system with git.
 //! Its one dependency is libc, for signalling a process group.
 
+// gitatlas-canary-419f47ba-6626-4295-a736-90a8996c0f8b (CANARY.md at the root)
+
 pub mod action_error;
 mod action_support;
 pub mod assist_left_out;
