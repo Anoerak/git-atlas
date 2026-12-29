@@ -6,3 +6,6 @@ members = ["crates/atlas-core", "crates/atlas-github", "crates/atlas-gtk"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+authors = ["Anørak"]
+repository = "https://github.com/Anoerak/git-atlas"
+homepage = "https://github.com/Anoerak/git-atlas"
