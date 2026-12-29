@@ -6,17 +6,23 @@
 #   --container forces the container, to try that route on Arch.
 # The package is always .pkg.tar.zst, whatever PKGEXT the machine's makepkg.conf says. makepkg does not install anything here: the
 # packages named in the PKGBUILD have to be there already.
+# BUILD_NUMBER=auto (or digits) puts the number in the release, git-atlas-0.1.0-1.<number>, so that a later build upgrades an earlier one.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/../.." && pwd)"
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/Cargo.toml" | head -1)
+# BUILD_NUMBER, digits or "auto" (the commit count), makes the package newer than the one built from the commit before; without it the
+# release is a plain 1.
+build=${BUILD_NUMBER:-}
+if [[ $build == auto ]]; then build=$(bash "$here/packaging/build-number.sh"); fi
+[[ -z $build || $build =~ ^[0-9]+$ ]] || { echo "BUILD_NUMBER must be digits or auto, not '$build'" >&2; exit 2; }
 out="$here/packaging/arch/out"
 mkdir -p "$out"
 rm -f "$out"/*.pkg.tar.*
 
 if [[ ${1:-} != --container ]] && command -v makepkg > /dev/null; then
   echo "Building git-atlas $version with makepkg."
-  (cd "$here/packaging/arch" && PKGDEST="$out" BUILDDIR="$out/build" PKGEXT=.pkg.tar.zst makepkg --noconfirm -f)
+  (cd "$here/packaging/arch" && BUILD_NUMBER="$build" PKGDEST="$out" BUILDDIR="$out/build" PKGEXT=.pkg.tar.zst makepkg --noconfirm -f)
   rm -rf "$out/build"
   echo "Done:"
   ls -1 "$out"/*.pkg.tar.zst
@@ -42,12 +48,12 @@ pacman -Syu --noconfirm --needed base-devel rust $deps
 useradd -m builder
 chown -R builder "/tmp/git-atlas-$VERSION"
 install -d -o builder /tmp/pkgdest /tmp/build
-su builder -c "cd /tmp/git-atlas-$VERSION/apps/linux/packaging/arch && PKGDEST=/tmp/pkgdest BUILDDIR=/tmp/build PKGEXT=.pkg.tar.zst makepkg --noconfirm -f"
+su builder -c "cd /tmp/git-atlas-$VERSION/apps/linux/packaging/arch && BUILD_NUMBER=$BUILD_NUMBER PKGDEST=/tmp/pkgdest BUILDDIR=/tmp/build PKGEXT=.pkg.tar.zst makepkg --noconfirm -f"
 cp /tmp/pkgdest/*.pkg.tar.zst /out/
 EOF
 )
 
-"$engine" run --rm -e VERSION="$version" -v "$out:/out$relabel" docker.io/library/archlinux:latest bash -euc "$script"
+"$engine" run --rm -e VERSION="$version" -e BUILD_NUMBER="$build" -v "$out:/out$relabel" docker.io/library/archlinux:latest bash -euc "$script"
 
 echo "Done:"
 ls -1 "$out"/*.pkg.tar.zst

@@ -148,11 +148,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      # Bazzite runs Fedora 45. Both builds run in containers and take the architecture of the runner, x86_64.
+      # Bazzite runs Fedora 45. Both builds run in containers and take the architecture of the runner, x86_64. The number is the commit
+      # count, as in the Release workflow, so a build of a pull request is newer than the main it started from.
       - name: Build the RPM for Fedora 45
+        env:
+          BUILD_NUMBER: auto
         run: bash packaging/fedora/build-rpm.sh 45
       - name: Build the Arch package
+        env:
+          BUILD_NUMBER: auto
         run: bash packaging/arch/build-pkg.sh
       - name: List the packages
         run: bash packaging/list-packages.sh
