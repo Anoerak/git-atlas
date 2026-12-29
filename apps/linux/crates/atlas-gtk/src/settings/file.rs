@@ -60,7 +60,7 @@ pub struct Prefs {
     pub commit_details: bool,
     // The column on the right of the pull request and inbox tables that shows the selected one.
     pub pull_details: bool,
-    // The sidebar leaves out the branches that are merged into the one checked out.
+    // The sidebar leaves out the branches that are merged into the main branch.
     pub hide_merged: bool,
     // No banner and no toast until this moment, in seconds since 1970; zero when it is not asked for.
     pub quiet_until: i64,

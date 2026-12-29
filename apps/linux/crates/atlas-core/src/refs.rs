@@ -24,7 +24,7 @@ pub struct RefRecord {
     pub upstream: Option<String>,
     pub ahead: u32,
     pub behind: u32,
-    // Local branch whose commits are all reachable from HEAD.
+    // Local branch whose commits are all in the main branch (`RefsData::merged_base`), other than the main branch itself.
     pub merged: bool,
     pub remote: Option<String>,
 }

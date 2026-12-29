@@ -131,3 +131,79 @@ fn a_plain_folder_is_refused_in_words() {
     let error = read_refs(&Git::new(fixture.dir("plain"))).unwrap_err();
     assert!(error.to_string().contains("not a git repository"), "{error}");
 }
+
+#[test]
+fn merged_means_merged_into_the_main_branch_not_the_branch_checked_out() {
+    let fixture = Fixture::new();
+    let bare = fixture.dir("origin.git");
+    let bare_path = bare.to_str().unwrap();
+    sh(&bare, &["init", "--bare", "-b", "main"]);
+
+    let repo = fixture.dir("repo");
+    sh(&repo, &["init", "-b", "main"]);
+    commit(&repo, "a.txt", "base");
+    sh(&repo, &["remote", "add", "origin", bare_path]);
+    sh(&repo, &["push", "-u", "origin", "main"]);
+    sh(&repo, &["remote", "set-head", "origin", "main"]);
+    sh(&repo, &["branch", "old"]);
+
+    // A pull request: `done` goes into origin/main with a merge commit, and the local main stays behind.
+    sh(&repo, &["checkout", "-b", "done"]);
+    commit(&repo, "d.txt", "done work");
+    sh(&repo, &["checkout", "-b", "integrate", "main"]);
+    sh(&repo, &["merge", "--no-ff", "done", "-m", "merge done"]);
+    sh(&repo, &["push", "origin", "integrate:main"]);
+    sh(&repo, &["checkout", "main"]);
+    sh(&repo, &["branch", "-D", "integrate"]);
+
+    sh(&repo, &["branch", "fresh", "origin/main"]);
+    sh(&repo, &["checkout", "-b", "ahead", "origin/main"]);
+    commit(&repo, "e.txt", "ahead work");
+
+    // The branch checked out has a commit of its own, and `mine` is made from it.
+    sh(&repo, &["checkout", "-b", "side", "main"]);
+    commit(&repo, "s.txt", "side work");
+    sh(&repo, &["branch", "mine"]);
+
+    let data = read_refs(&Git::new(&repo)).unwrap();
+    let merged = |name: &str| data.branches.iter().find(|branch| branch.name == name).unwrap().merged;
+
+    assert_eq!(data.merged_base.as_deref(), Some("origin/main"));
+    assert!(merged("done"), "done is in origin/main, though not in the branch checked out");
+    assert!(merged("old"), "old is an ancestor of origin/main");
+    assert!(!merged("mine"), "mine is in the branch checked out and not in origin/main");
+    assert!(!merged("fresh"), "a branch at the commit of origin/main has nothing merged yet");
+    assert!(!merged("ahead"), "ahead has a commit that origin/main does not");
+    assert!(!merged("main"), "the main branch is behind origin/main and is still not called merged");
+    assert!(!merged("side"), "the branch checked out is never merged");
+}
+
+#[test]
+fn a_local_main_branch_is_the_base_when_there_is_no_remote() {
+    let fixture = Fixture::new();
+    let repo = fixture.dir("repo");
+    sh(&repo, &["init", "-b", "trunk"]);
+    commit(&repo, "a.txt", "base");
+    sh(&repo, &["branch", "old"]);
+    commit(&repo, "b.txt", "next");
+    sh(&repo, &["checkout", "-b", "work"]);
+
+    let data = read_refs(&Git::new(&repo)).unwrap();
+    let merged = |name: &str| data.branches.iter().find(|branch| branch.name == name).unwrap().merged;
+    assert_eq!(data.merged_base.as_deref(), Some("trunk"));
+    assert!(merged("old") && !merged("trunk") && !merged("work"));
+}
+
+#[test]
+fn nothing_is_merged_when_no_main_branch_is_found() {
+    let fixture = Fixture::new();
+    let repo = fixture.dir("repo");
+    sh(&repo, &["init", "-b", "work"]);
+    commit(&repo, "a.txt", "base");
+    sh(&repo, &["branch", "old"]);
+    commit(&repo, "b.txt", "next");
+
+    let data = read_refs(&Git::new(&repo)).unwrap();
+    assert_eq!(data.merged_base, None);
+    assert!(data.branches.iter().all(|branch| !branch.merged), "no base, so nothing can be called merged");
+}

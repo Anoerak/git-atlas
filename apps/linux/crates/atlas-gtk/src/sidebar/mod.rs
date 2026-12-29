@@ -179,10 +179,12 @@ struct RepoRow {
     badge: gtk::Label,
 }
 
-// What the Branches heading needs to offer the switch: how many branches are merged, and whether they are left out now.
+// What the Branches heading needs to offer the switch: how many branches are merged into the main branch (its name is `base`), and
+// whether they are left out now.
 struct Merged {
     count: usize,
     hiding: bool,
+    base: String,
 }
 
 // What the repository shown keeps apart from git: the commits set aside, and the branches the graph draws.
@@ -741,7 +743,7 @@ impl Sidebar {
         }
         self.linked.borrow_mut().truncate(FIXED_LISTS);
         let mut branches: Vec<&RefRecord> = refs.branches.iter().collect();
-        // The branches merged into the one checked out can be left out. The one checked out is never merged, and never left out.
+        // The branches merged into the main branch can be left out. The one checked out is never merged, and never left out.
         let merged = branches.iter().filter(|record| record.merged && !record.current).count();
         let hiding = crate::settings::shared().hide_merged();
         branches.retain(|record| !(hiding && record.merged && !record.current));
@@ -762,7 +764,7 @@ impl Sidebar {
             &tr("Branches"),
             true,
             self.tree("branches", &branches, &names, 0),
-            Some(Merged { count: merged, hiding }),
+            Some(Merged { count: merged, hiding, base: refs.merged_base.clone().unwrap_or_default() }),
         );
         if !refs.remote_names.is_empty() {
             let mut entries = Vec::new();
@@ -972,15 +974,17 @@ impl Sidebar {
                     .build();
                 toggle.set_tooltip_text(Some(&if merged.hiding {
                     tr_nf!(
-                        "{count} branch merged into the branch checked out is hidden. Press to show it",
-                        "{count} branches merged into the branch checked out are hidden. Press to show them",
-                        merged.count
+                        "{count} branch merged into {base} is hidden. Press to show it",
+                        "{count} branches merged into {base} are hidden. Press to show them",
+                        merged.count,
+                        base = merged.base
                     )
                 } else {
                     tr_nf!(
-                        "Hide the {count} branch merged into the branch checked out",
-                        "Hide the {count} branches merged into the branch checked out",
-                        merged.count
+                        "Hide the {count} branch merged into {base}",
+                        "Hide the {count} branches merged into {base}",
+                        merged.count,
+                        base = merged.base
                     )
                 }));
                 toggle.connect_toggled(|toggle| {
