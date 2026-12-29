@@ -118,6 +118,8 @@ impl Ui {
         let sso = gio::MenuItem::new(Some(tr("Authorize Token for SSO…").as_str()), Some("app.authorize-sso"));
         sso.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         menu.append_item(&sso);
+        menu.append(Some(tr("Check for Updates…").as_str()), Some("app.check-updates"));
+        menu.append(Some(tr("Report a Bug…").as_str()), Some("app.report-bug"));
         menu.append(Some(tr("Settings").as_str()), Some("app.settings"));
         menu.append(Some(tr("Welcome Guide").as_str()), Some("app.welcome"));
         menu.append(Some(tr("Keyboard Shortcuts").as_str()), Some("app.shortcuts"));
