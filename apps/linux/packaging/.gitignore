@@ -1,2 +1,6 @@
 fedora/out/
 arch/out/
+# a makepkg run by hand writes these next to the PKGBUILD
+arch/src/
+arch/pkg/
+arch/*.pkg.tar.*
