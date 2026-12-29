@@ -155,6 +155,15 @@ mod imp {
         // Seconds between two asks for the notifications; one of INBOX_REFRESH. GitHub's own wait is the floor.
         #[property(name = "inbox-refresh", get, set = Self::set_inbox_refresh, explicit_notify)]
         pub inbox_refresh: Cell<u32>,
+        // What the inbox gathers and shows (see `atlas_github::inbox_scope`).
+        #[property(name = "inbox-mode", get, set = Self::set_inbox_mode, explicit_notify)]
+        pub inbox_mode: RefCell<String>,
+        #[property(name = "inbox-hidden-reasons", get, set = Self::set_inbox_hidden_reasons, explicit_notify)]
+        pub inbox_hidden_reasons: RefCell<String>,
+        #[property(name = "inbox-hidden-places", get, set = Self::set_inbox_hidden_places, explicit_notify)]
+        pub inbox_hidden_places: RefCell<String>,
+        #[property(name = "inbox-count-own", get, set = Self::set_inbox_count_own, explicit_notify)]
+        pub inbox_count_own: Cell<bool>,
         pub path: RefCell<PathBuf>,
     }
 
@@ -208,6 +217,10 @@ mod imp {
                 look: RefCell::default(),
                 pulls_refresh: Cell::new(defaults.pulls_refresh),
                 inbox_refresh: Cell::new(defaults.inbox_refresh),
+                inbox_mode: RefCell::new(defaults.inbox_mode),
+                inbox_hidden_reasons: RefCell::new(defaults.inbox_hidden_reasons),
+                inbox_hidden_places: RefCell::new(defaults.inbox_hidden_places),
+                inbox_count_own: Cell::new(defaults.inbox_count_own),
                 path: RefCell::default(),
             }
         }
@@ -356,6 +369,34 @@ mod imp {
 
         fn set_pulls_refresh(&self, value: u32) {
             self.assign(&self.pulls_refresh, clamp_pulls_refresh(i64::from(value)), "pulls-refresh");
+        }
+
+        fn set_inbox_mode(&self, value: String) {
+            let value = atlas_github::inbox_scope::InboxMode::from_key(&value).key().to_string();
+            if *self.inbox_mode.borrow() != value {
+                self.inbox_mode.replace(value);
+                self.obj().notify("inbox-mode");
+            }
+        }
+
+        fn set_inbox_hidden_reasons(&self, value: String) {
+            let value = atlas_github::inbox_scope::list_text(atlas_github::inbox_scope::reasons_of(&value));
+            if *self.inbox_hidden_reasons.borrow() != value {
+                self.inbox_hidden_reasons.replace(value);
+                self.obj().notify("inbox-hidden-reasons");
+            }
+        }
+
+        fn set_inbox_hidden_places(&self, value: String) {
+            let value = atlas_github::inbox_scope::list_text(atlas_github::inbox_scope::places_of(&value));
+            if *self.inbox_hidden_places.borrow() != value {
+                self.inbox_hidden_places.replace(value);
+                self.obj().notify("inbox-hidden-places");
+            }
+        }
+
+        fn set_inbox_count_own(&self, value: bool) {
+            self.assign(&self.inbox_count_own, value, "inbox-count-own");
         }
 
         fn set_inbox_refresh(&self, value: u32) {
@@ -540,6 +581,10 @@ impl Settings {
         settings.set_look(prefs.look);
         settings.set_pulls_refresh(prefs.pulls_refresh);
         settings.set_inbox_refresh(prefs.inbox_refresh);
+        settings.set_inbox_mode(prefs.inbox_mode);
+        settings.set_inbox_hidden_reasons(prefs.inbox_hidden_reasons);
+        settings.set_inbox_hidden_places(prefs.inbox_hidden_places);
+        settings.set_inbox_count_own(prefs.inbox_count_own);
         let [added_light, removed_light, added_dark, removed_dark] = prefs.diff_colors;
         settings.set_diff_added_light(added_light);
         settings.set_diff_removed_light(removed_light);
@@ -547,6 +592,16 @@ impl Settings {
         settings.set_diff_removed_dark(removed_dark);
         settings.imp().path.replace(path.to_path_buf());
         settings
+    }
+
+    /// What the inbox gathers and shows, from the four settings.
+    pub fn inbox_scope(&self) -> atlas_github::inbox_scope::InboxScope {
+        atlas_github::inbox_scope::InboxScope::new(
+            &self.inbox_mode(),
+            &self.inbox_hidden_reasons(),
+            &self.inbox_hidden_places(),
+            self.inbox_count_own(),
+        )
     }
 
     /// The kinds of activity the widget shows: none while the master switch is off.
@@ -605,6 +660,10 @@ impl Settings {
             look: self.look(),
             pulls_refresh: self.pulls_refresh(),
             inbox_refresh: self.inbox_refresh(),
+            inbox_mode: self.inbox_mode(),
+            inbox_hidden_reasons: self.inbox_hidden_reasons(),
+            inbox_hidden_places: self.inbox_hidden_places(),
+            inbox_count_own: self.inbox_count_own(),
         };
         file::write(&self.imp().path.borrow(), &prefs)
     }

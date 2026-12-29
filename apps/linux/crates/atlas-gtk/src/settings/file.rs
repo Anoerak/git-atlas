@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use atlas_core::assist_tools::Provider;
 use atlas_core::read_graph::PAGE_SIZE;
+use atlas_github::inbox_scope::{InboxMode, list_text, places_of, reasons_of};
 use gtk::glib;
 
 use super::choices::{
@@ -27,6 +28,7 @@ const NOTIFICATIONS: &str = "notifications";
 const ACTIVITIES: &str = "activities";
 const SURFACES: &str = "surfaces";
 const UPDATES: &str = "updates";
+const INBOX: &str = "inbox";
 
 // The four colours of the diff, as `#rrggbb`; an empty text is no pick, and the theme's own green or red stays.
 const DIFF_KEYS: [&str; 4] = ["added_light", "removed_light", "added_dark", "removed_dark"];
@@ -97,6 +99,12 @@ pub struct Prefs {
     pub pulls_refresh: u32,
     // Seconds between two asks for the notifications; GitHub may ask for longer.
     pub inbox_refresh: u32,
+    // What the inbox gathers and shows, see `atlas_github::inbox_scope`: the key of the mode of the request, the reasons and the places left
+    // out of the list (comma separated), and whether the count keeps only what asks something of the person.
+    pub inbox_mode: String,
+    pub inbox_hidden_reasons: String,
+    pub inbox_hidden_places: String,
+    pub inbox_count_own: bool,
     // The id of the app icon variant and of the look; empty is the first of each.
     pub app_icon: String,
     pub look: String,
@@ -149,6 +157,10 @@ impl Default for Prefs {
             look: String::new(),
             pulls_refresh: PULLS_REFRESH_DEFAULT,
             inbox_refresh: INBOX_REFRESH_DEFAULT,
+            inbox_mode: InboxMode::default().key().into(),
+            inbox_hidden_reasons: String::new(),
+            inbox_hidden_places: String::new(),
+            inbox_count_own: false,
         }
     }
 }
@@ -256,6 +268,19 @@ pub fn read(path: &Path) -> Prefs {
         inbox_refresh: keys
             .integer(GITHUB, "inbox_refresh")
             .map_or(defaults.inbox_refresh, |seconds| clamp_inbox_refresh(i64::from(seconds))),
+        inbox_mode: keys
+            .string(INBOX, "mode")
+            .map(|text| InboxMode::from_key(&text).key().to_string())
+            .unwrap_or(defaults.inbox_mode),
+        inbox_hidden_reasons: keys
+            .string(INBOX, "hidden_reasons")
+            .map(|text| list_text(reasons_of(&text)))
+            .unwrap_or_default(),
+        inbox_hidden_places: keys
+            .string(INBOX, "hidden_places")
+            .map(|text| list_text(places_of(&text)))
+            .unwrap_or_default(),
+        inbox_count_own: flag(INBOX, "count_own", defaults.inbox_count_own),
     }
 }
 
@@ -350,6 +375,23 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     } else {
         keys.set_integer(GITHUB, "inbox_refresh", prefs.inbox_refresh as i32);
     }
+    // Each key is written only when it is not the default, so that a person who never opened the pane has no group.
+    for (key, value) in [
+        ("mode", prefs.inbox_mode.as_str()),
+        ("hidden_reasons", prefs.inbox_hidden_reasons.as_str()),
+        ("hidden_places", prefs.inbox_hidden_places.as_str()),
+    ] {
+        if value.is_empty() || value == InboxMode::default().key() {
+            let _ = keys.remove_key(INBOX, key);
+        } else {
+            keys.set_string(INBOX, key, value);
+        }
+    }
+    if prefs.inbox_count_own {
+        keys.set_boolean(INBOX, "count_own", true);
+    } else {
+        let _ = keys.remove_key(INBOX, "count_own");
+    }
     for (key, color) in DIFF_KEYS.into_iter().zip(&prefs.diff_colors) {
         if color.is_empty() {
             let _ = keys.remove_key(DIFF, key);
@@ -358,7 +400,7 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
         }
     }
     // A group with no key left is not worth keeping.
-    for group in [DIFF, GITHUB] {
+    for group in [DIFF, GITHUB, INBOX] {
         if keys.has_group(group) && keys.keys(group).map_or(true, |left| left.is_empty()) {
             let _ = keys.remove_group(group);
         }
@@ -428,6 +470,10 @@ mod tests {
             look: "nord".into(),
             pulls_refresh: 600,
             inbox_refresh: 300,
+            inbox_mode: "unread".into(),
+            inbox_hidden_reasons: "ci_activity".into(),
+            inbox_hidden_places: "acme".into(),
+            inbox_count_own: true,
         }
     }
 
@@ -448,6 +494,52 @@ mod tests {
             std::fs::write(&file, format!("[github]\ninbox_refresh={odd}\n")).expect("seeded");
             assert_eq!(read(&file).inbox_refresh, 60, "{odd}");
         }
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn what_the_inbox_gathers_and_shows_is_kept_only_when_it_is_not_the_default_and_a_wrong_value_is_cleaned() {
+        let folder = folder("inbox-scope");
+        let file = folder.join("settings.ini");
+        let chosen = Prefs {
+            inbox_mode: "participating".into(),
+            inbox_hidden_reasons: "ci_activity,subscribed".into(),
+            inbox_hidden_places: "acme,lumen/harbor".into(),
+            inbox_count_own: true,
+            ..Prefs::default()
+        };
+        write(&file, &chosen).expect("saved");
+        let back = read(&file);
+        assert_eq!(
+            (
+                back.inbox_mode.as_str(),
+                back.inbox_hidden_reasons.as_str(),
+                back.inbox_hidden_places.as_str(),
+                back.inbox_count_own
+            ),
+            ("participating", "ci_activity,subscribed", "acme,lumen/harbor", true)
+        );
+        write(&file, &Prefs::default()).expect("saved");
+        let text = std::fs::read_to_string(&file).unwrap();
+        for part in ["[inbox]", "\nmode=", "hidden_reasons", "hidden_places", "count_own"] {
+            assert!(!text.contains(part), "the default leaves no {part} key and no group: {text}");
+        }
+        std::fs::write(
+            &file,
+            "[inbox]\nmode=everything\nhidden_reasons=Mention, bogus! _x\nhidden_places=a/b/c,Acme,../x\ncount_own=maybe\n",
+        )
+        .expect("seeded");
+        let odd = read(&file);
+        assert_eq!(
+            (
+                odd.inbox_mode.as_str(),
+                odd.inbox_hidden_reasons.as_str(),
+                odd.inbox_hidden_places.as_str(),
+                odd.inbox_count_own
+            ),
+            ("all", "mention", "acme", false),
+            "an unknown mode is the default, a bad entry is dropped, a bad flag is the default"
+        );
         let _ = std::fs::remove_dir_all(folder);
     }
 

@@ -7,6 +7,7 @@ mod assistant;
 mod diff;
 mod general;
 mod git;
+mod inbox;
 mod notch;
 mod notch_preview;
 mod notch_sample;
@@ -50,6 +51,7 @@ pub fn all(dialog: &adw::Dialog, settings: &Settings, persist: &Persist) -> Vec<
             icon: "avatar-default-symbolic",
             page: accounts::page(dialog, settings, persist).upcast(),
         },
+        Pane { title: n_("Inbox"), icon: "mail-unread-symbolic", page: inbox::page(settings, persist).upcast() },
         Pane { title: n_("Shortcuts"), icon: "input-keyboard-symbolic", page: shortcuts::page().upcast() },
     ]
 }

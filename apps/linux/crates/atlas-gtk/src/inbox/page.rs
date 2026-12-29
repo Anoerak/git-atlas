@@ -32,6 +32,9 @@ pub struct Parts {
     reasons: MenuFilter,
     repos: MenuFilter,
     clear: gtk::Button,
+    // Shows the threads the settings leave out, when there are any.
+    hidden: gtk::ToggleButton,
+    show_hidden: Cell<bool>,
     mark_all: gtk::Button,
     search: gtk::SearchEntry,
     pages: gtk::Stack,
@@ -63,6 +66,25 @@ fn with(slot: &Slot, run: impl FnOnce(&InboxPage)) {
     }
 }
 
+/// The inbox on the web, for the messages the API does not list.
+fn web_inbox_button() -> gtk::Button {
+    let service = atlas_github::hosts::service();
+    let button = gtk::Button::builder()
+        .label(tr_f!("{service} inbox", service = service))
+        .tooltip_text(tr_f!(
+            "{service} does not give apps every message. Some, such as security advisories, may be only in the inbox on the web.",
+            service = service
+        ))
+        .css_classes(["flat"])
+        .build();
+    button.connect_clicked(|_| {
+        let host =
+            crate::github::session().link().map_or_else(|| "github.com".to_string(), |link| link.host().to_string());
+        crate::github::open_uri(&format!("https://{host}/notifications"));
+    });
+    button
+}
+
 fn thread_buttons() -> (gtk::Button, gtk::Button, gtk::Button) {
     let button =
         |label: &str, tip: &str| gtk::Button::builder().label(label).tooltip_text(tip).sensitive(false).build();
@@ -89,6 +111,11 @@ impl InboxPage {
         }
         let (reasons, repos) = (MenuFilter::new(n_("Reason")), MenuFilter::new(n_("Repository")));
         let clear = gtk::Button::builder().label(tr("Clear")).css_classes(["flat"]).visible(false).build();
+        let hidden = gtk::ToggleButton::builder()
+            .css_classes(["flat"])
+            .visible(false)
+            .tooltip_text(tr("Threads that Settings, Inbox leaves out of the list and of the count."))
+            .build();
         let mark_all = gtk::Button::builder()
             .label(tr("Mark all done"))
             .tooltip_text(tr("Take everything this tab shows out of the inbox"))
@@ -185,6 +212,8 @@ impl InboxPage {
         let footer =
             gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).build();
         footer.append(&hint);
+        footer.append(&web_inbox_button());
+        footer.append(&hidden);
         for button in [&open, &done, &mute] {
             footer.append(button);
         }
@@ -207,6 +236,8 @@ impl InboxPage {
             reasons,
             repos,
             clear,
+            hidden,
+            show_hidden: Cell::new(false),
             mark_all,
             search,
             pages,
@@ -267,6 +298,16 @@ impl InboxPage {
         self.clear.connect_clicked({
             let slot = slot.clone();
             move |_| with(&slot, InboxPage::reset)
+        });
+        self.hidden.connect_toggled({
+            let slot = slot.clone();
+            move |button| {
+                with(&slot, |page| {
+                    if page.show_hidden.replace(button.is_active()) != button.is_active() {
+                        page.update();
+                    }
+                })
+            }
         });
         self.mark_all.connect_clicked({
             let slot = slot.clone();
@@ -338,13 +379,18 @@ impl InboxPage {
         }
     }
 
+    /// The threads the page lists: what the settings leave out is in them only while the toggle is on.
+    fn visible(&self) -> Rc<Vec<Notification>> {
+        if self.show_hidden.get() { self.model.items() } else { self.model.shown() }
+    }
+
     /// What the chosen tab shows: the tab and the filters, then the text.
     fn threads(&self) -> Vec<Notification> {
         let mut view = self.view.borrow().clone();
         view.unread_only = self.tab.get() == Tab::Unread;
         view.participating_only = self.tab.get() == Tab::Participating;
         let text = self.text.borrow().trim().to_lowercase();
-        let items = self.model.items();
+        let items = self.visible();
         view.filter(&items)
             .into_iter()
             .filter(|item| {
@@ -433,7 +479,13 @@ impl InboxPage {
 
     /// Draws what the model holds. Cheap when nothing changed: the table only changes the lines that differ.
     pub fn update(&self) {
-        let items = self.model.items();
+        let hidden = self.model.hidden_count();
+        if hidden == 0 && self.show_hidden.get() {
+            self.hidden.set_active(false);
+        }
+        self.hidden.set_visible(hidden > 0);
+        self.hidden.set_label(&tr_f!("Show hidden ({count})", count = hidden));
+        let items = self.visible();
         if !items.is_empty() {
             self.offer_menus(&items);
         }

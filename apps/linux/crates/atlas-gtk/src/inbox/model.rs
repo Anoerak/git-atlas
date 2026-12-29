@@ -10,6 +10,7 @@ use atlas_github::GitHubError;
 use atlas_github::attention::{Attention, summarize_attention, unread_threads};
 use atlas_github::fetch_notifications::{Poll, mark_done, mark_read, mute_thread, poll_notifications};
 use atlas_github::fetch_pull_requests::map_concurrently;
+use atlas_github::inbox_scope::InboxScope;
 use atlas_github::notification::{Notification, newest_first};
 use atlas_github::notification_view::{InboxSummary, summarize_inbox};
 use atlas_github::sections::SectionMap;
@@ -100,14 +101,35 @@ impl Model {
         self.0.loading.get()
     }
 
+    /// What the inbox gathers and shows, from the settings of the Inbox pane.
+    pub fn scope(&self) -> InboxScope {
+        settings::shared().inbox_scope()
+    }
+
+    /// The threads the settings do not leave out. `items` holds all that GitHub sent, for the page that can show the hidden ones.
+    pub fn shown(&self) -> Rc<Vec<Notification>> {
+        Rc::new(self.scope().shown(&self.0.items.borrow()))
+    }
+
+    /// How many threads the settings leave out of the list.
+    pub fn hidden_count(&self) -> usize {
+        self.scope().hidden_count(&self.0.items.borrow())
+    }
+
+    /// The threads the count of what needs the user counts: the shown ones, or with the narrow count only those that ask something.
+    pub fn counted(&self) -> Vec<Notification> {
+        self.scope().counted(&self.0.items.borrow())
+    }
+
+    /// The figures of the shown threads: the badge of the sidebar follows the list.
     pub fn summary(&self) -> InboxSummary {
-        summarize_inbox(&self.0.items.borrow())
+        summarize_inbox(&self.shown())
     }
 
     /// What waits for the user, once however many places say it: the pull requests that need them and the unread threads that are not
     /// about those.
     pub fn attention(&self, sections: Option<&SectionMap>) -> Attention {
-        summarize_attention(sections, &unread_threads(&self.0.items.borrow()))
+        summarize_attention(sections, &unread_threads(&self.counted()))
     }
 
     pub fn connect(&self, listener: impl Fn() + 'static) -> u64 {
@@ -153,13 +175,14 @@ impl Model {
         let cancel = CancelToken::new();
         self.0.cancel.replace(Some(cancel.clone()));
         let etag = self.0.etag.borrow().clone();
+        let mode = self.scope().mode;
         self.notify();
         let this = self.clone();
         glib::spawn_future_local(async move {
             let job = gio::spawn_blocking({
                 let cancel = cancel.clone();
                 move || -> Result<Poll, GitHubError> {
-                    poll_notifications(&link.client()?.with_cancel(cancel), etag.as_deref())
+                    poll_notifications(&link.client()?.with_cancel(cancel), etag.as_deref(), mode)
                 }
             });
             let done = job.await;
@@ -198,6 +221,16 @@ impl Model {
             }
         }
         self.notify();
+    }
+
+    /// Another thing was asked of GitHub: what was read for the old question is dropped, with its ETag, and the new one is asked now.
+    fn mode_changed(&self) {
+        if let Some(cancel) = self.0.cancel.take() {
+            cancel.cancel();
+        }
+        self.0.loading.set(false);
+        self.0.etag.replace(None);
+        self.refresh();
     }
 
     fn read_worked(&self) {
@@ -342,6 +375,24 @@ fn start() -> Model {
             model.tick();
             glib::ControlFlow::Continue
         }
+    });
+    // The mode changes what is asked of GitHub; the rest only changes what is shown and counted of what is held.
+    let settings = settings::shared();
+    settings.connect_inbox_mode_notify({
+        let model = model.clone();
+        move |_| model.mode_changed()
+    });
+    settings.connect_inbox_hidden_reasons_notify({
+        let model = model.clone();
+        move |_| model.notify()
+    });
+    settings.connect_inbox_hidden_places_notify({
+        let model = model.clone();
+        move |_| model.notify()
+    });
+    settings.connect_inbox_count_own_notify({
+        let model = model.clone();
+        move |_| model.notify()
     });
     // The account may be signed in already, from the saved token.
     model.follow(&github::session().state());

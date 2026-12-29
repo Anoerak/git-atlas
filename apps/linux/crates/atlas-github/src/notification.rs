@@ -49,7 +49,7 @@ fn last_segment(url: Option<&str>) -> Option<&str> {
 }
 
 // The subject only carries API URLs, so the page in the browser is rebuilt from the repository's own page.
-fn web_url(repo_page: &str, kind: &str, subject_url: Option<&str>) -> String {
+fn web_url(repo_page: &str, kind: &str, reason: &str, subject_url: Option<&str>) -> String {
     let last = last_segment(subject_url);
     let with = |folder: &str| last.map_or_else(|| repo_page.to_string(), |last| format!("{repo_page}/{folder}/{last}"));
     match kind {
@@ -59,6 +59,8 @@ fn web_url(repo_page: &str, kind: &str, subject_url: Option<&str>) -> String {
         "CheckSuite" => format!("{repo_page}/actions"),
         "Release" => format!("{repo_page}/releases"),
         "Discussion" => format!("{repo_page}/discussions"),
+        // A security alert has no page of its own in the subject, so it goes to the repository's alerts.
+        _ if reason == "security_alert" => format!("{repo_page}/security/dependabot"),
         _ => repo_page.to_string(),
     }
 }
@@ -74,6 +76,7 @@ pub fn map_notification(node: &Value) -> Option<Notification> {
     let subject = &node["subject"];
     let kind = subject["type"].text().unwrap_or("Unknown");
     let subject_url = subject["url"].text();
+    let reason = node["reason"].text().unwrap_or("");
     let number = if kind == "PullRequest" || kind == "Issue" {
         last_segment(subject_url).and_then(|last| last.parse::<i64>().ok()).filter(|number| *number > 0)
     } else {
@@ -82,12 +85,12 @@ pub fn map_notification(node: &Value) -> Option<Notification> {
     Some(Notification {
         id: id.to_string(),
         unread: node["unread"].flag() == Some(true),
-        reason: node["reason"].text().unwrap_or("").to_string(),
+        reason: reason.to_string(),
         updated_at: node["updated_at"].text().unwrap_or("").to_string(),
         title: subject["title"].text().unwrap_or("(no title)").to_string(),
         subject_type: kind.to_string(),
         repo: repo.to_string(),
-        web_url: web_url(repo_page, kind, subject_url),
+        web_url: web_url(repo_page, kind, reason, subject_url),
         number,
     })
 }
@@ -122,6 +125,11 @@ const TYPES: [(&str, &str); 6] = [
     ("Discussion", n_("Discussion")),
 ];
 
+/// The reasons GitHub is known to give a thread, in the order of the list: the settings that leave some out offer these.
+pub fn known_reasons() -> impl Iterator<Item = &'static str> {
+    REASONS.iter().map(|(key, _)| *key)
+}
+
 pub fn reason_text(reason: &str) -> String {
     match REASONS.iter().find(|(key, _)| *key == reason) {
         Some((_, text)) => (*text).to_string(),
@@ -130,8 +138,22 @@ pub fn reason_text(reason: &str) -> String {
     }
 }
 
+/// A type with no entry above is shown as words: "RepositoryVulnerabilityAlert" as "Repository Vulnerability Alert".
+fn spaced(kind: &str) -> String {
+    let mut out = String::new();
+    let mut before = ' ';
+    for letter in kind.chars() {
+        if before.is_lowercase() && letter.is_uppercase() {
+            out.push(' ');
+        }
+        out.push(letter);
+        before = letter;
+    }
+    out
+}
+
 pub fn type_text(kind: &str) -> String {
-    TYPES.iter().find(|(key, _)| *key == kind).map_or_else(|| kind.to_string(), |(_, text)| (*text).to_string())
+    TYPES.iter().find(|(key, _)| *key == kind).map_or_else(|| spaced(kind), |(_, text)| (*text).to_string())
 }
 
 // GitHub's ids are numbers in a string: 9 comes before 10. Anything else is compared as text.
@@ -244,6 +266,33 @@ mod tests {
         assert_eq!(reason_text(""), "notification");
         assert_eq!(type_text("CheckSuite"), "CI run");
         assert_eq!(type_text("Gist"), "Gist");
+    }
+
+    #[test]
+    fn a_security_alert_with_no_page_of_its_own_goes_to_the_alerts_of_the_repository() {
+        let alert = |kind: &str, url: Option<&str>| {
+            let mut thread = node("1", kind, url);
+            thread["reason"] = json!("security_alert");
+            map_notification(&thread).unwrap()
+        };
+        for url in [None, Some("https://api.github.com/repos/acme/tool/dependabot/alerts/3")] {
+            let found = alert("RepositoryVulnerabilityAlert", url);
+            assert_eq!(found.web_url, "https://github.com/acme/tool/security/dependabot");
+            assert_eq!((found.number, found.reason.as_str()), (None, "security_alert"));
+        }
+        let pull = alert("PullRequest", Some("https://api.github.com/repos/acme/tool/pulls/8"));
+        assert_eq!(pull.web_url, "https://github.com/acme/tool/pull/8");
+        let other = map_notification(&node("2", "RepositoryVulnerabilityAlert", None)).unwrap();
+        assert_eq!(other.web_url, "https://github.com/acme/tool", "only the reason sends a thread to the alerts");
+    }
+
+    #[test]
+    fn a_type_with_no_words_of_its_own_is_spaced_and_an_acronym_is_left_whole() {
+        assert_eq!(type_text("RepositoryVulnerabilityAlert"), "Repository Vulnerability Alert");
+        assert_eq!(type_text("RepositoryDependabotAlertsThread"), "Repository Dependabot Alerts Thread");
+        assert_eq!(type_text("APIKey"), "APIKey");
+        assert_eq!(type_text("Unknown"), "Unknown");
+        assert_eq!(type_text(""), "");
     }
 
     #[test]

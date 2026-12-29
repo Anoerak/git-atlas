@@ -4,6 +4,7 @@ use serde_json::json;
 
 use crate::client::Client;
 use crate::error::GitHubError;
+use crate::inbox_scope::InboxMode;
 use crate::notification::{Notification, map_notifications};
 
 const PER_PAGE: usize = 50;
@@ -31,10 +32,12 @@ fn interval_of(header: Option<&String>) -> f64 {
         .unwrap_or(DEFAULT_INTERVAL)
 }
 
-/// The inbox as github.com shows it: read and unread, without the ones marked as done. `is_done=false` needs `all=true`, otherwise only
-/// unread notifications would come back. The first page carries the ETag, so a poll with it costs no rate limit.
-pub fn poll_notifications(client: &Client, etag: Option<&str>) -> Result<Poll, GitHubError> {
-    let mut url = Some(client.resolve(&format!("/notifications?all=true&is_done=false&per_page={PER_PAGE}")));
+/// The inbox as `mode` asks for it; by default as github.com shows it, read and unread without the ones marked as done. The first page
+/// carries the ETag, so a poll with it costs no rate limit. An ETag belongs to one mode: the caller drops it when the mode changes.
+pub fn poll_notifications(client: &Client, etag: Option<&str>, mode: InboxMode) -> Result<Poll, GitHubError> {
+    let query = mode.query();
+    let joined = if query.is_empty() { String::new() } else { format!("{query}&") };
+    let mut url = Some(client.resolve(&format!("/notifications?{joined}per_page={PER_PAGE}")));
     let mut found = Vec::new();
     let mut first_etag = None;
     let mut interval = DEFAULT_INTERVAL;
