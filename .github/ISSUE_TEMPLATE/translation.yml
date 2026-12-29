@@ -1,0 +1,45 @@
+name: Translation
+description: A wrong or missing translation in the Linux app, or a language it does not have yet
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The translations of the Linux app are machine made, so a fix from a native speaker is welcome.
+        A pull request against the catalogs in `apps/linux/po` is even better: see Translations in the Linux README.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Danish
+        - Dutch
+        - Finnish
+        - French
+        - German
+        - Icelandic
+        - Italian
+        - Japanese
+        - Korean
+        - Norwegian Bokmål
+        - Portuguese (Brazil)
+        - Russian
+        - Simplified Chinese
+        - Spanish
+        - Swedish
+        - A language the app does not have yet
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where you see it
+      description: The screen or menu, and the English text next to it if you can tell.
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: What it says and what it should say
+    validations:
+      required: true

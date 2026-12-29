@@ -8,6 +8,15 @@ macos:
 linux:
   - changed-files:
       - any-glob-to-any-file: apps/linux/**
+zed:
+  - changed-files:
+      - any-glob-to-any-file: apps/zed/**
+packaging:
+  - changed-files:
+      - any-glob-to-any-file: apps/linux/packaging/**
+translation:
+  - changed-files:
+      - any-glob-to-any-file: ['apps/linux/po/**', 'apps/linux/shell/**/i18n/**']
 internal:
   - changed-files:
       - any-glob-to-any-file: [kit/**, Makefile, kit.config.sh]
