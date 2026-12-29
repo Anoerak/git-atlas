@@ -1,7 +1,9 @@
 //! Text the window shows in the language of the system: gettext through GLib, with one catalog per language.
 //!
 //! The language is the system's, as for any GTK program: `LANGUAGE`, then `LC_ALL`, `LC_MESSAGES` and `LANG`, and only for a locale
-//! that is generated on the machine. A language without a catalog, and a text that is not in one, show the English text itself.
+//! that is generated on the machine, unless the person chose one in Settings, which is read at the start and goes in front of those.
+//! A choice needs a generated locale on the machine too, any but "C" (`LANGUAGE` is ignored in "C" and in "C.UTF-8", which I ran), as
+//! the system's own language does. A language without a catalog, and a text that is not in one, show the English text itself.
 //! `tools/i18n.sh` extracts the texts from the calls below and builds the catalogs.
 
 use gtk::glib;
@@ -10,6 +12,31 @@ use std::path::{Path, PathBuf};
 
 pub const DOMAIN: &str = "git-atlas";
 
+/// What Settings offers besides the system's own language, each in its own language so that a person finds theirs whatever the window
+/// says now: the code is the name of the catalog's folder, and every code but `en` (the texts themselves) has a file in `po/`.
+pub const LANGUAGES: [(&str, &str); 16] = [
+    ("en", "English"),
+    ("da", "Dansk"),
+    ("de", "Deutsch"),
+    ("es", "Español"),
+    ("fi", "Suomi"),
+    ("fr", "Français"),
+    ("is", "Íslenska"),
+    ("it", "Italiano"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
+    ("nb", "Norsk bokmål"),
+    ("nl", "Nederlands"),
+    ("pt_BR", "Português (Brasil)"),
+    ("ru", "Русский"),
+    ("sv", "Svenska"),
+    ("zh_CN", "简体中文"),
+];
+
+pub fn language_known(code: &str) -> bool {
+    LANGUAGES.iter().any(|(known, _)| *known == code)
+}
+
 unsafe extern "C" {
     fn bindtextdomain(domain: *const c_char, dir: *const c_char) -> *mut c_char;
     fn bind_textdomain_codeset(domain: *const c_char, codeset: *const c_char) -> *mut c_char;
@@ -17,6 +44,11 @@ unsafe extern "C" {
 
 /// Says where the catalogs are and in which encoding to hand them out. Called first in `main`, before any text is looked up.
 pub fn init() {
+    let chosen = crate::settings::saved_language();
+    if !chosen.is_empty() {
+        // gettext reads `LANGUAGE` before the locale's own name. No thread has started yet, so nothing reads the environment meanwhile.
+        unsafe { std::env::set_var("LANGUAGE", &chosen) };
+    }
     // The process starts in the C locale, which ignores every catalog.
     unsafe { libc::setlocale(libc::LC_MESSAGES, c"".as_ptr()) };
     let domain = CString::new(DOMAIN).expect("no nul in the domain");
@@ -100,6 +132,24 @@ mod tests {
         assert_eq!(tr_n("{count} file", "{count} files", 1), "{count} file");
         assert_eq!(tr_n("{count} file", "{count} files", 2), "{count} files");
         assert_eq!(tr(""), "");
+    }
+
+    #[test]
+    fn the_languages_offered_are_the_catalogs_there_are_plus_english() {
+        let linguas: Vec<&str> = include_str!("../../../po/LINGUAS")
+            .lines()
+            .filter(|line| !line.trim_start().starts_with('#'))
+            .flat_map(str::split_whitespace)
+            .collect();
+        let mut offered: Vec<&str> = LANGUAGES.iter().map(|(code, _)| *code).filter(|code| *code != "en").collect();
+        let (mut have, mut offered_sorted) = (linguas.clone(), offered.clone());
+        have.sort_unstable();
+        offered_sorted.sort_unstable();
+        assert_eq!(offered_sorted, have, "a catalog without a place in Settings, or a place without a catalog");
+        offered.dedup();
+        assert_eq!(offered.len(), LANGUAGES.len() - 1, "no code twice");
+        assert!(LANGUAGES.iter().all(|(_, name)| !name.is_empty() && name.trim() == *name));
+        assert!(language_known("pt_BR") && language_known("en") && !language_known("") && !language_known("xx"));
     }
 
     #[test]

@@ -164,6 +164,7 @@ impl DeviceFlow<'_> {
                 ("User-Agent".into(), "Git Atlas".into()),
             ],
             body: Some(body.into_bytes()),
+            no_redirect: false,
         };
         let response = match self.transport.send(&request, cancel) {
             Ok(response) => response,

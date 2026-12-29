@@ -26,12 +26,19 @@ const APPEARANCE: &str = "appearance";
 const NOTIFICATIONS: &str = "notifications";
 const ACTIVITIES: &str = "activities";
 const SURFACES: &str = "surfaces";
+const UPDATES: &str = "updates";
 
 // The four colours of the diff, as `#rrggbb`; an empty text is no pick, and the theme's own green or red stays.
 const DIFF_KEYS: [&str; 4] = ["added_light", "removed_light", "added_dark", "removed_dark"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Prefs {
+    // The language of the window as a catalog code (`de`, `pt_BR`, see `i18n::LANGUAGES`); empty for the language of the system.
+    pub language: String,
+    // When the app looks for a newer package of itself: `never`, `tell` or `download` (see `updates::CHECKS`), and whether the builds of
+    // main count.
+    pub updates_check: String,
+    pub updates_edge: bool,
     pub gravatar: bool,
     // Whether the app stays running when its last window closes.
     pub keep_running: bool,
@@ -99,6 +106,9 @@ pub struct Prefs {
 impl Default for Prefs {
     fn default() -> Self {
         Self {
+            language: String::new(),
+            updates_check: "never".into(),
+            updates_edge: false,
             gravatar: true,
             keep_running: false,
             notifications: true,
@@ -173,6 +183,19 @@ pub fn read(path: &Path) -> Prefs {
     Prefs {
         gravatar: flag(GENERAL, "gravatar", defaults.gravatar),
         keep_running: flag(GENERAL, "keep_running", defaults.keep_running),
+        language: keys
+            .string(GENERAL, "language")
+            .ok()
+            .map(|text| text.trim().to_string())
+            .filter(|code| crate::i18n::language_known(code))
+            .unwrap_or_default(),
+        updates_check: keys
+            .string(UPDATES, "check")
+            .ok()
+            .map(|text| text.trim().to_string())
+            .filter(|text| crate::updates::check_known(text))
+            .unwrap_or(defaults.updates_check),
+        updates_edge: flag(UPDATES, "edge", defaults.updates_edge),
         notifications: flag(NOTIFICATIONS, "send", defaults.notifications),
         widget: flag(SURFACES, "widget", defaults.widget),
         tray: flag(SURFACES, "tray", defaults.tray),
@@ -242,6 +265,13 @@ pub fn write(path: &Path, prefs: &Prefs) -> Result<(), String> {
     let _ = keys.load_from_file(path, glib::KeyFileFlags::NONE);
     keys.set_boolean(GENERAL, "gravatar", prefs.gravatar);
     keys.set_boolean(GENERAL, "keep_running", prefs.keep_running);
+    if prefs.language.is_empty() {
+        let _ = keys.remove_key(GENERAL, "language");
+    } else {
+        keys.set_string(GENERAL, "language", &prefs.language);
+    }
+    keys.set_string(UPDATES, "check", &prefs.updates_check);
+    keys.set_boolean(UPDATES, "edge", prefs.updates_edge);
     keys.set_boolean(NOTIFICATIONS, "send", prefs.notifications);
     keys.set_boolean(SURFACES, "widget", prefs.widget);
     keys.set_boolean(SURFACES, "tray", prefs.tray);
@@ -354,6 +384,9 @@ mod tests {
         Prefs {
             gravatar: false,
             keep_running: true,
+            language: "pt_BR".into(),
+            updates_check: "download".into(),
+            updates_edge: true,
             notifications: false,
             widget: false,
             tray: false,
