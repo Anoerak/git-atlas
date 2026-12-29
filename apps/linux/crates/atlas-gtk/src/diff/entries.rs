@@ -2,6 +2,7 @@
 
 use atlas_core::diff_model::{DiffLine, FileDiff};
 use atlas_core::split_diff::{SplitRow, split_rows};
+use crate::i18n::tr;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Layout {
@@ -37,7 +38,7 @@ pub fn message(diff: &FileDiff) -> Option<String> {
     if !diff.hunks.is_empty() {
         return None;
     }
-    Some(diff.note.clone().unwrap_or_else(|| "No differences".to_string()))
+    Some(diff.note.clone().unwrap_or_else(|| tr("No differences").to_string()))
 }
 
 #[cfg(test)]

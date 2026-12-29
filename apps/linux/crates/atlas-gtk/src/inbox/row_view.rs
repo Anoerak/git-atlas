@@ -11,6 +11,7 @@ use super::rows::Entry;
 use crate::icons;
 use crate::pulls::look::{ICON_SIZE, REPO_WIDTH, UPDATED_WIDTH};
 use crate::pulls::row_view::text;
+use crate::i18n::tr;
 
 pub const DOT_WIDTH: i32 = 22;
 pub const TYPE_WIDTH: i32 = 26;
@@ -119,7 +120,7 @@ impl InboxRow {
             Entry::Heading { title, count, collapsed } => {
                 heading.set_visible(true);
                 thread.set_visible(false);
-                imp.group.get().expect("built").set_label(title);
+                imp.group.get().expect("built").set_label(&tr(title));
                 imp.count.get().expect("built").set_label(&count.to_string());
                 imp.chevron.get().expect("built").set_icon_name(Some(if *collapsed { "pan-end-symbolic" } else { "pan-down-symbolic" }));
             }

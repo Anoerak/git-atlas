@@ -7,18 +7,19 @@ use gtk::prelude::*;
 
 use super::staging::{self, Ask, Callback};
 use crate::menu::{self, Item, Sections};
+use crate::i18n::tr;
 
 fn sections(group: ChangeGroup, file: &FileChange, asks: &Callback, parent: &gtk::Widget) -> Sections {
     let mut items = Vec::new();
     // A file in conflict is staged once it is resolved, from its own row.
     if group != ChangeGroup::Conflicted {
         let (asks, file) = (asks.clone(), file.clone());
-        let label = if group == ChangeGroup::Staged { "Unstage" } else { "Stage" };
+        let label = if group == ChangeGroup::Staged { tr("Unstage") } else { tr("Stage") };
         items.push(Item::new(label, move || staging::ask(&asks, Ask::File(group, file.clone()))).into());
     }
     let (parent, path): (glib::WeakRef<gtk::Widget>, String) = (parent.downgrade(), file.path.clone());
     items.push(
-        Item::new("Copy Path", move || {
+        Item::new(tr("Copy Path"), move || {
             if let Some(parent) = parent.upgrade() {
                 menu::copy(&parent, &path);
             }
@@ -29,7 +30,7 @@ fn sections(group: ChangeGroup, file: &FileChange, asks: &Callback, parent: &gtk
     // What cannot be taken back is apart from the rest and asks before it runs.
     if staging::can_discard(group) {
         let (asks, file) = (asks.clone(), file.clone());
-        sections.push(vec![Item::new("Discard Changes…", move || staging::ask(&asks, Ask::DiscardFile(group, file.clone()))).into()]);
+        sections.push(vec![Item::new(tr("Discard Changes…"), move || staging::ask(&asks, Ask::DiscardFile(group, file.clone()))).into()]);
     }
     sections
 }
@@ -41,14 +42,14 @@ fn folder_sections(group: ChangeGroup, path: &str, folded: bool, asks: &Callback
     };
     let mut first = Vec::new();
     if staging::has_all(group) {
-        let label = if group == ChangeGroup::Staged { "Unstage Folder" } else { "Stage Folder" };
+        let label = if group == ChangeGroup::Staged { tr("Unstage Folder") } else { tr("Stage Folder") };
         first.push(Item::new(label, ask(Ask::Folder(group, path.to_string()))).into());
     }
-    first.push(Item::new(if folded { "Expand Folder" } else { "Collapse Folder" }, ask(Ask::Fold(group, path.to_string()))).into());
-    let folds = vec![Item::new("Collapse All Folders", ask(Ask::FoldAll(true))).into(), Item::new("Expand All Folders", ask(Ask::FoldAll(false))).into()];
+    first.push(Item::new(if folded { tr("Expand Folder") } else { tr("Collapse Folder") }, ask(Ask::Fold(group, path.to_string()))).into());
+    let folds = vec![Item::new(tr("Collapse All Folders"), ask(Ask::FoldAll(true))).into(), Item::new(tr("Expand All Folders"), ask(Ask::FoldAll(false))).into()];
     let mut sections = vec![first, folds];
     if staging::can_discard(group) {
-        sections.push(vec![Item::new("Discard Changes…", ask(Ask::DiscardFolder(group, path.to_string()))).into()]);
+        sections.push(vec![Item::new(tr("Discard Changes…"), ask(Ask::DiscardFolder(group, path.to_string()))).into()]);
     }
     sections
 }

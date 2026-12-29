@@ -1,6 +1,8 @@
 //! The words of the hover cards, apart from the widgets that show them.
 
 use crate::hover_cards::{BranchCard, BranchTrack, ContainingRefs, LocalState, MergeCheck};
+use crate::text::tl;
+use crate::{tlf, tlnf};
 use crate::status::FileChange;
 
 /// The files a commit card lists, the biggest changes first.
@@ -10,48 +12,48 @@ pub const CARD_BRANCHES: usize = 8;
 
 pub fn branch_kind_text(card: &BranchCard) -> String {
     if card.is_remote {
-        "Remote branch, as last fetched".into()
+        tl("Remote branch, as last fetched")
     } else if let Some(upstream) = &card.upstream {
-        format!("Local branch \u{b7} tracks {}", upstream.name)
+        tlf!("Local branch \u{b7} tracks {name}", name = upstream.name)
     } else {
-        "Local branch \u{b7} not pushed".into()
+        tl("Local branch \u{b7} not pushed")
     }
 }
 
 /// "\u{2191}2 ahead \u{2193}1 behind main".
 pub fn counts_text(ahead: usize, behind: usize, tail: &str) -> String {
-    format!("\u{2191}{ahead} ahead \u{2193}{behind} behind {tail}")
+    tlf!("\u{2191}{ahead} ahead \u{2193}{behind} behind {tail}", ahead = ahead, behind = behind, tail = tail)
 }
 
 pub fn upstream_text(upstream: &BranchTrack) -> String {
     if upstream.gone {
-        format!("{} no longer exists on the remote", upstream.name)
+        tlf!("{name} no longer exists on the remote", name = upstream.name)
     } else if upstream.ahead == 0 && upstream.behind == 0 {
-        format!("In step with {}", upstream.name)
+        tlf!("In step with {name}", name = upstream.name)
     } else {
         counts_text(upstream.ahead as usize, upstream.behind as usize, &upstream.name)
     }
 }
 
 pub fn local_text(local: &LocalState) -> String {
-    let stashes = format!("{} {}", local.stashes, if local.stashes == 1 { "stash" } else { "stashes" });
+    let stashes = tlnf!("{count} stash", "{count} stashes", local.stashes);
     let parts = [
-        (local.staged > 0).then(|| format!("{} staged", local.staged)),
-        (local.changed > 0).then(|| format!("{} changed", local.changed)),
-        (local.untracked > 0).then(|| format!("{} untracked", local.untracked)),
+        (local.staged > 0).then(|| tlnf!("{count} staged", "{count} staged", local.staged)),
+        (local.changed > 0).then(|| tlnf!("{count} changed", "{count} changed", local.changed)),
+        (local.untracked > 0).then(|| tlnf!("{count} untracked", "{count} untracked", local.untracked)),
         (local.stashes > 0).then_some(stashes),
     ];
     let text = parts.into_iter().flatten().collect::<Vec<_>>().join(" \u{b7} ");
-    if text.is_empty() { "Clean".into() } else { text }
+    if text.is_empty() { tl("Clean") } else { text }
 }
 
 pub fn activity_text(total: usize) -> String {
-    if total == 0 { "No commits".into() } else { format!("{total} {}", if total == 1 { "commit" } else { "commits" }) }
+    if total == 0 { tl("No commits") } else { tlnf!("{count} commit", "{count} commits", total) }
 }
 
 /// "3 commits after it left main", once the start is known; the caller puts the age in front.
 pub fn started_tail(base: &str, ahead: usize) -> String {
-    format!("{ahead} {} after it left {base}", if ahead == 1 { "commit" } else { "commits" })
+    tlnf!("{count} commit after it left {base}", "{count} commits after it left {base}", ahead, base = base)
 }
 
 pub struct MergeRow {
@@ -67,13 +69,17 @@ pub fn merge_row(card: &BranchCard) -> Option<MergeRow> {
     let base = card.base.as_deref()?;
     match card.merge {
         MergeCheck::Itself | MergeCheck::Unknown => None,
-        MergeCheck::Merged => Some(MergeRow { warn: false, text: format!("Already merged into {base}"), note: None }),
-        MergeCheck::Clean => Some(MergeRow { warn: false, text: format!("Merges cleanly into {base}"), note: Some(MERGE_NOTE) }),
+        MergeCheck::Merged => Some(MergeRow { warn: false, text: tlf!("Already merged into {base}", base = base), note: None }),
+        MergeCheck::Clean => Some(MergeRow { warn: false, text: tlf!("Merges cleanly into {base}", base = base), note: Some(MERGE_NOTE) }),
         MergeCheck::Conflict => {
             let first = card.conflicts.first().map_or("", String::as_str);
-            let more = if card.conflicts.len() > 1 { format!(" and {} more", card.conflicts.len() - 1) } else { String::new() };
             let count = card.conflicts.len();
-            Some(MergeRow { warn: true, text: format!("{count} {} in {first}{more}", if count == 1 { "conflict" } else { "conflicts" }), note: Some(MERGE_NOTE) })
+            let text = if count > 1 {
+                tlnf!("{count} conflict in {first} and {more} more", "{count} conflicts in {first} and {more} more", count, first = first, more = count - 1)
+            } else {
+                tlnf!("{count} conflict in {first}", "{count} conflicts in {first}", count, first = first)
+            };
+            Some(MergeRow { warn: true, text, note: Some(MERGE_NOTE) })
         }
     }
 }
@@ -106,13 +112,13 @@ pub fn file_summary(files: &[FileChange]) -> FileSummary<'_> {
 /// (heading, names with whether each is a remote branch, how many more there are).
 pub fn branch_names(refs: &ContainingRefs) -> (String, Vec<(String, bool)>, usize) {
     let all: Vec<(String, bool)> = refs.branches.iter().map(|name| (name.clone(), false)).chain(refs.remotes.iter().map(|name| (name.clone(), true))).collect();
-    let heading = if all.len() == 1 { "1 branch".to_string() } else { format!("{} branches", all.len()) };
+    let heading = tlnf!("{count} branch", "{count} branches", all.len());
     let more = all.len().saturating_sub(CARD_BRANCHES);
     (heading, all.into_iter().take(CARD_BRANCHES).collect(), more)
 }
 
 pub fn first_tag_text(refs: &ContainingRefs) -> String {
-    refs.tags.first().map_or_else(|| "Not in any tag yet".to_string(), |tag| format!("First in {tag}"))
+    refs.tags.first().map_or_else(|| tl("Not in any tag yet"), |tag| tlf!("First in {tag}", tag = tag))
 }
 
 /// The last folder of a path before the file, for the grey text after the name.

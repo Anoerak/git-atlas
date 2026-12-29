@@ -8,13 +8,14 @@ use gtk::prelude::*;
 use super::form::{Form, caption};
 use super::header::chip;
 use super::writes::Writes;
+use crate::i18n::{n_, tr, tr_f};
 
 pub fn open(writes: &Writes, current: &[PullLabel], actions: &PullActions) {
-    let form = Form::new("Labels", "Apply", false, 460);
+    let form = Form::new(n_("Labels"), n_("Apply"), false, 460);
     if actions.repo_labels.is_empty() && current.is_empty() {
-        form.add(&caption(&format!("This repository has no labels, or {} did not list them.", atlas_github::hosts::service())));
+        form.add(&caption(&tr_f!("This repository has no labels, or {service} did not list them.", service = atlas_github::hosts::service())));
     }
-    let search = gtk::SearchEntry::builder().placeholder_text("Filter the labels").build();
+    let search = gtk::SearchEntry::builder().placeholder_text(tr("Filter the labels")).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     let mut rows: Vec<(String, gtk::CheckButton, gtk::ListBoxRow)> = Vec::new();
     // GitHub lists the first hundred labels of a repository: a label of the pull request beyond them is still shown, so it can be taken off.
@@ -58,7 +59,7 @@ pub fn open(writes: &Writes, current: &[PullLabel], actions: &PullActions) {
         form.busy();
         let form = form.clone();
         writes_in.run(
-            "Changing the labels",
+            n_("Changing the labels"),
             move |client, repo, number| {
                 if !add.is_empty() {
                     add_labels(client, repo, number, &add)?;

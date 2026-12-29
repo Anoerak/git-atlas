@@ -15,6 +15,7 @@ use super::parts::{column, line, note, section, separator, short};
 use crate::age::{absolute_text, age_text};
 use crate::avatars::Avatar;
 use crate::icons;
+use crate::i18n::{tr, tr_f};
 
 const WIDTH: i32 = 360;
 
@@ -91,7 +92,7 @@ fn files(card: &CommitCard) -> Option<gtk::Box> {
         block.append(&file_row(file));
     }
     if summary.more > 0 {
-        block.append(&line(&format!("and {} more", summary.more), &["dim-label"]));
+        block.append(&line(&tr_f!("and {count} more", count = summary.more), &["dim-label"]));
     }
     Some(block)
 }
@@ -135,7 +136,7 @@ fn content(card: &CommitCard) -> gtk::Box {
 /// The card of the commit `hash`. It says it is reading, and shows the commit when the read is done.
 pub fn commit_card(root: PathBuf, cancel: CancelToken, hash: String) -> gtk::Widget {
     let holder = gtk::Box::builder().orientation(gtk::Orientation::Vertical).width_request(WIDTH).build();
-    holder.append(&note("Reading the commit\u{2026}"));
+    holder.append(&note(&tr("Reading the commit\u{2026}")));
     glib::spawn_future_local({
         let holder = holder.clone();
         async move {
@@ -145,8 +146,8 @@ pub fn commit_card(root: PathBuf, cancel: CancelToken, hash: String) -> gtk::Wid
             }
             match result {
                 Ok(Ok(card)) => holder.append(&content(&card)),
-                Ok(Err(error)) => holder.append(&note(&format!("Could not read this commit. {}", error.message()))),
-                Err(_) => holder.append(&note("Could not read this commit.")),
+                Ok(Err(error)) => holder.append(&note(&tr_f!("Could not read this commit. {error}", error = error.message()))),
+                Err(_) => holder.append(&note(&tr("Could not read this commit."))),
             }
         }
     });

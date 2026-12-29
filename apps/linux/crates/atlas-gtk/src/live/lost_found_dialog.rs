@@ -12,6 +12,7 @@ use gtk::glib;
 
 use crate::age::{absolute_text, age_text};
 use crate::window::Ui;
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 
 pub(super) trait Backend {
     /// Reads every object of the repository; stopped by cancelling the token.
@@ -21,9 +22,9 @@ pub(super) trait Backend {
     fn keep(&self, hash: String, subject: String, done: Box<dyn FnOnce(Result<String, String>)>);
 }
 
-const INTRO: &str = "Commits that no branch, tag, remote branch or stash reaches any more, found in the reflogs. Keep one on a new branch: the branch you are on and your files stay as they are.";
-const DEEP_INTRO: &str = "Every object of the repository was read, so this also has the commits of a deleted branch and a dropped stash.";
-const NOTE: &str = "Git forgets reflog entries after 30 to 90 days and removes unreachable commits when it cleans up. Changes that were never committed cannot be recovered.";
+const INTRO: &str = n_("Commits that no branch, tag, remote branch or stash reaches any more, found in the reflogs. Keep one on a new branch: the branch you are on and your files stay as they are.");
+const DEEP_INTRO: &str = n_("Every object of the repository was read, so this also has the commits of a deleted branch and a dropped stash.");
+const NOTE: &str = n_("Git forgets reflog entries after 30 to 90 days and removes unreachable commits when it cleans up. Changes that were never committed cannot be recovered.");
 
 struct View {
     backend: Rc<dyn Backend>,
@@ -56,13 +57,13 @@ fn show_detail(holder: &gtk::Box, result: Result<Detail, String>) {
             message.set_selectable(true);
             holder.append(&message);
             if detail.merge {
-                holder.append(&label("A merge commit: it lists no files.", &["dim-label", "caption"]));
+                holder.append(&label(&tr("A merge commit: it lists no files."), &["dim-label", "caption"]));
             }
             for (status, path) in &detail.files {
                 holder.append(&label(&format!("{status}  {path}"), &["monospace", "caption"]));
             }
             if detail.more > 0 {
-                holder.append(&label(&format!("and {} more files", detail.more), &["dim-label", "caption"]));
+                holder.append(&label(&tr_f!("and {count} more files", count = detail.more), &["dim-label", "caption"]));
             }
         }
     }
@@ -71,33 +72,33 @@ fn show_detail(holder: &gtk::Box, result: Result<Detail, String>) {
 impl View {
     fn row(self: &Rc<Self>, tip: &LostTip, now: i64, zone: &glib::TimeZone) -> adw::ExpanderRow {
         let commit = &tip.commit;
-        let count = if tip.commits == 1 { "1 commit".to_string() } else { format!("{} commits", tip.commits) };
+        let count = tr_nf!("{count} commit", "{count} commits", tip.commits);
         let subtitle = format!("{} \u{b7} {} \u{b7} {} \u{b7} {}", commit.author, age_text(commit.time, now, zone, false), count, short_hash(&commit.hash));
-        let subject = if commit.subject.is_empty() { "No message" } else { commit.subject.as_str() };
-        let row = adw::ExpanderRow::builder().title(subject).subtitle(&subtitle).use_markup(false).build();
+        let subject = if commit.subject.is_empty() { tr("No message") } else { commit.subject.clone() };
+        let row = adw::ExpanderRow::builder().title(&subject).subtitle(&subtitle).use_markup(false).build();
         row.set_tooltip_text(Some(&absolute_text(commit.time, zone)));
 
-        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text("Copy the hash").valign(gtk::Align::Center).css_classes(["flat"]).build();
+        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text(tr("Copy the hash")).valign(gtk::Align::Center).css_classes(["flat"]).build();
         let hash = commit.hash.clone();
         copy.connect_clicked(move |button| button.clipboard().set_text(&hash));
-        let keep = gtk::Button::builder().label("Keep as branch").tooltip_text("Give this commit a new branch").valign(gtk::Align::Center).build();
+        let keep = gtk::Button::builder().label(tr("Keep as branch")).tooltip_text(tr("Give this commit a new branch")).valign(gtk::Align::Center).build();
         {
             let (view, hash, subject) = (self.clone(), commit.hash.clone(), commit.subject.clone());
             keep.connect_clicked(move |button| {
                 button.set_sensitive(false);
-                button.set_label("Keeping\u{2026}");
+                button.set_label(&tr("Keeping\u{2026}"));
                 let (view, button) = (view.clone(), button.clone());
                 let done = {
                     let (view, button) = (view.clone(), button.clone());
                     Box::new(move |result: Result<String, String>| match result {
                         Ok(name) => {
-                            button.set_label("Kept");
+                            button.set_label(&tr("Kept"));
                             button.set_tooltip_text(Some(&name));
-                            view.status.set_label(&format!("Kept as {name}. It is under Branches in the sidebar."));
+                            view.status.set_label(&tr_f!("Kept as {name}. It is under Branches in the sidebar.", name = name));
                             view.status.remove_css_class("error");
                         }
                         Err(text) => {
-                            button.set_label("Keep as branch");
+                            button.set_label(&tr("Keep as branch"));
                             button.set_sensitive(true);
                             view.status.set_label(&text);
                             view.status.add_css_class("error");
@@ -112,7 +113,7 @@ impl View {
 
         // The message and the files are read when the row is first opened.
         let holder = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).margin_top(6).margin_bottom(8).margin_start(12).margin_end(12).build();
-        holder.append(&label("Reading\u{2026}", &["dim-label"]));
+        holder.append(&label(&tr("Reading\u{2026}"), &["dim-label"]));
         row.add_row(&gtk::ListBoxRow::builder().activatable(false).selectable(false).child(&holder).build());
         let (view, hash, loaded) = (self.clone(), commit.hash.clone(), Cell::new(false));
         row.connect_expanded_notify(move |row| {
@@ -138,7 +139,7 @@ impl View {
 
     fn search_deeper(self: &Rc<Self>) {
         self.deep.set_sensitive(false);
-        self.deep.set_label("Searching\u{2026}");
+        self.deep.set_label(&tr("Searching\u{2026}"));
         self.spinner.start();
         self.status.set_label("");
         let view = self.clone();
@@ -149,13 +150,13 @@ impl View {
                 match result {
                     Ok(tips) => {
                         view.searched.set(true);
-                        view.deep.set_label("Searched");
-                        view.intro.set_label(DEEP_INTRO);
-                        view.status.set_label(if tips.is_empty() { "Nothing is lost." } else { "" });
+                        view.deep.set_label(&tr("Searched"));
+                        view.intro.set_label(&tr(DEEP_INTRO));
+                        view.status.set_label(&if tips.is_empty() { tr("Nothing is lost.") } else { String::new() });
                         view.fill(&tips);
                     }
                     Err(text) => {
-                        view.deep.set_label("Search deeper");
+                        view.deep.set_label(&tr("Search deeper"));
                         view.deep.set_sensitive(true);
                         view.status.set_label(&text);
                         view.status.add_css_class("error");
@@ -167,9 +168,9 @@ impl View {
 }
 
 pub(super) fn show(ui: &Ui, tips: &[LostTip], backend: Rc<dyn Backend>) {
-    let dialog = adw::Dialog::builder().title("Lost and found").content_width(660).content_height(520).build();
-    let close = gtk::Button::with_label("Close");
-    let deep = gtk::Button::builder().label("Search deeper").tooltip_text("Read every object of the repository. It takes longer, and finds what the reflogs forgot").build();
+    let dialog = adw::Dialog::builder().title(tr("Lost and found")).content_width(660).content_height(520).build();
+    let close = gtk::Button::with_label(&tr("Close"));
+    let deep = gtk::Button::builder().label(tr("Search deeper")).tooltip_text(tr("Read every object of the repository. It takes longer, and finds what the reflogs forgot")).build();
     let spinner = gtk::Spinner::new();
     let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
     header.pack_start(&close);
@@ -177,9 +178,9 @@ pub(super) fn show(ui: &Ui, tips: &[LostTip], backend: Rc<dyn Backend>) {
     header.pack_end(&spinner);
 
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).margin_start(14).margin_end(14).margin_bottom(8).build();
-    let intro = label(INTRO, &["dim-label"]);
+    let intro = label(&tr(INTRO), &["dim-label"]);
     let status = label("", &[]);
-    let empty = label("Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more.", &["dim-label"]);
+    let empty = label(&tr("Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."), &["dim-label"]);
     empty.set_margin_start(14);
     empty.set_margin_end(14);
     let view = Rc::new(View { backend, list: list.clone(), empty: empty.clone(), intro: intro.clone(), status: status.clone(), deep: deep.clone(), spinner, cancel: CancelToken::new(), searched: Cell::new(false) });
@@ -196,7 +197,7 @@ pub(super) fn show(ui: &Ui, tips: &[LostTip], backend: Rc<dyn Backend>) {
         widget.set_margin_end(14);
         widget.set_margin_top(top);
     }
-    let note = label(NOTE, &["dim-label", "caption"]);
+    let note = label(&tr(NOTE), &["dim-label", "caption"]);
     note.set_margin_start(14);
     note.set_margin_end(14);
     note.set_margin_bottom(8);

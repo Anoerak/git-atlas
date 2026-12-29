@@ -13,6 +13,7 @@ use gtk::{gio, glib};
 use super::parts::{column, line, note, section, separator};
 use crate::age::age_text;
 use crate::icons;
+use crate::i18n::{n_, tr, tr_f};
 
 const WIDTH: i32 = 340;
 const BAR_WIDTH: i32 = 10;
@@ -38,7 +39,7 @@ fn bars(counts: &[usize]) -> gtk::DrawingArea {
 }
 
 fn row(title: &str) -> gtk::Box {
-    section(title)
+    section(&tr(title))
 }
 
 fn head(card: &BranchCard) -> gtk::Box {
@@ -59,28 +60,28 @@ fn content(card: &BranchCard) -> gtk::Box {
     body.append(&line(&branch_kind_text(card), &["dim-label"]));
     body.append(&separator());
 
-    let last = row("Last commit");
+    let last = row(n_("Last commit"));
     last.append(&line(&card.subject, &[]));
     last.append(&line(&format!("{} \u{b7} {} \u{b7} {}", card.author, age_text(card.time, now, &zone, true), short_hash(&card.hash)), &["dim-label", "caption"]));
     body.append(&last);
 
     if let (Some(base), Some(started), Some(ahead)) = (&card.base, card.started_time, card.base_ahead.filter(|ahead| *ahead > 0)) {
-        let started_row = row("Started");
+        let started_row = row(n_("Started"));
         started_row.append(&line(&format!("{}, {}", age_text(started, now, &zone, true), started_tail(base, ahead)), &[]));
         body.append(&started_row);
     }
     if let Some(upstream) = &card.upstream {
-        let part = row("Upstream");
+        let part = row(n_("Upstream"));
         part.append(&line(&upstream_text(upstream), &[]));
         body.append(&part);
     }
     if let (Some(base), Some(ahead), Some(behind)) = (&card.base, card.base_ahead, card.base_behind) {
-        let part = row(&format!("Against {base}"));
+        let part = row(&tr_f!("Against {base}", base = base));
         part.append(&line(&counts_text(ahead, behind, base), &[]));
         body.append(&part);
     }
     if let Some(merge) = merge_row(card) {
-        let part = row("Merge check");
+        let part = row(n_("Merge check"));
         part.append(&line(&merge.text, &[if merge.warn { "tone-running" } else { "" }].into_iter().filter(|class| !class.is_empty()).collect::<Vec<_>>()));
         if let Some(note) = merge.note {
             part.append(&line(note, &["dim-label", "caption"]));
@@ -88,11 +89,11 @@ fn content(card: &BranchCard) -> gtk::Box {
         body.append(&part);
     }
     if let Some(local) = &card.local {
-        let part = row("Working tree");
+        let part = row(n_("Working tree"));
         part.append(&line(&local_text(local), &[]));
         body.append(&part);
     }
-    let fortnight = row("Last 14 days");
+    let fortnight = row(n_("Last 14 days"));
     fortnight.append(&bars(&card.activity));
     fortnight.append(&line(&activity_text(card.activity_total), &["dim-label", "caption"]));
     body.append(&fortnight);
@@ -102,7 +103,7 @@ fn content(card: &BranchCard) -> gtk::Box {
 /// The card of the branch `name`, as the graph names it. It says it is reading, and shows the branch when the read is done.
 pub fn branch_card(root: PathBuf, cancel: CancelToken, name: String) -> gtk::Widget {
     let holder = gtk::Box::builder().orientation(gtk::Orientation::Vertical).width_request(WIDTH).build();
-    holder.append(&note("Reading the branch\u{2026}"));
+    holder.append(&note(&tr("Reading the branch\u{2026}")));
     glib::spawn_future_local({
         let holder = holder.clone();
         async move {
@@ -113,8 +114,8 @@ pub fn branch_card(root: PathBuf, cancel: CancelToken, name: String) -> gtk::Wid
             }
             match result {
                 Ok(Ok(card)) => holder.append(&content(&card)),
-                Ok(Err(error)) => holder.append(&note(&format!("Could not read this branch. {}", error.message()))),
-                Err(_) => holder.append(&note("Could not read this branch.")),
+                Ok(Err(error)) => holder.append(&note(&tr_f!("Could not read this branch. {error}", error = error.message()))),
+                Err(_) => holder.append(&note(&tr("Could not read this branch."))),
             }
         }
     });

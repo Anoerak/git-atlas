@@ -3,6 +3,7 @@
 
 use atlas_github::feed::{Feed, Pull, Thread};
 use atlas_github::pull_request::{ChecksState, ReviewState};
+use crate::i18n::{tr, tr_f, tr_nf};
 
 /// How many pull requests and how many threads the menu lists: a menu that grows with the inbox is no menu.
 pub const MAX_ITEMS: usize = 5;
@@ -36,10 +37,6 @@ pub struct View {
     pub inbox: String,
     pub pull_items: Vec<PullItem>,
     pub thread_items: Vec<ThreadItem>,
-}
-
-fn plural(n: usize, one: &str, many: &str) -> String {
-    format!("{n} {}", if n == 1 { one } else { many })
 }
 
 /// One line, without the control characters a title may carry, and no longer than `max`.
@@ -100,9 +97,9 @@ impl View {
         Self {
             quiet: false,
             attention: false,
-            tooltip: "Nothing needs you".into(),
-            pulls: "Pull requests".into(),
-            inbox: "Inbox".into(),
+            tooltip: tr("Nothing needs you"),
+            pulls: tr("Pull requests"),
+            inbox: tr("Inbox"),
             pull_items: Vec::new(),
             thread_items: Vec::new(),
         }
@@ -114,30 +111,30 @@ impl View {
         let tooltip = if let Some(first) = feed.activities.first() {
             if first.subtitle.is_empty() { first.title.clone() } else { format!("{} \u{b7} {}", first.title, first.subtitle) }
         } else if needs.total == 0 {
-            "Nothing needs you".into()
+            tr("Nothing needs you")
         } else {
             let mut parts = Vec::new();
             if needs.reviews > 0 {
-                parts.push(plural(needs.reviews, "review asked", "reviews asked"));
+                parts.push(tr_nf!("{count} review asked", "{count} reviews asked", needs.reviews));
             }
             if needs.failing > 0 {
-                parts.push(plural(needs.failing, "pull request failing", "pull requests failing"));
+                parts.push(tr_nf!("{count} pull request failing", "{count} pull requests failing", needs.failing));
             }
             if needs.changes_requested > 0 {
-                parts.push(format!("{} with changes requested", needs.changes_requested));
+                parts.push(tr_f!("{count} with changes requested", count = needs.changes_requested));
             }
             if feed.inbox.unread > 0 {
-                parts.push(format!("{} unread", feed.inbox.unread));
+                parts.push(tr_f!("{count} unread", count = feed.inbox.unread));
             }
-            let head = plural(needs.total, "thing needs you", "things need you");
+            let head = tr_nf!("{count} thing needs you", "{count} things need you", needs.total);
             if parts.is_empty() { head } else { format!("{head}: {}", parts.join(", ")) }
         };
         Self {
             quiet: false,
             attention: needs.total > 0 || alert,
             tooltip,
-            pulls: if needs.total > 0 { format!("Pull requests ({} need you)", needs.total) } else { "Pull requests".into() },
-            inbox: if feed.inbox.unread > 0 { format!("Inbox ({} unread)", feed.inbox.unread) } else { "Inbox".into() },
+            pulls: if needs.total > 0 { tr_f!("Pull requests ({count} need you)", count = needs.total) } else { tr("Pull requests") },
+            inbox: if feed.inbox.unread > 0 { tr_f!("Inbox ({count} unread)", count = feed.inbox.unread) } else { tr("Inbox") },
             pull_items: pull_items(feed),
             thread_items: thread_items(feed),
         }

@@ -1,3 +1,5 @@
+
+use atlas_core::text::n_;
 use crate::pull_request::{ChecksState, MergeableState, PullRequest, ReviewState};
 
 /// Where a pull request is in its life, which is what the row icon shows. Checks and conflicts are separate.
@@ -30,22 +32,22 @@ impl PrState {
 
     pub fn text(self) -> &'static str {
         match self {
-            Self::Draft => "Draft",
-            Self::Waiting => "Waiting for review",
-            Self::ChangesRequested => "Changes requested",
-            Self::Approved => "Approved",
-            Self::Open => "Open",
+            Self::Draft => n_("Draft"),
+            Self::Waiting => n_("Waiting for review"),
+            Self::ChangesRequested => n_("Changes requested"),
+            Self::Approved => n_("Approved"),
+            Self::Open => n_("Open"),
         }
     }
 
     /// The short word of the review column.
     pub fn short(self) -> &'static str {
         match self {
-            Self::Draft => "Draft",
-            Self::Waiting => "Waiting",
-            Self::ChangesRequested => "Changes",
-            Self::Approved => "Approved",
-            Self::Open => "Open",
+            Self::Draft => n_("Draft"),
+            Self::Waiting => n_("Waiting"),
+            Self::ChangesRequested => n_("Changes"),
+            Self::Approved => n_("Approved"),
+            Self::Open => n_("Open"),
         }
     }
 }

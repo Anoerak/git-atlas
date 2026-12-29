@@ -1,5 +1,7 @@
 //! Port of health-models.swift and health-filter.swift: what the Branch Health list knows about a branch, and how it is filtered.
 
+use crate::text::n_;
+
 /// A branch with no commit for this many days counts as stale.
 pub const STALE_DAYS: i64 = 90;
 
@@ -77,21 +79,21 @@ impl HealthFilter {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "All",
-            Self::Merged => "Merged",
-            Self::Gone => "Gone",
-            Self::Stale => "Stale",
-            Self::Unmerged => "Unmerged",
+            Self::All => n_("All"),
+            Self::Merged => n_("Merged"),
+            Self::Gone => n_("Gone"),
+            Self::Stale => n_("Stale"),
+            Self::Unmerged => n_("Unmerged"),
         }
     }
 
     pub fn tip(self) -> String {
         match self {
-            Self::All => "Every branch".into(),
-            Self::Merged => "Every commit is already in the main branch".into(),
-            Self::Gone => "The remote branch it tracked was deleted, usually after a pull request was merged".into(),
+            Self::All => n_("Every branch").into(),
+            Self::Merged => n_("Every commit is already in the main branch").into(),
+            Self::Gone => n_("The remote branch it tracked was deleted, usually after a pull request was merged").into(),
             Self::Stale => format!("No commit for {STALE_DAYS} days"),
-            Self::Unmerged => "Has commits the main branch does not have".into(),
+            Self::Unmerged => n_("Has commits the main branch does not have").into(),
         }
     }
 }

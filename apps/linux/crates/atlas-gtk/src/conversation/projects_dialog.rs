@@ -9,6 +9,7 @@ use gtk::prelude::*;
 
 use super::form::{Form, caption};
 use super::writes::Writes;
+use crate::i18n::{n_, tr, tr_f};
 
 /// What the dialog needs once the projects are read: the ticks and what each one stands for.
 struct Rows {
@@ -43,7 +44,7 @@ fn list_of(read: &PullProjects) -> (gtk::ListBox, Rows) {
         let tick = gtk::CheckButton::builder().active(true).valign(gtk::Align::Center).build();
         if !item.project.can_update {
             tick.set_sensitive(false);
-            tick.set_tooltip_text(Some("You cannot change this project."));
+            tick.set_tooltip_text(Some(&tr("You cannot change this project.")));
         }
         list.append(&line(&tick, &item.project.title, item.status.as_deref().unwrap_or("")));
         rows.kept.push((item.clone(), tick));
@@ -59,11 +60,11 @@ fn list_of(read: &PullProjects) -> (gtk::ListBox, Rows) {
 /// Why the projects could not be read, and what to do about it when it is the scope.
 fn refusal(text: &str) -> gtk::Widget {
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
-    column.append(&gtk::Label::builder().label("The projects could not be read.").xalign(0.0).css_classes(["heading"]).build());
+    column.append(&gtk::Label::builder().label(tr("The projects could not be read.")).xalign(0.0).css_classes(["heading"]).build());
     if looks_like_missing_scope(text) {
-        column.append(&gtk::Label::builder().label("Projects need the project scope on the token. Turn on Ask for access to Projects in Settings, under Accounts, then sign in again, or make a new token with that scope.").wrap(true).xalign(0.0).build());
+        column.append(&gtk::Label::builder().label(tr("Projects need the project scope on the token. Turn on Ask for access to Projects in Settings, under Accounts, then sign in again, or make a new token with that scope.")).wrap(true).xalign(0.0).build());
     }
-    column.append(&gtk::Label::builder().label(format!("{} said: {text}", atlas_github::hosts::service())).wrap(true).selectable(true).xalign(0.0).css_classes(["convo-dim"]).build());
+    column.append(&gtk::Label::builder().label(tr_f!("{service} said: {text}", service = atlas_github::hosts::service(), text = text)).wrap(true).selectable(true).xalign(0.0).css_classes(["convo-dim"]).build());
     column.upcast()
 }
 
@@ -81,7 +82,7 @@ fn load(writes: &Writes, form: &Form, content: &gtk::Box, rows: &Shared) {
     form.allow(false);
     rows.replace(None);
     clear(content);
-    content.append(&caption("Reading the projects…"));
+    content.append(&caption(n_("Reading the projects…")));
     let (form, content, rows) = (form.clone(), content.clone(), rows.clone());
     writes.read(
         fetch_pull_projects,
@@ -90,7 +91,7 @@ fn load(writes: &Writes, form: &Form, content: &gtk::Box, rows: &Shared) {
             match result {
                 Err(text) => content.append(&refusal(&text)),
                 Ok(read) if read.items.is_empty() && read.offered.is_empty() => {
-                    content.append(&caption("It is in no project, and the repository and its owner have no open project you can add it to."));
+                    content.append(&caption(n_("It is in no project, and the repository and its owner have no open project you can add it to.")));
                 }
                 Ok(read) => {
                     let (list, found) = list_of(&read);
@@ -104,7 +105,7 @@ fn load(writes: &Writes, form: &Form, content: &gtk::Box, rows: &Shared) {
 }
 
 pub fn open(writes: &Writes) {
-    let form = Form::new("Projects", "Apply", false, 460);
+    let form = Form::new(n_("Projects"), n_("Apply"), false, 460);
     // The dialog is as tall as this when it opens, before the list is there to give it a height.
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).vexpand(true).build();
     content.set_size_request(-1, 300);
@@ -125,7 +126,7 @@ pub fn open(writes: &Writes) {
         }
         form.busy();
         let (form, writes, content, rows) = (form.clone(), writes_in.clone(), content_in.clone(), rows_in.clone());
-        writes_in.run("Changing the projects", move |client, _, _| change_projects(client, &content_id, &changes), move |result| match result {
+        writes_in.run(n_("Changing the projects"), move |client, _, _| change_projects(client, &content_id, &changes), move |result| match result {
             Ok(()) => form.finish(Ok(())),
             Err(text) => {
                 form.fail(&text);

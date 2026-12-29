@@ -45,6 +45,7 @@ use gtk::{gio, glib};
 
 use crate::{feed, settings};
 use crate::window::{RepoView, Ui};
+use crate::i18n::tr;
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -504,7 +505,7 @@ fn request_diff(live: &Rc<Live>, target: DiffTarget) {
             Ok(Ok(diff)) => Ok(diff),
             Ok(Err(error)) if error.failure == Failure::Cancelled => return,
             Ok(Err(error)) => Err(error.message()),
-            Err(_) => Err("The read stopped unexpectedly.".to_string()),
+            Err(_) => Err(tr("The read stopped unexpectedly.")),
         };
         live.view.changes.diff_ready(&target, result);
     });
@@ -533,6 +534,6 @@ fn settle(live: &Rc<Live>, has_more: bool) {
         reload(live);
     } else {
         live.view.give_up(&hash);
-        live.ui.toast("That commit is not among the commits loaded.");
+        live.ui.toast(&tr("That commit is not among the commits loaded."));
     }
 }

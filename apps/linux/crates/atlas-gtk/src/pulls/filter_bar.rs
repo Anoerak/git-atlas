@@ -8,6 +8,7 @@ use atlas_github::pr_view::PrView;
 use atlas_github::pull_request::{ChecksState, PullRequest};
 use atlas_github::pull_request_state::PrState;
 use atlas_github::repo_names::repo_labels;
+use crate::i18n::{n_, tr};
 
 type Changed = Rc<dyn Fn()>;
 // The key a menu line stands for and the words it shows.
@@ -44,23 +45,23 @@ pub(crate) struct MenuFilter {
 
 fn checks_words(state: ChecksState) -> &'static str {
     match state {
-        ChecksState::Success => "Passing",
-        ChecksState::Failure => "Failing",
-        ChecksState::Pending => "Running",
-        ChecksState::None => "No checks",
+        ChecksState::Success => n_("Passing"),
+        ChecksState::Failure => n_("Failing"),
+        ChecksState::Pending => n_("Running"),
+        ChecksState::None => n_("No checks"),
     }
 }
 
 impl MenuFilter {
     pub(crate) fn new(title: &'static str) -> Self {
-        let button = gtk::MenuButton::builder().label(title).css_classes(["flat"]).build();
+        let button = gtk::MenuButton::builder().label(tr(title)).css_classes(["flat"]).build();
         Self { button, title, options: Rc::default() }
     }
 
     // Rebuilds the list when the options changed: an open popover is left alone while they are the same.
     pub(crate) fn offer(&self, options: &Options, selected: &[String], toggled: impl Fn(&str, bool) + Clone + 'static) {
         let same = *self.options.borrow() == *options;
-        self.button.set_label(&if selected.is_empty() { self.title.to_string() } else { format!("{} ({})", self.title, selected.len()) });
+        self.button.set_label(&if selected.is_empty() { tr(self.title) } else { format!("{} ({})", tr(self.title), selected.len()) });
         if same {
             return;
         }
@@ -89,10 +90,10 @@ impl FilterBar {
     pub fn new(changed: Changed) -> Self {
         let state = Rc::new(State { view: RefCell::default(), text: RefCell::default(), repos: RefCell::default(), authors: RefCell::default(), changed });
         let root = gtk::Box::builder().spacing(4).margin_start(8).margin_end(8).css_classes(["changes-bar", "filter-row"]).build();
-        let (repos, authors, states, checks) = (MenuFilter::new("Repository"), MenuFilter::new("Author"), MenuFilter::new("State"), MenuFilter::new("Checks"));
-        let attention = gtk::ToggleButton::builder().label("Needs attention").css_classes(["flat"]).build();
-        let clear = gtk::Button::builder().label("Clear").css_classes(["flat"]).visible(false).build();
-        let search = gtk::SearchEntry::builder().placeholder_text("Filter by title or number").hexpand(true).halign(gtk::Align::End).width_chars(24).max_width_chars(28).build();
+        let (repos, authors, states, checks) = (MenuFilter::new(n_("Repository")), MenuFilter::new(n_("Author")), MenuFilter::new(n_("State")), MenuFilter::new(n_("Checks")));
+        let attention = gtk::ToggleButton::builder().label(tr("Needs attention")).css_classes(["flat"]).build();
+        let clear = gtk::Button::builder().label(tr("Clear")).css_classes(["flat"]).visible(false).build();
+        let search = gtk::SearchEntry::builder().placeholder_text(tr("Filter by title or number")).hexpand(true).halign(gtk::Align::End).width_chars(24).max_width_chars(28).build();
         for widget in [repos.button.clone().upcast::<gtk::Widget>(), authors.button.clone().upcast(), states.button.clone().upcast(), checks.button.clone().upcast(), attention.clone().upcast(), clear.clone().upcast(), search.clone().upcast()] {
             root.append(&widget);
         }
@@ -218,14 +219,14 @@ impl FilterBar {
         };
         self.repos.offer(repos, &view.repos, toggled(|view, key, on| flip(&mut view.repos, key.to_string(), on)));
         self.authors.offer(authors, &view.authors, toggled(|view, key, on| flip(&mut view.authors, key.to_string(), on)));
-        let states: Options = PrState::ALL.iter().map(|state| (state.key().to_string(), state.text().to_string())).collect();
+        let states: Options = PrState::ALL.iter().map(|state| (state.key().to_string(), tr(state.text()))).collect();
         let picked: Vec<String> = view.states.iter().map(|state| state.key().to_string()).collect();
         self.states.offer(&states, &picked, toggled(|view, key, on| {
             if let Some(state) = PrState::from_key(key) {
                 flip(&mut view.states, state, on);
             }
         }));
-        let checks: Options = ChecksState::ALL.iter().map(|state| (state.as_str().to_string(), checks_words(*state).to_string())).collect();
+        let checks: Options = ChecksState::ALL.iter().map(|state| (state.as_str().to_string(), tr(checks_words(*state)))).collect();
         let picked: Vec<String> = view.checks.iter().map(|state| state.as_str().to_string()).collect();
         self.checks.offer(&checks, &picked, toggled(|view, key, on| {
             if let Some(state) = ChecksState::from_key(key) {
@@ -253,7 +254,7 @@ mod tests {
 
     #[test]
     fn the_checks_have_a_word_each() {
-        let words: Vec<_> = ChecksState::ALL.iter().map(|state| checks_words(*state)).collect();
+        let words: Vec<_> = ChecksState::ALL.iter().map(|state| tr(checks_words(*state))).collect();
         assert_eq!(words, ["Passing", "Failing", "Running", "No checks"]);
     }
 }

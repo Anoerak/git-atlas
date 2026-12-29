@@ -1,5 +1,6 @@
 //! A GitHub notification thread as the inbox shows it, how it is read from GitHub's answer, and the words and the order it is shown in.
 
+use atlas_core::text::n_;
 use std::cmp::Ordering;
 
 use serde_json::{Map, Value, json};
@@ -93,27 +94,27 @@ pub fn map_notifications(body: &Value) -> Vec<Notification> {
 }
 
 const REASONS: [(&str, &str); 13] = [
-    ("approval_requested", "approval requested"),
-    ("assign", "assigned to you"),
-    ("author", "you opened it"),
-    ("ci_activity", "CI activity"),
-    ("comment", "new comment"),
-    ("invitation", "invitation"),
-    ("manual", "you subscribed"),
-    ("mention", "mentioned you"),
-    ("review_requested", "review requested"),
-    ("security_alert", "security alert"),
-    ("state_change", "state changed"),
-    ("subscribed", "you are watching"),
-    ("team_mention", "your team was mentioned"),
+    ("approval_requested", n_("approval requested")),
+    ("assign", n_("assigned to you")),
+    ("author", n_("you opened it")),
+    ("ci_activity", n_("CI activity")),
+    ("comment", n_("new comment")),
+    ("invitation", n_("invitation")),
+    ("manual", n_("you subscribed")),
+    ("mention", n_("mentioned you")),
+    ("review_requested", n_("review requested")),
+    ("security_alert", n_("security alert")),
+    ("state_change", n_("state changed")),
+    ("subscribed", n_("you are watching")),
+    ("team_mention", n_("your team was mentioned")),
 ];
 
-const TYPES: [(&str, &str); 6] = [("PullRequest", "Pull request"), ("Issue", "Issue"), ("CheckSuite", "CI run"), ("Commit", "Commit"), ("Release", "Release"), ("Discussion", "Discussion")];
+const TYPES: [(&str, &str); 6] = [("PullRequest", n_("Pull request")), ("Issue", n_("Issue")), ("CheckSuite", n_("CI run")), ("Commit", n_("Commit")), ("Release", n_("Release")), ("Discussion", n_("Discussion"))];
 
 pub fn reason_text(reason: &str) -> String {
     match REASONS.iter().find(|(key, _)| *key == reason) {
         Some((_, text)) => (*text).to_string(),
-        None if reason.is_empty() => "notification".to_string(),
+        None if reason.is_empty() => n_("notification").to_string(),
         None => reason.replace('_', " "),
     }
 }

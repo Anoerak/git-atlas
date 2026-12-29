@@ -9,6 +9,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 
 use crate::github;
+use crate::i18n::{tr, tr_f};
 
 #[derive(Clone)]
 pub struct Writes {
@@ -51,13 +52,13 @@ impl Writes {
     /// a failure comes back as the sentence to show.
     pub fn read<T: Send + 'static>(&self, job: impl FnOnce(&Client, &str, i64) -> Result<T, GitHubError> + Send + 'static, done: impl FnOnce(Result<T, String>) + 'static) {
         let Some(link) = github::session().link() else {
-            return done(Err(format!("Sign in to {} first.", atlas_github::hosts::service())));
+            return done(Err(tr_f!("Sign in to {service} first.", service = atlas_github::hosts::service())));
         };
         let (repo, number) = (self.repo.to_string(), self.number);
         glib::spawn_future_local(async move {
             let result = gio::spawn_blocking(move || link.client().and_then(|client| job(&client, &repo, number)))
                 .await
-                .unwrap_or_else(|_| Err(GitHubError::Api("The read stopped unexpectedly.".into())));
+                .unwrap_or_else(|_| Err(GitHubError::Api(tr("The read stopped unexpectedly."))));
             match result {
                 Ok(value) => done(Ok(value)),
                 Err(GitHubError::Rejected) => {
@@ -71,11 +72,12 @@ impl Writes {
 
     /// Runs `job` on a worker with the signed-in client, then reads the pull request again. `done` gets Ok, or the sentence to show.
     pub fn run(&self, doing: &str, job: impl FnOnce(&Client, &str, i64) -> Result<(), GitHubError> + Send + 'static, done: impl FnOnce(Result<(), String>) + 'static) {
+        let doing = &tr(doing);
         if self.busy.get() {
             return done(Err("Wait for the last change to finish.".into()));
         }
         let Some(link) = github::session().link() else {
-            let text = format!("Sign in to {} first.", atlas_github::hosts::service());
+            let text = tr_f!("Sign in to {service} first.", service = atlas_github::hosts::service());
             self.say(&text, true);
             return done(Err(text));
         };

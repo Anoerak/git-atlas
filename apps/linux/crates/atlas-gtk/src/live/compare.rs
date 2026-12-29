@@ -11,6 +11,7 @@ use gtk::{gio, glib};
 
 use super::Live;
 use crate::compare::Choice;
+use crate::i18n::tr;
 
 type Read = (Result<CompareData, GitError>, Option<MergePreview>);
 
@@ -45,7 +46,7 @@ pub(super) fn ask(live: &Rc<Live>, choice: Choice) {
             Ok((Ok(data), preview)) => live.view.compare.show(data, preview),
             Ok((Err(error), _)) if error.failure == Failure::Cancelled => {}
             Ok((Err(error), _)) => live.view.compare.fail(&error.message()),
-            Err(_) => live.view.compare.fail("The read stopped unexpectedly."),
+            Err(_) => live.view.compare.fail(&tr("The read stopped unexpectedly.")),
         }
     });
 }
@@ -73,7 +74,7 @@ pub(super) fn request_diff(live: &Rc<Live>, target: DiffTarget) {
             Ok(Ok(diff)) => Ok(diff),
             Ok(Err(error)) if error.failure == Failure::Cancelled => return,
             Ok(Err(error)) => Err(error.message()),
-            Err(_) => Err("The read stopped unexpectedly.".to_string()),
+            Err(_) => Err(tr("The read stopped unexpectedly.")),
         };
         live.view.compare.diff_ready(&target, result);
     });

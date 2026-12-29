@@ -1,5 +1,6 @@
 //! What the user chose to see in the inbox, the day groups of the All tab, and the figures of the inbox status line.
 
+use atlas_core::text::n_;
 use crate::notification::{Notification, newest_first};
 use crate::time::parse_timestamp_ms;
 
@@ -50,10 +51,10 @@ impl Bucket {
 
     pub fn title(self) -> &'static str {
         match self {
-            Bucket::Today => "Today",
-            Bucket::Yesterday => "Yesterday",
-            Bucket::ThisWeek => "This week",
-            Bucket::Older => "Older",
+            Bucket::Today => n_("Today"),
+            Bucket::Yesterday => n_("Yesterday"),
+            Bucket::ThisWeek => n_("This week"),
+            Bucket::Older => n_("Older"),
         }
     }
 }

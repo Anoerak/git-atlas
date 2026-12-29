@@ -7,6 +7,7 @@ use atlas_core::compare_model::CompareData;
 
 use crate::details::files::{Line, lines};
 use crate::settings::FileView;
+use crate::i18n::{tr, tr_f, tr_nf};
 
 #[derive(Clone, PartialEq, Eq)]
 pub enum Row {
@@ -17,18 +18,14 @@ pub enum Row {
     Line { line: Line, conflict: bool },
 }
 
-fn plural(count: usize, one: &str) -> String {
-    format!("{count} {one}{}", if count == 1 { "" } else { "s" })
-}
-
 fn commits(rows: &mut Vec<Row>, side: &str, list: &[CommitRecord], total: usize) {
-    rows.push(Row::Section { title: format!("Only on {side}"), detail: plural(total, "commit") });
+    rows.push(Row::Section { title: tr_f!("Only on {side}", side = side), detail: tr_nf!("{count} commit", "{count} commits", total) });
     if list.is_empty() {
-        rows.push(Row::Note("Nothing".into()));
+        rows.push(Row::Note(tr("Nothing")));
     }
     rows.extend(list.iter().cloned().map(Row::Commit));
     if total > list.len() {
-        rows.push(Row::Note(format!("{} more not listed", total - list.len())));
+        rows.push(Row::Note(tr_f!("{count} more not listed", count = total - list.len())));
     }
 }
 
@@ -36,9 +33,9 @@ pub fn rows(data: &CompareData, view: FileView, folded: &HashSet<String>, confli
     let mut rows = Vec::new();
     commits(&mut rows, &data.target, &data.only_in_target, data.target_count);
     commits(&mut rows, &data.base, &data.only_in_base, data.base_count);
-    rows.push(Row::Section { title: "Files changed".into(), detail: format!("{} · +{} -{}", plural(data.files.len(), "file"), data.additions, data.deletions) });
+    rows.push(Row::Section { title: tr("Files changed"), detail: format!("{} · +{} -{}", tr_nf!("{count} file", "{count} files", data.files.len()), data.additions, data.deletions) });
     if data.files.is_empty() {
-        rows.push(Row::Note("No files differ.".into()));
+        rows.push(Row::Note(tr("No files differ.")));
     }
     for line in lines(&data.files, view, folded) {
         let conflict = matches!(&line, Line::File { file, .. } if conflicts.contains(&file.path));

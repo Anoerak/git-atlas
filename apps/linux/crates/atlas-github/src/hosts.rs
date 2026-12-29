@@ -25,7 +25,7 @@ pub fn display_name(host_text: &str) -> String {
 
 /// "Open on GitHub": the entry that opens a pull request or a thread on the site.
 pub fn open_on() -> String {
-    format!("Open on {}", service())
+    atlas_core::tlf!("Open on {service}", service = service())
 }
 
 /// The host in use: from now on `service()` answers with its name. Called by the app when it starts and when the host changes.

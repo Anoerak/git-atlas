@@ -11,13 +11,14 @@ use gtk::{gio, glib};
 
 use crate::github::{self, State};
 use crate::poll::{due, now_secs};
+use crate::i18n::{tr, tr_f};
 
 type Listener = Rc<dyn Fn()>;
 
 /// What differs between the things kept: how to read one, how long a read stays good, and what to say when it fails.
 /// What a pull request that the service does not know, or the token cannot see, says.
 pub fn missing() -> String {
-    format!("{} has no such pull request, or the token cannot see it.", atlas_github::hosts::service())
+    tr_f!("{service} has no such pull request, or the token cannot see it.", service = atlas_github::hosts::service())
 }
 
 pub struct Config<T> {
@@ -194,7 +195,7 @@ impl<T: Send + 'static> Cache<T> {
                     return github::session().reject();
                 }
                 Ok(Err(error)) => slot.error = Some(error.message()),
-                Err(_) => slot.error = Some(self.0.config.failed.into()),
+                Err(_) => slot.error = Some(tr(self.0.config.failed)),
             }
         }
         self.notify();

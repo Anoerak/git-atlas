@@ -27,6 +27,7 @@ use crate::lock::Marks;
 use crate::poll::TICK_SECONDS;
 use crate::settings::{self, FileView};
 use crate::splice::splice_store;
+use crate::i18n::tr;
 
 /// How long the lock rests before the pull request is read, so that locking one row after another asks only for the one it stops on.
 const SETTLE: Duration = Duration::from_millis(150);
@@ -99,9 +100,9 @@ impl Inspector {
         pages.add_named(&scroller, Some("view"));
         pages.add_named(&note, Some("note"));
         pages.set_visible_child_name("note");
-        let open = gtk::Button::builder().label(atlas_github::hosts::open_on()).css_classes(["suggested-action"]).hexpand(true).build();
-        let graph = gtk::Button::builder().label("Show in Graph").visible(false).build();
-        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text("Copy the link").sensitive(false).build();
+        let open = gtk::Button::builder().label(crate::github::open_on()).css_classes(["suggested-action"]).hexpand(true).build();
+        let graph = gtk::Button::builder().label(tr("Show in Graph")).visible(false).build();
+        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text(tr("Copy the link")).sensitive(false).build();
         let footer = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).margin_top(8).margin_bottom(8).visible(false).build();
         for button in [&open, &graph, &copy] {
             footer.append(button);

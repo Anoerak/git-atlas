@@ -5,6 +5,7 @@ use atlas_github::fetch_pull_file_patches::fetch_pull_file_patches;
 use atlas_github::pull_file_patch::PullFilePatch;
 
 use crate::pull_cache::{Cache, Config};
+use crate::i18n::n_;
 
 pub type Model = Cache<Vec<PullFilePatch>>;
 
@@ -14,7 +15,7 @@ thread_local! {
         max_age: 600,
         keep: 6,
         missing: crate::pull_cache::missing,
-        failed: "Reading the diff failed unexpectedly.",
+        failed: n_("Reading the diff failed unexpectedly."),
     });
 }
 

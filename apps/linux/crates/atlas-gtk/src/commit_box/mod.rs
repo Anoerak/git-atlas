@@ -15,6 +15,7 @@ use notes::FailureNote;
 use operation::OperationPanel;
 
 use crate::graph::MAX_WIDTH;
+use crate::i18n::{n_, tr, tr_f};
 
 type OnCommit = Rc<RefCell<Option<Box<dyn Fn(String, bool)>>>>;
 type OnAmend = Rc<RefCell<Option<Box<dyn Fn(bool)>>>>;
@@ -52,7 +53,7 @@ fn field() -> (gtk::Overlay, gtk::TextView, gtk::Label) {
     let view = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).top_margin(6).bottom_margin(6).left_margin(8).right_margin(8).build();
     let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).min_content_height(54).max_content_height(54).child(&view).build();
     scroller.add_css_class("commit-message");
-    let placeholder = gtk::Label::builder().label("Message (Ctrl+Enter to commit)").halign(gtk::Align::Start).valign(gtk::Align::Start).margin_start(8).margin_top(6).build();
+    let placeholder = gtk::Label::builder().label(tr("Message (Ctrl+Enter to commit)")).halign(gtk::Align::Start).valign(gtk::Align::Start).margin_start(8).margin_top(6).build();
     placeholder.add_css_class("commit-placeholder");
     placeholder.set_can_target(false);
     let overlay = gtk::Overlay::builder().child(&scroller).build();
@@ -64,7 +65,7 @@ impl CommitBox {
     pub fn new() -> Self {
         let (overlay, view, placeholder) = field();
         let context = gtk::Label::builder().xalign(0.0).css_classes(["commit-context"]).build();
-        let amend = gtk::CheckButton::builder().label("Amend previous commit").build();
+        let amend = gtk::CheckButton::builder().label(tr("Amend previous commit")).build();
         let left = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).hexpand(true).valign(gtk::Align::Center).build();
         left.append(&context);
         left.append(&amend);
@@ -73,8 +74,8 @@ impl CommitBox {
         let running = gtk::Box::builder().spacing(6).valign(gtk::Align::Center).visible(false).build();
         running.append(&spinner);
         running.append(&running_label);
-        let submit = gtk::Button::builder().label("Commit").valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
-        let write = gtk::Button::builder().child(&adw::ButtonContent::builder().label("Write").icon_name("document-edit-symbolic").build()).valign(gtk::Align::Center).build();
+        let submit = gtk::Button::builder().label(tr("Commit")).valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
+        let write = gtk::Button::builder().child(&adw::ButtonContent::builder().label(tr("Write")).icon_name("document-edit-symbolic").build()).valign(gtk::Align::Center).build();
         let footer = gtk::Box::builder().spacing(12).build();
         footer.append(&left);
         footer.append(&running);
@@ -198,7 +199,7 @@ impl CommitBox {
     /// The assistant is writing: the button and the commit are off meanwhile, and the bar says so.
     pub fn set_writing(&self, on: bool) {
         self.0.writing.set(on);
-        self.set_running(on.then_some("Writing the message"));
+        self.set_running(on.then_some(n_("Writing the message")));
     }
 
     /// As the Write button: nothing happens when it is hidden or cannot be used now.
@@ -234,9 +235,9 @@ impl CommitBox {
     pub fn set_status(&self, status: &ParsedStatus) {
         let inner = &self.0;
         inner.staged.set(status.staged.len());
-        inner.context.set_label(&format!("Committing to {}", status.branch.as_deref().unwrap_or("a detached HEAD")));
+        inner.context.set_label(&tr_f!("Committing to {branch}", branch = status.branch.clone().unwrap_or_else(|| tr("a detached HEAD"))));
         match &status.head_hash {
-            Some(head) => inner.amend.set_label(Some(&format!("Amend previous commit ({})", short_hash(head)))),
+            Some(head) => inner.amend.set_label(Some(&tr_f!("Amend previous commit ({hash})", hash = short_hash(head)))),
             None => self.set_amend_quietly(false),
         }
         inner.amend.set_visible(status.head_hash.is_some());
@@ -265,7 +266,7 @@ impl CommitBox {
         inner.busy.set(what.is_some());
         inner.operation.set_busy(what.is_some());
         inner.running.set_visible(what.is_some());
-        inner.running_label.set_label(&what.map(|text| format!("{text}\u{2026}")).unwrap_or_default());
+        inner.running_label.set_label(&what.map(|text| format!("{}\u{2026}", tr(text))).unwrap_or_default());
         self.refresh();
     }
 
@@ -295,29 +296,29 @@ impl CommitBox {
         let amending = self.amending();
         let staged = inner.staged.get();
         inner.submit.set_label(&if amending {
-            "Amend commit".to_string()
+            tr("Amend commit").to_string()
         } else if staged > 0 {
-            format!("Commit {staged} staged")
+            tr_f!("Commit {staged} staged", staged = staged)
         } else {
-            "Commit".to_string()
+            tr("Commit").to_string()
         });
         inner.submit.set_sensitive(self.can_commit());
-        inner.submit.set_tooltip_text(Some(if amending || (staged > 0 && !self.message().trim().is_empty()) {
-            "Commit (Ctrl+Enter)"
+        inner.submit.set_tooltip_text(Some(&tr(if amending || (staged > 0 && !self.message().trim().is_empty()) {
+            n_("Commit (Ctrl+Enter)")
         } else if staged == 0 {
-            "Stage some changes first"
+            n_("Stage some changes first")
         } else {
-            "Enter a commit message"
-        }));
+            n_("Enter a commit message")
+        })));
         let can_write = !inner.busy.get() && !inner.writing.get() && (staged > 0 || amending);
         inner.write.set_sensitive(can_write);
-        inner.write.set_tooltip_text(Some(if inner.writing.get() {
-            "The assistant is writing the message"
+        inner.write.set_tooltip_text(Some(&tr(if inner.writing.get() {
+            n_("The assistant is writing the message")
         } else if staged == 0 && !amending {
-            "Stage some changes first"
+            n_("Stage some changes first")
         } else {
-            "Write the commit message with the assistant"
-        }));
+            n_("Write the commit message with the assistant")
+        })));
         inner.amend.set_sensitive(!inner.busy.get());
         inner.placeholder.set_visible(inner.buffer.char_count() == 0);
     }

@@ -14,6 +14,7 @@ use gtk::{gdk, gio, glib};
 use header::Header;
 
 use crate::splice::splice_store;
+use crate::i18n::{tr, tr_f};
 
 type Callback = Rc<RefCell<Option<Box<dyn Fn()>>>>;
 
@@ -140,7 +141,7 @@ impl DiffPanel {
         self.0.target.replace(Some(target.clone()));
         if !same {
             self.0.diff.take();
-            self.say("Reading");
+            self.say(&tr("Reading"));
         }
     }
 
@@ -162,7 +163,7 @@ impl DiffPanel {
             Err(error) => {
                 self.0.header.set(target, None);
                 self.0.diff.take();
-                self.say(&format!("This file's changes could not be read.\n{error}"));
+                self.say(&tr_f!("This file's changes could not be read.\n{error}", error = error));
             }
         }
     }

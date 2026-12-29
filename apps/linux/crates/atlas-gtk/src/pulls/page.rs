@@ -28,9 +28,10 @@ use crate::panels::Panel;
 use crate::poll::now_secs;
 use crate::pull_detail::{self, Inspector, Subject};
 use crate::sidebar::{Place, Sidebar};
+use crate::i18n::{n_, tr, tr_f};
 
-const PULL_HINT: &str = "Select a pull request to see its details here.";
-const THREAD_HINT: &str = "Select a notification to read it here.";
+const PULL_HINT: &str = n_("Select a pull request to see its details here.");
+const THREAD_HINT: &str = n_("Select a notification to read it here.");
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Offer {
@@ -101,13 +102,13 @@ fn clear(container: &gtk::Box) {
 
 fn none_text(scope: PullsScope, filtering: bool) -> (&'static str, &'static str) {
     if filtering {
-        return ("Nothing matches", "Clear the filters to see more.");
+        return (n_("Nothing matches"), n_("Clear the filters to see more."));
     }
     match scope {
-        PullsScope::NeedsYou => ("Nothing needs you", "No review is asked of you and none of your pull requests needs attention."),
-        PullsScope::Mine => ("No pull requests of yours", "The open ones you wrote show here."),
-        PullsScope::Drafts => ("No drafts", "Your pull requests that are drafts show here."),
-        PullsScope::AllOpen => ("No open pull requests", ""),
+        PullsScope::NeedsYou => (n_("Nothing needs you"), n_("No review is asked of you and none of your pull requests needs attention.")),
+        PullsScope::Mine => (n_("No pull requests of yours"), n_("The open ones you wrote show here.")),
+        PullsScope::Drafts => (n_("No drafts"), n_("Your pull requests that are drafts show here.")),
+        PullsScope::AllOpen => (n_("No open pull requests"), ""),
     }
 }
 
@@ -183,7 +184,7 @@ impl PullsPage {
         pages.add_named(table.widget(), Some("list"));
         pages.add_named(&none, Some("none"));
         let note = gtk::Label::builder().xalign(0.0).wrap(true).hexpand(true).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).css_classes(["commit-context", "status-caution"]).visible(false).build();
-        let sso = gtk::Button::builder().label("Authorize token for SSO…").css_classes(["flat"]).valign(gtk::Align::Center).margin_end(8).visible(false).build();
+        let sso = gtk::Button::builder().label(tr("Authorize token for SSO…")).css_classes(["flat"]).valign(gtk::Align::Center).margin_end(8).visible(false).build();
         let note_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         note_row.append(&note);
         note_row.append(&sso);
@@ -194,7 +195,7 @@ impl PullsPage {
         let body = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         body.add_named(&content, Some("pulls"));
         body.add_named(inbox.widget(), Some("inbox"));
-        let convo_toggle = gtk::ToggleButton::builder().icon_name(icons::PANEL_BOTTOM).tooltip_text("Show or hide the conversation").visible(false).build();
+        let convo_toggle = gtk::ToggleButton::builder().icon_name(icons::PANEL_BOTTOM).tooltip_text(tr("Show or hide the conversation")).visible(false).build();
         let focus_slot = slot.clone();
         let dock = Dock::new(body.upcast_ref(), &convo_toggle, move || with(&focus_slot, |ui| if ui.inbox_open.get() { ui.inbox.focus() } else { ui.table.focus() }));
         dock.connect_file({
@@ -218,8 +219,8 @@ impl PullsPage {
         let (core, tail) = (gtk::Box::builder().spacing(8).build(), gtk::Box::builder().spacing(8).build());
         status.append(&core);
         status.append(&tail);
-        let details_toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text("Show or hide the pull request details").visible(false).build();
-        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text("Refresh").action_name("win.refresh").visible(false).build();
+        let details_toggle = gtk::ToggleButton::builder().icon_name("sidebar-show-right-symbolic").tooltip_text(tr("Show or hide the pull request details")).visible(false).build();
+        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Refresh")).action_name("win.refresh").visible(false).build();
         crate::pane::bind(&details_toggle, &details, "pull-details");
 
         let ui = PullsPage(Rc::new(Parts {
@@ -480,7 +481,7 @@ impl PullsPage {
                 }
                 None => {
                     self.dock.select(None);
-                    self.inspector.clear(THREAD_HINT);
+                    self.inspector.clear(&tr(THREAD_HINT));
                 }
             }
             return;
@@ -493,7 +494,7 @@ impl PullsPage {
             }
             None => {
                 self.dock.select(None);
-                self.inspector.clear(PULL_HINT);
+                self.inspector.clear(&tr(PULL_HINT));
             }
         }
     }
@@ -546,14 +547,15 @@ impl PullsPage {
                 self.draw(&sections);
             }
             (State::SignedIn(_), None) => match self.model.error() {
-                Some(error) if github::session().needs_sso() => self.say("Could not read the pull requests", &error, Some(("Authorize token for SSO…", Offer::Sso))),
-                Some(error) => self.say("Could not read the pull requests", &error, Some(("Try again", Offer::TryAgain))),
-                None => self.say("Reading the pull requests", "", None),
+                Some(error) if github::session().needs_sso() => self.say(&tr("Could not read the pull requests"), &error, Some((&tr("Authorize token for SSO…"), Offer::Sso))),
+                Some(error) => self.say(&tr("Could not read the pull requests"), &error, Some((&tr("Try again"), Offer::TryAgain))),
+                None => self.say(&tr("Reading the pull requests"), "", None),
             },
-            (State::Checking, _) => self.say("Checking the account", "", None),
+            (State::Checking, _) => self.say(&tr("Checking the account"), "", None),
             (State::SignedOut(reason), _) => {
-                let text = reason.as_deref().unwrap_or("Add a token to see the pull requests that are yours or waiting for your review.");
-                self.say(&format!("Sign in to {}", atlas_github::hosts::service()), text, Some(("Sign in…", Offer::SignIn)));
+                let fallback = tr("Add a token to see the pull requests that are yours or waiting for your review.");
+                let text = reason.as_deref().unwrap_or(&fallback);
+                self.say(&tr_f!("Sign in to {service}", service = atlas_github::hosts::service()), text, Some(("Sign in…", Offer::SignIn)));
             }
         }
         self.status_line();
@@ -574,15 +576,16 @@ impl PullsPage {
         self.table.set(entries, self.order.get());
         if shown.is_empty() {
             let (title, description) = none_text(self.scope.get(), view.is_filtering() || !text.trim().is_empty());
-            self.none.set_title(title);
-            self.none.set_description(Some(description));
+            let (title, description) = (tr(title), tr(description));
+            self.none.set_title(&title);
+            self.none.set_description(Some(&description));
             self.pages.set_visible_child_name("none");
         } else {
             self.pages.set_visible_child_name("list");
         }
         // GitHub can say at sign-in that the token needs authorising, before any read was refused: the button never stands alone.
         let needs_sso = github::session().needs_sso();
-        let note = self.model.note().or_else(|| needs_sso.then(|| SAML_NOTE.to_string()));
+        let note = self.model.note().or_else(|| needs_sso.then(|| tr(SAML_NOTE)));
         self.note.set_visible(note.is_some());
         self.note.set_label(note.as_deref().unwrap_or(""));
         self.sso.set_visible(needs_sso);

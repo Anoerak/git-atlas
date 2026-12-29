@@ -43,12 +43,13 @@ pub use dock::Dock;
 
 use crate::github;
 use crate::pull_detail::model as detail_model;
+use crate::i18n::{n_, tr};
 
 /// How long a selection rests before the conversation is read, so that holding an arrow key down a list asks for the rows it stops on.
 const SETTLE: Duration = Duration::from_millis(150);
 
-const IDLE: &str = "Select a pull request to read its conversation.";
-const READING: &str = "Reading the conversation…";
+const IDLE: &str = n_("Select a pull request to read its conversation.");
+const READING: &str = n_("Reading the conversation…");
 
 /// What the page on screen was built from, so that an answer that changes nothing does not rebuild it and lose the place in it.
 struct Built {
@@ -103,12 +104,12 @@ fn same<T: PartialEq>(a: &Option<Rc<T>>, b: &Option<Rc<T>>) -> bool {
 impl Conversation {
     pub fn new() -> Self {
         let bar = gtk::Box::builder().spacing(4).css_classes(["convo-bar"]).build();
-        bar.append(&gtk::Label::builder().label("Conversation").xalign(0.0).hexpand(true).margin_start(12).css_classes(["convo-bar-title"]).build());
-        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text("Read the conversation again").css_classes(["flat"]).build();
-        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text("Close the panel").css_classes(["flat"]).margin_end(4).build();
+        bar.append(&gtk::Label::builder().label(tr("Conversation")).xalign(0.0).hexpand(true).margin_start(12).css_classes(["convo-bar-title"]).build());
+        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Read the conversation again")).css_classes(["flat"]).build();
+        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(tr("Close the panel")).css_classes(["flat"]).margin_end(4).build();
         bar.append(&refresh);
         bar.append(&close);
-        let note = gtk::Label::builder().label(IDLE).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).css_classes(["dim-label"]).build();
+        let note = gtk::Label::builder().label(tr(IDLE)).wrap(true).justify(gtk::Justification::Center).margin_start(24).margin_end(24).css_classes(["dim-label"]).build();
         let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         let clamp = adw::Clamp::builder().maximum_size(940).tightening_threshold(700).child(&column).build();
         let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&clamp).css_classes(["convo-scroll"]).build();
@@ -262,7 +263,7 @@ impl Conversation {
         self.0.subject.replace(None);
         self.0.files.set_subject(None);
         self.0.built.replace(None);
-        self.say(IDLE);
+        self.say(&tr(IDLE));
     }
 
     fn say(&self, text: &str) {
@@ -276,7 +277,7 @@ impl Conversation {
         let (known, detail, actions) = (inner.model.known(&repo, number), inner.details.known(&repo, number), inner.actions.known(&repo, number));
         let Some(rendered) = known.value else {
             inner.built.replace(None);
-            return self.say(known.error.as_deref().unwrap_or(READING));
+            return self.say(&known.error.clone().unwrap_or_else(|| tr(READING)));
         };
         let key = format!("{repo}#{number}");
         let place = {

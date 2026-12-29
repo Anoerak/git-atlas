@@ -19,8 +19,9 @@ use crate::github::{self, Link, Source, State};
 use crate::poll::{TICK_SECONDS, due, now_secs};
 use super::pace::Pace;
 use crate::settings;
+use crate::i18n::{n_, tr};
 
-pub const SAML_NOTE: &str = "Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing.";
+pub const SAML_NOTE: &str = n_("Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing.");
 
 type Listener = Rc<dyn Fn()>;
 
@@ -181,7 +182,7 @@ impl Model {
                 self.0.sections.replace(Some(Rc::new(sections)));
                 self.0.refreshed.set(Some(now_secs()));
                 self.0.error.replace(None);
-                self.0.note.replace(if saml_blocked { Some(SAML_NOTE.to_string()) } else { warnings.first().cloned() });
+                self.0.note.replace(if saml_blocked { Some(tr(SAML_NOTE)) } else { warnings.first().cloned() });
                 self.0.local.replace(loaded.local);
             }
             Ok(Err(GitHubError::Cancelled)) => {}
@@ -192,7 +193,7 @@ impl Model {
                 self.0.error.replace(Some(error.message()));
             }
             Err(_) => {
-                self.0.error.replace(Some("Reading the pull requests failed unexpectedly.".into()));
+                self.0.error.replace(Some(tr("Reading the pull requests failed unexpectedly.")));
             }
         }
         self.notify();

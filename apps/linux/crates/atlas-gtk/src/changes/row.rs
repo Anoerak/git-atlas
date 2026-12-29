@@ -8,6 +8,7 @@ use super::chip::{line_stats, status_chip};
 use super::entries::Entry;
 use super::file_menu;
 use super::staging::{self, Ask, Callback};
+use crate::i18n::{tr, tr_f};
 
 const INDENT: i32 = 14;
 
@@ -38,18 +39,18 @@ fn group_row(group: ChangeGroup, count: usize, open: bool, callback: &Callback) 
     let row = row(0);
     row.add_css_class("group-row");
     row.append(&arrow(open));
-    row.append(&label(group.title(), &["group-title"]));
+    row.append(&label(&tr(group.title()), &["group-title"]));
     row.append(&label(&count.to_string(), &["changes-badge"]));
     if staging::has_all(group) {
         row.append(&gtk::Box::builder().hexpand(true).build());
         // Only the files that git already follows have a discard on the header: an untracked file is deleted, so that is asked for one by one.
         if group == ChangeGroup::Changed {
-            let discard = gtk::Button::builder().label("Discard all").valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
+            let discard = gtk::Button::builder().label(tr("Discard all")).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
             let callback = callback.clone();
             discard.connect_clicked(move |_| staging::ask(&callback, Ask::DiscardGroup(group)));
             row.append(&discard);
         }
-        let button = gtk::Button::builder().label(staging::label(group)).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
+        let button = gtk::Button::builder().label(tr(staging::label(group))).valign(gtk::Align::Center).focusable(false).css_classes(["flat", "group-action"]).build();
         let callback = callback.clone();
         button.connect_clicked(move |_| staging::ask(&callback, Ask::Group(group)));
         row.append(&button);
@@ -90,7 +91,7 @@ pub(crate) fn plain_file_row(file: &FileChange, depth: usize, tree: bool) -> gtk
         row.append(&spacer);
     }
     if let Some(old) = &file.old_path {
-        row.set_tooltip_text(Some(&format!("{} from {old}", file.path)));
+        row.set_tooltip_text(Some(&tr_f!("{path} from {old}", path = file.path, old = old)));
     } else {
         row.set_tooltip_text(Some(&file.path));
     }
@@ -102,15 +103,15 @@ pub(crate) fn plain_file_row(file: &FileChange, depth: usize, tree: bool) -> gtk
 
 fn file_row(group: ChangeGroup, file: &FileChange, depth: usize, tree: bool, callback: &Callback) -> gtk::Box {
     let row = plain_file_row(file, depth, tree);
-    let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", "Unstage") } else { ("list-add-symbolic", "Stage") };
+    let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", tr("Unstage")) } else { ("list-add-symbolic", tr("Stage")) };
     let (callback, file) = (callback.clone(), file.clone());
     if staging::can_discard(group) {
-        row.append(&action("edit-undo-symbolic", "Discard changes", {
+        row.append(&action("edit-undo-symbolic", &tr("Discard changes"), {
             let (callback, file) = (callback.clone(), file.clone());
             move || staging::ask(&callback, Ask::DiscardFile(group, file.clone()))
         }));
     }
-    row.append(&action(icon, tip, {
+    row.append(&action(icon, &tip, {
         let (callback, file) = (callback.clone(), file.clone());
         move || staging::ask(&callback, Ask::File(group, file.clone()))
     }));
@@ -134,12 +135,12 @@ fn folder_row(group: ChangeGroup, path: &str, dir: &DirLine, callback: &Callback
     row.set_tooltip_text(Some(path));
     if staging::can_discard(group) {
         let (callback, path) = (callback.clone(), path.to_string());
-        row.append(&action("edit-undo-symbolic", "Discard changes in this folder", move || staging::ask(&callback, Ask::DiscardFolder(group, path.clone()))));
+        row.append(&action("edit-undo-symbolic", &tr("Discard changes in this folder"), move || staging::ask(&callback, Ask::DiscardFolder(group, path.clone()))));
     }
     if staging::has_all(group) {
         let (callback, path) = (callback.clone(), path.to_string());
-        let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", "Unstage this folder") } else { ("list-add-symbolic", "Stage this folder") };
-        row.append(&action(icon, tip, move || staging::ask(&callback, Ask::Folder(group, path.clone()))));
+        let (icon, tip) = if group == ChangeGroup::Staged { ("list-remove-symbolic", tr("Unstage this folder")) } else { ("list-add-symbolic", tr("Stage this folder")) };
+        row.append(&action(icon, &tip, move || staging::ask(&callback, Ask::Folder(group, path.clone()))));
     }
     let (weak, callback, path, folded) = (row.downgrade(), callback.clone(), path.to_string(), dir.folded);
     crate::menu::on_right_click(&row, move |x, y| {

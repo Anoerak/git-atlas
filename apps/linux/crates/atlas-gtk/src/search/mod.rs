@@ -16,6 +16,7 @@ use crate::graph::MAX_WIDTH;
 use crate::menu::{self, Item, Sections};
 use crate::panels::focus_first_row;
 use crate::splice::splice_store;
+use crate::i18n::tr;
 
 type Ask = RefCell<Option<Box<dyn Fn(SearchQuery)>>>;
 type Reveal = RefCell<Option<Box<dyn Fn(String)>>>;
@@ -61,12 +62,12 @@ fn icon_label(text: &str, tip: &str) -> gtk::ToggleButton {
 
 impl SearchPage {
     pub fn new() -> Self {
-        let text = gtk::SearchEntry::builder().hexpand(true).placeholder_text("Search the whole history").search_delay(0).build();
+        let text = gtk::SearchEntry::builder().hexpand(true).placeholder_text(tr("Search the whole history")).search_delay(0).build();
         let modes_box = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         let mut modes = Vec::new();
         let mut first: Option<gtk::ToggleButton> = None;
         for mode in SearchMode::ALL {
-            let button = icon_label(mode.label(), mode.note());
+            let button = icon_label(&tr(mode.label()), &tr(mode.note()));
             button.set_active(mode == SearchMode::Message);
             if let Some(first) = &first {
                 button.set_group(Some(first));
@@ -76,15 +77,15 @@ impl SearchPage {
             modes_box.append(&button);
             modes.push((mode, button));
         }
-        let case = icon_label("Aa", "Match case");
-        let regex = icon_label(".*", "Regular expression");
+        let case = icon_label("Aa", &tr("Match case"));
+        let regex = icon_label(".*", &tr("Regular expression"));
         let switches = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
         switches.append(&case);
         switches.append(&regex);
-        let author = gtk::Entry::builder().placeholder_text("Author").width_chars(14).hexpand(true).tooltip_text("Only commits by this author").build();
-        let path = gtk::Entry::builder().placeholder_text("Path").width_chars(14).hexpand(true).tooltip_text("Only commits that touched this path").build();
-        let labels: Vec<&str> = DateRange::ALL.iter().map(|range| range.label()).collect();
-        let range = gtk::DropDown::builder().model(&gtk::StringList::new(&labels)).tooltip_text("Only commits from this time").build();
+        let author = gtk::Entry::builder().placeholder_text(tr("Author")).width_chars(14).hexpand(true).tooltip_text(tr("Only commits by this author")).build();
+        let path = gtk::Entry::builder().placeholder_text(tr("Path")).width_chars(14).hexpand(true).tooltip_text(tr("Only commits that touched this path")).build();
+        let labels: Vec<String> = DateRange::ALL.iter().map(|range| tr(range.label())).collect();
+        let range = gtk::DropDown::builder().model(&gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>())).tooltip_text(tr("Only commits from this time")).build();
 
         let top = gtk::Box::builder().spacing(8).build();
         top.append(&text);
@@ -359,11 +360,11 @@ impl SearchPage {
         if hits.is_empty() {
             let query = self.query();
             let (title, text) = match &result {
-                _ if query.text.trim().is_empty() => ("Search the whole history".to_string(), query.mode.note().to_string()),
-                None => ("Searching...".to_string(), "Looking through the whole history.".to_string()),
+                _ if query.text.trim().is_empty() => (tr("Search the whole history").to_string(), tr(query.mode.note())),
+                None => (tr("Searching...").to_string(), tr("Looking through the whole history.").to_string()),
                 Some((_, found)) => match &found.error {
-                    Some(error) => ("This search cannot run".to_string(), error.clone()),
-                    None => ("No commits match".to_string(), describe_search(Some(found), loaded, false)),
+                    Some(error) => (tr("This search cannot run").to_string(), error.clone()),
+                    None => (tr("No commits match").to_string(), describe_search(Some(found), loaded, false)),
                 },
             };
             inner.message.set_title(&title);

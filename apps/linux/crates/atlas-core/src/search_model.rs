@@ -1,6 +1,8 @@
 //! Port of search-models.swift and the text half of search-text.swift: what a search asks, what it finds and how it is described.
 
 use crate::commit::CommitRecord;
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 use crate::graph_filter::GraphFilter;
 
 /// Hits listed at most; one more is asked for, to know whether there are others.
@@ -21,22 +23,22 @@ impl SearchMode {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Message => "Message",
-            Self::Author => "Author",
-            Self::Hash => "Hash",
-            Self::Content => "Content",
-            Self::File => "File",
+            Self::Message => n_("Message"),
+            Self::Author => n_("Author"),
+            Self::Hash => n_("Hash"),
+            Self::Content => n_("Content"),
+            Self::File => n_("File"),
         }
     }
 
     /// What each mode looks at, shown next to the filters.
     pub fn note(self) -> &'static str {
         match self {
-            Self::Message => "Message finds commits whose subject or body contains this text.",
-            Self::Author => "Author finds commits by author name or email.",
-            Self::Hash => "Hash finds commits by the start of their hash, four characters or more.",
-            Self::Content => "Content finds commits that added or removed this text (git log -S).",
-            Self::File => "File finds commits that touched a file whose path contains this text.",
+            Self::Message => n_("Message finds commits whose subject or body contains this text."),
+            Self::Author => n_("Author finds commits by author name or email."),
+            Self::Hash => n_("Hash finds commits by the start of their hash, four characters or more."),
+            Self::Content => n_("Content finds commits that added or removed this text (git log -S)."),
+            Self::File => n_("File finds commits that touched a file whose path contains this text."),
         }
     }
 }
@@ -56,11 +58,11 @@ impl DateRange {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Any => "Any time",
-            Self::Week => "Past week",
-            Self::Month => "Past month",
-            Self::Quarter => "Past 3 months",
-            Self::Year => "Past year",
+            Self::Any => n_("Any time"),
+            Self::Week => n_("Past week"),
+            Self::Month => n_("Past month"),
+            Self::Quarter => n_("Past 3 months"),
+            Self::Year => n_("Past year"),
         }
     }
 
@@ -138,30 +140,30 @@ fn number(value: usize) -> String {
 }
 
 fn commits(value: usize) -> String {
-    format!("{} {}", number(value), if value == 1 { "commit" } else { "commits" })
+    tlnf!("{total} commit", "{total} commits", value, total = number(value))
 }
 
 /// The line under the search box: how much history was searched and how much of it is on screen.
 pub fn describe_search(result: Option<&SearchResult>, loaded: usize, loading: bool) -> String {
-    let Some(result) = result else { return if loading { "Searching the whole history...".into() } else { String::new() } };
+    let Some(result) = result else { return if loading { tl("Searching the whole history...") } else { String::new() } };
     if let Some(error) = &result.error {
         return error.clone();
     }
     if result.hits.is_empty() {
-        return format!("No commits match in the whole history of {} commits.", number(result.scanned));
+        return tlnf!("No commits match in the whole history of {total} commit.", "No commits match in the whole history of {total} commits.", result.scanned, total = number(result.scanned));
     }
-    let shown = if result.truncated { format!("The newest {} matches", number(result.hits.len())) } else { commits(result.hits.len()) };
-    format!("{shown} in the whole history of all branches, not only the {} loaded in the graph.", number(loaded))
+    let shown = if result.truncated { tlf!("The newest {count} matches", count = number(result.hits.len())) } else { commits(result.hits.len()) };
+    tlf!("{shown} in the whole history of all branches, not only the {loaded} loaded in the graph.", shown = shown, loaded = number(loaded))
 }
 
 pub fn describe_search_foot(result: Option<&SearchResult>) -> String {
     match result {
-        Some(result) if result.error.is_none() && !result.hits.is_empty() => format!(
-            "{}{} in {}. Press a result, or Return, to show its commit in the graph.",
-            commits(result.hits.len()),
-            if result.truncated { " or more" } else { "" },
-            number(result.scanned)
-        ),
+        Some(result) if result.error.is_none() && !result.hits.is_empty() && result.truncated => {
+            tlf!("{commits} or more in {scanned}. Press a result, or Return, to show its commit in the graph.", commits = commits(result.hits.len()), scanned = number(result.scanned))
+        }
+        Some(result) if result.error.is_none() && !result.hits.is_empty() => {
+            tlf!("{commits} in {scanned}. Press a result, or Return, to show its commit in the graph.", commits = commits(result.hits.len()), scanned = number(result.scanned))
+        }
         _ => String::new(),
     }
 }

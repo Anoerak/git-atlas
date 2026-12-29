@@ -24,6 +24,7 @@ pub fn init() {
         unsafe { bindtextdomain(domain.as_ptr(), dir.as_ptr()) };
     }
     unsafe { bind_textdomain_codeset(domain.as_ptr(), c"UTF-8".as_ptr()) };
+    atlas_core::text::set_lookup(tr, tr_n);
 }
 
 /// Where the catalogs are: `share/locale` beside the folder of the binary (`/usr/bin` and `/usr/share`, or `~/.local/bin` and
@@ -68,31 +69,8 @@ pub fn tr_n(singular: &str, plural: &str, n: u64) -> String {
 #[allow(unused_imports)]
 pub use atlas_core::text::n_;
 
-/// Puts the values where `{name}` stands in a text. Other braces stay as they are. A translation may move a name, never drop or invent one
-/// (`msgfmt --check-format` refuses that).
-pub fn fill(text: String, values: &[(&str, String)]) -> String {
-    if values.is_empty() || !text.contains('{') {
-        return text;
-    }
-    let mut out = String::with_capacity(text.len() + 16);
-    let mut rest = text.as_str();
-    while let Some(open) = rest.find('{') {
-        out.push_str(&rest[..open]);
-        let after = &rest[open + 1..];
-        match after.find('}').and_then(|end| values.iter().find(|(name, _)| *name == &after[..end]).map(|(_, value)| (end, value))) {
-            Some((end, value)) => {
-                out.push_str(value);
-                rest = &after[end + 1..];
-            }
-            None => {
-                out.push('{');
-                rest = after;
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
+/// Puts the values where `{name}` stands in a text; see `atlas_core::text::fill`.
+pub use atlas_core::text::fill;
 
 /// A text with named values: `tr_f!("Merge {branch} into {base}", branch = a, base = b)`.
 macro_rules! tr_f {

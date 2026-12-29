@@ -15,6 +15,7 @@ use crate::pulls::row_view::text;
 use crate::lock::{self, Views};
 use crate::menu;
 use crate::splice::splice_store;
+use crate::i18n::{n_, tr};
 
 /// What the table asks the window to do.
 #[derive(Clone)]
@@ -31,12 +32,12 @@ pub struct Callbacks {
 
 // The column, its title (empty for the two that are a dot and an icon), what it is called when pointed at, and its width (0 takes the rest).
 const COLUMNS: [(Sort, &str, &str, i32); 6] = [
-    (Sort::Unread, "", "Unread first", DOT_WIDTH),
-    (Sort::Type, "", "Kind of thread", TYPE_WIDTH),
-    (Sort::Repository, "Repository", "Repository", REPO_WIDTH),
-    (Sort::Subject, "Subject", "Subject", 0),
-    (Sort::Reason, "Reason", "Reason", REASON_WIDTH),
-    (Sort::Updated, "Updated", "Updated", UPDATED_WIDTH),
+    (Sort::Unread, "", n_("Unread first"), DOT_WIDTH),
+    (Sort::Type, "", n_("Kind of thread"), TYPE_WIDTH),
+    (Sort::Repository, n_("Repository"), n_("Repository"), REPO_WIDTH),
+    (Sort::Subject, n_("Subject"), n_("Subject"), 0),
+    (Sort::Reason, n_("Reason"), n_("Reason"), REASON_WIDTH),
+    (Sort::Updated, n_("Updated"), n_("Updated"), UPDATED_WIDTH),
 ];
 
 fn now_ms() -> i64 {
@@ -71,8 +72,8 @@ fn header(callbacks: &Callbacks) -> (gtk::Box, Vec<(Sort, gtk::Label)>) {
     let mut heads = Vec::new();
     for (sort, title, tooltip, width) in COLUMNS {
         let label = text(width, &["dim-label", "heading"]);
-        label.set_label(title);
-        label.set_tooltip_text(Some(tooltip));
+        label.set_label(&tr(title));
+        label.set_tooltip_text(Some(&tr(tooltip)));
         label.set_hexpand(width == 0);
         let click = gtk::GestureClick::new();
         click.connect_pressed({
@@ -95,14 +96,14 @@ fn popup(row: &InboxRow, item: &Notification, target: &Rc<RefCell<Option<Notific
     target.replace(Some(item.clone()));
     let menu = gio::Menu::new();
     let open = gio::Menu::new();
-    open.append(Some(&atlas_github::hosts::open_on()), Some("thread.open"));
+    open.append(Some(&crate::github::open_on()), Some("thread.open"));
     let settle = gio::Menu::new();
-    settle.append(Some("Done"), Some("thread.done"));
-    settle.append(Some("Mute"), Some("thread.mute"));
+    settle.append(Some(&tr("Done")), Some("thread.done"));
+    settle.append(Some(&tr("Mute")), Some("thread.mute"));
     let copy = gio::Menu::new();
-    copy.append(Some("Copy Link"), Some("thread.copy-link"));
+    copy.append(Some(&tr("Copy Link")), Some("thread.copy-link"));
     let narrow = gio::Menu::new();
-    narrow.append(Some("Only This Repository"), Some("thread.only-repo"));
+    narrow.append(Some(&tr("Only This Repository")), Some("thread.only-repo"));
     for section in [&open, &settle, &copy, &narrow] {
         menu.append_section(None, section);
     }
@@ -281,7 +282,7 @@ impl InboxTable {
         }
         mark_rows(&self.views, self.locked.borrow().as_deref());
         for (sort, label) in self.heads.iter() {
-            let base = COLUMNS.iter().find(|(known, ..)| known == sort).map_or("", |(_, title, ..)| *title);
+            let base = COLUMNS.iter().find(|(known, ..)| known == sort).map_or(String::new(), |(_, title, ..)| tr(title));
             label.set_label(&if *sort == order.sort { format!("{base} {}", if order.ascending { "\u{2191}" } else { "\u{2193}" }).trim().to_string() } else { base.to_string() });
         }
     }

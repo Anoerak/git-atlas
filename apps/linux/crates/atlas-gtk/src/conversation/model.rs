@@ -4,6 +4,7 @@ use atlas_github::conversation_view::Rendered;
 use atlas_github::fetch_pull_conversation::fetch_rendered_conversation;
 
 use crate::pull_cache::{Cache, Config};
+use crate::i18n::n_;
 
 pub type Model = Cache<Rendered>;
 
@@ -13,7 +14,7 @@ thread_local! {
         max_age: 60,
         keep: usize::MAX,
         missing: crate::pull_cache::missing,
-        failed: "Reading the conversation failed unexpectedly.",
+        failed: n_("Reading the conversation failed unexpectedly."),
     });
 }
 

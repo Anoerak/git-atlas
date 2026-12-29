@@ -10,6 +10,7 @@ use gtk::prelude::*;
 
 use super::form::{Form, caption, text_area, text_of};
 use super::writes::Writes;
+use crate::i18n::{n_, tr, tr_f};
 
 /// What a blank box means: GitHub's own message for the repository, which is not ours to guess.
 fn typed(text: &str) -> Option<String> {
@@ -19,8 +20,8 @@ fn typed(text: &str) -> Option<String> {
 
 /// `auto` turns on auto-merge instead of merging now. `without_waiting` is a merge GitHub only allows an administrator.
 pub fn open(writes: &Writes, conversation: &PullConversation, actions: &PullActions, auto: bool, without_waiting: bool) {
-    let verb = if auto { "Turn on auto-merge" } else if without_waiting { "Merge without waiting" } else { "Merge pull request" };
-    let form = Form::new(if auto { "Auto-merge" } else { "Merge pull request" }, verb, without_waiting, 560);
+    let verb = if auto { n_("Turn on auto-merge") } else if without_waiting { n_("Merge without waiting") } else { n_("Merge pull request") };
+    let form = Form::new(if auto { n_("Auto-merge") } else { n_("Merge pull request") }, verb, without_waiting, 560);
     let what = if auto {
         format!("#{} into {} when its checks and reviews allow it", conversation.number, conversation.base)
     } else {
@@ -28,19 +29,19 @@ pub fn open(writes: &Writes, conversation: &PullConversation, actions: &PullActi
     };
     form.add(&gtk::Label::builder().label(what).xalign(0.0).wrap(true).css_classes(["convo-who"]).build());
     if without_waiting {
-        form.add(&gtk::Label::builder().label("The requirements of the branch are not met. As an administrator you may merge anyway.").xalign(0.0).wrap(true).css_classes(["tone-failing"]).build());
+        form.add(&gtk::Label::builder().label(tr("The requirements of the branch are not met. As an administrator you may merge anyway.")).xalign(0.0).wrap(true).css_classes(["tone-failing"]).build());
     }
     let methods: Vec<MergeMethod> = actions.methods.clone();
     let names = gtk::StringList::new(&methods.iter().map(|method| method.label()).collect::<Vec<_>>());
     let choice = gtk::DropDown::builder().model(&names).selected(0).build();
     form.add(&caption("How"));
     form.add(&choice);
-    let title = gtk::Entry::builder().placeholder_text(format!("{}'s default title for this repository", atlas_github::hosts::service())).max_length(256).build();
+    let title = gtk::Entry::builder().placeholder_text(tr_f!("{service}'s default title for this repository", service = atlas_github::hosts::service())).max_length(256).build();
     let (area, buffer) = text_area("", 110, false);
     let message = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
-    message.append(&caption("Commit title (optional)"));
+    message.append(&caption(n_("Commit title (optional)")));
     message.append(&title);
-    message.append(&caption("Commit message (optional)"));
+    message.append(&caption(n_("Commit message (optional)")));
     message.append(&area);
     form.add(&message);
     let method_of = {
@@ -59,10 +60,10 @@ pub fn open(writes: &Writes, conversation: &PullConversation, actions: &PullActi
         let form = form.clone();
         if auto {
             let node = node.clone();
-            writes_in.run("Turning on auto-merge", move |client, _, _| set_auto_merge(client, &node, Some((method, title, text))), move |result| form.finish(result));
+            writes_in.run(n_("Turning on auto-merge"), move |client, _, _| set_auto_merge(client, &node, Some((method, title, text))), move |result| form.finish(result));
         } else {
             let request = MergeRequest { method, title, message: text, head: Some(head.clone()).filter(|head| !head.is_empty()) };
-            writes_in.run("Merging", move |client, repo, number| merge_pull(client, repo, number, &request), move |result| form.finish(result));
+            writes_in.run(n_("Merging"), move |client, repo, number| merge_pull(client, repo, number, &request), move |result| form.finish(result));
         }
     });
     form.present(writes.anchor());

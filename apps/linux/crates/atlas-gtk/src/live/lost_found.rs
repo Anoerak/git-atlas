@@ -10,6 +10,7 @@ use gtk::{gio, glib};
 
 use super::lost_found_dialog::{self, Backend};
 use super::{Live, reload};
+use crate::i18n::tr;
 
 pub(super) fn open(live: &Rc<Live>) {
     let live = live.clone();
@@ -30,7 +31,7 @@ fn flatten<T>(done: Result<Result<T, ActionError>, Box<dyn std::any::Any + Send>
     match done {
         Ok(Ok(value)) => Ok(value),
         Ok(Err(error)) => Err(error.message()),
-        Err(_) => Err("The action stopped unexpectedly.".to_string()),
+        Err(_) => Err(tr("The action stopped unexpectedly.").to_string()),
     }
 }
 

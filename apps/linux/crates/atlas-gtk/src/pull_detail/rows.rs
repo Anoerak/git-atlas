@@ -10,6 +10,7 @@ use atlas_github::pull_request_state::{PrState, pr_state, review_text};
 use super::model::Known;
 use crate::details::files::{Line, lines};
 use crate::settings::FileView;
+use crate::i18n::{n_, tr, tr_f};
 
 /// The colour of a text: one of the tones the theme gives the pull request columns.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -85,12 +86,12 @@ fn review_fact(detail: Option<&PullRequestDetail>, fallback: Option<&PullRequest
     let fact = |label, text: String, tone| Some(Row::Fact { label, text, tone, mono: false });
     match (detail, fallback) {
         (Some(detail), _) => match detail.lifecycle {
-            Lifecycle::Merged => fact("State", "Merged".into(), Tone::Merged),
-            Lifecycle::Closed => fact("State", "Closed without merging".into(), Tone::Failing),
-            Lifecycle::Open if !detail.requested_reviewers.is_empty() => fact("Review", format!("Waiting for {}", detail.requested_reviewers.join(", ")), Tone::Waiting),
+            Lifecycle::Merged => fact(n_("State"), tr("Merged"), Tone::Merged),
+            Lifecycle::Closed => fact(n_("State"), tr("Closed without merging"), Tone::Failing),
+            Lifecycle::Open if !detail.requested_reviewers.is_empty() => fact(n_("Review"), tr_f!("Waiting for {names}", names = detail.requested_reviewers.join(", ")), Tone::Waiting),
             Lifecycle::Open => {
-                let text = if detail.is_draft { "Draft".to_string() } else { capitalised(review_text(detail.review)) };
-                fact("Review", text, if detail.review == ReviewState::Approved { Tone::Passing } else { Tone::Text })
+                let text = if detail.is_draft { tr("Draft").to_string() } else { capitalised(review_text(detail.review)) };
+                fact(n_("Review"), text, if detail.review == ReviewState::Approved { Tone::Passing } else { Tone::Text })
             }
         },
         (None, Some(pr)) => {
@@ -101,7 +102,7 @@ fn review_fact(detail: Option<&PullRequestDetail>, fallback: Option<&PullRequest
                 PrState::Approved => Tone::Passing,
                 PrState::Draft | PrState::Open => Tone::Muted,
             };
-            fact("Review", state.text().into(), tone)
+            fact(n_("Review"), state.text().into(), tone)
         }
         (None, None) => None,
     }
@@ -112,15 +113,15 @@ fn checks(detail: &PullRequestDetail, now_ms: i64, rows: &mut Vec<Row>) {
     let count = |wanted: &[CheckStatus]| detail.checks.iter().filter(|check: &&CheckItem| wanted.contains(&check.status)).count();
     let (failed, pending) = (count(&[CheckStatus::Failed]), count(&[CheckStatus::Running, CheckStatus::Queued]));
     let note = if failed > 0 {
-        (format!("{failed} of {total} failed"), Tone::Failing)
+        (tr_f!("{failed} of {total} failed", failed = failed, total = total), Tone::Failing)
     } else if pending > 0 {
-        (format!("{pending} of {total} running"), Tone::Running)
+        (tr_f!("{pending} of {total} running", pending = pending, total = total), Tone::Running)
     } else {
-        (format!("{} of {total} passed", total - failed - pending), Tone::Passing)
+        (tr_f!("{passed} of {total} passed", passed = total - failed - pending, total = total), Tone::Passing)
     };
-    rows.push(Row::Section { title: "Checks", note: Some(note), view: None });
+    rows.push(Row::Section { title: n_("Checks"), note: Some(note), view: None });
     for check in &detail.checks {
-        let time = if check.status == CheckStatus::Queued { "queued".to_string() } else { check.duration(now_ms).unwrap_or_default() };
+        let time = if check.status == CheckStatus::Queued { tr("queued") } else { check.duration(now_ms).unwrap_or_default() };
         rows.push(Row::Check { name: check.name.clone(), status: check.status, time });
     }
 }
@@ -129,7 +130,7 @@ fn plain(subject: &Subject) -> Vec<Row> {
     let title = subject.title.clone().unwrap_or_else(|| subject.repo.clone());
     let line = format!("{}{}", subject.repo, subject.number.map(|number| format!(" #{number}")).unwrap_or_default());
     let mut rows = vec![Row::Title { mark: Mark::Plain, title, line }];
-    let facts = subject.reason.iter().map(|reason| ("Reason", reason.clone())).chain(subject.facts.iter().cloned());
+    let facts = subject.reason.iter().map(|reason| (n_("Reason"), reason.clone())).chain(subject.facts.iter().cloned());
     rows.extend(facts.map(|(label, text)| Row::Fact { label, text, tone: Tone::Text, mono: false }));
     rows
 }
@@ -143,36 +144,41 @@ pub fn plan(subject: &Subject, known: &Known, now_ms: i64, view: FileView, folde
     let author = detail.map(|d| d.author.clone()).or_else(|| fallback.map(|pr| pr.author.clone()));
     let created = detail.map(|d| d.created_at.clone()).or_else(|| fallback.map(|pr| pr.created_at.clone())).map(|at| ago(&at)).filter(|text| !text.is_empty());
     let name = subject.repo.rsplit('/').next().unwrap_or(&subject.repo);
-    let line = format!("{name} #{number}{}{}", author.map(|who| format!(" by {who}")).unwrap_or_default(), created.map(|text| format!(", opened {text}")).unwrap_or_default());
+    let line = match (author, created) {
+        (Some(who), Some(when)) => tr_f!("{name} #{number} by {who}, opened {when}", name = name, number = number, who = who, when = when),
+        (Some(who), None) => tr_f!("{name} #{number} by {who}", name = name, number = number, who = who),
+        (None, Some(when)) => tr_f!("{name} #{number}, opened {when}", name = name, number = number, when = when),
+        (None, None) => format!("{name} #{number}"),
+    };
     let mut rows = vec![Row::Title { mark: mark(detail, fallback), title, line }];
     if let Some(reason) = &subject.reason {
-        rows.push(Row::Fact { label: "Reason", text: reason.clone(), tone: Tone::Text, mono: false });
+        rows.push(Row::Fact { label: n_("Reason"), text: reason.clone(), tone: Tone::Text, mono: false });
     }
     let branch = match detail {
         Some(detail) if !detail.branch.is_empty() => Some(format!("{} \u{2192} {}", detail.branch, detail.base)),
         _ => fallback.filter(|pr| !pr.branch.is_empty()).map(|pr| pr.branch.clone()),
     };
     if let Some(text) = branch {
-        rows.push(Row::Fact { label: "Branch", text, tone: Tone::Text, mono: true });
+        rows.push(Row::Fact { label: n_("Branch"), text, tone: Tone::Text, mono: true });
     }
     rows.extend(review_fact(detail, fallback));
     if let Some(detail) = detail {
         let text = format!("{} +{} \u{2212}{}", plural(detail.changed_files as usize, "file"), detail.additions, detail.deletions);
-        rows.push(Row::Fact { label: "Changes", text, tone: Tone::Text, mono: false });
+        rows.push(Row::Fact { label: n_("Changes"), text, tone: Tone::Text, mono: false });
         if detail.checks.is_empty() {
-            rows.push(Row::Note { text: "No checks".into(), tone: Tone::Muted });
+            rows.push(Row::Note { text: tr("No checks"), tone: Tone::Muted });
         } else {
             checks(detail, now_ms, &mut rows);
         }
         if !detail.files.is_empty() {
-            rows.push(Row::Section { title: "Files changed", note: None, view: Some(view) });
+            rows.push(Row::Section { title: n_("Files changed"), note: None, view: Some(view) });
             rows.extend(lines(&detail.files, view, folded).into_iter().map(Row::File));
             if (detail.files.len() as i64) < detail.changed_files {
-                rows.push(Row::Note { text: format!("Showing {} of {} files", detail.files.len(), detail.changed_files), tone: Tone::Muted });
+                rows.push(Row::Note { text: tr_f!("Showing {shown} of {total} files", shown = detail.files.len(), total = detail.changed_files), tone: Tone::Muted });
             }
         }
     } else if known.error.is_none() {
-        rows.push(Row::Note { text: "Reading the pull request\u{2026}".into(), tone: Tone::Muted });
+        rows.push(Row::Note { text: tr("Reading the pull request\u{2026}"), tone: Tone::Muted });
     }
     if let Some(error) = &known.error {
         rows.push(Row::Note { text: error.clone(), tone: Tone::Failing });

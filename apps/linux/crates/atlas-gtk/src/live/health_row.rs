@@ -6,6 +6,7 @@ use gtk::prelude::*;
 
 use crate::age::{absolute_text, age_text};
 use crate::icons;
+use crate::i18n::{tr, tr_f};
 
 fn dim(text: &str, width: i32) -> gtk::Label {
     let label = gtk::Label::builder().label(text).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label"]).build();
@@ -17,14 +18,14 @@ fn dim(text: &str, width: i32) -> gtk::Label {
 }
 
 fn tag(text: &str, tip: &str, tone: &str) -> gtk::Label {
-    gtk::Label::builder().label(text).tooltip_text(tip).valign(gtk::Align::Center).css_classes(["health-tag", tone]).build()
+    gtk::Label::builder().label(tr(text)).tooltip_text(tr(tip)).valign(gtk::Align::Center).css_classes(["health-tag", tone]).build()
 }
 
 /// `base` names what the branch is compared with; `on_tick` is called with the new state of the tick.
 pub(super) fn build(branch: &HealthBranch, base: &str, ticked: bool, now: i64, zone: &glib::TimeZone, on_tick: impl Fn(bool) + 'static) -> gtk::Box {
     let line = gtk::Box::builder().spacing(10).css_classes(["dialog-row"]).build();
     let check = gtk::CheckButton::builder().active(ticked && branch.is_deletable()).sensitive(branch.is_deletable()).valign(gtk::Align::Center).build();
-    check.update_property(&[gtk::accessible::Property::Label(&format!("Select {}", branch.name))]);
+    check.update_property(&[gtk::accessible::Property::Label(&tr_f!("Select {name}", name = branch.name))]);
     if let Some(reason) = branch.protected_reason {
         check.set_tooltip_text(Some(reason));
     }
@@ -40,17 +41,17 @@ pub(super) fn build(branch: &HealthBranch, base: &str, ticked: bool, now: i64, z
         let why = gtk::Box::builder().spacing(5).css_classes(["dim-label"]).build();
         why.append(&gtk::Image::from_icon_name("changes-prevent-symbolic"));
         why.append(&gtk::Label::new(Some(reason)));
-        why.set_tooltip_text(Some("Git Atlas does not delete this branch from here"));
+        why.set_tooltip_text(Some(&tr("Git Atlas does not delete this branch from here")));
         line.append(&why);
     } else {
         if branch.merged {
-            line.append(&tag("Merged", &format!("Every commit is already in {base}"), "tone-merged"));
+            line.append(&tag("Merged", &tr_f!("Every commit is already in {base}", base = base), "tone-merged"));
         }
         if branch.gone {
             line.append(&tag("Gone", "The remote branch it tracked was deleted, usually after a pull request was merged", "tone-running"));
         }
         if branch.stale {
-            line.append(&tag("Stale", &format!("No commit since {}", absolute_text(branch.time, zone)), "tone-muted"));
+            line.append(&tag("Stale", &tr_f!("No commit since {date}", date = absolute_text(branch.time, zone)), "tone-muted"));
         }
         if branch.local_only {
             line.append(&tag("Local only", "Has commits that exist on no remote and in no other branch", "tone-failing"));
@@ -58,7 +59,7 @@ pub(super) fn build(branch: &HealthBranch, base: &str, ticked: bool, now: i64, z
     }
     if let (Some(ahead), Some(behind)) = (branch.ahead, branch.behind) {
         let counts = gtk::Label::builder().label(format!("\u{2191}{ahead} \u{2193}{behind}")).css_classes(["dim-label", "monospace"]).build();
-        counts.set_tooltip_text(Some(&format!("{ahead} commits that {base} does not have, and {behind} that it has and this branch does not")));
+        counts.set_tooltip_text(Some(&tr_f!("{ahead} commits that {base} does not have, and {behind} that it has and this branch does not", ahead = ahead, base = base, behind = behind)));
         line.append(&counts);
     }
     let age = dim(&age_text(branch.time, now, zone, false), 92);

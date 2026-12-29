@@ -1,5 +1,6 @@
 // Port of diff-models.swift: one file's diff as hunks of lines, and which two sides of a file are compared.
 
+use crate::text::n_;
 use crate::status::{FileChange, ParsedStatus};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,10 +79,10 @@ impl ChangeGroup {
 
     pub fn title(self) -> &'static str {
         match self {
-            Self::Conflicted => "Conflicts",
-            Self::Staged => "Staged",
-            Self::Changed => "Changes",
-            Self::Untracked => "Untracked",
+            Self::Conflicted => n_("Conflicts"),
+            Self::Staged => n_("Staged"),
+            Self::Changed => n_("Changes"),
+            Self::Untracked => n_("Untracked"),
         }
     }
 

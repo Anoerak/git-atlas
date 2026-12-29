@@ -16,9 +16,10 @@ use super::Live;
 use super::actions::{Job, enqueue};
 use super::health_row;
 use crate::ref_prompts::confirm;
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 
-const LOCAL_NOTE: &str = "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes.";
-const REMOTE_NOTE: &str = "Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does.";
+const LOCAL_NOTE: &str = n_("Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes.");
+const REMOTE_NOTE: &str = n_("Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does.");
 
 struct State {
     data: Option<HealthData>,
@@ -69,29 +70,29 @@ pub(super) fn open(live: &Rc<Live>) {
 }
 
 fn toggle(text: &str, group: Option<&gtk::ToggleButton>) -> gtk::ToggleButton {
-    let button = gtk::ToggleButton::builder().label(text).build();
+    let button = gtk::ToggleButton::builder().label(tr(text)).build();
     button.set_group(group);
     button
 }
 
 impl Dialog {
     fn build(live: &Rc<Live>) -> Rc<Self> {
-        let dialog = adw::Dialog::builder().title("Branch health").content_width(780).content_height(580).build();
-        let close = gtk::Button::with_label("Close");
-        let delete = gtk::Button::builder().label("Delete").css_classes(["destructive-action"]).sensitive(false).build();
+        let dialog = adw::Dialog::builder().title(tr("Branch health")).content_width(780).content_height(580).build();
+        let close = gtk::Button::with_label(&tr("Close"));
+        let delete = gtk::Button::builder().label(tr("Delete")).css_classes(["destructive-action"]).sensitive(false).build();
         let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
         header.pack_start(&close);
         header.pack_end(&delete);
 
         let intro = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["dim-label"]).margin_start(14).margin_end(14).margin_top(8).build();
-        let branches = toggle("Branches", None);
-        let remotes = toggle("Remote", Some(&branches));
+        let branches = toggle(&tr("Branches"), None);
+        let remotes = toggle(&tr("Remote"), Some(&branches));
         branches.set_active(true);
         let kind_box = gtk::Box::builder().css_classes(["linked"]).build();
         kind_box.append(&branches);
         kind_box.append(&remotes);
-        let query = gtk::SearchEntry::builder().placeholder_text("Filter by name").hexpand(true).build();
-        let base = gtk::MenuButton::builder().tooltip_text("The branch the others are compared with").build();
+        let query = gtk::SearchEntry::builder().placeholder_text(tr("Filter by name")).hexpand(true).build();
+        let base = gtk::MenuButton::builder().tooltip_text(tr("The branch the others are compared with")).build();
         let base_list = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         let base_pop = gtk::Popover::builder().child(&gtk::ScrolledWindow::builder().child(&base_list).max_content_height(320).propagate_natural_height(true).min_content_width(240).build()).build();
         base.set_popover(Some(&base_pop));
@@ -104,7 +105,10 @@ impl Dialog {
         let mut filters: Vec<(HealthFilter, gtk::ToggleButton)> = Vec::new();
         for filter in HealthFilter::ALL {
             let button = toggle(filter.label(), filters.first().map(|(_, first)| first));
-            button.set_tooltip_text(Some(&filter.tip()));
+            button.set_tooltip_text(Some(&match filter {
+                HealthFilter::Stale => tr_f!("No commit for {days} days", days = atlas_core::health_model::STALE_DAYS),
+                _ => tr(&filter.tip()),
+            }));
             filter_box.append(&button);
             filters.push((filter, button));
         }
@@ -228,7 +232,7 @@ impl Dialog {
                         state.failure = None;
                     }
                     Ok(Err(error)) => state.failure = Some(error.message()),
-                    Err(_) => state.failure = Some("The list could not be read.".to_string()),
+                    Err(_) => state.failure = Some(tr("The list could not be read.")),
                 }
             }
             this.redraw();
@@ -249,7 +253,7 @@ impl Dialog {
         }
         let Some(data) = &state.data else {
             self.intro.set_text("");
-            self.note.set_text(if state.view.kind == HealthKind::Remote { REMOTE_NOTE } else { LOCAL_NOTE });
+            self.note.set_text(&tr(if state.view.kind == HealthKind::Remote { REMOTE_NOTE } else { LOCAL_NOTE }));
             if let Some(text) = &state.failure {
                 self.list.append(&message(text, true));
             } else {
@@ -257,26 +261,26 @@ impl Dialog {
             }
             return;
         };
-        self.intro.set_text(if data.base.is_some() {
-            "Find finished and abandoned branches, oldest first, and delete them together."
+        self.intro.set_text(&if data.base.is_some() {
+            tr("Find finished and abandoned branches, oldest first, and delete them together.")
         } else {
-            "No main branch was found, so nothing can be called merged. Choose a branch to compare with."
+            tr("No main branch was found, so nothing can be called merged. Choose a branch to compare with.")
         });
-        self.note.set_text(if state.view.kind == HealthKind::Remote { REMOTE_NOTE } else { LOCAL_NOTE });
+        self.note.set_text(&tr(if state.view.kind == HealthKind::Remote { REMOTE_NOTE } else { LOCAL_NOTE }));
         for (index, kind) in [HealthKind::Branch, HealthKind::Remote].into_iter().enumerate() {
             let count = data.branches.iter().filter(|branch| branch.kind == kind).count();
-            self.kinds[index].set_label(&format!("{} {count}", if index == 0 { "Branches" } else { "Remote" }));
+            self.kinds[index].set_label(&format!("{} {count}", if index == 0 { tr("Branches") } else { tr("Remote") }));
             self.kinds[index].set_active(state.view.kind == kind);
         }
         let of_kind: Vec<_> = data.branches.iter().filter(|branch| branch.kind == state.view.kind).cloned().collect();
         let counts = count_filters(&of_kind);
         for (filter, button) in &self.filters {
             let count = counts.iter().find(|(each, _)| each == filter).map_or(0, |(_, count)| *count);
-            button.set_label(&format!("{} {count}", filter.label()));
+            button.set_label(&format!("{} {count}", tr(filter.label())));
             button.set_active(state.view.filter == *filter);
         }
-        let base_text = data.base.as_deref().unwrap_or("none");
-        self.base.set_label(&format!("Compared with {base_text}"));
+        let base_text = data.base.clone().unwrap_or_else(|| tr("none"));
+        self.base.set_label(&tr_f!("Compared with {base}", base = base_text));
         self.fill_bases(data);
         let rows = visible_branches(&data.branches, &state.view);
         if rows.is_empty() {
@@ -306,7 +310,7 @@ impl Dialog {
         while let Some(row) = self.base_list.first_child() {
             self.base_list.remove(&row);
         }
-        let mut options: Vec<(String, Option<String>)> = vec![("Automatic".into(), None)];
+        let mut options: Vec<(String, Option<String>)> = vec![(tr("Automatic"), None)];
         for kind in [HealthKind::Branch, HealthKind::Remote] {
             options.extend(data.branches.iter().filter(|branch| branch.kind == kind).map(|branch| (branch.name.clone(), Some(branch.name.clone()))));
         }
@@ -346,16 +350,16 @@ impl Dialog {
         self.all.set_active(deletable > 0 && ticked.len() == deletable);
         self.all.set_sensitive(deletable > 0);
         self.quiet.set(false);
-        self.shown.set_text(&format!("{} in view", if rows.len() == 1 { "1 branch".to_string() } else { format!("{} branches", rows.len()) }));
-        self.delete.set_label(&if ticked.is_empty() { "Delete".to_string() } else { format!("Delete {}", ticked.len()) });
+        self.shown.set_text(&tr_f!("{count} in view", count = tr_nf!("{count} branch", "{count} branches", rows.len())));
+        self.delete.set_label(&if ticked.is_empty() { tr("Delete") } else { tr_f!("Delete {count}", count = ticked.len()) });
         self.delete.set_sensitive(!ticked.is_empty());
         let unmerged = ticked.iter().filter(|branch| !branch.merged).count();
         self.delete.set_tooltip_text(Some(&if ticked.is_empty() {
-            "Tick the branches to delete".to_string()
+            tr("Tick the branches to delete")
         } else if unmerged > 0 {
-            format!("{unmerged} of them have commits that {} does not have", data.base.as_deref().unwrap_or("the main branch"))
+            tr_f!("{count} of them have commits that {base} does not have", count = unmerged, base = data.base.clone().unwrap_or_else(|| tr("the main branch")))
         } else {
-            "Delete the ticked branches".to_string()
+            tr("Delete the ticked branches")
         }));
     }
 
@@ -391,7 +395,7 @@ impl Dialog {
             match blocked {
                 Ok(Some(text)) => return this.live.ui.toast(&text),
                 Ok(None) => {}
-                Err(_) => return this.live.ui.toast(&ActionError::refused("The action stopped unexpectedly.").message()),
+                Err(_) => return this.live.ui.toast(&ActionError::refused(tr("The action stopped unexpectedly.")).message()),
             }
             let question = delete_question(&items, base.as_deref());
             // The question is asked over the dialog, which stays: the list reads again when the run is over.

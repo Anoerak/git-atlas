@@ -7,12 +7,13 @@ use atlas_core::operation_actions::abort_warning;
 use atlas_core::remote_actions::CombineHow;
 
 use crate::window::Ui;
+use crate::i18n::{tr, tr_f};
 
 const CANCEL: &str = "cancel";
 
 fn alert(heading: &str, body: &str) -> adw::AlertDialog {
     let dialog = adw::AlertDialog::new(Some(heading), Some(body));
-    dialog.add_response(CANCEL, "Cancel");
+    dialog.add_response(CANCEL, &tr("Cancel"));
     dialog.set_close_response(CANCEL);
     dialog
 }
@@ -24,9 +25,10 @@ async fn answer(ui: &Ui, dialog: &adw::AlertDialog) -> String {
 /// How to combine a branch and its upstream when both have new commits; None when the user cancels.
 pub async fn combine(ui: &Ui, branch: &str) -> Option<CombineHow> {
     let dialog = alert(
-        "Combine with the upstream branch?",
-        &format!(
-            "{branch} and its upstream branch both have new commits. How should they be combined?\n\nMerge keeps both histories and adds a merge commit. Rebase replays your commits on top of theirs and rewrites them."
+        &tr("Combine with the upstream branch?"),
+        &tr_f!(
+            "{branch} and its upstream branch both have new commits. How should they be combined?\n\nMerge keeps both histories and adds a merge commit. Rebase replays your commits on top of theirs and rewrites them.",
+            branch = branch
         ),
     );
     dialog.add_response("merge", "Merge");
@@ -41,7 +43,7 @@ pub async fn combine(ui: &Ui, branch: &str) -> Option<CombineHow> {
 
 /// Which remote a branch with no upstream goes to; None when the user cancels.
 pub async fn remote(ui: &Ui, branch: &str, remotes: &[String]) -> Option<String> {
-    choose_remote(ui, &format!("Publish {branch}?"), "Which remote should it go to? It becomes the upstream of the branch.", "Publish", remotes).await
+    choose_remote(ui, &tr_f!("Publish {branch}?", branch = branch), &tr("Which remote should it go to? It becomes the upstream of the branch."), &tr("Publish"), remotes).await
 }
 
 /// One of the remotes, picked from a list with `verb` on the button; None when the user cancels.
@@ -59,10 +61,10 @@ pub async fn choose_remote(ui: &Ui, heading: &str, body: &str, verb: &str, remot
 /// Whether to replace the remote copy of a branch that was rewritten here.
 pub async fn force(ui: &Ui, branch: &str) -> bool {
     let dialog = alert(
-        &format!("Force push {branch}?"),
-        "The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch.",
+        &tr_f!("Force push {branch}?", branch = branch),
+        &tr("The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch."),
     );
-    dialog.add_response("force", "Force push");
+    dialog.add_response("force", &tr("Force push"));
     dialog.set_response_appearance("force", adw::ResponseAppearance::Destructive);
     answer(ui, &dialog).await == "force"
 }
@@ -70,8 +72,8 @@ pub async fn force(ui: &Ui, branch: &str) -> bool {
 /// Whether to give up a merge, rebase, cherry-pick or revert that git stopped in. What was resolved so far is lost, so it asks.
 pub async fn abort(ui: &Ui, kind: OperationKind) -> bool {
     let word = kind.name();
-    let dialog = alert(&format!("Abort the {word}?"), abort_warning(kind));
-    dialog.add_response("abort", &format!("Abort {word}"));
+    let dialog = alert(&tr_f!("Abort the {word}?", word = word), &tr(abort_warning(kind)));
+    dialog.add_response("abort", &tr_f!("Abort {word}", word = word));
     dialog.set_response_appearance("abort", adw::ResponseAppearance::Destructive);
     answer(ui, &dialog).await == "abort"
 }
@@ -79,7 +81,7 @@ pub async fn abort(ui: &Ui, kind: OperationKind) -> bool {
 /// A run that stopped: what Git Atlas says about it, and below it what git printed when that is more than one line.
 pub fn failed(ui: &Ui, title: &str, message: &str, output: Option<&str>) {
     let dialog = adw::AlertDialog::new(Some(title), Some(message));
-    dialog.add_response("close", "Close");
+    dialog.add_response("close", &tr("Close"));
     dialog.set_close_response("close");
     dialog.set_default_response(Some("close"));
     if let Some(output) = output.filter(|text| !text.trim().is_empty()) {

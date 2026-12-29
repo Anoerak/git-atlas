@@ -3,6 +3,8 @@
 //! no stacks and Linux has no notch, so they are left out.
 
 use atlas_core::operation::OperationKind;
+use atlas_core::text::tl;
+use atlas_core::{tlf, tlnf};
 
 use crate::notice_events::NoticeEvent;
 use crate::hosts::open_on;
@@ -67,17 +69,13 @@ pub struct Plan {
     pub actions: Vec<Action>,
 }
 
-fn operation_word(kind: OperationKind) -> &'static str {
+fn operation_title(kind: OperationKind) -> String {
     match kind {
-        OperationKind::Merge => "Merge",
-        OperationKind::Rebase => "Rebase",
-        OperationKind::CherryPick => "Cherry-pick",
-        OperationKind::Revert => "Revert",
+        OperationKind::Merge => tl("Merge stopped on a conflict"),
+        OperationKind::Rebase => tl("Rebase stopped on a conflict"),
+        OperationKind::CherryPick => tl("Cherry-pick stopped on a conflict"),
+        OperationKind::Revert => tl("Revert stopped on a conflict"),
     }
-}
-
-fn plural(count: usize, word: &str) -> String {
-    format!("{count} {word}{}", if count == 1 { "" } else { "s" })
 }
 
 /// `name` of `owner/name`.
@@ -89,54 +87,61 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
     match event {
         NoticeEvent::OperationStopped { repo_name, repo_path, kind, files, step, total, branch } => {
             let place = match branch {
-                Some(branch) => format!("{branch} in {repo_name}"),
-                None => format!("in {repo_name}"),
+                Some(branch) => tlf!("{branch} in {repo}", branch = branch, repo = repo_name),
+                None => tlf!("in {repo}", repo = repo_name),
             };
-            let progress = match (step, total) {
-                (Some(step), Some(total)) => format!(" at step {step} of {total}"),
-                _ => String::new(),
+            let body = match (step, total) {
+                (Some(step), Some(total)) => tlnf!(
+                    "{place}. {count} file in conflict at step {step} of {total}.",
+                    "{place}. {count} files in conflict at step {step} of {total}.",
+                    *files,
+                    place = place,
+                    step = step,
+                    total = total
+                ),
+                _ => tlnf!("{place}. {count} file in conflict.", "{place}. {count} files in conflict.", *files, place = place),
             };
             Plan {
                 id: format!("operation:{repo_path}"),
-                title: format!("{} stopped on a conflict", operation_word(*kind)),
-                body: format!("{place}. {} in conflict{progress}.", plural(*files, "file")),
+                title: operation_title(*kind),
+                body,
                 level: Level::TimeSensitive,
                 open: Target::Changes(repo_path.clone()),
                 actions: vec![
-                    Action { id: "editor", title: "Open in VS Code".into(), target: Target::Editor(repo_path.clone()) },
-                    Action { id: "graph", title: "Show in graph".into(), target: Target::Graph(repo_path.clone()) },
+                    Action { id: "editor", title: tl("Open in VS Code"), target: Target::Editor(repo_path.clone()) },
+                    Action { id: "graph", title: tl("Show in graph"), target: Target::Graph(repo_path.clone()) },
                 ],
             }
         }
         NoticeEvent::ReviewRequested(pr) => Plan {
             id: format!("review:{}", pr.url),
-            title: format!("{} requested your review", pr.author),
+            title: tlf!("{author} requested your review", author = pr.author),
             body: format!("{} #{}: {}", short_repo(&pr.repo), pr.number, pr.title),
             level: Level::Active,
             open: Target::Pull(pr.url.clone()),
             actions: vec![
-                Action { id: "open", title: "Open".into(), target: Target::Pull(pr.url.clone()) },
+                Action { id: "open", title: tl("Open"), target: Target::Pull(pr.url.clone()) },
                 Action { id: "web", title: open_on(), target: Target::Web(pr.url.clone()) },
             ],
         },
         NoticeEvent::ChecksFailed(pr) => {
             let how = match pr.check_counts {
-                Some(counts) => format!("{} of {} failed.", counts.failed, counts.passed + counts.failed + counts.pending),
-                None => "A check failed.".to_string(),
+                Some(counts) => tlf!("{failed} of {total} failed.", failed = counts.failed, total = counts.passed + counts.failed + counts.pending),
+                None => tl("A check failed."),
             };
             Plan {
                 id: format!("checks:{}", pr.url),
-                title: format!("Checks failed on #{}", pr.number),
+                title: tlf!("Checks failed on #{number}", number = pr.number),
                 body: format!("{}: {how}", short_repo(&pr.repo)),
                 level: Level::Active,
                 open: Target::Pull(pr.url.clone()),
-                actions: vec![Action { id: "checks", title: "Open checks".into(), target: Target::Web(format!("{}/checks", pr.url)) }],
+                actions: vec![Action { id: "checks", title: tl("Open checks"), target: Target::Web(format!("{}/checks", pr.url)) }],
             }
         }
         // Never delivered (the notch shows it for a few seconds), but the plan is what a settings preview or a test can read.
         NoticeEvent::ChecksPassed(pr) => Plan {
             id: format!("checks-passed:{}", pr.url),
-            title: format!("Checks passed on #{}", pr.number),
+            title: tlf!("Checks passed on #{number}", number = pr.number),
             body: format!("{}: {}", short_repo(&pr.repo), pr.title),
             level: Level::Passive,
             open: Target::Pull(pr.url.clone()),
@@ -144,15 +149,15 @@ pub fn plan_for(event: &NoticeEvent) -> Plan {
         },
         NoticeEvent::Merged(detail) => Plan {
             id: format!("merged:{}", detail.url),
-            title: format!("#{} merged into {}", detail.number, detail.base),
+            title: tlf!("#{number} merged into {base}", number = detail.number, base = detail.base),
             body: format!("{}: {}", short_repo(&detail.repo), detail.title),
             level: Level::Passive,
             open: Target::Pull(detail.url.clone()),
             actions: vec![],
         },
         NoticeEvent::PushFinished { repo_name, repo_path, branch, remote, commits } => {
-            let title = if *commits > 0 { format!("Pushed {}", plural(*commits, "commit")) } else { "Push finished".to_string() };
-            let to: Vec<String> = [branch.clone(), remote.as_ref().map(|remote| format!("to {remote}"))].into_iter().flatten().collect();
+            let title = if *commits > 0 { tlnf!("Pushed {count} commit", "Pushed {count} commits", *commits) } else { tl("Push finished") };
+            let to: Vec<String> = [branch.clone(), remote.as_ref().map(|remote| tlf!("to {remote}", remote = remote))].into_iter().flatten().collect();
             Plan {
                 id: format!("push:{}", repo_path.as_deref().unwrap_or(repo_name)),
                 title,

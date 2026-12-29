@@ -12,6 +12,7 @@ use gtk::{gio, glib};
 use super::Live;
 use super::plan_view::note;
 use crate::conversation::form::Form;
+use crate::i18n::{n_, tr, tr_f};
 
 pub(super) fn start(live: &Rc<Live>, hash: String) {
     let live = live.clone();
@@ -22,10 +23,10 @@ pub(super) fn start(live: &Rc<Live>, hash: String) {
         if live.cancel.is_cancelled() {
             return;
         }
-        match read.unwrap_or_else(|_| Err(ActionError::refused("The action stopped unexpectedly."))) {
+        match read.unwrap_or_else(|_| Err(ActionError::refused(tr("The action stopped unexpectedly.")))) {
             Ok(data) => show(&live, data, now),
             Err(error) if error.is_cancelled() => {}
-            Err(error) => crate::prompts::failed(&live.ui, "Could not read where the commit went", &error.message(), None),
+            Err(error) => crate::prompts::failed(&live.ui, &tr("Could not read where the commit went"), &error.message(), None),
         }
     });
 }
@@ -51,21 +52,21 @@ fn step_row(step: &atlas_core::where_story::WhereStep) -> gtk::Box {
 }
 
 fn show(live: &Rc<Live>, data: WhereData, now: i64) {
-    let form = Form::new(&format!("Where did {} go?", short_hash(&data.hash)), "Copy", false, 520);
-    form.set_cancel_label("Close");
+    let form = Form::new(&tr_f!("Where did {hash} go?", hash = short_hash(&data.hash)), n_("Copy"), false, 520);
+    form.set_cancel_label(n_("Close"));
     form.add(&gtk::Label::builder().label(&data.subject).xalign(0.0).wrap(true).selectable(true).css_classes(["title-4"]).build());
     let mut facts = vec![format!("{}, {}", short_name(&data.author), relative_time(data.time, now)), count(data.branches, "branch")];
     facts.push(count(data.tags, "tag"));
     if let Some(number) = data.pull_request {
-        facts.push(format!("pull request #{number}"));
+        facts.push(tr_f!("pull request #{number}", number = number));
     }
     form.add(&note(&facts.join(" · ")));
     for step in &data.steps {
         form.add(&step_row(step));
     }
     let names = |names: &[String]| if names.is_empty() { "none".to_string() } else { names.join(", ") };
-    form.add(&note(&format!("Branches that have it: {}", names(&data.have))));
-    form.add(&note(&format!("Branches that do not: {}", names(&data.missing))));
+    form.add(&note(&tr_f!("Branches that have it: {names}", names = names(&data.have))));
+    form.add(&note(&tr_f!("Branches that do not: {names}", names = names(&data.missing))));
     let window = live.ui.window.clone();
     let text = data.text.clone();
     form.on_accept(move |form| {
