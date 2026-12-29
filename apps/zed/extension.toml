@@ -1,0 +1,7 @@
+id = "git-atlas"
+name = "Git Atlas"
+version = "0.0.1"
+schema_version = 1
+authors = ["Anørak"]
+description = "Git Atlas for Zed: the commit graph, pull requests and the inbox of the Git Atlas apps, from the editor."
+repository = "https://github.com/Anoerak/git-atlas"
