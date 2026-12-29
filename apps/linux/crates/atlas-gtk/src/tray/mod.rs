@@ -2,6 +2,7 @@
 //! extension for app indicators speak. It is drawn by gio, with no crate for it: the item and its menu are two objects on the app's
 //! own connection, and the icon is announced to whichever watcher is on the bus, now or later. What it says follows the feed.
 
+mod bus_names;
 mod copy;
 mod item;
 mod menu;
@@ -24,8 +25,8 @@ struct Live {
     connection: gio::DBusConnection,
     item: gio::RegistrationId,
     menu: gio::RegistrationId,
-    owner: gio::OwnerId,
-    watcher: gio::WatcherId,
+    owner: bus_names::Owner,
+    watcher: bus_names::Watcher,
 }
 
 #[derive(Default)]
@@ -123,33 +124,31 @@ fn publish(connection: gio::DBusConnection) {
             }
         }
     };
-    let owner = gio::bus_own_name_on_connection(
+    let owner = bus_names::own(
         &connection,
         &name,
-        gio::BusNameOwnerFlags::NONE,
         {
-            let (state, announce) = (state.clone(), announce.clone());
-            move |connection, _| {
+            let (state, announce, connection) = (state.clone(), announce.clone(), connection.clone());
+            move |_| {
                 state.0.set(true);
                 announce(&connection);
             }
         },
-        |_, name| eprintln!("git-atlas: the tray icon lost its name {name}"),
+        |name| eprintln!("git-atlas: the tray icon lost its name {name}"),
     );
-    let watcher = gio::bus_watch_name_on_connection(
+    let watcher = bus_names::watch(
         &connection,
         WATCHER,
-        gio::BusNameWatcherFlags::NONE,
         {
-            let (state, announce) = (state.clone(), announce.clone());
-            move |connection, _, _| {
+            let (state, announce, connection) = (state.clone(), announce.clone(), connection.clone());
+            move |_, _| {
                 state.1.set(true);
                 announce(&connection);
             }
         },
         {
             let state = state.clone();
-            move |_, _| {
+            move |_| {
                 state.1.set(false);
                 state.2.set(false);
             }
@@ -183,8 +182,8 @@ fn take_down() {
     if let Some(live) = TRAY.with(|tray| tray.live.take()) {
         let _ = live.connection.unregister_object(live.item);
         let _ = live.connection.unregister_object(live.menu);
-        gio::bus_unown_name(live.owner);
-        gio::bus_unwatch_name(live.watcher);
+        bus_names::unown(live.owner);
+        bus_names::unwatch(live.watcher);
     }
 }
 
