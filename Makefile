@@ -10,6 +10,7 @@ TEAM ?= $(DEVELOPMENT_TEAM)
 VSIX  = $$(ls -t apps/vscode/*.vsix 2>/dev/null | head -n 1)
 # The Fedora release the RPM is built for. Bazzite runs 45, and so does CI.
 FEDORA ?= 45
+# BUILD_NUMBER=auto numbers the packages by the commit count, so that each is newer than the one built before it (CI does that).
 # Stops a macOS-only target on any other system, with a message instead of a cryptic xcodebuild error.
 MACOS_ONLY = @if [ "$$(uname -s)" != Darwin ]; then $(FX) bad "make $@ needs macOS"; exit 1; fi
 

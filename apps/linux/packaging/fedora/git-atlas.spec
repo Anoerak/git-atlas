@@ -4,7 +4,7 @@
 
 Name:           git-atlas
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        1%{?build_number:.%{build_number}}%{?dist}
 Summary:        Git client with a commit graph, pull requests and an inbox
 
 License:        LicenseRef-GitAtlas
@@ -58,7 +58,8 @@ replace-with = "vendored-sources"
 [source.vendored-sources]
 directory = "vendor"
 EOF
-cargo build --release --frozen -p atlas-gtk
+# The program tells its own build number to the update check.
+GIT_ATLAS_BUILD="%{?build_number}" cargo build --release --frozen -p atlas-gtk
 
 %install
 cd apps/linux

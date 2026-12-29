@@ -2,7 +2,8 @@
 # there is no release archive yet. Run makepkg in this folder; makepkg -si installs the result.
 pkgname=git-atlas
 pkgver=0.1.0
-pkgrel=1
+# BUILD_NUMBER, set by build-pkg.sh, makes 1.<number>: a later build is newer than an earlier one.
+pkgrel=1${BUILD_NUMBER:+.$BUILD_NUMBER}
 pkgdesc='Git client with a commit graph, pull requests and an inbox'
 arch=(x86_64 aarch64)
 url='https://github.com/Anoerak/git-atlas'
@@ -28,7 +29,8 @@ prepare() {
 build() {
   cd "$_app"
   export CARGO_TARGET_DIR="$srcdir/target"
-  cargo build --release --frozen -p atlas-gtk
+  # The program tells its own build number to the update check.
+  GIT_ATLAS_BUILD="$BUILD_NUMBER" cargo build --release --frozen -p atlas-gtk
 }
 
 package() {
