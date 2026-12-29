@@ -82,7 +82,7 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     y: Style.space(40)
     textFormat: Text.PlainText
-    text: !root.repo ? "No repository is open in Git Atlas" : "Nothing changed"
+    text: !root.repo ? Model.tr("No repository is open in Git Atlas") : Model.tr("Nothing changed")
     color: pal.dim
     font.family: Style.font.family
     font.pixelSize: Style.font.body
@@ -133,7 +133,7 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: Style.space(6)
         anchors.verticalCenter: parent.verticalCenter
-        text: modelData.key === "staged" ? "Unstage all" : "Stage all"
+        text: modelData.key === "staged" ? Model.tr("Unstage all") : Model.tr("Stage all")
         onClicked: root.stageAll(modelData.key !== "staged")
       }
 
@@ -199,7 +199,7 @@ Item {
           anchors.right: parent.right
           anchors.rightMargin: Style.space(6)
           anchors.verticalCenter: parent.verticalCenter
-          text: !modelData.header && modelData.file.group === "staged" ? "Unstage" : "Stage"
+          text: !modelData.header && modelData.file.group === "staged" ? Model.tr("Unstage") : Model.tr("Stage")
           onClicked: if (!modelData.header) root.run(Model.stageArgs(root.repo.path, modelData.file.path, modelData.file.group !== "staged"))
         }
       }
@@ -221,14 +221,14 @@ Item {
         width: parent.width - commitButton.width - Style.space(8)
         foreground: pal.text
         font.family: Style.font.family
-        placeholderText: root.amending ? "Keep the message, or write a new one" : "Commit message"
+        placeholderText: root.amending ? Model.tr("Keep the message, or write a new one") : Model.tr("Commit message")
         maximumLength: 2000
         Keys.onEscapePressed: root.leave()
         onAccepted: root.commit()
       }
       Button {
         id: commitButton
-        text: root.amending ? "Amend" : "Commit"
+        text: root.amending ? Model.tr("Amend") : Model.tr("Commit")
         enabled: root.reason === ""
         onClicked: root.commit()
       }
@@ -240,7 +240,7 @@ Item {
         id: amend
         strong: root.amending
         tint: pal.accent
-        text: root.repo && root.repo.headHash ? "Amend " + root.repo.headHash.slice(0, 7) : "Amend"
+        text: root.repo && root.repo.headHash ? Model.tr("Amend {hash}", { hash: root.repo.headHash.slice(0, 7) }) : Model.tr("Amend")
         onClicked: root.amending = !root.amending
       }
       Text {

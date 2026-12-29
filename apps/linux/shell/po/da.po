@@ -1,0 +1,464 @@
+# Git Atlas, the shell widgets in da.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Danish\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Options"
+msgstr "Valgmuligheder"
+
+msgid "Show the next repository (r)"
+msgstr "Vis næste repository (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "{count} repositories · r skifter"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas kører ikke"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Start Git Atlas for at se dets repositories her"
+
+msgid "Start Git Atlas"
+msgstr "Start Git Atlas"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Der er ikke åbnet noget repository i Git Atlas"
+
+msgid "Nothing changed"
+msgstr "Intet er ændret"
+
+msgid "Stage all"
+msgstr "Stage alle"
+
+msgid "Unstage all"
+msgstr "Fjern alle fra stage"
+
+msgid "Stage"
+msgstr "Stage"
+
+msgid "Unstage"
+msgstr "Fjern fra stage"
+
+msgid "Commit message"
+msgstr "Commit-besked"
+
+msgid "Keep the message, or write a new one"
+msgstr "Behold beskeden, eller skriv en ny"
+
+msgid "Amend"
+msgstr "Amend"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Amend {hash}"
+msgstr "Amend {hash}"
+
+msgid "No commits yet"
+msgstr "Ingen commits endnu"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ flyt · Return åbn i Git Atlas · . menu · h l faner · r repository · Esc luk"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ flyt · Space stage · a alle · c commit · Return åbn · . menu · h l faner · Esc luk"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ flyt · Return åbn · . menu · h l faner · Esc luk"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ flyt · Return åbn · d færdig · m gør tavs · . menu · h l faner · Esc luk"
+
+msgid "Esc close"
+msgstr "Esc luk"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ flyt · Return vælg · Esc eller . luk menuen"
+
+msgid "Nothing unread"
+msgstr "Intet ulæst"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Log ind på GitHub i Git Atlas"
+
+msgid "Done"
+msgstr "Færdig"
+
+msgid "Mark this thread as done (d)"
+msgstr "Markér denne tråd som færdig (d)"
+
+msgid "Mute"
+msgstr "Gør tavs"
+
+msgid "Mute this thread (m)"
+msgstr "Gør denne tråd tavs (m)"
+
+msgid "Conflicted"
+msgstr "I konflikt"
+
+msgid "Staged"
+msgstr "Staget"
+
+msgid "Changed"
+msgstr "Ændret"
+
+msgid "Untracked"
+msgstr "Ikke sporet"
+
+msgid "Nothing needs you"
+msgstr "Intet har brug for dig"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "{count} review anmodet"
+msgstr[1] "{count} reviews anmodet"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "{count} pull request fejler"
+msgstr[1] "{count} pull requests fejler"
+
+msgid "{count} with changes requested"
+msgstr "{count} med anmodede ændringer"
+
+msgid "{count} unread"
+msgstr "{count} ulæste"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "{count} ting har brug for dig"
+msgstr[1] "{count} ting har brug for dig"
+
+msgid "just now"
+msgstr "lige nu"
+
+msgid "{count} min ago"
+msgstr "for {count} min siden"
+
+msgid "{count} h ago"
+msgstr "for {count} t siden"
+
+msgid "{count} d ago"
+msgstr "for {count} d siden"
+
+msgid "All checks passed"
+msgstr "Alle checks bestod"
+
+msgid "Some checks failed"
+msgstr "Nogle checks fejlede"
+
+msgid "Checks are running"
+msgstr "Checks kører"
+
+msgid "No checks on this pull request"
+msgstr "Ingen checks på denne pull request"
+
+msgid "Approved"
+msgstr "Godkendt"
+
+msgid "Changes requested"
+msgstr "Ændringer anmodet"
+
+msgid "Review required"
+msgstr "Review påkrævet"
+
+msgid "You were asked to review it"
+msgstr "Du blev bedt om at reviewe den"
+
+msgid "You were mentioned"
+msgstr "Du blev nævnt"
+
+msgid "Your team was mentioned"
+msgstr "Dit team blev nævnt"
+
+msgid "A check run finished"
+msgstr "En check-kørsel blev færdig"
+
+msgid "It was assigned to you"
+msgstr "Den blev tildelt dig"
+
+msgid "Someone commented"
+msgstr "Nogen kommenterede"
+
+msgid "You opened it"
+msgstr "Du åbnede den"
+
+msgid "Its state changed"
+msgstr "Dens status ændrede sig"
+
+msgid "You are watching it"
+msgstr "Du følger den"
+
+msgid "You subscribed to it"
+msgstr "Du abonnerer på den"
+
+msgid "You were invited"
+msgstr "Du blev inviteret"
+
+msgid "A security alert"
+msgstr "En sikkerhedsadvarsel"
+
+msgid "You were credited in a security advisory"
+msgstr "Du blev nævnt i en sikkerhedsmeddelelse"
+
+msgid "Discussion"
+msgstr "Diskussion"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Pull request"
+msgstr "Pull request"
+
+msgid "Release"
+msgstr "Release"
+
+msgid "Check suite"
+msgstr "Check-suite"
+
+msgid "Updated {when}"
+msgstr "Opdateret {when}"
+
+msgid "updated {when}"
+msgstr "opdateret {when}"
+
+msgid "Pull request #{number}"
+msgstr "Pull request #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "Pull request #{number} i {repo}"
+
+msgid "By {author}"
+msgstr "Af {author}"
+
+msgid "Opened by {author}"
+msgstr "Åbnet af {author}"
+
+msgid "Repository {repo}"
+msgstr "Repository {repo}"
+
+msgid "Read"
+msgstr "Læst"
+
+msgid "Unread"
+msgstr "Ulæste"
+
+msgid "{kind} in {repo}"
+msgstr "{kind} i {repo}"
+
+msgid "A fetch or a pull is running"
+msgstr "En fetch eller pull kører"
+
+msgid "A push is running"
+msgstr "En push kører"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git stoppede halvvejs og venter på, at du gør det færdigt"
+
+msgid "A pull request was merged"
+msgstr "En pull request blev flettet"
+
+msgid "Checks on one of your pull requests"
+msgstr "Checks på en af dine pull requests"
+
+msgid "Someone asked you to review a pull request"
+msgstr "Nogen bad dig reviewe en pull request"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "{count} fil i konflikt"
+msgstr[1] "{count} filer i konflikt"
+
+msgid "In {repo}"
+msgstr "I {repo}"
+
+msgid "{done} of {total} checks finished"
+msgstr "{done} af {total} checks færdige"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "{done} af {total} checks færdige, {failed} fejlede"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} min {seconds} s"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} t {minutes} min"
+
+msgid "{count} of {total} checks passed"
+msgstr "{count} af {total} checks bestod"
+
+msgid "by {author}"
+msgstr "af {author}"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "Trin {step} af {total}, oven på {onto}."
+
+msgid "Step {step} of {total}."
+msgstr "Trin {step} af {total}."
+
+msgid "No file is in conflict."
+msgstr "Ingen fil er i konflikt."
+
+msgid "{count} or more files in conflict."
+msgstr "{count} eller flere filer i konflikt."
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "{count} fil i konflikt."
+msgstr[1] "{count} filer i konflikt."
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "Løs dem i din editor, og stage dem derefter."
+
+msgid "A {kind} is in progress"
+msgstr "En {kind} er i gang"
+
+msgid "Changes"
+msgstr "Ændringer"
+
+msgid "Graph"
+msgstr "Graf"
+
+msgid "Inbox"
+msgstr "Indbakke"
+
+msgid "Pulls"
+msgstr "Pulls"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "Log ind på GitHub i Git Atlas for at se pull requests"
+
+msgid "{count} of yours failing"
+msgstr "{count} af dine fejler"
+
+msgid "{count} waiting for your review"
+msgstr "{count} venter på dit review"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "Log ind på GitHub i Git Atlas for at se notifikationer"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "{count} review-anmodning"
+msgstr[1] "{count} review-anmodninger"
+
+msgid "no commits yet"
+msgstr "ingen commits endnu"
+
+msgid "detached HEAD"
+msgstr "frakoblet HEAD"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} ændring"
+msgstr[1] "{count} ændringer"
+
+msgid "{count} staged"
+msgstr "{count} stagede"
+
+msgid "{count} ahead"
+msgstr "{count} foran"
+
+msgid "{count} behind"
+msgstr "{count} bagud"
+
+msgid "fetched {when}"
+msgstr "hentet {when}"
+
+msgid "No repository is open."
+msgstr "Der er ikke åbnet noget repository."
+
+msgid "Enter a commit message."
+msgstr "Skriv en commit-besked."
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "Intet er staget. Stage nogle ændringer først."
+
+msgid "The message is too long."
+msgstr "Beskeden er for lang."
+
+msgid "Open on GitHub"
+msgstr "Åbn på GitHub"
+
+msgid "Show in Git Atlas"
+msgstr "Vis i Git Atlas"
+
+msgid "Copy Link"
+msgstr "Kopiér link"
+
+msgid "Copy Reference"
+msgstr "Kopiér reference"
+
+msgid "Show in Graph"
+msgstr "Vis i grafen"
+
+msgid "Copy Commit Hash"
+msgstr "Kopiér commit-hash"
+
+msgid "Copy Subject"
+msgstr "Kopiér emne"
+
+msgid "Copy Path"
+msgstr "Kopiér sti"
+
+msgid "Stopped at"
+msgstr "Stoppede ved"
+
+msgid "and {count} more"
+msgstr "og {count} flere"
+
+msgid "Continue"
+msgstr "Fortsæt"
+
+msgid "Continue the {kind}"
+msgstr "Fortsæt {kind}"
+
+msgid "Resolve the files in conflict first"
+msgstr "Løs først filerne i konflikt"
+
+msgid "Abort {kind}"
+msgstr "Afbryd {kind}"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "Afbryd {kind}. Git Atlas spørger først."
+
+msgid "Settings"
+msgstr "Indstillinger"
+
+msgid "Open Repository…"
+msgstr "Åbn repository…"
+
+msgid "Open Git Atlas"
+msgstr "Åbn Git Atlas"
+
+msgid "Quit Git Atlas"
+msgstr "Afslut Git Atlas"
+
+msgid "My pull requests"
+msgstr "Mine pull requests"
+
+msgid "Waiting for my review"
+msgstr "Venter på mit review"
+
+msgid "No pull requests need you"
+msgstr "Ingen pull requests har brug for dig"
+
+msgid "Next repository"
+msgstr "Næste repository"
+
+msgid "Amend: on"
+msgstr "Amend: til"

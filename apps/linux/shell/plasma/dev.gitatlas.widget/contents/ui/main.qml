@@ -20,6 +20,14 @@ PlasmoidItem {
   readonly property bool live: preview ? preview.running !== false : Model.isLive(feed, now)
   readonly property var view: Model.barState(shown, live)
   readonly property bool hidden: view.mode === "hidden"
+  // The words of the widget come from the catalogs it carries (contents/locale), by the English text itself. Without the Plasma
+  // translation functions, as in the tests, the English stays.
+  readonly property bool wordsSet: {
+    Model.setTranslator(
+      function (text) { return typeof i18n === "function" ? i18n(text) : text },
+      function (one, many, n) { return typeof i18np === "function" ? i18np(one, many, n) : (n === 1 ? one : many) })
+    return true
+  }
   // A panel on the side has no room for the text of an activity.
   readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
@@ -27,7 +35,7 @@ PlasmoidItem {
   Plasmoid.status: hidden ? PlasmaCore.Types.HiddenStatus
     : (view.mode !== "away" && (view.count > 0 || view.alert) ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus)
   toolTipMainText: "Git Atlas"
-  toolTipSubText: shown ? Model.tooltip(shown, view) : "Git Atlas is not running"
+  toolTipSubText: shown ? Model.tooltip(shown, view) : Model.tr("Git Atlas is not running")
 
   compactRepresentation: CompactRepresentation { host: root }
   fullRepresentation: FullRepresentation { host: root }

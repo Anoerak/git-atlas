@@ -119,6 +119,32 @@ test("both packages say what they are", () => {
   assert.ok(gnome["shell-version"].length >= 3 && gnome["shell-version"].every((version) => /^\d+$/.test(version)))
 })
 
+// The catalogs of every language of po/LINGUAS, where each shell looks for them: Plasma in the widget's own locale folder, named for its
+// domain, GNOME in the extension's, named for its gettext-domain. A compiled catalog starts with the gettext magic number.
+const languages = readFileSync(join(shell, "..", "po", "LINGUAS"), "utf8").split("\n").filter((line) => !line.startsWith("#")).join(" ").split(/\s+/).filter(Boolean)
+const omarchyCode = { pt_BR: "pt-BR", zh_CN: "zh-CN", nb: "no" }
+
+test("both packages carry a compiled catalog for every language, under the domain each shell reads", () => {
+  assert.equal(languages.length, 15)
+  const magic = (path) => readFileSync(path).readUInt32LE(0)
+  const gnome = JSON.parse(readFileSync(join(work, "gnome", "metadata.json"), "utf8"))
+  assert.equal(gnome["gettext-domain"], "git-atlas@gitatlas.dev")
+  for (const lang of languages) {
+    assert.equal(magic(join(work, "plasma", "contents", "locale", lang, "LC_MESSAGES", "plasma_applet_dev.gitatlas.widget.mo")), 0x950412de, "plasma " + lang)
+    assert.equal(magic(join(work, "gnome", "locale", lang, "LC_MESSAGES", gnome["gettext-domain"] + ".mo")), 0x950412de, "gnome " + lang)
+  }
+})
+
+test("the Omarchy plugin carries a JSON catalog for every language, and English for the plural forms", () => {
+  const folder = join(shell, "anoerak.git-atlas", "i18n")
+  for (const lang of languages) {
+    const catalog = JSON.parse(readFileSync(join(folder, (omarchyCode[lang] || lang) + ".json"), "utf8"))
+    assert.ok(Object.keys(catalog).length >= 100, lang + " is nearly empty")
+  }
+  const english = JSON.parse(readFileSync(join(folder, "en.json"), "utf8"))
+  assert.ok(Object.values(english).every((entry) => entry.one && entry.other), "en.json holds the plural entries only")
+})
+
 const hasQml = spawnSync("qml6", ["--version"]).status === 0
 test("the plasmoid, over stand-ins for Plasma, draws its tabs and sends the commands the app is expected to get", { skip: !hasQml && "qml6 is not installed" }, () => {
   const feedFile = join(work, "feed.json")

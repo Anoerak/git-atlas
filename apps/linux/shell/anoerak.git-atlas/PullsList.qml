@@ -11,7 +11,7 @@ Item {
   readonly property var rows: {
     var out = []
     var at = 0
-    var groups = [{ key: "review", label: "Waiting for my review" }, { key: "mine", label: "My pull requests" }]
+    var groups = [{ key: "review", label: Model.tr("Waiting for my review") }, { key: "mine", label: Model.tr("My pull requests") }]
     for (var g = 0; g < groups.length; g++) {
       var found = feed ? feed.pulls.filter(function (pull) { return pull.section === groups[g].key }) : []
       if (!found.length) continue
@@ -59,7 +59,7 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     y: Style.space(40)
     textFormat: Text.PlainText
-    text: !root.feed ? "" : (root.feed.signedIn ? "No pull requests need you" : "Sign in to GitHub in Git Atlas")
+    text: !root.feed ? "" : (root.feed.signedIn ? Model.tr("No pull requests need you") : Model.tr("Sign in to GitHub in Git Atlas"))
     color: pal.dim
     font.family: Style.font.family
     font.pixelSize: Style.font.body

@@ -1,0 +1,457 @@
+# Git Atlas, the shell widgets in zh_CN.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Options"
+msgstr "选项"
+
+msgid "Show the next repository (r)"
+msgstr "显示下一个仓库 (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "{count} 个仓库 · 按 r 切换"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas 未运行"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "启动 Git Atlas 后，这里会显示它的仓库"
+
+msgid "Start Git Atlas"
+msgstr "启动 Git Atlas"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Git Atlas 中没有打开的仓库"
+
+msgid "Nothing changed"
+msgstr "没有更改"
+
+msgid "Stage all"
+msgstr "全部暂存"
+
+msgid "Unstage all"
+msgstr "全部取消暂存"
+
+msgid "Stage"
+msgstr "暂存"
+
+msgid "Unstage"
+msgstr "取消暂存"
+
+msgid "Commit message"
+msgstr "提交消息"
+
+msgid "Keep the message, or write a new one"
+msgstr "保留消息，或写一条新的"
+
+msgid "Amend"
+msgstr "修订"
+
+msgid "Commit"
+msgstr "提交"
+
+msgid "Amend {hash}"
+msgstr "修订 {hash}"
+
+msgid "No commits yet"
+msgstr "还没有提交"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ 移动 · Return 在 Git Atlas 中打开 · . 菜单 · h l 标签页 · r 仓库 · Esc 关闭"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ 移动 · Space 暂存 · a 全部 · c 提交 · Return 打开 · . 菜单 · h l 标签页 · Esc 关闭"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ 移动 · Return 打开 · . 菜单 · h l 标签页 · Esc 关闭"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ 移动 · Return 打开 · d 完成 · m 静音 · . 菜单 · h l 标签页 · Esc 关闭"
+
+msgid "Esc close"
+msgstr "Esc 关闭"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ 移动 · Return 选择 · Esc 或 . 关闭菜单"
+
+msgid "Nothing unread"
+msgstr "没有未读项"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "请在 Git Atlas 中登录 GitHub"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Mark this thread as done (d)"
+msgstr "将此会话标记为完成 (d)"
+
+msgid "Mute"
+msgstr "静音"
+
+msgid "Mute this thread (m)"
+msgstr "将此会话静音 (m)"
+
+msgid "Conflicted"
+msgstr "有冲突"
+
+msgid "Staged"
+msgstr "已暂存"
+
+msgid "Changed"
+msgstr "已更改"
+
+msgid "Untracked"
+msgstr "未跟踪"
+
+msgid "Nothing needs you"
+msgstr "没有需要你处理的事"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "{count} 个审查请求"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "{count} 个拉取请求失败"
+
+msgid "{count} with changes requested"
+msgstr "{count} 个已请求更改"
+
+msgid "{count} unread"
+msgstr "{count} 条未读"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "{count} 件事需要你处理"
+
+msgid "just now"
+msgstr "刚刚"
+
+msgid "{count} min ago"
+msgstr "{count} 分钟前"
+
+msgid "{count} h ago"
+msgstr "{count} 小时前"
+
+msgid "{count} d ago"
+msgstr "{count} 天前"
+
+msgid "All checks passed"
+msgstr "所有检查都已通过"
+
+msgid "Some checks failed"
+msgstr "部分检查失败"
+
+msgid "Checks are running"
+msgstr "检查正在运行"
+
+msgid "No checks on this pull request"
+msgstr "此拉取请求没有检查"
+
+msgid "Approved"
+msgstr "已批准"
+
+msgid "Changes requested"
+msgstr "已请求更改"
+
+msgid "Review required"
+msgstr "需要审查"
+
+msgid "You were asked to review it"
+msgstr "有人请你审查它"
+
+msgid "You were mentioned"
+msgstr "你被提到"
+
+msgid "Your team was mentioned"
+msgstr "你的团队被提到"
+
+msgid "A check run finished"
+msgstr "一次检查运行已结束"
+
+msgid "It was assigned to you"
+msgstr "它已分配给你"
+
+msgid "Someone commented"
+msgstr "有人发表了评论"
+
+msgid "You opened it"
+msgstr "你打开的"
+
+msgid "Its state changed"
+msgstr "它的状态已更改"
+
+msgid "You are watching it"
+msgstr "你正在关注它"
+
+msgid "You subscribed to it"
+msgstr "你已订阅它"
+
+msgid "You were invited"
+msgstr "你已被邀请"
+
+msgid "A security alert"
+msgstr "一条安全警报"
+
+msgid "You were credited in a security advisory"
+msgstr "你在一份安全公告中被提及"
+
+msgid "Discussion"
+msgstr "讨论"
+
+msgid "Issue"
+msgstr "议题"
+
+msgid "Pull request"
+msgstr "拉取请求"
+
+msgid "Release"
+msgstr "发布"
+
+msgid "Check suite"
+msgstr "检查套件"
+
+msgid "Updated {when}"
+msgstr "{when}更新"
+
+msgid "updated {when}"
+msgstr "{when}更新"
+
+msgid "Pull request #{number}"
+msgstr "拉取请求 #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "{repo} 中的拉取请求 #{number}"
+
+msgid "By {author}"
+msgstr "作者：{author}"
+
+msgid "Opened by {author}"
+msgstr "由 {author} 打开"
+
+msgid "Repository {repo}"
+msgstr "仓库 {repo}"
+
+msgid "Read"
+msgstr "已读"
+
+msgid "Unread"
+msgstr "未读"
+
+msgid "{kind} in {repo}"
+msgstr "{repo} 中的{kind}"
+
+msgid "A fetch or a pull is running"
+msgstr "正在运行提取或拉取"
+
+msgid "A push is running"
+msgstr "正在运行推送"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git 在中途停下，等你来完成"
+
+msgid "A pull request was merged"
+msgstr "一个拉取请求已合并"
+
+msgid "Checks on one of your pull requests"
+msgstr "你的某个拉取请求的检查"
+
+msgid "Someone asked you to review a pull request"
+msgstr "有人请你审查一个拉取请求"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "{count} 个文件有冲突"
+
+msgid "In {repo}"
+msgstr "在 {repo} 中"
+
+msgid "{done} of {total} checks finished"
+msgstr "{total} 项检查中已完成 {done} 项"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "{total} 项检查中已完成 {done} 项，{failed} 项失败"
+
+msgid "{seconds} s"
+msgstr "{seconds} 秒"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} 分 {seconds} 秒"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} 小时 {minutes} 分"
+
+msgid "{count} of {total} checks passed"
+msgstr "{total} 项检查中 {count} 项已通过"
+
+msgid "by {author}"
+msgstr "由 {author}"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "第 {step} 步，共 {total} 步，基于 {onto}"
+
+msgid "Step {step} of {total}."
+msgstr "第 {step} 步，共 {total} 步"
+
+msgid "No file is in conflict."
+msgstr "没有冲突的文件。"
+
+msgid "{count} or more files in conflict."
+msgstr "有 {count} 个或更多文件有冲突。"
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "{count} 个文件有冲突。"
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "请在编辑器中解决它们，然后暂存。"
+
+msgid "A {kind} is in progress"
+msgstr "正在进行{kind}"
+
+msgid "Changes"
+msgstr "更改"
+
+msgid "Graph"
+msgstr "图"
+
+msgid "Inbox"
+msgstr "收件箱"
+
+msgid "Pulls"
+msgstr "拉取"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "请在 Git Atlas 中登录 GitHub 以查看拉取请求"
+
+msgid "{count} of yours failing"
+msgstr "你的 {count} 项失败"
+
+msgid "{count} waiting for your review"
+msgstr "{count} 项在等你审查"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "请在 Git Atlas 中登录 GitHub 以查看通知"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "{count} 个审查请求"
+
+msgid "no commits yet"
+msgstr "还没有提交"
+
+msgid "detached HEAD"
+msgstr "游离的 HEAD"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} 项更改"
+
+msgid "{count} staged"
+msgstr "已暂存 {count} 项"
+
+msgid "{count} ahead"
+msgstr "领先 {count}"
+
+msgid "{count} behind"
+msgstr "落后 {count}"
+
+msgid "fetched {when}"
+msgstr "{when}已提取"
+
+msgid "No repository is open."
+msgstr "没有打开的仓库。"
+
+msgid "Enter a commit message."
+msgstr "请输入提交消息。"
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "没有暂存任何内容。请先暂存一些更改。"
+
+msgid "The message is too long."
+msgstr "消息太长。"
+
+msgid "Open on GitHub"
+msgstr "在 GitHub 上打开"
+
+msgid "Show in Git Atlas"
+msgstr "在 Git Atlas 中显示"
+
+msgid "Copy Link"
+msgstr "复制链接"
+
+msgid "Copy Reference"
+msgstr "复制引用"
+
+msgid "Show in Graph"
+msgstr "在图中显示"
+
+msgid "Copy Commit Hash"
+msgstr "复制提交哈希"
+
+msgid "Copy Subject"
+msgstr "复制标题"
+
+msgid "Copy Path"
+msgstr "复制路径"
+
+msgid "Stopped at"
+msgstr "停在"
+
+msgid "and {count} more"
+msgstr "另有 {count} 个"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Continue the {kind}"
+msgstr "继续{kind}"
+
+msgid "Resolve the files in conflict first"
+msgstr "请先解决冲突的文件"
+
+msgid "Abort {kind}"
+msgstr "中止{kind}"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "中止{kind}。Git Atlas 会先询问。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Open Repository…"
+msgstr "打开仓库…"
+
+msgid "Open Git Atlas"
+msgstr "打开 Git Atlas"
+
+msgid "Quit Git Atlas"
+msgstr "退出 Git Atlas"
+
+msgid "My pull requests"
+msgstr "我的拉取请求"
+
+msgid "Waiting for my review"
+msgstr "等待我审查"
+
+msgid "No pull requests need you"
+msgstr "没有需要你处理的拉取请求"
+
+msgid "Next repository"
+msgstr "下一个仓库"
+
+msgid "Amend: on"
+msgstr "修订：开"

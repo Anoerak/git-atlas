@@ -1,0 +1,464 @@
+# Git Atlas, the shell widgets in pt_BR.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Options"
+msgstr "Opções"
+
+msgid "Show the next repository (r)"
+msgstr "Mostrar o próximo repositório (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "{count} repositórios · r alterna"
+
+msgid "Git Atlas is not running"
+msgstr "O Git Atlas não está em execução"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Inicie o Git Atlas para ver aqui os repositórios dele"
+
+msgid "Start Git Atlas"
+msgstr "Iniciar o Git Atlas"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Nenhum repositório está aberto no Git Atlas"
+
+msgid "Nothing changed"
+msgstr "Nada mudou"
+
+msgid "Stage all"
+msgstr "Colocar tudo no stage"
+
+msgid "Unstage all"
+msgstr "Tirar tudo do stage"
+
+msgid "Stage"
+msgstr "Colocar no stage"
+
+msgid "Unstage"
+msgstr "Tirar do stage"
+
+msgid "Commit message"
+msgstr "Mensagem do commit"
+
+msgid "Keep the message, or write a new one"
+msgstr "Mantenha a mensagem ou escreva uma nova"
+
+msgid "Amend"
+msgstr "Amend"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Amend {hash}"
+msgstr "Amend {hash}"
+
+msgid "No commits yet"
+msgstr "Ainda sem commits"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ mover · Return abrir no Git Atlas · . menu · h l abas · r repositório · Esc fechar"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ mover · Space colocar no stage · a tudo · c commit · Return abrir · . menu · h l abas · Esc fechar"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ mover · Return abrir · . menu · h l abas · Esc fechar"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ mover · Return abrir · d feito · m silenciar · . menu · h l abas · Esc fechar"
+
+msgid "Esc close"
+msgstr "Esc fechar"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ mover · Return escolher · Esc ou . fechar o menu"
+
+msgid "Nothing unread"
+msgstr "Nada não lido"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Entre no GitHub no Git Atlas"
+
+msgid "Done"
+msgstr "Feito"
+
+msgid "Mark this thread as done (d)"
+msgstr "Marcar esta conversa como feita (d)"
+
+msgid "Mute"
+msgstr "Silenciar"
+
+msgid "Mute this thread (m)"
+msgstr "Silenciar esta conversa (m)"
+
+msgid "Conflicted"
+msgstr "Em conflito"
+
+msgid "Staged"
+msgstr "No stage"
+
+msgid "Changed"
+msgstr "Alterados"
+
+msgid "Untracked"
+msgstr "Não rastreados"
+
+msgid "Nothing needs you"
+msgstr "Nada precisa de você"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "{count} revisão pedida"
+msgstr[1] "{count} revisões pedidas"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "{count} pull request falhando"
+msgstr[1] "{count} pull requests falhando"
+
+msgid "{count} with changes requested"
+msgstr "{count} com alterações solicitadas"
+
+msgid "{count} unread"
+msgstr "{count} não lidas"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "{count} coisa precisa de você"
+msgstr[1] "{count} coisas precisam de você"
+
+msgid "just now"
+msgstr "agora mesmo"
+
+msgid "{count} min ago"
+msgstr "há {count} min"
+
+msgid "{count} h ago"
+msgstr "há {count} h"
+
+msgid "{count} d ago"
+msgstr "há {count} d"
+
+msgid "All checks passed"
+msgstr "Todos os checks passaram"
+
+msgid "Some checks failed"
+msgstr "Alguns checks falharam"
+
+msgid "Checks are running"
+msgstr "Os checks estão em andamento"
+
+msgid "No checks on this pull request"
+msgstr "Nenhum check nesta pull request"
+
+msgid "Approved"
+msgstr "Aprovado"
+
+msgid "Changes requested"
+msgstr "Alterações solicitadas"
+
+msgid "Review required"
+msgstr "Revisão necessária"
+
+msgid "You were asked to review it"
+msgstr "Pediram que você a revisasse"
+
+msgid "You were mentioned"
+msgstr "Você foi mencionado"
+
+msgid "Your team was mentioned"
+msgstr "Sua equipe foi mencionada"
+
+msgid "A check run finished"
+msgstr "Uma execução de checks terminou"
+
+msgid "It was assigned to you"
+msgstr "Ela foi atribuída a você"
+
+msgid "Someone commented"
+msgstr "Alguém comentou"
+
+msgid "You opened it"
+msgstr "Você abriu"
+
+msgid "Its state changed"
+msgstr "O estado dela mudou"
+
+msgid "You are watching it"
+msgstr "Você está acompanhando"
+
+msgid "You subscribed to it"
+msgstr "Você se inscreveu"
+
+msgid "You were invited"
+msgstr "Você foi convidado"
+
+msgid "A security alert"
+msgstr "Um alerta de segurança"
+
+msgid "You were credited in a security advisory"
+msgstr "Você foi citado em um aviso de segurança"
+
+msgid "Discussion"
+msgstr "Discussão"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Pull request"
+msgstr "Pull request"
+
+msgid "Release"
+msgstr "Release"
+
+msgid "Check suite"
+msgstr "Conjunto de checks"
+
+msgid "Updated {when}"
+msgstr "Atualizado {when}"
+
+msgid "updated {when}"
+msgstr "atualizado {when}"
+
+msgid "Pull request #{number}"
+msgstr "Pull request #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "Pull request #{number} em {repo}"
+
+msgid "By {author}"
+msgstr "Por {author}"
+
+msgid "Opened by {author}"
+msgstr "Aberta por {author}"
+
+msgid "Repository {repo}"
+msgstr "Repositório {repo}"
+
+msgid "Read"
+msgstr "Lido"
+
+msgid "Unread"
+msgstr "Não lidas"
+
+msgid "{kind} in {repo}"
+msgstr "{kind} em {repo}"
+
+msgid "A fetch or a pull is running"
+msgstr "Um fetch ou pull está em andamento"
+
+msgid "A push is running"
+msgstr "Um push está em andamento"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "O Git parou no meio e espera você terminar"
+
+msgid "A pull request was merged"
+msgstr "Uma pull request foi mesclada"
+
+msgid "Checks on one of your pull requests"
+msgstr "Checks de uma das suas pull requests"
+
+msgid "Someone asked you to review a pull request"
+msgstr "Alguém pediu que você revisasse uma pull request"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "{count} arquivo em conflito"
+msgstr[1] "{count} arquivos em conflito"
+
+msgid "In {repo}"
+msgstr "Em {repo}"
+
+msgid "{done} of {total} checks finished"
+msgstr "{done} de {total} checks concluídos"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "{done} de {total} checks concluídos, {failed} com falha"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} min {seconds} s"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} h {minutes} min"
+
+msgid "{count} of {total} checks passed"
+msgstr "{count} de {total} checks passaram"
+
+msgid "by {author}"
+msgstr "por {author}"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "Passo {step} de {total}, sobre {onto}."
+
+msgid "Step {step} of {total}."
+msgstr "Passo {step} de {total}."
+
+msgid "No file is in conflict."
+msgstr "Nenhum arquivo em conflito."
+
+msgid "{count} or more files in conflict."
+msgstr "{count} ou mais arquivos em conflito."
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "{count} arquivo em conflito."
+msgstr[1] "{count} arquivos em conflito."
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "Resolva-os no seu editor e depois coloque-os no stage."
+
+msgid "A {kind} is in progress"
+msgstr "Há um {kind} em andamento"
+
+msgid "Changes"
+msgstr "Alterações"
+
+msgid "Graph"
+msgstr "Grafo"
+
+msgid "Inbox"
+msgstr "Caixa de entrada"
+
+msgid "Pulls"
+msgstr "Pulls"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "Entre no GitHub no Git Atlas para ver as pull requests"
+
+msgid "{count} of yours failing"
+msgstr "{count} das suas estão falhando"
+
+msgid "{count} waiting for your review"
+msgstr "{count} aguardando sua revisão"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "Entre no GitHub no Git Atlas para ver as notificações"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "{count} pedido de revisão"
+msgstr[1] "{count} pedidos de revisão"
+
+msgid "no commits yet"
+msgstr "ainda sem commits"
+
+msgid "detached HEAD"
+msgstr "HEAD desanexado"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} alteração"
+msgstr[1] "{count} alterações"
+
+msgid "{count} staged"
+msgstr "{count} no stage"
+
+msgid "{count} ahead"
+msgstr "{count} à frente"
+
+msgid "{count} behind"
+msgstr "{count} atrás"
+
+msgid "fetched {when}"
+msgstr "fetch feito {when}"
+
+msgid "No repository is open."
+msgstr "Nenhum repositório está aberto."
+
+msgid "Enter a commit message."
+msgstr "Escreva uma mensagem de commit."
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "Nada está no stage. Coloque algumas alterações no stage primeiro."
+
+msgid "The message is too long."
+msgstr "A mensagem é muito longa."
+
+msgid "Open on GitHub"
+msgstr "Abrir no GitHub"
+
+msgid "Show in Git Atlas"
+msgstr "Mostrar no Git Atlas"
+
+msgid "Copy Link"
+msgstr "Copiar link"
+
+msgid "Copy Reference"
+msgstr "Copiar referência"
+
+msgid "Show in Graph"
+msgstr "Mostrar no grafo"
+
+msgid "Copy Commit Hash"
+msgstr "Copiar hash do commit"
+
+msgid "Copy Subject"
+msgstr "Copiar assunto"
+
+msgid "Copy Path"
+msgstr "Copiar caminho"
+
+msgid "Stopped at"
+msgstr "Parou em"
+
+msgid "and {count} more"
+msgstr "e mais {count}"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Continue the {kind}"
+msgstr "Continuar o {kind}"
+
+msgid "Resolve the files in conflict first"
+msgstr "Resolva primeiro os arquivos em conflito"
+
+msgid "Abort {kind}"
+msgstr "Abortar {kind}"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "Cancelar o {kind}. O Git Atlas pergunta antes."
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Open Repository…"
+msgstr "Abrir repositório…"
+
+msgid "Open Git Atlas"
+msgstr "Abrir o Git Atlas"
+
+msgid "Quit Git Atlas"
+msgstr "Sair do Git Atlas"
+
+msgid "My pull requests"
+msgstr "Meus pull requests"
+
+msgid "Waiting for my review"
+msgstr "Aguardando minha revisão"
+
+msgid "No pull requests need you"
+msgstr "Nenhuma pull request precisa de você"
+
+msgid "Next repository"
+msgstr "Próximo repositório"
+
+msgid "Amend: on"
+msgstr "Amend: ativado"

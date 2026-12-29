@@ -1,16 +1,17 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
+import "Model.js" as Model
 
 // The small menu of the card: what the app's own menu offers that does not belong to a tab.
 Rectangle {
   id: root
 
   readonly property var entries: [
-    { name: "settings", label: "Settings" },
-    { name: "repository", label: "Open Repository…" },
-    { name: "app", label: "Open Git Atlas" },
-    { name: "quit", label: "Quit Git Atlas" }
+    { name: "settings", label: Model.tr("Settings") },
+    { name: "repository", label: Model.tr("Open Repository…") },
+    { name: "app", label: Model.tr("Open Git Atlas") },
+    { name: "quit", label: Model.tr("Quit Git Atlas") }
   ]
   signal picked(string name)
 
