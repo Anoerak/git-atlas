@@ -171,6 +171,7 @@ mod tests {
             tags: Vec::new(),
             stashes: Vec::new(),
             head: HeadInfo::default(),
+            merged_base: None,
         }
     }
 

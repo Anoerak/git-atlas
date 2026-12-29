@@ -132,6 +132,7 @@ mod tests {
                 time: 1,
             }],
             head: HeadInfo { name: Some("main".into()), hash: Some("h1".into()) },
+            merged_base: None,
         }
     }
 

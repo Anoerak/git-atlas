@@ -46,6 +46,11 @@ pub struct HealthInput<'a> {
 const MAIN_NAMES: [&str; 10] =
     ["main", "master", "develop", "development", "dev", "trunk", "stable", "production", "prod", "staging"];
 
+/// Whether a branch name is the main branch of the repository: the base itself or a name that stands for one.
+pub fn is_main_name(name: &str, base_name: Option<&str>) -> bool {
+    Some(name) == base_name || MAIN_NAMES.contains(&name)
+}
+
 /// Branches that Git Atlas will not delete from the health list. `name` is the branch name without its remote.
 pub fn protected_reason(
     name: &str,
@@ -57,7 +62,7 @@ pub fn protected_reason(
         Some("Checked out here")
     } else if other_worktree {
         Some("Checked out in another worktree")
-    } else if Some(name) == base_name || MAIN_NAMES.contains(&name) {
+    } else if is_main_name(name, base_name) {
         Some("Main branch")
     } else if name.starts_with("release/") {
         Some("Release branch")

@@ -11,7 +11,7 @@ use crate::remote_actions::list_remotes;
 const FALLBACK_BASES: [&str; 4] = ["main", "master", "develop", "trunk"];
 
 // The commit a ref points to; none when there is no such ref.
-fn commit_of(git: &Git, name: &str) -> Option<String> {
+pub(crate) fn commit_of(git: &Git, name: &str) -> Option<String> {
     git.probe(&["rev-parse", "--verify", "-q", &format!("{name}^{{commit}}")])
         .map(|text| text.trim().to_string())
         .filter(|hash| !hash.is_empty())
