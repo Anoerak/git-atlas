@@ -124,7 +124,7 @@ fn name_ok(text: &str) -> bool {
 }
 
 /// `owner/name` of a repository, checked so that nothing but a name reaches the address.
-fn repo_root(repo: &str) -> Option<String> {
+pub(crate) fn repo_root(repo: &str) -> Option<String> {
     match repo.split_once('/') {
         Some((owner, name)) if name_ok(owner) && name_ok(name) => Some(format!("/repos/{owner}/{name}")),
         _ => None,
@@ -136,7 +136,7 @@ fn repo_path(repo: &str, number: i64) -> Result<String, GitHubError> {
     repo_root(repo).filter(|_| number > 0).ok_or_else(|| refused("That is not a pull request of a repository."))
 }
 
-fn text_of(text: &str, what: &str) -> Result<String, GitHubError> {
+pub(crate) fn text_of(text: &str, what: &str) -> Result<String, GitHubError> {
     if text.trim().is_empty() {
         return Err(GitHubError::Api(format!("The {what} is empty.")));
     }
@@ -146,7 +146,7 @@ fn text_of(text: &str, what: &str) -> Result<String, GitHubError> {
     Ok(text.to_string())
 }
 
-fn title_of(text: &str) -> Result<String, GitHubError> {
+pub(crate) fn title_of(text: &str) -> Result<String, GitHubError> {
     let title = text.trim();
     if title.is_empty() {
         return Err(refused("The title is empty."));
