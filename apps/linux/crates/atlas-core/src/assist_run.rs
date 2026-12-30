@@ -263,10 +263,20 @@ mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
 
+    // A thread that forks while this one still has the file open for writing leaves its child holding a copy of the handle until the
+    // child execs, and until then the script cannot be run (ETXTBSY). Run it once in probe mode, which exits at once, until it starts.
     fn script(dir: &Path, name: &str, body: &str) -> PathBuf {
         let path = dir.join(name);
-        fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+        fs::write(&path, format!("#!/bin/sh\n[ -z \"$ASSIST_TEST_PROBE\" ] || exit 0\n{body}\n")).unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        for _ in 0..400 {
+            match Command::new(&path).env("ASSIST_TEST_PROBE", "1").output() {
+                Err(error) if error.kind() == std::io::ErrorKind::ExecutableFileBusy => {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                _ => break,
+            }
+        }
         path
     }
 

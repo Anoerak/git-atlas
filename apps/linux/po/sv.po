@@ -382,6 +382,38 @@ msgstr "Först i {tag}"
 msgid "Not in any tag yet"
 msgstr "Ännu inte i någon tagg"
 
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Checking what the merge would do…"
+msgstr "Kontrollerar vad sammanslagningen skulle göra…"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "This version of git cannot preview a merge. You can still merge."
+msgstr "Den här versionen av git kan inte förhandsvisa en sammanslagning. Du kan ändå slå ihop."
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "checked just now"
+msgstr "nyss kontrollerat"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/plan_view.rs
+#, rust-format
+msgid "and {more} more"
+msgstr "och {more} till"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Can be fast-forwarded, nothing to resolve"
+msgstr "Kan fast-forwardas, inget att lösa"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "No conflicts"
+msgstr "Inga konflikter"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit kommer in"
+msgstr[1] "{count} commits kommer in"
+
 #: crates/atlas-core/src/merge_text.rs
 msgid "Already up to date. Nothing to merge."
 msgstr "Redan uppdaterad. Inget att slå ihop."
@@ -390,13 +422,6 @@ msgstr "Redan uppdaterad. Inget att slå ihop."
 #, rust-format
 msgid "{commits} · {files}"
 msgstr "{commits} · {files}"
-
-#: crates/atlas-core/src/merge_text.rs
-#, rust-format
-msgid "{count} commit comes in"
-msgid_plural "{count} commits come in"
-msgstr[0] "{count} commit kommer in"
-msgstr[1] "{count} commits kommer in"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -413,7 +438,7 @@ msgstr[0] "{count} fil skulle ge konflikt"
 msgstr[1] "{count} filer skulle ge konflikt"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
-#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Merge"
 msgstr "Sammanslagning"
 
@@ -2934,6 +2959,7 @@ msgstr "Tar bort branches"
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/assist.rs
 #: crates/atlas-gtk/src/live/assist_pull.rs crates/atlas-gtk/src/live/health.rs
 #: crates/atlas-gtk/src/live/lost_found.rs
+#: crates/atlas-gtk/src/live/merge_dialog.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 #: crates/atlas-gtk/src/live/pick_dialog.rs
@@ -3170,6 +3196,23 @@ msgstr "Läs varje objekt i repositoryt. Det tar längre tid och hittar det som 
 msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
 msgstr "Inget är förlorat av det som reflogs fortfarande minns. Sök djupare läser varje objekt och kan hitta mer."
 
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+#, rust-format
+msgid "Merge {name} into {into}"
+msgstr "Slå ihop {name} i {into}"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Nothing in your repository changes until you press Merge."
+msgstr "Inget i ditt repository ändras förrän du trycker på Sammanslagning."
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Fast-forward when possible"
+msgstr "Fast-forward när det går"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Always create a merge commit"
+msgstr "Skapa alltid en sammanslagnings-commit"
+
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
 msgstr "Den committen finns inte bland de inlästa commitsen."
@@ -3310,10 +3353,6 @@ msgid "{target} already has this change, so there is nothing to add."
 msgstr "{target} har redan den här ändringen, så det finns inget att lägga till."
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
-msgid "No conflicts"
-msgstr "Inga konflikter"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "{target} moves from {tip} to a new commit."
 msgstr "{target} flyttas från {tip} till en ny commit."
@@ -3359,11 +3398,6 @@ msgstr "Fäst den här committen?"
 #: crates/atlas-gtk/src/live/pins.rs
 msgid "Note for this pin"
 msgstr "Anteckning för det här fästet"
-
-#: crates/atlas-gtk/src/live/plan_view.rs
-#, rust-format
-msgid "and {more} more"
-msgstr "och {more} till"
 
 #: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Use the original"
@@ -3489,15 +3523,6 @@ msgstr "Meddelande (valfritt)"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Tag name"
 msgstr "Taggnamn"
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page."
-msgstr "Git lägger till en sammanslagningscommit, eller flyttar bara fram branchen när det går. Om båda sidor ändrade samma rader stoppar sammanslagningen och du löser den på sidan Ändringar."
-
-#: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Merge {name} into {into}?"
-msgstr "Slå ihop {name} i {into}?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

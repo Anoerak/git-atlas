@@ -27,7 +27,7 @@ without running them.
 | Hover card on a commit | ☑ | ☑ | ☑ | |
 | Pinned commits with a note | ☑ | ☑ | ☑ | |
 | Hide one branch from the graph (the eye) | ☑ | ☑ | ☑ | Linux: the eye on a branch row; the eye on the Branches heading leaves out the merged ones |
-| Drag a branch label onto a commit to move it | ☑ | ☑ | ☐ | Removed from Linux on request; the menu does the same |
+| Drag a branch label onto a commit to move it | ☑ | ☑ | n/a | Dropped on Linux for good and to be removed from macOS (still there until then); the extension keeps it. "Move Branch Here" in the menu of a commit does the same everywhere |
 | Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | |
 
 ## Working changes
@@ -52,7 +52,7 @@ without running them.
 | Delete a branch or a tag | ☑ | ☑ | ☑ | |
 | Delete a remote branch; push a tag | ☑ | ☑ | ☑ | |
 | Merge a branch | ☑ | ☑ | ☑ | |
-| Preview of the merge before it runs (conflicts, files, overlap) | ☑ | ☑ | ☐ | Linux asks for a confirmation only |
+| Preview of the merge before it runs (conflicts, files, overlap) | ☑ | ☑ | ☑ | |
 | Rebase onto a commit or a branch | ☑ | ☑ | ☑ | |
 | Interactive rebase editor | ☑ | ☑ | ☑ | |
 | Cherry-pick; revert; reset (soft, mixed, hard) | ☑ | ☑ | ☑ | |

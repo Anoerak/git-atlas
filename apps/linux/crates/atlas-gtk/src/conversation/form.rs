@@ -76,6 +76,16 @@ impl Form {
         self.go.set_sensitive(yes);
     }
 
+    /// The main button says what pressing it does, which a dialog that reads a plan can only know once the plan is in.
+    pub fn set_verb(&self, text: &str) {
+        self.go.set_label(text);
+    }
+
+    /// What the pointer says over the main button, for a button that is off.
+    pub fn set_hint(&self, text: Option<&str>) {
+        self.go.set_tooltip_text(text);
+    }
+
     /// A dialog that holds a long list is taller than its content asks for.
     pub fn tall(&self, height: i32) {
         self.dialog.set_content_height(height);
