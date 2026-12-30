@@ -6,6 +6,7 @@ use std::fs;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 pub use crate::assist_tools::Provider;
@@ -155,11 +156,19 @@ pub fn split_command(text: &str) -> Result<Vec<String>, String> {
 /// A folder only this run can use: empty, private, and gone when the run is over.
 struct Scratch(PathBuf);
 
+static RUNS: AtomicU64 = AtomicU64::new(0);
+
 impl Scratch {
     fn new() -> std::io::Result<Self> {
         let nanos =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |time| time.as_nanos());
-        let root = std::env::temp_dir().join(format!("gitatlas-assist-{}-{nanos}", std::process::id()));
+        Self::in_folder(&std::env::temp_dir(), nanos)
+    }
+
+    /// The count keeps two runs of this process apart when they read the same tick of the clock, which a coarse clock does.
+    fn in_folder(parent: &Path, nanos: u128) -> std::io::Result<Self> {
+        let count = RUNS.fetch_add(1, Ordering::Relaxed);
+        let root = parent.join(format!("gitatlas-assist-{}-{nanos}-{count}", std::process::id()));
         fs::DirBuilder::new().mode(0o700).create(&root)?;
         fs::DirBuilder::new().mode(0o700).create(root.join("work"))?;
         Ok(Self(root))
@@ -285,6 +294,17 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn two_runs_that_read_the_same_instant_get_a_folder_each() {
+        let parent = folder("same-instant");
+        let first = Scratch::in_folder(&parent, 7).unwrap();
+        let second = Scratch::in_folder(&parent, 7).unwrap();
+        assert_ne!(first.0, second.0);
+        assert!(first.0.join("work").is_dir() && second.0.join("work").is_dir());
+        drop((first, second));
+        let _ = fs::remove_dir_all(&parent);
     }
 
     #[test]
