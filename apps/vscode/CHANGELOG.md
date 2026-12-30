@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 (2026-12-30)
+
+- **Git Atlas is on the Visual Studio Marketplace and on Open VSX.** Search for Git Atlas by anoerak in the Extensions view, or open the page of the store your editor uses (the links are in the README), and the editor updates it by itself from then on. Each release on GitHub still carries its `.vsix`, and `Extensions: Install from VSIX...` still works.
+- **The extension id changed from `local.git-atlas` to `anoerak.git-atlas`.** If you installed a `.vsix` of 0.8.x or older, uninstall `local.git-atlas` first, then install this version: both would register the same commands and the same view, and an editor does not take one for an update of the other. Your `gitAtlas.*` settings are kept, because they are saved by name. Pinned commits, the choices the view saved for a workspace, and the saved views of the pull request and inbox pages belong to the extension id, so they start empty, and VS Code may ask once more to let Git Atlas use your GitHub account.
+- **The manifest names its repository, issue tracker and home page,** so the stores link to them. The package script no longer allows a missing repository.
+- Nothing else changed: no new settings and no new commands.
+
 ## 0.8.0 (2026-12-22)
 
 - **The pull request page.** **Open conversation** in the details of a pull request (or the first item of its right-click menu) opens the pull request itself in the same view, with three tabs. **Conversation** has a strip of what stops the merge (checks, review, conflicts, with **Preview merge** opening Compare against the base branch), the description, the commits pushed, the comments and the reviews in the order they happened, each review with the comments it left on the diff, and a side column with reviewers, assignees, labels, checks and the totals. **Files changed** lists the files as a list or a tree and shows the diff of the selected one, unified or side by side, with the review threads under the lines they are about and a comment badge on the file; the first file people commented on is selected. **Checks** lists every check, failed ones first, with its duration and a link to GitHub. Pull requests at the top left, or Esc, goes back to the list.
