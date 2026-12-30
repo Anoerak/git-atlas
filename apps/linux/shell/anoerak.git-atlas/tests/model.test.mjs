@@ -2,7 +2,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
-import { spawnSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import vm from "node:vm"
 import { fileURLToPath } from "node:url"
@@ -111,6 +111,67 @@ test("a read that came back too big, or without a size, is not a feed", () => {
   assert.equal(M.readFeed(undefined, text), null)
   assert.equal(M.readFeed(0, ""), null)
   assert.equal(M.readFeed(5, "nope!"), null)
+})
+
+// The Plasma widget runs this line through the shell of its executable engine, with the path expanded by that shell.
+const PLASMA_WORD = '"${XDG_STATE_HOME:-$HOME/.local/state}/git-atlas/feed.json"'
+const readFeedLine = (env, tail = " # feed.json 1") =>
+  spawnSync("sh", ["-c", M.feedReadLine(PLASMA_WORD) + tail], { maxBuffer: 64 * 1024 * 1024, timeout: 10000, env: { PATH: process.env.PATH, ...env } })
+
+test("the one line form reads the same way: the state folder or the home, a regular file only, past the limit by one byte", () => {
+  const dir = mkdtempSync(join(tmpdir(), "feed-line-"))
+  try {
+    mkdirSync(join(dir, "state", "git-atlas"), { recursive: true })
+    mkdirSync(join(dir, "home", ".local", "state", "git-atlas"), { recursive: true })
+    const state = join(dir, "state", "git-atlas", "feed.json")
+    const home = join(dir, "home", ".local", "state", "git-atlas", "feed.json")
+    writeFileSync(state, "from the state folder")
+    writeFileSync(home, "from the home")
+    assert.equal(readFeedLine({ XDG_STATE_HOME: join(dir, "state"), HOME: join(dir, "home") }).stdout.toString(), "from the state folder")
+    assert.equal(readFeedLine({ HOME: join(dir, "home") }).stdout.toString(), "from the home")
+    assert.equal(readFeedLine({ XDG_STATE_HOME: "", HOME: join(dir, "home") }).stdout.toString(), "from the home")
+    writeFileSync(state, Buffer.alloc(M.FEED_MAX_BYTES + 100000, 32))
+    assert.equal(readFeedLine({ XDG_STATE_HOME: join(dir, "state"), HOME: dir }).stdout.length, M.FEED_MAX_BYTES + 1)
+    // A state folder with a space in it is one word, and the comment the engine needs to tell two equal lines apart is only a comment.
+    mkdirSync(join(dir, "a b", "git-atlas"), { recursive: true })
+    writeFileSync(join(dir, "a b", "git-atlas", "feed.json"), "spaced")
+    assert.equal(readFeedLine({ XDG_STATE_HOME: join(dir, "a b"), HOME: dir }, " # feed.json 7").stdout.toString(), "spaced")
+    // What is not a regular file prints nothing and says so, and does not hold the line up.
+    const started = Date.now()
+    for (const make of [
+      () => { rmSync(state); execFileSync("mkfifo", [state]) },
+      () => { rmSync(state); symlinkSync("/dev/zero", state) },
+      () => { rmSync(state); mkdirSync(state) },
+      () => { rmSync(state, { recursive: true }) },
+    ]) {
+      make()
+      const result = readFeedLine({ XDG_STATE_HOME: join(dir, "state"), HOME: dir })
+      assert.equal(result.status, 3)
+      assert.equal(result.stdout.length, 0)
+    }
+    assert.ok(Date.now() - started < 6000)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("the script of the line and of the command is one, with no single quote that would end the quoting of the line", () => {
+  const command = M.feedReadCommand("/x")
+  assert.ok(command[2].endsWith(M.feedReadLine('"$p"').replace(/^p="\$p"; /, "")))
+  assert.ok(!command[2].includes("'"))
+})
+
+test("the length of a string in UTF-8 is what an encoder gives, and a string past the limit is not a feed", () => {
+  const encoder = new TextEncoder()
+  for (const text of ["", "abc", "é", "€", "𝄞", "a𝄞b€é", "\ud834", "\udd1e\ud834", "x\ud834y", "日本語のテキスト"]) {
+    assert.equal(M.utf8Length(text), encoder.encode(text).length, JSON.stringify(text))
+  }
+  const text = feedText()
+  assert.notEqual(M.readFeedText(text), null)
+  assert.equal(M.readFeedText(text + " ".repeat(M.FEED_MAX_BYTES)), null)
+  assert.equal(M.readFeedText("é".repeat(M.FEED_MAX_BYTES / 2 + 1)), null)
+  assert.equal(M.readFeedText(undefined), null)
+  assert.equal(M.readFeedText(""), null)
 })
 
 test("every value is checked, cut to a length and given a default", () => {

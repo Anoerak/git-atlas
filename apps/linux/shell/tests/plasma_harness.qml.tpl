@@ -115,6 +115,11 @@ Item {
       var menuCommit = first(card, function (i) { return i.modelData !== undefined && i.modelData.hash === "70fce41aa01" && i.showMenu }, "commit row for the menu")
       if (menuCommit) { menuCommit.showMenu(); console.log("MENU commit " + menuLine()); pick("Copy Commit Hash") }
     } else if (step === 12) {
+      // A widget with no feed to preview reads the file itself: its first read goes out on start, printed as "RUN <line>".
+      var comp = Qt.createComponent("file://__PKG__/contents/ui/main.qml")
+      if (comp.status !== Component.Ready) console.log("FAIL load " + comp.errorString())
+      else comp.createObject(top, {})
+    } else if (step === 13) {
       console.log("PLASMA_DONE")
       Qt.quit()
     }

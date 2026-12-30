@@ -11,12 +11,26 @@ const sources = {
   }`,
   'gi://Gio': `
     export const ran = [];
+    // A process that has run answers a read with the text of the feed at once, or, when the harness holds the reads back, when it lets them go.
+    const held = [];
+    export const reads = {held, started: 0, fail: false, release() { for (const done of held.splice(0)) done(); }};
+    export const monitor = {handlers: []};
     export default {
-      FileMonitorFlags: {NONE: 0}, SubprocessFlags: {NONE: 0},
-      Subprocess: {new(argv) { ran.push(argv); return {}; }},
+      FileMonitorFlags: {NONE: 0}, SubprocessFlags: {NONE: 0, STDOUT_PIPE: 1, STDERR_SILENCE: 2},
+      Subprocess: {new(argv, flags) {
+        if (reads.fail && flags) throw new Error('no such program');
+        ran.push(argv);
+        return {
+          communicate_utf8_async(_input, _cancel, done) {
+            reads.started += 1;
+            const finish = () => done(this, {});
+            if (globalThis.HOLD_READS) held.push(finish); else finish();
+          },
+          communicate_utf8_finish: () => [true, globalThis.FEED_TEXT, ''],
+        };
+      }},
       File: {new_for_path: () => ({
-        monitor_file: () => ({connect() {}, cancel() {}}),
-        load_contents_async: (_cancel, done) => done({load_contents_finish: () => [true, new TextEncoder().encode(globalThis.FEED_TEXT)]}, {}),
+        monitor_file: () => ({connect(_name, handler) { monitor.handlers.push(handler); }, cancel() {}}),
       })},
     }`,
   'gi://St': `
