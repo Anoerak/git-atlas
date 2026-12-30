@@ -10,6 +10,7 @@ struct SidebarRefs: View {
   @AppStorage("navRemotes", store: AppDefaults.store) private var remotesOpen = true
   @AppStorage("navTags", store: AppDefaults.store) private var tagsOpen = false
   @AppStorage("navStashes", store: AppDefaults.store) private var stashesOpen = true
+  @AppStorage("navHideMerged", store: AppDefaults.store) private var hideMerged = false
 
   var body: some View {
     if !repo.pins.isEmpty {
@@ -18,12 +19,17 @@ struct SidebarRefs: View {
       }
     }
     if let refs = repo.refs {
+      // The checked out branch is never marked as merged, so it is never left out.
+      let merged = refs.branches.filter(\.merged).count
+      let listed = refs.branches.filter { !(hideMerged && $0.merged) }.sorted { $0.current && !$1.current }
       Section(isExpanded: $branchesOpen) {
-        ForEach(refs.branches.sorted { $0.current && !$1.current }, id: \.fullName) { RefRow(repo: repo, record: $0, nested: false) }
+        ForEach(listed, id: \.fullName) { RefRow(repo: repo, record: $0, nested: false) }
       } header: {
         HStack {
           Text("Branches")
+          if listed.count < refs.branches.count { Text("\(listed.count) of \(refs.branches.count)").foregroundStyle(Theme.faint) }
           Spacer()
+          if merged > 0 { mergedSwitch(merged, base: refs.mergedBase ?? "main") }
           Button { Task { await repo.createBranch(from: "HEAD") } } label: { Image(systemName: "plus") }.accessibilityLabel("New branch")
             .buttonStyle(.borderless).help("New branch from HEAD").accessibilityLabel("New branch from HEAD")
             .padding(.trailing, 18)
@@ -52,6 +58,14 @@ struct SidebarRefs: View {
         }
       }
     }
+  }
+
+  // Leaves the merged branches out of this list; the graph keeps them.
+  private func mergedSwitch(_ count: Int, base: String) -> some View {
+    let what = "\(count) \(count == 1 ? "branch" : "branches") merged into \(base)"
+    let help = hideMerged ? "Show the \(what)" : "Hide the \(what)"
+    return Button { hideMerged.toggle() } label: { Image(systemName: hideMerged ? "eye.slash" : "eye") }
+      .buttonStyle(.borderless).help(help).accessibilityLabel(help)
   }
 }
 

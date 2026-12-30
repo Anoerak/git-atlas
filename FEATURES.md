@@ -65,7 +65,7 @@ without running them.
 | Undo the last action; Reflog | ☑ | ☑ | ☑ | |
 | Branch health | ☑ | ☑ | ☑ | |
 | Lost and Found: commits no ref reaches any more, kept as a branch | ☐ | ☐ | ☑ | Linux only so far; it also reads every object to find what the reflogs forgot |
-| Hide the branches merged into the main branch in the left panel | ☐ | ☐ | ☑ | macOS labels the branches merged into the checked out one and cannot hide them |
+| Hide the branches merged into the main branch in the left panel | ☐ | ☑ | ☑ | macOS and Linux: an eye on the Branches heading, remembered; their "merged" label is measured against the main branch, VS Code's against the branch checked out |
 | Fetch, Pull, Push | ☑ | ☑ | ☑ | |
 | Force push with lease after a rewrite, as a setting | ☑ | ☑ | ☑ | |
 | Several repositories in one window | ☑ | ☑ | ☑ | |
