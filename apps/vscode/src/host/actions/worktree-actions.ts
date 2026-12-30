@@ -1,3 +1,5 @@
+import { lstat } from 'node:fs/promises'
+import { join } from 'node:path'
 import type { ActionResult, DiscardTarget } from '../../core/protocol/actions.ts'
 import { confirm } from '../ui/prompts.ts'
 import { readOperation } from '../git/read-operation.ts'
@@ -23,6 +25,18 @@ export async function unstageAll(ctx: ActionContext): Promise<ActionResult> {
   return DONE
 }
 
+// What bringing a file back would delete: a folder at its name, or a file where one of its folders was.
+async function inTheWay(root: string, path: string): Promise<{ path: string; kind: 'file' | 'folder' } | null> {
+  const parts = path.split('/')
+  for (let depth = 1; depth <= parts.length; depth++) {
+    const at = parts.slice(0, depth).join('/')
+    const found = await lstat(join(root, at)).catch(() => null)
+    if (!found) return null
+    if (found.isDirectory() !== (depth < parts.length)) return { path: at, kind: found.isDirectory() ? 'folder' : 'file' }
+  }
+  return null
+}
+
 // Puts the tracked files back as the index has them and deletes the new ones: the untracked and those added with `git add -N`.
 export async function discard(ctx: ActionContext, files: DiscardTarget[]): Promise<ActionResult> {
   const untracked = files.filter((file) => file.untracked).map((file) => file.path)
@@ -32,6 +46,11 @@ export async function discard(ctx: ActionContext, files: DiscardTarget[]): Promi
   const subject = files.length === 1 ? files[0]!.path : `${files.length} files`
   const deleted = added.length > 0 ? 'New files are deleted. ' : untracked.length > 0 ? 'Untracked files are deleted. ' : ''
   if (!(await confirm(`Discard changes to ${subject}?`, 'Discard', `${deleted}This cannot be undone.`))) return CANCELLED
+  // `git checkout` would delete what stands in the way of an old name, so all of it is checked before anything is touched.
+  for (const { oldPath } of files) {
+    const blocker = oldPath ? await inTheWay(ctx.repo.git.cwd, oldPath) : null
+    if (blocker) return failed(`Nothing was discarded: restoring ${oldPath} would delete the ${blocker.kind} now at ${blocker.path}. Move it first.`)
+  }
   // The old names come back first, so that a new file is never deleted when they cannot.
   if (restored.length > 0) await runOnPaths(ctx, ['checkout'], restored)
   // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.
