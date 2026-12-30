@@ -2,7 +2,7 @@
 // approved artboards show the same history. Trees are written with plumbing: each commit's diff against its
 // first parent has the listed files and line counts, whatever the merge would really produce.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { COMMITS, PEOPLE, WIP, fileObj } from '../../design/mockup/data.mjs'
 
@@ -102,5 +102,5 @@ export function seedMockupRepo(dir) {
 
 function appendFile(dir, path, extra) {
   const full = join(dir, path)
-  writeFileSync(full, execFileSync('cat', [full], { encoding: 'utf8' }) + extra.join('\n') + '\n')
+  writeFileSync(full, readFileSync(full, { encoding: 'utf8' }) + extra.join('\n') + '\n')
 }
