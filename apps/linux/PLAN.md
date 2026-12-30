@@ -356,7 +356,8 @@ L6 (packaging).
    switch and "Card delay", 100 to 2000 ms, 500 by default); tags have none, as on macOS. The reading is in the core (`hover_cards.rs`
    and `hover_card_text.rs`, 8 unit tests and 3 on real repositories). **Dragging a branch label onto a commit** was built the same
    day and removed on his word ("not working and not required, remove any code about it"): nothing of it is left, and "Move Branch
-   Here" in the menu of a commit stays the way to move a branch.
+   Here" in the menu of a commit stays the way to move a branch. On 2026-12-30 this became the decision for the whole project: the drag
+   is dropped on Linux for good, the macOS app is to lose it too, and only the VS Code extension keeps it (`FEATURES.md` has the row).
 10. **Discard changes** (built on 2026-12-24 for a file and for the Changes group, see the section named above; for a folder on
     2026-12-25), stage buttons on folders (2026-12-25), and the **assistant**: the Write button of the commit box and of the new pull
     request form, with "Ask before sending", the provider (Claude, OpenAI, Gemini or Copilot through their own command line tools, or
