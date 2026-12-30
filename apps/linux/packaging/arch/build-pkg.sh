@@ -29,9 +29,8 @@ if [[ ${1:-} != --container ]] && command -v makepkg > /dev/null; then
   exit 0
 fi
 
-engine=$(command -v podman || command -v docker) || { echo "no makepkg, and neither podman nor docker is installed" >&2; exit 1; }
-relabel=""
-if [[ $engine == *podman ]]; then relabel=":Z"; fi
+source "$here/packaging/container-engine.sh"
+find_container_engine || { echo "no makepkg, and neither podman nor docker is installed, and there is no host podman to reach through distrobox" >&2; exit 1; }
 
 echo "Building git-atlas $version for Arch in a container."
 bash "$here/packaging/fedora/make-source.sh" source "$out"
@@ -53,7 +52,7 @@ cp /tmp/pkgdest/*.pkg.tar.zst /out/
 EOF
 )
 
-"$engine" run --rm -e VERSION="$version" -e BUILD_NUMBER="$build" -v "$out:/out$relabel" docker.io/library/archlinux:latest bash -euc "$script"
+"${ENGINE[@]}" run --rm -e VERSION="$version" -e BUILD_NUMBER="$build" -v "$(host_path "$out"):/out$RELABEL" docker.io/library/archlinux:latest bash -euc "$script"
 
 echo "Done:"
 ls -1 "$out"/*.pkg.tar.zst
