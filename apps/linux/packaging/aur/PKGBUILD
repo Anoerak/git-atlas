@@ -1,7 +1,6 @@
 # Maintainer: Anoerak
 # The recipe for the AUR: it builds the tagged release from source, so it works on x86_64 and aarch64 alike. ../arch/PKGBUILD builds the
-# checkout it sits in, for CI and for makepkg by hand; check.sh compares the two. To publish a stable version: set pkgver, run
-# updpkgsums, then makepkg --printsrcinfo > .SRCINFO (packaging/README.md has the steps).
+# checkout it sits in, for CI and for makepkg by hand; check.sh compares the two.
 pkgname=git-atlas
 pkgver=0.1.0
 pkgrel=1

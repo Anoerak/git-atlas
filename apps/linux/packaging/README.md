@@ -30,22 +30,10 @@ container elsewhere), `make linux-rpm` builds the RPM into `packaging/fedora/out
 makes of the release tag (`linux-v<version>`) and builds that. No binary is hosted for it, and it works on x86_64 and aarch64 alike, which
 is the way onto an Arch Linux ARM machine such as an Omarchy Mac. It stands alone because the AUR wants a recipe that does; `aur/check.sh`
 fails when its package lists or its version drift from `arch/PKGBUILD` and `Cargo.toml`, and the job "Workflows and scripts" runs it.
-Stable versions only: a `pkgver` cannot hold the `-rc.1` of a pre-release, and the tag has to exist, so publish after the release. The
+Stable versions only: a `pkgver` cannot hold the `-rc.1` of a pre-release, and the tag has to exist before the recipe can build it. The
 tag `linux-v0.1.0` is from 2026-12-24, before `tools/install-files.sh` and the recipes existed, so this recipe cannot build it; the first
-release it can build is the next one. To publish, with an account on <https://aur.archlinux.org> that has your SSH key (the first clone
-of a new package is empty):
-
-```bash
-git clone ssh://aur@aur.archlinux.org/git-atlas.git aur-git-atlas
-cd aur-git-atlas
-cp <checkout>/apps/linux/packaging/aur/PKGBUILD .
-updpkgsums                       # writes the checksum of the tag's archive in place of SKIP
-makepkg -si                      # try it first
-makepkg --printsrcinfo > .SRCINFO
-git add PKGBUILD .SRCINFO && git commit -m "<version>" && git push
-```
-
-Then, on Omarchy: `omarchy pkg aur add git-atlas`, and `git-atlas-install-widget` for the bar widget. A program built this way has no build
+release it can build is the next one. The recipe keeps `SKIP` in place of the checksum of the tag's archive, which is written in when the
+package is sent to the AUR. Once it is there, on Omarchy: `omarchy pkg aur add git-atlas`, and `git-atlas-install-widget` for the bar widget. A program built this way has no build
 number, so the update check tells it only of a newer version, never of a newer build of the same one. Nothing has been published to the
 AUR yet.
 
