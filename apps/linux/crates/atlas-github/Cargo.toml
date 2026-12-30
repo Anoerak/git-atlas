@@ -1,0 +1,15 @@
+[package]
+name = "atlas-github"
+version.workspace = true
+description = "The GitHub client of Git Atlas for Linux: pull requests, the inbox, sign-in, updates and bug reports, with no interface code."
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+atlas-core = { path = "../atlas-core" }
+serde_json = "1"
+html5ever = "0.40"

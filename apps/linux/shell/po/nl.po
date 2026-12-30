@@ -1,0 +1,464 @@
+# Git Atlas, the shell widgets in nl.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Options"
+msgstr "Opties"
+
+msgid "Show the next repository (r)"
+msgstr "Volgende repository tonen (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "{count} repositories · r wisselt"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas draait niet"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Start Git Atlas om hier de repositories te zien"
+
+msgid "Start Git Atlas"
+msgstr "Git Atlas starten"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Er is geen repository geopend in Git Atlas"
+
+msgid "Nothing changed"
+msgstr "Niets gewijzigd"
+
+msgid "Stage all"
+msgstr "Alles stagen"
+
+msgid "Unstage all"
+msgstr "Alles unstagen"
+
+msgid "Stage"
+msgstr "Stagen"
+
+msgid "Unstage"
+msgstr "Unstagen"
+
+msgid "Commit message"
+msgstr "Commitbericht"
+
+msgid "Keep the message, or write a new one"
+msgstr "Houd het bericht, of schrijf een nieuw bericht"
+
+msgid "Amend"
+msgstr "Amend"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Amend {hash}"
+msgstr "Amend {hash}"
+
+msgid "No commits yet"
+msgstr "Nog geen commits"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ bewegen · Return openen in Git Atlas · . menu · h l tabs · r repository · Esc sluiten"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ bewegen · Space stagen · a alles · c committen · Return openen · . menu · h l tabs · Esc sluiten"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ bewegen · Return openen · . menu · h l tabs · Esc sluiten"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ bewegen · Return openen · d klaar · m dempen · . menu · h l tabs · Esc sluiten"
+
+msgid "Esc close"
+msgstr "Esc sluiten"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ bewegen · Return kiezen · Esc of . sluit het menu"
+
+msgid "Nothing unread"
+msgstr "Niets ongelezen"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Log in bij GitHub in Git Atlas"
+
+msgid "Done"
+msgstr "Klaar"
+
+msgid "Mark this thread as done (d)"
+msgstr "Markeer deze thread als klaar (d)"
+
+msgid "Mute"
+msgstr "Dempen"
+
+msgid "Mute this thread (m)"
+msgstr "Demp deze thread (m)"
+
+msgid "Conflicted"
+msgstr "In conflict"
+
+msgid "Staged"
+msgstr "Gestaged"
+
+msgid "Changed"
+msgstr "Gewijzigd"
+
+msgid "Untracked"
+msgstr "Niet gevolgd"
+
+msgid "Nothing needs you"
+msgstr "Niets heeft je nodig"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "{count} review gevraagd"
+msgstr[1] "{count} reviews gevraagd"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "{count} pull request faalt"
+msgstr[1] "{count} pull requests falen"
+
+msgid "{count} with changes requested"
+msgstr "{count} met gevraagde wijzigingen"
+
+msgid "{count} unread"
+msgstr "{count} ongelezen"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "{count} ding heeft je nodig"
+msgstr[1] "{count} dingen hebben je nodig"
+
+msgid "just now"
+msgstr "zojuist"
+
+msgid "{count} min ago"
+msgstr "{count} min geleden"
+
+msgid "{count} h ago"
+msgstr "{count} u geleden"
+
+msgid "{count} d ago"
+msgstr "{count} d geleden"
+
+msgid "All checks passed"
+msgstr "Alle checks geslaagd"
+
+msgid "Some checks failed"
+msgstr "Sommige checks zijn mislukt"
+
+msgid "Checks are running"
+msgstr "Checks lopen"
+
+msgid "No checks on this pull request"
+msgstr "Geen checks op deze pull request"
+
+msgid "Approved"
+msgstr "Goedgekeurd"
+
+msgid "Changes requested"
+msgstr "Wijzigingen gevraagd"
+
+msgid "Review required"
+msgstr "Review vereist"
+
+msgid "You were asked to review it"
+msgstr "Je bent gevraagd om te reviewen"
+
+msgid "You were mentioned"
+msgstr "Je werd genoemd"
+
+msgid "Your team was mentioned"
+msgstr "Je team werd genoemd"
+
+msgid "A check run finished"
+msgstr "Een check-run is klaar"
+
+msgid "It was assigned to you"
+msgstr "Hij is aan je toegewezen"
+
+msgid "Someone commented"
+msgstr "Iemand heeft gereageerd"
+
+msgid "You opened it"
+msgstr "Jij hebt het geopend"
+
+msgid "Its state changed"
+msgstr "De status is veranderd"
+
+msgid "You are watching it"
+msgstr "Je volgt hem"
+
+msgid "You subscribed to it"
+msgstr "Je bent erop geabonneerd"
+
+msgid "You were invited"
+msgstr "Je bent uitgenodigd"
+
+msgid "A security alert"
+msgstr "Een beveiligingsmelding"
+
+msgid "You were credited in a security advisory"
+msgstr "Je wordt genoemd in een beveiligingsadvies"
+
+msgid "Discussion"
+msgstr "Discussie"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Pull request"
+msgstr "Pull request"
+
+msgid "Release"
+msgstr "Release"
+
+msgid "Check suite"
+msgstr "Check-suite"
+
+msgid "Updated {when}"
+msgstr "Bijgewerkt {when}"
+
+msgid "updated {when}"
+msgstr "bijgewerkt {when}"
+
+msgid "Pull request #{number}"
+msgstr "Pull request #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "Pull request #{number} in {repo}"
+
+msgid "By {author}"
+msgstr "Door {author}"
+
+msgid "Opened by {author}"
+msgstr "Geopend door {author}"
+
+msgid "Repository {repo}"
+msgstr "Repository {repo}"
+
+msgid "Read"
+msgstr "Gelezen"
+
+msgid "Unread"
+msgstr "Ongelezen"
+
+msgid "{kind} in {repo}"
+msgstr "{kind} in {repo}"
+
+msgid "A fetch or a pull is running"
+msgstr "Een fetch of pull loopt"
+
+msgid "A push is running"
+msgstr "Een push loopt"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git is halverwege gestopt en wacht tot je het afrondt"
+
+msgid "A pull request was merged"
+msgstr "Een pull request is gemerged"
+
+msgid "Checks on one of your pull requests"
+msgstr "Checks op een van je pull requests"
+
+msgid "Someone asked you to review a pull request"
+msgstr "Iemand vroeg je een pull request te reviewen"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "{count} bestand in conflict"
+msgstr[1] "{count} bestanden in conflict"
+
+msgid "In {repo}"
+msgstr "In {repo}"
+
+msgid "{done} of {total} checks finished"
+msgstr "{done} van {total} checks klaar"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "{done} van {total} checks klaar, {failed} mislukt"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} min {seconds} s"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} u {minutes} min"
+
+msgid "{count} of {total} checks passed"
+msgstr "{count} van {total} checks geslaagd"
+
+msgid "by {author}"
+msgstr "door {author}"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "Stap {step} van {total}, op {onto}."
+
+msgid "Step {step} of {total}."
+msgstr "Stap {step} van {total}."
+
+msgid "No file is in conflict."
+msgstr "Geen bestand in conflict."
+
+msgid "{count} or more files in conflict."
+msgstr "{count} of meer bestanden in conflict."
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "{count} bestand in conflict."
+msgstr[1] "{count} bestanden in conflict."
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "Los ze op in je editor en stage ze daarna."
+
+msgid "A {kind} is in progress"
+msgstr "Er loopt een {kind}"
+
+msgid "Changes"
+msgstr "Wijzigingen"
+
+msgid "Graph"
+msgstr "Grafiek"
+
+msgid "Inbox"
+msgstr "Inbox"
+
+msgid "Pulls"
+msgstr "Pulls"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "Log in bij GitHub in Git Atlas om pull requests te zien"
+
+msgid "{count} of yours failing"
+msgstr "{count} van de jouwe mislukken"
+
+msgid "{count} waiting for your review"
+msgstr "{count} wachten op je review"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "Log in bij GitHub in Git Atlas om meldingen te zien"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "{count} reviewverzoek"
+msgstr[1] "{count} reviewverzoeken"
+
+msgid "no commits yet"
+msgstr "nog geen commits"
+
+msgid "detached HEAD"
+msgstr "losgekoppelde HEAD"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} wijziging"
+msgstr[1] "{count} wijzigingen"
+
+msgid "{count} staged"
+msgstr "{count} gestaged"
+
+msgid "{count} ahead"
+msgstr "{count} voor"
+
+msgid "{count} behind"
+msgstr "{count} achter"
+
+msgid "fetched {when}"
+msgstr "opgehaald {when}"
+
+msgid "No repository is open."
+msgstr "Er is geen repository geopend."
+
+msgid "Enter a commit message."
+msgstr "Voer een commitbericht in."
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "Er is niets gestaged. Stage eerst wat wijzigingen."
+
+msgid "The message is too long."
+msgstr "Het bericht is te lang."
+
+msgid "Open on GitHub"
+msgstr "Openen op GitHub"
+
+msgid "Show in Git Atlas"
+msgstr "Tonen in Git Atlas"
+
+msgid "Copy Link"
+msgstr "Link kopiëren"
+
+msgid "Copy Reference"
+msgstr "Referentie kopiëren"
+
+msgid "Show in Graph"
+msgstr "Tonen in de graph"
+
+msgid "Copy Commit Hash"
+msgstr "Commit-hash kopiëren"
+
+msgid "Copy Subject"
+msgstr "Onderwerp kopiëren"
+
+msgid "Copy Path"
+msgstr "Pad kopiëren"
+
+msgid "Stopped at"
+msgstr "Gestopt bij"
+
+msgid "and {count} more"
+msgstr "en {count} meer"
+
+msgid "Continue"
+msgstr "Doorgaan"
+
+msgid "Continue the {kind}"
+msgstr "De {kind} voortzetten"
+
+msgid "Resolve the files in conflict first"
+msgstr "Los eerst de bestanden in conflict op"
+
+msgid "Abort {kind}"
+msgstr "{kind} afbreken"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "De {kind} afbreken. Git Atlas vraagt eerst."
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Open Repository…"
+msgstr "Repository openen…"
+
+msgid "Open Git Atlas"
+msgstr "Git Atlas openen"
+
+msgid "Quit Git Atlas"
+msgstr "Git Atlas afsluiten"
+
+msgid "My pull requests"
+msgstr "Mijn pull requests"
+
+msgid "Waiting for my review"
+msgstr "Wachten op mijn review"
+
+msgid "No pull requests need you"
+msgstr "Geen pull requests hebben je nodig"
+
+msgid "Next repository"
+msgstr "Volgende repository"
+
+msgid "Amend: on"
+msgstr "Amend: aan"

@@ -1,0 +1,6 @@
+:root {
+  /* The accent mixed 40% towards white, for text on a dark ground. */
+  --accent-color: #b980ee;
+  --atlas-merged-color: #b980ee;
+}
+headerbar { background-image: linear-gradient(90deg, alpha(#0047ab, 0.32), alpha(#8a2be2, 0.32)); }

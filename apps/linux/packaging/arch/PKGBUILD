@@ -1,0 +1,40 @@
+# Builds Git Atlas from the checkout this file sits in (apps/linux/packaging/arch), not from a download: the repository is private and
+# there is no release archive yet. Run makepkg in this folder; makepkg -si installs the result.
+pkgname=git-atlas
+pkgver=0.1.0
+# BUILD_NUMBER, set by build-pkg.sh, makes 1.<number>: a later build is newer than an earlier one.
+pkgrel=1${BUILD_NUMBER:+.$BUILD_NUMBER}
+pkgdesc='Git client with a commit graph, pull requests and an inbox'
+arch=(x86_64 aarch64)
+url='https://github.com/Anoerak/git-atlas'
+license=(MIT)
+depends=(git glib2 gtk4 libadwaita libsoup3 libsecret)
+makedepends=(cargo gettext python)
+optdepends=('gnome-keyring: keeps the GitHub token in the Secret Service'
+            'kwallet: keeps the GitHub token in the Secret Service')
+options=(!lto !debug)
+
+_app="$startdir/../.."
+
+prepare() {
+  cd "$_app"
+  # The version of the package is the version of the program.
+  local built
+  built=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+  [ "$built" = "$pkgver" ] || { echo "pkgver is $pkgver but Cargo.toml says $built" >&2; return 1; }
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$_app"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  # The program tells its own build number to the update check.
+  GIT_ATLAS_BUILD="$BUILD_NUMBER" cargo build --release --frozen -p atlas-gtk
+}
+
+package() {
+  cd "$_app"
+  CARGO_TARGET_DIR="$srcdir/target" bash tools/install-files.sh "$pkgdir" /usr
+  install -Dm644 "$startdir/../../../../LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

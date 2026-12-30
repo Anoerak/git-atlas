@@ -2,7 +2,8 @@ name: Release
 
 # Every push to main updates a draft with release notes for each app. When the push also changed an app's version or
 # its apps/<app>/release-channel (stable, rc or beta), the release is published, which creates the tag. A push that
-# touches an app also replaces its rolling "<app>-edge" pre-release. A release can also be cut by hand.
+# touches an app also replaces its rolling "<app>-edge" pre-release. A release can also be cut by hand. The extension's .vsix and
+# the Linux app's RPM (Fedora 45) and Arch package are built for the edge release and for a published one, and attached to it.
 on:
   push:
     branches: [main]
@@ -26,7 +27,8 @@ jobs:
     name: Release (${{ matrix.app }})
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The Linux packages are built in containers, from a cold cache.
+    timeout-minutes: ${{ matrix.app == 'linux' && 45 || 15 }}
     permissions:
       contents: write
       pull-requests: read
@@ -96,6 +98,26 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: gh release upload "$TAG" apps/vscode/*.vsix --clobber
 
+      - name: Build the Linux packages
+        if: matrix.app == 'linux' && (steps.version.outputs.publish == 'true' || steps.edge.outputs.changed == 'true')
+        working-directory: apps/linux
+        env:
+          # The commit count, so that every build is newer than the one before it for dnf and pacman.
+          BUILD_NUMBER: auto
+        run: |
+          bash packaging/fedora/build-rpm.sh 45
+          bash packaging/arch/build-pkg.sh
+      - name: Attach the Linux packages
+        if: matrix.app == 'linux' && steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          list=$(bash apps/linux/packaging/list-packages.sh)
+          mapfile -t files <<< "$list"
+          gh release upload "$TAG" "${files[@]}" --clobber
+
       - name: Replace the edge pre-release
         if: steps.edge.outputs.changed == 'true'
         env:
@@ -106,6 +128,10 @@ jobs:
           shopt -s nullglob
           files=()
           if [[ $APP == vscode ]]; then files=(apps/vscode/*.vsix); fi
+          if [[ $APP == linux ]]; then
+            list=$(bash apps/linux/packaging/list-packages.sh)
+            mapfile -t files <<< "$list"
+          fi
           if gh release view "$APP-edge" > /dev/null 2>&1; then gh release delete "$APP-edge" --cleanup-tag --yes; fi
           gh release create "$APP-edge" "${files[@]}" --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "$APP edge" --notes "Latest main, untested. Built from $GITHUB_SHA."

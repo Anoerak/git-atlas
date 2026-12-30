@@ -1,0 +1,5233 @@
+# Texts of Git Atlas for Linux in Japanese.
+# Machine translated: it needs a read by a native speaker before it is relied on.
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: crates/atlas-core/src/assist_tools.rs crates/atlas-core/src/reflog.rs
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Other"
+msgstr "その他"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "The command"
+msgstr "コマンド"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "run `copilot login` in a terminal"
+msgstr "ターミナルで `copilot login` を実行する"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "run `claude auth login` in a terminal"
+msgstr "ターミナルで `claude auth login` を実行する"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "run `codex login` in a terminal"
+msgstr "ターミナルで `codex login` を実行する"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "run `gemini` once in a terminal and sign in"
+msgstr "ターミナルで `gemini` を一度実行してサインインする"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "check the command in Settings"
+msgstr "設定でコマンドを確認する"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "Every tool of Copilot is off, and it has no servers or instructions of its own. It may keep its own history of a run on this computer."
+msgstr "Copilot のツールはすべてオフで、独自のサーバーや指示もありません。実行の履歴をこのコンピューターに残すことがあります。"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "Every tool of Claude Code is off, and it has no servers, skills or saved session."
+msgstr "Claude Code のツールはすべてオフで、サーバー、スキル、保存されたセッションもありません。"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "Codex runs in its read-only sandbox, which cannot write, and keeps no session. It has no switch to turn its tools off."
+msgstr "Codex は書き込みのできない読み取り専用のサンドボックスで動き、セッションを残しません。ツールをオフにする切り替えはありません。"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "Gemini CLI has no switch to turn its tools off, and a run has no way to approve one. It may keep its own history of a run on this computer. Use Other with your own command if that matters."
+msgstr "Gemini CLI にはツールをオフにする切り替えがなく、実行中にツールを承認することもできません。実行の履歴をこのコンピューターに残すことがあります。それが気になる場合は「その他」で自分のコマンドを使ってください。"
+
+#: crates/atlas-core/src/assist_tools.rs
+msgid "It runs in an empty folder, so no file of a repository is in reach."
+msgstr "空のフォルダーで動くため、リポジトリのファイルには手が届きません。"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "January"
+msgstr "1月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "February"
+msgstr "2月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "March"
+msgstr "3月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "April"
+msgstr "4月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "May"
+msgstr "5月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "June"
+msgstr "6月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "July"
+msgstr "7月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "August"
+msgstr "8月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "September"
+msgstr "9月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "October"
+msgstr "10月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "November"
+msgstr "11月"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "December"
+msgstr "12月"
+
+#: crates/atlas-core/src/buckets.rs
+#: crates/atlas-github/src/notification_view.rs
+msgid "Today"
+msgstr "今日"
+
+#: crates/atlas-core/src/buckets.rs
+#: crates/atlas-github/src/notification_view.rs
+msgid "Yesterday"
+msgstr "昨日"
+
+#: crates/atlas-core/src/buckets.rs
+msgid "Last 7 days"
+msgstr "過去7日間"
+
+#: crates/atlas-core/src/buckets.rs
+#, rust-format
+msgid "Earlier in {month}"
+msgstr "{month}の前半"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "Tips"
+msgstr "先端"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "Since split"
+msgstr "分岐以降"
+
+#: crates/atlas-core/src/compare_model.rs crates/atlas-gtk/src/diff/header.rs
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Working tree"
+msgstr "作業ツリー"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "The files that differ between the two refs as they are now."
+msgstr "2つの参照の、現在の状態で異なるファイルです。"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "What the branch changed since it split from the base (git diff base...branch)."
+msgstr "ブランチがベースから分岐してから変更した内容です（git diff ベース...ブランチ）。"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "The base against your working tree, with your uncommitted changes."
+msgstr "ベースと作業ツリーの比較です。未コミットの変更を含みます。"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "Cannot be merged"
+msgstr "マージできません"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "Checked with git merge-tree, nothing was changed."
+msgstr "git merge-tree で確認しました。何も変更していません。"
+
+#: crates/atlas-core/src/compare_model.rs
+#, rust-format
+msgid "Would conflict in {count} file"
+msgid_plural "Would conflict in {count} files"
+msgstr[0] "{count} 個のファイルで競合します"
+
+#: crates/atlas-core/src/compare_model.rs
+#, rust-format
+msgid "Merging {target} into {base} would stop on conflicts."
+msgstr "{target} を {base} にマージすると、競合で止まります。"
+
+#: crates/atlas-core/src/compare_model.rs
+#, rust-format
+msgid "{commits}, {files}"
+msgstr "{commits}、{files}"
+
+#: crates/atlas-core/src/compare_model.rs
+#: crates/atlas-core/src/hover_card_text.rs
+#: crates/atlas-gtk/src/compare/rows.rs crates/atlas-gtk/src/graph/row_view.rs
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+#, rust-format
+msgid "{count} commit"
+msgid_plural "{count} commits"
+msgstr[0] "{count} コミット"
+
+#: crates/atlas-core/src/compare_model.rs
+#: crates/atlas-gtk/src/commit_box/notes.rs
+#: crates/atlas-gtk/src/compare/rows.rs
+#, rust-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} 個のファイル"
+
+#: crates/atlas-core/src/compare_model.rs
+msgid "Merges cleanly"
+msgstr "競合なくマージできます"
+
+#: crates/atlas-core/src/compare_model.rs
+#, rust-format
+msgid "Merging {target} into {base} has no conflicts: {size}."
+msgstr "{target} を {base} にマージしても競合はありません：{size}。"
+
+#: crates/atlas-core/src/diff_model.rs
+msgid "Conflicts"
+msgstr "競合"
+
+#: crates/atlas-core/src/diff_model.rs crates/atlas-gtk/src/diff/header.rs
+msgid "Staged"
+msgstr "ステージ済み"
+
+#: crates/atlas-core/src/diff_model.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Changes"
+msgstr "変更"
+
+#: crates/atlas-core/src/diff_model.rs crates/atlas-gtk/src/diff/header.rs
+msgid "Untracked"
+msgstr "未追跡"
+
+#: crates/atlas-core/src/health_model.rs crates/atlas-gtk/src/shortcuts.rs
+msgid "All"
+msgstr "すべて"
+
+#: crates/atlas-core/src/health_model.rs
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Merged"
+msgstr "マージ済み"
+
+#: crates/atlas-core/src/health_model.rs
+msgid "Gone"
+msgstr "消失"
+
+#: crates/atlas-core/src/health_model.rs
+msgid "Stale"
+msgstr "古い"
+
+#: crates/atlas-core/src/health_model.rs
+msgid "Unmerged"
+msgstr "未マージ"
+
+#: crates/atlas-core/src/health_model.rs
+msgid "Every branch"
+msgstr "すべてのブランチ"
+
+#: crates/atlas-core/src/health_model.rs
+msgid "Every commit is already in the main branch"
+msgstr "すべてのコミットがすでにメインブランチにあります"
+
+#: crates/atlas-core/src/health_model.rs
+msgid "The remote branch it tracked was deleted, usually after a pull request was merged"
+msgstr "追跡していたリモートブランチは削除されました。通常はプルリクエストのマージ後です"
+
+#: crates/atlas-core/src/health_model.rs
+msgid "Has commits the main branch does not have"
+msgstr "メインブランチにないコミットがあります"
+
+#: crates/atlas-core/src/hover_card_text.rs
+msgid "Remote branch, as last fetched"
+msgstr "リモートブランチ（前回のフェッチ時点）"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "Local branch · tracks {name}"
+msgstr "ローカルブランチ · {name} を追跡"
+
+#: crates/atlas-core/src/hover_card_text.rs
+msgid "Local branch · not pushed"
+msgstr "ローカルブランチ · 未プッシュ"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "↑{ahead} ahead ↓{behind} behind {tail}"
+msgstr "{tail} より ↑{ahead} 先行 ↓{behind} 遅れ"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "{name} no longer exists on the remote"
+msgstr "{name} はリモートにもうありません"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "In step with {name}"
+msgstr "{name} と同じです"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "{count} stash"
+msgid_plural "{count} stashes"
+msgstr[0] "{count} 件のスタッシュ"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#: crates/atlas-gtk/src/graph/row_view.rs
+#, rust-format
+msgid "{count} staged"
+msgid_plural "{count} staged"
+msgstr[0] "{count} 件ステージ済み"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#: crates/atlas-gtk/src/graph/row_view.rs
+#, rust-format
+msgid "{count} changed"
+msgid_plural "{count} changed"
+msgstr[0] "{count} 件変更"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#: crates/atlas-gtk/src/graph/row_view.rs
+#, rust-format
+msgid "{count} untracked"
+msgid_plural "{count} untracked"
+msgstr[0] "{count} 件未追跡"
+
+#: crates/atlas-core/src/hover_card_text.rs
+msgid "Clean"
+msgstr "変更なし"
+
+#: crates/atlas-core/src/hover_card_text.rs
+msgid "No commits"
+msgstr "コミットなし"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "{count} commit after it left {base}"
+msgid_plural "{count} commits after it left {base}"
+msgstr[0] "{base} から分かれて {count} 件のコミット"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "Already merged into {base}"
+msgstr "{base} にマージ済み"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "Merges cleanly into {base}"
+msgstr "{base} に競合なくマージできます"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "{count} conflict in {first} and {more} more"
+msgid_plural "{count} conflicts in {first} and {more} more"
+msgstr[0] "{first} と他 {more} 個のファイルで {count} 件の競合"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "{count} conflict in {first}"
+msgid_plural "{count} conflicts in {first}"
+msgstr[0] "{first} で {count} 件の競合"
+
+#: crates/atlas-core/src/hover_card_text.rs crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "{count} branch"
+msgid_plural "{count} branches"
+msgstr[0] "{count} 個のブランチ"
+
+#: crates/atlas-core/src/hover_card_text.rs
+#, rust-format
+msgid "First in {tag}"
+msgstr "最初に含まれるタグ：{tag}"
+
+#: crates/atlas-core/src/hover_card_text.rs
+msgid "Not in any tag yet"
+msgstr "まだどのタグにもありません"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
+msgstr "ブランチはリベース開始前の状態に戻り、ここまでに解決した内容は破棄されます。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "The files go back to how they were before the merge, and what you resolved so far is thrown away."
+msgstr "ファイルはマージ前の状態に戻り、ここまでに解決した内容は破棄されます。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Nothing from the cherry-pick is kept, and what you resolved so far is thrown away."
+msgstr "チェリーピックの内容は何も残らず、ここまでに解決した内容は破棄されます。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
+msgstr "リバートの内容は何も残らず、ここまでに解決した内容は破棄されます。"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Checking out"
+msgstr "チェックアウト中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Creating the branch"
+msgstr "ブランチを作成中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Creating the tag"
+msgstr "タグを作成中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Deleting the branch"
+msgstr "ブランチを削除中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Deleting the tag"
+msgstr "タグを削除中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Renaming the branch"
+msgstr "ブランチの名前を変更中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Deleting the remote branch"
+msgstr "リモートブランチを削除中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Pushing the tag"
+msgstr "タグをプッシュ中"
+
+#: crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Merging"
+msgstr "マージ中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Rebasing"
+msgstr "リベース中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Moving the branch"
+msgstr "ブランチを移動中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Cherry-picking"
+msgstr "チェリーピック中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Reverting"
+msgstr "リバート中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Resetting"
+msgstr "リセット中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Applying the stash"
+msgstr "スタッシュを適用中"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Dropping the stash"
+msgstr "スタッシュを破棄中"
+
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Checkout"
+msgstr "チェックアウト"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Branch creation"
+msgstr "ブランチの作成"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Tag creation"
+msgstr "タグの作成"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Branch deletion"
+msgstr "ブランチの削除"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Tag deletion"
+msgstr "タグの削除"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Branch rename"
+msgstr "ブランチ名の変更"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Remote branch deletion"
+msgstr "リモートブランチの削除"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Tag push"
+msgstr "タグのプッシュ"
+
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Merge"
+msgstr "マージ"
+
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Rebase"
+msgstr "リベース"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Branch move"
+msgstr "ブランチの移動"
+
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
+#: crates/atlas-gtk/src/live/pick_dialog.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Cherry-pick"
+msgstr "チェリーピック"
+
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Revert"
+msgstr "リバート"
+
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
+msgid "Reset"
+msgstr "リセット"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Stash apply"
+msgstr "スタッシュを適用"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Stash pop"
+msgstr "スタッシュを適用して削除"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Stash drop"
+msgstr "スタッシュを破棄"
+
+#: crates/atlas-core/src/reflog.rs crates/atlas-github/src/notification.rs
+#: crates/atlas-gtk/src/commit_box/mod.rs
+#: crates/atlas-gtk/src/details/message.rs
+msgid "Commit"
+msgstr "コミット"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Amend"
+msgstr "修正"
+
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/remote_bar.rs
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Pull"
+msgstr "プル"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Message"
+msgstr "メッセージ"
+
+#: crates/atlas-core/src/search_model.rs crates/atlas-gtk/src/graph/table.rs
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+#: crates/atlas-gtk/src/pulls/filter_bar.rs crates/atlas-gtk/src/search/mod.rs
+msgid "Author"
+msgstr "作成者"
+
+#: crates/atlas-core/src/search_model.rs
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Hash"
+msgstr "ハッシュ"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Content"
+msgstr "内容"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "File"
+msgstr "ファイル"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Message finds commits whose subject or body contains this text."
+msgstr "メッセージは、件名または本文にこのテキストを含むコミットを探します。"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Author finds commits by author name or email."
+msgstr "作成者は、作成者の名前またはメールでコミットを探します。"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Hash finds commits by the start of their hash, four characters or more."
+msgstr "ハッシュは、ハッシュの先頭（4文字以上）でコミットを探します。"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Content finds commits that added or removed this text (git log -S)."
+msgstr "内容は、このテキストを追加または削除したコミットを探します（git log -S）。"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "File finds commits that touched a file whose path contains this text."
+msgstr "ファイルは、パスにこのテキストを含むファイルを変更したコミットを探します。"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Any time"
+msgstr "すべての期間"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Past week"
+msgstr "過去1週間"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Past month"
+msgstr "過去1か月"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Past 3 months"
+msgstr "過去3か月"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Past year"
+msgstr "過去1年"
+
+#: crates/atlas-core/src/search_model.rs
+#, rust-format
+msgid "{total} commit"
+msgid_plural "{total} commits"
+msgstr[0] "{total} 件のコミット"
+
+#: crates/atlas-core/src/search_model.rs
+msgid "Searching the whole history..."
+msgstr "履歴全体を検索しています..."
+
+#: crates/atlas-core/src/search_model.rs
+#, rust-format
+msgid "No commits match in the whole history of {total} commit."
+msgid_plural "No commits match in the whole history of {total} commits."
+msgstr[0] "{total} 件のコミットの履歴全体で一致するコミットはありません。"
+
+#: crates/atlas-core/src/search_model.rs
+#, rust-format
+msgid "The newest {count} matches"
+msgstr "最新の {count} 件の一致"
+
+#: crates/atlas-core/src/search_model.rs
+#, rust-format
+msgid "{shown} in the whole history of all branches, not only the {loaded} loaded in the graph."
+msgstr "グラフに読み込まれた {loaded} 件だけでなく、全ブランチの履歴全体で {shown}。"
+
+#: crates/atlas-core/src/search_model.rs
+#, rust-format
+msgid "{commits} or more in {scanned}. Press a result, or Return, to show its commit in the graph."
+msgstr "{scanned} 中 {commits} 以上。結果をクリックするか Return を押すと、そのコミットをグラフに表示します。"
+
+#: crates/atlas-core/src/search_model.rs
+#, rust-format
+msgid "{commits} in {scanned}. Press a result, or Return, to show its commit in the graph."
+msgstr "{scanned} 中 {commits}。結果をクリックするか Return を押すと、そのコミットをグラフに表示します。"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Rebase failed"
+msgstr "リベースに失敗しました"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Rebase waiting for an edit"
+msgstr "リベースは編集待ちです"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Rebase ready to continue"
+msgstr "リベースは続行できます"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Rebase stopped"
+msgstr "リベースが停止しました"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Merge ready to continue"
+msgstr "マージは続行できます"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Merge stopped"
+msgstr "マージが停止しました"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Cherry-pick ready to continue"
+msgstr "チェリーピックは続行できます"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Cherry-pick stopped"
+msgstr "チェリーピックが停止しました"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Revert ready to continue"
+msgstr "リバートは続行できます"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Revert stopped"
+msgstr "リバートが停止しました"
+
+#: crates/atlas-github/src/activity_build.rs
+#, rust-format
+msgid "{branch} onto {onto}"
+msgstr "{branch} を {onto} へ"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "detached HEAD"
+msgstr "HEAD が切り離されています"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Checks failing"
+msgstr "チェック失敗中"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Checks running"
+msgstr "チェック実行中"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Checks passed"
+msgstr "チェック成功"
+
+#: crates/atlas-github/src/activity_build.rs
+#, rust-format
+msgid "#{number} into {base}"
+msgstr "#{number} を {base} へ"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Review requested"
+msgstr "レビューの依頼"
+
+#: crates/atlas-github/src/activity_build.rs
+#, rust-format
+msgid "{author} asked for #{number}"
+msgstr "{author} が #{number} を依頼"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Pushing"
+msgstr "プッシュ中"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "Fetching"
+msgstr "フェッチ中"
+
+#: crates/atlas-github/src/activity_build.rs
+msgid "Pulling"
+msgstr "プル中"
+
+#: crates/atlas-github/src/activity_build.rs
+#, rust-format
+msgid "from {remote}"
+msgstr "{remote} から"
+
+#: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "to {remote}"
+msgstr "{remote} へ"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Merge stopped on a conflict"
+msgstr "競合のためマージが停止しました"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Rebase stopped on a conflict"
+msgstr "競合のためリベースが停止しました"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Cherry-pick stopped on a conflict"
+msgstr "競合のためチェリーピックが停止しました"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Revert stopped on a conflict"
+msgstr "競合のためリバートが停止しました"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "{branch} in {repo}"
+msgstr "{repo} の {branch}"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "in {repo}"
+msgstr "{repo} 内"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "{place}. {count} file in conflict at step {step} of {total}."
+msgid_plural "{place}. {count} files in conflict at step {step} of {total}."
+msgstr[0] "{place}。{total} ステップ中 {step} で {count} 個のファイルが競合しています。"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "{place}. {count} file in conflict."
+msgid_plural "{place}. {count} files in conflict."
+msgstr[0] "{place}。{count} 個のファイルが競合しています。"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Open in VS Code"
+msgstr "VS Code で開く"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Show in graph"
+msgstr "グラフで表示"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "{author} requested your review"
+msgstr "{author} があなたのレビューを依頼しました"
+
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+msgid "Open"
+msgstr "開く"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "{failed} of {total} failed."
+msgstr "{total} 件中 {failed} 件が失敗しました。"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "A check failed."
+msgstr "チェックが失敗しました。"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "Checks failed on #{number}"
+msgstr "#{number} のチェックが失敗しました"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Open checks"
+msgstr "チェックを開く"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "Checks passed on #{number}"
+msgstr "#{number} のチェックが成功しました"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "#{number} merged into {base}"
+msgstr "#{number} を {base} にマージしました"
+
+#: crates/atlas-github/src/notice_plan.rs
+#, rust-format
+msgid "Pushed {count} commit"
+msgid_plural "Pushed {count} commits"
+msgstr[0] "{count} 件のコミットをプッシュしました"
+
+#: crates/atlas-github/src/notice_plan.rs
+msgid "Push finished"
+msgstr "プッシュが完了しました"
+
+#: crates/atlas-github/src/notification.rs
+msgid "approval requested"
+msgstr "承認の依頼"
+
+#: crates/atlas-github/src/notification.rs
+msgid "assigned to you"
+msgstr "あなたに割り当て"
+
+#: crates/atlas-github/src/notification.rs
+msgid "you opened it"
+msgstr "あなたが作成"
+
+#: crates/atlas-github/src/notification.rs
+msgid "CI activity"
+msgstr "CI の動き"
+
+#: crates/atlas-github/src/notification.rs
+msgid "new comment"
+msgstr "新しいコメント"
+
+#: crates/atlas-github/src/notification.rs
+msgid "invitation"
+msgstr "招待"
+
+#: crates/atlas-github/src/notification.rs
+msgid "you subscribed"
+msgstr "サブスクライブ中"
+
+#: crates/atlas-github/src/notification.rs
+msgid "mentioned you"
+msgstr "あなたへのメンション"
+
+#: crates/atlas-github/src/notification.rs
+msgid "review requested"
+msgstr "レビューの依頼"
+
+#: crates/atlas-github/src/notification.rs
+msgid "security alert"
+msgstr "セキュリティアラート"
+
+#: crates/atlas-github/src/notification.rs
+msgid "state changed"
+msgstr "状態の変化"
+
+#: crates/atlas-github/src/notification.rs
+msgid "you are watching"
+msgstr "ウォッチ中"
+
+#: crates/atlas-github/src/notification.rs
+msgid "your team was mentioned"
+msgstr "チームへのメンション"
+
+#: crates/atlas-github/src/notification.rs
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Pull request"
+msgstr "プルリクエスト"
+
+#: crates/atlas-github/src/notification.rs
+msgid "Issue"
+msgstr "Issue"
+
+#: crates/atlas-github/src/notification.rs
+msgid "CI run"
+msgstr "CI の実行"
+
+#: crates/atlas-github/src/notification.rs
+msgid "Release"
+msgstr "リリース"
+
+#: crates/atlas-github/src/notification.rs
+msgid "Discussion"
+msgstr "ディスカッション"
+
+#: crates/atlas-github/src/notification.rs
+msgid "notification"
+msgstr "通知"
+
+#: crates/atlas-github/src/notification_view.rs
+msgid "This week"
+msgstr "今週"
+
+#: crates/atlas-github/src/notification_view.rs
+msgid "Older"
+msgstr "それ以前"
+
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Draft"
+msgstr "下書き"
+
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Waiting for review"
+msgstr "レビュー待ち"
+
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Changes requested"
+msgstr "変更の依頼あり"
+
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Approved"
+msgstr "承認済み"
+
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Waiting"
+msgstr "待機中"
+
+#: crates/atlas-github/src/scopes.rs
+msgid "Needs you"
+msgstr "対応が必要"
+
+#: crates/atlas-github/src/scopes.rs
+msgid "Mine"
+msgstr "自分の"
+
+#: crates/atlas-github/src/scopes.rs crates/atlas-gtk/src/pulls/look.rs
+msgid "Drafts"
+msgstr "下書き"
+
+#: crates/atlas-github/src/scopes.rs
+msgid "All open"
+msgstr "すべてのオープン"
+
+#: crates/atlas-gtk/src/age.rs
+msgctxt "age"
+msgid "just now"
+msgstr "たった今"
+
+#: crates/atlas-gtk/src/age.rs
+msgctxt "age"
+msgid "now"
+msgstr "今"
+
+#: crates/atlas-gtk/src/age.rs
+#, rust-format
+msgid "{count} min"
+msgstr "{count} 分"
+
+#: crates/atlas-gtk/src/age.rs
+#, rust-format
+msgid "{count} min ago"
+msgstr "{count} 分前"
+
+#: crates/atlas-gtk/src/age.rs
+#, rust-format
+msgid "{count} h"
+msgstr "{count} 時間"
+
+#: crates/atlas-gtk/src/age.rs
+#, rust-format
+msgid "{count} h ago"
+msgstr "{count} 時間前"
+
+#: crates/atlas-gtk/src/age.rs
+msgctxt "age"
+msgid "Yesterday"
+msgstr "昨日"
+
+#: crates/atlas-gtk/src/age.rs
+msgctxt "age"
+msgid "yesterday"
+msgstr "昨日"
+
+#: crates/atlas-gtk/src/age.rs
+msgctxt "date format"
+msgid "%-d %b"
+msgstr "%b%-d日"
+
+#: crates/atlas-gtk/src/age.rs
+msgctxt "date format"
+msgid "%-d %b %Y"
+msgstr "%Y年%b%-d日"
+
+#: crates/atlas-gtk/src/age.rs
+#, rust-format
+msgid "on {date}"
+msgstr "{date}"
+
+#: crates/atlas-gtk/src/age.rs
+msgctxt "date format"
+msgid "%a, %-d %b %Y, %H:%M"
+msgstr "%Y年%b%-d日(%a) %H:%M"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/writes.rs
+#: crates/atlas-gtk/src/live/open_pull.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#, rust-format
+msgid "Sign in to {service} first."
+msgstr "先に {service} にサインインしてください。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report stopped unexpectedly."
+msgstr "レポートの送信が予期せず止まりました。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+msgid "The title is empty."
+msgstr "タイトルが空です。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Write what happens first: the report holds only the system so far."
+msgstr "まず何が起きるかを書いてください。今のところレポートにはシステム情報しかありません。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#, rust-format
+msgid "Issue #{number} created"
+msgstr "Issue #{number} を作成しました"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Thank you for the report. It is on GitHub now."
+msgstr "レポートありがとうございます。GitHub に登録されました。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs crates/atlas-gtk/src/prompts.rs
+msgid "Close"
+msgstr "閉じる"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue"
+msgstr "Issue を作成"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Report a bug"
+msgstr "バグを報告"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#: crates/atlas-gtk/src/pulls/table.rs
+msgid "Title"
+msgstr "タイトル"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report, as it will be sent. Read it and take out anything private."
+msgstr "送信される内容そのままのレポートです。読み返して、プライベートな情報は削除してください。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Create Issue makes it with your account on github.com, in the Git Atlas repository."
+msgstr "「Issue を作成」は、github.com のアカウントで Git Atlas のリポジトリに作成します。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "To create the issue here, sign in with a github.com account. Otherwise open it on GitHub."
+msgstr "ここで Issue を作成するには、github.com のアカウントでサインインしてください。そうでなければ GitHub で開いてください。"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "Open on GitHub"
+msgstr "GitHub で開く"
+
+#: crates/atlas-gtk/src/bug_report/mod.rs
+msgid "The report is too long for an address, so it is copied: paste it into the page."
+msgstr "レポートが長すぎてアドレスに入らないため、コピーしました。ページに貼り付けてください。"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Stage"
+msgstr "ステージ"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Unstage"
+msgstr "ステージ解除"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "Copy Path"
+msgstr "パスをコピー"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+msgid "Discard Changes…"
+msgstr "変更を破棄…"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+msgid "Stage Folder"
+msgstr "フォルダをステージ"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+msgid "Unstage Folder"
+msgstr "フォルダのステージを解除"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+msgid "Collapse Folder"
+msgstr "フォルダを折りたたむ"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+msgid "Expand Folder"
+msgstr "フォルダを展開"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+msgid "Collapse All Folders"
+msgstr "すべてのフォルダを折りたたむ"
+
+#: crates/atlas-gtk/src/changes/file_menu.rs
+msgid "Expand All Folders"
+msgstr "すべてのフォルダを展開"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "No changes"
+msgstr "変更なし"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "The working tree matches the last commit."
+msgstr "作業ツリーは最後のコミットと同じです。"
+
+#: crates/atlas-gtk/src/changes/mod.rs crates/atlas-gtk/src/compare/header.rs
+#: crates/atlas-gtk/src/details/mod.rs
+#: crates/atlas-gtk/src/pull_detail/row_view.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Tree"
+msgstr "ツリー"
+
+#: crates/atlas-gtk/src/changes/mod.rs crates/atlas-gtk/src/compare/header.rs
+#: crates/atlas-gtk/src/details/mod.rs
+#: crates/atlas-gtk/src/pull_detail/row_view.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "List"
+msgstr "リスト"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "Collapse all"
+msgstr "すべて折りたたむ"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "Closes every folder, or opens them all when none is open"
+msgstr "すべてのフォルダを閉じます。1つも開いていないときはすべて開きます"
+
+#: crates/atlas-gtk/src/changes/mod.rs
+msgid "Expand all"
+msgstr "すべて展開"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Discard all"
+msgstr "すべて破棄"
+
+#: crates/atlas-gtk/src/changes/row.rs
+#, rust-format
+msgid "{path} from {old}"
+msgstr "{old} から {path}"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Discard changes"
+msgstr "変更を破棄"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Discard changes in this folder"
+msgstr "このフォルダの変更を破棄"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Unstage this folder"
+msgstr "このフォルダのステージを解除"
+
+#: crates/atlas-gtk/src/changes/row.rs
+msgid "Stage this folder"
+msgstr "このフォルダをステージ"
+
+#: crates/atlas-gtk/src/changes/staging.rs
+msgid "Stage all"
+msgstr "すべてステージ"
+
+#: crates/atlas-gtk/src/changes/staging.rs
+msgid "Unstage all"
+msgstr "すべてステージ解除"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "Message (Ctrl+Enter to commit)"
+msgstr "メッセージ（Ctrl+Enter でコミット）"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "Amend previous commit"
+msgstr "直前のコミットを修正"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Write"
+msgstr "作成"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "Writing the message"
+msgstr "メッセージを作成中"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+#, rust-format
+msgid "Committing to {branch}"
+msgstr "{branch} にコミット"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "a detached HEAD"
+msgstr "切り離された HEAD"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+#, rust-format
+msgid "Amend previous commit ({hash})"
+msgstr "直前のコミットを修正（{hash}）"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "Amend commit"
+msgstr "コミットを修正"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+#, rust-format
+msgid "Commit {staged} staged"
+msgstr "ステージ済みの {staged} をコミット"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "Commit (Ctrl+Enter)"
+msgstr "コミット（Ctrl+Enter）"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "Stage some changes first"
+msgstr "先に変更をステージしてください"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "Enter a commit message"
+msgstr "コミットメッセージを入力してください"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs
+msgid "The assistant is writing the message"
+msgstr "アシスタントがメッセージを作成中です"
+
+#: crates/atlas-gtk/src/commit_box/mod.rs crates/atlas-gtk/src/shortcuts.rs
+msgid "Write the commit message with the assistant"
+msgstr "アシスタントでコミットメッセージを書く"
+
+#: crates/atlas-gtk/src/commit_box/notes.rs
+#, rust-format
+msgid "A {kind} is in progress"
+msgstr "{kind} が進行中です"
+
+#: crates/atlas-gtk/src/commit_box/notes.rs
+msgid "No file is in conflict."
+msgstr "競合しているファイルはありません。"
+
+#: crates/atlas-gtk/src/commit_box/notes.rs
+#, rust-format
+msgid "{files} in conflict. Resolve them in your editor, then stage them."
+msgstr "{files} が競合しています。エディタで解決してから、ステージしてください。"
+
+#: crates/atlas-gtk/src/commit_box/notes.rs
+#, rust-format
+msgid "Step {step} of {total}, onto {onto}. {text}"
+msgstr "{total} ステップ中 {step}、{onto} へ。{text}"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "Continue"
+msgstr "続行"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "Resolve the files in conflict first"
+msgstr "先に競合しているファイルを解決してください"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
+#, rust-format
+msgid "Continue the {word}"
+msgstr "{word} を続行"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
+#, rust-format
+msgid "Abort the {word}. Asks first."
+msgstr "{word} を中止します。先に確認します。"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
+#, rust-format
+msgid "Abort {kind}"
+msgstr "{kind} を中止"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "Stopped at"
+msgstr "停止位置："
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "and {count} more"
+msgstr "ほか {count} 件"
+
+#: crates/atlas-gtk/src/compare/header.rs
+msgid "Choose a ref"
+msgstr "参照を選択"
+
+#: crates/atlas-gtk/src/compare/header.rs
+msgid "The base: what the other ref is compared with"
+msgstr "ベース：もう一方の参照と比べる対象"
+
+#: crates/atlas-gtk/src/compare/header.rs
+msgid "The ref that is compared with the base"
+msgstr "ベースと比べる参照"
+
+#: crates/atlas-gtk/src/compare/header.rs
+msgid "Swap the two refs"
+msgstr "2つの参照を入れ替える"
+
+#: crates/atlas-gtk/src/compare/header.rs
+msgid "Base"
+msgstr "ベース"
+
+#: crates/atlas-gtk/src/compare/header.rs crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Compare"
+msgstr "比較"
+
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "Choose two refs"
+msgstr "2つの参照を選択してください"
+
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "Pick a base and a branch, tag or commit to compare with it. Right-click a branch or a commit and choose Compare to start from there."
+msgstr "ベースと、それと比べるブランチ、タグ、コミットを選んでください。ブランチまたはコミットを右クリックして「比較」を選ぶと、そこから始められます。"
+
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "These refs cannot be compared"
+msgstr "これらの参照は比較できません"
+
+#: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
+#: crates/atlas-gtk/src/pulls/table.rs
+msgid "Show in Graph"
+msgstr "グラフで表示"
+
+#: crates/atlas-gtk/src/compare/mod.rs
+msgid "Copy Hash"
+msgstr "ハッシュをコピー"
+
+#: crates/atlas-gtk/src/compare/rows.rs
+#, rust-format
+msgid "Only on {side}"
+msgstr "{side} のみ"
+
+#: crates/atlas-gtk/src/compare/rows.rs
+msgid "Nothing"
+msgstr "なし"
+
+#: crates/atlas-gtk/src/compare/rows.rs
+#, rust-format
+msgid "{count} more not listed"
+msgstr "ほか {count} 件は非表示"
+
+#: crates/atlas-gtk/src/compare/rows.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Files changed"
+msgstr "変更されたファイル"
+
+#: crates/atlas-gtk/src/compare/rows.rs
+msgid "No files differ."
+msgstr "異なるファイルはありません。"
+
+#: crates/atlas-gtk/src/conversation/actions_model.rs
+msgid "Reading what can be done to the pull request failed unexpectedly."
+msgstr "プルリクエストで実行できる操作の読み取りが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/conversation/assignees_dialog.rs
+#: crates/atlas-gtk/src/conversation/labels_dialog.rs
+#: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+msgid "Apply"
+msgstr "適用"
+
+#: crates/atlas-gtk/src/conversation/assignees_dialog.rs
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Assignees"
+msgstr "担当者"
+
+#: crates/atlas-gtk/src/conversation/assignees_dialog.rs
+msgid "Filter the people"
+msgstr "ユーザーを絞り込み"
+
+#: crates/atlas-gtk/src/conversation/assignees_dialog.rs
+#, rust-format
+msgid "{service} listed nobody this pull request can be assigned to."
+msgstr "{service} は、このプルリクエストを割り当てられるユーザーを返しませんでした。"
+
+#: crates/atlas-gtk/src/conversation/assignees_dialog.rs
+msgid "Someone not in the list (user names, separated by commas or spaces)"
+msgstr "一覧にないユーザー（ユーザー名をカンマまたはスペースで区切る）"
+
+#: crates/atlas-gtk/src/conversation/assignees_dialog.rs
+msgid "Changing the assignees"
+msgstr "担当者を変更中"
+
+#: crates/atlas-gtk/src/conversation/body_view.rs
+#, rust-format
+msgid "The rest of this text is on {service}."
+msgstr "このテキストの残りは {service} にあります。"
+
+#: crates/atlas-gtk/src/conversation/body_view.rs
+#, rust-format
+msgid ""
+"\n"
+"… the rest of this code is on {service}"
+msgstr ""
+"\n"
+"… このコードの残りは {service} にあります"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Adding the reaction"
+msgstr "リアクションを追加中"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Taking the reaction back"
+msgstr "リアクションを取り消し中"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Add a reaction"
+msgstr "リアクションを追加"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Change the comment"
+msgstr "コメントを変更"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Edit"
+msgstr "編集"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Delete"
+msgstr "削除"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Delete the comment"
+msgstr "コメントを削除"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Edit comment"
+msgstr "コメントを編集"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/pins.rs
+msgid "Save"
+msgstr "保存"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Comment (markdown)"
+msgstr "コメント（Markdown）"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "The comment is empty."
+msgstr "コメントが空です。"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Saving the comment"
+msgstr "コメントを保存中"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Delete comment"
+msgstr "コメントを削除"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Delete this comment? It cannot be undone."
+msgstr "このコメントを削除しますか？元に戻せません。"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "Deleting the comment"
+msgstr "コメントを削除中"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Add a comment"
+msgstr "コメントを追加"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Comment"
+msgstr "コメント"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Send the comment (Ctrl+Enter)"
+msgstr "コメントを送信（Ctrl+Enter）"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Close pull request"
+msgstr "プルリクエストをクローズ"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Reopen pull request"
+msgstr "プルリクエストを再オープン"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Review…"
+msgstr "レビュー…"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Approve, ask for changes or comment as a review"
+msgstr "レビューとして承認、変更の依頼、またはコメント"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Posting the comment"
+msgstr "コメントを投稿中"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Reopening the pull request"
+msgstr "プルリクエストを再オープン中"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+#, rust-format
+msgid "Close pull request #{number}?"
+msgstr "プルリクエスト #{number} をクローズしますか？"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "It cannot be merged until it is reopened."
+msgstr "再オープンするまでマージできません。"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+#: crates/atlas-gtk/src/conversation/form.rs
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+#: crates/atlas-gtk/src/live/assist.rs crates/atlas-gtk/src/prompts.rs
+#: crates/atlas-gtk/src/ref_prompts.rs
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Closing the pull request"
+msgstr "プルリクエストをクローズ中"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Change the title and the description"
+msgstr "タイトルと説明を変更"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Add or take off labels"
+msgstr "ラベルを追加または外す"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+#: crates/atlas-gtk/src/conversation/labels_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Labels"
+msgstr "ラベル"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Assign or unassign people"
+msgstr "ユーザーを割り当てまたは解除"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+#: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+msgid "Milestone"
+msgstr "マイルストーン"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Set or clear the milestone"
+msgstr "マイルストーンを設定または解除"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Add it to a project, or take it out of one"
+msgstr "プロジェクトに追加、またはプロジェクトから外す"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Projects"
+msgstr "プロジェクト"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Ask someone to review, or take a request back"
+msgstr "レビューを依頼する、または依頼を取り下げる"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Reviewers"
+msgstr "レビュアー"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Convert to draft"
+msgstr "下書きに変換"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Ready for review"
+msgstr "レビューの準備完了"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Mark it as not ready"
+msgstr "準備未完了にする"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Take the draft mark off"
+msgstr "下書きの印を外す"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Converting it to a draft"
+msgstr "下書きに変換中"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Marking it ready"
+msgstr "準備完了にしています"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+#, rust-format
+msgid "Auto-merge is on: {method}"
+msgstr "自動マージはオンです：{method}"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Turn off auto-merge"
+msgstr "自動マージをオフにする"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Turning off auto-merge"
+msgstr "自動マージをオフにしています"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Merge pull request…"
+msgstr "プルリクエストをマージ…"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Merge without waiting…"
+msgstr "待たずにマージ…"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "The branch has conflicts: resolve them first."
+msgstr "ブランチに競合があります。先に解決してください。"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+#, rust-format
+msgid "{service} says the required checks or reviews are not met."
+msgstr "{service} によると、必要なチェックまたはレビューが満たされていません。"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Auto-merge…"
+msgstr "自動マージ…"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Merge by itself once the checks and reviews allow it"
+msgstr "チェックとレビューが許す時点で自動的にマージ"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Answer in this thread"
+msgstr "このスレッドに返信"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Reply…"
+msgstr "返信…"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Reply"
+msgstr "返信"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Sending the reply"
+msgstr "返信を送信中"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Resolve conversation"
+msgstr "会話を解決済みにする"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Unresolve conversation"
+msgstr "会話の解決を取り消す"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Reopening the conversation"
+msgstr "会話を再オープン中"
+
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Resolving"
+msgstr "解決中"
+
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+msgid "Edit pull request"
+msgstr "プルリクエストを編集"
+
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Description (markdown)"
+msgstr "説明（Markdown）"
+
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+msgid "Saving the pull request"
+msgstr "プルリクエストを保存中"
+
+#: crates/atlas-gtk/src/conversation/file_view.rs
+#, rust-format
+msgid "Pull request #{number}"
+msgstr "プルリクエスト #{number}"
+
+#: crates/atlas-gtk/src/conversation/file_view.rs
+#, rust-format
+msgid "{service} does not list this file in the pull request."
+msgstr "{service} は、このファイルをプルリクエストに含めていません。"
+
+#: crates/atlas-gtk/src/conversation/items.rs
+#: crates/atlas-gtk/src/conversation/page.rs
+#, rust-format
+msgid "commented {when}"
+msgstr "{when} にコメント"
+
+#: crates/atlas-gtk/src/conversation/items.rs
+msgid "Resolved"
+msgstr "解決済み"
+
+#: crates/atlas-gtk/src/conversation/items.rs
+msgid "Outdated"
+msgstr "古い"
+
+#: crates/atlas-gtk/src/conversation/labels_dialog.rs
+#, rust-format
+msgid "This repository has no labels, or {service} did not list them."
+msgstr "このリポジトリにはラベルがないか、{service} が返しませんでした。"
+
+#: crates/atlas-gtk/src/conversation/labels_dialog.rs
+msgid "Filter the labels"
+msgstr "ラベルを絞り込み"
+
+#: crates/atlas-gtk/src/conversation/labels_dialog.rs
+msgid "Changing the labels"
+msgstr "ラベルを変更中"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Turn on auto-merge"
+msgstr "自動マージをオンにする"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Merge without waiting"
+msgstr "待たずにマージ"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Merge pull request"
+msgstr "プルリクエストをマージ"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Auto-merge"
+msgstr "自動マージ"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "The requirements of the branch are not met. As an administrator you may merge anyway."
+msgstr "ブランチの要件が満たされていません。管理者は、それでもマージできます。"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+#, rust-format
+msgid "{service}'s default title for this repository"
+msgstr "このリポジトリの {service} の既定のタイトル"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Commit title (optional)"
+msgstr "コミットのタイトル（任意）"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Commit message (optional)"
+msgstr "コミットのメッセージ（任意）"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "Turning on auto-merge"
+msgstr "自動マージをオンにしています"
+
+#: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "No milestone"
+msgstr "マイルストーンなし"
+
+#: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+msgid "This repository has no open milestones."
+msgstr "このリポジトリには未完了のマイルストーンがありません。"
+
+#: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+msgid "Changing the milestone"
+msgstr "マイルストーンを変更中"
+
+#: crates/atlas-gtk/src/conversation/mod.rs
+msgid "Select a pull request to read its conversation."
+msgstr "会話を読むには、プルリクエストを選択してください。"
+
+#: crates/atlas-gtk/src/conversation/mod.rs
+msgid "Reading the conversation…"
+msgstr "会話を読み込み中…"
+
+#: crates/atlas-gtk/src/conversation/mod.rs crates/atlas-gtk/src/diff/header.rs
+msgid "Conversation"
+msgstr "会話"
+
+#: crates/atlas-gtk/src/conversation/mod.rs
+msgid "Read the conversation again"
+msgstr "会話を読み直す"
+
+#: crates/atlas-gtk/src/conversation/mod.rs
+msgid "Close the panel"
+msgstr "パネルを閉じる"
+
+#: crates/atlas-gtk/src/conversation/model.rs
+msgid "Reading the conversation failed unexpectedly."
+msgstr "会話の読み込みが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/conversation/page.rs
+msgid "No description provided."
+msgstr "説明はありません。"
+
+#: crates/atlas-gtk/src/conversation/patches.rs
+msgid "Reading the diff failed unexpectedly."
+msgstr "差分の読み込みが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+msgid "You cannot change this project."
+msgstr "このプロジェクトは変更できません。"
+
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+msgid "The projects could not be read."
+msgstr "プロジェクトを読み込めませんでした。"
+
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+msgid "Projects need the project scope on the token. Turn on Ask for access to Projects in Settings, under Accounts, then sign in again, or make a new token with that scope."
+msgstr "プロジェクトにはトークンの project スコープが必要です。設定の「アカウント」で「プロジェクトへのアクセスを求める」をオンにして、もう一度サインインするか、そのスコープを持つ新しいトークンを作成してください。"
+
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+#, rust-format
+msgid "{service} said: {text}"
+msgstr "{service} の応答：{text}"
+
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+msgid "Reading the projects…"
+msgstr "プロジェクトを読み込み中…"
+
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+msgid "It is in no project, and the repository and its owner have no open project you can add it to."
+msgstr "どのプロジェクトにも入っていません。リポジトリとその所有者には、追加できる未完了のプロジェクトがありません。"
+
+#: crates/atlas-gtk/src/conversation/projects_dialog.rs
+msgid "Changing the projects"
+msgstr "プロジェクトを変更中"
+
+#: crates/atlas-gtk/src/conversation/review_dialog.rs
+msgid "Review changes"
+msgstr "変更をレビュー"
+
+#: crates/atlas-gtk/src/conversation/review_dialog.rs
+msgid "Submit review"
+msgstr "レビューを送信"
+
+#: crates/atlas-gtk/src/conversation/review_dialog.rs
+msgid "Your review"
+msgstr "あなたのレビュー"
+
+#: crates/atlas-gtk/src/conversation/review_dialog.rs
+msgid "Say what you think: a comment or a request for changes needs text."
+msgstr "意見を書いてください。コメントや変更の依頼にはテキストが必要です。"
+
+#: crates/atlas-gtk/src/conversation/review_dialog.rs
+msgid "Sending the review"
+msgstr "レビューを送信中"
+
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Request review"
+msgstr "レビューを依頼"
+
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Ask for a review from (user names, separated by commas or spaces)"
+msgstr "レビューを依頼する相手（ユーザー名をカンマまたはスペースで区切る）"
+
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Still waited for"
+msgstr "まだ待っている相手"
+
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Take back"
+msgstr "取り下げる"
+
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Taking the request back"
+msgstr "依頼を取り下げ中"
+
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Type at least one login."
+msgstr "ログイン名を少なくとも1つ入力してください。"
+
+#: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
+msgid "Asking for a review"
+msgstr "レビューを依頼中"
+
+#: crates/atlas-gtk/src/conversation/writes.rs
+#: crates/atlas-gtk/src/live/commits.rs crates/atlas-gtk/src/live/compare.rs
+#: crates/atlas-gtk/src/live/mod.rs crates/atlas-gtk/src/open.rs
+msgid "The read stopped unexpectedly."
+msgstr "読み込みが予期せず止まりました。"
+
+#: crates/atlas-gtk/src/details/message.rs
+msgid "Parent"
+msgstr "親"
+
+#: crates/atlas-gtk/src/details/message.rs
+msgid "Parents"
+msgstr "親"
+
+#: crates/atlas-gtk/src/details/mod.rs
+msgid "Select a commit to see its message and files."
+msgstr "コミットを選ぶと、メッセージとファイルが表示されます。"
+
+#: crates/atlas-gtk/src/details/mod.rs
+#, rust-format
+msgid "{count} file changed"
+msgid_plural "{count} files changed"
+msgstr[0] "{count} 個のファイルを変更"
+
+#: crates/atlas-gtk/src/details/mod.rs
+#, rust-format
+msgid ""
+"The commit could not be read.\n"
+"{reason}"
+msgstr ""
+"コミットを読み込めませんでした。\n"
+"{reason}"
+
+#: crates/atlas-gtk/src/diff/entries.rs
+msgid "No differences"
+msgstr "差分なし"
+
+#: crates/atlas-gtk/src/diff/header.rs
+msgid "Conflict"
+msgstr "競合"
+
+#: crates/atlas-gtk/src/diff/header.rs
+#, rust-format
+msgid "Commit {hash}"
+msgstr "コミット {hash}"
+
+#: crates/atlas-gtk/src/diff/header.rs
+#, rust-format
+msgid "Comparison, up to {hash}"
+msgstr "比較、{hash} まで"
+
+#: crates/atlas-gtk/src/diff/header.rs
+msgid "Comparison with the working tree"
+msgstr "作業ツリーとの比較"
+
+#: crates/atlas-gtk/src/diff/header.rs
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "Inline"
+msgstr "インライン"
+
+#: crates/atlas-gtk/src/diff/header.rs
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "Side by side"
+msgstr "左右に並べる"
+
+#: crates/atlas-gtk/src/diff/header.rs
+msgid "Copy the path"
+msgstr "パスをコピー"
+
+#: crates/atlas-gtk/src/diff/header.rs
+msgid "Close (Esc)"
+msgstr "閉じる（Esc）"
+
+#: crates/atlas-gtk/src/diff/header.rs
+msgid "Back to the conversation"
+msgstr "会話に戻る"
+
+#: crates/atlas-gtk/src/diff/header.rs
+#, rust-format
+msgid "from {old}"
+msgstr "{old} から"
+
+#: crates/atlas-gtk/src/diff/mod.rs crates/atlas-gtk/src/window/view.rs
+msgid "Reading"
+msgstr "読み込み中"
+
+#: crates/atlas-gtk/src/diff/mod.rs
+#, rust-format
+msgid ""
+"This file's changes could not be read.\n"
+"{error}"
+msgstr ""
+"このファイルの変更を読み込めませんでした。\n"
+"{error}"
+
+#: crates/atlas-gtk/src/diff/row.rs
+msgid "The file has more lines than the panel shows."
+msgstr "ファイルの行数がパネルの表示可能な行数を超えています。"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+msgid "Host"
+msgstr "ホスト"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+msgid "Signed in as"
+msgstr "サインイン中のユーザー"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+msgid "Token ends"
+msgstr "トークンの末尾"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+msgid "The token has no repo scope, so private repositories are missing."
+msgstr "トークンに repo スコープがないため、非公開リポジトリが表示されません。"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Authorize token for SSO…"
+msgstr "SSO 用にトークンを承認…"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+#, rust-format
+msgid "The token needs SAML single sign-on authorisation on {service}."
+msgstr "トークンには {service} での SAML シングルサインオンの承認が必要です。"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+msgid "Sign out"
+msgstr "サインアウト"
+
+#: crates/atlas-gtk/src/github/dialog/account_page.rs
+msgid "The token is kept in the Secret Service of your session. Git Atlas writes none to a file."
+msgstr "トークンはセッションの Secret Service に保存されます。Git Atlas はファイルに書き込みません。"
+
+#: crates/atlas-gtk/src/github/dialog/mod.rs
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Account"
+msgstr "アカウント"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+msgid "Git Atlas reads your pull requests and notifications with a personal access token. It is kept in the Secret Service of your session and sent only to the host below."
+msgstr "Git Atlas は、個人用アクセストークンでプルリクエストと通知を読み取ります。トークンはセッションの Secret Service に保存され、下のホストにだけ送られます。"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+msgid "Token"
+msgstr "トークン"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+msgid "A classic token with the repo scope. Paste it here; it is never shown again."
+msgstr "repo スコープを持つクラシックトークンです。ここに貼り付けてください。二度と表示されません。"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+#, rust-format
+msgid "Asking {service} whose token this is…"
+msgstr "このトークンの持ち主を {service} に問い合わせ中…"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+msgid "Sign in"
+msgstr "サインイン"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+#, rust-format
+msgid "Asking {service} for a code…"
+msgstr "{service} にコードを要求中…"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+msgid "Waiting for you to approve it…"
+msgstr "承認を待っています…"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+msgid "Copy code"
+msgstr "コードをコピー"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+#, rust-format
+msgid "Open {service}"
+msgstr "{service} を開く"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+#, rust-format
+msgid "Create a token on {host}"
+msgstr "{host} でトークンを作成"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+#, rust-format
+msgid "Sign in with {host} in the browser"
+msgstr "ブラウザで {host} にサインイン"
+
+#: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
+#, rust-format
+msgid "Enter this code on {host}"
+msgstr "このコードを {host} で入力してください"
+
+#: crates/atlas-gtk/src/github/mod.rs
+#, rust-format
+msgid "Open on {service}"
+msgstr "{service} で開く"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The Secret Service could not be read"
+msgstr "Secret Service を読み取れませんでした"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The saved token is not readable text"
+msgstr "保存されたトークンは読み取れるテキストではありません"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The Secret Service refused the token"
+msgstr "Secret Service がトークンを拒否しました"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The Secret Service could not remove the token"
+msgstr "Secret Service がトークンを削除できませんでした"
+
+#: crates/atlas-gtk/src/github/session.rs
+#, rust-format
+msgid "The Secret Service could not be read: {error}"
+msgstr "Secret Service を読み取れませんでした：{error}"
+
+#: crates/atlas-gtk/src/github/session.rs
+msgid "Looking for the saved sign-in failed unexpectedly."
+msgstr "保存されたサインインの検索が予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/github/session.rs
+msgid "Signing in failed unexpectedly."
+msgstr "サインインが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/github/session.rs
+msgid "Enter an OAuth app client ID in Settings to sign in with the browser."
+msgstr "ブラウザでサインインするには、設定で OAuth アプリのクライアント ID を入力してください。"
+
+#: crates/atlas-gtk/src/github/session.rs
+msgid "Signing in with the browser failed unexpectedly."
+msgstr "ブラウザでのサインインが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/github/session.rs
+#, rust-format
+msgid "{service} rejected the token. Create a new one and sign in again."
+msgstr "{service} がトークンを拒否しました。新しいトークンを作成して、もう一度サインインしてください。"
+
+#: crates/atlas-gtk/src/github/session.rs
+#, rust-format
+msgid "Signed out, but the Secret Service could not remove the token: {error}"
+msgstr "サインアウトしましたが、Secret Service がトークンを削除できませんでした：{error}"
+
+#: crates/atlas-gtk/src/github/session.rs
+msgid "Signing out failed unexpectedly."
+msgstr "サインアウトが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "the branch"
+msgstr "ブランチ"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/pin_menu.rs
+msgid "Unpin Commit"
+msgstr "コミットのピンを外す"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Pin Commit…"
+msgstr "コミットをピン留め…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Select for Compare"
+msgstr "比較用に選択"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+#, rust-format
+msgid "Compare with {commit}"
+msgstr "{commit} と比較"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Checkout Commit (Detached)"
+msgstr "コミットをチェックアウト（デタッチ）"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Create Branch Here…"
+msgstr "ここにブランチを作成…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Create Tag Here…"
+msgstr "ここにタグを作成…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+#, rust-format
+msgid "Merge into {into}…"
+msgstr "{into} にマージ…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+#, rust-format
+msgid "Rebase {into} onto This…"
+msgstr "{into} をこのコミットにリベース…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Cherry-pick…"
+msgstr "チェリーピック…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Cherry-pick onto Branch"
+msgstr "ブランチにチェリーピック"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Move Branch Here"
+msgstr "ブランチをここへ移動"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Revert…"
+msgstr "リバート…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+#, rust-format
+msgid "Reset {into} to Here"
+msgstr "{into} をここへリセット"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Soft: Keep All Changes"
+msgstr "Soft：すべての変更を残す"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Mixed: Keep Changes, Unstaged"
+msgstr "Mixed：変更を残す（ステージなし）"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Hard: Discard All Changes"
+msgstr "Hard：すべての変更を破棄"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Where Did This Go?…"
+msgstr "これはどこへ行った？…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/pin_menu.rs
+msgid "Copy Commit Hash"
+msgstr "コミットのハッシュをコピー"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Copy Subject"
+msgstr "件名をコピー"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
+msgid "Open on Remote"
+msgstr "リモートで開く"
+
+#: crates/atlas-gtk/src/graph/row_view.rs
+msgid "Show more commits"
+msgstr "コミットをさらに表示"
+
+#: crates/atlas-gtk/src/graph/row_view.rs crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Pinned"
+msgstr "ピン留め"
+
+#: crates/atlas-gtk/src/graph/row_view.rs
+msgid "Uncommitted changes"
+msgstr "未コミットの変更"
+
+#: crates/atlas-gtk/src/graph/row_view.rs
+#, rust-format
+msgid "Show this {count} commit"
+msgid_plural "Show these {count} commits"
+msgstr[0] "この {count} コミットを表示"
+
+#: crates/atlas-gtk/src/graph/table.rs
+msgid "Graph and subject"
+msgstr "グラフと件名"
+
+#: crates/atlas-gtk/src/graph/table.rs
+msgctxt "column"
+msgid "Commit"
+msgstr "コミット"
+
+#: crates/atlas-gtk/src/graph/table.rs
+msgid "Date"
+msgstr "日付"
+
+#: crates/atlas-gtk/src/graph/table.rs
+msgid "Clear focus"
+msgstr "フォーカスを解除"
+
+#: crates/atlas-gtk/src/graph/table.rs
+msgid "Show every commit again (Esc)"
+msgstr "すべてのコミットを再び表示（Esc）"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+msgid "Branches: All"
+msgstr "ブランチ：すべて"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#, rust-format
+msgid "Branches: {name}"
+msgstr "ブランチ：{name}"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#, rust-format
+msgid "Branches: {count} of {total}"
+msgstr "ブランチ：{count} / {total}"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+msgctxt "view options"
+msgid "Show"
+msgstr "表示"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Remote branches"
+msgstr "リモートブランチ"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Tags"
+msgstr "タグ"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Stashes"
+msgstr "スタッシュ"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "First-parent only"
+msgstr "最初の親のみ"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Hides commits that were merged in from other branches"
+msgstr "他のブランチからマージされたコミットを隠します"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+msgctxt "view options"
+msgid "List"
+msgstr "リスト"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Collapse plain commits"
+msgstr "通常のコミットをたたむ"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Folds runs with no branch, tag or merge into one line"
+msgstr "ブランチ、タグ、マージのない連続を 1 行にたたみます"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Fold runs of"
+msgstr "連続をたたむ："
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+msgid "or more"
+msgstr "個以上"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Date headings"
+msgstr "日付の見出し"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Today, Yesterday, Last 7 days, then by month"
+msgstr "今日、昨日、過去 7 日間、その後は月ごと"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+msgid "The branches the graph draws"
+msgstr "グラフに描くブランチ"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+msgid "View options"
+msgstr "表示オプション"
+
+#: crates/atlas-gtk/src/graph/view_menu.rs
+msgid "All branches"
+msgstr "すべてのブランチ"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Last commit"
+msgstr "最後のコミット"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Started"
+msgstr "開始"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Upstream"
+msgstr "アップストリーム"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+#, rust-format
+msgid "Against {base}"
+msgstr "{base} との比較"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Merge check"
+msgstr "マージの確認"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Last 14 days"
+msgstr "過去14日間"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Reading the branch…"
+msgstr "ブランチを読み込み中…"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+#, rust-format
+msgid "Could not read this branch. {error}"
+msgstr "このブランチを読み込めませんでした。{error}"
+
+#: crates/atlas-gtk/src/hover/branch_card.rs
+msgid "Could not read this branch."
+msgstr "このブランチを読み込めませんでした。"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
+msgid "Reading the commit…"
+msgstr "コミットを読み込み中…"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "Could not read this commit. {error}"
+msgstr "このコミットを読み込めませんでした。{error}"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
+msgid "Could not read this commit."
+msgstr "このコミットを読み込めませんでした。"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Default"
+msgstr "デフォルト"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Dark tile, blue and teal lines"
+msgstr "暗いタイル、青とティールの線"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Flat, in the colours of the current Omarchy theme"
+msgstr "フラット、現在の Omarchy テーマの色"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Adwaita blue tile, white lines"
+msgstr "Adwaita ブルーのタイル、白い線"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Blue tile in the colours of the Fedora logo, white lines"
+msgstr "Fedora ロゴの色の青いタイル、白い線"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Blue to violet tile in the colours of the Bazzite logo, white lines"
+msgstr "Bazzite ロゴの色の青から紫のタイル、白い線"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Light tile with a thin edge, lines in Fluent blues"
+msgstr "細い縁のある明るいタイル、Fluent の青の線"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Mono"
+msgstr "モノ"
+
+#: crates/atlas-gtk/src/icon_variants/mod.rs
+msgid "Graphite tile, one light colour"
+msgstr "グラファイトのタイル、明るい 1 色"
+
+#: crates/atlas-gtk/src/inbox/inspect.rs
+msgid "Review requested from you"
+msgstr "あなたにレビューが依頼されています"
+
+#: crates/atlas-gtk/src/inbox/inspect.rs
+msgid "Assigned to you"
+msgstr "あなたに割り当て"
+
+#: crates/atlas-gtk/src/inbox/inspect.rs
+msgid "You were mentioned"
+msgstr "あなたがメンションされました"
+
+#: crates/atlas-gtk/src/inbox/inspect.rs
+msgid "Your team was mentioned"
+msgstr "あなたのチームがメンションされました"
+
+#: crates/atlas-gtk/src/inbox/inspect.rs
+msgid "You opened it"
+msgstr "あなたが作成"
+
+#: crates/atlas-gtk/src/inbox/inspect.rs
+msgid "Type"
+msgstr "種類"
+
+#: crates/atlas-gtk/src/inbox/inspect.rs crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/pulls/table.rs
+msgid "Updated"
+msgstr "更新"
+
+#: crates/atlas-gtk/src/inbox/model.rs
+#, rust-format
+msgid "{service} did not accept one thread, so it was put back."
+msgid_plural "{service} did not accept {count} threads, so they were put back."
+msgstr[0] "{service} が {count} 件のスレッドを受け付けなかったため、元に戻しました。"
+
+#: crates/atlas-gtk/src/inbox/model.rs
+msgid "Reading the notifications failed unexpectedly."
+msgstr "通知の読み込みが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{service} inbox"
+msgstr "{service} の受信トレイ"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{service} does not give apps every message. Some, such as security advisories, may be only in the inbox on the web."
+msgstr "{service} はすべてのメッセージをアプリに渡すわけではありません。セキュリティ アドバイザリーなど一部は、Web の受信トレイにしかない場合があります。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "{open}. Return does the same."
+msgstr "{open}。Return でも同じです。"
+
+#: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "Done"
+msgstr "完了"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Take it out of the inbox. D does the same."
+msgstr "受信トレイから外します。D でも同じです。"
+
+#: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "Mute"
+msgstr "ミュート"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Stop being told about it, and take it out. M does the same."
+msgstr "これについて通知されなくなり、一覧から外れます。M でも同じです。"
+
+#: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Reason"
+msgstr "理由"
+
+#: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/pulls/filter_bar.rs crates/atlas-gtk/src/pulls/table.rs
+msgid "Repository"
+msgstr "リポジトリ"
+
+#: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "Clear"
+msgstr "クリア"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Threads that Settings, Inbox leaves out of the list and of the count."
+msgstr "設定、受信トレイで一覧と件数から外したスレッド。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Mark all done"
+msgstr "すべて完了にする"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Take everything this tab shows out of the inbox"
+msgstr "このタブに表示されているものをすべて受信トレイから外す"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Filter by title or repository"
+msgstr "タイトルまたはリポジトリで絞り込み"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Done threads come back only when something new happens in them. A muted thread does not notify again."
+msgstr "完了したスレッドは、新しい動きがあったときだけ戻ります。ミュートしたスレッドは二度と通知しません。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "Show hidden ({count})"
+msgstr "非表示を表示 ({count})"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Reading your notifications"
+msgstr "通知を読み込み中"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "Nothing unread"
+msgstr "未読はありません"
+
+#: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/pulls/page.rs
+msgid "Clear the filters to see more."
+msgstr "フィルタをクリアすると、もっと表示されます。"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "No notification matches"
+msgstr "一致する通知はありません"
+
+#: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} unread"
+msgstr "未読 {count} 件"
+
+#: crates/atlas-gtk/src/inbox/status.rs
+#, rust-format
+msgid "{count} notification"
+msgid_plural "{count} notifications"
+msgstr[0] "{count} 件の通知"
+
+#: crates/atlas-gtk/src/inbox/status.rs
+#, rust-format
+msgid "{count} review requested"
+msgstr "レビュー依頼 {count} 件"
+
+#: crates/atlas-gtk/src/inbox/status.rs
+#, rust-format
+msgid "{count} CI failure"
+msgid_plural "{count} CI failures"
+msgstr[0] "CI の失敗 {count} 件"
+
+#: crates/atlas-gtk/src/inbox/table.rs
+msgid "Unread first"
+msgstr "未読を先に"
+
+#: crates/atlas-gtk/src/inbox/table.rs
+msgid "Kind of thread"
+msgstr "スレッドの種類"
+
+#: crates/atlas-gtk/src/inbox/table.rs
+msgid "Subject"
+msgstr "件名"
+
+#: crates/atlas-gtk/src/inbox/table.rs crates/atlas-gtk/src/pulls/table.rs
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "Copy Link"
+msgstr "リンクをコピー"
+
+#: crates/atlas-gtk/src/inbox/table.rs crates/atlas-gtk/src/pulls/table.rs
+msgid "Only This Repository"
+msgstr "このリポジトリのみ"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Staging"
+msgstr "ステージ中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Unstaging"
+msgstr "ステージ解除中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Discarding"
+msgstr "破棄中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Amending"
+msgstr "修正中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Committing"
+msgstr "コミット中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Continuing"
+msgstr "続行中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Aborting"
+msgstr "中止中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Undoing"
+msgstr "取り消し中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Restoring"
+msgstr "復元中"
+
+#: crates/atlas-gtk/src/live/actions.rs
+msgid "Deleting branches"
+msgstr "ブランチを削除中"
+
+#: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/assist.rs
+#: crates/atlas-gtk/src/live/assist_pull.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/lost_found.rs
+#: crates/atlas-gtk/src/live/move_dialog.rs
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+#: crates/atlas-gtk/src/live/pick_dialog.rs crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/live/sync.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "The action stopped unexpectedly."
+msgstr "操作が予期せず停止しました。"
+
+#: crates/atlas-gtk/src/live/actions.rs
+#, rust-format
+msgid "{noun} did not finish"
+msgstr "{noun} が完了しませんでした"
+
+#: crates/atlas-gtk/src/live/assist.rs
+msgid "Send"
+msgstr "送信"
+
+#: crates/atlas-gtk/src/live/assist.rs
+msgid "Send, and do not ask again"
+msgstr "送信して、今後は確認しない"
+
+#: crates/atlas-gtk/src/live/assist.rs
+msgid "The assistant could not write the message"
+msgstr "アシスタントがメッセージを作成できませんでした"
+
+#: crates/atlas-gtk/src/live/assist.rs
+#, rust-format
+msgid "Send the staged changes to {who}?"
+msgstr "ステージ済みの変更を {who} に送信しますか？"
+
+#: crates/atlas-gtk/src/live/assist.rs
+msgid "The assistant sent no message. Try again."
+msgstr "アシスタントがメッセージを返しませんでした。もう一度お試しください。"
+
+#: crates/atlas-gtk/src/live/assist_pull.rs
+#: crates/atlas-gtk/src/live/open_pull.rs
+msgid "Reading the branch stopped unexpectedly."
+msgstr "ブランチの読み込みが予期せず止まりました。"
+
+#: crates/atlas-gtk/src/live/assist_pull.rs
+#, rust-format
+msgid "Send the changes of this branch to {who}?"
+msgstr "このブランチの変更を {who} に送信しますか？"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes."
+msgstr "チェックアウト中のブランチ、メインブランチ、リリースブランチはチェックできません。Git Atlas は削除する前に一度確認します。"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does."
+msgstr "リモートブランチを削除すると、リモート上でも全員から消えます。Git Atlas は実行する前に一度確認します。"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Branch health"
+msgstr "ブランチの状態"
+
+#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Branches"
+msgstr "ブランチ"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Remote"
+msgstr "リモート"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Filter by name"
+msgstr "名前で絞り込み"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "The branch the others are compared with"
+msgstr "他のブランチの比較対象となるブランチ"
+
+#: crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "No commit for {days} days"
+msgstr "{days} 日間コミットなし"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "The list could not be read."
+msgstr "一覧を読み込めませんでした。"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Find finished and abandoned branches, oldest first, and delete them together."
+msgstr "完了したブランチや放置されたブランチを、古い順に見つけて、まとめて削除します。"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "No main branch was found, so nothing can be called merged. Choose a branch to compare with."
+msgstr "メインブランチが見つからないため、マージ済みと判断できるものがありません。比較するブランチを選んでください。"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "none"
+msgstr "なし"
+
+#: crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "Compared with {base}"
+msgstr "{base} と比較"
+
+#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/looks/builtin.rs
+msgid "Automatic"
+msgstr "自動"
+
+#: crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "{count} in view"
+msgstr "表示中 {count} 件"
+
+#: crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "Delete {count}"
+msgstr "{count} 件を削除"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Tick the branches to delete"
+msgstr "削除するブランチをチェックしてください"
+
+#: crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "{count} of them have commits that {base} does not have"
+msgstr "そのうち {count} 件には、{base} にないコミットがあります"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "the main branch"
+msgstr "メインブランチ"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Delete the ticked branches"
+msgstr "チェックしたブランチを削除"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+#, rust-format
+msgid "Select {name}"
+msgstr "{name} を選択"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+msgid "Git Atlas does not delete this branch from here"
+msgstr "Git Atlas はここからこのブランチを削除しません"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+#, rust-format
+msgid "Every commit is already in {base}"
+msgstr "すべてのコミットがすでに {base} にあります"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+#, rust-format
+msgid "No commit since {date}"
+msgstr "{date} 以降コミットなし"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+#, rust-format
+msgid "{ahead} commits that {base} does not have, and {behind} that it has and this branch does not"
+msgstr "{base} にないコミットが {ahead} 件、{base} にあってこのブランチにないコミットが {behind} 件"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Commits that no branch, tag, remote branch or stash reaches any more, found in the reflogs. Keep one on a new branch: the branch you are on and your files stay as they are."
+msgstr "どのブランチ、タグ、リモートブランチ、スタッシュからも届かなくなったコミットで、リフログから見つけたものです。新しいブランチに残してください。現在のブランチとファイルはそのままです。"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Every object of the repository was read, so this also has the commits of a deleted branch and a dropped stash."
+msgstr "リポジトリのすべてのオブジェクトを読み込んだため、削除したブランチや破棄したスタッシュのコミットも含まれます。"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Git forgets reflog entries after 30 to 90 days and removes unreachable commits when it cleans up. Changes that were never committed cannot be recovered."
+msgstr "Git はリフログの項目を 30〜90 日後に忘れ、クリーンアップ時に到達できないコミットを削除します。一度もコミットしていない変更は復元できません。"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "A merge commit: it lists no files."
+msgstr "マージコミットです。ファイルは表示されません。"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+#, rust-format
+msgid "and {count} more files"
+msgstr "ほか {count} 個のファイル"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "No message"
+msgstr "メッセージなし"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Copy the hash"
+msgstr "ハッシュをコピー"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Keep as branch"
+msgstr "ブランチとして残す"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Give this commit a new branch"
+msgstr "このコミットに新しいブランチを付ける"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Keeping…"
+msgstr "保存中…"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Kept"
+msgstr "保存しました"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+#, rust-format
+msgid "Kept as {name}. It is under Branches in the sidebar."
+msgstr "{name} として保存しました。サイドバーの「ブランチ」にあります。"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Reading…"
+msgstr "読み込み中…"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Searching…"
+msgstr "検索中…"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Searched"
+msgstr "検索済み"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Nothing is lost."
+msgstr "失われたものはありません。"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Search deeper"
+msgstr "さらに深く検索"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Lost and found"
+msgstr "失われたものの発掘"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Read every object of the repository. It takes longer, and finds what the reflogs forgot"
+msgstr "リポジトリのすべてのオブジェクトを読み込みます。時間はかかりますが、リフログが忘れたものも見つかります"
+
+#: crates/atlas-gtk/src/live/lost_found_dialog.rs
+msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
+msgstr "リフログがまだ覚えているものは失われていません。さらに深く検索すると、すべてのオブジェクトを読み込み、もっと見つかるかもしれません。"
+
+#: crates/atlas-gtk/src/live/mod.rs
+msgid "That commit is not among the commits loaded."
+msgstr "そのコミットは読み込まれたコミットの中にありません。"
+
+#: crates/atlas-gtk/src/live/move_dialog.rs
+msgid "Could not plan the move"
+msgstr "移動を計画できませんでした"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "None"
+msgstr "なし"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Copy Markdown"
+msgstr "Markdown をコピー"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Release notes"
+msgstr "リリースノート"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "The commits the newer ref has and the older one does not. Titles come from the pull request merge commits, so a branch name is used when the merge has none."
+msgstr "新しい参照にあって古い参照にないコミットです。タイトルはプルリクエストのマージコミットから取り、マージにタイトルがない場合はブランチ名を使います。"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "From (older)"
+msgstr "開始（古い方）"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "To"
+msgstr "終了"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Message body"
+msgstr "メッセージ本文"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Group by"
+msgstr "グループ化"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Reading the commits."
+msgstr "コミットを読み込み中です。"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Save…"
+msgstr "保存…"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+msgid "Save the release notes"
+msgstr "リリースノートを保存"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+#, rust-format
+msgid "Saved {path}."
+msgstr "{path} を保存しました。"
+
+#: crates/atlas-gtk/src/live/notes_dialog.rs
+#, rust-format
+msgid "The notes could not be saved: {error}."
+msgstr "ノートを保存できませんでした：{error}。"
+
+#: crates/atlas-gtk/src/live/open_pull.rs
+msgid "Check out a branch first: a pull request is opened from one."
+msgstr "先にブランチをチェックアウトしてください。プルリクエストはブランチから開きます。"
+
+#: crates/atlas-gtk/src/live/open_pull.rs
+#, rust-format
+msgid "{branch} is not on {remote} yet. Push it first, then open the pull request."
+msgstr "{branch} はまだ {remote} にありません。先にプッシュしてから、プルリクエストを開いてください。"
+
+#: crates/atlas-gtk/src/live/open_pull.rs
+#, rust-format
+msgid "{service} did not answer for {repo}."
+msgstr "{service} は {repo} について応答しませんでした。"
+
+#: crates/atlas-gtk/src/live/open_pull.rs
+msgid "Asking for the repository stopped unexpectedly."
+msgstr "リポジトリの問い合わせが予期せず止まりました。"
+
+#: crates/atlas-gtk/src/live/open_pull.rs
+#, rust-format
+msgid "{remote} has no other branch to open a pull request into."
+msgstr "{remote} には、プルリクエストの宛先にできる別のブランチがありません。"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "The pull request stopped unexpectedly."
+msgstr "プルリクエストが予期せず止まりました。"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Create"
+msgstr "作成"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open a pull request"
+msgstr "プルリクエストを開く"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#, rust-format
+msgid "{head} on {remote}, a branch of {repo}"
+msgstr "{remote} の {head}（{repo} のブランチ）"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Write the title, the description and the labels with the assistant. Replaces what is here."
+msgstr "アシスタントでタイトル、説明、ラベルを作成します。ここにある内容は置き換わります。"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Create as a draft"
+msgstr "下書きとして作成"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Into"
+msgstr "宛先"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#, rust-format
+msgid "Opened #{number}, but {note}"
+msgstr "#{number} を開きましたが、{note}"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+#, rust-format
+msgid "Opened #{number}"
+msgstr "#{number} を開きました"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "Could not plan the cherry-pick"
+msgstr "チェリーピックを計画できませんでした"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} already has this commit."
+msgstr "{target} にはすでにこのコミットがあります。"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} already has this change, so there is nothing to add."
+msgstr "{target} にはすでにこの変更があるため、追加するものはありません。"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "No conflicts"
+msgstr "競合なし"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} moves from {tip} to a new commit."
+msgstr "{target} は {tip} から新しいコミットに移ります。"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "It is a merge commit: its changes are taken against its first parent."
+msgstr "マージコミットです。変更は最初の親との差分として扱われます。"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "Files"
+msgstr "ファイル"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "Files, conflicts first"
+msgstr "ファイル（競合を先に）"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "Record where it came from in the message"
+msgstr "元の場所をメッセージに記録"
+
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "Check out {target} afterwards"
+msgstr "その後 {target} をチェックアウト"
+
+#: crates/atlas-gtk/src/live/pins.rs
+msgid "Why did you pin it? (optional)"
+msgstr "なぜピン留めしますか？（任意）"
+
+#: crates/atlas-gtk/src/live/pins.rs
+#, rust-format
+msgid "Could not save the pins: {error}"
+msgstr "ピンを保存できませんでした：{error}"
+
+#: crates/atlas-gtk/src/live/pins.rs
+msgid "Pin"
+msgstr "ピン留め"
+
+#: crates/atlas-gtk/src/live/pins.rs
+msgid "Pin this commit?"
+msgstr "このコミットをピン留めしますか？"
+
+#: crates/atlas-gtk/src/live/pins.rs
+msgid "Note for this pin"
+msgstr "このピンのメモ"
+
+#: crates/atlas-gtk/src/live/plan_view.rs
+#, rust-format
+msgid "and {more} more"
+msgstr "ほか {more} 件"
+
+#: crates/atlas-gtk/src/live/reflog.rs
+msgid "There is nothing to undo."
+msgstr "取り消すものはありません。"
+
+#: crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Undo"
+msgstr "元に戻す"
+
+#: crates/atlas-gtk/src/live/reflog.rs
+msgid "Restore"
+msgstr "復元"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Git trims the reflog after 90 days, and after 30 for commits no branch reaches."
+msgstr "Git はリフログを 90 日後に整理し、どのブランチからも届かないコミットは 30 日後に整理します。"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Where HEAD has been, newest first. HEAD is detached, so an entry can become a branch but the branch cannot be restored."
+msgstr "HEAD が通った場所を新しい順に表示します。HEAD は切り離されているため、項目はブランチにできますが、ブランチを復元することはできません。"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#, rust-format
+msgid "Where HEAD has been, newest first. Restore puts {branch} back to an entry, and Branch keeps one as a new branch."
+msgstr "HEAD が通った場所を新しい順に表示します。「復元」は {branch} を項目の時点に戻し、「ブランチ」は項目を新しいブランチとして残します。"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "No description"
+msgstr "説明なし"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Discard"
+msgstr "破棄"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "the branch that is checked out"
+msgstr "チェックアウト中のブランチ"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "It starts at {hash} and is checked out."
+msgstr "{hash} から始まり、チェックアウトされます。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Branch name"
+msgstr "ブランチ名"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Create a branch"
+msgstr "ブランチを作成"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "It points at {hash}. A message makes it an annotated tag."
+msgstr "{hash} を指します。メッセージを付けると注釈付きタグになります。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Create a tag"
+msgstr "タグを作成"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Message (optional)"
+msgstr "メッセージ（任意）"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Tag name"
+msgstr "タグ名"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page."
+msgstr "Git はマージコミットを追加します。可能なときはブランチを進めるだけです。両側が同じ行を変更した場合はマージが止まり、「変更」ページで解決します。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Merge {name} into {into}?"
+msgstr "{name} を {into} にマージしますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "\"{subject}\" is copied onto {into} as a new commit."
+msgstr "「{subject}」が新しいコミットとして {into} にコピーされます。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid ""
+"\n"
+"\n"
+"It is a merge commit: its changes are taken against its first parent."
+msgstr ""
+"\n"
+"\n"
+"マージコミットです。変更は最初の親との差分として扱われます。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Cherry-pick {hash}?"
+msgstr "{hash} をチェリーピックしますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "A new commit on {into} undoes \"{subject}\". Nothing is rewritten."
+msgstr "{into} の新しいコミットが「{subject}」を取り消します。何も書き換えません。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Revert {hash}?"
+msgstr "{hash} をリバートしますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Soft reset"
+msgstr "ソフトリセット"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "{into} moves to \"{subject}\". The changes of the commits after it stay staged."
+msgstr "{into} が「{subject}」に移ります。それ以降のコミットの変更はステージ済みのまま残ります。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Mixed reset"
+msgstr "ミックスドリセット"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "{into} moves to \"{subject}\". The changes of the commits after it stay in your files, unstaged."
+msgstr "{into} が「{subject}」に移ります。それ以降のコミットの変更はファイルに残り、ステージされません。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Hard reset"
+msgstr "ハードリセット"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "{into} moves to \"{subject}\". The commits after it are dropped from the branch, and every uncommitted change in your files is lost for good."
+msgstr "{into} が「{subject}」に移ります。それ以降のコミットはブランチから外れ、ファイルの未コミットの変更はすべて完全に失われます。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Reset {into} to {hash}?"
+msgstr "{into} を {hash} にリセットしますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Every commit on it is also on another branch, a tag or a remote branch. Only the name goes."
+msgstr "そのコミットはすべて、別のブランチ、タグ、リモートブランチにもあります。名前だけが消えます。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "{count} commit on it is on no other branch, tag or remote branch. Once the branch is gone it is left in the reflog only, and git drops it in time."
+msgid_plural "{count} commits on it are on no other branch, tag or remote branch. Once the branch is gone they are left in the reflog only, and git drops them in time."
+msgstr[0] "そのうち {count} 件のコミットは、他のブランチ、タグ、リモートブランチにありません。ブランチを削除するとリフログにだけ残り、Git がやがて破棄します。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Delete branch"
+msgstr "ブランチを削除"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Delete {name}?"
+msgstr "{name} を削除しますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Choose a new name for {name}."
+msgstr "{name} の新しい名前を選んでください。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Rename {name}"
+msgstr "{name} の名前を変更"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Rename"
+msgstr "名前を変更"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "New name"
+msgstr "新しい名前"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "This repository has no remote."
+msgstr "このリポジトリにはリモートがありません。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Push the tag {name}?"
+msgstr "タグ {name} をプッシュしますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Which remote should get it?"
+msgstr "どのリモートに送りますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Push"
+msgstr "プッシュ"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Only the tag goes; the commit stays. A copy of the tag on a remote is not touched."
+msgstr "タグだけが消え、コミットは残ります。リモート上のタグのコピーには触れません。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Delete tag"
+msgstr "タグを削除"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Delete the tag {name}?"
+msgstr "タグ {name} を削除しますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Drop {reference}?"
+msgstr "{reference} を破棄しますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "The stashed changes are deleted."
+msgstr "スタッシュした変更は削除されます。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Drop"
+msgstr "破棄"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "{hash} is selected. Open the menu of another commit and choose Compare with it."
+msgstr "{hash} を選択中です。別のコミットのメニューを開いて「これと比較」を選んでください。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "{into} is replayed on top of {name}: its commits are copied and the old ones leave the branch. If both sides changed the same lines it stops, and you resolve it in the Changes page. Commits that were already pushed need a force push afterwards."
+msgstr "{into} は {name} の上で再生されます。コミットはコピーされ、古いものはブランチから外れます。両側が同じ行を変更した場合は止まり、「変更」ページで解決します。プッシュ済みのコミットは、その後に強制プッシュが必要です。"
+
+#: crates/atlas-gtk/src/live/refs.rs
+#, rust-format
+msgid "Rebase {into} onto {name}?"
+msgstr "{into} を {name} にリベースしますか？"
+
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "Could not open the commit"
+msgstr "コミットを開けませんでした"
+
+#: crates/atlas-gtk/src/live/search.rs
+msgid "The search stopped unexpectedly."
+msgstr "検索が予期せず止まりました。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Fetched every remote."
+msgstr "すべてのリモートをフェッチしました。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Pulled."
+msgstr "プルしました。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Pushed."
+msgstr "プッシュしました。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Published."
+msgstr "公開しました。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+#, rust-format
+msgid "{branch} was rewritten here, so pushing it needs a force push, which is off. Turn on \"Allow force push\" in Settings, then push again."
+msgstr "{branch} はここで書き換えられたため、プッシュには強制プッシュが必要ですが、オフになっています。設定で「強制プッシュを許可」をオンにして、もう一度プッシュしてください。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Pushed with force."
+msgstr "強制プッシュしました。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Another action is running in this repository. Try again when it is done."
+msgstr "このリポジトリで別の操作が実行中です。終わってからもう一度お試しください。"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Could not fetch"
+msgstr "フェッチできませんでした"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Could not pull"
+msgstr "プルできませんでした"
+
+#: crates/atlas-gtk/src/live/sync.rs
+msgid "Could not push"
+msgstr "プッシュできませんでした"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Could not read where the commit went"
+msgstr "コミットの行き先を読み取れませんでした"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Copy"
+msgstr "コピー"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Where did {hash} go?"
+msgstr "{hash} はどこへ行きましたか？"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "pull request #{number}"
+msgstr "プルリクエスト #{number}"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that have it: {names}"
+msgstr "これを持つブランチ：{names}"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that do not: {names}"
+msgstr "これを持たないブランチ：{names}"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "The Omarchy theme when there is one, else the system's light or dark"
+msgstr "Omarchy のテーマがあればそれを、なければシステムの明るさ・暗さに従います"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "libadwaita's own accent and status colours, on the system's light or dark"
+msgstr "libadwaita 独自のアクセントと状態の色。システムの明るさ・暗さに従います"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "The blue of the Fedora logo, on the GNOME look, with its dark blue in the header bar when the system is dark"
+msgstr "GNOME の見た目に Fedora ロゴの青。システムが暗いときはヘッダーバーに濃い青"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "The blue to violet of the Bazzite logo, the violet as the accent, on the system's light or dark"
+msgstr "Bazzite ロゴの青から紫、紫をアクセントに。システムの明るさ・暗さに従います"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "Flat greys, a blue accent and Fluent's corner radii of 4 and 8 pixels, on the system's light or dark"
+msgstr "フラットなグレー、青のアクセント、Fluent の 4 と 8 ピクセルの角丸。システムの明るさ・暗さに従います"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "Soft dark, with a pastel blue accent"
+msgstr "柔らかなダーク、パステルブルーのアクセント"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "The light flavour of Catppuccin"
+msgstr "Catppuccin のライト版"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "Cool arctic blues and greys, dark"
+msgstr "冷たい北極の青とグレー、ダーク"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "Dark purple with a violet accent"
+msgstr "濃い紫に紫のアクセント"
+
+#: crates/atlas-gtk/src/looks/builtin.rs
+msgid "Warm dark browns with an orange accent"
+msgstr "暖かい濃い茶色にオレンジのアクセント"
+
+#: crates/atlas-gtk/src/looks/user.rs
+msgid "Your own look"
+msgstr "自分のスタイル"
+
+#: crates/atlas-gtk/src/main.rs
+msgid "Start without a window and keep running"
+msgstr "ウィンドウなしで起動し、実行を続ける"
+
+#: crates/atlas-gtk/src/main.rs
+msgid "Print the version and exit"
+msgstr "バージョンを表示して終了"
+
+#: crates/atlas-gtk/src/notices/quiet.rs
+#, rust-format
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "残りおよそ {count} 分"
+
+#: crates/atlas-gtk/src/open.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/welcome/steps.rs crates/atlas-gtk/src/window.rs
+msgid "Open a repository"
+msgstr "リポジトリを開く"
+
+#: crates/atlas-gtk/src/open.rs
+msgid "Scan"
+msgstr "スキャン"
+
+#: crates/atlas-gtk/src/open.rs crates/atlas-gtk/src/shortcuts.rs
+msgid "Scan a folder for repositories"
+msgstr "フォルダー内のリポジトリを探す"
+
+#: crates/atlas-gtk/src/open.rs
+#, rust-format
+msgid "No repository found under {name}."
+msgstr "{name} の下にリポジトリが見つかりません。"
+
+#: crates/atlas-gtk/src/open.rs
+#, rust-format
+msgid "Found {total}, {fresh} new."
+msgstr "{total} 件見つかり、新規は {fresh} 件です。"
+
+#: crates/atlas-gtk/src/open.rs
+#, rust-format
+msgid "Cannot open {name}: {message}"
+msgstr "{name} を開けません：{message}"
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "Combine with the upstream branch?"
+msgstr "アップストリームのブランチと組み合わせますか？"
+
+#: crates/atlas-gtk/src/prompts.rs
+#, rust-format
+msgid ""
+"{branch} and its upstream branch both have new commits. How should they be combined?\n"
+"\n"
+"Merge keeps both histories and adds a merge commit. Rebase replays your commits on top of theirs and rewrites them."
+msgstr ""
+"{branch} とそのアップストリームのブランチの両方に新しいコミットがあります。どう組み合わせますか？\n"
+"\n"
+"マージは両方の履歴を保ち、マージコミットを追加します。リベースは、あなたのコミットを相手のコミットの上に再生して書き換えます。"
+
+#: crates/atlas-gtk/src/prompts.rs
+#, rust-format
+msgid "Publish {branch}?"
+msgstr "{branch} を公開しますか？"
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "Which remote should it go to? It becomes the upstream of the branch."
+msgstr "どのリモートに送りますか？ ブランチのアップストリームになります。"
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "Publish"
+msgstr "公開"
+
+#: crates/atlas-gtk/src/prompts.rs
+#, rust-format
+msgid "Force push {branch}?"
+msgstr "{branch} を強制プッシュしますか？"
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch."
+msgstr "ブランチはここで（リベースまたはリセットにより）書き換えられたため、リモートのコピーを置き換える必要があります。Git Atlas は --force-with-lease でプッシュします。前回のフェッチ以降に他の人がプッシュしていた場合は拒否されます。"
+
+#: crates/atlas-gtk/src/prompts.rs
+msgid "Force push"
+msgstr "強制プッシュ"
+
+#: crates/atlas-gtk/src/prompts.rs
+#, rust-format
+msgid "Abort the {word}?"
+msgstr "{word} を中止しますか？"
+
+#: crates/atlas-gtk/src/prompts.rs
+#, rust-format
+msgid "Abort {word}"
+msgstr "{word} を中止"
+
+#: crates/atlas-gtk/src/pull_cache.rs
+#, rust-format
+msgid "{service} has no such pull request, or the token cannot see it."
+msgstr "{service} にそのプルリクエストはないか、トークンから見えません。"
+
+#: crates/atlas-gtk/src/pull_detail/mod.rs
+msgid "Copy the link"
+msgstr "リンクをコピー"
+
+#: crates/atlas-gtk/src/pull_detail/model.rs
+msgid "Reading the pull request failed unexpectedly."
+msgstr "プルリクエストの読み込みが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#: crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "State"
+msgstr "状態"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Closed without merging"
+msgstr "マージせずにクローズ"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs crates/atlas-gtk/src/pulls/table.rs
+msgid "Review"
+msgstr "レビュー"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "Waiting for {names}"
+msgstr "{names} を待っています"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "{failed} of {total} failed"
+msgstr "{total} 件中 {failed} 件が失敗"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "{pending} of {total} running"
+msgstr "{total} 件中 {pending} 件が実行中"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "{passed} of {total} passed"
+msgstr "{total} 件中 {passed} 件が成功"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#: crates/atlas-gtk/src/pulls/filter_bar.rs crates/atlas-gtk/src/pulls/table.rs
+msgid "Checks"
+msgstr "チェック"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "queued"
+msgstr "待機中"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "{name} #{number} by {who}, opened {when}"
+msgstr "{name} #{number}、{who} 作成、{when} にオープン"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "{name} #{number} by {who}"
+msgstr "{name} #{number}、{who} 作成"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "{name} #{number}, opened {when}"
+msgstr "{name} #{number}、{when} にオープン"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Branch"
+msgstr "ブランチ"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#: crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "No checks"
+msgstr "チェックなし"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+#, rust-format
+msgid "Showing {shown} of {total} files"
+msgstr "{total} 個中 {shown} 個のファイルを表示"
+
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Reading the pull request…"
+msgstr "プルリクエストを読み込み中…"
+
+#: crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "Passing"
+msgstr "成功"
+
+#: crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "Failing"
+msgstr "失敗"
+
+#: crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "Running"
+msgstr "実行中"
+
+#: crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "Needs attention"
+msgstr "要対応"
+
+#: crates/atlas-gtk/src/pulls/filter_bar.rs
+msgid "Filter by title or number"
+msgstr "タイトルまたは番号で絞り込み"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgid "My pull requests"
+msgstr "自分のプルリクエスト"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgid "My pull requests needing attention"
+msgstr "対応が必要な自分のプルリクエスト"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgid "Waiting for my review"
+msgstr "自分のレビュー待ち"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgid "Waiting on others"
+msgstr "他の人待ち"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+#, rust-format
+msgid "No updates for {days}+ days"
+msgstr "{days} 日以上更新なし"
+
+#: crates/atlas-gtk/src/pulls/model.rs
+msgid "Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing."
+msgstr "一部の組織では、トークンの SAML シングルサインオンの承認が必要なため、そのプルリクエストが表示されません。"
+
+#: crates/atlas-gtk/src/pulls/model.rs
+msgid "Reading the pull requests failed unexpectedly."
+msgstr "プルリクエストの読み込みが予期せず失敗しました。"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Select a pull request to see its details here."
+msgstr "詳細を見るには、プルリクエストを選択してください。"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Select a notification to read it here."
+msgstr "通知を読むには、通知を選択してください。"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Nothing matches"
+msgstr "一致するものはありません"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "No review is asked of you and none of your pull requests needs attention."
+msgstr "あなたにレビューは依頼されておらず、対応が必要なプルリクエストもありません。"
+
+#: crates/atlas-gtk/src/pulls/page.rs crates/atlas-gtk/src/tray/view.rs
+msgid "Nothing needs you"
+msgstr "対応が必要なものはありません"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "No pull requests of yours"
+msgstr "あなたのプルリクエストはありません"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "The open ones you wrote show here."
+msgstr "あなたが作成した未完了のものがここに表示されます。"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "No drafts"
+msgstr "下書きはありません"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Your pull requests that are drafts show here."
+msgstr "下書きのあなたのプルリクエストがここに表示されます。"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "No open pull requests"
+msgstr "未完了のプルリクエストはありません"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Show or hide the conversation"
+msgstr "会話の表示と非表示を切り替え"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Show or hide the pull request details"
+msgstr "プルリクエストの詳細の表示と非表示を切り替え"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Refresh"
+msgstr "更新"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Could not read the pull requests"
+msgstr "プルリクエストを読み込めませんでした"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Try again"
+msgstr "再試行"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Reading the pull requests"
+msgstr "プルリクエストを読み込み中"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Checking the account"
+msgstr "アカウントを確認中"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+msgid "Add a token to see the pull requests that are yours or waiting for your review."
+msgstr "トークンを追加すると、あなたのプルリクエストや、あなたのレビュー待ちのプルリクエストが表示されます。"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+#, rust-format
+msgid "Sign in to {service}"
+msgstr "{service} にサインイン"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+msgid "not refreshed yet"
+msgstr "まだ更新されていません"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+msgid "refreshed just now"
+msgstr "たった今更新しました"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+#, rust-format
+msgid "refreshed {minutes} min ago"
+msgstr "{minutes} 分前に更新"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+#, rust-format
+msgid "refreshed {hours} h ago"
+msgstr "{hours} 時間前に更新"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+#, rust-format
+msgid "refreshed {days} d ago"
+msgstr "{days} 日前に更新"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+#, rust-format
+msgid "{count} open"
+msgstr "{count} 件がオープン"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+#, rust-format
+msgid "{count} need you"
+msgstr "{count} 件が対応待ち"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+#, rust-format
+msgid "{count} of yours is failing"
+msgid_plural "{count} of yours are failing"
+msgstr[0] "あなたの {count} 件が失敗しています"
+
+#: crates/atlas-gtk/src/pulls/status.rs
+#, rust-format
+msgid "{count} has changes requested"
+msgid_plural "{count} have changes requested"
+msgstr[0] "{count} 件で変更が依頼されています"
+
+#: crates/atlas-gtk/src/pulls/table.rs crates/atlas-gtk/src/tray/menu.rs
+msgid "Copy Reference"
+msgstr "参照をコピー"
+
+#: crates/atlas-gtk/src/pulls/table.rs
+msgid "Only This Author"
+msgstr "この作成者のみ"
+
+#: crates/atlas-gtk/src/remote_bar.rs crates/atlas-gtk/src/shortcuts.rs
+msgid "Fetch"
+msgstr "フェッチ"
+
+#: crates/atlas-gtk/src/remote_bar.rs
+msgid "Fetch every remote and drop the remote branches deleted there (Ctrl+Shift+F)"
+msgstr "すべてのリモートをフェッチし、そこで削除されたリモートブランチを取り除く（Ctrl+Shift+F）"
+
+#: crates/atlas-gtk/src/remote_bar.rs
+msgid "Pull the current branch from its upstream (Ctrl+Shift+L)"
+msgstr "現在のブランチをアップストリームからプル（Ctrl+Shift+L）"
+
+#: crates/atlas-gtk/src/remote_bar.rs
+#, rust-format
+msgid "Pull the current branch from its upstream: {count} commit behind (Ctrl+Shift+L)"
+msgid_plural "Pull the current branch from its upstream: {count} commits behind (Ctrl+Shift+L)"
+msgstr[0] "現在のブランチをアップストリームからプル：{count} コミット遅れ（Ctrl+Shift+L）"
+
+#: crates/atlas-gtk/src/remote_bar.rs
+msgid "Push the current branch, or publish it if it has no upstream (Ctrl+Shift+P)"
+msgstr "現在のブランチをプッシュ、アップストリームがなければ公開（Ctrl+Shift+P）"
+
+#: crates/atlas-gtk/src/remote_bar.rs
+#, rust-format
+msgid "Push the current branch, or publish it if it has no upstream: {count} commit ahead (Ctrl+Shift+P)"
+msgid_plural "Push the current branch, or publish it if it has no upstream: {count} commits ahead (Ctrl+Shift+P)"
+msgstr[0] "現在のブランチをプッシュ、アップストリームがなければ公開：{count} コミット先行（Ctrl+Shift+P）"
+
+#: crates/atlas-gtk/src/restart.rs
+msgid "Git Atlas was updated. Restart to use the new version."
+msgstr "Git Atlas が更新されました。新しいバージョンを使うには再起動してください。"
+
+#: crates/atlas-gtk/src/restart.rs
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Restart"
+msgstr "再起動"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Search the whole history"
+msgstr "履歴全体を検索"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Match case"
+msgstr "大文字小文字を区別"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Regular expression"
+msgstr "正規表現"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Only commits by this author"
+msgstr "この作成者のコミットのみ"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Path"
+msgstr "パス"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Only commits that touched this path"
+msgstr "このパスを変更したコミットのみ"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Only commits from this time"
+msgstr "この期間のコミットのみ"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Looking through the whole history."
+msgstr "履歴全体を見ています。"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "Searching..."
+msgstr "検索中..."
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "This search cannot run"
+msgstr "この検索は実行できません"
+
+#: crates/atlas-gtk/src/search/mod.rs
+msgid "No commits match"
+msgstr "一致するコミットはありません"
+
+#: crates/atlas-gtk/src/settings/dialog.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/tray/menu.rs crates/atlas-gtk/src/window.rs
+msgid "Settings"
+msgstr "設定"
+
+#: crates/atlas-gtk/src/settings/dialog.rs
+#, rust-format
+msgid "Not saved ({message}). It holds until you quit."
+msgstr "保存されませんでした（{message}）。終了するまでは有効です。"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Not signed in"
+msgstr "サインインしていません"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Sign in…"
+msgstr "サインイン…"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Checking the saved token"
+msgstr "保存されたトークンを確認中"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+#, rust-format
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} 分"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Refresh pull requests"
+msgstr "プルリクエストを更新"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+#, rust-format
+msgid "How often the pull request page asks {service} again."
+msgstr "プルリクエストのページが {service} に再び問い合わせる間隔。"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Refresh notifications"
+msgstr "通知を更新"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+#, rust-format
+msgid "How often the inbox asks {service} again. {service} may ask for a longer wait, and the app never goes faster."
+msgstr "受信トレイが {service} に再び問い合わせる間隔。{service} がより長い待ち時間を求めることがあり、アプリがそれより速くなることはありません。"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Local repositories"
+msgstr "ローカルリポジトリ"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "File changes under .git and the work tree, not a timer."
+msgstr ".git と作業ツリー内のファイルの変更を検知します。タイマーではありません。"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "automatic"
+msgstr "自動"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Sign in with the browser"
+msgstr "ブラウザーでサインイン"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The account dialog then offers to sign in with the browser. The token goes to the Secret Service, as a pasted one does."
+msgstr "任意。GitHub ホストに OAuth アプリを登録し（設定、開発者設定、OAuth アプリ）、Enable Device Flow をオンにして、そのクライアント ID をここに貼り付けます。すると、アカウントのダイアログにブラウザーでサインインする選択肢が出ます。トークンは、貼り付けたものと同じく Secret Service に保存されます。"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "OAuth app client ID"
+msgstr "OAuth アプリのクライアント ID"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Ask for access to Projects"
+msgstr "プロジェクトへのアクセスを求める"
+
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Adds the project scope when you sign in or make a token, so the Projects button of a pull request can read and change its projects. It lets the token change your projects, so it is off until you want it. Sign in again after turning it on."
+msgstr "サインインやトークン作成の際に project スコープを追加し、プルリクエストの「プロジェクト」ボタンでそのプロジェクトを読み取り・変更できるようにします。トークンがプロジェクトを変更できるようになるため、必要になるまでオフです。オンにしたら、もう一度サインインしてください。"
+
+#: crates/atlas-gtk/src/settings/panes/appearance.rs
+msgid "App icon"
+msgstr "アプリのアイコン"
+
+#: crates/atlas-gtk/src/settings/panes/appearance.rs
+msgid "For the launcher, the window and the tray. A copy is kept in ~/.local/share/icons; the Omarchy one follows the theme."
+msgstr "ランチャー、ウィンドウ、トレイ用。コピーは ~/.local/share/icons に保存されます。Omarchy のアイコンはテーマに従います。"
+
+#: crates/atlas-gtk/src/settings/panes/appearance.rs
+msgid "Look"
+msgstr "スタイル"
+
+#: crates/atlas-gtk/src/settings/panes/appearance.rs
+#, rust-format
+msgid "Colours and shapes. Add your own as a folder with a look.css in {folder}."
+msgstr "色と形。{folder} に look.css を入れたフォルダーとして自分のものを追加できます。"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+#, rust-format
+msgid "Found at {path}"
+msgstr "{path} で見つかりました"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+#, rust-format
+msgid "Not found. Install it and {step}, or set its path."
+msgstr "見つかりません。インストールして{step}か、パスを指定してください。"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+#, rust-format
+msgid "{limits} The tool uses its own sign-in, so nothing is stored here."
+msgstr "{limits} このツールは独自のサインインを使うため、ここには何も保存されません。"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Words as in a shell, without one: no expansion and no pipes. It gets the prompt on its standard input and prints the answer. It runs in an empty folder, so no file of a repository is in reach."
+msgstr "シェルのような単語の区切りですが、シェルは使いません。展開もパイプもありません。プロンプトを標準入力で受け取り、答えを出力します。空のフォルダーで動くため、リポジトリのファイルには手が届きません。"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Assistant"
+msgstr "アシスタント"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Writes commit messages and the title, text, labels and milestone of a pull request. The changes and a few commit subjects go to the tool you pick, which uses its own sign-in. Lock files and files that may hold secrets stay out."
+msgstr "コミットメッセージと、プルリクエストのタイトル、本文、ラベル、マイルストーンを書きます。変更と少数のコミット件名が、選んだツールに送られます。ツールは独自のサインインを使います。ロックファイルと、機密を含む可能性のあるファイルは含まれません。"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Show the Write buttons"
+msgstr "「書く」ボタンを表示"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "In the commit box and in the forms of a pull request"
+msgstr "コミット欄とプルリクエストのフォームに"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Ask before sending"
+msgstr "送信前に確認"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Shows what is sent, and to whom, each time"
+msgstr "送られる内容と送り先を毎回表示します"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Provider"
+msgstr "プロバイダー"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "The tool that writes the text. It uses its own sign-in"
+msgstr "文章を書くツール。独自のサインインを使います"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Model (the tool's own when empty)"
+msgstr "モデル（空ならツールの既定）"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Tool"
+msgstr "ツール"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Path of the tool (found automatically when empty)"
+msgstr "ツールのパス（空なら自動で検索）"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "Command"
+msgstr "コマンド"
+
+#: crates/atlas-gtk/src/settings/panes/assistant.rs
+msgid "How it is run"
+msgstr "実行のしかた"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgctxt "appearance"
+msgid "Dark"
+msgstr "ダーク"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+#, rust-format
+msgid "{title}, dark"
+msgstr "{title}、ダーク"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+#, rust-format
+msgid "{title} in a dark window"
+msgstr "{title}、暗いウィンドウ内"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgctxt "appearance"
+msgid "Light"
+msgstr "ライト"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+#, rust-format
+msgid "{title}, light"
+msgstr "{title}、ライト"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+#, rust-format
+msgid "{title} in a light window"
+msgstr "{title}、明るいウィンドウ内"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "Diff"
+msgstr "Diff"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "Diff layout"
+msgstr "Diff のレイアウト"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "What a diff opens in. Its own button is per diff."
+msgstr "diff を開くときの表示。専用のボタンは diff ごとです。"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "Added lines"
+msgstr "追加された行"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "Removed lines"
+msgstr "削除された行"
+
+#: crates/atlas-gtk/src/settings/panes/diff.rs
+msgid "Reset the colours"
+msgstr "色をリセット"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "The window, its dialogs, the tray and the notices. The widgets on the bar follow the language of the desktop."
+msgstr "ウィンドウ、ダイアログ、トレイ、通知。バーのウィジェットはデスクトップの言語に従います。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Language"
+msgstr "言語"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "System default"
+msgstr "システムの既定"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Display language"
+msgstr "表示言語"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Restart Git Atlas to use the new language."
+msgstr "新しい言語を使うには Git Atlas を再起動してください。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Pictures"
+msgstr "画像"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Gravatar pictures"
+msgstr "Gravatar の画像"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Looks up each commit author's picture on Gravatar, using a hash of their email. Initials when off."
+msgstr "コミット作成者の画像を、メールアドレスのハッシュで Gravatar から探します。オフのときはイニシャルです。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Starts Git Atlas without a window when you log in, with a file in ~/.config/autostart."
+msgstr "ログイン時にウィンドウなしで Git Atlas を起動します。~/.config/autostart にファイルを置きます。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Open at login"
+msgstr "ログイン時に開く"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+#, rust-format
+msgid "Not changed: {error}"
+msgstr "変更されませんでした：{error}"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Background"
+msgstr "バックグラウンド"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Keep running when the last window closes"
+msgstr "最後のウィンドウを閉じても実行し続ける"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Pull requests, notifications and the feed stay current with no window open. Quit with Ctrl+Q."
+msgstr "ウィンドウを開かなくても、プルリクエスト、通知、フィードが最新に保たれます。終了は Ctrl+Q。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Welcome guide"
+msgstr "ウェルカムガイド"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Show it at the next start"
+msgstr "次回の起動時に表示"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "The short tour of what each part is for. It marks itself as shown the first time it closes."
+msgstr "各部分の役割を紹介する短いツアーです。最初に閉じたときに、表示済みとして記録されます。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Show it now"
+msgstr "今すぐ表示"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Also in the main menu, as Welcome Guide."
+msgstr "メインメニューの「ウェルカムガイド」にもあります。"
+
+#: crates/atlas-gtk/src/settings/panes/general.rs
+msgid "Show"
+msgstr "表示"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Graph"
+msgstr "グラフ"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "This many plain commits in a row, or more"
+msgstr "通常のコミットがこの数以上連続したとき"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Commits per page"
+msgstr "1 ページのコミット数"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+#, rust-format
+msgid "{min} to {max}. The first read, and each press of Show more commits."
+msgstr "{min} から {max}。最初の読み込みと、「コミットをさらに表示」を押すたびの数です。"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Hover cards"
+msgstr "ホバーカード"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Show details when the pointer rests on a commit or a branch"
+msgstr "コミットやブランチの上でポインターが止まったら詳細を表示"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "A card with who and when, the files, and the branches and tags that reach a commit, or where a branch stands."
+msgstr "だれがいつ、ファイル、コミットに届くブランチとタグ、またはブランチの位置を示すカードです。"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Card delay"
+msgstr "カードの遅延"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Milliseconds the pointer waits before the card rises"
+msgstr "カードが現れるまでポインターが待つミリ秒"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Changed files"
+msgstr "変更されたファイル"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "In Changes. A tree folds its folders."
+msgstr "「変更」ページで。ツリーはフォルダーをたたみます。"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Sidebar"
+msgstr "サイドバー"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Flat branch list"
+msgstr "フラットなブランチリスト"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "One list with the whole name of each branch, remote branch and tag, instead of folders at each slash."
+msgstr "スラッシュごとのフォルダーではなく、各ブランチ、リモートブランチ、タグの完全な名前を 1 つのリストに。"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Pull and push"
+msgstr "プルとプッシュ"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "Allow force push (with lease)"
+msgstr "強制プッシュを許可（lease 付き）"
+
+#: crates/atlas-gtk/src/settings/panes/git.rs
+msgid "After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch."
+msgstr "リベースやリセットのあと、ブランチを公開するには強制プッシュが必要です。最後のフェッチ以降に他の人がプッシュしていた場合は拒否されます。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What to gather"
+msgstr "取得するもの"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "What the inbox asks {service} for. A change asks again at once."
+msgstr "受信トレイが{service}に尋ねる内容です。変更するとすぐに取り直します。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Everything not done"
+msgstr "完了していないものすべて"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "Read and unread threads, without the ones you marked done: the inbox as {service} shows it."
+msgstr "既読と未読のスレッドで、完了にしたものは含みません。{service}が表示するとおりの受信トレイです。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only unread"
+msgstr "未読のみ"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The threads you have not read."
+msgstr "まだ読んでいないスレッド。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Only where you take part"
+msgstr "参加しているものだけ"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+#, rust-format
+msgid "{service}'s own filter: the threads you are in or are mentioned in, read or not."
+msgstr "{service}独自のフィルターです。あなたが参加している、または言及されているスレッドを、既読か未読かを問わず表示します。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show threads about"
+msgstr "表示するスレッドの種類"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Turn one off to leave its threads out of the list and the count. They stay one click away under Show hidden in the inbox."
+msgstr "種類をオフにすると、そのスレッドは一覧と件数から外れます。受信トレイの「非表示を表示」からワンクリックで見られます。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Show it again"
+msgstr "再び表示する"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave out repositories and organizations"
+msgstr "除外するリポジトリと組織"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Type owner/name for one repository, or owner for all the repositories of an organization. Press Enter to add."
+msgstr "リポジトリ1つなら owner/name、組織のすべてのリポジトリなら owner を入力します。Enterキーで追加します。"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Repository or organization"
+msgstr "リポジトリまたは組織"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Leave it out"
+msgstr "除外する"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "What the count counts"
+msgstr "件数に含めるもの"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "Count only what needs you"
+msgstr "対応が必要なものだけ数える"
+
+#: crates/atlas-gtk/src/settings/panes/inbox.rs
+msgid "The number in the notch, the tray and the window counts the unread threads where you were asked to review, mentioned or assigned, and no others. Pull requests that need you are counted either way, and threads you left out never are."
+msgstr "notch、トレイ、ウィンドウの数字は、あなたがレビューを依頼された、言及された、または割り当てられた未読スレッドだけを数えます。対応が必要なプルリクエストはどちらの場合も数え、除外したスレッドは数えません。"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
+msgid "General"
+msgstr "一般"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs
+msgid "Appearance"
+msgstr "外観"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs
+msgid "Notch"
+msgstr "Notch"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs
+msgid "Notifications"
+msgstr "通知"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs
+msgid "Accounts"
+msgstr "アカウント"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
+#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
+#: crates/atlas-gtk/src/window.rs
+msgid "Inbox"
+msgstr "受信トレイ"
+
+#: crates/atlas-gtk/src/settings/panes/mod.rs
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Rebase, merge or cherry-pick stopped"
+msgstr "リベース、マージ、チェリーピックが停止"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Stays in the bar while it waits for you"
+msgstr "あなたの対応を待つ間、バーに残ります"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Push in progress"
+msgstr "プッシュ中"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Fetch or pull in progress"
+msgstr "フェッチまたはプル中"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Checks on my pull requests"
+msgstr "自分のプルリクエストのチェック"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Running, and a tick for 5 seconds when they pass"
+msgstr "実行中。成功すると 5 秒間チェックマークが出ます"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Pull request merged"
+msgstr "プルリクエストがマージされた"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Shows for 6 seconds"
+msgstr "6 秒間表示されます"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed."
+msgstr "ウィジェットは Omarchy シェルのプラグイン、Plasma ウィジェット、または GNOME Shell 拡張機能で、ソースの shell/ にあります。Git Atlas が動いている間に書き出すフィードを読むため、閉じている Git Atlas については何も表示しません。"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "Bar widget"
+msgstr "バーのウィジェット"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Show live activities"
+msgstr "ライブアクティビティを表示"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "A stopped rebase or merge, a push, checks running and a review asked of you, in the bar beside the count of what needs you."
+msgstr "停止したリベースやマージ、プッシュ、実行中のチェック、依頼されたレビューを、対応が必要な件数の横のバーに表示します。"
+
+#: crates/atlas-gtk/src/settings/panes/notch.rs
+msgid "Live activities"
+msgstr "ライブアクティビティ"
+
+#: crates/atlas-gtk/src/settings/panes/notch_preview.rs
+msgid "The bar widget is off"
+msgstr "バーのウィジェットはオフです"
+
+#: crates/atlas-gtk/src/settings/panes/notch_preview.rs
+msgid "Preview"
+msgstr "プレビュー"
+
+#: crates/atlas-gtk/src/settings/panes/notch_preview.rs
+msgid "The bar with the choices below, going through sample activities. The real widget draws them in the font and colours of the bar."
+msgstr "下の選択を反映したバーが、サンプルのアクティビティを順に表示します。実際のウィジェットはバーのフォントと色で描画します。"
+
+#: crates/atlas-gtk/src/settings/panes/notch_preview.rs
+msgid "Preview of the bar widget"
+msgstr "バーのウィジェットのプレビュー"
+
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "feature/x onto main"
+msgstr "feature/x を main へ"
+
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "main to origin"
+msgstr "main を origin へ"
+
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "from origin"
+msgstr "origin から"
+
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "#42 Add the bucket"
+msgstr "#42 バケットを追加"
+
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "#41 into main"
+msgstr "#41 を main へ"
+
+#: crates/atlas-gtk/src/settings/panes/notch_sample.rs
+msgid "devon asked for #7"
+msgstr "devon が #7 を依頼"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "No banner and no toast until it ends. The activities that are running stay in the widget."
+msgstr "終わるまでバナーもトーストも出ません。実行中のアクティビティはウィジェットに残ります。"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+#, rust-format
+msgid "{left}. {rule}"
+msgstr "{left}。{rule}"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "Where it shows"
+msgstr "表示する場所"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "Turn on as many as you like. The widget and the tray icon show only while Git Atlas runs: under General it can keep running in the background."
+msgstr "いくつでもオンにできます。ウィジェットとトレイアイコンは Git Atlas が動いている間だけ表示されます。「一般」で、バックグラウンドで動かし続けることもできます。"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "The Git Atlas widget in the bar of Omarchy, Plasma or GNOME: the count of what needs you and the live activities, with a card to act from. What it shows is chosen under Notch."
+msgstr "Omarchy、Plasma、GNOME のバーにある Git Atlas のウィジェット。対応が必要な件数とライブアクティビティを表示し、カードから操作できます。表示内容は「Notch」で選びます。"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "Tray icon"
+msgstr "トレイアイコン"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "An icon in the system tray that turns amber while something needs you. It opens Git Atlas, and its menu goes to the pull requests, the inbox and Settings."
+msgstr "対応が必要なものがある間、琥珀色になるシステムトレイのアイコン。Git Atlas を開き、メニューからプルリクエスト、受信トレイ、設定へ移れます。"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "System notifications"
+msgstr "システム通知"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "A banner when a merge or rebase stops on a conflict, a review is asked of you, the checks of a pull request of yours fail, or one of yours is merged. None while a Git Atlas window has the focus."
+msgstr "マージやリベースがコンフリクトで止まったとき、レビューを依頼されたとき、自分のプルリクエストのチェックが失敗したとき、自分のものがマージされたときのバナー。Git Atlas のウィンドウにフォーカスがある間は出ません。"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+msgid "Quiet"
+msgstr "静音"
+
+#: crates/atlas-gtk/src/settings/panes/notifications.rs
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "Quiet for 1 hour"
+msgstr "1 時間静音"
+
+#: crates/atlas-gtk/src/settings/panes/shortcuts.rs
+msgid "Every key the app has. The same list is on Ctrl+? and in the main menu."
+msgstr "アプリのすべてのキー。同じリストが Ctrl+? とメインメニューにもあります。"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Checks the releases of the Git Atlas repository on GitHub with your account, once a day. Installing stays with you: it needs your password, so Git Atlas shows the command."
+msgstr "GitHub 上の Git Atlas リポジトリのリリースを、あなたのアカウントで 1 日に 1 回確認します。インストールはあなたの手で行います。パスワードが必要なので、Git Atlas はコマンドを表示します。"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Updates"
+msgstr "アップデート"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for updates"
+msgstr "アップデートを確認"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Download them"
+msgstr "ダウンロードする"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Never"
+msgstr "しない"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Tell me"
+msgstr "通知する"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Include builds from main"
+msgstr "main のビルドを含める"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Untested builds of the latest main, which come before the releases."
+msgstr "最新の main の未検証ビルドで、リリースより先に出ます。"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check for an update"
+msgstr "アップデートを確認"
+
+#: crates/atlas-gtk/src/settings/panes/updates_group.rs
+msgid "Check now"
+msgstr "今すぐ確認"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Go"
+msgstr "移動"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Pull requests: Needs you"
+msgstr "プルリクエスト：対応が必要"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Compare two refs"
+msgstr "2 つの ref を比較"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Search the history"
+msgstr "履歴を検索"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Next repository of the window"
+msgstr "ウィンドウの次のリポジトリ"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Previous repository of the window"
+msgstr "ウィンドウの前のリポジトリ"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Refresh pull requests and inbox"
+msgstr "プルリクエストと受信トレイを更新"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Filter pull requests or inbox; search the history on the other pages"
+msgstr "プルリクエストまたは受信トレイを絞り込み、他のページでは履歴を検索"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Panels"
+msgstr "パネル"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Sidebar: show it and go in, again to hide it"
+msgstr "サイドバー：表示して移動、もう一度で隠す"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Details of the commit, pull request or thread"
+msgstr "コミット、プルリクエスト、スレッドの詳細"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Diff or conversation under the list"
+msgstr "リストの下の diff または会話"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Commit message box"
+msgstr "コミットメッセージ欄"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Git"
+msgstr "Git"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Lost and found: commits no branch reaches"
+msgstr "紛失物：どのブランチからも届かないコミット"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Lists and file trees"
+msgstr "リストとファイルツリー"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Move the highlight"
+msgstr "ハイライトを動かす"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Lock the highlighted row, open a file, fold a folder"
+msgstr "ハイライトした行をロック、ファイルを開く、フォルダーをたたむ"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Close or open a folder of branches; from a branch, go up to its folder"
+msgstr "ブランチのフォルダーを閉じる・開く。ブランチからは上のフォルダーへ"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Open the menu of the highlighted row"
+msgstr "ハイライトした行のメニューを開く"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Move between the parts of the window"
+msgstr "ウィンドウの各部分の間を移動"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Close the diff or the conversation"
+msgstr "diff または会話を閉じる"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Stage the highlighted file"
+msgstr "ハイライトしたファイルをステージ"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Unstage the highlighted file"
+msgstr "ハイライトしたファイルをステージから外す"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Commit, from the message box"
+msgstr "メッセージ欄からコミット"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Leave the message box for the files"
+msgstr "メッセージ欄を出てファイルへ"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Pull request conversation"
+msgstr "プルリクエストの会話"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Send the comment, from the comment box"
+msgstr "コメント欄からコメントを送信"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Leave the comment box (the text is kept)"
+msgstr "コメント欄を出る（文章は残ります）"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Apply the change in a pull request dialog"
+msgstr "プルリクエストのダイアログで変更を適用"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Mark the thread as done"
+msgstr "スレッドを完了にする"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Mute the thread"
+msgstr "スレッドをミュート"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Unread"
+msgstr "未読"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Participating"
+msgstr "参加中"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Clear the focus on a branch"
+msgstr "ブランチへのフォーカスを解除"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Pin the highlighted commit, or take its pin off"
+msgstr "ハイライトしたコミットをピン留め、またはピンを外す"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Open a run of folded commits"
+msgstr "たたまれたコミットの連続を開く"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "New window"
+msgstr "新しいウィンドウ"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Take the highlighted repository out of the list (asks first)"
+msgstr "ハイライトしたリポジトリをリストから外す（先に確認します）"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+#: crates/atlas-gtk/src/shortcuts.rs
+msgid "Open the main menu"
+msgstr "メインメニューを開く"
+
+#: crates/atlas-gtk/src/shortcuts.rs crates/atlas-gtk/src/window.rs
+msgid "Quit"
+msgstr "終了"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
+#: crates/atlas-gtk/src/window.rs
+msgid "Pull requests"
+msgstr "プルリクエスト"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Search"
+msgstr "検索"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Repositories"
+msgstr "リポジトリ"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Remove from Git Atlas"
+msgstr "Git Atlas から削除"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs
+msgid "Remotes"
+msgstr "リモート"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs
+#, rust-format
+msgid "{count} of {total}"
+msgstr "{count} / {total}"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs
+#, rust-format
+msgid "{count} branch merged into {base} is hidden. Press to show it"
+msgid_plural "{count} branches merged into {base} are hidden. Press to show them"
+msgstr[0] "{base} にマージ済みのブランチ {count} 件を隠しています。押すと表示します"
+
+#: crates/atlas-gtk/src/sidebar/mod.rs
+#, rust-format
+msgid "Hide the {count} branch merged into {base}"
+msgid_plural "Hide the {count} branches merged into {base}"
+msgstr[0] "{base} にマージ済みのブランチ {count} 件を隠す"
+
+#: crates/atlas-gtk/src/sidebar/pin_menu.rs
+msgid "Edit Note…"
+msgstr "メモを編集…"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+#: crates/atlas-gtk/src/sidebar/stash_menu.rs
+msgid "Copy Name"
+msgstr "名前をコピー"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+#, rust-format
+msgid "Compare with {into}"
+msgstr "{into} と比較"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Release Notes since Here…"
+msgstr "ここからのリリースノート…"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs crates/atlas-gtk/src/window.rs
+msgid "Open a Pull Request…"
+msgstr "プルリクエストを開く…"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Rename…"
+msgstr "名前を変更…"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Delete Branch…"
+msgstr "ブランチを削除…"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Checkout as Local Branch"
+msgstr "ローカルブランチとしてチェックアウト"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Delete Remote Branch…"
+msgstr "リモートブランチを削除…"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Checkout (Detached)"
+msgstr "チェックアウト（デタッチ）"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Push Tag"
+msgstr "タグをプッシュ"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Delete Tag…"
+msgstr "タグを削除…"
+
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+msgid "Focus the graph on this branch"
+msgstr "このブランチにグラフを絞る"
+
+#: crates/atlas-gtk/src/sidebar/rows.rs
+msgid "merged"
+msgstr "マージ済み"
+
+#: crates/atlas-gtk/src/sidebar/rows.rs
+msgid "Hide the branch from the graph"
+msgstr "グラフからブランチを隠す"
+
+#: crates/atlas-gtk/src/sidebar/rows.rs
+msgid "Show the branch in the graph"
+msgstr "グラフにブランチを表示"
+
+#: crates/atlas-gtk/src/sidebar/stash_menu.rs
+msgid "Apply Stash"
+msgstr "スタッシュを適用"
+
+#: crates/atlas-gtk/src/sidebar/stash_menu.rs
+msgid "Pop Stash"
+msgstr "スタッシュをポップ"
+
+#: crates/atlas-gtk/src/sidebar/stash_menu.rs
+msgid "Drop Stash…"
+msgstr "スタッシュを破棄…"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "merge in progress"
+msgstr "マージ中"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "rebase in progress"
+msgstr "リベース中"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "cherry-pick in progress"
+msgstr "チェリーピック中"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "revert in progress"
+msgstr "リバート中"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "detached at {hash}"
+msgstr "{hash} でデタッチ"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "no commits yet"
+msgstr "まだコミットがありません"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "no changes"
+msgstr "変更なし"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} 件の変更"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "never fetched"
+msgstr "まだフェッチしていません"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+msgid "fetched just now"
+msgstr "たった今フェッチ"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "fetched {count} min ago"
+msgstr "{count} 分前にフェッチ"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "fetched {count} h ago"
+msgstr "{count} 時間前にフェッチ"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "fetched {count} d ago"
+msgstr "{count} 日前にフェッチ"
+
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "latest {count} commit"
+msgid_plural "latest {count} commits"
+msgstr[0] "最新の {count} コミット"
+
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "Show in Git Atlas"
+msgstr "Git Atlas で表示"
+
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "Open Git Atlas"
+msgstr "Git Atlas を開く"
+
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "End the quiet hour"
+msgstr "おやすみ時間を終了"
+
+#: crates/atlas-gtk/src/tray/menu.rs
+msgid "Quit Git Atlas"
+msgstr "Git Atlas を終了"
+
+#: crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "レビュー依頼 {count} 件"
+
+#: crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "失敗中のプルリクエスト {count} 件"
+
+#: crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} with changes requested"
+msgstr "変更の依頼がある {count} 件"
+
+#: crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "対応が必要なもの {count} 件"
+
+#: crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "Pull requests ({count} need you)"
+msgstr "プルリクエスト（対応が必要 {count} 件）"
+
+#: crates/atlas-gtk/src/tray/view.rs
+#, rust-format
+msgid "Inbox ({count} unread)"
+msgstr "受信トレイ（未読 {count} 件）"
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The check stopped before it was done."
+msgstr "確認が終わる前に止まりました。"
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "Sign in again to download it."
+msgstr "アップデートをダウンロードするには、もう一度サインインしてください。"
+
+#: crates/atlas-gtk/src/updates/mod.rs
+msgid "The download stopped before it was done."
+msgstr "ダウンロードが終わる前に止まりました。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build} from main"
+msgstr "{version}、main のビルド {build}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "{version}, build {build}"
+msgstr "{version}、ビルド {build}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Git Atlas {version} is available."
+msgstr "Git Atlas {version} を利用できます。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Download"
+msgstr "ダウンロード"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloading {file}…"
+msgstr "{file} をダウンロード中…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked. To install it, run: {command}"
+msgstr "ダウンロードして確認しました。インストールするには次を実行します: {command}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Copy command"
+msgstr "コマンドをコピー"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The update could not be downloaded: {reason}"
+msgstr "アップデートをダウンロードできませんでした: {reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Open the release page"
+msgstr "リリースのページを開く"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking for updates…"
+msgstr "アップデートを確認中…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Git Atlas is up to date."
+msgstr "Git Atlas は最新です。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check for updates: {reason}"
+msgstr "アップデートを確認できませんでした: {reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in to check for updates: the releases are in a repository that needs an account."
+msgstr "アップデートを確認するにはサインインしてください。リリースはアカウントが必要なリポジトリにあります。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system. The releases are on GitHub."
+msgstr "このシステム向けのパッケージはありません。リリースは GitHub にあります。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Not checked yet."
+msgstr "まだ確認していません。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Checking…"
+msgstr "確認中…"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Downloaded and checked: {path}"
+msgstr "ダウンロードして確認しました: {path}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "Sign in with an account that can read the repository."
+msgstr "リポジトリを読めるアカウントでサインインしてください。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+msgid "There is no package for this system."
+msgstr "このシステム向けのパッケージはありません。"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "Could not check: {reason}"
+msgstr "確認できませんでした: {reason}"
+
+#: crates/atlas-gtk/src/updates/texts.rs
+#, rust-format
+msgid "The download failed: {reason}"
+msgstr "ダウンロードに失敗しました: {reason}"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "GitHub gave no checksum for this file, so it is not fetched."
+msgstr "GitHub がこのファイルのチェックサムを示さないため、取得しません。"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file is not the size GitHub lists for it."
+msgstr "ファイルのサイズが GitHub の示す値と合いません。"
+
+#: crates/atlas-gtk/src/updates/work.rs
+msgid "The file does not match its checksum, so it was thrown away."
+msgstr "ファイルがチェックサムと一致しないため、破棄しました。"
+
+#: crates/atlas-gtk/src/welcome/mod.rs
+msgid "Welcome"
+msgstr "ようこそ"
+
+#: crates/atlas-gtk/src/welcome/mod.rs
+msgid "Skip"
+msgstr "スキップ"
+
+#: crates/atlas-gtk/src/welcome/mod.rs
+msgid "Back"
+msgstr "戻る"
+
+#: crates/atlas-gtk/src/welcome/mod.rs
+msgid "Next"
+msgstr "次へ"
+
+#: crates/atlas-gtk/src/welcome/mod.rs
+msgid "Get started"
+msgstr "始める"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Welcome to Git Atlas"
+msgstr "Git Atlas へようこそ"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+#, rust-format
+msgid "Your repositories as a graph, your pull requests and your {service} inbox, in this window, in the widget on the bar and in the tray. This takes a minute, and it is in the main menu if you want it again."
+msgstr "リポジトリをグラフで、プルリクエストと {service} の受信トレイを、このウィンドウ、バーのウィジェット、トレイで。1 分ほどで済みます。もう一度見たいときはメインメニューにあります。"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Pick any folder inside a git repository. Open as many as you like in the same window: each is a row under Repositories, and Ctrl+Page Down goes to the next. Git Atlas follows the changes as they happen, so there is nothing to refresh."
+msgstr "git リポジトリの中のフォルダーをどれでも選んでください。同じウィンドウにいくつでも開けます。それぞれが「リポジトリ」の下の行になり、Ctrl+Page Down で次へ移ります。Git Atlas は変更をその場で追うので、更新する必要はありません。"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Open Repository…"
+msgstr "リポジトリを開く…"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Graph, Changes, Compare"
+msgstr "グラフ、変更、比較"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Click a commit to see its files, and a file to read its diff in the panel below. Right-click anything, or press Menu, for its menu. Ctrl+3, Ctrl+4 and Ctrl+5 switch between the pages."
+msgstr "コミットをクリックするとそのファイル、ファイルをクリックすると下のパネルにその diff が表示されます。どこでも右クリック、または Menu キーでメニューが開きます。Ctrl+3、Ctrl+4、Ctrl+5 でページを切り替えます。"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Show the Graph"
+msgstr "グラフを表示"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Pull requests and Inbox"
+msgstr "プルリクエストと受信トレイ"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+#, rust-format
+msgid "Sign in with a token (classic, scopes repo and read:org). You get the pull requests that need you, their checks and conversation as {service} shows them, and your notifications. Comment, review and merge from the panel."
+msgstr "トークン（classic、スコープは repo と read:org）でサインインします。対応が必要なプルリクエスト、{service} と同じ形のチェックと会話、そして通知が表示されます。パネルからコメント、レビュー、マージができます。"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Open Pull Requests"
+msgstr "プルリクエストを開く"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "The widget, the tray and the look"
+msgstr "ウィジェット、トレイ、スタイル"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "On Omarchy the widget on the bar shows a rebase or merge that stopped, a push, the checks on your pull requests and a review asked of you, and opens a card with your pull requests and inbox. The tray icon says how many things need you. Settings turns each of them off, chooses where the notifications go, and picks the look and the icon of the app."
+msgstr "Omarchy では、バーのウィジェットが停止したリベースやマージ、プッシュ、自分のプルリクエストのチェック、依頼されたレビューを表示し、プルリクエストと受信トレイのカードを開きます。トレイアイコンは対応が必要な件数を知らせます。設定でそれぞれをオフにしたり、通知の送り先を選んだり、アプリのスタイルとアイコンを決めたりできます。"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Open Settings"
+msgstr "設定を開く"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Keyboard"
+msgstr "キーボード"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Ctrl+? lists every shortcut, and so does Settings. A few: Ctrl+1 to Ctrl+6 go to a page, Ctrl+B the sidebar, Ctrl+I the details, Ctrl+M the commit box, Ctrl+Shift+F, L and P fetch, pull and push. Arrow keys move through lists, Return opens, Escape leaves a box."
+msgstr "Ctrl+? ですべてのショートカットを一覧できます。設定にも同じものがあります。いくつか挙げると、Ctrl+1 から Ctrl+6 でページへ、Ctrl+B でサイドバー、Ctrl+I で詳細、Ctrl+M でメッセージ欄、Ctrl+Shift+F、L、P でフェッチ、プル、プッシュです。矢印キーでリストを移動し、Return で開き、Esc で欄から出ます。"
+
+#: crates/atlas-gtk/src/welcome/steps.rs
+msgid "Show the Shortcuts"
+msgstr "ショートカットを表示"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Pull requests, inbox, repositories, pages, branches, remotes, tags and stashes"
+msgstr "プルリクエスト、受信トレイ、リポジトリ、ページ、ブランチ、リモート、タグ、スタッシュ"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "New Window"
+msgstr "新しいウィンドウ"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Scan a Folder for Repositories…"
+msgstr "フォルダー内のリポジトリを探す…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Undo and Reflog…"
+msgstr "元に戻すとリフログ…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Lost and Found…"
+msgstr "紛失物…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Branch Health…"
+msgstr "ブランチの状態…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Release Notes…"
+msgstr "リリースノート…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Account…"
+msgstr "アカウント…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Authorize Token for SSO…"
+msgstr "トークンを SSO に認可…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Check for Updates…"
+msgstr "アップデートを確認…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Report a Bug…"
+msgstr "バグを報告…"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Welcome Guide"
+msgstr "ウェルカムガイド"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Keyboard Shortcuts"
+msgstr "キーボードショートカット"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Main menu"
+msgstr "メインメニュー"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Show or hide the commit details"
+msgstr "コミットの詳細を表示または非表示"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Choose a folder that holds a git repository, or start Git Atlas with its path."
+msgstr "git リポジトリを含むフォルダーを選ぶか、パスを付けて Git Atlas を起動してください。"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "Cannot open this folder"
+msgstr "このフォルダーを開けません"

@@ -1,0 +1,12 @@
+# Dracula, as published by the Dracula project (background, foreground, purple, cyan, green, red, yellow, pink).
+mode = "dark"
+background = "#282a36"
+dark_background = "#21222c"
+foreground = "#f8f8f2"
+accent = "#bd93f9"
+blue = "#bd93f9"
+green = "#50fa7b"
+red = "#ff5555"
+yellow = "#f1fa8c"
+magenta = "#ff79c6"
+cyan = "#8be9fd"

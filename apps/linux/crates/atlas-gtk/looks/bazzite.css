@@ -1,0 +1,9 @@
+/* Bazzite: the blue and the violet of the Bazzite logo (#0047ab to #8a2be2); the violet is the accent, and a faint run from one to the
+   other tints the header bar. The dark appearance is in bazzite-dark.css. */
+:root {
+  --accent-bg-color: #8a2be2;
+  --accent-color: #8a2be2;
+  --accent-fg-color: #ffffff;
+  --atlas-merged-color: #8a2be2;
+}
+headerbar { background-image: linear-gradient(90deg, alpha(#0047ab, 0.14), alpha(#8a2be2, 0.14)); }

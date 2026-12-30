@@ -1,0 +1,236 @@
+/* What the graph table needs beyond libadwaita: the rows, the badges and the avatars. Colours come from libadwaita's names, so the
+   theme's palette reaches them; the lane colours of the badges are written by theme::graph_colors. */
+.graph-header label { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
+.graph-header { border-bottom: 1px solid alpha(currentColor, 0.1); }
+.graph-list { background: transparent; }
+.graph-list > row { padding: 0; min-height: 28px; border-radius: 0; }
+.graph-list > row:selected { background: alpha(var(--accent-bg-color), 0.28); box-shadow: inset 2px 0 var(--accent-bg-color); }
+.graph-author { font-size: 12px; }
+/* The line of a graph row fills its row, so that the border of the locked one reaches the edges. */
+.graph-row { padding-right: 12px; }
+/* The locked row of a list, the one whose details are shown, keeps a border while the highlight follows the pointer and the keys. */
+.graph-list .locked, .pull-list .locked, .changes-list .locked { box-shadow: inset 0 0 0 1px var(--accent-bg-color); }
+.graph-hash, .graph-date { font-size: 11.5px; }
+.badge { padding: 0 6px; min-height: 16px; border-radius: 5px; border: 1px solid; font-size: 11px; font-weight: 600; }
+.badge.head { background: var(--accent-bg-color); color: var(--accent-fg-color); border-color: var(--accent-bg-color); }
+.badge.tag { color: var(--warning-color); border-color: alpha(var(--warning-color), 0.45); }
+.badge.remote { color: alpha(var(--window-fg-color), 0.7); border-color: alpha(var(--window-fg-color), 0.55); }
+.badge.stash { color: alpha(var(--window-fg-color), 0.6); border-color: alpha(var(--window-fg-color), 0.3); border-style: dashed; }
+.changes-badge { padding: 0 4px; min-width: 17px; min-height: 16px; border-radius: 8px; font-size: 10.5px; color: var(--window-fg-color); }
+.wip-badge { padding: 0 6px; min-height: 16px; border-radius: 5px; border: 1px dashed alpha(var(--window-fg-color), 0.3); color: alpha(var(--window-fg-color), 0.7); font-size: 11px; font-weight: 600; }
+.avatar { border-radius: 9px; color: white; font-size: 8.5px; font-weight: 700; }
+.avatar-0 { background: #4f7fe0; }
+.avatar-1 { background: #c9822b; }
+.avatar-2 { background: #1f9d8a; }
+.avatar-3 { background: #a45bd0; }
+.avatar-4 { background: #d0577a; }
+.avatar-5 { background: #5a9e3a; }
+.avatar-6 { background: #3a8fb7; }
+.avatar-7 { background: #b5651d; }
+.refs-pane { background: alpha(currentColor, 0.03); }
+.sidebar-header { padding: 2px 12px; min-height: 28px; border-radius: 0; }
+.merged-toggle { min-width: 24px; min-height: 24px; padding: 0; border-radius: 12px; }
+.sidebar-title { font-size: 12px; font-weight: 600; color: alpha(currentColor, 0.6); }
+.group-title { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: alpha(currentColor, 0.6); }
+.sidebar-row { min-height: 26px; }
+.sidebar-row .current { font-weight: 600; }
+.row-icon { color: alpha(currentColor, 0.62); }
+.row-icon.current { color: var(--accent-color); }
+.sidebar-row .merged { font-size: 11px; color: var(--atlas-merged-color); }
+.refs-pane list row { padding: 0; min-height: 26px; }
+.focus-bar { min-height: 28px; border-top: 1px solid alpha(currentColor, 0.1); background: alpha(currentColor, 0.04); font-size: 12px; }
+.sidebar-row .sync { font-size: 11px; font-weight: 600; }
+
+/* The Changes page and the diff panel. Added, removed and moved take the theme's green, red and blue. */
+.changes-bar { min-height: 32px; border-bottom: 1px solid alpha(currentColor, 0.1); }
+/* The filter field of the pull request and inbox pages, kept off the line under it. */
+.filter-row { padding: 6px 0; }
+.changes-list { background: transparent; }
+.changes-list > row { padding: 0; min-height: 28px; border-radius: 0; }
+.changes-list > row:selected { background: alpha(var(--accent-bg-color), 0.28); box-shadow: inset 2px 0 var(--accent-bg-color); }
+.change-row { min-height: 28px; }
+.folder-name { font-size: 12px; }
+.status-chip { min-width: 15px; min-height: 15px; border-radius: 4px; font-size: 9.5px; font-weight: 700; }
+.status-chip.modified { color: var(--warning-color); background: alpha(var(--warning-bg-color), 0.2); }
+.status-chip.added { color: var(--success-color); background: alpha(var(--success-bg-color), 0.2); }
+.status-chip.removed { color: var(--destructive-color); background: alpha(var(--destructive-bg-color), 0.2); }
+.status-chip.moved { color: var(--atlas-moved-color, var(--blue-3)); background: alpha(var(--atlas-moved-color, var(--blue-3)), 0.2); }
+.line-stat { font-size: 11px; font-weight: 600; font-feature-settings: "tnum"; }
+.stat-added { color: var(--success-color); }
+.stat-removed { color: var(--destructive-color); }
+.origin-chip { padding: 0 7px; min-height: 18px; border-radius: 9px; font-size: 11px; }
+.diff-header { min-height: 36px; border-top: 1px solid alpha(currentColor, 0.1); border-bottom: 1px solid alpha(currentColor, 0.1); }
+.diff-list { background: transparent; }
+.diff-list > row { padding: 0; }
+.diff-text, .diff-sign, .diff-number, .diff-hunk { font-size: 12px; }
+.diff-text { padding: 1px 8px 1px 0; }
+.diff-number { padding: 1px 8px 1px 0; color: alpha(currentColor, 0.45); }
+.diff-sign { padding: 1px 0; color: alpha(currentColor, 0.6); }
+.diff-hunk { padding: 3px 12px; color: alpha(currentColor, 0.7); background: alpha(var(--atlas-moved-color, var(--blue-3)), 0.12); }
+.diff-added .diff-sign { color: var(--success-color); }
+.diff-removed .diff-sign { color: var(--destructive-color); }
+.diff-sample { border-radius: 6px; border: 1px solid alpha(currentColor, 0.15); margin-top: 6px; }
+.diff-sample label { font-size: 10.5px; }
+.diff-sample-row { min-height: 18px; }
+.diff-sample .diff-number { padding: 0 3px; }
+.diff-sample .diff-sign { padding: 0 3px; }
+.diff-sample .diff-text { padding: 0 3px; }
+.sample-light { background: #ffffff; color: #1f2328; }
+.sample-dark { background: #0d1117; color: #e6edf3; }
+.diff-conflict { background: alpha(var(--warning-bg-color), 0.22); }
+.diff-note .diff-text { font-style: italic; color: alpha(currentColor, 0.6); }
+.commit-box { border-top: 1px solid alpha(currentColor, 0.1); background: alpha(currentColor, 0.03); }
+.commit-message { border-radius: 10px; }
+.commit-message textview, .commit-message text { background: transparent; font-size: 13px; }
+.commit-placeholder { font-size: 13px; color: alpha(currentColor, 0.5); }
+.commit-context { font-size: 11px; color: alpha(currentColor, 0.6); }
+.operation-title { font-weight: 600; color: var(--warning-color); }
+.op-step { min-height: 4px; border-radius: 2px; background: alpha(currentColor, 0.14); }
+.op-step.step-done { background: var(--success-color); }
+.op-step.step-now { background: var(--warning-color); }
+.op-step.step-stuck { background: var(--destructive-color); }
+.op-file { min-height: 26px; }
+.op-file-name { font-weight: 600; }
+.op-file-badge { font-size: 10px; font-weight: 700; min-width: 16px; min-height: 16px; border-radius: 4px; color: var(--destructive-color); background: alpha(var(--destructive-color), 0.18); }
+.failure-text { color: var(--destructive-color); }
+.failure-box { border-radius: 8px; background: alpha(currentColor, 0.06); padding: 6px 8px; }
+.failure-output { font-size: 11px; color: alpha(currentColor, 0.7); }
+.row-action { min-width: 22px; min-height: 22px; padding: 0; opacity: 0; }
+.changes-list > row:hover .row-action, .changes-list > row:selected .row-action, .row-action:focus-visible { opacity: 1; }
+.group-action { min-height: 22px; padding: 0 8px; font-size: 11px; color: alpha(currentColor, 0.6); }
+
+/* The status line in the middle of the header. Name and branch carry the weight, the rest is secondary. */
+.status-line { font-size: 12px; }
+.status-line label { color: alpha(currentColor, 0.62); }
+.status-line .status-name, .status-line .status-branch { color: var(--window-fg-color); font-weight: 600; }
+.status-line .status-ahead { color: var(--success-color); }
+.status-line .status-behind, .status-line .status-operation, .status-line .status-caution { color: var(--warning-color); }
+.status-dot { min-width: 3px; min-height: 3px; border-radius: 50%; background: alpha(currentColor, 0.3); }
+
+/* The column of the selected commit. */
+.commit-subject { font-size: 14px; font-weight: 600; }
+.commit-meta { font-size: 12px; }
+.commit-body { font-size: 12px; color: alpha(currentColor, 0.8); }
+.kv-key { font-size: 12px; color: alpha(currentColor, 0.55); }
+.kv-value { font-size: 12px; font-family: monospace; }
+.commit-files-title { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: alpha(currentColor, 0.6); }
+.pull-list { background: transparent; }
+.pull-list > row { padding: 0; min-height: 30px; border-radius: 0; }
+.pull-list > row:selected { background: alpha(var(--accent-bg-color), 0.28); box-shadow: inset 2px 0 var(--accent-bg-color); }
+.pull-heading { min-height: 28px; background: alpha(currentColor, 0.04); }
+.pull-number { font-size: 12px; font-feature-settings: "tnum"; }
+.pull-title { font-size: 13px; }
+.pull-repo, .pull-updated, .pull-checks-text, .pull-state-text { font-size: 12px; }
+.pull-state-draft, .pull-state-open { color: alpha(currentColor, 0.6); }
+.pull-state-waiting { color: var(--accent-color); }
+.pull-state-changes, .pull-checks-pending { color: var(--warning-color); }
+.pull-state-approved, .pull-checks-success { color: var(--success-color); }
+.pull-checks-failure { color: var(--destructive-color); }
+.pull-checks-none { color: alpha(currentColor, 0.45); }
+.pull-state-merged { color: var(--atlas-merged-color, var(--purple-3)); }
+.pull-state-closed { color: var(--destructive-color); }
+.tone-muted { color: alpha(currentColor, 0.55); }
+.tone-passing { color: var(--success-color); }
+.tone-failing { color: var(--destructive-color); }
+.tone-running { color: var(--warning-color); }
+.tone-waiting { color: var(--accent-color); }
+.tone-merged { color: var(--atlas-merged-color, var(--purple-3)); }
+.pull-inspector { background: transparent; }
+.detail-list { background: transparent; }
+.detail-list > row { padding: 0; min-height: 0; border-radius: 0; background: transparent; }
+.detail-list > row:hover { background: transparent; }
+.detail-list > row.activatable:hover { background: alpha(currentColor, 0.06); }
+.detail-title { font-size: 14px; font-weight: 600; }
+.detail-line, .detail-value, .detail-key { font-size: 12px; }
+.detail-mono { font-family: monospace; }
+.device-code { font-family: monospace; font-size: 26px; font-weight: 700; letter-spacing: 0.08em; }
+.detail-check { min-height: 26px; font-size: 12px; }
+.detail-time { font-size: 11px; color: alpha(currentColor, 0.45); font-feature-settings: "tnum"; }
+.inbox-dot { border-radius: 50%; min-width: 8px; min-height: 8px; background: var(--accent-bg-color); }
+.inbox-unread { font-weight: 600; }
+.inbox-reason { font-size: 12px; }
+
+/* The conversation panel under the pull request table: the page of one pull request, in the theme's own colours. */
+.convo-bar { min-height: 32px; border-top: 1px solid alpha(currentColor, 0.1); border-bottom: 1px solid alpha(currentColor, 0.1); background: alpha(currentColor, 0.03); }
+.convo-bar-title { font-size: 12px; font-weight: 600; }
+.convo-scroll { background: transparent; }
+.convo-page { padding: 14px 16px 18px 16px; }
+.convo-title { font-size: 16px; font-weight: 600; }
+.convo-number { font-size: 16px; color: alpha(currentColor, 0.5); }
+.convo-meta { font-size: 12px; color: alpha(currentColor, 0.7); }
+.convo-state { padding: 1px 9px; min-height: 18px; border-radius: 9px; font-size: 11.5px; font-weight: 600; }
+.convo-state-open { background: var(--success-bg-color); color: var(--success-fg-color); }
+.convo-state-draft { background: alpha(currentColor, 0.18); }
+.convo-state-merged { background: var(--atlas-merged-color, var(--purple-3)); color: white; }
+.convo-state-closed { background: var(--destructive-bg-color); color: var(--destructive-fg-color); }
+.convo-chip { padding: 0 8px; min-height: 18px; border-radius: 9px; font-size: 11px; font-weight: 600; background: alpha(currentColor, 0.15); }
+.convo-box { border: 1px solid alpha(currentColor, 0.15); border-radius: 6px; }
+.convo-box.review-approved { border-color: alpha(var(--success-color), 0.6); }
+.convo-box.review-changes { border-color: alpha(var(--destructive-color), 0.6); }
+.convo-head { padding: 6px 10px; min-height: 22px; background: alpha(currentColor, 0.05); border-bottom: 1px solid alpha(currentColor, 0.1); border-radius: 5px 5px 0 0; font-size: 12px; }
+.convo-who { font-size: 12px; font-weight: 600; }
+.convo-dim { font-size: 12px; color: alpha(currentColor, 0.6); }
+.convo-tag { padding: 0 6px; min-height: 16px; border-radius: 8px; border: 1px solid alpha(currentColor, 0.3); font-size: 10.5px; color: alpha(currentColor, 0.7); }
+.convo-box-bare .convo-head { border-bottom: none; border-radius: 5px; }
+.convo-body { padding: 8px 12px 10px 12px; }
+.convo-text, .convo-cell-text, .convo-summary { font-size: 13px; }
+.convo-heading { margin-top: 4px; }
+.convo-quote { padding-left: 12px; border-left: 3px solid alpha(currentColor, 0.25); color: alpha(currentColor, 0.75); }
+.convo-marker { font-size: 13px; color: alpha(currentColor, 0.6); font-feature-settings: "tnum"; }
+.convo-code { background: alpha(currentColor, 0.06); border-radius: 6px; }
+.convo-code-text { font-family: monospace; font-size: 12px; padding: 8px 10px; }
+.convo-table { border-top: 1px solid alpha(currentColor, 0.1); border-left: 1px solid alpha(currentColor, 0.1); }
+.convo-cell { padding: 4px 8px; border-right: 1px solid alpha(currentColor, 0.1); border-bottom: 1px solid alpha(currentColor, 0.1); }
+.convo-cell-head { background: alpha(currentColor, 0.05); }
+.convo-cell-head label { font-weight: 600; }
+.convo-path { font-family: monospace; font-size: 12px; }
+.convo-hunk { background: alpha(currentColor, 0.03); border-bottom: 1px solid alpha(currentColor, 0.1); }
+.convo-hunk-line { font-family: monospace; font-size: 11.5px; padding: 0 10px; }
+.convo-hunk-at { color: alpha(currentColor, 0.7); background: alpha(var(--atlas-moved-color, var(--blue-3)), 0.12); }
+.convo-hunk-add { background: alpha(var(--success-bg-color), 0.2); }
+.convo-hunk-del { background: alpha(var(--destructive-bg-color), 0.2); }
+.convo-reply { padding: 8px 10px; border-top: 1px solid alpha(currentColor, 0.08); }
+.convo-merge-row { padding: 6px 12px; }
+.convo-merge-actions { padding: 8px 12px 10px 12px; border-top: 1px solid alpha(currentColor, 0.1); }
+.convo-status { font-size: 12px; }
+.convo-actions { margin-top: -6px; }
+.convo-action { min-height: 24px; padding: 0 8px; font-size: 12px; }
+.convo-pick { min-height: 22px; padding: 0 10px; border-radius: 11px; font-size: 12px; border: 1px solid alpha(currentColor, 0.2); }
+.convo-pick:checked { background: alpha(var(--accent-bg-color), 0.25); border-color: var(--accent-bg-color); }
+.convo-footer { margin-top: 4px; }
+.convo-reaction { min-height: 22px; min-width: 0; padding: 0 6px; font-size: 12px; border-radius: 11px; }
+.convo-reaction-mine { background: alpha(var(--accent-bg-color), 0.18); }
+.convo-thread-actions { padding: 2px 8px; border-top: 1px solid alpha(currentColor, 0.08); }
+.convo-compose .convo-input { background: transparent; font-size: 13px; }
+.convo-error { font-size: 12px; }
+/* The file of the pull request whose patch is open in the panel. */
+
+.merge-banner { padding: 10px; border-radius: 10px; }
+.merge-banner.clean { background: alpha(var(--success-bg-color), 0.14); }
+.merge-banner.warns { background: alpha(var(--warning-bg-color), 0.16); }
+.merge-banner.clean image { color: var(--success-color); }
+.merge-banner.warns image { color: var(--warning-color); }
+.reflog-now { font-size: 11px; padding: 1px 8px; border-radius: 99px; color: var(--accent-color); background: alpha(var(--accent-color), 0.14); }
+.dialog-row { padding: 4px 14px; min-height: 30px; border-bottom: 1px solid alpha(currentColor, 0.07); }
+.health-tag { font-size: 10.5px; font-weight: 600; padding: 0 7px; border-radius: 99px; background: alpha(currentColor, 0.14); }
+.graph-header .graph-chip { min-height: 22px; padding: 0 8px; }
+.graph-header .graph-chip label { font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.sidebar-row .eye { min-width: 22px; min-height: 22px; padding: 0; margin: 0; opacity: 0; }
+row:hover .sidebar-row .eye, .sidebar-row .eye.off, .sidebar-row .eye:focus-visible, .sidebar-row .eye:focus-within { opacity: 1; }
+.sidebar-row.branch-hidden label, .sidebar-row.branch-hidden image.row-icon { opacity: 0.5; }
+.graph-run { padding: 0 8px; min-height: 18px; border-radius: 9px; background: alpha(currentColor, 0.08); color: alpha(currentColor, 0.7); font-size: 11px; }
+.graph-sep { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: alpha(currentColor, 0.55); }
+.graph-sep-count { padding: 0 6px; border-radius: 9px; background: alpha(currentColor, 0.08); color: alpha(currentColor, 0.55); font-size: 11px; }
+
+.guide-dot { min-width: 8px; min-height: 8px; border-radius: 99px; background-color: currentColor; opacity: 0.25; }
+.guide-dot.on { opacity: 1; background-color: var(--accent-bg-color); }
+
+.notch-strip { min-height: 34px; padding: 0 12px; border-radius: 8px; background: alpha(var(--window-fg-color), 0.07); border: 1px solid alpha(var(--window-fg-color), 0.12); }
+.notch-pill { min-height: 22px; padding: 0 9px; border-radius: 99px; background: alpha(var(--window-fg-color), 0.06); border: 1px solid alpha(var(--window-fg-color), 0.16); }
+.notch-pill.alert { border-color: alpha(var(--destructive-color), 0.5); }
+.notch-count { font-size: 12px; font-weight: 700; }
+.notch-banner { padding: 8px 12px; border-radius: 10px; background: var(--popover-bg-color); border: 1px solid alpha(var(--window-fg-color), 0.12); }
+.tint-alert { color: var(--destructive-color); }
+.tint-running { color: var(--warning-color); }
+.tint-info { color: var(--accent-color); }
+.tint-success { color: var(--success-color); }

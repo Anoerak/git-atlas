@@ -1,0 +1,8 @@
+/* Fedora: the blue of the Fedora logo (#3c6eb4) as the accent, with the logo's dark blue (#294172) for the header bar when the system is dark.
+   It sits on the GNOME look's status colours; the dark appearance is in fedora-dark.css. */
+:root {
+  --accent-bg-color: #3c6eb4;
+  --accent-color: #3c6eb4;
+  --accent-fg-color: #ffffff;
+  --atlas-moved-color: #3c6eb4;
+}

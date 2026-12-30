@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=dev.gitatlas.GitAtlas
+Exec=git-atlas --background

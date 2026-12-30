@@ -1,0 +1,16 @@
+[package]
+name = "git-atlas-zed"
+version = "0.0.1"
+description = "Git Atlas for Zed, an extension compiled to WebAssembly."
+edition = "2021"
+license = "MIT"
+authors = ["Anørak"]
+repository = "https://github.com/Anoerak/git-atlas"
+homepage = "https://github.com/Anoerak/git-atlas"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "0.1.0"

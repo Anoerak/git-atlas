@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/Anoerak/git-atlas/discussions
+    about: A usage question or an open ended idea belongs in Discussions, not in an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/Anoerak/git-atlas/security/policy
+    about: Do not open a public issue for a vulnerability. Read the policy and report it privately.

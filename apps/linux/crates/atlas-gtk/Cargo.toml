@@ -1,7 +1,12 @@
 [package]
 name = "atlas-gtk"
 version.workspace = true
+description = "The GTK 4 and libadwaita app of Git Atlas for Linux: the window, the tray and the notch."
 edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
 publish = false
 
 [[bin]]
@@ -10,5 +15,8 @@ path = "src/main.rs"
 
 [dependencies]
 atlas-core = { path = "../atlas-core" }
-adw = { package = "libadwaita", version = "0.9", features = ["v1_4"] }
-gtk = { package = "gtk4", version = "0.11", features = ["v4_10"] }
+atlas-github = { path = "../atlas-github" }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_8"] }
+libc = "0.2"
+soup = { package = "soup3", version = "0.9" }
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }

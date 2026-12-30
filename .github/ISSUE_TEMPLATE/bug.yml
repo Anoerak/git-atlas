@@ -2,20 +2,34 @@ name: Bug
 description: Something does not work
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report a vulnerability here: read the [security policy](https://github.com/Anoerak/git-atlas/security/policy).
+        Look through the [open issues](https://github.com/Anoerak/git-atlas/issues) first, the problem may be reported already.
   - type: dropdown
+    id: app
     attributes:
       label: App
-      options: [VS Code, macOS, Linux]
+      options: [VS Code, macOS, Linux, Zed]
     validations:
       required: true
   - type: input
+    id: version
     attributes:
       label: Version and system
+      description: "Linux: the output of `git-atlas --version`, your distribution and desktop (the main menu's Report a Bug… fills them in). macOS: the app and macOS versions. VS Code or Zed: the extension and editor versions."
     validations:
       required: true
   - type: textarea
+    id: what
     attributes:
       label: What happens
       description: Steps to reproduce, what you expected and what you saw. Remove tokens and private names.
     validations:
       required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or a screenshot
+      description: Optional. Remove tokens and private names first.

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.gitatlas.GitAtlas</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Git Atlas</name>
+  <summary>Git graph, changes and pull requests</summary>
+  <developer id="dev.gitatlas">
+    <name>Anørak</name>
+  </developer>
+  <description>
+    <p>
+      A Git client built around a commit graph. It shows every local and remote branch, the changes in the working tree, a
+      comparison of any two refs, a search over the whole history, and the pull requests and notifications that need you.
+    </p>
+    <p>
+      Pull requests can be read and written from the app: comments, reviews, labels, reviewers, merge and creating one. A count of
+      what needs you and the running activities show in the bar of Omarchy, Plasma or GNOME, and in the tray.
+    </p>
+    <p>
+      The GitHub token is kept in the Secret Service of the desktop and is never written to a file.
+    </p>
+  </description>
+  <launchable type="desktop-id">dev.gitatlas.GitAtlas.desktop</launchable>
+  <provides>
+    <binary>git-atlas</binary>
+    <mediatype>x-scheme-handler/gitatlas</mediatype>
+  </provides>
+  <url type="homepage">https://github.com/Anoerak/git-atlas</url>
+  <url type="bugtracker">https://github.com/Anoerak/git-atlas/issues</url>
+  <url type="vcs-browser">https://github.com/Anoerak/git-atlas</url>
+  <categories>
+    <category>Development</category>
+    <category>RevisionControl</category>
+  </categories>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-25"/>
+  </releases>
+</component>

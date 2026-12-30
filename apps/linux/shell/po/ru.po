@@ -1,0 +1,471 @@
+# Git Atlas, the shell widgets in ru.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Options"
+msgstr "Параметры"
+
+msgid "Show the next repository (r)"
+msgstr "Показать следующий репозиторий (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "Репозиториев: {count} · r переключает"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas не запущен"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Запустите Git Atlas, чтобы увидеть здесь его репозитории"
+
+msgid "Start Git Atlas"
+msgstr "Запустить Git Atlas"
+
+msgid "No repository is open in Git Atlas"
+msgstr "В Git Atlas не открыт ни один репозиторий"
+
+msgid "Nothing changed"
+msgstr "Ничего не изменилось"
+
+msgid "Stage all"
+msgstr "Добавить всё в индекс"
+
+msgid "Unstage all"
+msgstr "Убрать всё из индекса"
+
+msgid "Stage"
+msgstr "Добавить в индекс"
+
+msgid "Unstage"
+msgstr "Убрать из индекса"
+
+msgid "Commit message"
+msgstr "Сообщение коммита"
+
+msgid "Keep the message, or write a new one"
+msgstr "Оставьте сообщение или напишите новое"
+
+msgid "Amend"
+msgstr "Amend"
+
+msgid "Commit"
+msgstr "Коммит"
+
+msgid "Amend {hash}"
+msgstr "Amend {hash}"
+
+msgid "No commits yet"
+msgstr "Коммитов пока нет"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ перейти · Return открыть в Git Atlas · . меню · h l вкладки · r репозиторий · Esc закрыть"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ перейти · Space в индекс · a все · c коммит · Return открыть · . меню · h l вкладки · Esc закрыть"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ перейти · Return открыть · . меню · h l вкладки · Esc закрыть"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ перейти · Return открыть · d готово · m заглушить · . меню · h l вкладки · Esc закрыть"
+
+msgid "Esc close"
+msgstr "Esc закрыть"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ перейти · Return выбрать · Esc или . закрыть меню"
+
+msgid "Nothing unread"
+msgstr "Нет непрочитанных"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Войдите в GitHub в Git Atlas"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Mark this thread as done (d)"
+msgstr "Отметить это обсуждение как готовое (d)"
+
+msgid "Mute"
+msgstr "Заглушить"
+
+msgid "Mute this thread (m)"
+msgstr "Заглушить это обсуждение (m)"
+
+msgid "Conflicted"
+msgstr "С конфликтами"
+
+msgid "Staged"
+msgstr "В индексе"
+
+msgid "Changed"
+msgstr "Изменённые"
+
+msgid "Untracked"
+msgstr "Неотслеживаемые"
+
+msgid "Nothing needs you"
+msgstr "Вы никому не нужны"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "Запрошено ревью: {count}"
+msgstr[1] "Запрошено ревью: {count}"
+msgstr[2] "Запрошено ревью: {count}"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "{count} pull request падает"
+msgstr[1] "{count} pull request падают"
+msgstr[2] "{count} pull request падают"
+
+msgid "{count} with changes requested"
+msgstr "С запрошенными изменениями: {count}"
+
+msgid "{count} unread"
+msgstr "{count} непрочитанных"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "{count} вещь вас ждёт"
+msgstr[1] "{count} вещи вас ждут"
+msgstr[2] "{count} вещей вас ждут"
+
+msgid "just now"
+msgstr "только что"
+
+msgid "{count} min ago"
+msgstr "{count} мин назад"
+
+msgid "{count} h ago"
+msgstr "{count} ч назад"
+
+msgid "{count} d ago"
+msgstr "{count} дн. назад"
+
+msgid "All checks passed"
+msgstr "Все проверки пройдены"
+
+msgid "Some checks failed"
+msgstr "Некоторые проверки не пройдены"
+
+msgid "Checks are running"
+msgstr "Проверки идут"
+
+msgid "No checks on this pull request"
+msgstr "У этого pull request нет проверок"
+
+msgid "Approved"
+msgstr "Одобрен"
+
+msgid "Changes requested"
+msgstr "Запрошены изменения"
+
+msgid "Review required"
+msgstr "Нужно ревью"
+
+msgid "You were asked to review it"
+msgstr "Вас попросили сделать ревью"
+
+msgid "You were mentioned"
+msgstr "Вас упомянули"
+
+msgid "Your team was mentioned"
+msgstr "Упомянута ваша команда"
+
+msgid "A check run finished"
+msgstr "Завершился запуск проверок"
+
+msgid "It was assigned to you"
+msgstr "Он назначен вам"
+
+msgid "Someone commented"
+msgstr "Кто-то оставил комментарий"
+
+msgid "You opened it"
+msgstr "Вы открыли"
+
+msgid "Its state changed"
+msgstr "Его состояние изменилось"
+
+msgid "You are watching it"
+msgstr "Вы следите за ним"
+
+msgid "You subscribed to it"
+msgstr "Вы подписались на него"
+
+msgid "You were invited"
+msgstr "Вас пригласили"
+
+msgid "A security alert"
+msgstr "Предупреждение безопасности"
+
+msgid "You were credited in a security advisory"
+msgstr "Вас упомянули в бюллетене безопасности"
+
+msgid "Discussion"
+msgstr "Обсуждение"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Pull request"
+msgstr "Pull request"
+
+msgid "Release"
+msgstr "Релиз"
+
+msgid "Check suite"
+msgstr "Набор проверок"
+
+msgid "Updated {when}"
+msgstr "Обновлено {when}"
+
+msgid "updated {when}"
+msgstr "обновлено {when}"
+
+msgid "Pull request #{number}"
+msgstr "Pull request #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "Pull request #{number} в {repo}"
+
+msgid "By {author}"
+msgstr "Автор: {author}"
+
+msgid "Opened by {author}"
+msgstr "Открыл {author}"
+
+msgid "Repository {repo}"
+msgstr "Репозиторий {repo}"
+
+msgid "Read"
+msgstr "Прочитано"
+
+msgid "Unread"
+msgstr "Непрочитанные"
+
+msgid "{kind} in {repo}"
+msgstr "{kind} в {repo}"
+
+msgid "A fetch or a pull is running"
+msgstr "Выполняется fetch или pull"
+
+msgid "A push is running"
+msgstr "Выполняется push"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git остановился на полпути и ждёт, пока вы закончите"
+
+msgid "A pull request was merged"
+msgstr "Pull request был влит"
+
+msgid "Checks on one of your pull requests"
+msgstr "Проверки одного из ваших pull request"
+
+msgid "Someone asked you to review a pull request"
+msgstr "Вас попросили сделать ревью pull request"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "{count} файл с конфликтом"
+msgstr[1] "{count} файла с конфликтами"
+msgstr[2] "{count} файлов с конфликтами"
+
+msgid "In {repo}"
+msgstr "В {repo}"
+
+msgid "{done} of {total} checks finished"
+msgstr "Завершено проверок: {done} из {total}"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "Завершено проверок: {done} из {total}, не пройдено: {failed}"
+
+msgid "{seconds} s"
+msgstr "{seconds} с"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes} мин {seconds} с"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours} ч {minutes} мин"
+
+msgid "{count} of {total} checks passed"
+msgstr "Пройдено проверок: {count} из {total}"
+
+msgid "by {author}"
+msgstr "от {author}"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "Шаг {step} из {total}, поверх {onto}."
+
+msgid "Step {step} of {total}."
+msgstr "Шаг {step} из {total}."
+
+msgid "No file is in conflict."
+msgstr "Нет файлов в конфликте."
+
+msgid "{count} or more files in conflict."
+msgstr "Файлов с конфликтами: {count} или больше."
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "{count} файл с конфликтом."
+msgstr[1] "{count} файла с конфликтами."
+msgstr[2] "{count} файлов с конфликтами."
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "Разрешите их в редакторе, затем добавьте в индекс."
+
+msgid "A {kind} is in progress"
+msgstr "Идёт {kind}"
+
+msgid "Changes"
+msgstr "Изменения"
+
+msgid "Graph"
+msgstr "Граф"
+
+msgid "Inbox"
+msgstr "Входящие"
+
+msgid "Pulls"
+msgstr "Pulls"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "Войдите в GitHub в Git Atlas, чтобы увидеть pull request"
+
+msgid "{count} of yours failing"
+msgstr "Не проходят ваши: {count}"
+
+msgid "{count} waiting for your review"
+msgstr "Ждут вашего ревью: {count}"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "Войдите в GitHub в Git Atlas, чтобы увидеть уведомления"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "{count} запрос ревью"
+msgstr[1] "{count} запроса ревью"
+msgstr[2] "{count} запросов ревью"
+
+msgid "no commits yet"
+msgstr "пока нет коммитов"
+
+msgid "detached HEAD"
+msgstr "отсоединённый HEAD"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} изменение"
+msgstr[1] "{count} изменения"
+msgstr[2] "{count} изменений"
+
+msgid "{count} staged"
+msgstr "В индексе: {count}"
+
+msgid "{count} ahead"
+msgstr "Впереди: {count}"
+
+msgid "{count} behind"
+msgstr "Позади: {count}"
+
+msgid "fetched {when}"
+msgstr "fetch выполнен {when}"
+
+msgid "No repository is open."
+msgstr "Ни один репозиторий не открыт."
+
+msgid "Enter a commit message."
+msgstr "Введите сообщение коммита."
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "В индексе ничего нет. Сначала добавьте изменения в индекс."
+
+msgid "The message is too long."
+msgstr "Сообщение слишком длинное."
+
+msgid "Open on GitHub"
+msgstr "Открыть на GitHub"
+
+msgid "Show in Git Atlas"
+msgstr "Показать в Git Atlas"
+
+msgid "Copy Link"
+msgstr "Копировать ссылку"
+
+msgid "Copy Reference"
+msgstr "Копировать ссылку"
+
+msgid "Show in Graph"
+msgstr "Показать в графе"
+
+msgid "Copy Commit Hash"
+msgstr "Копировать хеш коммита"
+
+msgid "Copy Subject"
+msgstr "Копировать заголовок"
+
+msgid "Copy Path"
+msgstr "Копировать путь"
+
+msgid "Stopped at"
+msgstr "Остановлено на"
+
+msgid "and {count} more"
+msgstr "и ещё {count}"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Continue the {kind}"
+msgstr "Продолжить {kind}"
+
+msgid "Resolve the files in conflict first"
+msgstr "Сначала решите файлы в конфликте"
+
+msgid "Abort {kind}"
+msgstr "Прервать {kind}"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "Прервать {kind}. Git Atlas сначала спросит."
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Open Repository…"
+msgstr "Открыть репозиторий…"
+
+msgid "Open Git Atlas"
+msgstr "Открыть Git Atlas"
+
+msgid "Quit Git Atlas"
+msgstr "Выйти из Git Atlas"
+
+msgid "My pull requests"
+msgstr "Мои pull request"
+
+msgid "Waiting for my review"
+msgstr "Ждут моего ревью"
+
+msgid "No pull requests need you"
+msgstr "Ни одному pull request не нужны вы"
+
+msgid "Next repository"
+msgstr "Следующий репозиторий"
+
+msgid "Amend: on"
+msgstr "Amend: вкл."

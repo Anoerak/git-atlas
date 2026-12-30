@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "dev.gitatlas.widget",
+    "Name": "Git Atlas",
+    "Description": "What needs you in your repositories and pull requests, and the live activities of Git Atlas",
+    "Icon": "dev.gitatlas.GitAtlas",
+    "Category": "Development",
+    "Authors": [{ "Name": "Git Atlas" }],
+    "Version": "0.1.0",
+    "Website": "https://github.com/Anoerak/git-atlas"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

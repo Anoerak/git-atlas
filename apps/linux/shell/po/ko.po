@@ -1,0 +1,457 @@
+# Git Atlas, the shell widgets in ko.
+# This catalog is machine translated and needs a review by a native speaker.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: git-atlas-shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Anoerak/git-atlas/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Machine translation, needs a native review\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Options"
+msgstr "옵션"
+
+msgid "Show the next repository (r)"
+msgstr "다음 저장소 보기 (r)"
+
+msgid "{count} repositories · r switches"
+msgstr "저장소 {count}개 · r로 전환"
+
+msgid "Git Atlas is not running"
+msgstr "Git Atlas가 실행 중이 아닙니다"
+
+msgid "Start Git Atlas to see its repositories here"
+msgstr "Git Atlas를 실행하면 여기에 저장소가 표시됩니다"
+
+msgid "Start Git Atlas"
+msgstr "Git Atlas 실행"
+
+msgid "No repository is open in Git Atlas"
+msgstr "Git Atlas에 열린 저장소가 없습니다"
+
+msgid "Nothing changed"
+msgstr "변경된 것이 없습니다"
+
+msgid "Stage all"
+msgstr "모두 스테이지"
+
+msgid "Unstage all"
+msgstr "모두 스테이지 해제"
+
+msgid "Stage"
+msgstr "스테이지"
+
+msgid "Unstage"
+msgstr "스테이지 해제"
+
+msgid "Commit message"
+msgstr "커밋 메시지"
+
+msgid "Keep the message, or write a new one"
+msgstr "메시지를 유지하거나 새로 작성하세요"
+
+msgid "Amend"
+msgstr "수정"
+
+msgid "Commit"
+msgstr "커밋"
+
+msgid "Amend {hash}"
+msgstr "{hash} 수정"
+
+msgid "No commits yet"
+msgstr "아직 커밋이 없습니다"
+
+msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
+msgstr "↑↓ 이동 · Return Git Atlas에서 열기 · . 메뉴 · h l 탭 · r 저장소 · Esc 닫기"
+
+msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ 이동 · Space 스테이지 · a 전체 · c 커밋 · Return 열기 · . 메뉴 · h l 탭 · Esc 닫기"
+
+msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
+msgstr "↑↓ 이동 · Return 열기 · . 메뉴 · h l 탭 · Esc 닫기"
+
+msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
+msgstr "↑↓ 이동 · Return 열기 · d 완료 · m 음소거 · . 메뉴 · h l 탭 · Esc 닫기"
+
+msgid "Esc close"
+msgstr "Esc 닫기"
+
+msgid "↑↓ move · Return choose · Esc or . close the menu"
+msgstr "↑↓ 이동 · Return 선택 · Esc 또는 . 메뉴 닫기"
+
+msgid "Nothing unread"
+msgstr "읽지 않은 항목 없음"
+
+msgid "Sign in to GitHub in Git Atlas"
+msgstr "Git Atlas에서 GitHub에 로그인하세요"
+
+msgid "Done"
+msgstr "완료"
+
+msgid "Mark this thread as done (d)"
+msgstr "이 스레드를 완료로 표시 (d)"
+
+msgid "Mute"
+msgstr "음소거"
+
+msgid "Mute this thread (m)"
+msgstr "이 스레드 음소거 (m)"
+
+msgid "Conflicted"
+msgstr "충돌"
+
+msgid "Staged"
+msgstr "스테이지됨"
+
+msgid "Changed"
+msgstr "변경됨"
+
+msgid "Untracked"
+msgstr "추적 안 함"
+
+msgid "Nothing needs you"
+msgstr "확인할 것이 없습니다"
+
+msgid "{count} review asked"
+msgid_plural "{count} reviews asked"
+msgstr[0] "리뷰 요청 {count}개"
+
+msgid "{count} pull request failing"
+msgid_plural "{count} pull requests failing"
+msgstr[0] "실패 중인 풀 리퀘스트 {count}개"
+
+msgid "{count} with changes requested"
+msgstr "변경 요청이 있는 것 {count}개"
+
+msgid "{count} unread"
+msgstr "읽지 않음 {count}개"
+
+msgid "{count} thing needs you"
+msgid_plural "{count} things need you"
+msgstr[0] "확인이 필요한 것 {count}개"
+
+msgid "just now"
+msgstr "방금"
+
+msgid "{count} min ago"
+msgstr "{count}분 전"
+
+msgid "{count} h ago"
+msgstr "{count}시간 전"
+
+msgid "{count} d ago"
+msgstr "{count}일 전"
+
+msgid "All checks passed"
+msgstr "모든 체크를 통과했습니다"
+
+msgid "Some checks failed"
+msgstr "일부 체크가 실패했습니다"
+
+msgid "Checks are running"
+msgstr "체크가 실행 중입니다"
+
+msgid "No checks on this pull request"
+msgstr "이 풀 리퀘스트에는 체크가 없습니다"
+
+msgid "Approved"
+msgstr "승인됨"
+
+msgid "Changes requested"
+msgstr "변경 요청됨"
+
+msgid "Review required"
+msgstr "리뷰 필요"
+
+msgid "You were asked to review it"
+msgstr "리뷰를 요청받았습니다"
+
+msgid "You were mentioned"
+msgstr "내가 멘션됨"
+
+msgid "Your team was mentioned"
+msgstr "내 팀이 멘션됨"
+
+msgid "A check run finished"
+msgstr "체크 실행이 끝났습니다"
+
+msgid "It was assigned to you"
+msgstr "나에게 할당되었습니다"
+
+msgid "Someone commented"
+msgstr "누군가 댓글을 남겼습니다"
+
+msgid "You opened it"
+msgstr "내가 열었음"
+
+msgid "Its state changed"
+msgstr "상태가 바뀌었습니다"
+
+msgid "You are watching it"
+msgstr "지켜보고 있습니다"
+
+msgid "You subscribed to it"
+msgstr "구독 중입니다"
+
+msgid "You were invited"
+msgstr "초대받았습니다"
+
+msgid "A security alert"
+msgstr "보안 경고"
+
+msgid "You were credited in a security advisory"
+msgstr "보안 권고에서 언급되었습니다"
+
+msgid "Discussion"
+msgstr "토론"
+
+msgid "Issue"
+msgstr "이슈"
+
+msgid "Pull request"
+msgstr "풀 리퀘스트"
+
+msgid "Release"
+msgstr "릴리스"
+
+msgid "Check suite"
+msgstr "체크 모음"
+
+msgid "Updated {when}"
+msgstr "{when} 업데이트됨"
+
+msgid "updated {when}"
+msgstr "{when} 업데이트됨"
+
+msgid "Pull request #{number}"
+msgstr "풀 리퀘스트 #{number}"
+
+msgid "Pull request #{number} in {repo}"
+msgstr "{repo}의 풀 리퀘스트 #{number}"
+
+msgid "By {author}"
+msgstr "작성자: {author}"
+
+msgid "Opened by {author}"
+msgstr "{author}님이 열었습니다"
+
+msgid "Repository {repo}"
+msgstr "저장소 {repo}"
+
+msgid "Read"
+msgstr "읽음"
+
+msgid "Unread"
+msgstr "읽지 않음"
+
+msgid "{kind} in {repo}"
+msgstr "{repo}의 {kind}"
+
+msgid "A fetch or a pull is running"
+msgstr "페치 또는 풀이 실행 중입니다"
+
+msgid "A push is running"
+msgstr "푸시가 실행 중입니다"
+
+msgid "Git stopped half way and waits for you to finish it"
+msgstr "Git이 중간에 멈추고 마무리를 기다리고 있습니다"
+
+msgid "A pull request was merged"
+msgstr "풀 리퀘스트가 병합되었습니다"
+
+msgid "Checks on one of your pull requests"
+msgstr "내 풀 리퀘스트 중 하나의 체크"
+
+msgid "Someone asked you to review a pull request"
+msgstr "풀 리퀘스트 리뷰를 요청받았습니다"
+
+msgid "{count} file in conflict"
+msgid_plural "{count} files in conflict"
+msgstr[0] "충돌한 파일 {count}개"
+
+msgid "In {repo}"
+msgstr "{repo}에서"
+
+msgid "{done} of {total} checks finished"
+msgstr "체크 {total}개 중 {done}개 완료"
+
+msgid "{done} of {total} checks finished, {failed} failed"
+msgstr "체크 {total}개 중 {done}개 완료, {failed}개 실패"
+
+msgid "{seconds} s"
+msgstr "{seconds}초"
+
+msgid "{minutes} min {seconds} s"
+msgstr "{minutes}분 {seconds}초"
+
+msgid "{hours} h {minutes} min"
+msgstr "{hours}시간 {minutes}분"
+
+msgid "{count} of {total} checks passed"
+msgstr "체크 {total}개 중 {count}개 통과"
+
+msgid "by {author}"
+msgstr "{author}님"
+
+msgid "Step {step} of {total}, onto {onto}."
+msgstr "{total}단계 중 {step}단계, {onto} 위에서"
+
+msgid "Step {step} of {total}."
+msgstr "{total}단계 중 {step}단계"
+
+msgid "No file is in conflict."
+msgstr "충돌한 파일이 없습니다."
+
+msgid "{count} or more files in conflict."
+msgstr "충돌한 파일이 {count}개 이상입니다."
+
+msgid "{count} file in conflict."
+msgid_plural "{count} files in conflict."
+msgstr[0] "충돌한 파일 {count}개."
+
+msgid "Resolve them in your editor, then stage them."
+msgstr "편집기에서 해결한 다음 스테이지하세요."
+
+msgid "A {kind} is in progress"
+msgstr "{kind}이(가) 진행 중입니다"
+
+msgid "Changes"
+msgstr "변경"
+
+msgid "Graph"
+msgstr "그래프"
+
+msgid "Inbox"
+msgstr "받은 편지함"
+
+msgid "Pulls"
+msgstr "풀"
+
+msgid "Sign in to GitHub in Git Atlas to see pull requests"
+msgstr "풀 리퀘스트를 보려면 Git Atlas에서 GitHub에 로그인하세요"
+
+msgid "{count} of yours failing"
+msgstr "내 것 중 {count}개 실패"
+
+msgid "{count} waiting for your review"
+msgstr "내 리뷰를 기다리는 것 {count}개"
+
+msgid "Sign in to GitHub in Git Atlas to see notifications"
+msgstr "알림을 보려면 Git Atlas에서 GitHub에 로그인하세요"
+
+msgid "{count} review request"
+msgid_plural "{count} review requests"
+msgstr[0] "리뷰 요청 {count}개"
+
+msgid "no commits yet"
+msgstr "아직 커밋 없음"
+
+msgid "detached HEAD"
+msgstr "분리된 HEAD"
+
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "변경 {count}개"
+
+msgid "{count} staged"
+msgstr "스테이지됨 {count}개"
+
+msgid "{count} ahead"
+msgstr "앞섬 {count}"
+
+msgid "{count} behind"
+msgstr "뒤처짐 {count}"
+
+msgid "fetched {when}"
+msgstr "{when} 페치함"
+
+msgid "No repository is open."
+msgstr "열린 저장소가 없습니다."
+
+msgid "Enter a commit message."
+msgstr "커밋 메시지를 입력하세요."
+
+msgid "Nothing is staged. Stage some changes first."
+msgstr "스테이지된 것이 없습니다. 먼저 변경을 스테이지하세요."
+
+msgid "The message is too long."
+msgstr "메시지가 너무 깁니다."
+
+msgid "Open on GitHub"
+msgstr "GitHub에서 열기"
+
+msgid "Show in Git Atlas"
+msgstr "Git Atlas에서 보기"
+
+msgid "Copy Link"
+msgstr "링크 복사"
+
+msgid "Copy Reference"
+msgstr "참조 복사"
+
+msgid "Show in Graph"
+msgstr "그래프에서 보기"
+
+msgid "Copy Commit Hash"
+msgstr "커밋 해시 복사"
+
+msgid "Copy Subject"
+msgstr "제목 복사"
+
+msgid "Copy Path"
+msgstr "경로 복사"
+
+msgid "Stopped at"
+msgstr "멈춘 위치:"
+
+msgid "and {count} more"
+msgstr "외 {count}개"
+
+msgid "Continue"
+msgstr "계속"
+
+msgid "Continue the {kind}"
+msgstr "{kind} 계속"
+
+msgid "Resolve the files in conflict first"
+msgstr "먼저 충돌한 파일을 해결하세요"
+
+msgid "Abort {kind}"
+msgstr "{kind} 중단"
+
+msgid "Abort the {kind}. Git Atlas asks first."
+msgstr "{kind} 중단. 먼저 Git Atlas가 확인합니다."
+
+msgid "Settings"
+msgstr "설정"
+
+msgid "Open Repository…"
+msgstr "저장소 열기…"
+
+msgid "Open Git Atlas"
+msgstr "Git Atlas 열기"
+
+msgid "Quit Git Atlas"
+msgstr "Git Atlas 종료"
+
+msgid "My pull requests"
+msgstr "내 풀 리퀘스트"
+
+msgid "Waiting for my review"
+msgstr "내 리뷰 대기 중"
+
+msgid "No pull requests need you"
+msgstr "확인할 풀 리퀘스트가 없습니다"
+
+msgid "Next repository"
+msgstr "다음 저장소"
+
+msgid "Amend: on"
+msgstr "수정: 켜짐"

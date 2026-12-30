@@ -1,0 +1,11 @@
+# Nord, as published by the Nord project (nord0, nord4, nord7 to nord15).
+mode = "dark"
+background = "#2e3440"
+foreground = "#d8dee9"
+accent = "#88c0d0"
+blue = "#81a1c1"
+green = "#a3be8c"
+red = "#bf616a"
+yellow = "#ebcb8b"
+magenta = "#b48ead"
+cyan = "#8fbcbb"
