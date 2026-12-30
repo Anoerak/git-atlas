@@ -35,7 +35,15 @@ tag `linux-v0.1.0` is from 2026-12-24, before `tools/install-files.sh` and the r
 release it can build is `linux-v1.0.0`. The recipe keeps `SKIP` in place of the checksum of the tag's archive, which is written in when the
 package is sent to the AUR. Once it is there, on Omarchy: `omarchy pkg aur add git-atlas`, and `git-atlas-install-widget` for the bar widget. A program built this way has no build
 number, so the update check tells it only of a newer version, never of a newer build of the same one. Nothing has been published to the
-AUR yet.
+AUR yet. Until it is, the recipe builds a release by hand on any Arch machine, and it is the way onto aarch64, where the releases hold no Arch package (CI builds that one for x86_64 only). For the release tag `linux-v1.0.0`:
+
+```bash
+mkdir git-atlas-build && cd git-atlas-build
+curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.0.0/apps/linux/packaging/aur/PKGBUILD
+makepkg -si
+```
+
+`-s` installs the build dependencies and `-i` the package, both with sudo; another tag gives another release. The checksum line says `SKIP`, so makepkg checks nothing about the archive it downloads from GitHub over https. The real sum is written in only when the recipe is sent to the AUR.
 
 ## Fedora and Bazzite
 
