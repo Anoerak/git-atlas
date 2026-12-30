@@ -17,6 +17,29 @@ Item {
   property bool amend: false
   readonly property color accent: Kirigami.Theme.highlightColor
   readonly property var lanes: [accent, "#7aa2f7", Kirigami.Theme.positiveTextColor, Kirigami.Theme.neutralTextColor, "#c099ff", "#7dcfff"]
+  // The tones of Tones.qml of the Omarchy widget, from the Plasma theme.
+  readonly property color fg: Kirigami.Theme.textColor
+  readonly property color dim: Qt.darker(fg, 1.45)
+  readonly property color line: Qt.rgba(fg.r, fg.g, fg.b, 0.16)
+  readonly property color wash: Qt.rgba(fg.r, fg.g, fg.b, 0.06)
+  readonly property color lift: Qt.rgba(fg.r, fg.g, fg.b, 0.10)
+  function tint(name) {
+    return name === "alert" ? Kirigami.Theme.negativeTextColor : name === "running" ? Kirigami.Theme.neutralTextColor
+      : name === "success" ? Kirigami.Theme.positiveTextColor : accent
+  }
+  // The lines of the graph run in a gutter of as many columns as the newest commits use, six at most (as GraphList.qml of the Omarchy widget).
+  function px(n) { return Math.round(n * Kirigami.Units.gridUnit / 18) }
+  readonly property real lane: px(11)
+  readonly property int columns: {
+    var most = 0
+    var commits = repo ? repo.commits : []
+    for (var i = 0; i < commits.length; i++) {
+      most = Math.max(most, commits[i].column)
+      for (var j = 0; j < commits[i].lanes.length; j++) most = Math.max(most, commits[i].lanes[j].from, commits[i].lanes[j].to)
+    }
+    return Math.min(most, 5) + 1
+  }
+  readonly property real gutter: columns * lane + px(10)
 
   Layout.minimumWidth: Kirigami.Units.gridUnit * 26
   Layout.minimumHeight: Kirigami.Units.gridUnit * 28
@@ -86,28 +109,103 @@ Item {
 
     Repeater {
       model: card.away ? [] : card.feed.activities
-      delegate: QQC.Button {
+      delegate: Rectangle {
+        id: pill
         required property var modelData
+        readonly property color tone: card.tint(modelData.tint)
         Layout.fillWidth: true
-        flat: true
-        text: (modelData.count ? modelData.count + "  " : "") + modelData.title + (modelData.subtitle ? " \u00b7 " + modelData.subtitle : "")
-        icon.name: modelData.kind === "operation" ? "dialog-warning" : (modelData.kind === "push" ? "go-up" : "view-refresh")
-        onClicked: card.show(Model.activityArgs(modelData))
+        implicitHeight: card.px(30)
+        radius: card.px(8)
+        color: card.wash
+        border.width: 1
+        border.color: modelData.tint === "alert" ? Qt.rgba(tone.r, tone.g, tone.b, 0.5) : card.line
+
+        Row {
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.margins: card.px(10)
+          spacing: card.px(6)
+          Icon {
+            id: pillIcon
+            anchors.verticalCenter: parent.verticalCenter
+            name: pill.modelData.icon
+            size: card.px(14)
+            color: pill.tone
+          }
+          Text {
+            id: pillCount
+            visible: pill.modelData.count !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: pill.modelData.count
+            color: pill.tone
+            font.bold: true
+          }
+          Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - pillIcon.width - (pillCount.visible ? pillCount.width + parent.spacing : 0) - parent.spacing
+            elide: Text.ElideRight
+            textFormat: Text.PlainText
+            text: pill.modelData.title + (pill.modelData.subtitle ? " \u00b7 " + pill.modelData.subtitle : "")
+            color: card.fg
+          }
+        }
+        TapHandler { onTapped: card.show(Model.activityArgs(pill.modelData)) }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
       }
     }
 
-    QQC.TabBar {
+    Row {
       id: tabs
       Layout.fillWidth: true
       visible: !card.away
+      spacing: card.px(4)
       Repeater {
         model: Model.TABS
-        delegate: QQC.TabButton {
+        delegate: Rectangle {
+          id: tabItem
           required property string modelData
+          readonly property bool on: card.tab === modelData
           readonly property int badge: Model.badge(card.feed, modelData, card.repo)
-          text: Model.tabLabel(modelData) + (badge > 0 ? "  (" + badge + ")" : "")
-          checked: card.tab === modelData
-          onClicked: card.tab = modelData
+          height: card.px(28)
+          width: tabLabel.implicitWidth + (badge > 0 ? tabBadge.width + card.px(6) : 0) + card.px(22)
+          radius: card.px(6)
+          color: on ? card.lift : (tabHover.hovered ? card.wash : "transparent")
+          border.width: on ? 1 : 0
+          border.color: card.line
+
+          Row {
+            anchors.centerIn: parent
+            spacing: card.px(6)
+            Text {
+              id: tabLabel
+              textFormat: Text.PlainText
+              text: Model.tabLabel(tabItem.modelData)
+              color: tabItem.on ? card.fg : card.dim
+              font.bold: tabItem.on
+            }
+            Rectangle {
+              id: tabBadge
+              visible: tabItem.badge > 0
+              anchors.verticalCenter: parent.verticalCenter
+              height: card.px(16)
+              width: Math.max(height, badgeText.implicitWidth + card.px(8))
+              radius: height / 2
+              color: card.accent
+              Text {
+                id: badgeText
+                anchors.centerIn: parent
+                textFormat: Text.PlainText
+                text: tabItem.badge > 99 ? "99+" : String(tabItem.badge)
+                color: Kirigami.Theme.backgroundColor
+                font.bold: true
+                font.pixelSize: Math.round(parent.height * 0.7)
+              }
+            }
+          }
+          HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
+          TapHandler { onTapped: card.tab = tabItem.modelData }
         }
       }
     }
@@ -140,23 +238,66 @@ Item {
           id: commit
           required property var modelData
           width: ListView.view.width
+          topPadding: 0
+          bottomPadding: 0
+          leftPadding: 0
+          implicitHeight: card.px(32)
           function showMenu() { card.menu(Model.commitMenu(commit.modelData, card.repo)) }
           TapHandler { acceptedButtons: Qt.RightButton; onTapped: commit.showMenu() }
           Keys.onMenuPressed: showMenu()
           contentItem: RowLayout {
-            Rectangle {
-              Layout.preferredWidth: Kirigami.Units.smallSpacing * 2
-              Layout.preferredHeight: Layout.preferredWidth
-              radius: width / 2
-              color: card.lanes[commit.modelData.color % card.lanes.length]
+            Canvas {
+              Layout.preferredWidth: card.gutter
+              Layout.fillHeight: true
+              onWidthChanged: requestPaint()
+              onHeightChanged: requestPaint()
+              Component.onCompleted: requestPaint()
+              onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                var h = height, mid = h / 2, w = card.lane
+                function x(column) { return card.px(5) + Math.min(column, 5) * w + w / 2 }
+                function tone(color) { return card.lanes[Math.abs(color) % card.lanes.length] }
+                ctx.lineWidth = 1.5
+                ctx.lineCap = "round"
+                var segs = commit.modelData.lanes
+                var node = x(commit.modelData.column)
+                for (var i = 0; i < segs.length; i++) {
+                  var seg = segs[i], a = x(seg.from), b = x(seg.to)
+                  ctx.strokeStyle = tone(seg.color)
+                  ctx.setLineDash(seg.dashed ? [3, 3] : [])
+                  ctx.beginPath()
+                  if (seg.kind === 0) { ctx.moveTo(a, 0); ctx.lineTo(a, h) }
+                  else if (seg.kind === 1) {
+                    ctx.moveTo(a, 0)
+                    if (a === b) ctx.lineTo(a, mid); else ctx.bezierCurveTo(a, mid, node, 0, node, mid)
+                  } else {
+                    ctx.moveTo(a, mid)
+                    if (a === b) ctx.lineTo(a, h); else ctx.bezierCurveTo(a, h, b, mid, b, h)
+                  }
+                  ctx.stroke()
+                }
+                ctx.setLineDash([])
+                ctx.beginPath()
+                ctx.arc(node, mid, commit.modelData.merge ? 3.5 : 4, 0, Math.PI * 2)
+                if (commit.modelData.merge) {
+                  ctx.fillStyle = Kirigami.Theme.backgroundColor; ctx.fill()
+                  ctx.lineWidth = 2; ctx.strokeStyle = tone(commit.modelData.color); ctx.stroke()
+                } else {
+                  ctx.fillStyle = tone(commit.modelData.color); ctx.fill()
+                }
+              }
             }
-            QQC.Label {
+            Chip {
               visible: commit.modelData.refs.length > 0
-              textFormat: Text.PlainText
-              text: commit.modelData.refs[0] + (commit.modelData.refs.length > 1 ? " +" + (commit.modelData.refs.length - 1) : "")
-              color: card.accent
-              elide: Text.ElideLeft
-              Layout.maximumWidth: card.width * 0.3
+              text: commit.modelData.refs.length > 0 ? commit.modelData.refs[0] : ""
+              tint: card.accent
+              Layout.maximumWidth: Math.floor(card.width * 0.38)
+            }
+            Chip {
+              visible: commit.modelData.refs.length > 1
+              text: "+" + (commit.modelData.refs.length - 1)
+              tint: card.dim
             }
             QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: commit.modelData.subject }
             QQC.Label {
