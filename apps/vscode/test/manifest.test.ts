@@ -8,6 +8,10 @@ interface Step { id: string; description: string; media: { image: string; altTex
 interface Manifest {
   publisher: string
   name: string
+  homepage: string
+  repository: { type: string; url: string; directory: string }
+  bugs: { url: string }
+  scripts: { package: string }
   contributes: { commands: { command: string }[]; walkthroughs: { id: string; steps: Step[] }[] }
 }
 
@@ -39,4 +43,15 @@ test('every command link in a walkthrough step is a command the extension contri
 test('walkthrough step ids are unique', () => {
   const ids = walkthrough.steps.map((step) => step.id)
   assert.equal(new Set(ids).size, ids.length)
+})
+
+test('the manifest names the publisher and the repository the stores read', () => {
+  assert.equal(manifest.publisher, 'anoerak')
+  assert.deepEqual(manifest.repository, { type: 'git', url: 'https://github.com/Anoerak/git-atlas.git', directory: 'apps/vscode' })
+  assert.equal(manifest.bugs.url, 'https://github.com/Anoerak/git-atlas/issues')
+  assert.equal(manifest.homepage, 'https://github.com/Anoerak/git-atlas')
+})
+
+test('the package script does not allow a missing repository or leave relative links alone', () => {
+  assert.doesNotMatch(manifest.scripts.package, /--allow-missing-repository|--no-rewrite-relative-links/)
 })

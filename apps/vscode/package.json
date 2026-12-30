@@ -2,9 +2,18 @@
   "name": "git-atlas",
   "displayName": "Git Atlas",
   "description": "A git graph for every local and remote branch, with commit details, working changes, branch comparison, history search, merge preview, release notes, hover cards, cherry-pick without a checkout an interactive rebase editor, and your GitHub pull requests with their conversation, files and checks, and your notifications, in the secondary side bar or an editor tab.",
-  "version": "0.8.0",
-  "publisher": "local",
+  "version": "1.0.0",
+  "publisher": "anoerak",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Anoerak/git-atlas.git",
+    "directory": "apps/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/Anoerak/git-atlas/issues"
+  },
+  "homepage": "https://github.com/Anoerak/git-atlas",
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#0d1118",
@@ -671,7 +680,7 @@
     "ui": "node test/ui/run.mjs",
     "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/**/*.test.ts\"",
     "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
-    "package": "vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
+    "package": "vsce package --no-dependencies"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
