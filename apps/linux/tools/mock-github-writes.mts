@@ -126,7 +126,22 @@ const pullOf = (key: string): Pull => {
 }
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const html = (text: string) => text.split(/\n{2,}/).map((part) => `<p>${escape(part).replace(/\n/g, '<br>')}</p>`).join('')
-const strip = (text: string) => text.replace(/<br\s*\/?>/g, '\n').replace(/<\/p>\s*<p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+const ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&' }
+// The inverse of html() for the text the stand-in rendered itself: tags are skipped by a scan, and the entities are decoded in one pass.
+const strip = (text: string): string => {
+  let out = ''
+  let paragraphs = 0
+  for (let i = 0; i < text.length; ) {
+    if (text[i] !== '<') { out += text[i++]; continue }
+    const end = text.indexOf('>', i)
+    if (end < 0) { out += text[i++]; continue }
+    const tag = text.slice(i + 1, end).trim().toLowerCase()
+    if (tag === 'br' || tag === 'br/' || tag === 'br /') out += '\n'
+    else if (tag === 'p' && paragraphs++ > 0) out += '\n\n'
+    i = end + 1
+  }
+  return out.replace(/&(lt|gt|amp);/g, (_, name: string) => ENTITIES[name])
+}
 const now = () => new Date().toISOString()
 let counter = 9000
 const person = { login: ME, avatarUrl: '' }
@@ -469,7 +484,8 @@ const server = createServer(async (req, res) => {
     res.writeHead(answer.status, Object.fromEntries([...answer.headers.entries()].filter(([name]) => !['content-encoding', 'content-length', 'transfer-encoding'].includes(name))))
     res.end(answer.text)
   } catch (error) {
-    send(res, 500, { message: String(error) })
+    console.error(error)
+    send(res, 500, { message: 'The stand-in server failed on this request' })
   }
 })
 
