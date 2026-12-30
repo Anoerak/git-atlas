@@ -64,7 +64,7 @@ without running them.
 | Compare two refs (tips, since merge base, working tree) with a conflict banner | ☑ | ☑ | ☑ | |
 | Undo the last action; Reflog | ☑ | ☑ | ☑ | |
 | Branch health | ☑ | ☑ | ☑ | |
-| Lost and Found: commits no ref reaches any more, kept as a branch | ☐ | ☐ | ☑ | Linux only so far; it also reads every object to find what the reflogs forgot |
+| Lost and Found: commits no ref reaches any more, kept as a branch | ☐ | ☑ | ☑ | The reflogs are read first; a deeper search reads every object to find what they forgot |
 | Hide the branches merged into the main branch in the left panel | ☐ | ☑ | ☑ | macOS and Linux: an eye on the Branches heading, remembered; their "merged" label is measured against the main branch, VS Code's against the branch checked out |
 | Fetch, Pull, Push | ☑ | ☑ | ☑ | |
 | Force push with lease after a rewrite, as a setting | ☑ | ☑ | ☑ | |
@@ -107,6 +107,7 @@ without running them.
 | Count of what needs you in a status area | ☑ | ☑ | ☑ | Status bar, menu bar item, tray icon |
 | Notch panel with tabs | n/a | ☑ | ☑ | Linux: a widget in the Omarchy bar, not a hardware notch |
 | Live activities (rebase, push, checks, merge, review request) | n/a | ☑ | ☑ | |
+| The current activity in words at rest, without opening anything | n/a | ☐ | ☑ | Linux: a line in the bar that scrolls when it does not fit. macOS shows the words only on hover and in the open panel |
 | Desktop widgets | n/a | ☑ | ☑ | Linux: Plasma and GNOME packages, not run on those desktops |
 | gitatlas:// links | ☐ | ☑ | ☑ | |
 | Open at login; keep running in the background | n/a | ☑ | ☑ | |
