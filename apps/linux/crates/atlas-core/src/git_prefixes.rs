@@ -30,6 +30,8 @@ pub const REASONS: &[&str] = &[
     "错误：",
     "致命錯誤: ",
     "錯誤: ",
+    "致命的 : ",
+    "エラー : ",
 ];
 
 pub const WARNINGS: &[&str] = &[
@@ -49,6 +51,7 @@ pub const WARNINGS: &[&str] = &[
     "cảnh báo: ",
     "警告：",
     "警告: ",
+    "警告 : ",
 ];
 
 #[cfg(test)]
