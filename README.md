@@ -175,7 +175,7 @@ make precommit   # runs the checks your changes affect
 
 ## Releases
 
-Each app is released on its own: `vscode-v0.8.0`, `macos-v0.1.0-beta.10`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md). Where each app is published, and what is still to be set up, is in [docs/publishing.md](docs/publishing.md).
+Each app is released on its own: `vscode-v0.8.0`, `macos-v0.1.0-beta.10`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
 
 ## Privacy and security
 
