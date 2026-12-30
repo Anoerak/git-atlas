@@ -56,11 +56,11 @@ impl PickPlan {
     }
 }
 
-struct Trial {
-    supported: bool,
-    conflicts: Vec<String>,
-    error: Option<String>,
-    tree: Option<String>,
+pub(crate) struct Trial {
+    pub supported: bool,
+    pub conflicts: Vec<String>,
+    pub error: Option<String>,
+    pub tree: Option<String>,
 }
 
 fn is_ancestor(git: &Git, hash: &str, of: &str) -> bool {
@@ -68,7 +68,7 @@ fn is_ancestor(git: &Git, hash: &str, of: &str) -> bool {
 }
 
 /// The parent the commit is applied against (the empty tree for a root commit) and whether it is a merge.
-fn parent_info(git: &Git, hash: &str) -> Result<(String, bool), GitError> {
+pub(crate) fn parent_info(git: &Git, hash: &str) -> Result<(String, bool), GitError> {
     let line = git.run(&["rev-list", "--parents", "-n", "1", hash, "--"])?;
     let parents: Vec<&str> = line.split_whitespace().skip(1).collect();
     let parent = match parents.first() {
@@ -79,7 +79,7 @@ fn parent_info(git: &Git, hash: &str) -> Result<(String, bool), GitError> {
 }
 
 /// Builds the result of the pick as a tree object without touching the index, the work tree or any ref.
-fn try_pick(git: &Git, parent: &str, target: &str, hash: &str) -> Trial {
+pub(crate) fn try_pick(git: &Git, parent: &str, target: &str, hash: &str) -> Trial {
     let base = format!("--merge-base={parent}");
     let done = |tree: Option<String>, conflicts: Vec<String>, error: Option<String>, supported: bool| Trial {
         supported,

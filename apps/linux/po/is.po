@@ -181,7 +181,8 @@ msgstr "{commits}, {files}"
 
 #: crates/atlas-core/src/compare_model.rs
 #: crates/atlas-core/src/hover_card_text.rs
-#: crates/atlas-gtk/src/compare/rows.rs crates/atlas-gtk/src/graph/row_view.rs
+#: crates/atlas-core/src/rebase_text.rs crates/atlas-gtk/src/compare/rows.rs
+#: crates/atlas-gtk/src/graph/row_view.rs
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 #, rust-format
 msgid "{count} commit"
@@ -192,6 +193,7 @@ msgstr[1] "{count} commit"
 #: crates/atlas-core/src/compare_model.rs
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #: crates/atlas-gtk/src/compare/rows.rs
+#: crates/atlas-gtk/src/live/rebase/rows.rs
 #, rust-format
 msgid "{count} file"
 msgid_plural "{count} files"
@@ -396,6 +398,164 @@ msgstr "Ekkert úr cherry-pick helst, og það sem þú hefur leyst hingað til 
 msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
 msgstr "Ekkert úr revert helst, og það sem þú hefur leyst hingað til er fleygt."
 
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Keep the commit as it is"
+msgstr "Halda commit óbreyttu"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Pick"
+msgstr "Velja"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Reword"
+msgstr "Endurorða"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Keep the changes, write a new message"
+msgstr "Halda breytingunum, skrifa ný skilaboð"
+
+#: crates/atlas-core/src/rebase_actions.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Edit"
+msgstr "Breyta"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Stop here so you can amend the commit"
+msgstr "Stoppa hér svo hægt sé að breyta commit"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Squash"
+msgstr "Squash"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Meld into the commit below and combine both messages"
+msgstr "Sameina commit fyrir neðan og sameina bæði skilaboðin"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Fixup"
+msgstr "Fixup"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Meld into the commit below and keep its message"
+msgstr "Sameina commit fyrir neðan og halda skilaboðum þess"
+
+#: crates/atlas-core/src/rebase_actions.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Drop"
+msgstr "Fleygja"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Remove the commit and its changes"
+msgstr "Fjarlægja commit og breytingar þess"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "{list} and {count} more"
+msgstr "{list} og {count} í viðbót"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Would conflict in {files}"
+msgstr "Myndi stangast á í {files}"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Melted into {subject}"
+msgstr "Sameinað í {subject}"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Squashed into {subject}"
+msgstr "Squash í {subject}"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Result of {count} commit"
+msgid_plural "Result of {count} commits"
+msgstr[0] "Niðurstaða úr {count} commit"
+msgstr[1] "Niðurstaða úr {count} commit"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Not replayed: the branch is rebuilt on {onto}, so this merge is not needed"
+msgstr "Ekki endurspilað: greinin er endurbyggð á {onto}, svo þessi merge er óþörf"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Not replayed: {onto} already has this change"
+msgstr "Ekki endurspilað: {onto} er nú þegar með þessa breytingu"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} commit becomes {result}"
+msgid_plural "{count} commits become {result}"
+msgstr[0] "{count} commit verður {result}"
+msgstr[1] "{count} commit verða {result}"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "Would stop at the last commit"
+msgstr "Myndi stoppa við síðasta commit"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at the last commit: {files}"
+msgstr "Myndi stoppa við síðasta commit: {files}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at {place}"
+msgstr "Myndi stoppa við {place}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at {place}: {files}"
+msgstr "Myndi stoppa við {place}: {files}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} squashed"
+msgstr "{count} squash"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} reworded"
+msgstr "{count} endurorðuð"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} dropped"
+msgstr "{count} fleygt"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} stop to edit"
+msgid_plural "{count} stops to edit"
+msgstr[0] "{count} stopp til að breyta"
+msgstr[1] "{count} stopp til að breyta"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "No change to the plan yet"
+msgstr "Áætluninni hefur ekki verið breytt enn"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "Checking for conflicts"
+msgstr "Athuga hvort árekstrar verða"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "This version of git cannot check for conflicts"
+msgstr "Þessi útgáfa af git getur ekki athugað árekstra"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "No conflicts expected"
+msgstr "Engir árekstrar væntanlegir"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} is already on {remote}"
+msgid_plural "{count} are already on {remote}"
+msgstr[0] "{count} er nú þegar á {remote}"
+msgstr[1] "{count} eru nú þegar á {remote}"
+
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Checking out"
 msgstr "Tékka út"
@@ -433,7 +593,7 @@ msgstr "Pusha tagi"
 msgid "Merging"
 msgstr "Sameina"
 
-#: crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-gtk/src/live/actions.rs
 msgid "Rebasing"
 msgstr "Rebase í gangi"
 
@@ -500,7 +660,7 @@ msgid "Merge"
 msgstr "Sameining"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs
 msgid "Rebase"
 msgstr "Rebase"
 
@@ -550,6 +710,7 @@ msgid "Pull"
 msgstr "Pull"
 
 #: crates/atlas-core/src/search_model.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Message"
 msgstr "Skilaboð"
 
@@ -1462,11 +1623,6 @@ msgid "Change the comment"
 msgstr "Breyta athugasemdinni"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
-#: crates/atlas-gtk/src/conversation/controls.rs
-msgid "Edit"
-msgstr "Breyta"
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
 msgid "Delete"
 msgstr "Eyða"
@@ -1482,6 +1638,7 @@ msgstr "Breyta athugasemd"
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 #: crates/atlas-gtk/src/live/pins.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Save"
 msgstr "Vista"
 
@@ -2213,6 +2370,12 @@ msgid "Rebase {into} onto This…"
 msgstr "Rebase {into} ofan á þetta…"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+#, rust-format
+msgid "Interactive Rebase {into} onto This…"
+msgstr "Gagnvirkt rebase á {into} ofan á þetta…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Cherry-pick…"
 msgstr "Cherry-pick…"
 
@@ -2642,6 +2805,7 @@ msgid "Kind of thread"
 msgstr "Gerð þráðar"
 
 #: crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Subject"
 msgstr "Efni"
 
@@ -2699,7 +2863,8 @@ msgstr "Eyði greinum"
 #: crates/atlas-gtk/src/live/lost_found.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
-#: crates/atlas-gtk/src/live/pick_dialog.rs crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+#: crates/atlas-gtk/src/live/rebase/mod.rs crates/atlas-gtk/src/live/reflog.rs
 #: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/live/sync.rs
 #: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "The action stopped unexpectedly."
@@ -3127,6 +3292,63 @@ msgstr "Athugasemd við þessa festingu"
 msgid "and {more} more"
 msgstr "og {more} í viðbót"
 
+#: crates/atlas-gtk/src/live/rebase/message.rs
+msgid "Use the original"
+msgstr "Nota upprunalega"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Could not open the rebase editor"
+msgstr "Ekki tókst að opna rebase-ritilinn"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Interactive rebase"
+msgstr "Gagnvirkt rebase"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Start Rebase"
+msgstr "Hefja rebase"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "{branch} onto {onto}. Pick an action for each commit and drag a row to move it. The newest commit is on top."
+msgstr "{branch} á {onto}. Veldu aðgerð fyrir hvert commit og dragðu röð til að færa hana. Nýjasta commit er efst."
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Stash local changes if there are any"
+msgstr "Stash-a staðbundnar breytingar ef einhverjar eru"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "Stash {count} changed file and bring it back"
+msgid_plural "Stash {count} changed files and bring them back"
+msgstr[0] "Stash-a {count} breytta skrá og sækja hana aftur"
+msgstr[1] "Stash-a {count} breyttar skrár og sækja þær aftur"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "Keep the old branch as {name}"
+msgstr "Halda gömlu greininni sem {name}"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Skipped"
+msgstr "Sleppt"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Already on the upstream branch, so changing it needs a force push"
+msgstr "Er nú þegar á upstream-greininni, svo breyting krefst force push"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Edit the new message"
+msgstr "Breyta nýju skilaboðunum"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Write a new message"
+msgstr "Skrifa ný skilaboð"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Applies cleanly"
+msgstr "Beitist án árekstra"
+
 #: crates/atlas-gtk/src/live/reflog.rs
 msgid "There is nothing to undo."
 msgstr "Ekkert er til að afturkalla."
@@ -3343,10 +3565,6 @@ msgstr "Fleygja {reference}?"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "The stashed changes are deleted."
 msgstr "Stash-aðar breytingar eru eyddar."
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Drop"
-msgstr "Fleygja"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

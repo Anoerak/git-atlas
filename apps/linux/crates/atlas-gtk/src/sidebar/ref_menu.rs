@@ -51,6 +51,11 @@ pub fn sections(
         item(tr_f!("Rebase {into} onto This…", into = into), Pick::Rebase { onto: name.clone(), name: name.clone() })
             .when(enabled)
     };
+    let rebase_interactive = || {
+        let enabled = head.is_some() && !record.current;
+        item(tr_f!("Interactive Rebase {into} onto This…", into = into), Pick::RebaseInteractive { onto: name.clone() })
+            .when(enabled)
+    };
     let notes = item(tr("Release Notes since Here…"), Pick::ReleaseNotes { from: name.clone() });
     let mut sections: Sections = Vec::new();
     match record.kind {
@@ -61,6 +66,7 @@ pub fn sections(
                     .into(),
                 merge().into(),
                 rebase().into(),
+                rebase_interactive().into(),
             ]);
             sections.push(vec![item(tr("Open a Pull Request…"), Pick::OpenPullRequest { name: name.clone() }).into()]);
             sections.push(vec![
@@ -77,6 +83,7 @@ pub fn sections(
                 .into(),
                 merge().into(),
                 rebase().into(),
+                rebase_interactive().into(),
             ]);
             if let Some(remote) = &record.remote {
                 sections.push(vec![

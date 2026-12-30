@@ -1,6 +1,6 @@
 // Runs the VS Code extension's own rebase code (apps/vscode/src/core/rebase, read only) through apps/macos/tools/dump-rebase.mts on
 // fixed commits and edits, applies the same edits to this crate's plan and compares the order, the actions, the messages, the steps,
-// the groups, the reason a plan cannot start, the summary and the todo text.
+// the groups, the reason a plan cannot start, the summary, the todo text, and what the page draws: the rows, the headline and the tags.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -8,6 +8,8 @@ use std::process::{Command, Stdio};
 
 use atlas_core::rebase_model::{CommitIndex, PlanStep, RebaseAction, RebaseCommit, RebaseKind, index_commits};
 use atlas_core::rebase_plan::RebasePlan;
+use atlas_core::rebase_rows::{RowKind, RowModel, RowStatus};
+use atlas_core::rebase_text::{SummaryInput, SummaryTag, headline, summary_tags};
 use atlas_core::rebase_todo::build_todo;
 
 fn project() -> PathBuf {
@@ -71,7 +73,7 @@ for (const c of d.commits) out.push(['C', c.hash, c.kind, hex(c.subject), hex(c.
 d.scenarios.forEach((s, i) => {
   out.push(['S', i, hex(s.name), s.autoSquash ? 1 : 0, hex(s.dir)].join('\t'))
   for (const [kind, hash, value] of s.ops) out.push(['O', i, kind, hash, value === null ? '-' : 'v' + hex(value)].join('\t'))
-  for (const key of ['order', 'actions', 'messages', 'steps', 'groups', 'problem', 'summary', 'todo']) {
+  for (const key of ['order', 'actions', 'messages', 'steps', 'groups', 'problem', 'summary', 'todo', 'rows', 'headline', 'tags']) {
     out.push(['R', i, key, hex(canon(s.result[key]))].join('\t'))
   }
 })
@@ -115,6 +117,39 @@ fn js_map(entries: impl Iterator<Item = (String, String)>) -> String {
     let mut sorted: Vec<(String, String)> = entries.collect();
     sorted.sort();
     format!("{{{}}}", sorted.iter().map(|(key, value)| format!("{}:{value}", js(key))).collect::<Vec<_>>().join(","))
+}
+
+fn js_bool(value: bool) -> &'static str {
+    if value { "true" } else { "false" }
+}
+
+fn row_json(row: &RowModel) -> String {
+    let kind = match row.kind {
+        RowKind::Step => "step",
+        RowKind::Locked => "locked",
+    };
+    let status = match row.status {
+        RowStatus::Ok => "ok",
+        RowStatus::Warn => "warn",
+        RowStatus::None => "none",
+    };
+    format!(
+        "{{\"action\":{},\"edited\":{},\"hash\":{},\"joinDown\":{},\"joinUp\":{},\"kind\":{},\"note\":{},\"status\":{},\"subject\":{},\"warn\":{}}}",
+        row.action.map_or("null".to_string(), |action| js(action.name())),
+        js_bool(row.edited),
+        js(&row.hash),
+        js_bool(row.join_down),
+        js_bool(row.join_up),
+        js(kind),
+        js_option(&row.note),
+        js(status),
+        js(&row.subject),
+        js_bool(row.warn),
+    )
+}
+
+fn tag_json(tag: &SummaryTag) -> String {
+    format!("{{\"icon\":{},\"text\":{},\"tone\":{}}}", js(tag.icon), js(&tag.text), js(tag.tone.name()))
 }
 
 fn steps_json(steps: &[PlanStep]) -> String {
@@ -195,10 +230,12 @@ fn apply(ops: &[(String, String, Option<String>)], start: &RebasePlan) -> Rebase
     plan
 }
 
-fn ours(plan: &RebasePlan, index: &CommitIndex, dir: &str) -> Vec<(&'static str, String)> {
+fn ours(plan: &RebasePlan, index: &CommitIndex, dir: &str, edited: bool) -> Vec<(&'static str, String)> {
     let steps = plan.steps(index);
     let todo = build_todo(&steps, dir, "/usr/bin/git");
     let summary = plan.summary(index);
+    let input =
+        SummaryInput { summary, check: None, checking: false, steps: &steps, index, pushed: 0, upstream: None, edited };
     vec![
         ("order", js_list(plan.order.iter().map(|hash| js(hash)))),
         ("actions", js_map(plan.actions.iter().map(|(hash, action)| (hash.clone(), js(action.name()))))),
@@ -224,6 +261,9 @@ fn ours(plan: &RebasePlan, index: &CommitIndex, dir: &str) -> Vec<(&'static str,
                 summary.dropped, summary.edits, summary.result, summary.reworded, summary.squashed, summary.total
             ),
         ),
+        ("rows", js_list(plan.rows(index, None, "main").iter().map(row_json))),
+        ("headline", js(&headline(&summary))),
+        ("tags", js_list(summary_tags(&input).iter().map(tag_json))),
         (
             "todo",
             format!(
@@ -250,7 +290,7 @@ fn every_scenario_plans_and_writes_its_todo_like_the_extension() {
     for scenario in &scenarios {
         let start = RebasePlan::new(&commits, scenario.autosquash);
         let plan = apply(&scenario.ops, &start);
-        for (key, mine) in ours(&plan, &index, &scenario.dir) {
+        for (key, mine) in ours(&plan, &index, &scenario.dir, plan != start) {
             assert_eq!(mine, scenario.results[key], "{}: {key} differs", scenario.name);
         }
     }

@@ -113,6 +113,12 @@ pub fn sections(
             .when(has_head && !is_head)
             .into(),
             item(
+                tr_f!("Interactive Rebase {into} onto This…", into = into),
+                Pick::RebaseInteractive { onto: hash.clone() },
+            )
+            .when(has_head && !is_head)
+            .into(),
+            item(
                 tr("Cherry-pick…"),
                 Pick::CherryPick { hash: hash.clone(), subject: commit.subject.clone(), is_merge: commit.is_merge },
             )

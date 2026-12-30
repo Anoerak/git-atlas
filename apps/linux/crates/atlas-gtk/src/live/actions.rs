@@ -7,6 +7,7 @@ use atlas_core::health_actions::delete_branches;
 use atlas_core::health_model::DeleteItem;
 use atlas_core::operation::OperationKind;
 use atlas_core::operation_actions::{abort_operation, continue_operation};
+use atlas_core::rebase_run::{RebaseRun, run_rebase};
 use atlas_core::ref_actions::RefAction;
 use atlas_core::reflog::UndoPlan;
 use atlas_core::reflog_actions::{apply_undo, restore};
@@ -30,6 +31,8 @@ pub(super) enum Job {
     Abort(OperationKind),
     /// What a menu of a commit or of a ref asked for.
     Ref(RefAction),
+    /// The plan of the interactive rebase editor, once Start was pressed.
+    Rebase(RebaseRun),
     /// From the Undo and reflog dialog, after the question was answered.
     Undo(UndoPlan),
     Restore(String),
@@ -48,6 +51,7 @@ impl Job {
             Job::Continue(_) => n_("Continuing"),
             Job::Abort(_) => n_("Aborting"),
             Job::Ref(action) => action.label(),
+            Job::Rebase(_) => n_("Rebasing"),
             Job::Undo(_) => n_("Undoing"),
             Job::Restore(_) => n_("Restoring"),
             Job::DeleteBranches(_) => n_("Deleting branches"),
@@ -64,6 +68,7 @@ impl Job {
             Job::Continue(kind) => continue_operation(git, *kind).map(|()| None),
             Job::Abort(kind) => abort_operation(git, *kind).map(|()| None),
             Job::Ref(action) => action.run(git).map(|()| action.done_note()),
+            Job::Rebase(run) => run_rebase(git, run).map(|outcome| Some(outcome.message)),
             Job::Undo(plan) => apply_undo(git, plan),
             Job::Restore(hash) => restore(git, hash).map(|()| None),
             Job::DeleteBranches(items) => Ok(Some(delete_branches(git, items).message)),
@@ -108,6 +113,7 @@ pub(super) fn pump(live: &Rc<Live>) {
             | Job::Continue(_)
             | Job::Abort(_)
             | Job::Ref(_)
+            | Job::Rebase(_)
             | Job::Undo(_)
             | Job::Restore(_)
             | Job::DeleteBranches(_) => None,
@@ -115,6 +121,7 @@ pub(super) fn pump(live: &Rc<Live>) {
         // A menu of the graph or the sidebar runs while the Changes page, where the note is, is not shown: its failure is also said in a dialog.
         let noun = match &job {
             Job::Ref(action) => Some(action.noun()),
+            Job::Rebase(_) => Some(n_("Rebase")),
             _ => None,
         };
         let done = gio::spawn_blocking(move || job.run(&Git::new(root).with_cancel(cancel))).await;

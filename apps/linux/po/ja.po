@@ -180,7 +180,8 @@ msgstr "{commits}、{files}"
 
 #: crates/atlas-core/src/compare_model.rs
 #: crates/atlas-core/src/hover_card_text.rs
-#: crates/atlas-gtk/src/compare/rows.rs crates/atlas-gtk/src/graph/row_view.rs
+#: crates/atlas-core/src/rebase_text.rs crates/atlas-gtk/src/compare/rows.rs
+#: crates/atlas-gtk/src/graph/row_view.rs
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 #, rust-format
 msgid "{count} commit"
@@ -190,6 +191,7 @@ msgstr[0] "{count} コミット"
 #: crates/atlas-core/src/compare_model.rs
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #: crates/atlas-gtk/src/compare/rows.rs
+#: crates/atlas-gtk/src/live/rebase/rows.rs
 #, rust-format
 msgid "{count} file"
 msgid_plural "{count} files"
@@ -385,6 +387,160 @@ msgstr "チェリーピックの内容は何も残らず、ここまでに解決
 msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
 msgstr "リバートの内容は何も残らず、ここまでに解決した内容は破棄されます。"
 
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Keep the commit as it is"
+msgstr "コミットをそのまま残す"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Pick"
+msgstr "採用"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Reword"
+msgstr "書き換え"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Keep the changes, write a new message"
+msgstr "変更は残し、新しいメッセージを書く"
+
+#: crates/atlas-core/src/rebase_actions.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Edit"
+msgstr "編集"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Stop here so you can amend the commit"
+msgstr "ここで止めて、コミットを修正できるようにする"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Squash"
+msgstr "スカッシュ"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Meld into the commit below and combine both messages"
+msgstr "下のコミットにまとめ、両方のメッセージを結合する"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Fixup"
+msgstr "フィクスアップ"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Meld into the commit below and keep its message"
+msgstr "下のコミットにまとめ、そのメッセージを残す"
+
+#: crates/atlas-core/src/rebase_actions.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Drop"
+msgstr "破棄"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Remove the commit and its changes"
+msgstr "コミットとその変更を取り除く"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "{list} and {count} more"
+msgstr "{list} ほか {count} 件"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Would conflict in {files}"
+msgstr "{files} で競合する可能性があります"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Melted into {subject}"
+msgstr "{subject} にまとめました"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Squashed into {subject}"
+msgstr "{subject} にスカッシュしました"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Result of {count} commit"
+msgid_plural "Result of {count} commits"
+msgstr[0] "{count} 件のコミットの結果"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Not replayed: the branch is rebuilt on {onto}, so this merge is not needed"
+msgstr "再生しません: ブランチは {onto} 上に作り直されるため、このマージは不要です"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Not replayed: {onto} already has this change"
+msgstr "再生しません: {onto} にはすでにこの変更があります"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} commit becomes {result}"
+msgid_plural "{count} commits become {result}"
+msgstr[0] "{count} 件のコミットが {result} 件になります"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "Would stop at the last commit"
+msgstr "最後のコミットで止まります"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at the last commit: {files}"
+msgstr "最後のコミットで止まります: {files}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at {place}"
+msgstr "{place} で止まります"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at {place}: {files}"
+msgstr "{place} で止まります: {files}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} squashed"
+msgstr "スカッシュ {count} 件"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} reworded"
+msgstr "書き換え {count} 件"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} dropped"
+msgstr "破棄 {count} 件"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} stop to edit"
+msgid_plural "{count} stops to edit"
+msgstr[0] "編集のための停止 {count} 件"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "No change to the plan yet"
+msgstr "プランはまだ変更されていません"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "Checking for conflicts"
+msgstr "競合を確認中"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "This version of git cannot check for conflicts"
+msgstr "このバージョンの git では競合を確認できません"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "No conflicts expected"
+msgstr "競合は見込まれません"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} is already on {remote}"
+msgid_plural "{count} are already on {remote}"
+msgstr[0] "{count} 件はすでに {remote} にあります"
+
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Checking out"
 msgstr "チェックアウト中"
@@ -422,7 +578,7 @@ msgstr "タグをプッシュ中"
 msgid "Merging"
 msgstr "マージ中"
 
-#: crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-gtk/src/live/actions.rs
 msgid "Rebasing"
 msgstr "リベース中"
 
@@ -489,7 +645,7 @@ msgid "Merge"
 msgstr "マージ"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs
 msgid "Rebase"
 msgstr "リベース"
 
@@ -539,6 +695,7 @@ msgid "Pull"
 msgstr "プル"
 
 #: crates/atlas-core/src/search_model.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Message"
 msgstr "メッセージ"
 
@@ -1446,11 +1603,6 @@ msgid "Change the comment"
 msgstr "コメントを変更"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
-#: crates/atlas-gtk/src/conversation/controls.rs
-msgid "Edit"
-msgstr "編集"
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
 msgid "Delete"
 msgstr "削除"
@@ -1466,6 +1618,7 @@ msgstr "コメントを編集"
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 #: crates/atlas-gtk/src/live/pins.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Save"
 msgstr "保存"
 
@@ -2196,6 +2349,12 @@ msgid "Rebase {into} onto This…"
 msgstr "{into} をこのコミットにリベース…"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+#, rust-format
+msgid "Interactive Rebase {into} onto This…"
+msgstr "{into} をこのコミット上に対話的にリベース…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Cherry-pick…"
 msgstr "チェリーピック…"
 
@@ -2621,6 +2780,7 @@ msgid "Kind of thread"
 msgstr "スレッドの種類"
 
 #: crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Subject"
 msgstr "件名"
 
@@ -2678,7 +2838,8 @@ msgstr "ブランチを削除中"
 #: crates/atlas-gtk/src/live/lost_found.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
-#: crates/atlas-gtk/src/live/pick_dialog.rs crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+#: crates/atlas-gtk/src/live/rebase/mod.rs crates/atlas-gtk/src/live/reflog.rs
 #: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/live/sync.rs
 #: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "The action stopped unexpectedly."
@@ -3106,6 +3267,62 @@ msgstr "このピンのメモ"
 msgid "and {more} more"
 msgstr "ほか {more} 件"
 
+#: crates/atlas-gtk/src/live/rebase/message.rs
+msgid "Use the original"
+msgstr "元のメッセージを使う"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Could not open the rebase editor"
+msgstr "リベースエディターを開けませんでした"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Interactive rebase"
+msgstr "対話的リベース"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Start Rebase"
+msgstr "リベースを開始"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "{branch} onto {onto}. Pick an action for each commit and drag a row to move it. The newest commit is on top."
+msgstr "{branch} を {onto} 上へ。各コミットの操作を選び、行をドラッグして移動します。最新のコミットが一番上です。"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Stash local changes if there are any"
+msgstr "ローカルの変更があればスタッシュする"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "Stash {count} changed file and bring it back"
+msgid_plural "Stash {count} changed files and bring them back"
+msgstr[0] "変更された {count} 個のファイルをスタッシュして戻す"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "Keep the old branch as {name}"
+msgstr "古いブランチを {name} として残す"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Skipped"
+msgstr "スキップ"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Already on the upstream branch, so changing it needs a force push"
+msgstr "すでにアップストリームのブランチにあるため、変更には強制プッシュが必要です"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Edit the new message"
+msgstr "新しいメッセージを編集"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Write a new message"
+msgstr "新しいメッセージを書く"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Applies cleanly"
+msgstr "競合なく適用できます"
+
 #: crates/atlas-gtk/src/live/reflog.rs
 msgid "There is nothing to undo."
 msgstr "取り消すものはありません。"
@@ -3321,10 +3538,6 @@ msgstr "{reference} を破棄しますか？"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "The stashed changes are deleted."
 msgstr "スタッシュした変更は削除されます。"
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Drop"
-msgstr "破棄"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

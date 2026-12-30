@@ -317,6 +317,10 @@ async fn ask(live: &Rc<Live>, pick: Pick) -> Option<RefAction> {
             .await
             .then_some(RefAction::Rebase { onto })
         }
+        Pick::RebaseInteractive { onto } => {
+            super::rebase::start(live, onto);
+            None
+        }
         Pick::MoveBranchHere { branch, hash } => {
             super::move_dialog::start(live, branch, hash);
             None

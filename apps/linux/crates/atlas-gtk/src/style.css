@@ -234,3 +234,11 @@ row:hover .sidebar-row .eye, .sidebar-row .eye.off, .sidebar-row .eye:focus-visi
 .tint-running { color: var(--warning-color); }
 .tint-info { color: var(--accent-color); }
 .tint-success { color: var(--success-color); }
+
+/* The interactive rebase editor: the rows, the line a drop would land on, and a commit that melts into the one below it. */
+.rebase-list { background: transparent; }
+.rebase-row { border-bottom: 1px solid alpha(currentColor, 0.08); }
+.rebase-row.rebase-melting { background: alpha(currentColor, 0.05); }
+.rebase-dropped { text-decoration: line-through; color: alpha(currentColor, 0.5); }
+.rebase-drop-before { box-shadow: inset 0 2px 0 0 var(--accent-bg-color); }
+.rebase-drop-after { box-shadow: inset 0 -2px 0 0 var(--accent-bg-color); }

@@ -18,6 +18,7 @@ mod open_pull_form;
 mod pick_dialog;
 mod pins;
 mod plan_view;
+mod rebase;
 mod reflog;
 mod reflog_dialog;
 mod refs;
