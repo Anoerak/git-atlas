@@ -3,7 +3,7 @@ import Foundation
 private let fallbackBases = ["main", "master", "develop", "trunk"]
 
 // The commit a ref points to; nil when there is no such ref.
-private func commitOf(_ git: GitRunner, _ ref: String) async -> String? {
+func commitOf(_ git: GitRunner, _ ref: String) async -> String? {
   let hash = (await git.probe(["rev-parse", "--verify", "-q", "\(ref)^{commit}"]))?.trimmingCharacters(in: .whitespacesAndNewlines)
   return hash?.isEmpty == false ? hash : nil
 }

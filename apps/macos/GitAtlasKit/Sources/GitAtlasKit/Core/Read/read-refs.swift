@@ -6,12 +6,19 @@ public func readRefs(_ git: GitRunner) async throws -> RefsData {
   async let stashText = git.probe(["stash", "list", "--format=\(stashFormat)"])
   async let headName = git.probe(["symbolic-ref", "--short", "-q", "HEAD"])
   async let headHash = git.probe(["rev-parse", "--verify", "-q", "HEAD"])
-  async let mergedText = git.probe(["for-each-ref", "--merged=HEAD", "--format=%(refname)", "refs/heads"])
 
   let remoteNames = (await remotesText ?? "").components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-  let merged = Set((await mergedText ?? "").components(separatedBy: "\n").filter { !$0.isEmpty })
+  // "Merged" means merged into the main branch, as in Branch Health, not into the branch checked out.
+  let base = await detectBase(git, wanted: nil, remotes: remoteNames)
+  var tip: String?
+  if let base { tip = await commitOf(git, base) }
+  var merged: Set<String> = []
+  if let tip { merged = Set((await git.probe(["for-each-ref", "--merged=\(tip)", "--format=%(refname)", "refs/heads"]) ?? "").components(separatedBy: "\n")) }
+  let mainName = baseName(of: base, remoteNames: remoteNames)
   let all = parseRefs(try await refsText, remoteNames: remoteNames).map { ref -> RefRecord in
-    guard ref.kind == .branch, !ref.current, merged.contains(ref.fullName) else { return ref }
+    // A branch at the commit of the main branch has nothing merged yet (it may have just been made), and a main branch is not
+    // merged into itself.
+    guard ref.kind == .branch, !ref.current, merged.contains(ref.fullName), ref.hash != tip, !isMainName(ref.name, baseName: mainName) else { return ref }
     var next = ref
     next.merged = true
     return next
@@ -26,6 +33,7 @@ public func readRefs(_ git: GitRunner) async throws -> RefsData {
     remoteNames: remoteNames,
     tags: all.filter { $0.kind == .tag },
     stashes: parseStashes(await stashText ?? ""),
-    head: HeadInfo(name: clean(await headName), hash: clean(await headHash))
+    head: HeadInfo(name: clean(await headName), hash: clean(await headHash)),
+    mergedBase: tip == nil ? nil : base
   )
 }

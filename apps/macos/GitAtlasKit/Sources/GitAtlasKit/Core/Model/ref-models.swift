@@ -50,4 +50,6 @@ public struct RefsData: Codable, Equatable, Sendable {
   public var tags: [RefRecord]
   public var stashes: [StashRecord]
   public var head: HeadInfo
+  // The branch that "merged" is measured against, such as "origin/main"; nil when no main branch is found.
+  public var mergedBase: String? = nil
 }
