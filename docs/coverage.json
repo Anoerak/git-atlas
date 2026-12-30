@@ -28,6 +28,17 @@
       "tool": "rustc 1.100.1, LLVM 23.1.5",
       "commit": "3af339b",
       "date": "2026-12-30"
+    },
+    "macos": {
+      "lines": 79.4,
+      "functions": 76.9,
+      "branches": null,
+      "files": 148,
+      "files_total": null,
+      "parts": null,
+      "tool": "swift-driver version: 1.168.6 Apple Swift version 6.4.4",
+      "commit": "f73e931+",
+      "date": "2026-12-30"
     }
   }
 }

@@ -10,7 +10,7 @@ mkdir -p "$out"
 cd "$root/apps/macos/GitAtlasKit"
 swift test --enable-code-coverage
 bin=$(swift build --show-bin-path)
-bundle=$(find "$bin" -maxdepth 1 -name '*PackageTests.xctest' | head -n 1)
+bundle=$(find "$bin" -maxdepth 1 -name '*.xctest' | head -n 1)
 [ -n "$bundle" ] || { echo "no test bundle in $bin" >&2; exit 1; }
 xcrun llvm-cov export -format=lcov -instr-profile="$bin/codecov/default.profdata" \
   -ignore-filename-regex='(/\.build/|/Tests/)' "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)" > "$out/lcov.info"
