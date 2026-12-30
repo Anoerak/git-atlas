@@ -1235,6 +1235,10 @@ msgstr "Rascunhos"
 msgid "All open"
 msgstr "Todas as abertas"
 
+#: crates/atlas-gtk/src/about.rs
+msgid "Releases"
+msgstr "Versões"
+
 #: crates/atlas-gtk/src/age.rs
 msgctxt "age"
 msgid "just now"
@@ -5566,6 +5570,10 @@ msgstr "Guia de boas-vindas"
 #: crates/atlas-gtk/src/window.rs
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de teclado"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "About Git Atlas"
+msgstr "Sobre o Git Atlas"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Main menu"

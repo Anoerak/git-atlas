@@ -18,12 +18,19 @@ const MAX_ADDRESS: usize = 7_000;
 pub struct System {
     pub version: String,
     pub build: Option<u64>,
+    /// The commit the package was built from, when the packaging said which.
+    pub commit: String,
+    pub rustc: String,
+    pub target: String,
+    pub profile: String,
     pub arch: String,
     pub distribution: String,
     pub desktop: String,
     pub session: String,
     pub gtk: String,
     pub adwaita: String,
+    /// The language the system asks the window to be in, as a locale name without its encoding.
+    pub language: String,
 }
 
 fn joined(parts: &[&str], between: &str) -> String {
@@ -51,12 +58,28 @@ impl System {
             ],
             ", ",
         );
-        [("Git Atlas", version), ("System", system), ("Desktop", desktop), ("Toolkit", toolkit)]
-            .into_iter()
-            .filter(|(_, value)| !value.is_empty())
-            .map(|(name, value)| format!("- {name}: {value}"))
-            .collect::<Vec<_>>()
-            .join("\n")
+        let built = joined(
+            &[
+                &if self.commit.is_empty() { String::new() } else { format!("commit {}", clean(&self.commit)) },
+                &if self.rustc.is_empty() { String::new() } else { format!("rustc {}", clean(&self.rustc)) },
+                &clean(&self.profile),
+                &clean(&self.target),
+            ],
+            ", ",
+        );
+        [
+            ("Git Atlas", version),
+            ("Build", built),
+            ("System", system),
+            ("Desktop", desktop),
+            ("Toolkit", toolkit),
+            ("Language", clean(&self.language)),
+        ]
+        .into_iter()
+        .filter(|(_, value)| !value.is_empty())
+        .map(|(name, value)| format!("- {name}: {value}"))
+        .collect::<Vec<_>>()
+        .join("\n")
     }
 }
 
@@ -126,6 +149,7 @@ mod tests {
             session: "wayland".into(),
             gtk: "4.24.2".into(),
             adwaita: "1.10.0".into(),
+            ..System::default()
         }
     }
 
@@ -138,6 +162,24 @@ mod tests {
         let bare = System { version: "0.1.0".into(), arch: "x86_64".into(), ..System::default() };
         assert_eq!(bare.lines(), "- Git Atlas: 0.1.0\n- System: x86_64");
         assert_eq!(System::default().lines(), "");
+    }
+
+    #[test]
+    fn the_build_and_the_language_have_a_line_each_and_only_the_known_parts_of_the_build_are_named() {
+        let built = System {
+            commit: "3af339b12345".into(),
+            rustc: "1.100.1".into(),
+            profile: "release".into(),
+            target: "aarch64-unknown-linux-gnu".into(),
+            language: "de_DE".into(),
+            ..system()
+        };
+        assert_eq!(
+            built.lines(),
+            "- Git Atlas: 0.1.0 (build 102)\n- Build: commit 3af339b12345, rustc 1.100.1, release, aarch64-unknown-linux-gnu\n- System: Arch Linux ARM, aarch64\n- Desktop: Hyprland, wayland\n- Toolkit: GTK 4.24.2, libadwaita 1.10.0\n- Language: de_DE"
+        );
+        let by_hand = System { rustc: "1.100.1".into(), profile: "debug".into(), ..System::default() };
+        assert_eq!(by_hand.lines(), "- Build: rustc 1.100.1, debug");
     }
 
     #[test]

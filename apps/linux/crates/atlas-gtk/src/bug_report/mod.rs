@@ -2,7 +2,7 @@
 //! person's repositories or token, and two ways to send it: open the same report on GitHub in the browser, or make the issue with the
 //! account that is signed in. What is in the text box is exactly what is sent.
 
-mod system;
+pub(crate) mod system;
 
 use adw::prelude::*;
 use atlas_github::bug_report::{

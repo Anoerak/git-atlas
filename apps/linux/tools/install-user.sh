@@ -17,7 +17,7 @@ done
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$here"
-cargo build --release -p atlas-gtk
+GIT_ATLAS_COMMIT="$(bash packaging/build-commit.sh)" cargo build --release -p atlas-gtk
 
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 bin="$HOME/.local/bin"

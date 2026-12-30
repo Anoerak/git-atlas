@@ -1,4 +1,5 @@
 // gitatlas-canary-12450b9a-0d6b-4eee-8a69-afe1170240b0 (CANARY.md at the root)
+mod about;
 mod activities;
 mod age;
 mod autostart;
@@ -178,6 +179,13 @@ fn main() -> gtk::glib::ExitCode {
                     }
                 })
                 .build();
+            let about = gio::ActionEntry::builder("about")
+                .activate(|app: &adw::Application, _, _| {
+                    if let Some(window) = app.active_window() {
+                        about::present(&window);
+                    }
+                })
+                .build();
             let account = gio::ActionEntry::builder("github-account")
                 .activate(|app: &adw::Application, _, _| {
                     if let Some(window) = app.active_window() {
@@ -197,7 +205,7 @@ fn main() -> gtk::glib::ExitCode {
                     move |_: &adw::Application, _, _| ctx.session.quit(&ctx.app)
                 })
                 .build();
-            app.add_action_entries([settings, guide, cheat_sheet, account, new_window_action, quit]);
+            app.add_action_entries([settings, guide, cheat_sheet, about, account, new_window_action, quit]);
             shell_actions::register(&ctx);
             restart::register(&ctx);
             // "Authorize Token for SSO…" is in the main menu only while the token needs it.

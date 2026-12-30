@@ -58,8 +58,8 @@ replace-with = "vendored-sources"
 [source.vendored-sources]
 directory = "vendor"
 EOF
-# The program tells its own build number to the update check.
-GIT_ATLAS_BUILD="%{?build_number}" cargo build --release --frozen -p atlas-gtk
+# The program tells its own build number to the update check, and its commit to the About window.
+GIT_ATLAS_BUILD="%{?build_number}" GIT_ATLAS_COMMIT="%{?commit_id}" cargo build --release --frozen -p atlas-gtk
 
 %install
 cd apps/linux

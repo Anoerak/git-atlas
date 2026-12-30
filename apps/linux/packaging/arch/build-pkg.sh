@@ -7,6 +7,7 @@
 # The package is always .pkg.tar.zst, whatever PKGEXT the machine's makepkg.conf says. makepkg does not install anything here: the
 # packages named in the PKGBUILD have to be there already.
 # BUILD_NUMBER=auto (or digits) puts the number in the release, git-atlas-0.1.0-1.<number>, so that a later build upgrades an earlier one.
+# The commit the build is made from goes into the program for its About window (GIT_ATLAS_COMMIT), when this is a git checkout.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -16,13 +17,15 @@ version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/Cargo.toml" | head -1)
 build=${BUILD_NUMBER:-}
 if [[ $build == auto ]]; then build=$(bash "$here/packaging/build-number.sh"); fi
 [[ -z $build || $build =~ ^[0-9]+$ ]] || { echo "BUILD_NUMBER must be digits or auto, not '$build'" >&2; exit 2; }
+commit=$(bash "$here/packaging/build-commit.sh")
+[[ -z $commit || $commit =~ ^[0-9a-f]{7,40}$ ]] || { echo "build-commit.sh printed '$commit', which is not a commit" >&2; exit 2; }
 out="$here/packaging/arch/out"
 mkdir -p "$out"
 rm -f "$out"/*.pkg.tar.*
 
 if [[ ${1:-} != --container ]] && command -v makepkg > /dev/null; then
   echo "Building git-atlas $version with makepkg."
-  (cd "$here/packaging/arch" && BUILD_NUMBER="$build" PKGDEST="$out" BUILDDIR="$out/build" PKGEXT=.pkg.tar.zst makepkg --noconfirm -f)
+  (cd "$here/packaging/arch" && BUILD_NUMBER="$build" GIT_ATLAS_COMMIT="$commit" PKGDEST="$out" BUILDDIR="$out/build" PKGEXT=.pkg.tar.zst makepkg --noconfirm -f)
   rm -rf "$out/build"
   echo "Done:"
   ls -1 "$out"/*.pkg.tar.zst
@@ -47,12 +50,12 @@ pacman -Syu --noconfirm --needed base-devel rust $deps
 useradd -m builder
 chown -R builder "/tmp/git-atlas-$VERSION"
 install -d -o builder /tmp/pkgdest /tmp/build
-su builder -c "cd /tmp/git-atlas-$VERSION/apps/linux/packaging/arch && BUILD_NUMBER=$BUILD_NUMBER PKGDEST=/tmp/pkgdest BUILDDIR=/tmp/build PKGEXT=.pkg.tar.zst makepkg --noconfirm -f"
+su builder -c "cd /tmp/git-atlas-$VERSION/apps/linux/packaging/arch && BUILD_NUMBER=$BUILD_NUMBER GIT_ATLAS_COMMIT=$GIT_ATLAS_COMMIT PKGDEST=/tmp/pkgdest BUILDDIR=/tmp/build PKGEXT=.pkg.tar.zst makepkg --noconfirm -f"
 cp /tmp/pkgdest/*.pkg.tar.zst /out/
 EOF
 )
 
-"${ENGINE[@]}" run --rm -e VERSION="$version" -e BUILD_NUMBER="$build" -v "$(host_path "$out"):/out$RELABEL" docker.io/library/archlinux:latest bash -euc "$script"
+"${ENGINE[@]}" run --rm -e VERSION="$version" -e BUILD_NUMBER="$build" -e GIT_ATLAS_COMMIT="$commit" -v "$(host_path "$out"):/out$RELABEL" docker.io/library/archlinux:latest bash -euc "$script"
 
 echo "Done:"
 ls -1 "$out"/*.pkg.tar.zst
