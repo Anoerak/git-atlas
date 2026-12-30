@@ -106,6 +106,11 @@ impl Git {
         &self.cwd
     }
 
+    /// The program this handle runs, as given.
+    pub fn binary(&self) -> &OsStr {
+        &self.binary
+    }
+
     pub fn run(&self, args: &[&str]) -> Result<String, GitError> {
         self.run_with(args, RunOptions::default())
     }
