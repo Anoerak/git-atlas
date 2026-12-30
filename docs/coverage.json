@@ -11,7 +11,7 @@
         "host": 100.0
       },
       "tool": "Node v26.15.1",
-      "commit": "ef6416c",
+      "commit": "014d96d",
       "date": "2026-12-30"
     },
     "linux": {
@@ -26,7 +26,7 @@
         "atlas-gtk": 26.8
       },
       "tool": "rustc 1.100.1, LLVM 23.1.5",
-      "commit": "ef6416c",
+      "commit": "014d96d",
       "date": "2026-12-30"
     }
   }

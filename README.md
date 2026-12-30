@@ -129,9 +129,9 @@ The table is written by those commands from [docs/coverage.json](docs/coverage.j
 <!-- coverage:start -->
 | App | Lines | Functions | Branches | Source files | Measured |
 | --- | ---: | ---: | ---: | --- | --- |
-| VS Code extension | 99.1% | 97.5% | 90.8% | 132 of 396 files, those the tests load | 30 Dec 2026, `ef6416c`, Node v26.15.1 |
+| VS Code extension | 99.1% | 97.5% | 90.8% | 132 of 396 files, those the tests load | 30 Dec 2026, `014d96d`, Node v26.15.1 |
 | macOS app | not measured yet | | | | `make macos-coverage` |
-| Linux app | 51.5% | 54.7% | - | 353 files | 30 Dec 2026, `ef6416c`, rustc 1.100.1, LLVM 23.1.5 |
+| Linux app | 51.5% | 54.7% | - | 353 files | 30 Dec 2026, `014d96d`, rustc 1.100.1, LLVM 23.1.5 |
 | Zed extension | no tests yet | | | | |
 
 Share of lines by part:
