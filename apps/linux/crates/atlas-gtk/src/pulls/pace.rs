@@ -127,11 +127,20 @@ mod tests {
     fn what_is_not_a_push_is_left_alone() {
         let before = status("feature/x", Some("origin/feature/x"), "a1", 3);
         assert!(!push_landed(&before, &before), "nothing moved");
-        assert!(!push_landed(&before, &status("feature/x", Some("origin/feature/x"), "a1", 4)), "a commit more is not a push");
-        assert!(!push_landed(&before, &status("feature/x", Some("origin/feature/x"), "z9", 0)), "a reset, an amend or a pull moves the head");
+        assert!(
+            !push_landed(&before, &status("feature/x", Some("origin/feature/x"), "a1", 4)),
+            "a commit more is not a push"
+        );
+        assert!(
+            !push_landed(&before, &status("feature/x", Some("origin/feature/x"), "z9", 0)),
+            "a reset, an amend or a pull moves the head"
+        );
         assert!(!push_landed(&before, &status("other", Some("origin/other"), "a1", 0)), "another branch");
         assert!(!push_landed(&status("x", None, "a1", 0), &status("x", None, "a1", 0)), "no upstream before and after");
-        assert!(!push_landed(&ParsedStatus::default(), &status("x", Some("origin/x"), "a1", 0)), "a detached or unread repository");
+        assert!(
+            !push_landed(&ParsedStatus::default(), &status("x", Some("origin/x"), "a1", 0)),
+            "a detached or unread repository"
+        );
     }
 
     #[test]

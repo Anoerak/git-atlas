@@ -19,18 +19,6 @@ pub const PUSH: &str = "atlas-push-symbolic";
 pub const TAG: &str = "atlas-tag-symbolic";
 pub const VIEW_OPTIONS: &str = "atlas-view-options-symbolic";
 
-/// The stock icons that are bundled as a fallback, under the names the code asks for.
-pub const FALLBACKS: [&str; 8] = [
-    "chat-message-new-symbolic",
-    "document-edit-symbolic",
-    "list-drag-handle-symbolic",
-    "sidebar-show-right-symbolic",
-    "sidebar-show-symbolic",
-    "view-conceal-symbolic",
-    "view-pin-symbolic",
-    "view-reveal-symbolic",
-];
-
 const BUNDLE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icons.gresource"));
 const PATH: &str = "/dev/gitatlas/GitAtlas/icons";
 
@@ -52,6 +40,18 @@ pub fn image(name: &str, size: i32) -> gtk::Image {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The stock icons that are bundled as a fallback, under the names the code asks for.
+    const FALLBACKS: [&str; 8] = [
+        "chat-message-new-symbolic",
+        "document-edit-symbolic",
+        "list-drag-handle-symbolic",
+        "sidebar-show-right-symbolic",
+        "sidebar-show-symbolic",
+        "view-conceal-symbolic",
+        "view-pin-symbolic",
+        "view-reveal-symbolic",
+    ];
 
     #[test]
     fn every_icon_name_has_its_file_in_the_bundle() {
