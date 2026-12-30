@@ -18,6 +18,7 @@ Keys in the card: arrows or `j` and `k` move, `h` and `l` or Tab change tab, `1`
 - Omarchy with its Quickshell shell. It was written for Omarchy 4.6.
 - The Git Atlas app. It writes the feed the widget reads and does every change the widget asks for. Without it the widget stays dim.
 - `wl-copy`, for the Copy entries of the menus. Omarchy has it.
+- `sh`, `timeout` and `head` from coreutils, which read the feed. Omarchy has them.
 
 ## Install
 
@@ -52,7 +53,7 @@ Removing the plugin leaves the app in place. To remove the app too: `sudo pacman
 
 Omarchy plugins run inside the shell process without a sandbox, so here is everything this one touches.
 
-- It reads one file, `feed.json` in Git Atlas's state folder (`~/.local/state/git-atlas/`, or `$XDG_STATE_HOME/git-atlas/`). The app writes it. It holds no token, and the plugin never writes to it.
+- It reads one file, `feed.json` in Git Atlas's state folder (`~/.local/state/git-atlas/`, or `$XDG_STATE_HOME/git-atlas/`). The app writes it. It holds no token, and the plugin never writes to it. A `FileView` only watches the file; the plugin reads it by running `sh` with `timeout` and `head`, and only when it is a regular file, at most 4 MiB of it. A bigger file, a pipe, a device or a folder is not a feed, and the widget stays dim.
 - For every change (stage, commit, Done, Mute, start) it asks the running app through the app's D-Bus actions, by running `gapplication action dev.gitatlas.GitAtlas <action>` with fixed arguments. `gapplication launch` starts the app.
 - Copy entries run `wl-copy`.
 - It makes no network request of its own and writes no file. Only `https` addresses are passed on to the app, which opens them.

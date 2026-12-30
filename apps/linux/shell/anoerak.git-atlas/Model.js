@@ -163,6 +163,21 @@ function lanes(value) {
   })
 }
 
+// The app writes a few kilobytes and every list is capped below; a file past this is not a feed.
+var FEED_MAX_BYTES = 4 * 1024 * 1024
+
+/// The command that reads the feed: only a regular file, never past FEED_MAX_BYTES by more than one byte, and `timeout` ends a stalled
+/// read. A file of any size, an endless device or a pipe nobody writes to cannot fill or hold up the shell. The path is an argument.
+function feedReadCommand(path) {
+  return ["sh", "-c", 'p=$1; [ -f "$p" ] || exit 3; exec timeout 2 head -c "$2" -- "$p"', "sh", String(path), String(FEED_MAX_BYTES + 1)]
+}
+
+/// The feed that command printed, given its size in bytes and its text: null when it was too big or is not a feed.
+function readFeed(bytes, raw) {
+  if (typeof bytes !== "number" || bytes > FEED_MAX_BYTES) return null
+  return parseFeed(raw)
+}
+
 /// The feed as the views read it, or null when the text is not a feed this widget knows (another version, not JSON).
 function parseFeed(raw) {
   var data
@@ -621,7 +636,7 @@ function fileMenu(file, repoItem) {
 }
 
 var exported = {
-  parseFeed: parseFeed, isLive: isLive, barState: barState, tooltip: tooltip, ago: ago, pickRepo: pickRepo, badge: badge,
+  parseFeed: parseFeed, feedReadCommand: feedReadCommand, readFeed: readFeed, FEED_MAX_BYTES: FEED_MAX_BYTES, isLive: isLive, barState: barState, tooltip: tooltip, ago: ago, pickRepo: pickRepo, badge: badge,
   checksWords: checksWords, checksIcon: checksIcon, reviewWords: reviewWords, reasonWords: reasonWords, pullTips: pullTips, commitTips: commitTips, threadTips: threadTips, activityTips: activityTips, leadView: leadView, elapsedText: elapsedText, operationView: operationView, segmentStates: segmentStates, continueArgs: continueArgs, abortArgs: abortArgs,
   statusLine: statusLine, commitReason: commitReason, groupedFiles: groupedFiles, gv: gv, stageArgs: stageArgs,
   commitArgs: commitArgs, threadArgs: threadArgs, noticeArgs: noticeArgs, plainArgs: plainArgs, startArgs: startArgs, activityArgs: activityArgs,

@@ -117,6 +117,9 @@ echo "== the widget and its panel, offscreen"
 echo "== the card in French, then in Japanese while it shows, offscreen"
 "$plugin/tests/offscreen/run.sh" words
 
+echo "== the feed read against real files: rename, writes in a row, past the limit, a pipe, a device, a folder, offscreen"
+"$plugin/tests/offscreen/run.sh" feed
+
 echo "== the card with a long repository, branch and pull request title at fifteen widths, offscreen"
 title=$(mktemp -d)
 "$plugin/tests/offscreen/run.sh" title "$title/title.png"
