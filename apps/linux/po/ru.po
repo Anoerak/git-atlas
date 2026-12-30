@@ -393,6 +393,92 @@ msgstr "Впервые в {tag}"
 msgid "Not in any tag yet"
 msgstr "Пока ни в одном теге"
 
+#: crates/atlas-core/src/merge_text.rs
+msgid "Already up to date. Nothing to merge."
+msgstr "Уже актуально. Сливать нечего."
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{commits} · {files}"
+msgstr "{commits} · {files}"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} коммит приходит"
+msgstr[1] "{count} коммита приходят"
+msgstr[2] "{count} коммитов приходят"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file changes"
+msgid_plural "{count} files change"
+msgstr[0] "{count} файл меняется"
+msgstr[1] "{count} файла меняются"
+msgstr[2] "{count} файлов меняются"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file would conflict"
+msgid_plural "{count} files would conflict"
+msgstr[0] "{count} файл даст конфликт"
+msgstr[1] "{count} файла дадут конфликт"
+msgstr[2] "{count} файлов дадут конфликт"
+
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Merge"
+msgstr "Слияние"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Merge, then resolve {count} conflict"
+msgid_plural "Merge, then resolve {count} conflicts"
+msgstr[0] "Слить и решить {count} конфликт"
+msgstr[1] "Слить и решить {count} конфликта"
+msgstr[2] "Слить и решить {count} конфликтов"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Your {count} uncommitted change does not overlap with this merge"
+msgid_plural "Your {count} uncommitted changes do not overlap with this merge"
+msgstr[0] "{count} незафиксированное изменение не пересекается с этим слиянием"
+msgstr[1] "{count} незафиксированных изменения не пересекаются с этим слиянием"
+msgstr[2] "{count} незафиксированных изменений не пересекаются с этим слиянием"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} of your {changes} is in files this merge also changes"
+msgid_plural "{count} of your {changes} are in files this merge also changes"
+msgstr[0] "{changes}: {count} в файлах, которые это слияние тоже меняет"
+msgstr[1] "{changes}: {count} в файлах, которые это слияние тоже меняет"
+msgstr[2] "{changes}: {count} в файлах, которые это слияние тоже меняет"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} uncommitted change"
+msgid_plural "{count} uncommitted changes"
+msgstr[0] "{count} незафиксированное изменение"
+msgstr[1] "{count} незафиксированных изменения"
+msgstr[2] "{count} незафиксированных изменений"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} staged change blocks a merge commit. Commit, stash or unstage it first."
+msgid_plural "{count} staged changes block a merge commit. Commit, stash or unstage them first."
+msgstr[0] "{count} изменение в индексе блокирует коммит слияния. Сначала зафиксируйте его, уберите в stash или из индекса."
+msgstr[1] "{count} изменения в индексе блокируют коммит слияния. Сначала зафиксируйте их, уберите в stash или из индекса."
+msgstr[2] "{count} изменений в индексе блокируют коммит слияния. Сначала зафиксируйте их, уберите в stash или из индекса."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "The branch can fast-forward, so no merge commit is created."
+msgstr "Ветка может перемотаться вперёд (fast-forward), поэтому коммит слияния не создаётся."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "Both branches have new commits, so a merge commit is created anyway."
+msgstr "В обеих ветках есть новые коммиты, поэтому коммит слияния всё равно создаётся."
+
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
 msgstr "Ветка вернётся к состоянию до начала rebase, а решённое вами до сих пор будет отброшено."
@@ -668,11 +754,6 @@ msgstr "Удаление удалённой ветки"
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Tag push"
 msgstr "Отправка тега"
-
-#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Merge"
-msgstr "Слияние"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs

@@ -382,6 +382,84 @@ msgstr "Ensimmäisenä tagissa {tag}"
 msgid "Not in any tag yet"
 msgstr "Ei vielä missään tagissa"
 
+#: crates/atlas-core/src/merge_text.rs
+msgid "Already up to date. Nothing to merge."
+msgstr "Jo ajan tasalla. Ei mitään yhdistettävää."
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{commits} · {files}"
+msgstr "{commits} · {files}"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit tulee mukaan"
+msgstr[1] "{count} committia tulee mukaan"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file changes"
+msgid_plural "{count} files change"
+msgstr[0] "{count} tiedosto muuttuu"
+msgstr[1] "{count} tiedostoa muuttuu"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file would conflict"
+msgid_plural "{count} files would conflict"
+msgstr[0] "{count} tiedosto aiheuttaisi ristiriidan"
+msgstr[1] "{count} tiedostoa aiheuttaisi ristiriidan"
+
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Merge"
+msgstr "Yhdistäminen"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Merge, then resolve {count} conflict"
+msgid_plural "Merge, then resolve {count} conflicts"
+msgstr[0] "Yhdistä ja ratkaise sitten {count} ristiriita"
+msgstr[1] "Yhdistä ja ratkaise sitten {count} ristiriitaa"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Your {count} uncommitted change does not overlap with this merge"
+msgid_plural "Your {count} uncommitted changes do not overlap with this merge"
+msgstr[0] "{count} commitoimaton muutos ei limity tämän yhdistämisen kanssa"
+msgstr[1] "{count} commitoimatonta muutosta ei limity tämän yhdistämisen kanssa"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} of your {changes} is in files this merge also changes"
+msgid_plural "{count} of your {changes} are in files this merge also changes"
+msgstr[0] "{changes}: {count} on tiedostoissa, joita tämä yhdistäminen myös muuttaa"
+msgstr[1] "{changes}: {count} on tiedostoissa, joita tämä yhdistäminen myös muuttaa"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} uncommitted change"
+msgid_plural "{count} uncommitted changes"
+msgstr[0] "{count} commitoimaton muutos"
+msgstr[1] "{count} commitoimatonta muutosta"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} staged change blocks a merge commit. Commit, stash or unstage it first."
+msgid_plural "{count} staged changes block a merge commit. Commit, stash or unstage them first."
+msgstr[0] "{count} stagetettu muutos estää yhdistämiscommitin. Commitoi, stashaa tai poista se ensin stagesta."
+msgstr[1] "{count} stagetettua muutosta estää yhdistämiscommitin. Commitoi, stashaa tai poista ne ensin stagesta."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "The branch can fast-forward, so no merge commit is created."
+msgstr "Haara voidaan pikakelata (fast-forward), joten yhdistämiscommitia ei luoda."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "Both branches have new commits, so a merge commit is created anyway."
+msgstr "Molemmissa haaroissa on uusia committeja, joten yhdistämiscommit luodaan silti."
+
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
 msgstr "Haara palaa tilaan, jossa se oli ennen rebasen alkua, ja tähän mennessä ratkaisemasi hylätään."
@@ -653,11 +731,6 @@ msgstr "Etähaaran poisto"
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Tag push"
 msgstr "Tagin push"
-
-#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Merge"
-msgstr "Yhdistäminen"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs

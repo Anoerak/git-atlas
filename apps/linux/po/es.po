@@ -382,6 +382,84 @@ msgstr "Primero en {tag}"
 msgid "Not in any tag yet"
 msgstr "Aún no está en ninguna etiqueta"
 
+#: crates/atlas-core/src/merge_text.rs
+msgid "Already up to date. Nothing to merge."
+msgstr "Ya está al día. No hay nada que fusionar."
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{commits} · {files}"
+msgstr "{commits} · {files}"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "Entra {count} commit"
+msgstr[1] "Entran {count} commits"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file changes"
+msgid_plural "{count} files change"
+msgstr[0] "Cambia {count} archivo"
+msgstr[1] "Cambian {count} archivos"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file would conflict"
+msgid_plural "{count} files would conflict"
+msgstr[0] "{count} archivo tendría conflicto"
+msgstr[1] "{count} archivos tendrían conflicto"
+
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Merge"
+msgstr "Fusión"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Merge, then resolve {count} conflict"
+msgid_plural "Merge, then resolve {count} conflicts"
+msgstr[0] "Fusionar y resolver {count} conflicto"
+msgstr[1] "Fusionar y resolver {count} conflictos"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Your {count} uncommitted change does not overlap with this merge"
+msgid_plural "Your {count} uncommitted changes do not overlap with this merge"
+msgstr[0] "{count} cambio sin commit no se solapa con esta fusión"
+msgstr[1] "{count} cambios sin commit no se solapan con esta fusión"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} of your {changes} is in files this merge also changes"
+msgid_plural "{count} of your {changes} are in files this merge also changes"
+msgstr[0] "{changes}: {count} está en archivos que esta fusión también cambia"
+msgstr[1] "{changes}: {count} están en archivos que esta fusión también cambia"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} uncommitted change"
+msgid_plural "{count} uncommitted changes"
+msgstr[0] "{count} cambio sin commit"
+msgstr[1] "{count} cambios sin commit"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} staged change blocks a merge commit. Commit, stash or unstage it first."
+msgid_plural "{count} staged changes block a merge commit. Commit, stash or unstage them first."
+msgstr[0] "{count} cambio preparado impide un commit de fusión. Primero hay que hacer commit, guardarlo en stash o quitarlo de preparados."
+msgstr[1] "{count} cambios preparados impiden un commit de fusión. Primero hay que hacer commit, guardarlos en stash o quitarlos de preparados."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "The branch can fast-forward, so no merge commit is created."
+msgstr "La rama puede avanzar con fast-forward, así que no se crea ningún commit de fusión."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "Both branches have new commits, so a merge commit is created anyway."
+msgstr "Ambas ramas tienen commits nuevos, así que se crea un commit de fusión de todos modos."
+
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
 msgstr "La rama vuelve a como estaba antes de empezar el rebase, y lo que resolviste hasta ahora se descarta."
@@ -653,11 +731,6 @@ msgstr "Eliminar rama remota"
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Tag push"
 msgstr "Subir etiqueta"
-
-#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Merge"
-msgstr "Fusión"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs

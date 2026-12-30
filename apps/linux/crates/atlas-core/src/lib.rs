@@ -42,6 +42,7 @@ pub mod lane_paths;
 pub mod list_rows;
 pub mod log_args;
 pub mod lost_found;
+pub mod merge_text;
 pub mod move_plan;
 pub mod name_status;
 pub mod numstat;
