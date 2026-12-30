@@ -7,6 +7,8 @@ KIT_TOOLS=(
     "cargo::cargo --version"
     "gtk4::pkg-config --modversion gtk4::Linux::optional"
     "libadwaita::pkg-config --modversion libadwaita-1::Linux::optional"
+    "libsoup3::pkg-config --modversion libsoup-3.0::Linux::optional"
+    "libsecret::pkg-config --modversion libsecret-1::Linux::optional"
     "swift::swift --version::Darwin"
 )
 KIT_MODULES=(VSCode macOS Linux Zed Internal)

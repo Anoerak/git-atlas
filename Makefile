@@ -79,9 +79,12 @@ vscode-package: vscode-deps ## Typecheck, build for production and write the .vs
 	@$(FX) step --cd apps/vscode "VS Code package (.vsix)" -- npm run package
 	@$(FX) ok "$$(ls -t apps/vscode/*.vsix | head -n 1)"
 
+# Inside a distrobox there is no code; the host's is reached through distrobox-host-exec.
+CODE ?= $(shell command -v code >/dev/null 2>&1 && echo code || { command -v distrobox-host-exec >/dev/null 2>&1 && echo distrobox-host-exec code; } || echo code)
+
 vscode-install: ## Install the newest .vsix in VS Code (run make vscode-package first)
 	@[ -n "$(VSIX)" ] || { $(FX) bad "no .vsix yet, run: make vscode-package"; exit 1; }
-	@$(FX) step "Installing $$(basename $(VSIX)) in VS Code" -- code --install-extension "$(CURDIR)/$(VSIX)" --force
+	@$(FX) step "Installing $$(basename $(VSIX)) in VS Code" -- $(CODE) --install-extension "$(CURDIR)/$(VSIX)" --force
 
 ##@ macOS app
 

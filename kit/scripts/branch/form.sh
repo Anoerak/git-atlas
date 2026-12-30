@@ -149,6 +149,28 @@ build_branch_name() {
     NOTE_TITLE=$(title_from_branch "$BRANCH_NAME")
 }
 
+# Puts the commit the new branch starts from in BASE_REF. A new branch made while another one is checked out would carry
+# that branch's commits, so it starts from the up to date default branch of origin unless asked otherwise.
+choose_base() {
+    local default_ref
+    BASE_REF=HEAD
+    echo ""
+    echo -e "${DIM}Fetching origin...${RESET}"
+    git fetch --quiet origin 2>/dev/null || echo -e "${YELLOW}⚠ Could not fetch origin, its last known state is used.${RESET}"
+    default_ref=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
+    if [[ -z $default_ref ]]; then
+        for default_ref in origin/main origin/master; do
+            git show-ref --verify --quiet "refs/remotes/$default_ref" && break
+            default_ref=""
+        done
+    fi
+    [[ -z $default_ref ]] && return
+    if [[ $CURRENT_BRANCH == "${default_ref#origin/}" ]] || confirm "Start from $default_ref instead of $CURRENT_BRANCH?" y; then
+        BASE_REF=$default_ref
+    fi
+    echo -e "${DIM}Starting from:${RESET} ${BOLD}$BASE_REF${RESET}"
+}
+
 # Create branch
 create_branch() {
     echo ""
@@ -173,7 +195,8 @@ create_branch() {
                 echo -e "${GREEN}${BOLD}✓ Switched to existing branch!${RESET}"
             fi
         else
-            git checkout -b "$BRANCH_NAME"
+            choose_base
+            git checkout -b "$BRANCH_NAME" --no-track "$BASE_REF" || { echo -e "${RED}✗ The branch was not created.${RESET}"; return 1; }
             echo ""
             echo -e "${GREEN}${BOLD}✓ Branch created and checked out!${RESET}"
             echo -e "  ${DIM}$BRANCH_NAME${RESET}"
