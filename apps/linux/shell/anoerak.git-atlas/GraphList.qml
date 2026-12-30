@@ -78,6 +78,8 @@ Item {
 
       readonly property int shown: Math.min(1, modelData.refs.length)
       readonly property int extra: modelData.refs.length - shown
+      // What the subject and the author are, in words, made when the row is.
+      readonly property var tips: Model.commitTips(modelData, root.now)
       readonly property real budget: Math.floor(width * 0.38)
 
       Canvas {
@@ -130,11 +132,12 @@ Item {
           delegate: Chip {
             required property int index
             text: row.modelData.refs[index]
+            tip: text
             tint: pal.accent
             limit: Math.floor(row.budget / row.shown) - Style.space(4)
           }
         }
-        Chip { visible: row.extra > 0; text: "+" + row.extra; tint: pal.dim }
+        Chip { visible: row.extra > 0; text: "+" + row.extra; tip: row.modelData.refs.slice(row.shown).join("\n"); tint: pal.dim }
       }
       Text {
         anchors.left: refs.right
@@ -148,6 +151,7 @@ Item {
         color: pal.text
         font.family: Style.font.family
         font.pixelSize: Style.font.body
+        Tip { objectName: "graph-subject"; text: row.tips.subject }
       }
       Text {
         id: authorText
@@ -159,6 +163,7 @@ Item {
         color: pal.dim
         font.family: Style.font.family
         font.pixelSize: Style.font.bodySmall
+        Tip { objectName: "graph-meta"; text: row.tips.meta }
       }
     }
   }

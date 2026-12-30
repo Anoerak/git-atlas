@@ -113,6 +113,7 @@ Item {
         id: pill
         required property var modelData
         readonly property color tone: card.tint(modelData.tint)
+        readonly property var tips: Model.activityTips(modelData)
         Layout.fillWidth: true
         implicitHeight: card.px(30)
         radius: card.px(8)
@@ -132,6 +133,7 @@ Item {
             name: pill.modelData.icon
             size: card.px(14)
             color: pill.tone
+            Tip { text: pill.tips.icon }
           }
           Text {
             id: pillCount
@@ -141,6 +143,7 @@ Item {
             text: pill.modelData.count
             color: pill.tone
             font.bold: true
+            Tip { text: pill.tips.count }
           }
           Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -149,6 +152,7 @@ Item {
             textFormat: Text.PlainText
             text: pill.modelData.title + (pill.modelData.subtitle ? " \u00b7 " + pill.modelData.subtitle : "")
             color: card.fg
+            Tip { text: pill.tips.text }
           }
         }
         TapHandler { onTapped: card.show(Model.activityArgs(pill.modelData)) }
@@ -242,6 +246,8 @@ Item {
           bottomPadding: 0
           leftPadding: 0
           implicitHeight: card.px(32)
+          // What the subject and the author are, in words, made when the row is.
+          readonly property var tips: Model.commitTips(commit.modelData, Date.now())
           function showMenu() { card.menu(Model.commitMenu(commit.modelData, card.repo)) }
           TapHandler { acceptedButtons: Qt.RightButton; onTapped: commit.showMenu() }
           Keys.onMenuPressed: showMenu()
@@ -291,19 +297,22 @@ Item {
             Chip {
               visible: commit.modelData.refs.length > 0
               text: commit.modelData.refs.length > 0 ? commit.modelData.refs[0] : ""
+              tip: text
               tint: card.accent
               Layout.maximumWidth: Math.floor(card.width * 0.38)
             }
             Chip {
               visible: commit.modelData.refs.length > 1
               text: "+" + (commit.modelData.refs.length - 1)
+              tip: commit.modelData.refs.slice(1).join("\n")
               tint: card.dim
             }
-            QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: commit.modelData.subject }
+            QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: commit.modelData.subject; Tip { text: commit.tips.subject } }
             QQC.Label {
               color: Kirigami.Theme.disabledTextColor
               textFormat: Text.PlainText
               text: commit.modelData.author + (commit.modelData.time > 0 ? " \u00b7 " + Model.ago((host.now - commit.modelData.time * 1000) / 1000) : "")
+              Tip { text: commit.tips.meta }
             }
           }
           onClicked: card.show(Model.noticeArgs("graph", card.repo.path))
@@ -397,10 +406,30 @@ Item {
           function showMenu() { card.menu(Model.pullMenu(pull.modelData)) }
           TapHandler { acceptedButtons: Qt.RightButton; onTapped: pull.showMenu() }
           Keys.onMenuPressed: showMenu()
+          // What each part is, in words, made when the row is.
+          readonly property var tips: Model.pullTips(pull.modelData, Date.now())
           contentItem: RowLayout {
-            QQC.Label { textFormat: Text.PlainText; color: Kirigami.Theme.disabledTextColor; text: "#" + pull.modelData.number }
-            QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: pull.modelData.title }
-            QQC.Label { textFormat: Text.PlainText; color: Kirigami.Theme.disabledTextColor; text: pull.modelData.repo.split("/").pop() }
+            spacing: card.px(8)
+            Item {
+              Layout.preferredWidth: card.px(22)
+              Layout.preferredHeight: card.px(22)
+              Icon {
+                anchors.centerIn: parent
+                name: Model.checksIcon(pull.modelData.checks)
+                size: card.px(13)
+                color: pull.modelData.checks === "failure" ? card.tint("alert") : pull.modelData.checks === "pending" ? card.tint("running")
+                  : pull.modelData.checks === "success" ? card.tint("success") : card.dim
+              }
+              Tip { text: pull.tips.checks }
+            }
+            QQC.Label { textFormat: Text.PlainText; text: "#" + pull.modelData.number; Tip { text: pull.tips.number } }
+            QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: pull.modelData.title; Tip { text: pull.tips.title } }
+            QQC.Label {
+              color: card.dim
+              textFormat: Text.PlainText
+              text: pull.modelData.repo.split("/").pop() + (pull.modelData.author ? " \u00b7 " + pull.modelData.author : "")
+              Tip { text: pull.tips.meta }
+            }
           }
           onClicked: if (pull.modelData.url.indexOf("https://") === 0) card.show(Model.noticeArgs("pull", pull.modelData.url))
         }
@@ -417,12 +446,40 @@ Item {
           function showMenu() { card.menu(Model.threadMenu(thread.modelData)) }
           TapHandler { acceptedButtons: Qt.RightButton; onTapped: thread.showMenu() }
           Keys.onMenuPressed: showMenu()
+          readonly property var tips: Model.threadTips(thread.modelData, Date.now())
           contentItem: RowLayout {
+            spacing: card.px(8)
+            Item {
+              Layout.preferredWidth: card.px(14)
+              Layout.preferredHeight: card.px(22)
+              Rectangle {
+                anchors.centerIn: parent
+                width: card.px(7)
+                height: width
+                radius: width / 2
+                color: thread.modelData.unread ? card.accent : "transparent"
+              }
+              Tip { text: thread.tips.dot }
+            }
             ColumnLayout {
               Layout.fillWidth: true
               spacing: 0
-              QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; font.bold: thread.modelData.unread; textFormat: Text.PlainText; text: thread.modelData.title }
-              QQC.Label { color: Kirigami.Theme.disabledTextColor; textFormat: Text.PlainText; text: thread.modelData.repo + " \u00b7 " + thread.modelData.reason.replace(/_/g, " ") }
+              QQC.Label {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                font.bold: thread.modelData.unread
+                textFormat: Text.PlainText
+                text: thread.modelData.title
+                Tip { text: thread.tips.title }
+              }
+              QQC.Label {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                color: card.dim
+                textFormat: Text.PlainText
+                text: thread.modelData.repo + " \u00b7 " + thread.modelData.reason.replace(/_/g, " ")
+                Tip { text: thread.tips.meta }
+              }
             }
             QQC.Button { text: Model.tr("Done"); onClicked: card.run(Model.threadArgs(thread.modelData.id, false)) }
             QQC.Button { text: Model.tr("Mute"); onClicked: card.run(Model.threadArgs(thread.modelData.id, true)) }

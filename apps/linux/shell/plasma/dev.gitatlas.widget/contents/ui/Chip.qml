@@ -9,6 +9,8 @@ Rectangle {
   property string text: ""
   property color tint: Qt.darker(Kirigami.Theme.textColor, 1.45)
   property bool strong: false
+  // What the chip says in full, as a tooltip.
+  property string tip: ""
 
   readonly property color fg: Kirigami.Theme.textColor
   readonly property real unit: Kirigami.Units.gridUnit / 18
@@ -32,4 +34,6 @@ Rectangle {
     text: root.text
     color: root.fg
   }
+
+  Tip { text: root.tip }
 }

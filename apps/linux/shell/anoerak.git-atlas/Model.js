@@ -300,6 +300,15 @@ function pullTips(pull, nowMs) {
   }
 }
 
+/// The tooltips of a row of the Graph tab: the subject, whole, with the short hash, and the author with how long ago.
+function commitTips(commit, nowMs) {
+  var when = commit.time > 0 ? ago(Math.max(0, (nowMs - commit.time * 1000) / 1000)) : ""
+  return {
+    subject: commit.subject + (commit.hash ? "\n" + commit.hash.slice(0, 7) : ""),
+    meta: tr("By {author}", { author: commit.author }) + (when ? "\n" + when : "")
+  }
+}
+
 /// The tooltips of a row of the Inbox tab: the dot, the title and the repository with the reason.
 function threadTips(thread, nowMs) {
   var kind = SUBJECTS[thread.subjectType] ? tr(SUBJECTS[thread.subjectType]) : ""
