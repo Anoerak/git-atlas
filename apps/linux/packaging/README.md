@@ -32,7 +32,7 @@ is the way onto an Arch Linux ARM machine such as an Omarchy Mac. It stands alon
 fails when its package lists or its version drift from `arch/PKGBUILD` and `Cargo.toml`, and the job "Workflows and scripts" runs it.
 Stable versions only: a `pkgver` cannot hold the `-rc.1` of a pre-release, and the tag has to exist before the recipe can build it. The
 tag `linux-v0.1.0` is from 2026-12-24, before `tools/install-files.sh` and the recipes existed, so this recipe cannot build it; the first
-release it can build is the next one. The recipe keeps `SKIP` in place of the checksum of the tag's archive, which is written in when the
+release it can build is `linux-v1.0.0`. The recipe keeps `SKIP` in place of the checksum of the tag's archive, which is written in when the
 package is sent to the AUR. Once it is there, on Omarchy: `omarchy pkg aur add git-atlas`, and `git-atlas-install-widget` for the bar widget. A program built this way has no build
 number, so the update check tells it only of a newer version, never of a newer build of the same one. Nothing has been published to the
 AUR yet.
