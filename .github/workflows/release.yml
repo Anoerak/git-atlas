@@ -2,7 +2,8 @@ name: Release
 
 # Every push to main updates a draft with release notes for each app. When the push also changed an app's version or
 # its apps/<app>/release-channel (stable, rc or beta), the release is published, which creates the tag. A push that
-# touches an app also replaces its rolling "<app>-edge" pre-release. A release can also be cut by hand. The extension's .vsix and
+# touches the extension or the Linux app also replaces its rolling "<app>-edge" pre-release; the macOS app builds nothing here, so it
+# has none. A release can also be cut by hand. The extension's .vsix and
 # the Linux app's RPM (Fedora 45) and Arch package are built for the edge release and for a published one, and attached to it. The
 # RPM is built for aarch64 too, by a job of its own that adds it to the same releases.
 on:
@@ -125,7 +126,7 @@ jobs:
           gh release upload "$TAG" "${files[@]}" --clobber
 
       - name: Replace the edge pre-release
-        if: steps.edge.outputs.changed == 'true'
+        if: steps.edge.outputs.changed == 'true' && (matrix.app == 'vscode' || matrix.app == 'linux')
         env:
           APP: ${{ matrix.app }}
           GH_TOKEN: ${{ github.token }}
@@ -133,14 +134,16 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           files=()
-          if [[ $APP == vscode ]]; then files=(apps/vscode/*.vsix); fi
+          label=Linux
+          if [[ $APP == vscode ]]; then label="VS Code"; files=(apps/vscode/*.vsix); fi
           if [[ $APP == linux ]]; then
             list=$(bash apps/linux/packaging/list-packages.sh)
             mapfile -t files <<< "$list"
           fi
           if gh release view "$APP-edge" > /dev/null 2>&1; then gh release delete "$APP-edge" --cleanup-tag --yes; fi
           gh release create "$APP-edge" "${files[@]}" --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "$APP edge" --notes "Latest main, untested. Built from $GITHUB_SHA."
+            --title "Git Atlas for $label, edge" \
+            --notes "Latest main, untested, and replaced on every change to the app. Built from $GITHUB_SHA. The stable releases are the ones tagged $APP-v*."
 
       # Tells the aarch64 job which releases to add its RPM to. It is the last step, so it runs only when everything before it worked.
       - name: Note what the Linux leg released
