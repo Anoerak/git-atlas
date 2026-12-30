@@ -11,6 +11,8 @@ mod health;
 mod health_row;
 mod lost_found;
 mod lost_found_dialog;
+mod merge_dialog;
+mod merge_view;
 mod move_dialog;
 mod notes_dialog;
 mod open_pull;

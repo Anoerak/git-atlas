@@ -382,6 +382,38 @@ msgstr "Fyrst í {tag}"
 msgid "Not in any tag yet"
 msgstr "Ekki enn í neinu tagi"
 
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Checking what the merge would do…"
+msgstr "Athuga hvað sameiningin myndi gera…"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "This version of git cannot preview a merge. You can still merge."
+msgstr "Þessi útgáfa af git getur ekki forskoðað sameiningu. Þú getur samt sameinað."
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "checked just now"
+msgstr "athugað rétt í þessu"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/plan_view.rs
+#, rust-format
+msgid "and {more} more"
+msgstr "og {more} í viðbót"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Can be fast-forwarded, nothing to resolve"
+msgstr "Hægt að fast-forwarda, ekkert að leysa"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "No conflicts"
+msgstr "Engir árekstrar"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit kemur inn"
+msgstr[1] "{count} commit koma inn"
+
 #: crates/atlas-core/src/merge_text.rs
 msgid "Already up to date. Nothing to merge."
 msgstr "Þegar uppfært. Ekkert til að sameina."
@@ -390,13 +422,6 @@ msgstr "Þegar uppfært. Ekkert til að sameina."
 #, rust-format
 msgid "{commits} · {files}"
 msgstr "{commits} · {files}"
-
-#: crates/atlas-core/src/merge_text.rs
-#, rust-format
-msgid "{count} commit comes in"
-msgid_plural "{count} commits come in"
-msgstr[0] "{count} commit kemur inn"
-msgstr[1] "{count} commit koma inn"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -413,7 +438,7 @@ msgstr[0] "{count} skrá myndi valda árekstri"
 msgstr[1] "{count} skrár myndu valda árekstri"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
-#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Merge"
 msgstr "Sameining"
 
@@ -2934,6 +2959,7 @@ msgstr "Eyði greinum"
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/assist.rs
 #: crates/atlas-gtk/src/live/assist_pull.rs crates/atlas-gtk/src/live/health.rs
 #: crates/atlas-gtk/src/live/lost_found.rs
+#: crates/atlas-gtk/src/live/merge_dialog.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 #: crates/atlas-gtk/src/live/pick_dialog.rs
@@ -3170,6 +3196,23 @@ msgstr "Les alla hluti hirslunnar. Það tekur lengri tíma og finnur það sem 
 msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
 msgstr "Engu er glatað af því sem reflogs muna enn. Leita dýpra les alla hluti og getur fundið meira."
 
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+#, rust-format
+msgid "Merge {name} into {into}"
+msgstr "Sameina {name} í {into}"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Nothing in your repository changes until you press Merge."
+msgstr "Ekkert breytist í gagnasafninu fyrr en þú ýtir á Sameining."
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Fast-forward when possible"
+msgstr "Fast-forward þegar hægt er"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Always create a merge commit"
+msgstr "Búa alltaf til sameiningar-commit"
+
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
 msgstr "Þetta commit er ekki meðal hlöðnu commit-anna."
@@ -3310,10 +3353,6 @@ msgid "{target} already has this change, so there is nothing to add."
 msgstr "{target} hefur þegar þessa breytingu, svo engu er að bæta við."
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
-msgid "No conflicts"
-msgstr "Engir árekstrar"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "{target} moves from {tip} to a new commit."
 msgstr "{target} færist frá {tip} í nýtt commit."
@@ -3359,11 +3398,6 @@ msgstr "Festa þetta commit?"
 #: crates/atlas-gtk/src/live/pins.rs
 msgid "Note for this pin"
 msgstr "Athugasemd við þessa festingu"
-
-#: crates/atlas-gtk/src/live/plan_view.rs
-#, rust-format
-msgid "and {more} more"
-msgstr "og {more} í viðbót"
 
 #: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Use the original"
@@ -3489,15 +3523,6 @@ msgstr "Skilaboð (valkvætt)"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Tag name"
 msgstr "Heiti tags"
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page."
-msgstr "Git bætir við sameiningar-commit, eða færir greinina bara fram þegar það er hægt. Ef báðar hliðar breyttu sömu línunum stöðvast sameiningin og þú leysir hana á síðunni Breytingar."
-
-#: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Merge {name} into {into}?"
-msgstr "Sameina {name} í {into}?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

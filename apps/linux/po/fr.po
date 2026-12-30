@@ -382,6 +382,38 @@ msgstr "Premier dans {tag}"
 msgid "Not in any tag yet"
 msgstr "Dans aucune étiquette pour l'instant"
 
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Checking what the merge would do…"
+msgstr "Vérification de ce que ferait la fusion…"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "This version of git cannot preview a merge. You can still merge."
+msgstr "Cette version de git ne peut pas prévisualiser une fusion. Vous pouvez quand même fusionner."
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "checked just now"
+msgstr "vérifié à l'instant"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/plan_view.rs
+#, rust-format
+msgid "and {more} more"
+msgstr "et {more} autres"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Can be fast-forwarded, nothing to resolve"
+msgstr "Peut avancer en fast-forward, rien à résoudre"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "No conflicts"
+msgstr "Aucun conflit"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit arrive"
+msgstr[1] "{count} commits arrivent"
+
 #: crates/atlas-core/src/merge_text.rs
 msgid "Already up to date. Nothing to merge."
 msgstr "Déjà à jour. Rien à fusionner."
@@ -390,13 +422,6 @@ msgstr "Déjà à jour. Rien à fusionner."
 #, rust-format
 msgid "{commits} · {files}"
 msgstr "{commits} · {files}"
-
-#: crates/atlas-core/src/merge_text.rs
-#, rust-format
-msgid "{count} commit comes in"
-msgid_plural "{count} commits come in"
-msgstr[0] "{count} commit arrive"
-msgstr[1] "{count} commits arrivent"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -413,7 +438,7 @@ msgstr[0] "{count} fichier serait en conflit"
 msgstr[1] "{count} fichiers seraient en conflit"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
-#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Merge"
 msgstr "Fusion"
 
@@ -2934,6 +2959,7 @@ msgstr "Suppression des branches"
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/assist.rs
 #: crates/atlas-gtk/src/live/assist_pull.rs crates/atlas-gtk/src/live/health.rs
 #: crates/atlas-gtk/src/live/lost_found.rs
+#: crates/atlas-gtk/src/live/merge_dialog.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 #: crates/atlas-gtk/src/live/pick_dialog.rs
@@ -3170,6 +3196,23 @@ msgstr "Lit tous les objets du dépôt. Cela prend plus de temps et trouve ce qu
 msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
 msgstr "Rien n'est perdu de ce que les reflogs se rappellent encore. « Chercher plus loin » lit tous les objets et peut en trouver davantage."
 
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+#, rust-format
+msgid "Merge {name} into {into}"
+msgstr "Fusionner {name} dans {into}"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Nothing in your repository changes until you press Merge."
+msgstr "Rien ne change dans votre dépôt avant d'appuyer sur Fusion."
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Fast-forward when possible"
+msgstr "Avancer en fast-forward si possible"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Always create a merge commit"
+msgstr "Toujours créer un commit de fusion"
+
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
 msgstr "Ce commit n'est pas parmi les commits chargés."
@@ -3310,10 +3353,6 @@ msgid "{target} already has this change, so there is nothing to add."
 msgstr "{target} a déjà ce changement : il n'y a rien à ajouter."
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
-msgid "No conflicts"
-msgstr "Aucun conflit"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "{target} moves from {tip} to a new commit."
 msgstr "{target} passe de {tip} à un nouveau commit."
@@ -3359,11 +3398,6 @@ msgstr "Épingler ce commit ?"
 #: crates/atlas-gtk/src/live/pins.rs
 msgid "Note for this pin"
 msgstr "Note pour cette épingle"
-
-#: crates/atlas-gtk/src/live/plan_view.rs
-#, rust-format
-msgid "and {more} more"
-msgstr "et {more} autres"
 
 #: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Use the original"
@@ -3489,15 +3523,6 @@ msgstr "Message (facultatif)"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Tag name"
 msgstr "Nom de l'étiquette"
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page."
-msgstr "Git ajoute un commit de fusion, ou avance simplement la branche quand il le peut. Si les deux côtés ont changé les mêmes lignes, la fusion s'arrête et vous la résolvez dans la page Modifications."
-
-#: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Merge {name} into {into}?"
-msgstr "Fusionner {name} dans {into} ?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

@@ -382,6 +382,38 @@ msgstr "Ensimmäisenä tagissa {tag}"
 msgid "Not in any tag yet"
 msgstr "Ei vielä missään tagissa"
 
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Checking what the merge would do…"
+msgstr "Tarkistetaan, mitä yhdistäminen tekisi…"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "This version of git cannot preview a merge. You can still merge."
+msgstr "Tämä git-versio ei voi esikatsella yhdistämistä. Voit silti yhdistää."
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "checked just now"
+msgstr "juuri tarkistettu"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/plan_view.rs
+#, rust-format
+msgid "and {more} more"
+msgstr "ja {more} muuta"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Can be fast-forwarded, nothing to resolve"
+msgstr "Voidaan pikakelata, ei mitään ratkaistavaa"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "No conflicts"
+msgstr "Ei ristiriitoja"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit tulee mukaan"
+msgstr[1] "{count} committia tulee mukaan"
+
 #: crates/atlas-core/src/merge_text.rs
 msgid "Already up to date. Nothing to merge."
 msgstr "Jo ajan tasalla. Ei mitään yhdistettävää."
@@ -390,13 +422,6 @@ msgstr "Jo ajan tasalla. Ei mitään yhdistettävää."
 #, rust-format
 msgid "{commits} · {files}"
 msgstr "{commits} · {files}"
-
-#: crates/atlas-core/src/merge_text.rs
-#, rust-format
-msgid "{count} commit comes in"
-msgid_plural "{count} commits come in"
-msgstr[0] "{count} commit tulee mukaan"
-msgstr[1] "{count} committia tulee mukaan"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -413,7 +438,7 @@ msgstr[0] "{count} tiedosto aiheuttaisi ristiriidan"
 msgstr[1] "{count} tiedostoa aiheuttaisi ristiriidan"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
-#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Merge"
 msgstr "Yhdistäminen"
 
@@ -2934,6 +2959,7 @@ msgstr "Poistetaan haaroja"
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/assist.rs
 #: crates/atlas-gtk/src/live/assist_pull.rs crates/atlas-gtk/src/live/health.rs
 #: crates/atlas-gtk/src/live/lost_found.rs
+#: crates/atlas-gtk/src/live/merge_dialog.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 #: crates/atlas-gtk/src/live/pick_dialog.rs
@@ -3170,6 +3196,23 @@ msgstr "Lukee repositoryn jokaisen objektin. Se kestää kauemmin ja löytää s
 msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
 msgstr "Mitään ei ole hukassa siitä, minkä reflogit vielä muistavat. Hae syvemmin lukee jokaisen objektin ja voi löytää lisää."
 
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+#, rust-format
+msgid "Merge {name} into {into}"
+msgstr "Yhdistä {name} kohteeseen {into}"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Nothing in your repository changes until you press Merge."
+msgstr "Repositoriossa ei muutu mitään ennen kuin painat painiketta Yhdistäminen."
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Fast-forward when possible"
+msgstr "Pikakelaa (fast-forward), kun mahdollista"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Always create a merge commit"
+msgstr "Luo aina yhdistämiscommit"
+
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
 msgstr "Tuo commit ei ole ladattujen commitien joukossa."
@@ -3310,10 +3353,6 @@ msgid "{target} already has this change, so there is nothing to add."
 msgstr "Haarassa {target} on jo tämä muutos, joten ei ole mitään lisättävää."
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
-msgid "No conflicts"
-msgstr "Ei ristiriitoja"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "{target} moves from {tip} to a new commit."
 msgstr "{target} siirtyy kohteesta {tip} uuteen committiin."
@@ -3359,11 +3398,6 @@ msgstr "Kiinnitetäänkö tämä commit?"
 #: crates/atlas-gtk/src/live/pins.rs
 msgid "Note for this pin"
 msgstr "Muistiinpano tälle kiinnitykselle"
-
-#: crates/atlas-gtk/src/live/plan_view.rs
-#, rust-format
-msgid "and {more} more"
-msgstr "ja {more} muuta"
 
 #: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Use the original"
@@ -3489,15 +3523,6 @@ msgstr "Viesti (valinnainen)"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Tag name"
 msgstr "Tagin nimi"
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page."
-msgstr "Git lisää yhdistämiscommitin tai vain siirtää haaraa eteenpäin, kun se onnistuu. Jos molemmat puolet muuttivat samoja rivejä, yhdistäminen pysähtyy ja ratkaiset sen Muutokset-sivulla."
-
-#: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Merge {name} into {into}?"
-msgstr "Yhdistetäänkö {name} kohteeseen {into}?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

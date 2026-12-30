@@ -52,7 +52,7 @@ without running them.
 | Delete a branch or a tag | ☑ | ☑ | ☑ | |
 | Delete a remote branch; push a tag | ☑ | ☑ | ☑ | |
 | Merge a branch | ☑ | ☑ | ☑ | |
-| Preview of the merge before it runs (conflicts, files, overlap) | ☑ | ☑ | ☐ | Linux asks for a confirmation only |
+| Preview of the merge before it runs (conflicts, files, overlap) | ☑ | ☑ | ☑ | |
 | Rebase onto a commit or a branch | ☑ | ☑ | ☑ | |
 | Interactive rebase editor | ☑ | ☑ | ☑ | |
 | Cherry-pick; revert; reset (soft, mixed, hard) | ☑ | ☑ | ☑ | |
