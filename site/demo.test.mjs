@@ -20,13 +20,10 @@ const Icons = load("Icons.js", "module.exports")
 const feed = Model.parseFeed(execFileSync("python3", ["-I", path.join(shell, "tests", "offscreen", "sample_feed.py")], { encoding: "utf8" }))
 const now = Date.parse(feed.generatedAt)
 
-// Written in the page as a check on what exists: it asks for the function when there is one.
-const OPTIONAL = new Set(["commitTips"])
-
 test("every Model function the page calls exists", () => {
   const used = new Set([...code.matchAll(/\bModel\.([A-Za-z_]+)/g)].map((m) => m[1]))
   assert.ok(used.size > 10, "the page uses the model")
-  const missing = [...used].filter((name) => !(name in Model) && !OPTIONAL.has(name))
+  const missing = [...used].filter((name) => !(name in Model))
   assert.deepEqual(missing, [])
 })
 

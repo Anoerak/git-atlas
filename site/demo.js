@@ -139,7 +139,7 @@ async function main() {
     const columns = Math.min(most, 5) + 1
     const node = el("div", { class: "list" })
     current.commits.forEach((commit, index) => {
-      const tips = Model.commitTips ? Model.commitTips(commit, now) : { subject: commit.subject, meta: commit.author }
+      const tips = Model.commitTips(commit, now)
       node.append(el("div", { class: `row${state.cursor.Graph === index ? " cursor" : ""}`, onclick: () => { state.cursor.Graph = index; draw() } },
         lanes(commit, columns),
         commit.refs.length ? el("span", { class: "tag cut", title: commit.refs[0] }, commit.refs[0]) : null,
