@@ -114,10 +114,10 @@ Item {
           textFormat: Text.PlainText
           text: compact.view.text
           color: compact.fg
-          property bool needsScroll: implicitWidth > clip.width
-          // Stopped, the line is cut with an ellipsis rather than mid-letter.
-          width: scroll.running || !needsScroll ? implicitWidth : clip.width
-          elide: scroll.running ? Text.ElideNone : Text.ElideRight
+          property bool needsScroll: implicitWidth > clip.width + 1
+          // Always as wide as the whole text: the capsule clips it, and the scroll brings the rest into view.
+          width: implicitWidth
+          elide: Text.ElideNone
 
           // The scroll redraws the panel at every frame, so it runs only while the capsule is shown and the text does not fit.
           NumberAnimation on x {
