@@ -121,8 +121,15 @@ linux-install: ## Build and install for this user, with a launcher entry and ico
 linux-pkg: ## Build the Arch package in apps/linux/packaging/arch/out: makepkg on Arch, else in a container
 	@$(FX) step --cd apps/linux "Arch package" -- bash packaging/arch/build-pkg.sh
 
-linux-rpm: ## Build the RPM for Fedora and Bazzite in apps/linux/packaging/fedora/out, in a container (FEDORA=45)
+linux-rpm: ## Build the RPM for Fedora and Bazzite in apps/linux/packaging/fedora/out, in a container, from a distrobox too (FEDORA=45)
 	@$(FX) step --cd apps/linux "RPM for Fedora $(FEDORA)" -- bash packaging/fedora/build-rpm.sh $(FEDORA)
+
+linux-rpm-install: ## Build the RPM, install it (Bazzite: rpm-ostree and a reboot, Fedora: dnf) and remove the user install it replaces; from a distrobox too
+	@BUILD_NUMBER=$${BUILD_NUMBER:-auto} $(FX) step --cd apps/linux "RPM for Fedora $(FEDORA)" -- bash packaging/fedora/build-rpm.sh $(FEDORA)
+	@bash apps/linux/packaging/fedora/install-rpm.sh
+
+linux-uninstall-user: ## Remove what make linux-install put in the home folder (the settings and the state stay)
+	@bash apps/linux/tools/uninstall-user.sh
 
 linux-packages: linux-pkg linux-rpm ## Build the Arch package and the RPM, and list them
 	@bash apps/linux/packaging/list-packages.sh | sed 's,^,  ,'
