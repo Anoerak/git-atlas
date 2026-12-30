@@ -1,7 +1,8 @@
-import json, sys, time
-now = int(time.time())
+import json, os, sys, time
+# ATLAS_SAMPLE_NOW (epoch seconds) pins the clock, so the demo site builds the same feed every time.
+now = int(os.environ.get("ATLAS_SAMPLE_NOW") or time.time())
 feed = {
-  "version": 1, "running": True, "signedIn": True, "login": "mira", "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+  "version": 1, "running": True, "signedIn": True, "login": "mira", "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
   "needs": {"total": 4, "reviews": 2, "failing": 1, "changesRequested": 1}, "inbox": {"unread": 3, "reviewRequested": 1, "ciFailures": 1},
   "pulls": [
     {"number": 778, "title": "Add a bucket policy check to the deploy job", "repo": "acme/harbor", "url": "https://github.com/acme/harbor/pull/778", "author": "devon-t", "section": "review", "checks": "pending", "review": "none", "updatedAt": "2026-12-23T10:00:00Z"},

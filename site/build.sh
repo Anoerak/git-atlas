@@ -20,7 +20,9 @@ mkdir -p "$out/images"
 cp "$here/index.html" "$here/style.css" "$here/demo.js" "$out/"
 cp "$shell/Model.js" "$out/model.js"
 cp "$shell/Icons.js" "$out/icons.js"
-python3 -I "$shell/tests/offscreen/sample_feed.py" > "$out/feed.json"
+# The clock of the feed is pinned (two hours after the newest date written into it), so that a build with no change to the site gives
+# the same feed.json and the Pages workflow has nothing to commit. The demo takes the time from the feed, so it never looks old.
+ATLAS_SAMPLE_NOW=1798027200 python3 -I "$shell/tests/offscreen/sample_feed.py" > "$out/feed.json"
 cp "$root/apps/vscode/media/icon.png" "$out/icon.png"
 cp -r "$root/docs/images/plasma" "$root/docs/images/omarchy" "$out/images/"
 node "$here/downloads_build.mjs" "$out/downloads.html"

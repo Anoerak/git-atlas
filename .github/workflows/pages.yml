@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Test the demo and the downloads page
-        run: node --test site/demo.test.mjs site/downloads.test.mjs
+        run: node --test site/*.test.mjs
       - name: Build the site
         run: bash site/build.sh _site
         env:
