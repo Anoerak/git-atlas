@@ -21,7 +21,7 @@ enum Prompts {
     #endif
   }
 
-  private static let dangerous: Set<String> = ["Delete", "Delete anyway", "Hard reset", "Drop", "Force push"]
+  private static let dangerous: Set<String> = ["Delete", "Delete anyway", "Discard", "Hard reset", "Drop", "Force push"]
 
   static func confirm(_ confirmation: Confirmation) -> Bool {
     if automatic { return true }

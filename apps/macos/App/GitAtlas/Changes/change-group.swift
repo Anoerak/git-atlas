@@ -9,20 +9,23 @@ struct ChangeGroupView: View {
   @State private var open = true
 
   private var staged: Bool { kind == .staged }
+  // A staged file is unstaged first and a conflict is resolved, so neither has a discard.
+  private var discardable: Bool { kind == .changed || kind == .untracked }
 
   var body: some View {
     Section {
       if open {
         FileTreeList(
           files: files, scope: "\(kind)", rowHeight: 28,
-          folderAction: { dir in FolderAction(symbol: staged ? "minus" : "plus", help: staged ? "Unstage folder" : "Stage folder") { toggle(dir.fileIndexes.map { files[$0] }) } },
+          folderActions: { dir in folderActions(dir.fileIndexes.map { files[$0] }) },
           containsSelected: { dir in dir.fileIndexes.contains { picked == Pick(kind: kind, path: files[$0].path) } },
           onOpen: { file in
             picked = Pick(kind: kind, path: file.path)
             Task { await repo.showDiff(target(for: file)) }
           }
         ) { file, depth in
-          ChangeRow(file: file, depth: depth, staged: staged, selected: picked == Pick(kind: kind, path: file.path), toggle: { toggle([file]) })
+          ChangeRow(file: file, depth: depth, staged: staged, selected: picked == Pick(kind: kind, path: file.path), toggle: { toggle([file]) },
+                    discard: discardable ? { discard([file]) } : nil)
             .onTapGesture {
               picked = Pick(kind: kind, path: file.path)
               Task { await repo.showDiff(target(for: file)) }
@@ -45,10 +48,9 @@ struct ChangeGroupView: View {
       }.buttonStyle(.plain)
       Spacer()
       FileViewTools(lists: [ScopedFiles(scope: "\(kind)", files: files)])
-      if kind != .conflicted {
-        Button(staged ? "Unstage all" : "Stage all") { toggle(files) }
-          .buttonStyle(.plain).font(.system(size: 11)).foregroundStyle(.secondary).textCase(nil)
-      }
+      // Not offered for untracked files: a discard deletes those, so they are asked for one by one or by folder.
+      if kind == .changed { headerButton("Discard all") { discard(files) } }
+      if kind != .conflicted { headerButton(staged ? "Unstage all" : "Stage all") { toggle(files) } }
     }
     .font(.system(size: 11, weight: .semibold)).tracking(0.55).textCase(.uppercase).foregroundStyle(.secondary)
     .padding(.horizontal, 12).frame(height: 28)
@@ -64,10 +66,24 @@ struct ChangeGroupView: View {
     }
   }
 
+  private func headerButton(_ title: String, action: @escaping () -> Void) -> some View {
+    Button(title, action: action).buttonStyle(.plain).font(.system(size: 11)).foregroundStyle(.secondary).textCase(nil)
+  }
+
+  private func folderActions(_ items: [FileChange]) -> [FolderAction] {
+    let move = FolderAction(symbol: staged ? "minus" : "plus", help: staged ? "Unstage folder" : "Stage folder") { toggle(items) }
+    guard discardable else { return [move] }
+    return [FolderAction(symbol: "arrow.uturn.backward", help: "Discard changes in folder") { discard(items) }, move]
+  }
+
   private func toggle(_ items: [FileChange]) {
     Task {
       if staged { await repo.unstage(items.flatMap { [$0.oldPath, $0.path].compactMap { $0 } }) } else { await repo.stage(items.map(\.path)) }
     }
+  }
+
+  private func discard(_ items: [FileChange]) {
+    Task { await repo.discard(items.map { DiscardTarget($0, untracked: kind == .untracked) }) }
   }
 }
 
@@ -78,23 +94,37 @@ struct ChangeRow: View {
   let staged: Bool
   let selected: Bool
   let toggle: () -> Void
+  // Nil where the file cannot be discarded.
+  let discard: (() -> Void)?
   @State private var hovering = false
 
   var body: some View {
     HStack(spacing: 8) {
       FileLine(file: file, height: 28, showFolder: depth == nil)
-      Button(action: toggle) {
-        Image(systemName: staged ? "minus" : "plus").font(.system(size: 10, weight: .bold)).frame(width: 22, height: 22)
-          .glassEffect(.regular.interactive(), in: Circle())
-      }
-      .buttonStyle(.plain).help(staged ? "Unstage" : "Stage")
-      .opacity(hovering || selected ? 1 : 0)
+      if let discard { button("arrow.uturn.backward", "Discard changes", action: discard) }
+      button(staged ? "minus" : "plus", staged ? "Unstage" : "Stage", action: toggle)
     }
     .padding(.leading, Indent.base + (depth.map { CGFloat($0) * Indent.step + Indent.chevron } ?? 0)).padding(.trailing, Indent.base)
     .background(selected ? Theme.rowSelected : (hovering ? Theme.hover : .clear))
     .overlay(alignment: .leading) { if selected { Theme.accent.frame(width: 2) } }
     .contentShape(Rectangle())
     .onHover { hovering = $0 }
+    .contextMenu {
+      Button(staged ? "Unstage" : "Stage", action: toggle)
+      if let discard {
+        Divider()
+        Button("Discard Changes…", role: .destructive, action: discard)
+      }
+    }
+  }
+
+  private func button(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Image(systemName: symbol).font(.system(size: 10, weight: .bold)).frame(width: 22, height: 22)
+        .glassEffect(.regular.interactive(), in: Circle())
+    }
+    .buttonStyle(.plain).help(help).accessibilityLabel(help)
+    .opacity(hovering || selected ? 1 : 0)
   }
 }
 

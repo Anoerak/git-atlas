@@ -35,7 +35,7 @@ colours and the default layout are settings, and Settings has General (appearanc
 
 - [GitAtlasKit](GitAtlasKit): the Swift package. `Core` ports the extension's read side (git runner, parsers, lane layout,
   badges, graph rows, status, operation state, commit details, the reflog, the commit and branch cards), the write actions (stage,
-  unstage, commit, amend, checkout, branches, tags, stashes, merge, rebase, cherry-pick, revert, reset, undo) and a file watcher. `Views` has the lane drawing. `GitHub` ports the PR Overview extension's data side (queries, mapper, sections,
+  unstage, discard, commit, amend, checkout, branches, tags, stashes, merge, rebase, cherry-pick, revert, reset, undo) and a file watcher. `Views` has the lane drawing. `GitHub` ports the PR Overview extension's data side (queries, mapper, sections,
   notifications), avatars, the file tree, and a GraphQL and REST client with a Keychain token store. The git runner waits without
   holding a thread. 347 tests in 82 suites, among them parity tests against the extensions' own code, plus opt-in tests on a real repository.
 - [App](App): the macOS app, milestones 2 to 6. A split view with the system's glass sidebar, toolbar and inspector, the graph
