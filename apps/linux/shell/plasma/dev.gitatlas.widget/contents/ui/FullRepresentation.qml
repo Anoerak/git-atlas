@@ -369,6 +369,13 @@ Item {
           required property var modelData
           width: ListView.view.width
           highlighted: ListView.isCurrentItem
+          // The cursor and the hover are a faint wash and a line, not the accent bar of the style: the text keeps its colour and its contrast.
+          background: Rectangle {
+            radius: card.px(6)
+            color: parent.highlighted ? card.lift : (parent.hovered ? card.wash : "transparent")
+            border.width: parent.highlighted ? 1 : 0
+            border.color: card.line
+          }
           topPadding: 0
           bottomPadding: 0
           leftPadding: 0
@@ -464,6 +471,13 @@ Item {
             readonly property var file: modelData.file
             width: ListView.view.width
             highlighted: ListView.isCurrentItem
+            // The cursor and the hover are a faint wash and a line, not the accent bar of the style: the text keeps its colour and its contrast.
+            background: Rectangle {
+              radius: card.px(6)
+              color: parent.highlighted ? card.lift : (parent.hovered ? card.wash : "transparent")
+              border.width: parent.highlighted ? 1 : 0
+              border.color: card.line
+            }
             topPadding: 0
             bottomPadding: 0
             implicitHeight: card.px(header ? 28 : 26)
@@ -594,6 +608,13 @@ Item {
           required property var modelData
           width: ListView.view.width
           highlighted: ListView.isCurrentItem
+          // The cursor and the hover are a faint wash and a line, not the accent bar of the style: the text keeps its colour and its contrast.
+          background: Rectangle {
+            radius: card.px(6)
+            color: parent.highlighted ? card.lift : (parent.hovered ? card.wash : "transparent")
+            border.width: parent.highlighted ? 1 : 0
+            border.color: card.line
+          }
           function showMenu() { card.menu(Model.pullMenu(pull.modelData)) }
           TapHandler { acceptedButtons: Qt.RightButton; onTapped: pull.showMenu() }
           Keys.onMenuPressed: showMenu()
@@ -636,6 +657,13 @@ Item {
           required property var modelData
           width: ListView.view.width
           highlighted: ListView.isCurrentItem
+          // The cursor and the hover are a faint wash and a line, not the accent bar of the style: the text keeps its colour and its contrast.
+          background: Rectangle {
+            radius: card.px(6)
+            color: parent.highlighted ? card.lift : (parent.hovered ? card.wash : "transparent")
+            border.width: parent.highlighted ? 1 : 0
+            border.color: card.line
+          }
           function showMenu() { card.menu(Model.threadMenu(thread.modelData)) }
           TapHandler { acceptedButtons: Qt.RightButton; onTapped: thread.showMenu() }
           Keys.onMenuPressed: showMenu()
