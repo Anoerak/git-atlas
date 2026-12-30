@@ -24,3 +24,6 @@ kit.local.sh
 
 # The author's local work logs, one per app
 WORKLOG.md
+
+# The demo site, built by site/build.sh
+_site/

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git Atlas: the commit graph, your pull requests and your GitHub inbox</title>
+<meta name="description" content="Git Atlas is a Git client for VS Code, macOS and Linux. Try the card of its Linux desktop widgets here, with made-up data.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+
+<header class="top">
+  <img src="icon.png" alt="" width="64" height="64">
+  <div>
+    <h1>Git Atlas</h1>
+    <p class="lead">The commit graph, your pull requests and your GitHub inbox, in one place.</p>
+  </div>
+</header>
+
+<main>
+  <section id="demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">Try the card</h2>
+    <p>
+      This is the card that the Git Atlas widgets open from the bar of a Linux desktop, drawn here in your browser.
+      The texts, the tabs and the graph lanes come from the same code as the widgets, and the data is made up:
+      a rebase stopped on a conflict and a pull request whose checks are still running.
+      Nothing leaves this page, and a button that would ask the app to do something says so instead.
+    </p>
+    <p class="hint">Click a tab, or press <kbd>←</kbd> <kbd>→</kbd> or <kbd>1</kbd> to <kbd>4</kbd>. <kbd>↑</kbd> <kbd>↓</kbd> move in a list, <kbd>Space</kbd> stages a file, and <kbd>r</kbd> shows the next repository.</p>
+    <div class="stage">
+      <div id="card" class="card">Loading the card…</div>
+    </div>
+    <noscript><p>The demo needs JavaScript. The screenshots below show the same card.</p></noscript>
+  </section>
+
+  <section aria-labelledby="desktop-title">
+    <h2 id="desktop-title">On a desktop</h2>
+    <p>The same four views on KDE Plasma, on Bazzite. All screenshots show made-up data.</p>
+    <div class="shots">
+      <figure><img src="images/plasma/graph.png" alt="The Plasma widget on the graph tab, with a stopped rebase and a pull request whose checks are running" loading="lazy" width="660" height="940"><figcaption>Graph, with a stopped rebase and running checks</figcaption></figure>
+      <figure><img src="images/plasma/changes.png" alt="The changes tab, with conflicted, staged, changed and untracked files" loading="lazy" width="660" height="940"><figcaption>Changes</figcaption></figure>
+      <figure><img src="images/plasma/pulls.png" alt="The pull requests tab, with the state of the checks of each" loading="lazy" width="660" height="940"><figcaption>Pull requests</figcaption></figure>
+      <figure><img src="images/plasma/inbox.png" alt="The inbox tab, with unread notifications and their Done and Mute buttons" loading="lazy" width="660" height="940"><figcaption>Inbox</figcaption></figure>
+    </div>
+    <p>On Omarchy the widget sits on the Quickshell bar:</p>
+    <figure class="wide"><img src="images/omarchy/card.png" alt="The card of the Omarchy widget: graph, changes, pull requests and inbox" loading="lazy"><figcaption>Omarchy</figcaption></figure>
+  </section>
+
+  <section aria-labelledby="get-title">
+    <h2 id="get-title">Get it</h2>
+    <ul class="links">
+      <li><a href="https://github.com/Anoerak/git-atlas/releases">Releases</a>: packages for Arch, Omarchy, Fedora 45 and Bazzite, and the VS Code extension</li>
+      <li><a href="https://github.com/Anoerak/git-atlas#install">Install</a>: what each app needs</li>
+      <li><a href="https://github.com/Anoerak/git-atlas">Source code</a>, under the MIT license</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Git Atlas is free software under the <a href="https://github.com/Anoerak/git-atlas/blob/main/LICENSE">MIT license</a>. This page sets no cookies and loads nothing from other sites.</p>
+</footer>
+
+<script src="demo.js" type="module"></script>
+</body>
+</html>

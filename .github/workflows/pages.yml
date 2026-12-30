@@ -1,0 +1,59 @@
+name: Pages
+
+# The demo of the Linux widgets, from site/. A pull request builds it to check it still builds; a push to main publishes it.
+
+on:
+  pull_request:
+    paths:
+      - site/**
+      - apps/linux/shell/anoerak.git-atlas/Model.js
+      - apps/linux/shell/anoerak.git-atlas/Icons.js
+      - apps/linux/shell/anoerak.git-atlas/tests/offscreen/sample_feed.py
+      - docs/images/**
+      - .github/workflows/pages.yml
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - apps/linux/shell/anoerak.git-atlas/Model.js
+      - apps/linux/shell/anoerak.git-atlas/Icons.js
+      - apps/linux/shell/anoerak.git-atlas/tests/offscreen/sample_feed.py
+      - docs/images/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test the demo against the model of the widgets
+        run: node --test site/demo.test.mjs
+      - name: Build the site
+        run: bash site/build.sh _site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Publish the site
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

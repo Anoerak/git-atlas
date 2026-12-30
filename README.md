@@ -12,7 +12,7 @@ A Git client for VS Code, macOS and Linux. The macOS and Linux apps follow the r
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Security policy](https://img.shields.io/badge/security-policy-informational.svg)](SECURITY.md)
 
-[What it does](#what-it-does) · [The apps](#the-apps) · [Screenshots](#screenshots) · [Install](#install) · [Tests and coverage](#tests-and-coverage) · [Development](#development) · [Contributing](#contributing-and-support)
+[What it does](#what-it-does) · [The apps](#the-apps) · [Screenshots](#screenshots) · [Demo](https://anoerak.github.io/git-atlas/) · [Install](#install) · [Tests and coverage](#tests-and-coverage) · [Development](#development) · [Contributing](#contributing-and-support)
 
 <br>
 
@@ -39,7 +39,7 @@ Each app has its own README. [FEATURES.md](FEATURES.md) lists every feature with
 | --- | --- | --- | --- | --- |
 | [**VS Code extension**](apps/vscode/README.md) | TypeScript | 0.8.0 | VS Code 1.106 or newer, git 2.40 or newer for some tools | Released as a `.vsix`. Its core is the reference for the other apps. |
 | [**macOS app**](apps/macos/README.md) | SwiftUI | 0.1.0 beta 10 | macOS 27.3 | Beta. Built from source with your own developer team. |
-| [**Linux app**](apps/linux/README.md) | Rust, GTK 4, libadwaita | 0.1.0 | GTK 4.14, libadwaita 1.8 | Written for Arch and Omarchy first, with packages for Arch, Fedora 45 and Bazzite. The Plasma and GNOME widgets have not run on those desktops yet. |
+| [**Linux app**](apps/linux/README.md) | Rust, GTK 4, libadwaita | 0.1.0 | GTK 4.14, libadwaita 1.8 | Written for Arch and Omarchy first, with packages for Arch, Fedora 45 and Bazzite. The Plasma widget has run on Bazzite. The GNOME one has not run on GNOME Shell yet. |
 | [**Zed extension**](apps/zed/README.md) | Rust, WebAssembly | 0.0.1 | Zed | The base of the project. Nothing is built yet. |
 
 What each app has checked and what it has not is written in its own README.
@@ -59,6 +59,18 @@ All screenshots show made-up data.
 The widget on the Omarchy bar opens a card with the same four views:
 
 ![The card of the Omarchy widget: graph, changes, pull requests and inbox](docs/images/omarchy/card.png)
+
+### KDE Plasma
+
+The widget on the panel of KDE Plasma, here on Bazzite, opens the same card:
+
+| Graph | Changes |
+| --- | --- |
+| ![The Plasma widget on the graph, with a stopped rebase and a pull request whose checks are running](docs/images/plasma/graph.png) | ![The Plasma widget on the changes, with conflicted, staged, changed and untracked files](docs/images/plasma/changes.png) |
+| **Pull requests** | **Inbox** |
+| ![The Plasma widget on the pull requests, with the state of the checks of each](docs/images/plasma/pulls.png) | ![The Plasma widget on the inbox, with unread notifications](docs/images/plasma/inbox.png) |
+
+You can try the card in your browser, with the same made-up data, on the [demo page](https://anoerak.github.io/git-atlas/). It is drawn by the code of the widgets, and nothing leaves the page.
 
 ### VS Code
 
