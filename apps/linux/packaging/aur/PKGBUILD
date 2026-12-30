@@ -1,0 +1,48 @@
+# Maintainer: Anoerak
+# The recipe for the AUR: it builds the tagged release from source, so it works on x86_64 and aarch64 alike. ../arch/PKGBUILD builds the
+# checkout it sits in, for CI and for makepkg by hand; check.sh compares the two. To publish a stable version: set pkgver, run
+# updpkgsums, then makepkg --printsrcinfo > .SRCINFO (packaging/README.md has the steps).
+pkgname=git-atlas
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Git client with a commit graph, pull requests and an inbox'
+arch=(x86_64 aarch64)
+url='https://github.com/Anoerak/git-atlas'
+license=(MIT)
+depends=(git glib2 gtk4 libadwaita libsoup3 libsecret)
+makedepends=(cargo gettext python)
+optdepends=('gnome-keyring: keeps the GitHub token in the Secret Service'
+            'kwallet: keeps the GitHub token in the Secret Service')
+options=(!lto !debug)
+# The archive GitHub makes of the tag. It holds the whole repository under one folder, which prepare() drops.
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/linux-v$pkgver.tar.gz")
+noextract=("$pkgname-$pkgver.tar.gz")
+# updpkgsums writes the real sum before the recipe goes to the AUR.
+sha256sums=('SKIP')
+
+_app="$pkgname-$pkgver/apps/linux"
+
+prepare() {
+  mkdir -p "$pkgname-$pkgver"
+  bsdtar -xf "$pkgname-$pkgver.tar.gz" -C "$pkgname-$pkgver" --strip-components=1
+  cd "$_app"
+  # The version of the package is the version of the program.
+  local built
+  built=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+  [ "$built" = "$pkgver" ] || { echo "pkgver is $pkgver but Cargo.toml says $built" >&2; return 1; }
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$_app"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  # No build number: a program built from source is told only of a newer version.
+  cargo build --release --frozen -p atlas-gtk
+}
+
+package() {
+  cd "$_app"
+  CARGO_TARGET_DIR="$srcdir/target" bash tools/install-files.sh "$pkgdir" /usr
+  install -Dm644 ../../LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

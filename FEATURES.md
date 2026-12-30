@@ -118,5 +118,5 @@ without running them.
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
 | Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
 | Pull request title, description and label suggestions | ☐ | ☐ | ☑ | |
-| Installable package | ☑ | ☑ | ☑ | `.vsix`; a zip signed for one Mac; Linux: an Arch package and an RPM for Fedora and Bazzite, built here in containers (aarch64) and not installed on a real machine, built by CI on each merge to main and attached to linux-edge (written, not yet run on GitHub), no Flatpak |
+| Installable package | ☑ | ☑ | ☑ | `.vsix`; a zip signed for one Mac; Linux: an Arch package and an RPM for Fedora and Bazzite, built here in containers (aarch64) and not installed on a real machine, built by CI on each merge to main and attached to linux-edge (x86_64 has run on GitHub; the aarch64 RPM job is written, not yet run), an AUR recipe that builds the release tag (not published), no Flatpak |
 | Several accounts or hosts (GitLab, Codeberg and others) | ☐ | ☐ | ☐ | |
