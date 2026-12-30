@@ -678,7 +678,7 @@
     "@types/vscode": "1.106.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "sass": "^2.2.0",
+    "sass": "^2.3.0",
     "typescript": "^7.1.2"
   },
   "overrides": {
