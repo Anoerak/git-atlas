@@ -4,6 +4,7 @@ pub(crate) mod filter_bar;
 pub(crate) mod look;
 mod model;
 mod pace;
+pub use pace::push_landed;
 mod page;
 pub(crate) mod row_view;
 mod rows;
