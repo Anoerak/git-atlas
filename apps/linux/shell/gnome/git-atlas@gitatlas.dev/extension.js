@@ -683,16 +683,38 @@ export default class GitAtlasExtension extends Extension {
         this._read();
     }
 
+    // The same bounded read as the other two widgets, in a process of its own: a regular file only, at most the limit of the model, ended
+    // after two seconds. A change that comes while it runs is read after it.
     _read() {
-        this._file.load_contents_async(null, (file, result) => {
+        if (this._reading) {
+            this._again = true;
+            return;
+        }
+        this._reading = true;
+        let reader = null;
+        try {
+            reader = Gio.Subprocess.new(Model.feedReadCommand(feedPath()), Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
+        } catch (_error) {
+            this._reading = false;
+            this._indicator?.setFeed(null);
+            return;
+        }
+        reader.communicate_utf8_async(null, null, (process, result) => {
             let feed = null;
             try {
-                const [, contents] = file.load_contents_finish(result);
-                feed = Model.parseFeed(new TextDecoder().decode(contents));
+                const [, stdout] = process.communicate_utf8_finish(result);
+                feed = Model.readFeedText(stdout);
             } catch (_error) {
                 feed = null;
             }
-            this._indicator?.setFeed(feed);
+            this._reading = false;
+            if (!this._indicator)
+                return;
+            this._indicator.setFeed(feed);
+            if (this._again) {
+                this._again = false;
+                this._read();
+            }
         });
     }
 

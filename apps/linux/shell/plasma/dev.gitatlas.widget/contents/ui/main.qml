@@ -54,7 +54,7 @@ PlasmoidItem {
     interval: 0
     onNewData: function (source, data) {
       disconnectSource(source)
-      if (source.indexOf("feed.json") !== -1) root.feed = Model.parseFeed(data["stdout"])
+      if (source.indexOf("feed.json") !== -1) root.feed = Model.readFeedText(data["stdout"])
     }
   }
 
@@ -65,7 +65,8 @@ PlasmoidItem {
     triggeredOnStart: true
     onTriggered: {
       root.now = Date.now()
-      runner.connectSource('cat "${XDG_STATE_HOME:-$HOME/.local/state}/git-atlas/feed.json" 2>/dev/null # feed.json ' + (++root.sequence))
+      // The same bounded read as the other two widgets: a regular file only, at most the limit of the model, ended after two seconds.
+      runner.connectSource(Model.feedReadLine('"${XDG_STATE_HOME:-$HOME/.local/state}/git-atlas/feed.json"') + " # feed.json " + (++root.sequence))
     }
   }
 }

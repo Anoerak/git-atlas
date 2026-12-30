@@ -123,6 +123,32 @@ test("the extension, run over stand-ins for GNOME Shell, shows the activity in t
   assert.equal(got.notices, 0)
 })
 
+test("the extension reads the feed with the model's bounded command and not by loading the file", () => {
+  const source = readFileSync(join(work, "gnome", "extension.js"), "utf8")
+  assert.ok(source.includes("Model.feedReadCommand(") && source.includes("Model.readFeedText("))
+  assert.ok(!/load_contents|parseFeed/.test(source), "the file is not loaded whole")
+  const feedFile = join(work, "gnome-read-feed.json")
+  writeFileSync(feedFile, sampleFeed())
+  const result = spawnSync("node", ["--disable-warning=ExperimentalWarning", "--import", join(here, "gnome_register.mjs"), join(here, "gnome_read_harness.mjs"), join(work, "gnome"), feedFile], { encoding: "utf8" })
+  assert.equal(result.status, 0, result.stderr)
+  const got = JSON.parse(result.stdout.split("\n").find((line) => line.startsWith("GNOME_READ ")).slice("GNOME_READ ".length))
+  assert.deepEqual(got.command, plain(Model.feedReadCommand("/state/git-atlas/feed.json")))
+  assert.equal(got.shown, "pill")
+  assert.equal(got.tooBig, "away", "a feed past the limit is not shown")
+  assert.deepEqual(got.whileReading, { started: 1, held: 1 }, "changes during a read do not start more reads")
+  assert.deepEqual(got.afterFirst, { started: 2, held: 1 }, "and one read follows it")
+  assert.deepEqual(got.afterSecond, { started: 2, held: 0 })
+  assert.deepEqual(got.afterDisable, { started: 1, held: 0 }, "a disable ends the reading")
+  assert.deepEqual(got.cannotStart, { mode: "away", started: 0 })
+  assert.deepEqual(got.afterRecovery, { mode: "pill", started: 1 }, "a read that could not start does not stop the next one")
+})
+
+test("the plasmoid reads the feed with the model's bounded line and not with cat", () => {
+  const main = readFileSync(join(work, "plasma", "contents", "ui", "main.qml"), "utf8")
+  assert.ok(main.includes("Model.feedReadLine(") && main.includes("Model.readFeedText("))
+  assert.ok(!/\bcat\b/.test(main) && !/parseFeed\(data/.test(main), "the file is not printed whole, and what the engine prints is read through the limit")
+})
+
 test("both packages say what they are", () => {
   const plasma = JSON.parse(readFileSync(join(work, "plasma", "metadata.json"), "utf8"))
   assert.equal(plasma.KPlugin.Id, "dev.gitatlas.widget")
@@ -194,6 +220,9 @@ test("the plasmoid, over stand-ins for Plasma, draws its tabs and sends the comm
   ].map((argv) => Shell.line(argv))
   const sent = [...output.matchAll(/qml: RUN (.*) # \d+$/gm)].map((match) => match[1])
   assert.deepEqual(sent, expected)
+  // A widget that previews nothing reads the feed itself, with the line of the model, on start.
+  const reads = [...output.matchAll(/qml: RUN (.*) # feed\.json \d+$/gm)].map((match) => match[1])
+  assert.deepEqual(reads, [Model.feedReadLine('"${XDG_STATE_HOME:-$HOME/.local/state}/git-atlas/feed.json"')])
   assert.match(output, /STATE mode=pill count=4/)
   const left = Model.barState(feed, true).text
   assert.ok(output.includes(`COMPACT count=4 away=false pill=true text=${left} wide=true`), "the panel shows the text of the first activity")

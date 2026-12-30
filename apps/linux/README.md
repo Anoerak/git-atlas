@@ -333,7 +333,9 @@ the one of the desktop it runs on (Omarchy, KDE, GNOME), unless it is given `--n
 The Plasma widget and the GNOME extension do not have their own logic: `shell/build.sh` makes their packages from `Model.js` of the Omarchy
 plugin (a copy for Plasma, a module for GNOME), so the three read the feed and build their commands the same way.
 
-They read `feed.json` (the app writes it) and never write to it. What they change they ask of the running app with
+They read `feed.json` (the app writes it) and never write to it. All three read it the same way, through the same script in `Model.js`:
+a regular file only, at most 4 MiB of it, and `sh` ends the read after two seconds, so a file of any size, a pipe or an endless device
+is not a feed and cannot fill or hold up the shell; they need `sh`, `timeout` and `head`, which coreutils gives. What they change they ask of the running app with
 `gapplication action dev.gitatlas.GitAtlas ...`, with the arguments passed as a list on Omarchy and GNOME and as one fully quoted line on
 Plasma (its engine takes a line), never as text from the feed; the app starts through the D-Bus service file if it is not running, and
 only acts on repositories it has open and files it has just read. Nothing in the feed is a secret: it holds file names and the latest
