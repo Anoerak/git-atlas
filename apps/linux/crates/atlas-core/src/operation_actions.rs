@@ -2,7 +2,8 @@
 
 use crate::action_error::ActionError;
 use crate::git::{Git, RunOptions};
-use crate::operation::OperationKind;
+use crate::operation::{OperationKind, read_operation};
+use crate::rebase_run::remove_rebase_files;
 use crate::text::n_;
 
 /// Continues a stopped operation. The editor is turned off, so a rebase or a merge keeps its message and never waits for one.
@@ -18,12 +19,18 @@ pub fn continue_operation(git: &Git, kind: OperationKind) -> Result<(), ActionEr
         ..RunOptions::default()
     };
     git.run_with(&[kind.name(), "--continue"], options)?;
+    if kind == OperationKind::Rebase && read_operation(git).is_none() {
+        remove_rebase_files(git);
+    }
     Ok(())
 }
 
 /// Restores the repository to how it was before the operation. Whatever was resolved by hand during it is thrown away.
 pub fn abort_operation(git: &Git, kind: OperationKind) -> Result<(), ActionError> {
     git.run_with(&[kind.name(), "--abort"], RunOptions { timeout: None, ..RunOptions::default() })?;
+    if kind == OperationKind::Rebase {
+        remove_rebase_files(git);
+    }
     Ok(())
 }
 
