@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-30)
+
+- **The extension id is now `anoerak.git-atlas-vscode`.** Another extension already uses the name `git-atlas`, so the package name is now `git-atlas-vscode` and the file is `git-atlas-vscode-1.0.1.vsix`. The display name is still Git Atlas, and the commands, the settings and the view keep their names.
+- **Uninstall an older one first.** The `.vsix` attached to the GitHub release 1.0.0 had the id `anoerak.git-atlas` and was never on a store, and the 0.8.x builds had `local.git-atlas`. Uninstall either before you install this one: they would register the same commands and the same view, and an editor does not take one for an update of the other.
+- **Saved state starts empty.** Pinned commits, the choices the view saved for a workspace and the saved views of the pull request and inbox pages are kept under the extension id, and VS Code may ask once more to let Git Atlas use your GitHub account. Your `gitAtlas.*` settings are kept.
+- Nothing else changed: no new settings and no new commands.
+
 ## 1.0.0 (2026-12-30)
 
 - **Git Atlas is on the Visual Studio Marketplace and on Open VSX.** Search for Git Atlas by anoerak in the Extensions view, or open the page of the store your editor uses (the links are in the README), and the editor updates it by itself from then on. Each release on GitHub still carries its `.vsix`, and `Extensions: Install from VSIX...` still works.

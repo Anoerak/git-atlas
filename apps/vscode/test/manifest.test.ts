@@ -8,6 +8,7 @@ interface Step { id: string; description: string; media: { image: string; altTex
 interface Manifest {
   publisher: string
   name: string
+  displayName: string
   homepage: string
   repository: { type: string; url: string; directory: string }
   bugs: { url: string }
@@ -54,4 +55,9 @@ test('the manifest names the publisher and the repository the stores read', () =
 
 test('the package script does not allow a missing repository or leave relative links alone', () => {
   assert.doesNotMatch(manifest.scripts.package, /--allow-missing-repository|--no-rewrite-relative-links/)
+})
+
+test('the manifest keeps its package name and the name people see', () => {
+  assert.equal(manifest.name, 'git-atlas-vscode')
+  assert.equal(manifest.displayName, 'Git Atlas')
 })

@@ -37,7 +37,7 @@ Each app has its own README. [FEATURES.md](FEATURES.md) lists every feature with
 
 | App | Built with | Version | Needs | Status |
 | --- | --- | --- | --- | --- |
-| [**VS Code extension**](apps/vscode/README.md) | TypeScript | 1.0.0 | VS Code 1.106 or newer, git 2.40 or newer for some tools | On the Visual Studio Marketplace and Open VSX, and as a `.vsix` with each release. Its core is the reference for the other apps. |
+| [**VS Code extension**](apps/vscode/README.md) | TypeScript | 1.0.1 | VS Code 1.106 or newer, git 2.40 or newer for some tools | On the Visual Studio Marketplace and Open VSX, and as a `.vsix` with each release. Its core is the reference for the other apps. |
 | [**macOS app**](apps/macos/README.md) | SwiftUI | 0.1.0 beta 10 | macOS 27.3 | Beta. Built from source with your own developer team. |
 | [**Linux app**](apps/linux/README.md) | Rust, GTK 4, libadwaita | 0.1.0 | GTK 4.14, libadwaita 1.8 | Written for Arch and Omarchy first, with packages for Arch, Fedora 45 and Bazzite. The Plasma widget has run on Bazzite. The GNOME one has not run on GNOME Shell yet. |
 | [**Zed extension**](apps/zed/README.md) | Rust, WebAssembly | 0.0.1 | Zed | The base of the project. Nothing is built yet. |
@@ -91,7 +91,7 @@ make help     # every target
 
 ### VS Code
 
-Install Git Atlas by anoerak from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=anoerak.git-atlas), or from [Open VSX](https://open-vsx.org/extension/anoerak/git-atlas) if your editor uses that. Or download the `.vsix` of a `vscode-v*` release from [Releases](https://github.com/Anoerak/git-atlas/releases) and run `code --install-extension <file>.vsix`. A `.vsix` of 0.8.x has the id `local.git-atlas`: uninstall it first, because both would register the same commands. To build it yourself (Node 26):
+Install Git Atlas by anoerak from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=anoerak.git-atlas-vscode), or from [Open VSX](https://open-vsx.org/extension/anoerak/git-atlas-vscode) if your editor uses that. Or download the `.vsix` of a `vscode-v*` release from [Releases](https://github.com/Anoerak/git-atlas/releases) and run `code --install-extension <file>.vsix`. The extension id is `anoerak.git-atlas-vscode`. A `.vsix` of 0.8.x (`local.git-atlas`) or of the 1.0.0 release (`anoerak.git-atlas`) has another id: uninstall it first, because both would register the same commands. To build it yourself (Node 26):
 
 ```bash
 make vscode-package
@@ -175,7 +175,7 @@ make precommit   # runs the checks your changes affect
 
 ## Releases
 
-Each app is released on its own: `vscode-v1.0.0`, `macos-v0.1.0-beta.10`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
+Each app is released on its own: `vscode-v1.0.1`, `macos-v0.1.0-beta.10`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
 
 ## Privacy and security
 

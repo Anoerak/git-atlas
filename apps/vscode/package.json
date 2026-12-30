@@ -1,8 +1,8 @@
 {
-  "name": "git-atlas",
+  "name": "git-atlas-vscode",
   "displayName": "Git Atlas",
   "description": "A git graph for every local and remote branch, with commit details, working changes, branch comparison, history search, merge preview, release notes, hover cards, cherry-pick without a checkout an interactive rebase editor, and your GitHub pull requests with their conversation, files and checks, and your notifications, in the secondary side bar or an editor tab.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "anoerak",
   "license": "MIT",
   "repository": {

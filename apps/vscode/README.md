@@ -6,11 +6,11 @@ The screenshots are in the Get Started walkthrough, on the Welcome page or from 
 
 ## Install
 
-- **Visual Studio Marketplace.** Search for Git Atlas by anoerak in VS Code's Extensions view, or open [its page](https://marketplace.visualstudio.com/items?itemName=anoerak.git-atlas) and press Install.
-- **Open VSX**, for editors that use it instead of the Marketplace, such as VSCodium: search for Git Atlas by anoerak in the Extensions view, or open [its page](https://open-vsx.org/extension/anoerak/git-atlas).
+- **Visual Studio Marketplace.** Search for Git Atlas by anoerak in VS Code's Extensions view, or open [its page](https://marketplace.visualstudio.com/items?itemName=anoerak.git-atlas-vscode) and press Install.
+- **Open VSX**, for editors that use it instead of the Marketplace, such as VSCodium: search for Git Atlas by anoerak in the Extensions view, or open [its page](https://open-vsx.org/extension/anoerak/git-atlas-vscode).
 - **A `.vsix`.** Download the file of a `vscode-v*` release from [GitHub Releases](https://github.com/Anoerak/git-atlas/releases) and run `code --install-extension <file>.vsix`, or choose `Extensions: Install from VSIX...`.
 
-Before 1.0.0 the extension was only distributed as a `.vsix` under the id `local.git-atlas`. If you have that one, uninstall it first: both would register the same commands. See the changelog.
+The extension id is `anoerak.git-atlas-vscode`. Older `.vsix` files had other ids: `local.git-atlas` (0.8.x and older) and `anoerak.git-atlas` (the file of the 1.0.0 release on GitHub). If you have one of them, uninstall it first: both would register the same commands. See the changelog.
 
 ## Details
 
