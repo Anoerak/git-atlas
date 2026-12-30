@@ -14,7 +14,9 @@ Item {
   property string path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/git-atlas/feed.json"
   property var read: null
   readonly property var feed: preview ? Model.parseFeed(JSON.stringify(preview)) : read
-  // Moves on every half minute so that a feed that stopped being written is noticed.
+  // Moves on every half minute so that a feed that stopped being written is noticed. The same tick reads the file again: a FileView
+  // watches the target of a link and does not see the link itself replaced, and it is also deaf when the system runs out of watches.
+  property int pollMs: 30000
   property double now: Date.now()
   readonly property bool live: preview ? true : Model.isLive(feed, now)
   readonly property var view: Model.barState(feed, live)
@@ -54,9 +56,12 @@ Item {
   onPreviewChanged: Qt.callLater(reread)
 
   Timer {
-    interval: 30000
+    interval: root.pollMs
     repeat: true
     running: !root.preview
-    onTriggered: root.now = Date.now()
+    onTriggered: {
+      root.now = Date.now()
+      root.reread()
+    }
   }
 }
