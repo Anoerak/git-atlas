@@ -7,7 +7,7 @@
     "Icon": "dev.gitatlas.GitAtlas",
     "Category": "Development",
     "Authors": [{ "Name": "Git Atlas" }],
-    "Version": "0.1.0",
+    "Version": "1.0.0",
     "Website": "https://github.com/Anoerak/git-atlas"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/atlas-core", "crates/atlas-github", "crates/atlas-gtk"]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 license = "MIT"
 authors = ["Anørak"]

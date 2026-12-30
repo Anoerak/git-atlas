@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           git-atlas
-Version:        0.1.0
+Version:        1.0.0
 Release:        1%{?build_number:.%{build_number}}%{?dist}
 Summary:        Git client with a commit graph, pull requests and an inbox
 
@@ -88,5 +88,8 @@ appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/%{app_id}.metain
 %{_datadir}/gnome-shell/extensions/git-atlas@gitatlas.dev/
 
 %changelog
+* Wed Dec 30 2026 Anørak - 1.0.0-1
+- First stable release.
+
 * Fri Dec 25 2026 Anørak - 0.1.0-1
 - First package.
