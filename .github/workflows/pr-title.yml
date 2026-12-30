@@ -31,7 +31,7 @@ jobs:
             });
 
             // Written by `make github-setup` from KIT_MODULES.
-            const modules = ['VSCode', 'macOS', 'Linux', 'Internal'];
+            const modules = ['VSCode', 'macOS', 'Linux', 'Zed', 'Internal'];
             const pattern = new RegExp(`^\\[(${modules.join('|')})\\](\\[[^\\[\\]]+\\])*:? \\S`);
 
             if (pattern.test(pr.title)) {

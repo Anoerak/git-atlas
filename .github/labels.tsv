@@ -1,0 +1,28 @@
+vscode	1f6feb	The VS Code extension
+macos	8250df	The macOS app
+linux	e3b341	The Linux app
+zed	0e7490	The Zed extension
+internal	6e7781	Repository kit and tooling
+ci	0e8a16	Workflows and automation
+packaging	1d76db	Arch, Fedora and Bazzite packages and their build
+translation	7ec8a3	Translations and locale handling
+dependencies	0366d6	Updates a dependency
+bug	d73a4a	Something isn't working
+enhancement	a2eeef	New feature or request
+refactor	c5def5	Restructures code without changing behaviour
+tests	bfd4f2	Adds or changes tests
+documentation	0075ca	Improvements or additions to documentation
+performance	fbca04	Speed or memory use
+security	b60205	Hardening. Report vulnerabilities privately, not here
+accessibility	f143ab	Barrier affecting people with disabilities
+question	d876e3	Further information is requested
+breaking	b60205	Breaks existing behaviour or settings
+needs-triage	ededed	Not looked at yet
+needs-info	d876e3	Waiting for details from the reporter
+blocked	5c6370	Waiting on something else
+duplicate	cfd3d7	This issue or pull request already exists
+invalid	e4e669	This doesn't seem right
+wontfix	ffffff	This will not be worked on
+good first issue	7057ff	Good for newcomers
+help wanted	008672	Extra attention is needed
+skip-changelog	ededed	Left out of the release notes

@@ -21,11 +21,18 @@ tokens and private names first.
 Linux text a person sees goes through the catalogs, see "Translations" in [`apps/linux/README.md`](apps/linux/README.md); the translations are
 machine made and a fix by a native speaker is welcome.
 
-A pull request needs a title starting with `[VSCode]`, `[macOS]`, `[Linux]` or `[Internal]`, and a milestone.
+A pull request needs a title starting with `[VSCode]`, `[macOS]`, `[Linux]`, `[Zed]` or `[Internal]`, and a milestone.
 Update `apps/vscode/CHANGELOG.md` when an extension user can notice the change.
 Update [`FEATURES.md`](FEATURES.md) when a feature is added, removed or changed in any app.
 
 By sending a change you agree that it is under the same licence as the rest, the MIT licence in [`LICENSE`](LICENSE).
+
+## Labels and milestones
+
+- The labels are declared in [`.github/labels.tsv`](.github/labels.tsv). `make github-labels` creates or updates them on the repository, and CI fails when a workflow or template applies one the file does not declare.
+- The app labels (`vscode`, `macos`, `linux`, `zed`) come from the files a pull request touches, the type labels (`enhancement`, `bug`, `refactor`, `tests`, `documentation`) from the type in the branch name.
+- A new issue gets `needs-triage` until someone has looked at it. `needs-info` means the reporter has to answer, `blocked` that it waits on something else.
+- A milestone is the next release of one app, like `Linux 0.1.0` or `VS Code 0.9.0`. Every pull request has one, except dependency updates; put it on the issue too once you know it.
 
 ## Releases
 
