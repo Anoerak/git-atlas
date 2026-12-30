@@ -120,6 +120,36 @@ test('discard: an edit after a staged rename leaves the rename alone', async () 
   assert.deepEqual([read(fx, 'NOTES.md'), exists(fx, 'README.md'), porcelain(fx)], ['# Harbor\n', false, 'R  README.md -> NOTES.md\n'])
 })
 
+test('discard: a folder standing at the old name of a rename is not deleted, and nothing else is discarded', async () => {
+  const fx = createFixture()
+  fx.commit('a.txt', 'a\n', 'Add a')
+  renameSync(join(fx.dir, 'README.md'), join(fx.dir, 'NOTES.md'))
+  fx.write('README.md/mine.txt', 'mine\n')
+  fx.git('add', '-N', '--', 'NOTES.md')
+  fx.write('a.txt', 'edited\n')
+  const files = await changes(fx)
+  const result = await act(fx, { kind: 'discard', files }, { confirm: [true] })
+  assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: restoring README.md would delete the folder now at README.md. Move it first.'])
+  assert.deepEqual([read(fx, 'README.md/mine.txt'), read(fx, 'NOTES.md'), read(fx, 'a.txt')], ['mine\n', '# Harbor\n', 'edited\n'])
+  renameSync(join(fx.dir, 'README.md'), join(fx.dir, 'moved away'))
+  ok(await act(fx, { kind: 'discard', files }, { confirm: [true] }))
+  assert.deepEqual([read(fx, 'README.md'), exists(fx, 'NOTES.md'), read(fx, 'a.txt')], ['# Harbor\n', false, 'a\n'])
+})
+
+test('discard: a file standing where a folder of the old name was is not deleted', async () => {
+  const fx = createFixture()
+  fx.commit('dir/sub/in.txt', 'in\n', 'Add in')
+  renameSync(join(fx.dir, 'dir/sub/in.txt'), join(fx.dir, 'moved.txt'))
+  rmSync(join(fx.dir, 'dir/sub'), { recursive: true })
+  fx.write('dir/sub', 'mine\n')
+  fx.git('add', '-N', '--', 'moved.txt')
+  const files = await changes(fx)
+  assert.deepEqual(files.map((file) => file.oldPath), ['dir/sub/in.txt'])
+  const result = await act(fx, { kind: 'discard', files }, { confirm: [true] })
+  assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: restoring dir/sub/in.txt would delete the file now at dir/sub. Move it first.'])
+  assert.deepEqual([read(fx, 'dir/sub'), read(fx, 'moved.txt')], ['mine\n', 'in\n'])
+})
+
 // Windows does not allow `*` in a file name.
 const NO_STAR = process.platform === 'win32'
 
