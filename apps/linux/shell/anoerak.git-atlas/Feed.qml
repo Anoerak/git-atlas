@@ -18,15 +18,40 @@ Item {
   property double now: Date.now()
   readonly property bool live: preview ? true : Model.isLive(feed, now)
   readonly property var view: Model.barState(feed, live)
+  // A change that came while a read was running: read again when it ends.
+  property bool again: false
 
+  function reread() {
+    if (preview) return
+    if (reader.running) again = true
+    else reader.running = true
+  }
+
+  // Only watches. A FileView has no size limit, so it never loads the file: Model.feedReadCommand does, within one.
   FileView {
     path: root.path
     watchChanges: true
+    preload: false
     printErrors: false
-    onFileChanged: reload()
-    onLoaded: root.read = Model.parseFeed(text())
-    onLoadFailed: root.read = null
+    onFileChanged: root.reread()
   }
+
+  Process {
+    id: reader
+    command: Model.feedReadCommand(root.path)
+    stdout: StdioCollector {
+      onStreamFinished: root.read = Model.readFeed(data.byteLength, text)
+    }
+    onExited: {
+      if (!root.again) return
+      root.again = false
+      running = true
+    }
+  }
+
+  Component.onCompleted: reread()
+  onPathChanged: Qt.callLater(reread)
+  onPreviewChanged: Qt.callLater(reread)
 
   Timer {
     interval: 30000

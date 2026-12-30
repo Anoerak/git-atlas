@@ -1,7 +1,9 @@
 // Runs the logic of the widget under node: `node --test shell/anoerak.git-atlas/tests` from apps/linux.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { tmpdir } from "node:os"
 import vm from "node:vm"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
@@ -27,6 +29,88 @@ test("a feed of another version or a text that is not JSON is not read", () => {
   assert.equal(M.parseFeed(JSON.stringify({ version: 2 })), null)
   assert.equal(M.parseFeed("[]"), null)
   assert.notEqual(M.parseFeed(feedText()), null)
+})
+
+const readFeedFile = (path, env = process.env) => {
+  const [program, ...args] = M.feedReadCommand(path)
+  return spawnSync(program, args, { maxBuffer: 64 * 1024 * 1024, timeout: 10000, env })
+}
+
+test("the feed is read when it is a regular file, a link to one included, and the path is only an argument", () => {
+  const dir = mkdtempSync(join(tmpdir(), "feed-read-"))
+  try {
+    const feed = join(dir, "feed.json")
+    writeFileSync(feed, feedText())
+    assert.equal(readFeedFile(feed).stdout.toString(), feedText())
+    symlinkSync(feed, join(dir, "link.json"))
+    assert.equal(readFeedFile(join(dir, "link.json")).stdout.toString(), feedText())
+    const odd = join(dir, "-a b'c\"$(touch marker).json")
+    writeFileSync(odd, "x")
+    assert.equal(readFeedFile(odd).stdout.toString(), "x")
+    assert.throws(() => readFileSync(join(dir, "marker")), { code: "ENOENT" })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("a file past the limit is read one byte past it and no more, whatever its size", () => {
+  const dir = mkdtempSync(join(tmpdir(), "feed-read-"))
+  try {
+    const big = join(dir, "big.json")
+    writeFileSync(big, Buffer.alloc(M.FEED_MAX_BYTES + 100000, 32))
+    const result = readFeedFile(big)
+    assert.equal(result.status, 0)
+    assert.equal(result.stdout.length, M.FEED_MAX_BYTES + 1)
+    const exact = join(dir, "exact.json")
+    writeFileSync(exact, Buffer.alloc(M.FEED_MAX_BYTES, 32))
+    assert.equal(readFeedFile(exact).stdout.length, M.FEED_MAX_BYTES)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("what is not a regular file is not opened: an endless device, a pipe nobody writes to, a folder, nothing", () => {
+  const dir = mkdtempSync(join(tmpdir(), "feed-read-"))
+  try {
+    const fifo = join(dir, "fifo")
+    assert.equal(spawnSync("mkfifo", [fifo]).status, 0)
+    mkdirSync(join(dir, "folder"))
+    for (const path of ["/dev/zero", fifo, join(dir, "folder"), join(dir, "absent.json")]) {
+      const started = Date.now()
+      const result = readFeedFile(path)
+      assert.equal(result.status, 3, path)
+      assert.equal(result.stdout.length, 0, path)
+      assert.ok(Date.now() - started < 2000, path + " took too long")
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("a read that stalls is ended after two seconds", () => {
+  const dir = mkdtempSync(join(tmpdir(), "feed-read-"))
+  try {
+    const feed = join(dir, "feed.json")
+    writeFileSync(feed, feedText())
+    mkdirSync(join(dir, "bin"))
+    writeFileSync(join(dir, "bin", "head"), "#!/bin/sh\nexec sleep 30\n", { mode: 0o755 })
+    const started = Date.now()
+    const result = readFeedFile(feed, { ...process.env, PATH: join(dir, "bin") + ":" + process.env.PATH })
+    assert.equal(result.status, 124)
+    assert.ok(Date.now() - started < 6000)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("a read that came back too big, or without a size, is not a feed", () => {
+  const text = feedText()
+  assert.notEqual(M.readFeed(Buffer.byteLength(text), text), null)
+  assert.notEqual(M.readFeed(M.FEED_MAX_BYTES, text), null)
+  assert.equal(M.readFeed(M.FEED_MAX_BYTES + 1, text), null)
+  assert.equal(M.readFeed(undefined, text), null)
+  assert.equal(M.readFeed(0, ""), null)
+  assert.equal(M.readFeed(5, "nope!"), null)
 })
 
 test("every value is checked, cut to a length and given a default", () => {
