@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Discard deletes a file added with `git add -N`.** It was left empty and stayed under Changes. A file renamed that way now gets its old name back instead of being emptied, and the question says that new files are deleted.
+- **Discard deletes a file added with `git add -N`.** It was left empty and stayed under Changes. A file renamed that way now gets its old name back instead of being emptied, and the question says that new files are deleted. If something now stands in the way of the old name, such as a folder of that name, Discard says so and discards nothing.
 - **A file name with `*`, `?` or `[` in it means that one file.** Discard, Stage and Unstage read such a name as a pattern, so discarding an untracked file named `*.rs` also deleted `b.rs`.
 
 ## 1.0.2 (2026-12-30)
