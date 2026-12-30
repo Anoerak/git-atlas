@@ -382,6 +382,84 @@ msgstr "Premier dans {tag}"
 msgid "Not in any tag yet"
 msgstr "Dans aucune étiquette pour l'instant"
 
+#: crates/atlas-core/src/merge_text.rs
+msgid "Already up to date. Nothing to merge."
+msgstr "Déjà à jour. Rien à fusionner."
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{commits} · {files}"
+msgstr "{commits} · {files}"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit arrive"
+msgstr[1] "{count} commits arrivent"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file changes"
+msgid_plural "{count} files change"
+msgstr[0] "{count} fichier change"
+msgstr[1] "{count} fichiers changent"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file would conflict"
+msgid_plural "{count} files would conflict"
+msgstr[0] "{count} fichier serait en conflit"
+msgstr[1] "{count} fichiers seraient en conflit"
+
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Merge"
+msgstr "Fusion"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Merge, then resolve {count} conflict"
+msgid_plural "Merge, then resolve {count} conflicts"
+msgstr[0] "Fusionner, puis résoudre {count} conflit"
+msgstr[1] "Fusionner, puis résoudre {count} conflits"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Your {count} uncommitted change does not overlap with this merge"
+msgid_plural "Your {count} uncommitted changes do not overlap with this merge"
+msgstr[0] "{count} modification non commitée ne touche aucun fichier de cette fusion"
+msgstr[1] "{count} modifications non commitées ne touchent aucun fichier de cette fusion"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} of your {changes} is in files this merge also changes"
+msgid_plural "{count} of your {changes} are in files this merge also changes"
+msgstr[0] "{count} de vos {changes} se trouve dans des fichiers que cette fusion modifie aussi"
+msgstr[1] "{count} de vos {changes} se trouvent dans des fichiers que cette fusion modifie aussi"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} uncommitted change"
+msgid_plural "{count} uncommitted changes"
+msgstr[0] "{count} modification non commitée"
+msgstr[1] "{count} modifications non commitées"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} staged change blocks a merge commit. Commit, stash or unstage it first."
+msgid_plural "{count} staged changes block a merge commit. Commit, stash or unstage them first."
+msgstr[0] "{count} modification indexée empêche un commit de fusion. Commitez-la, remisez-la ou désindexez-la d'abord."
+msgstr[1] "{count} modifications indexées empêchent un commit de fusion. Commitez-les, remisez-les ou désindexez-les d'abord."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "The branch can fast-forward, so no merge commit is created."
+msgstr "La branche peut avancer en fast-forward, donc aucun commit de fusion n'est créé."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "Both branches have new commits, so a merge commit is created anyway."
+msgstr "Les deux branches ont de nouveaux commits, donc un commit de fusion est créé quand même."
+
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
 msgstr "La branche revient à son état d'avant le début du rebase, et ce que vous avez résolu jusqu'ici est perdu."
@@ -653,11 +731,6 @@ msgstr "Suppression de branche distante"
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Tag push"
 msgstr "Envoi d'étiquette"
-
-#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Merge"
-msgstr "Fusion"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs

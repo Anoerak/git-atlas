@@ -3,7 +3,7 @@ mod support;
 use atlas_core::ActionError;
 use atlas_core::operation::{OperationKind, read_operation};
 use atlas_core::ref_actions::{
-    CheckoutKind, RefAction, ResetMode, branch_name_error, checkout, cherry_pick, create_branch, create_tag,
+    CheckoutKind, MergeMode, RefAction, ResetMode, branch_name_error, checkout, cherry_pick, create_branch, create_tag,
     delete_branch, delete_remote_branch, delete_remote_question, delete_tag, merge, push_tag, rename_branch,
     rename_note, reset, revert, tag_name_error, unmerged_commits,
 };
@@ -140,16 +140,35 @@ fn deleting_a_branch_counts_the_commits_only_it_holds() {
 #[test]
 fn a_merge_joins_the_branches_and_a_conflict_leaves_it_to_continue_or_abort() {
     let repo = forked();
-    merge(&repo.git(), "topic").unwrap();
+    merge(&repo.git(), "topic", MergeMode::FastForward).unwrap();
     assert!(repo.path.join("t.txt").exists());
     assert_eq!(repo.sh(&["rev-list", "--parents", "-n", "1", "HEAD"]).split_whitespace().count(), 3, "a merge commit");
 
     let conflict = conflicting();
-    let message = refused(merge(&conflict.git(), "topic"));
+    let message = refused(merge(&conflict.git(), "topic", MergeMode::FastForward));
     assert_eq!(message, "Merge stopped on conflicts. Resolve them in the Changes page, then continue or abort.");
     assert_eq!(read_operation(&conflict.git()), Some(OperationKind::Merge));
-    let again = refused(merge(&conflict.git(), "topic"));
+    let again = refused(merge(&conflict.git(), "topic", MergeMode::FastForward));
     assert_eq!(again, "A merge is in progress. Finish or abort it first.");
+}
+
+#[test]
+fn a_merge_that_could_fast_forward_moves_the_branch_unless_a_merge_commit_is_asked_for() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.txt", "one\n");
+    repo.sh(&["checkout", "-q", "-b", "topic"]);
+    repo.commit_file("ahead", "t.txt", "t\n");
+    repo.sh(&["checkout", "-q", "main"]);
+    let parents = |repo: &Repo| repo.sh(&["rev-list", "--parents", "-n", "1", "HEAD"]).split_whitespace().count();
+
+    merge(&repo.git(), "topic", MergeMode::FastForward).unwrap();
+    assert_eq!(parents(&repo), 2, "the branch moved forward and made no merge commit");
+    assert_eq!(repo.sh(&["rev-parse", "HEAD"]).trim(), repo.sh(&["rev-parse", "topic"]).trim());
+
+    repo.sh(&["reset", "-q", "--hard", "HEAD~1"]);
+    merge(&repo.git(), "topic", MergeMode::NoFastForward).unwrap();
+    assert_eq!(parents(&repo), 3, "a merge commit although the branch could have moved forward");
+    assert_ne!(repo.sh(&["rev-parse", "HEAD"]).trim(), repo.sh(&["rev-parse", "topic"]).trim());
 }
 
 #[test]
@@ -157,7 +176,7 @@ fn history_actions_need_a_branch_and_no_operation_half_done() {
     let repo = forked();
     let main = head(&repo);
     repo.sh(&["checkout", "-q", "--detach"]);
-    assert_eq!(refused(merge(&repo.git(), "topic")), "Check out a branch before merging.");
+    assert_eq!(refused(merge(&repo.git(), "topic", MergeMode::FastForward)), "Check out a branch before merging.");
     assert_eq!(refused(reset(&repo.git(), &main, ResetMode::Hard)), "Check out a branch before resetting.");
 }
 
@@ -231,7 +250,7 @@ fn a_menu_action_runs_through_the_enum_and_names_what_it_does() {
         RefAction::CreateBranch { name: "x".into(), from: "main".into() },
         RefAction::Checkout { target: "main".into(), kind: CheckoutKind::Branch },
         RefAction::CreateTag { name: "t1".into(), at: "main".into(), message: Some("First".into()) },
-        RefAction::Merge { target: "topic".into() },
+        RefAction::Merge { target: "topic".into(), mode: MergeMode::FastForward },
         RefAction::DeleteTag { name: "t1".into() },
         RefAction::DeleteBranch { name: "x".into() },
     ];
@@ -249,7 +268,7 @@ fn a_menu_action_runs_through_the_enum_and_names_what_it_does() {
             "Deleting the branch"
         ]
     );
-    assert_eq!(RefAction::Merge { target: "x".into() }.noun(), "Merge");
+    assert_eq!(RefAction::Merge { target: "x".into(), mode: MergeMode::NoFastForward }.noun(), "Merge");
     assert_eq!(RefAction::DeleteBranch { name: "x".into() }.noun(), "Branch deletion");
     let tail = RefAction::Reset { hash: "HEAD~1".into(), mode: ResetMode::Soft };
     assert_eq!(

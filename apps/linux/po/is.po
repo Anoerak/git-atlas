@@ -382,6 +382,84 @@ msgstr "Fyrst í {tag}"
 msgid "Not in any tag yet"
 msgstr "Ekki enn í neinu tagi"
 
+#: crates/atlas-core/src/merge_text.rs
+msgid "Already up to date. Nothing to merge."
+msgstr "Þegar uppfært. Ekkert til að sameina."
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{commits} · {files}"
+msgstr "{commits} · {files}"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit kemur inn"
+msgstr[1] "{count} commit koma inn"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file changes"
+msgid_plural "{count} files change"
+msgstr[0] "{count} skrá breytist"
+msgstr[1] "{count} skrár breytast"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file would conflict"
+msgid_plural "{count} files would conflict"
+msgstr[0] "{count} skrá myndi valda árekstri"
+msgstr[1] "{count} skrár myndu valda árekstri"
+
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Merge"
+msgstr "Sameining"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Merge, then resolve {count} conflict"
+msgid_plural "Merge, then resolve {count} conflicts"
+msgstr[0] "Sameina og leysa svo {count} árekstur"
+msgstr[1] "Sameina og leysa svo {count} árekstra"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Your {count} uncommitted change does not overlap with this merge"
+msgid_plural "Your {count} uncommitted changes do not overlap with this merge"
+msgstr[0] "{count} breyting sem ekki hefur verið commit-uð skarast ekki við þessa sameiningu"
+msgstr[1] "{count} breytingar sem ekki hafa verið commit-aðar skarast ekki við þessa sameiningu"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} of your {changes} is in files this merge also changes"
+msgid_plural "{count} of your {changes} are in files this merge also changes"
+msgstr[0] "{changes}: {count} er í skrám sem þessi sameining breytir líka"
+msgstr[1] "{changes}: {count} eru í skrám sem þessi sameining breytir líka"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} uncommitted change"
+msgid_plural "{count} uncommitted changes"
+msgstr[0] "{count} breyting sem ekki hefur verið commit-uð"
+msgstr[1] "{count} breytingar sem ekki hafa verið commit-aðar"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} staged change blocks a merge commit. Commit, stash or unstage it first."
+msgid_plural "{count} staged changes block a merge commit. Commit, stash or unstage them first."
+msgstr[0] "{count} breyting í stage kemur í veg fyrir sameiningar-commit. Commit-aðu, stash-aðu eða taktu hana úr stage fyrst."
+msgstr[1] "{count} breytingar í stage koma í veg fyrir sameiningar-commit. Commit-aðu, stash-aðu eða taktu þær úr stage fyrst."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "The branch can fast-forward, so no merge commit is created."
+msgstr "Greinin getur farið áfram með fast-forward, þannig að ekkert sameiningar-commit er búið til."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "Both branches have new commits, so a merge commit is created anyway."
+msgstr "Báðar greinar hafa ný commit, þannig að sameiningar-commit er búið til samt."
+
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
 msgstr "Greinin fer aftur í það sem hún var áður en rebase hófst, og það sem þú hefur leyst hingað til er fleygt."
@@ -653,11 +731,6 @@ msgstr "Eyða fjargrein"
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Tag push"
 msgstr "Pusha tag"
-
-#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Merge"
-msgstr "Sameining"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs

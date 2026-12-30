@@ -13,6 +13,14 @@ use crate::remote_actions::list_remotes;
 use crate::stash_actions::{apply_stash, drop_stash, pop_stash};
 use crate::text::n_;
 
+/// How a merge goes when the branch could simply move forward: let it, or always make a merge commit (`git merge --no-ff`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum MergeMode {
+    #[default]
+    FastForward,
+    NoFastForward,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CheckoutKind {
     Branch,
@@ -192,10 +200,12 @@ pub fn delete_tag(git: &Git, name: &str) -> Result<(), ActionError> {
 }
 
 /// Merges `target` into the branch that is checked out.
-pub fn merge(git: &Git, target: &str) -> Result<(), ActionError> {
+pub fn merge(git: &Git, target: &str, mode: MergeMode) -> Result<(), ActionError> {
     require_branch(git, "merging")?;
     guard_no_operation(git)?;
-    guard_conflicts("Merge", || git.run_with(&["merge", "--no-edit", target, "--"], network()))?;
+    let no_ff: &[&str] = if mode == MergeMode::NoFastForward { &["--no-ff"] } else { &[] };
+    let args: Vec<&str> = [&["merge", "--no-edit"][..], no_ff, &[target, "--"]].concat();
+    guard_conflicts("Merge", || git.run_with(&args, network()))?;
     Ok(())
 }
 
@@ -278,6 +288,7 @@ pub enum RefAction {
     },
     Merge {
         target: String,
+        mode: MergeMode,
     },
     Rebase {
         onto: String,
@@ -390,7 +401,7 @@ impl RefAction {
             Self::RenameBranch { from, to } => rename_branch(git, from, to),
             Self::DeleteRemoteBranch { remote, name } => delete_remote_branch(git, remote, name),
             Self::PushTag { remote, name } => push_tag(git, remote, name),
-            Self::Merge { target } => merge(git, target),
+            Self::Merge { target, mode } => merge(git, target, *mode),
             Self::Rebase { onto } => rebase(git, onto),
             Self::MoveBranch { branch, hash } => move_branch(git, branch, hash).map(|_| ()),
             Self::PickOnto { hash, target, record, checkout } => {

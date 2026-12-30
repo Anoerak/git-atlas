@@ -382,6 +382,84 @@ msgstr "Først i {tag}"
 msgid "Not in any tag yet"
 msgstr "Ennå ikke i noen tag"
 
+#: crates/atlas-core/src/merge_text.rs
+msgid "Already up to date. Nothing to merge."
+msgstr "Allerede oppdatert. Ingenting å slå sammen."
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{commits} · {files}"
+msgstr "{commits} · {files}"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} commit kommer inn"
+msgstr[1] "{count} commits kommer inn"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file changes"
+msgid_plural "{count} files change"
+msgstr[0] "{count} fil endres"
+msgstr[1] "{count} filer endres"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} file would conflict"
+msgid_plural "{count} files would conflict"
+msgstr[0] "{count} fil ville gitt konflikt"
+msgstr[1] "{count} filer ville gitt konflikt"
+
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Merge"
+msgstr "Sammenslåing"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Merge, then resolve {count} conflict"
+msgid_plural "Merge, then resolve {count} conflicts"
+msgstr[0] "Slå sammen, og løs deretter {count} konflikt"
+msgstr[1] "Slå sammen, og løs deretter {count} konflikter"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "Your {count} uncommitted change does not overlap with this merge"
+msgid_plural "Your {count} uncommitted changes do not overlap with this merge"
+msgstr[0] "{count} ikke-committet endring overlapper ikke med denne sammenslåingen"
+msgstr[1] "{count} ikke-committede endringer overlapper ikke med denne sammenslåingen"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} of your {changes} is in files this merge also changes"
+msgid_plural "{count} of your {changes} are in files this merge also changes"
+msgstr[0] "{changes}: {count} ligger i filer som denne sammenslåingen også endrer"
+msgstr[1] "{changes}: {count} ligger i filer som denne sammenslåingen også endrer"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} uncommitted change"
+msgid_plural "{count} uncommitted changes"
+msgstr[0] "{count} ikke-committet endring"
+msgstr[1] "{count} ikke-committede endringer"
+
+#: crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} staged change blocks a merge commit. Commit, stash or unstage it first."
+msgid_plural "{count} staged changes block a merge commit. Commit, stash or unstage them first."
+msgstr[0] "{count} staget endring blokkerer en sammenslåings-commit. Commit, stash eller fjern den fra stage først."
+msgstr[1] "{count} stagede endringer blokkerer en sammenslåings-commit. Commit, stash eller fjern dem fra stage først."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "The branch can fast-forward, so no merge commit is created."
+msgstr "Branchen kan fast-forwardes, så ingen sammenslåings-commit opprettes."
+
+#: crates/atlas-core/src/merge_text.rs
+msgid "Both branches have new commits, so a merge commit is created anyway."
+msgstr "Begge branchene har nye commits, så en sammenslåings-commit opprettes likevel."
+
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
 msgstr "Branchen går tilbake til slik den var før rebasen startet, og det du har løst til nå, forkastes."
@@ -653,11 +731,6 @@ msgstr "Slett remote-branch"
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Tag push"
 msgstr "Push tag"
-
-#: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Merge"
-msgstr "Sammenslåing"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs

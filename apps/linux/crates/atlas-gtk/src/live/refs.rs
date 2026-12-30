@@ -120,7 +120,7 @@ async fn ask(live: &Rc<Live>, pick: Pick) -> Option<RefAction> {
             );
             confirm(&live.ui, &tr_f!("Merge {name} into {into}?", name = name, into = into), &body, &tr("Merge"), false)
                 .await
-                .then_some(RefAction::Merge { target })
+                .then_some(RefAction::Merge { target, mode: atlas_core::ref_actions::MergeMode::default() })
         }
         Pick::CherryPick { hash, subject, is_merge } => {
             let mut body =
