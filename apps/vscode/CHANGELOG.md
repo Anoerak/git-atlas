@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Discard deletes a file added with `git add -N`.** It was left empty and stayed under Changes. A file renamed that way now gets its old name back instead of being emptied, and the question says that new files are deleted.
+- **A file name with `*`, `?` or `[` in it means that one file.** Discard, Stage and Unstage read such a name as a pattern, so discarding an untracked file named `*.rs` also deleted `b.rs`.
+
 ## 1.0.2 (2026-12-30)
 
 - **The display name is now "Git Atlas for VS Code".** The extension stores want a name that no other extension has, so the name shown in the Extensions view and on the extension's page changes from Git Atlas. The extension id `anoerak.git-atlas-vscode`, the commands, the settings and the view keep their names, and an editor installs this version as an update of 1.0.1.

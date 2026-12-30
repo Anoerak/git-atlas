@@ -1,5 +1,6 @@
 import { shortHash } from '../../core/model/commit.ts'
 import type { FileChange } from '../../core/model/status.ts'
+import { discardTarget } from '../../core/protocol/discard-target.ts'
 import { handleDirClick } from '../app/dirs.ts'
 import { modifierLabel, hasModifier } from '../app/platform.ts'
 import { perform } from '../app/perform.ts'
@@ -67,7 +68,6 @@ function buildGroups(): Node[] {
   const nodes: Node[] = []
   const banner = rebaseBanner(status)
   if (banner) nodes.push(banner)
-  const paired = (files: FileChange[], untracked: boolean) => files.map((file) => ({ path: file.path, untracked }))
   // One set of List, Tree and fold buttons for all the groups, in the header of the first one.
   let view = viewTools([
     { scope: 'conflicted', files: status.conflicted },
@@ -84,7 +84,7 @@ function buildGroups(): Node[] {
   if (status.staged.length > 0) nodes.push(...renderGroup('staged', 'Staged changes', status.staged, headerTools([iconButton('x', 'Unstage all', () => void perform({ kind: 'unstageAll' }))])))
   if (status.changed.length > 0) {
     const tools = [
-      iconButton('undo', 'Discard all', () => void perform({ kind: 'discard', files: paired(status.changed, false) })),
+      iconButton('undo', 'Discard all', () => void perform({ kind: 'discard', files: status.changed.map((file) => discardTarget(file, false)) })),
       iconButton('plus', 'Stage all', () => void perform({ kind: 'stage', paths: paths(status.changed) })),
     ]
     nodes.push(...renderGroup('changed', 'Changes', status.changed, headerTools(tools)))

@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict'
-import { chmodSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import type { DiscardTarget } from '../../src/core/protocol/actions.ts'
+import { discardTarget } from '../../src/core/protocol/discard-target.ts'
+import { readParsedStatus } from '../../src/host/git/read-status.ts'
 import { act, createFixture, ok, stoppedOnConflicts } from './harness.ts'
 import type { Fixture } from './harness.ts'
 import { outputLog, recorded } from './vscode-stub.ts'
 
 const staged = (fx: Fixture) => fx.git('diff', '--cached', '--name-only').split('\n').filter(Boolean).sort()
+const target = (path: string, untracked = false): DiscardTarget => ({ path, untracked, added: false, oldPath: null })
+const porcelain = (fx: Fixture) => fx.git('status', '--porcelain', '--untracked-files=all')
+const read = (fx: Fixture, path: string) => readFileSync(join(fx.dir, path), 'utf8')
+const exists = (fx: Fixture, path: string) => existsSync(join(fx.dir, path))
+
+// The targets as the Changes list makes them, from git's own status.
+const changes = async (fx: Fixture) => (await readParsedStatus(fx.repo.git)).changed.map((file) => discardTarget(file, false))
 
 test('stage, unstage and first commit work before any commit exists, with awkward file names', async () => {
   const fx = createFixture(false)
@@ -49,12 +59,7 @@ test('discard: tracked, deleted and untracked files, only after a confirmation',
   rmSync(join(fx.dir, 'gone.txt'))
   fx.write('u.txt', 'new\n')
   fx.write('dir/inner file.txt', 'n\n')
-  const files = [
-    { path: 't.txt', untracked: false },
-    { path: 'gone.txt', untracked: false },
-    { path: 'u.txt', untracked: true },
-    { path: 'dir/inner file.txt', untracked: true },
-  ]
+  const files = [target('t.txt'), target('gone.txt'), target('u.txt', true), target('dir/inner file.txt', true)]
   ok(await act(fx, { kind: 'discard', files }, { confirm: [false] }))
   assert.equal(fx.git('status', '--porcelain').trim().split('\n').length, 4)
   ok(await act(fx, { kind: 'discard', files }, { confirm: [true] }))
@@ -66,8 +71,87 @@ test('discard: a file staged and edited again goes back to its staged content', 
   fx.write('v.txt', 'v1\n')
   fx.git('add', '--', 'v.txt')
   fx.write('v.txt', 'v2\n')
-  ok(await act(fx, { kind: 'discard', files: [{ path: 'v.txt', untracked: false }] }, { confirm: [true] }))
+  ok(await act(fx, { kind: 'discard', files: [target('v.txt')] }, { confirm: [true] }))
   assert.deepEqual([fx.git('show', ':v.txt'), staged(fx)], ['v1\n', ['v.txt']])
+})
+
+test('discard: a file added with intent-to-add is deleted, not left empty, and the question says so', async () => {
+  const fx = createFixture()
+  fx.write('new/deep/n.txt', 'new\n')
+  fx.git('add', '-N', '--', 'new/deep/n.txt')
+  fx.write('README.md', 'edited\n')
+  const files = (await changes(fx)).filter((file) => file.path !== 'README.md')
+  ok(await act(fx, { kind: 'discard', files }, { confirm: [false] }))
+  assert.equal(recorded.warnings.at(-1)?.detail, 'New files are deleted. This cannot be undone.')
+  assert.equal(read(fx, 'new/deep/n.txt'), 'new\n')
+  ok(await act(fx, { kind: 'discard', files }, { confirm: [true] }))
+  assert.equal(exists(fx, 'new/deep/n.txt'), false)
+  assert.equal(porcelain(fx), ' M README.md\n')
+})
+
+test('discard: a file renamed with intent-to-add gets its old name back', async () => {
+  const fx = createFixture()
+  renameSync(join(fx.dir, 'README.md'), join(fx.dir, 'NOTES.md'))
+  fx.git('add', '-N', '--', 'NOTES.md')
+  const files = await changes(fx)
+  assert.deepEqual(files.map((file) => [file.path, file.oldPath]), [['NOTES.md', 'README.md']])
+  ok(await act(fx, { kind: 'discard', files }, { confirm: [true] }))
+  assert.deepEqual([exists(fx, 'NOTES.md'), read(fx, 'README.md'), porcelain(fx)], [false, '# Harbor\n', ''])
+})
+
+test('discard: a copy made with intent-to-add is deleted and its source keeps its changes', async () => {
+  const fx = createFixture()
+  fx.commit('a.txt', 'one\ntwo\nthree\n', 'Add a')
+  fx.git('config', 'status.renames', 'copies')
+  fx.write('c.txt', 'one\ntwo\nthree\n')
+  fx.write('a.txt', 'one\ntwo\nthree\nfour\n')
+  fx.git('add', '-N', '--', 'c.txt')
+  const files = (await changes(fx)).filter((file) => file.path === 'c.txt')
+  assert.deepEqual(files.map((file) => [file.added, file.oldPath]), [[true, null]])
+  ok(await act(fx, { kind: 'discard', files }, { confirm: [true] }))
+  assert.deepEqual([exists(fx, 'c.txt'), porcelain(fx)], [false, ' M a.txt\n'])
+})
+
+test('discard: an edit after a staged rename leaves the rename alone', async () => {
+  const fx = createFixture()
+  fx.git('mv', 'README.md', 'NOTES.md')
+  fx.write('NOTES.md', '# Harbor\nand more\n')
+  ok(await act(fx, { kind: 'discard', files: await changes(fx) }, { confirm: [true] }))
+  assert.deepEqual([read(fx, 'NOTES.md'), exists(fx, 'README.md'), porcelain(fx)], ['# Harbor\n', false, 'R  README.md -> NOTES.md\n'])
+})
+
+// Windows does not allow `*` in a file name.
+const NO_STAR = process.platform === 'win32'
+
+test('a name with a `*` in it is that one file, not a pattern', { skip: NO_STAR }, async () => {
+  const fx = createFixture()
+  fx.commit('b.rs', 'b\n', 'Add b')
+  fx.write('*.rs', 'star\n')
+  fx.write('c.rs', 'c\n')
+  fx.write('b.rs', 'edited\n')
+  ok(await act(fx, { kind: 'stage', paths: ['*.rs'] }))
+  assert.deepEqual(staged(fx), ['*.rs'])
+  ok(await act(fx, { kind: 'stage', paths: ['b.rs', 'c.rs'] }))
+  ok(await act(fx, { kind: 'unstage', paths: ['*.rs'] }))
+  assert.deepEqual(staged(fx), ['b.rs', 'c.rs'])
+  ok(await act(fx, { kind: 'unstageAll' }))
+
+  ok(await act(fx, { kind: 'discard', files: [target('*.rs', true)] }, { confirm: [true] }))
+  assert.deepEqual([exists(fx, '*.rs'), exists(fx, 'c.rs'), read(fx, 'b.rs')], [false, true, 'edited\n'])
+
+  fx.write('*.rs', 'star\n')
+  fx.git('--literal-pathspecs', 'add', '-N', '--', '*.rs')
+  ok(await act(fx, { kind: 'discard', files: (await changes(fx)).filter((file) => file.path === '*.rs') }, { confirm: [true] }))
+  assert.deepEqual([exists(fx, '*.rs'), read(fx, 'b.rs')], [false, 'edited\n'])
+
+  fx.commit('[x].rs', 'x\n', 'Add a name in brackets')
+  fx.write('x.rs', 'x\n')
+  fx.git('add', '--', 'x.rs')
+  fx.git('commit', '-q', '-m', 'Add x')
+  fx.write('[x].rs', 'edited\n')
+  fx.write('x.rs', 'edited\n')
+  ok(await act(fx, { kind: 'discard', files: [target('[x].rs')] }, { confirm: [true] }))
+  assert.deepEqual([read(fx, '[x].rs'), read(fx, 'x.rs')], ['x\n', 'edited\n'])
 })
 
 test('stash: save with untracked files, apply keeps it, pop removes it, drop and cancel are safe', async () => {
