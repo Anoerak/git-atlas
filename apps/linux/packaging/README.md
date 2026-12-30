@@ -37,7 +37,18 @@ bash packaging/fedora/build-rpm.sh          # the Fedora release of this machine
 It needs podman and the network (the image, the build packages and the crates). The RPM lands in `packaging/fedora/out`. It is built
 for the architecture of the machine it runs on, so build it on the machine that will run it.
 
-Install it on Fedora:
+The shortest way, on Fedora and Bazzite, from a normal terminal or from a distrobox (which has no podman: the host's is used through
+`distrobox-host-exec`, nothing to set up):
+
+```bash
+make linux-rpm-install
+```
+
+It builds the RPM, installs it (`rpm-ostree` on Bazzite, `dnf` on Fedora Workstation; `sudo` asks for the password) and removes the user
+install of `make linux-install`, which would otherwise hide the package's binary. Your settings are kept. On Bazzite, reboot afterwards.
+`make linux-uninstall-user` removes the user install alone.
+
+By hand, on Fedora:
 
 ```bash
 sudo dnf install packaging/fedora/out/git-atlas-*.x86_64.rpm
