@@ -24,4 +24,5 @@ template, work, feed = sys.argv[1:]
 text = open(template).read().replace("__PKG__", work + "/pkg").replace("__FEED__", open(feed).read().strip())
 open(work + "/harness.qml", "w").write(text)
 PY
-QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= timeout 60 qml6 -I "$here/plasma_stubs" "$work/harness.qml" 2>&1
+# console.log is debug level in Qt 6, and some builds (Fedora) hide it: the harness prints its results with it.
+QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES="qml.debug=true" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= timeout 60 qml6 -I "$here/plasma_stubs" "$work/harness.qml" 2>&1
