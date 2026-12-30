@@ -436,9 +436,3 @@ msgstr ""
 
 msgid "No pull requests need you"
 msgstr ""
-
-msgid "Next repository"
-msgstr ""
-
-msgid "Amend: on"
-msgstr ""

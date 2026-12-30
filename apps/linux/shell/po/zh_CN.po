@@ -449,9 +449,3 @@ msgstr "等待我审查"
 
 msgid "No pull requests need you"
 msgstr "没有需要你处理的拉取请求"
-
-msgid "Next repository"
-msgstr "下一个仓库"
-
-msgid "Amend: on"
-msgstr "修订：开"

@@ -463,9 +463,3 @@ msgstr "Ждут моего ревью"
 
 msgid "No pull requests need you"
 msgstr "Ни одному pull request не нужны вы"
-
-msgid "Next repository"
-msgstr "Следующий репозиторий"
-
-msgid "Amend: on"
-msgstr "Amend: вкл."

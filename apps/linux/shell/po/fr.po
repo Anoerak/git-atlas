@@ -456,9 +456,3 @@ msgstr "En attente de ma relecture"
 
 msgid "No pull requests need you"
 msgstr "Aucune pull request ne vous attend"
-
-msgid "Next repository"
-msgstr "Dépôt suivant"
-
-msgid "Amend: on"
-msgstr "Amender : activé"

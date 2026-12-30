@@ -456,9 +456,3 @@ msgstr "Odottaa omaa reviewtani"
 
 msgid "No pull requests need you"
 msgstr "Mikään pull request ei tarvitse sinua"
-
-msgid "Next repository"
-msgstr "Seuraava repository"
-
-msgid "Amend: on"
-msgstr "Amend: päällä"

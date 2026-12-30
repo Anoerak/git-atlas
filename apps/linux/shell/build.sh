@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes a folder of a widget that is ready to install, with the logic of the widget (anoerak.git-atlas/Model.js, the one the Omarchy
 # card runs) put where that shell looks for it. Usage: build.sh plasma|gnome OUTPUT_FOLDER
-#   plasma  the plasmoid, with Model.js as it is, in contents/code, and its catalogs in contents/locale
+#   plasma  the plasmoid, with Model.js as it is, in contents/code, the icons of the Omarchy widget in contents/ui, and its catalogs in contents/locale
 #   gnome   the extension, with Model.js made a module: its first line dropped and its names exported, and its catalogs in locale
 # The catalogs are made from po/*.po with msgfmt; the Omarchy plugin reads its own JSON catalogs, which tools/shell_i18n.py json writes.
 set -eu
@@ -25,6 +25,8 @@ case $target in
   plasma)
     cp -r "$here/plasma/dev.gitatlas.widget" "$out"
     cp "$model" "$out/contents/code/Model.js"
+    # The icons of the Omarchy widget, so that the panel draws the same ones.
+    cp "$here/anoerak.git-atlas/Icon.qml" "$here/anoerak.git-atlas/Icons.js" "$out/contents/ui/"
     catalogs "$out/contents/locale" plasma_applet_dev.gitatlas.widget
     ;;
   gnome)

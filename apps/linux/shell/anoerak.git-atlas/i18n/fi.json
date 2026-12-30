@@ -162,7 +162,5 @@
   "Quit Git Atlas": "Poistu Git Atlaksesta",
   "My pull requests": "Omat pull requestini",
   "Waiting for my review": "Odottaa omaa reviewtani",
-  "No pull requests need you": "Mikään pull request ei tarvitse sinua",
-  "Next repository": "Seuraava repository",
-  "Amend: on": "Amend: päällä"
+  "No pull requests need you": "Mikään pull request ei tarvitse sinua"
 }

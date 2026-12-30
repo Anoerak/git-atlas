@@ -155,7 +155,5 @@
   "Quit Git Atlas": "Git Atlas 종료",
   "My pull requests": "내 풀 리퀘스트",
   "Waiting for my review": "내 리뷰 대기 중",
-  "No pull requests need you": "확인할 풀 리퀘스트가 없습니다",
-  "Next repository": "다음 저장소",
-  "Amend: on": "수정: 켜짐"
+  "No pull requests need you": "확인할 풀 리퀘스트가 없습니다"
 }

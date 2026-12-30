@@ -456,9 +456,3 @@ msgstr "Venter på mit review"
 
 msgid "No pull requests need you"
 msgstr "Ingen pull requests har brug for dig"
-
-msgid "Next repository"
-msgstr "Næste repository"
-
-msgid "Amend: on"
-msgstr "Amend: til"

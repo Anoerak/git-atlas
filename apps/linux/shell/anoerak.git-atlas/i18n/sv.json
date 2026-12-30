@@ -162,7 +162,5 @@
   "Quit Git Atlas": "Avsluta Git Atlas",
   "My pull requests": "Mina pull requests",
   "Waiting for my review": "Väntar på min granskning",
-  "No pull requests need you": "Inga pull requests behöver dig",
-  "Next repository": "Nästa repository",
-  "Amend: on": "Amend: på"
+  "No pull requests need you": "Inga pull requests behöver dig"
 }
