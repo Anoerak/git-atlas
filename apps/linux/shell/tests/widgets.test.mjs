@@ -106,6 +106,20 @@ test("the extension, run over stand-ins for GNOME Shell, shows the activity in t
     assert.deepEqual(got[`${tab} open`], { argv: [plain(open.argv)], closed: 1, shownAgain: true }, `${tab}: a second right click shows the menu again, opening the app closes the bar's menu`)
   }
   assert.deepEqual(got.left, [plain(Model.noticeArgs("pull", feed.pulls[0].url))], "a left click still opens the pull request")
+  // The card above the tabs, as the other two cards have it.
+  const operation = Model.operationView(feed, repo)
+  const lead = Model.leadView(feed.activities.filter((item) => item.kind !== "operation"))
+  assert.ok(got.words.includes(operation.title), "the block of the stopped operation")
+  assert.ok(got.words.includes(operation.detail), "what is needed to go on")
+  assert.ok(got.words.includes(lead.title) && got.words.includes(lead.lines[0]), "the details of the lead activity: what it is, and the pull request it is about")
+  assert.equal(got.words.filter((text) => text === "Rebase stopped").length, 0, "the operation has its block, not a pill as well")
+  assert.deepEqual(got.continue, { reactive: operation.canContinue, focus: operation.canContinue }, "Continue waits for the conflicts to be solved")
+  assert.deepEqual(got.abort, { argv: [plain(Model.abortArgs(repo.path))], closed: 1 }, "Abort asks the app, which asks the user, and closes the menu")
+  assert.deepEqual(got.options, ["Settings", "Open Repository\u2026", "Open Git Atlas", "Quit Git Atlas"])
+  assert.deepEqual(got.quit, [plain(Model.plainArgs("quit"))])
+  assert.equal(got.amend.before, "Commit message")
+  assert.equal(got.amend.after, "Keep the message, or write a new one")
+  assert.ok(got.amend.commit, "the button says Amend while amending")
   assert.equal(got.notices, 0)
 })
 

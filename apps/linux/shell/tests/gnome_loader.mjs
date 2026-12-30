@@ -23,7 +23,9 @@ const sources = {
     class Actor {
       constructor(props = {}) {
         Object.assign(this, {children: [], handlers: {}, visible: true, style: '', parent: null}, props);
-        this.clutter_text = {ellipsize: 0, connect() {}};
+        this.clutter_text = {ellipsize: 0, line_wrap: false, connect() {}};
+        // A button made with a child holds it, as the real one does.
+        if (props.child) this.add_child(props.child);
       }
       connect(name, fn) { (this.handlers[name] ??= []).push(fn); }
       emit(name, ...args) { for (const fn of this.handlers[name] ?? []) fn(this, ...args); }
@@ -35,7 +37,7 @@ const sources = {
       get_text() { return this.text ?? ''; }
     }
     export default {
-      Widget: Actor, BoxLayout: Actor, Label: Actor, Icon: Actor, Entry: Actor, ScrollView: Actor, Button: Actor,
+      Widget: Actor, BoxLayout: Actor, Label: Actor, Icon: Actor, Entry: Actor, ScrollView: Actor, Button: Actor, DrawingArea: Actor,
       ButtonMask: {ONE: 1, TWO: 2, THREE: 4},
     }`,
   'resource:///org/gnome/shell/extensions/extension.js': `export class Extension { uuid = 'git-atlas@gitatlas.dev' }
