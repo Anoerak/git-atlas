@@ -3,7 +3,8 @@
 include kit/make/kit.mk
 
 .PHONY: test build vscode-deps vscode-build vscode-test vscode-package vscode-install \
-        macos-project macos-build macos-test macos-install linux-build linux-test linux-install github-labels linux-pkg linux-rpm linux-packages
+        macos-project macos-build macos-test macos-install linux-build linux-test linux-install github-labels linux-pkg linux-rpm linux-packages \
+        coverage coverage-render coverage-check coverage-test vscode-coverage macos-coverage linux-coverage
 
 # TEAM=<team id> for the macOS targets (the project never stores one). DEVELOPMENT_TEAM in the environment works too.
 TEAM ?= $(DEVELOPMENT_TEAM)
@@ -21,7 +22,8 @@ test: ## Run every test suite this machine can run
 	@$(FX) step --cd apps/vscode "VS Code tests" -- npm test
 	@if [ "$$(uname -s)" = Darwin ]; then $(FX) step --cd apps/macos/GitAtlasKit "macOS Kit tests" -- swift test; \
 	 else $(FX) skip "macOS Kit tests" "needs macOS"; fi
-	@$(FX) step --cd apps/linux "Linux core tests" -- cargo test -p atlas-core
+	@$(MAKE) --no-print-directory linux-test
+	@$(MAKE) --no-print-directory coverage-test
 	@$(FX) done "All test suites passed"
 
 build: ## Build every app this machine can: the VS Code .vsix, plus the macOS app or the Linux binary
@@ -30,6 +32,36 @@ build: ## Build every app this machine can: the VS Code .vsix, plus the macOS ap
 	@if [ "$$(uname -s)" = Darwin ]; then $(MAKE) --no-print-directory macos-build; \
 	 else $(MAKE) --no-print-directory linux-build; fi
 	@$(FX) done "Build finished"
+
+##@ Coverage
+
+coverage: ## Measure the coverage of every app this machine can, and refresh the table in README.md
+	@$(FX) banner
+	@$(MAKE) --no-print-directory vscode-coverage
+	@if [ "$$(uname -s)" = Darwin ]; then $(MAKE) --no-print-directory macos-coverage; \
+	 else $(FX) skip "macOS coverage" "needs macOS, the row keeps its last value"; fi
+	@if bash tools/coverage/linux.sh --available >/dev/null 2>&1; then $(MAKE) --no-print-directory linux-coverage; \
+	 else $(FX) skip "Linux coverage" "needs llvm-cov and llvm-profdata, the row keeps its last value"; fi
+	@$(FX) done "Coverage recorded in docs/coverage.json and README.md"
+
+vscode-coverage: ## Test the VS Code extension and record its coverage (the files its tests load)
+	@$(FX) step "VS Code coverage" -- bash tools/coverage/vscode.sh
+
+macos-coverage: ## Test the macOS Kit and record its coverage
+	$(MACOS_ONLY)
+	@$(FX) step "macOS coverage" -- bash tools/coverage/macos.sh
+
+linux-coverage: ## Test the Linux crates and record their coverage (needs llvm-cov and llvm-profdata)
+	@$(FX) step "Linux coverage" -- bash tools/coverage/linux.sh
+
+coverage-render: ## Rewrite the coverage table in README.md from docs/coverage.json
+	@python3 -I tools/coverage/coverage.py render
+
+coverage-check: ## Fail when the coverage table in README.md is not what docs/coverage.json says
+	@python3 -I tools/coverage/coverage.py check
+
+coverage-test: ## Test the tool that keeps the coverage table
+	@$(FX) step "Coverage tool tests" -- python3 -I tools/coverage/test_coverage.py
 
 ##@ VS Code extension
 
@@ -75,8 +107,10 @@ macos-install: macos-project ## Build Release, zip it to apps/macos/dist and ins
 linux-build: ## Build the release binary (needs Rust, GTK4 and libadwaita)
 	@$(FX) step --cd apps/linux "Linux release build" -- cargo build --release -p atlas-gtk
 
-linux-test: ## Test the Linux core
-	@$(FX) step --cd apps/linux "Linux core tests" -- cargo test -p atlas-core
+linux-test: ## Test the Linux crates (the core alone where GTK4, libadwaita, libsoup and libsecret are not installed)
+	@if pkg-config --exists gtk4 libadwaita-1 libsoup-3.0 libsecret-1 2>/dev/null; then \
+	  $(FX) step --cd apps/linux "Linux tests" -- env GIT_ATLAS_OPEN_LOG="$$(mktemp)" bash tools/test-all.sh; \
+	 else $(FX) step --cd apps/linux "Linux core tests" -- cargo test -p atlas-core; fi
 
 linux-install: ## Build and install for this user, with a launcher entry and icon (no root)
 	@$(FX) step --cd apps/linux "Linux build and install" -- tools/install-user.sh

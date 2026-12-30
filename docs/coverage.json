@@ -1,0 +1,33 @@
+{
+  "platforms": {
+    "vscode": {
+      "lines": 99.1,
+      "functions": 97.5,
+      "branches": 90.8,
+      "files": 132,
+      "files_total": 396,
+      "parts": {
+        "core": 99.0,
+        "host": 100.0
+      },
+      "tool": "Node v26.15.1",
+      "commit": "ef6416c",
+      "date": "2026-12-30"
+    },
+    "linux": {
+      "lines": 51.5,
+      "functions": 54.7,
+      "branches": null,
+      "files": 353,
+      "files_total": null,
+      "parts": {
+        "atlas-core": 95.4,
+        "atlas-github": 97.0,
+        "atlas-gtk": 26.8
+      },
+      "tool": "rustc 1.100.1, LLVM 23.1.5",
+      "commit": "ef6416c",
+      "date": "2026-12-30"
+    }
+  }
+}

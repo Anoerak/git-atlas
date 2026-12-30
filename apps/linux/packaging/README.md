@@ -17,7 +17,7 @@ cd apps/linux/packaging/arch
 makepkg -si
 ```
 
-It builds the checkout it sits in, not a download: the repository is private and no release archive exists. Needs `cargo`, `gettext` and `python`;
+It builds the checkout it sits in, not a download: no release archive of the source exists. Needs `cargo`, `gettext` and `python`;
 `makepkg -s` installs them. For another architecture nothing changes: `arch` lists `x86_64` and `aarch64`.
 
 From the repository root, `make linux-pkg` builds the package into `packaging/arch/out` without installing it (makepkg on Arch, a
@@ -64,7 +64,7 @@ part of "CI OK". Bazzite runs Fedora 45, which is why the RPM is built for it.
 
 After a merge, the Linux leg of the Release workflow builds the same two packages when the push touched `apps/linux`, and replaces the
 `linux-edge` pre-release with them. When the push also raised the version or changed `apps/linux/release-channel`, the same files are
-attached to the release that it publishes. The repository is private, so a download needs the login: `gh release download linux-edge`.
+attached to the release that it publishes. They are downloaded from the releases page, or with `gh release download linux-edge`.
 
 **The build number.** A package built with `BUILD_NUMBER=auto` carries the number of commits behind HEAD in its release:
 `git-atlas-0.1.0-1.102.fc45` for the RPM, `git-atlas-0.1.0-1.102` for Arch. The number only grows along main and a commit always gives
