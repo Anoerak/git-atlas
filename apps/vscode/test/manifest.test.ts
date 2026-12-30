@@ -59,5 +59,5 @@ test('the package script does not allow a missing repository or leave relative l
 
 test('the manifest keeps its package name and the name people see', () => {
   assert.equal(manifest.name, 'git-atlas-vscode')
-  assert.equal(manifest.displayName, 'Git Atlas')
+  assert.equal(manifest.displayName, 'Git Atlas for VS Code')
 })
