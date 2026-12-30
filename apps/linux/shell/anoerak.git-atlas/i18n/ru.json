@@ -176,7 +176,5 @@
   "Quit Git Atlas": "Выйти из Git Atlas",
   "My pull requests": "Мои pull request",
   "Waiting for my review": "Ждут моего ревью",
-  "No pull requests need you": "Ни одному pull request не нужны вы",
-  "Next repository": "Следующий репозиторий",
-  "Amend: on": "Amend: вкл."
+  "No pull requests need you": "Ни одному pull request не нужны вы"
 }

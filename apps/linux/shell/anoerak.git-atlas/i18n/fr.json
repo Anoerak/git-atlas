@@ -169,7 +169,5 @@
   "Quit Git Atlas": "Quitter Git Atlas",
   "My pull requests": "Mes pull requests",
   "Waiting for my review": "En attente de ma relecture",
-  "No pull requests need you": "Aucune pull request ne vous attend",
-  "Next repository": "Dépôt suivant",
-  "Amend: on": "Amender : activé"
+  "No pull requests need you": "Aucune pull request ne vous attend"
 }

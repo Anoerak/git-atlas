@@ -456,9 +456,3 @@ msgstr "Warten auf mein Review"
 
 msgid "No pull requests need you"
 msgstr "Kein Pull Request braucht Sie"
-
-msgid "Next repository"
-msgstr "Nächstes Repository"
-
-msgid "Amend: on"
-msgstr "Amend: an"

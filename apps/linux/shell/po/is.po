@@ -456,9 +456,3 @@ msgstr "Bíða eftir mínu review"
 
 msgid "No pull requests need you"
 msgstr "Ekkert pull request þarfnast þín"
-
-msgid "Next repository"
-msgstr "Næsta hirsla"
-
-msgid "Amend: on"
-msgstr "Amend: á"
