@@ -3,7 +3,8 @@ name: Release
 # Every push to main updates a draft with release notes for each app. When the push also changed an app's version or
 # its apps/<app>/release-channel (stable, rc or beta), the release is published, which creates the tag. A push that
 # touches an app also replaces its rolling "<app>-edge" pre-release. A release can also be cut by hand. The extension's .vsix and
-# the Linux app's RPM (Fedora 45) and Arch package are built for the edge release and for a published one, and attached to it.
+# the Linux app's RPM (Fedora 45) and Arch package are built for the edge release and for a published one, and attached to it. The
+# RPM is built for aarch64 too, by a job of its own that adds it to the same releases.
 on:
   push:
     branches: [main]
@@ -32,6 +33,11 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
+    # What the aarch64 job below needs to know, from the last step of the Linux leg. That leg runs last (max-parallel is 1, and linux is
+    # the last app), so its values are the ones the job keeps; the other legs leave both empty.
+    outputs:
+      linux_tag: ${{ steps.linux.outputs.tag }}
+      linux_edge: ${{ steps.linux.outputs.edge }}
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -135,3 +141,49 @@ jobs:
           if gh release view "$APP-edge" > /dev/null 2>&1; then gh release delete "$APP-edge" --cleanup-tag --yes; fi
           gh release create "$APP-edge" "${files[@]}" --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "$APP edge" --notes "Latest main, untested. Built from $GITHUB_SHA."
+
+      # Tells the aarch64 job which releases to add its RPM to. It is the last step, so it runs only when everything before it worked.
+      - name: Note what the Linux leg released
+        id: linux
+        if: matrix.app == 'linux'
+        env:
+          PUBLISH: ${{ steps.version.outputs.publish }}
+          TAG: ${{ steps.version.outputs.tag }}
+          EDGE: ${{ steps.edge.outputs.changed }}
+        run: |
+          if [[ $PUBLISH == true ]]; then echo "tag=$TAG" >> "$GITHUB_OUTPUT"; fi
+          echo "edge=${EDGE:-false}" >> "$GITHUB_OUTPUT"
+
+  # The RPM again, for aarch64: the container route builds for the architecture of the runner. There is no Arch package here, since the
+  # official Arch image exists for x86_64 only; the AUR recipe builds on an aarch64 Arch. It adds its file to the releases the Linux leg
+  # just made, so it waits for that leg, and does nothing when the leg released nothing.
+  linux-arm:
+    name: Linux RPM (aarch64)
+    needs: release
+    if: ${{ !cancelled() && (needs.release.outputs.linux_tag != '' || needs.release.outputs.linux_edge == 'true') }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build the RPM for Fedora 45
+        working-directory: apps/linux
+        env:
+          # The commit count, as in the Linux leg, so that both architectures carry the same number.
+          BUILD_NUMBER: auto
+        run: bash packaging/fedora/build-rpm.sh 45
+      - name: Attach the RPM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.linux_tag }}
+          EDGE: ${{ needs.release.outputs.linux_edge }}
+        run: |
+          set -euo pipefail
+          list=$(bash apps/linux/packaging/list-packages.sh rpm)
+          mapfile -t files <<< "$list"
+          if [[ -n $TAG ]]; then gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
+          if [[ $EDGE == true ]]; then gh release upload linux-edge "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi

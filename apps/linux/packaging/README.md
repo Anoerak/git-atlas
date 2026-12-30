@@ -17,12 +17,37 @@ cd apps/linux/packaging/arch
 makepkg -si
 ```
 
-It builds the checkout it sits in, not a download: no release archive of the source exists. Needs `cargo`, `gettext` and `python`;
+It builds the checkout it sits in, not a download; CI and `make linux-pkg` use it. The recipe for the AUR is the other one, below. Needs `cargo`, `gettext` and `python`;
 `makepkg -s` installs them. For another architecture nothing changes: `arch` lists `x86_64` and `aarch64`.
 
 From the repository root, `make linux-pkg` builds the package into `packaging/arch/out` without installing it (makepkg on Arch, a
 container elsewhere), `make linux-rpm` builds the RPM into `packaging/fedora/out` (`FEDORA=43` for another release, 45 by default), and
 `make linux-packages` builds both and lists them. They call the scripts named below, which also work by hand.
+
+## AUR
+
+`aur/PKGBUILD` is the recipe for the AUR. Where `arch/PKGBUILD` builds the checkout it sits in, this one downloads the archive that GitHub
+makes of the release tag (`linux-v<version>`) and builds that. No binary is hosted for it, and it works on x86_64 and aarch64 alike, which
+is the way onto an Arch Linux ARM machine such as an Omarchy Mac. It stands alone because the AUR wants a recipe that does; `aur/check.sh`
+fails when its package lists or its version drift from `arch/PKGBUILD` and `Cargo.toml`, and the job "Workflows and scripts" runs it.
+Stable versions only: a `pkgver` cannot hold the `-rc.1` of a pre-release, and the tag has to exist, so publish after the release. The
+tag `linux-v0.1.0` is from 2026-12-24, before `tools/install-files.sh` and the recipes existed, so this recipe cannot build it; the first
+release it can build is the next one. To publish, with an account on <https://aur.archlinux.org> that has your SSH key (the first clone
+of a new package is empty):
+
+```bash
+git clone ssh://aur@aur.archlinux.org/git-atlas.git aur-git-atlas
+cd aur-git-atlas
+cp <checkout>/apps/linux/packaging/aur/PKGBUILD .
+updpkgsums                       # writes the checksum of the tag's archive in place of SKIP
+makepkg -si                      # try it first
+makepkg --printsrcinfo > .SRCINFO
+git add PKGBUILD .SRCINFO && git commit -m "<version>" && git push
+```
+
+Then, on Omarchy: `omarchy pkg aur add git-atlas`, and `git-atlas-install-widget` for the bar widget. A program built this way has no build
+number, so the update check tells it only of a newer version, never of a newer build of the same one. Nothing has been published to the
+AUR yet.
 
 ## Fedora and Bazzite
 
@@ -77,6 +102,11 @@ After a merge, the Linux leg of the Release workflow builds the same two package
 `linux-edge` pre-release with them. When the push also raised the version or changed `apps/linux/release-channel`, the same files are
 attached to the release that it publishes. They are downloaded from the releases page, or with `gh release download linux-edge`.
 
+A second job of the Release workflow, `linux-arm`, builds the RPM for aarch64 on an `ubuntu-26.04-arm` runner and adds it to the same
+releases once the Linux leg has made them (the leg passes on which ones as job outputs); it does nothing when that leg released nothing.
+It builds no Arch package, since the official Arch image exists for x86_64 only: an aarch64 Arch gets its package from the AUR recipe.
+A pull request builds no aarch64 package, to keep its run short. `list-packages.sh rpm` lists and requires the RPM alone, for that job.
+
 **The build number.** A package built with `BUILD_NUMBER=auto` carries the number of commits behind HEAD in its release:
 `git-atlas-0.1.0-1.102.fc45` for the RPM, `git-atlas-0.1.0-1.102` for Arch. The number only grows along main and a commit always gives
 the same one, so dnf and pacman see each edge package as an upgrade of the one before it, while a rebuild of the same commit is the same
@@ -89,8 +119,8 @@ update check uses it to tell whether a release on GitHub is newer than the progr
 `build-pkg.sh` is the Arch counterpart of `build-rpm.sh`. Where `makepkg` exists, which is Arch, it runs it here; otherwise it uses the
 official Arch image, installs what the PKGBUILD names with `pacman`, and runs `makepkg` as a normal user (`--container` forces that route
 on Arch too). Both scripts use podman, or docker where there is no podman (the runners have docker). The containers build for the
-architecture of the machine, which on a runner is x86_64; an aarch64 runner is one more entry in the
-workflow, once there is one to use. `list-packages.sh` prints what the two left behind and fails when either is missing, so that a
+architecture of the machine, which on `ubuntu-latest` is x86_64; the aarch64 RPM has a job of its own (above).
+`list-packages.sh` prints what the two left behind and fails when either is missing, so that a
 release is never made without them.
 
 The packages are not signed. An edge package carries its build number in the release (see above), so the next one is an upgrade of the
@@ -145,3 +175,18 @@ cause of the longer time than the 5 of the first run was not looked into), `git-
 with pacman's `vercmp` and with `rpm.vercmp` in the container: 1.102 is newer than the plain 1, 1.103 than 1.102, 1.1000 than 1.999,
 and the same number is equal. Values that are not digits or `auto` are refused by both scripts (exit 2), and a shallow clone is refused
 by `build-number.sh`. Not run: the workflows with `BUILD_NUMBER: auto` on GitHub, and an upgrade of a package over an installed one.
+
+On the same machine, 2026-12-30, for the AUR recipe and the aarch64 job: `makepkg` built `aur/PKGBUILD` from a `git archive` of the commit
+(one folder around the tree, as in GitHub's archive of a tag; the recipe drops that folder whatever its name), with cargo offline from
+the local crate cache and nothing installed, and `build-pkg.sh` built the recipe CI uses from the same commit. Both packages pass
+`zstd -t`, hold the same 234 entries, and have the same `.PKGINFO` apart from the build date, size, packager and release; their binaries
+are not byte for byte equal (the CI recipe sets a build number, the AUR recipe none; the cause was not looked into further).
+`aur/check.sh` passes on the tree and fails on three copies broken on purpose (a dependency, the version, the licence), and
+`list-packages.sh` was run in a scratch tree with and without `rpm` (exit 0, 1 and 2 where expected). Read from GitHub on that day: the
+Release workflow has run on x86_64 (the `linux-edge` release holds `git-atlas-0.1.0-1.43-x86_64.pkg.tar.zst` and
+`git-atlas-0.1.0-1.43.fc45.x86_64.rpm`), the archive URL of the tag `linux-v0.1.0` answers 200, the tag lacks the installer (see AUR
+above), and the name `git-atlas` is free on the AUR.
+
+Not run: the job `linux-arm` and the handing of its outputs from the matrix of the Linux leg, on GitHub (actionlint is not installed here;
+the three files parse as YAML), the Fedora 45 build on an arm runner (it ran in podman on this machine on 2026-12-29), `updpkgsums`
+against a tag that can be built, an install of either package, `namcap` (not installed), and anything on the AUR.

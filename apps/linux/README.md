@@ -6,7 +6,7 @@ launcher like any app; Fedora and Bazzite second. [PLAN.md](PLAN.md) has the dec
 [design/research/LINUX.md](design/research/LINUX.md) what Omarchy ships and what is still unverified, and [FEATURES.md](../../FEATURES.md)
 what each app does.
 
-**Status: version 0.1.0.** Run on Omarchy (Arch Linux ARM, aarch64) by its author. CI builds the Arch package and the Fedora 45 RPM; the
+**Status: version 0.1.0.** Run on Omarchy (Arch Linux ARM, aarch64) by its author. CI builds the Arch package and the Fedora 45 RPM (the RPM for aarch64 too, after a merge); the
 Plasma and GNOME widgets have only run against stand-ins. For each part, [PLAN.md](PLAN.md) lists what is not verified and what was only read or
 compiled.
 
@@ -141,7 +141,7 @@ Parts of this were read from the code and run against local repositories or a st
   in `~/.local/share/locale`.
 - `po/` and `tools/i18n.sh`: the texts of the window and their translations. See "Translations" below.
 - `shell/po/`, `shell/anoerak.git-atlas/i18n/` and `tools/shell_i18n.py`: the same for the three widgets.
-- `packaging/` and `tools/install-files.sh`: the recipes for an Arch package and an RPM (Fedora, Bazzite), and `packaging/build-number.sh`, which gives the build
+- `packaging/` and `tools/install-files.sh`: the recipes for an Arch package (one that CI builds, one for the AUR) and an RPM (Fedora, Bazzite), and `packaging/build-number.sh`, which gives the build
   number of an edge package. See "Packaging" below.
 - `rustfmt.toml`: the code style (width 120). The commit that reformatted everything is in `.git-blame-ignore-revs` at the root of the
   repository, so `git blame` skips it (GitHub does that by itself; locally: `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
@@ -363,12 +363,11 @@ Omarchy card was drawn offscreen in French, Russian and Finnish and switched fro
 
 `packaging/arch/PKGBUILD` builds the checkout it sits in (`makepkg -si`); `packaging/fedora/git-atlas.spec` with
 `packaging/fedora/build-rpm.sh` builds an RPM in a Fedora container, which is how it gets to Bazzite (`rpm-ostree install`). Both stage
-the same files through `tools/install-files.sh`. There is no Flatpak, on purpose: the program starts the user's own `git`, SSH agent
+the same files through `tools/install-files.sh`. `packaging/aur/PKGBUILD` builds the release tag from source for the AUR (not published yet; `packaging/aur/check.sh` keeps it in step with the first one). There is no Flatpak, on purpose: the program starts the user's own `git`, SSH agent
 and assistant tools, and the widgets live outside a sandbox. `packaging/README.md` has the commands, what a package holds, and what was
 and was not run: the Arch package was built here, and the RPM was built and installed in clean Fedora 43 and 45 containers here (aarch64);
-neither was installed on a real machine, and the RPM has not been built for x86_64. From the root, `make linux-packages` builds the Arch package and the Fedora 45 RPM. CI builds both for x86_64: on a pull request that
-touches the packaging, and after a merge, when it replaces the `linux-edge` release with them (`packaging/README.md`, written and not
-yet run on GitHub).
+neither was installed on a real machine. The Release workflow has built both for x86_64 on GitHub (the `linux-edge` release holds them); the RPM for aarch64 comes from a job there that has not run yet. From the root, `make linux-packages` builds the Arch package and the Fedora 45 RPM. CI builds both for x86_64: on a pull request that
+touches the packaging, and after a merge, when it replaces the `linux-edge` release with them (`packaging/README.md`).
 
 ## Updating
 

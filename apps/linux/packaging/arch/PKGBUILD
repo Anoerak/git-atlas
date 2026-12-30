@@ -1,5 +1,5 @@
-# Builds Git Atlas from the checkout this file sits in (apps/linux/packaging/arch), not from a download: the repository is private and
-# there is no release archive yet. Run makepkg in this folder; makepkg -si installs the result.
+# Builds Git Atlas from the checkout this file sits in (apps/linux/packaging/arch), not from a download: CI and make linux-pkg use it.
+# ../aur/PKGBUILD builds the release tag instead, for the AUR. Run makepkg in this folder; makepkg -si installs the result.
 pkgname=git-atlas
 pkgver=0.1.0
 # BUILD_NUMBER, set by build-pkg.sh, makes 1.<number>: a later build is newer than an earlier one.

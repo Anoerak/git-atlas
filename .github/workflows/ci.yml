@@ -199,6 +199,8 @@ jobs:
         uses: docker://rhysd/actionlint:1.7.12
       - name: Check the shell scripts parse
         run: git ls-files '*.sh' | xargs -r -n1 bash -n
+      - name: Check the AUR recipe matches the one the packages are built from
+        run: bash apps/linux/packaging/aur/check.sh
       - name: Check every label that is applied is declared
         run: bash .github/scripts/check-labels.sh
       - name: Test the coverage tool, and check that the table in the README is what its data says
