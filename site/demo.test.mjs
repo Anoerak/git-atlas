@@ -1,5 +1,5 @@
 // The demo page takes its texts and its logic from Model.js, the file the Linux widgets share. These tests fail when a change there would
-// leave the page calling something that is gone, so that the page is not the last to know. Run them with: node --test site/
+// leave the page calling something that is gone, so that the page is not the last to know. Run them with: node --test site/demo.test.mjs
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import fs from "node:fs"
