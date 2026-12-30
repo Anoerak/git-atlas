@@ -366,7 +366,7 @@ Omarchy card was drawn offscreen in French, Russian and Finnish and switched fro
 the same files through `tools/install-files.sh`. `packaging/aur/PKGBUILD` builds the release tag from source for the AUR (not published yet; `packaging/aur/check.sh` keeps it in step with the first one). There is no Flatpak, on purpose: the program starts the user's own `git`, SSH agent
 and assistant tools, and the widgets live outside a sandbox. `packaging/README.md` has the commands, what a package holds, and what was
 and was not run: the Arch package was built here, and the RPM was built and installed in clean Fedora 43 and 45 containers here (aarch64);
-neither was installed on a real machine. The Release workflow has built both for x86_64 on GitHub (the `linux-edge` release holds them); the RPM for aarch64 comes from a job there that has not run yet. From the root, `make linux-packages` builds the Arch package and the Fedora 45 RPM. CI builds both for x86_64: on a pull request that
+neither was installed on a real machine. The Release workflow has built both for x86_64 on GitHub (the `linux-edge` release holds them), and the RPM for aarch64 in a job of its own, which first ran on 2026-12-30 (that file was not opened or installed). From the root, `make linux-packages` builds the Arch package and the Fedora 45 RPM. CI builds both for x86_64: on a pull request that
 touches the packaging, and after a merge, when it replaces the `linux-edge` release with them (`packaging/README.md`).
 
 ## Updating

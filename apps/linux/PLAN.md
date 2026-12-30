@@ -26,7 +26,7 @@ file keeps the decisions, the milestones, what is not verified and the list of w
 7. **File names are snake_case** for Rust modules (the language requires it), kebab-case elsewhere.
 8. **Two architectures.** His Omarchy machine is aarch64 (Arch Linux ARM, Omarchy on a Mac with Apple silicon), the usual Arch is
    x86_64. Packages must build for both; the L0 container run was x86_64 only. Since 2026-12-30 the Release workflow builds the Arch
-   package and the RPM for x86_64 and a job adds the RPM for aarch64 (written, not yet run). There is no Arch package for aarch64 from
+   package and the RPM for x86_64 and a job adds the RPM for aarch64 (it ran on GitHub the same day; the file was not installed). There is no Arch package for aarch64 from
    CI, because the official Arch image is x86_64 only; the AUR recipe (`packaging/aur`, not published) builds it on the machine.
 
 9. **Git's own messages are shown in the user's language.** A run asks for English (`RunOptions.english`, which sets only `LC_MESSAGES`,
