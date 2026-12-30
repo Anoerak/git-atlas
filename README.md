@@ -1,60 +1,174 @@
+<div align="center">
+
+<img src="apps/vscode/media/icon.png" alt="" width="88">
+
 # Git Atlas
 
-A Git client built around a commit graph, with pull requests and a notification inbox.
-It exists on three surfaces. Each one is built on its own and has its own README.
+**The commit graph, your pull requests and your GitHub inbox, in one place.**
 
-| Folder | What it is | Version |
-|---|---|---|
-| `apps/vscode` | Extension for VS Code | 0.8.0 |
-| `apps/macos` | macOS app (SwiftUI, Liquid Glass, notch and menu bar) | 0.1.0 beta 8 |
-| `apps/linux` | Linux app (Rust, GTK4, libadwaita), Omarchy first, packages for Arch and Fedora | 0.1.0 |
+A Git client for VS Code, macOS and Linux. The macOS and Linux apps follow the rules of the extension, so a graph reads the same in each.
 
-The VS Code extension's TypeScript core is the reference. The macOS and Linux apps port its rules
-and format strings.
+[![CI](https://github.com/Anoerak/git-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Anoerak/git-atlas/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Security policy](https://img.shields.io/badge/security-policy-informational.svg)](SECURITY.md)
 
-[`FEATURES.md`](FEATURES.md) lists what each app does, with a box per app.
+[What it does](#what-it-does) · [The apps](#the-apps) · [Screenshots](#screenshots) · [Install](#install) · [Tests and coverage](#tests-and-coverage) · [Development](#development) · [Contributing](#contributing-and-support)
 
-No workspace and no shared package. The root `Makefile` holds the git, GitHub and check targets from
-[`kit/`](kit/README.md) and a shortcut per app: run `make help`.
+<br>
 
-## Build
+<img src="docs/images/linux/tour.gif" alt="A tour of the Linux app: the graph, the changes, the pull requests and the inbox" width="860">
 
-From the root, `make build` builds what the machine can, and each app has its own targets (`make help`):
+</div>
+
+## What it does
+
+| | |
+| --- | --- |
+| **A graph you can read** | Every local and remote branch with its tags and stashes, and your uncommitted changes on top. History loads in pages as you scroll. Search all of it, focus one branch, compare two refs. |
+| **Changes and commits** | Stage, unstage, commit and amend with the diff beside the files. Stash, discard, and continue or abort a stopped rebase. |
+| **History work from the graph** | Checkout, merge, rebase, cherry-pick, revert and reset, with undo and the reflog. Branch health compares every branch with the main branch. |
+| **Pull requests** | The lists that need you, with checks, reviews, the conversation and the changed files. The Linux app also comments, reviews, merges and creates pull requests. |
+| **A notification inbox** | GitHub notifications, marked done or muted without leaving the app. |
+| **At a glance** | Live activities in the macOS notch and menu bar, in a bar widget on Omarchy, and in widgets for KDE Plasma and GNOME Shell. |
+
+Each app has its own README. [FEATURES.md](FEATURES.md) lists every feature with a box per app, so the gaps between them are visible.
+
+## The apps
+
+| App | Built with | Version | Needs | Status |
+| --- | --- | --- | --- | --- |
+| [**VS Code extension**](apps/vscode/README.md) | TypeScript | 0.8.0 | VS Code 1.106 or newer, git 2.40 or newer for some tools | Released as a `.vsix`. Its core is the reference for the other apps. |
+| [**macOS app**](apps/macos/README.md) | SwiftUI | 0.1.0 beta 10 | macOS 27.3 | Beta. Built from source with your own developer team. |
+| [**Linux app**](apps/linux/README.md) | Rust, GTK 4, libadwaita | 0.1.0 | GTK 4.14, libadwaita 1.8 | Written for Arch and Omarchy first, with packages for Arch, Fedora 45 and Bazzite. The Plasma and GNOME widgets have not run on those desktops yet. |
+| [**Zed extension**](apps/zed/README.md) | Rust, WebAssembly | 0.0.1 | Zed | The base of the project. Nothing is built yet. |
+
+What each app has checked and what it has not is written in its own README.
+
+## Screenshots
+
+All screenshots show made-up data.
+
+### Linux
+
+| Commit graph | Changes |
+| --- | --- |
+| ![The commit graph with the details of a commit](docs/images/linux/graph.png) | ![Staged, changed and untracked files](docs/images/linux/changes.png) |
+| **Pull requests** | **Inbox** |
+| ![Pull requests waiting for a review](docs/images/linux/pulls.png) | ![Unread GitHub notifications](docs/images/linux/inbox.png) |
+
+The widget on the Omarchy bar opens a card with the same four views:
+
+![The card of the Omarchy widget: graph, changes, pull requests and inbox](docs/images/omarchy/card.png)
+
+### VS Code
+
+| Graph in an editor tab | A pull request |
+| --- | --- |
+| ![The commit graph in VS Code](apps/vscode/media/screenshots/graph-editor.png) | ![A pull request page in VS Code](apps/vscode/media/screenshots/pull-request-page.png) |
+
+The extension has more views: [all of its screenshots](apps/vscode/media/screenshots). Screenshots of the macOS app are still to be added.
+
+## Install
 
 ```bash
-make vscode-package    # the .vsix, in apps/vscode
-make vscode-install    # installs the newest .vsix in VS Code
-make macos-install     # macOS only, TEAM=<team id>: Release build, zip in apps/macos/dist, installed
-make linux-install     # builds and installs the launcher entry
-make linux-packages    # the Arch package and the Fedora 45 RPM (also linux-pkg and linux-rpm; FEDORA=<release>)
+git clone https://github.com/Anoerak/git-atlas.git
+cd git-atlas
+make doctor   # checks your machine
+make help     # every target
 ```
 
-Or by hand:
+### VS Code
+
+Download the `.vsix` of a `vscode-v*` release from [Releases](https://github.com/Anoerak/git-atlas/releases) and run `code --install-extension <file>.vsix`. To build it yourself (Node 26):
 
 ```bash
-# VS Code
-cd apps/vscode && npm ci && npm run build && npm test
-
-# macOS: the Xcode project is generated, not stored
-cd apps/macos && python3 tools/gen-xcodeproj.py   # then see apps/macos/README.md
-
-# Linux (Arch, Omarchy): builds and installs the launcher entry
-cd apps/linux && tools/install-user.sh
+make vscode-package
+make vscode-install
 ```
+
+### macOS
+
+Needs macOS 27.3, Xcode and the id of your Apple developer team. The project never stores one.
+
+```bash
+make macos-install TEAM=<team id>
+```
+
+### Linux
+
+A package from [Releases](https://github.com/Anoerak/git-atlas/releases) (`linux-edge` holds the newest `main`):
+
+```bash
+sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst         # Arch and Omarchy
+sudo dnf install ./git-atlas-<version>.fc45.<arch>.rpm        # Fedora 45
+rpm-ostree install ./git-atlas-<version>.fc45.<arch>.rpm      # Bazzite, then reboot
+```
+
+The packages are not signed yet; [SECURITY.md](SECURITY.md) says what that means. To build from source and install for your user, without root:
+
+```bash
+make linux-install
+```
+
+This needs Rust, git, GTK 4.14, libadwaita 1.8, libsoup 3 and libsecret, and a Secret Service such as GNOME Keyring to keep your GitHub token. [apps/linux/README.md](apps/linux/README.md) has the package names for each distribution.
+
+## Tests and coverage
+
+Each app has its own tests, and one command runs them all:
+
+| | Test | Coverage |
+| --- | --- | --- |
+| Everything this machine can run | `make test` | `make coverage` |
+| VS Code extension | `make vscode-test` | `make vscode-coverage` |
+| macOS app | `make macos-test` (on a Mac) | `make macos-coverage` (on a Mac) |
+| Linux app | `make linux-test` | `make linux-coverage` (needs `llvm-cov` and `llvm-profdata`) |
+| Zed extension | none yet | none |
+
+The table is written by those commands from [docs/coverage.json](docs/coverage.json), between the two comments below. A row that the machine cannot measure keeps its last value, with its own date and commit. `make coverage-check` fails when the table does not match the file.
+
+<!-- coverage:start -->
+<!-- coverage:end -->
+
+Lines, functions and branches are the share that a test ran. The VS Code extension is measured with the coverage built into Node, which sees only the files a test loads, so its row says how many of the source files that is. The Linux and macOS apps are measured with LLVM source-based coverage over every file of the product code that was built. Their `tests` folders are left out, but the unit tests of the Rust crates sit in the same files as the code and are counted with it. The Rust report holds no branch data here, so that cell is empty.
+
+## Development
+
+```bash
+make help        # every target
+make build       # builds what this machine can
+make precommit   # runs the checks your changes affect
+```
+
+| Path | Contents |
+| --- | --- |
+| `apps/vscode` | The VS Code extension. Its TypeScript core is the reference for the other apps |
+| `apps/macos` | The macOS app and its Swift package |
+| `apps/linux` | The Rust crates, the desktop widgets, the packaging and the data files |
+| `apps/zed` | The base of the Zed extension |
+| `docs` | The images of this README and the coverage totals |
+| `kit` | [Shared `make` targets](kit/README.md) for Git, GitHub and the checks |
+| `tools/coverage` | The scripts that measure coverage and keep the table above |
+| `.github` | CI, release and labelling workflows, issue forms and the labels |
 
 ## Releases
 
-One tag prefix per surface, since their pace differs: `vscode-v0.8.0`, `macos-v0.1.0-beta.8`,
-`linux-v0.1.0`. Packages (`.vsix`, `.zip`, `.dmg`) are release assets, never committed.
+Each app is released on its own: `vscode-v0.8.0`, `macos-v0.1.0-beta.10`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
 
-## Layout notes
+## Privacy and security
 
-Each app keeps its own `design/` folder and notes for now. The icon is the same file in all three.
+Git Atlas runs your local `git` and talks to the GitHub host you sign in to. Your token is kept in the secure storage of the system: the Keychain on macOS, the Secret Service on Linux, and VS Code's own sign-in in the extension. Author pictures come from Gravatar, which receives a hash of the author's email address; the extension has a setting to turn them off. The Linux app also asks GitHub for the newest release, and downloads a package only when you ask; it never installs one.
 
-## Contributing, security and licence
+A vulnerability is reported privately, as [SECURITY.md](SECURITY.md) describes.
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) has the rules for a change and for reporting a bug, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) how to
-behave. A vulnerability is reported as [`SECURITY.md`](SECURITY.md) says. The licence is MIT, in [`LICENSE`](LICENSE).
+## Contributing and support
+
+- Report a bug or ask for a feature in [Issues](https://github.com/Anoerak/git-atlas/issues/new/choose). The Linux app has Report a Bug in its main menu.
+- Ask a question in [Discussions](https://github.com/Anoerak/git-atlas/discussions).
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request, and the [code of conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+Git Atlas is released under the [MIT license](LICENSE).
 
 **A request, not a term of the licence.** The author asks that this code, its history and its issues not be used to train, fine-tune or
 evaluate AI models, and not be copied or scraped for that. The MIT licence allows any use and this request does not change it; it says
