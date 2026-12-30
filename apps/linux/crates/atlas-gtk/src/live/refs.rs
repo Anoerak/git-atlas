@@ -115,12 +115,8 @@ async fn ask(live: &Rc<Live>, pick: Pick) -> Option<RefAction> {
             Some(RefAction::CreateTag { name: values[0].trim().to_string(), at, message: Some(values[1].clone()) })
         }
         Pick::Merge { target, name } => {
-            let body = tr(
-                "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page.",
-            );
-            confirm(&live.ui, &tr_f!("Merge {name} into {into}?", name = name, into = into), &body, &tr("Merge"), false)
-                .await
-                .then_some(RefAction::Merge { target, mode: atlas_core::ref_actions::MergeMode::default() })
+            super::merge_dialog::start(live, target, name, into);
+            None
         }
         Pick::CherryPick { hash, subject, is_merge } => {
             let mut body =

@@ -371,6 +371,37 @@ msgstr "最早包含于 {tag}"
 msgid "Not in any tag yet"
 msgstr "尚未包含在任何标签中"
 
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Checking what the merge would do…"
+msgstr "正在检查合并会做什么…"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "This version of git cannot preview a merge. You can still merge."
+msgstr "此版本的 git 无法预览合并，但仍可以合并。"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "checked just now"
+msgstr "刚刚检查过"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/plan_view.rs
+#, rust-format
+msgid "and {more} more"
+msgstr "另有 {more} 个"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Can be fast-forwarded, nothing to resolve"
+msgstr "可以快进，无需解决任何冲突"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "No conflicts"
+msgstr "没有冲突"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} 个提交将合入"
+
 #: crates/atlas-core/src/merge_text.rs
 msgid "Already up to date. Nothing to merge."
 msgstr "已是最新，无需合并。"
@@ -379,12 +410,6 @@ msgstr "已是最新，无需合并。"
 #, rust-format
 msgid "{commits} · {files}"
 msgstr "{commits} · {files}"
-
-#: crates/atlas-core/src/merge_text.rs
-#, rust-format
-msgid "{count} commit comes in"
-msgid_plural "{count} commits come in"
-msgstr[0] "{count} 个提交将合入"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -399,7 +424,7 @@ msgid_plural "{count} files would conflict"
 msgstr[0] "有 {count} 个文件会冲突"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
-#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Merge"
 msgstr "合并"
 
@@ -2901,6 +2926,7 @@ msgstr "正在删除分支"
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/assist.rs
 #: crates/atlas-gtk/src/live/assist_pull.rs crates/atlas-gtk/src/live/health.rs
 #: crates/atlas-gtk/src/live/lost_found.rs
+#: crates/atlas-gtk/src/live/merge_dialog.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 #: crates/atlas-gtk/src/live/pick_dialog.rs
@@ -3137,6 +3163,23 @@ msgstr "读取仓库的每个对象。耗时更长，能找到引用日志已忘
 msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
 msgstr "引用日志仍记得的内容都没有丢失。“深入搜索”会读取每个对象，可能找到更多。"
 
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+#, rust-format
+msgid "Merge {name} into {into}"
+msgstr "将 {name} 合并到 {into}"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Nothing in your repository changes until you press Merge."
+msgstr "点击合并之前，仓库不会有任何更改。"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Fast-forward when possible"
+msgstr "尽可能快进（fast-forward）"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Always create a merge commit"
+msgstr "始终创建合并提交"
+
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
 msgstr "该提交不在已加载的提交中。"
@@ -3277,10 +3320,6 @@ msgid "{target} already has this change, so there is nothing to add."
 msgstr "{target} 已经有这个更改，所以没有可添加的内容。"
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
-msgid "No conflicts"
-msgstr "没有冲突"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "{target} moves from {tip} to a new commit."
 msgstr "{target} 从 {tip} 移到一个新提交。"
@@ -3326,11 +3365,6 @@ msgstr "固定此提交？"
 #: crates/atlas-gtk/src/live/pins.rs
 msgid "Note for this pin"
 msgstr "此固定项的备注"
-
-#: crates/atlas-gtk/src/live/plan_view.rs
-#, rust-format
-msgid "and {more} more"
-msgstr "另有 {more} 个"
 
 #: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Use the original"
@@ -3455,15 +3489,6 @@ msgstr "消息（可选）"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Tag name"
 msgstr "标签名称"
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page."
-msgstr "Git 会添加一个合并提交，能快进时则只移动分支。如果两边改了相同的行，合并会停下，你在“更改”页面解决。"
-
-#: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Merge {name} into {into}?"
-msgstr "将 {name} 合并到 {into}？"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

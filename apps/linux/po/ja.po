@@ -371,6 +371,37 @@ msgstr "最初に含まれるタグ：{tag}"
 msgid "Not in any tag yet"
 msgstr "まだどのタグにもありません"
 
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Checking what the merge would do…"
+msgstr "マージで何が起きるか確認しています…"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "This version of git cannot preview a merge. You can still merge."
+msgstr "このバージョンの git ではマージをプレビューできません。マージ自体は可能です。"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "checked just now"
+msgstr "たった今確認"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/plan_view.rs
+#, rust-format
+msgid "and {more} more"
+msgstr "ほか {more} 件"
+
+#: crates/atlas-core/src/merge_rows.rs
+msgid "Can be fast-forwarded, nothing to resolve"
+msgstr "早送りできます。解決するものはありません"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/pick_dialog.rs
+msgid "No conflicts"
+msgstr "競合なし"
+
+#: crates/atlas-core/src/merge_rows.rs crates/atlas-core/src/merge_text.rs
+#, rust-format
+msgid "{count} commit comes in"
+msgid_plural "{count} commits come in"
+msgstr[0] "{count} 件のコミットが入ります"
+
 #: crates/atlas-core/src/merge_text.rs
 msgid "Already up to date. Nothing to merge."
 msgstr "すでに最新です。マージするものはありません。"
@@ -379,12 +410,6 @@ msgstr "すでに最新です。マージするものはありません。"
 #, rust-format
 msgid "{commits} · {files}"
 msgstr "{commits} · {files}"
-
-#: crates/atlas-core/src/merge_text.rs
-#, rust-format
-msgid "{count} commit comes in"
-msgid_plural "{count} commits come in"
-msgstr[0] "{count} 件のコミットが入ります"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -399,7 +424,7 @@ msgid_plural "{count} files would conflict"
 msgstr[0] "{count} 個のファイルで競合します"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
-#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Merge"
 msgstr "マージ"
 
@@ -2901,6 +2926,7 @@ msgstr "ブランチを削除中"
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/assist.rs
 #: crates/atlas-gtk/src/live/assist_pull.rs crates/atlas-gtk/src/live/health.rs
 #: crates/atlas-gtk/src/live/lost_found.rs
+#: crates/atlas-gtk/src/live/merge_dialog.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 #: crates/atlas-gtk/src/live/pick_dialog.rs
@@ -3137,6 +3163,23 @@ msgstr "リポジトリのすべてのオブジェクトを読み込みます。
 msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
 msgstr "リフログがまだ覚えているものは失われていません。さらに深く検索すると、すべてのオブジェクトを読み込み、もっと見つかるかもしれません。"
 
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+#, rust-format
+msgid "Merge {name} into {into}"
+msgstr "{name} を {into} にマージ"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Nothing in your repository changes until you press Merge."
+msgstr "マージを押すまで、リポジトリは何も変更されません。"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Fast-forward when possible"
+msgstr "可能なら早送り（fast-forward）"
+
+#: crates/atlas-gtk/src/live/merge_dialog.rs
+msgid "Always create a merge commit"
+msgstr "常にマージコミットを作成"
+
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
 msgstr "そのコミットは読み込まれたコミットの中にありません。"
@@ -3277,10 +3320,6 @@ msgid "{target} already has this change, so there is nothing to add."
 msgstr "{target} にはすでにこの変更があるため、追加するものはありません。"
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
-msgid "No conflicts"
-msgstr "競合なし"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "{target} moves from {tip} to a new commit."
 msgstr "{target} は {tip} から新しいコミットに移ります。"
@@ -3326,11 +3365,6 @@ msgstr "このコミットをピン留めしますか？"
 #: crates/atlas-gtk/src/live/pins.rs
 msgid "Note for this pin"
 msgstr "このピンのメモ"
-
-#: crates/atlas-gtk/src/live/plan_view.rs
-#, rust-format
-msgid "and {more} more"
-msgstr "ほか {more} 件"
 
 #: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Use the original"
@@ -3455,15 +3489,6 @@ msgstr "メッセージ（任意）"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Tag name"
 msgstr "タグ名"
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Git adds a merge commit, or just moves the branch forward when it can. If both sides changed the same lines the merge stops, and you resolve it in the Changes page."
-msgstr "Git はマージコミットを追加します。可能なときはブランチを進めるだけです。両側が同じ行を変更した場合はマージが止まり、「変更」ページで解決します。"
-
-#: crates/atlas-gtk/src/live/refs.rs
-#, rust-format
-msgid "Merge {name} into {into}?"
-msgstr "{name} を {into} にマージしますか？"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
