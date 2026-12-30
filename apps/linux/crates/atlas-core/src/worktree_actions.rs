@@ -3,6 +3,7 @@
 use crate::action_error::ActionError;
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
+use crate::status::{ChangeStatus, FileChange};
 
 // The paths go to git on stdin, separated by NUL, so that a long list cannot exceed the limit on arguments and a name is never
 // taken for an option. GIT_LITERAL_PATHSPECS makes `*` and `[` plain characters: the file named `*.rs` is one file.
@@ -29,11 +30,25 @@ pub fn unstage(git: &Git, paths: &[String]) -> Result<(), GitError> {
     with_paths(git, &["reset", "-q"], paths)
 }
 
-/// A file the person asked to throw away: what is lost depends on whether git knows it.
+/// A file the person asked to throw away: what is lost depends on how git knows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DiscardTarget {
     pub path: String,
     pub untracked: bool,
+    /// Added with `git add -N`, or the new name of such a rename or copy: there is no content to go back to.
+    pub added: bool,
+    /// The name a renamed file goes back to.
+    pub old_path: Option<String>,
+}
+
+impl DiscardTarget {
+    /// A file of the Changes or the Untracked group. In the working tree only `git add -N` makes git report A, R or C.
+    pub fn new(file: &FileChange, untracked: bool) -> Self {
+        let added = !untracked && matches!(file.status, ChangeStatus::A | ChangeStatus::R | ChangeStatus::C);
+        // A file renamed in the index and edited since carries the old name too, which is not to be restored.
+        let old_path = file.old_path.clone().filter(|_| !untracked && file.status == ChangeStatus::R);
+        Self { path: file.path.clone(), untracked, added, old_path }
+    }
 }
 
 // The names come from git's own status, but a path that leaves the repository or names git's folder is never touched.
@@ -49,16 +64,27 @@ fn path_problem(path: &str) -> Option<&'static str> {
 
 const CLEAN_CHUNK: usize = 100;
 
-/// Puts the tracked files back as the index has them (what is staged stays staged) and deletes the untracked ones. Nothing can be undone.
+/// Puts the tracked files back as the index has them (what is staged stays staged) and deletes the new ones: the untracked
+/// and those added with `git add -N`. Nothing can be undone.
 pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> {
-    if let Some((target, why)) = targets.iter().find_map(|target| path_problem(&target.path).map(|why| (target, why))) {
-        return Err(ActionError::refused(format!("{why}: {}", target.path.escape_debug())));
+    let mut names = targets.iter().flat_map(|target| std::iter::once(&target.path).chain(&target.old_path));
+    if let Some((name, why)) = names.find_map(|name| path_problem(name).map(|why| (name, why))) {
+        return Err(ActionError::refused(format!("{why}: {}", name.escape_debug())));
     }
-    let tracked: Vec<String> =
-        targets.iter().filter(|target| !target.untracked).map(|target| target.path.clone()).collect();
+    let added: Vec<String> = targets.iter().filter(|target| target.added).map(|target| target.path.clone()).collect();
+    let tracked: Vec<String> = targets
+        .iter()
+        .filter(|target| !target.added && !target.untracked)
+        .map(|target| &target.path)
+        .chain(targets.iter().filter_map(|target| target.old_path.as_ref()))
+        .cloned()
+        .collect();
     let untracked: Vec<&str> =
         targets.iter().filter(|target| target.untracked).map(|target| target.path.as_str()).collect();
+    // The old names come back first, so that a new file is never deleted when they cannot.
     with_paths(git, &["checkout"], &tracked)?;
+    // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.
+    with_paths(git, &["rm", "-f", "-q"], &added)?;
     for chunk in untracked.chunks(CLEAN_CHUNK) {
         let mut args = vec!["clean", "-f", "-q", "--"];
         args.extend(chunk);
@@ -78,7 +104,9 @@ pub fn discard_question(targets: &[DiscardTarget]) -> (String, String) {
         [only] => format!("Discard changes to {}?", only.path),
         _ => format!("Discard changes to {} files?", targets.len()),
     };
-    let detail = if targets.iter().any(|target| target.untracked) {
+    let detail = if targets.iter().any(|target| target.added) {
+        "New files are deleted. This cannot be undone."
+    } else if targets.iter().any(|target| target.untracked) {
         "Untracked files are deleted. This cannot be undone."
     } else {
         "This cannot be undone."
@@ -89,7 +117,11 @@ pub fn discard_question(targets: &[DiscardTarget]) -> (String, String) {
     let mut names: Vec<String> = targets
         .iter()
         .take(NAMED)
-        .map(|target| if target.untracked { format!("{} (untracked)", target.path) } else { target.path.clone() })
+        .map(|target| match (target.untracked, target.added) {
+            (true, _) => format!("{} (untracked)", target.path),
+            (_, true) => format!("{} (new)", target.path),
+            _ => target.path.clone(),
+        })
         .collect();
     if targets.len() > NAMED {
         names.push(format!("and {} more", targets.len() - NAMED));

@@ -83,10 +83,7 @@ pub fn discard_targets(group: ChangeGroup, files: &[FileChange]) -> Vec<DiscardT
     if !can_discard(group) {
         return Vec::new();
     }
-    files
-        .iter()
-        .map(|file| DiscardTarget { path: file.path.clone(), untracked: group == ChangeGroup::Untracked })
-        .collect()
+    files.iter().map(|file| DiscardTarget::new(file, group == ChangeGroup::Untracked)).collect()
 }
 
 pub fn has_all(group: ChangeGroup) -> bool {
@@ -148,6 +145,8 @@ mod tests {
         );
         assert!(discard_targets(ChangeGroup::Untracked, &files).iter().all(|target| target.untracked));
         assert!(can_discard(ChangeGroup::Changed) && !can_discard(ChangeGroup::Staged));
+        let renamed = discard_targets(ChangeGroup::Changed, &[file("b", Some("a"))]);
+        assert_eq!((renamed[0].added, renamed[0].old_path.as_deref()), (true, Some("a")));
     }
 
     #[test]
