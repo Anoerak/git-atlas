@@ -123,6 +123,7 @@ impl Ui {
         menu.append(Some(tr("Settings").as_str()), Some("app.settings"));
         menu.append(Some(tr("Welcome Guide").as_str()), Some("app.welcome"));
         menu.append(Some(tr("Keyboard Shortcuts").as_str()), Some("app.shortcuts"));
+        menu.append(Some(tr("About Git Atlas").as_str()), Some("app.about"));
         menu.append(Some(tr("Quit").as_str()), Some("app.quit"));
         header.pack_end(
             &gtk::MenuButton::builder()

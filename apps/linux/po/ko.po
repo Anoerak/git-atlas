@@ -1207,6 +1207,10 @@ msgstr "초안"
 msgid "All open"
 msgstr "열린 항목 전체"
 
+#: crates/atlas-gtk/src/about.rs
+msgid "Releases"
+msgstr "릴리스"
+
 #: crates/atlas-gtk/src/age.rs
 msgctxt "age"
 msgid "just now"
@@ -5518,6 +5522,10 @@ msgstr "시작 가이드"
 #: crates/atlas-gtk/src/window.rs
 msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "About Git Atlas"
+msgstr "Git Atlas 정보"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Main menu"

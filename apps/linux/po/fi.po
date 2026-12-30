@@ -1235,6 +1235,10 @@ msgstr "Luonnokset"
 msgid "All open"
 msgstr "Kaikki avoimet"
 
+#: crates/atlas-gtk/src/about.rs
+msgid "Releases"
+msgstr "Julkaisut"
+
 #: crates/atlas-gtk/src/age.rs
 msgctxt "age"
 msgid "just now"
@@ -5566,6 +5570,10 @@ msgstr "Tervetulo-opas"
 #: crates/atlas-gtk/src/window.rs
 msgid "Keyboard Shortcuts"
 msgstr "Pikanäppäimet"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "About Git Atlas"
+msgstr "Tietoja: Git Atlas"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Main menu"

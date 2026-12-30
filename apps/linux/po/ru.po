@@ -1263,6 +1263,10 @@ msgstr "Черновики"
 msgid "All open"
 msgstr "Все открытые"
 
+#: crates/atlas-gtk/src/about.rs
+msgid "Releases"
+msgstr "Выпуски"
+
 #: crates/atlas-gtk/src/age.rs
 msgctxt "age"
 msgid "just now"
@@ -5614,6 +5618,10 @@ msgstr "Приветственный гид"
 #: crates/atlas-gtk/src/window.rs
 msgid "Keyboard Shortcuts"
 msgstr "Сочетания клавиш"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "About Git Atlas"
+msgstr "О программе Git Atlas"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Main menu"

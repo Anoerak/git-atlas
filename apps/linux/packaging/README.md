@@ -111,6 +111,9 @@ The number is read with `git rev-list --count`, so it needs the whole history: `
 (CI checks out with `fetch-depth: 0`) and the scripts refuse a value that is neither digits nor `auto`.
 The program is told its own number when it is built (`GIT_ATLAS_BUILD`, taken from `BUILD_NUMBER` by the PKGBUILD and the spec), and the
 update check uses it to tell whether a release on GitHub is newer than the program that runs. A program built by hand has no number.
+The About window and the bug report also name the commit (`GIT_ATLAS_COMMIT`). `packaging/build-commit.sh` prints it only inside a checkout of this
+repository, and the two build scripts pass it into the container and `makepkg` or `rpmbuild`, since a source archive carries no history. A build
+from an archive, such as the AUR recipe, names no commit; the other facts of the build (Rust version, profile, target) are always there.
 
 `build-pkg.sh` is the Arch counterpart of `build-rpm.sh`. Where `makepkg` exists, which is Arch, it runs it here; otherwise it uses the
 official Arch image, installs what the PKGBUILD names with `pacman`, and runs `makepkg` as a normal user (`--container` forces that route

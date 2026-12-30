@@ -1235,6 +1235,10 @@ msgstr "Brouillons"
 msgid "All open"
 msgstr "Toutes les ouvertes"
 
+#: crates/atlas-gtk/src/about.rs
+msgid "Releases"
+msgstr "Versions"
+
 #: crates/atlas-gtk/src/age.rs
 msgctxt "age"
 msgid "just now"
@@ -5566,6 +5570,10 @@ msgstr "Guide de bienvenue"
 #: crates/atlas-gtk/src/window.rs
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
+
+#: crates/atlas-gtk/src/window.rs
+msgid "About Git Atlas"
+msgstr "À propos de Git Atlas"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Main menu"
