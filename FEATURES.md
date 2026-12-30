@@ -54,7 +54,7 @@ without running them.
 | Merge a branch | ☑ | ☑ | ☑ | |
 | Preview of the merge before it runs (conflicts, files, overlap) | ☑ | ☑ | ☐ | Linux asks for a confirmation only |
 | Rebase onto a commit or a branch | ☑ | ☑ | ☑ | |
-| Interactive rebase editor | ☑ | ☑ | ☐ | Needs a step list editor of its own |
+| Interactive rebase editor | ☑ | ☑ | ☑ | |
 | Cherry-pick; revert; reset (soft, mixed, hard) | ☑ | ☑ | ☑ | |
 | Cherry-pick onto another branch, built on a copy | ☑ | ☑ | ☑ | |
 | Move a branch here, with a dialog | ☑ | ☑ | ☑ | |

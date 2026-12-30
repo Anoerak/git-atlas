@@ -181,7 +181,8 @@ msgstr "{commits}, {files}"
 
 #: crates/atlas-core/src/compare_model.rs
 #: crates/atlas-core/src/hover_card_text.rs
-#: crates/atlas-gtk/src/compare/rows.rs crates/atlas-gtk/src/graph/row_view.rs
+#: crates/atlas-core/src/rebase_text.rs crates/atlas-gtk/src/compare/rows.rs
+#: crates/atlas-gtk/src/graph/row_view.rs
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 #, rust-format
 msgid "{count} commit"
@@ -192,6 +193,7 @@ msgstr[1] "{count} commit"
 #: crates/atlas-core/src/compare_model.rs
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #: crates/atlas-gtk/src/compare/rows.rs
+#: crates/atlas-gtk/src/live/rebase/rows.rs
 #, rust-format
 msgid "{count} file"
 msgid_plural "{count} files"
@@ -396,6 +398,164 @@ msgstr "Del cherry-pick non resta nulla, e quanto hai risolto finora viene scart
 msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
 msgstr "Del revert non resta nulla, e quanto hai risolto finora viene scartato."
 
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Keep the commit as it is"
+msgstr "Mantieni il commit così com'è"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Pick"
+msgstr "Mantieni"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Reword"
+msgstr "Riformula"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Keep the changes, write a new message"
+msgstr "Mantieni le modifiche, scrivi un nuovo messaggio"
+
+#: crates/atlas-core/src/rebase_actions.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/conversation/controls.rs
+msgid "Edit"
+msgstr "Modifica"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Stop here so you can amend the commit"
+msgstr "Fermati qui per poter modificare il commit"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Squash"
+msgstr "Squash"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Meld into the commit below and combine both messages"
+msgstr "Unisci al commit sotto e combina i due messaggi"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Fixup"
+msgstr "Fixup"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Meld into the commit below and keep its message"
+msgstr "Unisci al commit sotto e mantieni il suo messaggio"
+
+#: crates/atlas-core/src/rebase_actions.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Drop"
+msgstr "Scarta"
+
+#: crates/atlas-core/src/rebase_actions.rs
+msgid "Remove the commit and its changes"
+msgstr "Rimuovi il commit e le sue modifiche"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "{list} and {count} more"
+msgstr "{list} e altri {count}"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Would conflict in {files}"
+msgstr "Conflitto previsto in {files}"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Melted into {subject}"
+msgstr "Unito in {subject}"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Squashed into {subject}"
+msgstr "Squash in {subject}"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Result of {count} commit"
+msgid_plural "Result of {count} commits"
+msgstr[0] "Risultato di {count} commit"
+msgstr[1] "Risultato di {count} commit"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Not replayed: the branch is rebuilt on {onto}, so this merge is not needed"
+msgstr "Non rieseguito: il branch viene ricostruito su {onto}, questo merge non serve"
+
+#: crates/atlas-core/src/rebase_rows.rs
+#, rust-format
+msgid "Not replayed: {onto} already has this change"
+msgstr "Non rieseguito: {onto} ha già questa modifica"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} commit becomes {result}"
+msgid_plural "{count} commits become {result}"
+msgstr[0] "{count} commit diventa {result}"
+msgstr[1] "{count} commit diventano {result}"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "Would stop at the last commit"
+msgstr "Si fermerebbe all'ultimo commit"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at the last commit: {files}"
+msgstr "Si fermerebbe all'ultimo commit: {files}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at {place}"
+msgstr "Si fermerebbe a {place}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "Would stop at {place}: {files}"
+msgstr "Si fermerebbe a {place}: {files}"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} squashed"
+msgstr "{count} in squash"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} reworded"
+msgstr "{count} riformulati"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} dropped"
+msgstr "{count} scartati"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} stop to edit"
+msgid_plural "{count} stops to edit"
+msgstr[0] "{count} sosta per modificare"
+msgstr[1] "{count} soste per modificare"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "No change to the plan yet"
+msgstr "Il piano non è ancora cambiato"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "Checking for conflicts"
+msgstr "Controllo dei conflitti"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "This version of git cannot check for conflicts"
+msgstr "Questa versione di git non può controllare i conflitti"
+
+#: crates/atlas-core/src/rebase_text.rs
+msgid "No conflicts expected"
+msgstr "Nessun conflitto previsto"
+
+#: crates/atlas-core/src/rebase_text.rs
+#, rust-format
+msgid "{count} is already on {remote}"
+msgid_plural "{count} are already on {remote}"
+msgstr[0] "{count} è già su {remote}"
+msgstr[1] "{count} sono già su {remote}"
+
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Checking out"
 msgstr "Checkout in corso"
@@ -433,7 +593,7 @@ msgstr "Invio del tag"
 msgid "Merging"
 msgstr "Unione in corso"
 
-#: crates/atlas-core/src/ref_actions.rs
+#: crates/atlas-core/src/ref_actions.rs crates/atlas-gtk/src/live/actions.rs
 msgid "Rebasing"
 msgstr "Rebase in corso"
 
@@ -500,7 +660,7 @@ msgid "Merge"
 msgstr "Unione"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
-#: crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs
 msgid "Rebase"
 msgstr "Rebase"
 
@@ -550,6 +710,7 @@ msgid "Pull"
 msgstr "Pull"
 
 #: crates/atlas-core/src/search_model.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Message"
 msgstr "Messaggio"
 
@@ -1462,11 +1623,6 @@ msgid "Change the comment"
 msgstr "Cambia il commento"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
-#: crates/atlas-gtk/src/conversation/controls.rs
-msgid "Edit"
-msgstr "Modifica"
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
 msgid "Delete"
 msgstr "Elimina"
@@ -1482,6 +1638,7 @@ msgstr "Modifica commento"
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
 #: crates/atlas-gtk/src/live/pins.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Save"
 msgstr "Salva"
 
@@ -2213,6 +2370,12 @@ msgid "Rebase {into} onto This…"
 msgstr "Rebase di {into} su questo…"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
+#: crates/atlas-gtk/src/sidebar/ref_menu.rs
+#, rust-format
+msgid "Interactive Rebase {into} onto This…"
+msgstr "Rebase interattivo di {into} su questo…"
+
+#: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Cherry-pick…"
 msgstr "Cherry-pick…"
 
@@ -2642,6 +2805,7 @@ msgid "Kind of thread"
 msgstr "Tipo di thread"
 
 #: crates/atlas-gtk/src/inbox/table.rs
+#: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Subject"
 msgstr "Oggetto"
 
@@ -2699,7 +2863,8 @@ msgstr "Eliminazione dei rami"
 #: crates/atlas-gtk/src/live/lost_found.rs
 #: crates/atlas-gtk/src/live/move_dialog.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
-#: crates/atlas-gtk/src/live/pick_dialog.rs crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/pick_dialog.rs
+#: crates/atlas-gtk/src/live/rebase/mod.rs crates/atlas-gtk/src/live/reflog.rs
 #: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/live/sync.rs
 #: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "The action stopped unexpectedly."
@@ -3127,6 +3292,63 @@ msgstr "Nota per questo fissato"
 msgid "and {more} more"
 msgstr "e altri {more}"
 
+#: crates/atlas-gtk/src/live/rebase/message.rs
+msgid "Use the original"
+msgstr "Usa l'originale"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Could not open the rebase editor"
+msgstr "Impossibile aprire l'editor di rebase"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Interactive rebase"
+msgstr "Rebase interattivo"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Start Rebase"
+msgstr "Avvia rebase"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "{branch} onto {onto}. Pick an action for each commit and drag a row to move it. The newest commit is on top."
+msgstr "{branch} su {onto}. Scegli un'azione per ogni commit e trascina una riga per spostarla. Il commit più recente è in alto."
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+msgid "Stash local changes if there are any"
+msgstr "Metti in stash le modifiche locali, se ci sono"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "Stash {count} changed file and bring it back"
+msgid_plural "Stash {count} changed files and bring them back"
+msgstr[0] "Metti in stash {count} file modificato e riportalo"
+msgstr[1] "Metti in stash {count} file modificati e riportali"
+
+#: crates/atlas-gtk/src/live/rebase/mod.rs
+#, rust-format
+msgid "Keep the old branch as {name}"
+msgstr "Mantieni il vecchio branch come {name}"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Skipped"
+msgstr "Saltato"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Already on the upstream branch, so changing it needs a force push"
+msgstr "È già sul branch upstream, quindi modificarlo richiede un force push"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Edit the new message"
+msgstr "Modifica il nuovo messaggio"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Write a new message"
+msgstr "Scrivi un nuovo messaggio"
+
+#: crates/atlas-gtk/src/live/rebase/rows.rs
+msgid "Applies cleanly"
+msgstr "Si applica senza conflitti"
+
 #: crates/atlas-gtk/src/live/reflog.rs
 msgid "There is nothing to undo."
 msgstr "Non c'è nulla da annullare."
@@ -3343,10 +3565,6 @@ msgstr "Scartare {reference}?"
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "The stashed changes are deleted."
 msgstr "Le modifiche nello stash vengono eliminate."
-
-#: crates/atlas-gtk/src/live/refs.rs
-msgid "Drop"
-msgstr "Scarta"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format

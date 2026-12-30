@@ -105,6 +105,10 @@ pub enum Pick {
         onto: String,
         name: String,
     },
+    /// The same, in the editor where each commit gets an action and the rows can be moved.
+    RebaseInteractive {
+        onto: String,
+    },
     /// A local branch moved to a commit: a dialog says what that does before anything moves.
     MoveBranchHere {
         branch: String,

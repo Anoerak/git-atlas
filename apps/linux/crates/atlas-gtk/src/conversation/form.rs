@@ -76,6 +76,16 @@ impl Form {
         self.go.set_sensitive(yes);
     }
 
+    /// A dialog that holds a long list is taller than its content asks for.
+    pub fn tall(&self, height: i32) {
+        self.dialog.set_content_height(height);
+    }
+
+    /// Called once the dialog has closed, by Cancel, Escape or the main button.
+    pub fn on_closed(&self, closed: impl Fn() + 'static) {
+        self.dialog.connect_closed(move |_| closed());
+    }
+
     /// For a dialog that only shows something: its Cancel says Close.
     pub fn set_cancel_label(&self, label: &str) {
         self.cancel.set_label(&tr(label));
@@ -124,8 +134,13 @@ impl Form {
 
     /// The focus starts in the first field, not on Cancel in the title bar, so typing and Space reach the field.
     pub fn present(&self, anchor: &impl IsA<gtk::Widget>) {
-        if let Some(first) = first_field(self.fields.upcast_ref()) {
-            self.dialog.set_focus(Some(&first));
+        self.present_focused(anchor, None);
+    }
+
+    /// The same, with the focus on `focus` when the caller knows better than the first field.
+    pub fn present_focused(&self, anchor: &impl IsA<gtk::Widget>, focus: Option<&gtk::Widget>) {
+        if let Some(widget) = focus.cloned().or_else(|| first_field(self.fields.upcast_ref())) {
+            self.dialog.set_focus(Some(&widget));
         }
         self.dialog.present(Some(anchor));
     }
