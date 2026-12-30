@@ -2,13 +2,14 @@
 // `many` answers a multi-select picker with the indexes to tick.
 // `choices` answers a question with several buttons: the label to press, null to dismiss it, or nothing to press the first.
 export const answers: { confirm: boolean[]; texts: (string | undefined)[]; picks: number[]; many: number[][]; choices: (string | null)[] } = { confirm: [], texts: [], picks: [], many: [], choices: [] }
-export const recorded: { clipboard: string[]; opened: string[]; documents: string[]; validation: (string | null)[]; commands: string[]; dialogs: { message: string; detail: string }[] } = {
+export const recorded: { clipboard: string[]; opened: string[]; documents: string[]; validation: (string | null)[]; commands: string[]; dialogs: { message: string; detail: string }[]; warnings: { message: string; detail: string }[] } = {
   clipboard: [],
   opened: [],
   documents: [],
   validation: [],
   commands: [],
   dialogs: [],
+  warnings: [],
 }
 
 interface InputOptions {
@@ -45,7 +46,8 @@ export const window = {
   createOutputChannel(): { appendLine(text: string): void; show(): void } {
     return { appendLine: (text) => outputLog.push(text), show: () => undefined }
   },
-  showWarningMessage(_message: string, _options: unknown, action: string): Promise<string | undefined> {
+  showWarningMessage(message: string, options: { detail?: string }, action: string): Promise<string | undefined> {
+    recorded.warnings.push({ message, detail: options.detail ?? '' })
     return Promise.resolve((answers.confirm.shift() ?? true) ? action : undefined)
   },
   showInformationMessage(message: string, options: { detail?: string }, ...actions: string[]): Promise<string | undefined> {

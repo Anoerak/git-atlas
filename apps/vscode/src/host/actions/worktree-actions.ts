@@ -5,13 +5,16 @@ import { removeRebaseFiles } from './rebase-files.ts'
 import { CANCELLED, DONE, failed, guardConflicts } from './context.ts'
 import type { ActionContext } from './context.ts'
 
+// The paths are file names from git's status, never patterns: without this, `*.rs` would also take `b.rs`.
+const runOnPaths = (ctx: ActionContext, args: string[], paths: string[]) => ctx.repo.git.run(['--literal-pathspecs', ...args, '--', ...paths])
+
 export async function stage(ctx: ActionContext, paths: string[]): Promise<ActionResult> {
-  await ctx.repo.git.run(['add', '--', ...paths])
+  await runOnPaths(ctx, ['add'], paths)
   return DONE
 }
 
 export async function unstage(ctx: ActionContext, paths: string[]): Promise<ActionResult> {
-  await ctx.repo.git.run(['reset', '-q', '--', ...paths])
+  await runOnPaths(ctx, ['reset', '-q'], paths)
   return DONE
 }
 
@@ -20,14 +23,20 @@ export async function unstageAll(ctx: ActionContext): Promise<ActionResult> {
   return DONE
 }
 
+// Puts the tracked files back as the index has them and deletes the new ones: the untracked and those added with `git add -N`.
 export async function discard(ctx: ActionContext, files: DiscardTarget[]): Promise<ActionResult> {
   const untracked = files.filter((file) => file.untracked).map((file) => file.path)
-  const tracked = files.filter((file) => !file.untracked).map((file) => file.path)
+  const added = files.filter((file) => file.added).map((file) => file.path)
+  const kept = files.filter((file) => !file.untracked && !file.added).map((file) => file.path)
+  const restored = [...kept, ...files.flatMap((file) => (file.oldPath ? [file.oldPath] : []))]
   const subject = files.length === 1 ? files[0]!.path : `${files.length} files`
-  const detail = untracked.length > 0 ? 'Untracked files are deleted. This cannot be undone.' : 'This cannot be undone.'
-  if (!(await confirm(`Discard changes to ${subject}?`, 'Discard', detail))) return CANCELLED
-  if (tracked.length > 0) await ctx.repo.git.run(['checkout', '--', ...tracked])
-  if (untracked.length > 0) await ctx.repo.git.run(['clean', '-f', '-q', '--', ...untracked])
+  const deleted = added.length > 0 ? 'New files are deleted. ' : untracked.length > 0 ? 'Untracked files are deleted. ' : ''
+  if (!(await confirm(`Discard changes to ${subject}?`, 'Discard', `${deleted}This cannot be undone.`))) return CANCELLED
+  // The old names come back first, so that a new file is never deleted when they cannot.
+  if (restored.length > 0) await runOnPaths(ctx, ['checkout'], restored)
+  // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.
+  if (added.length > 0) await runOnPaths(ctx, ['rm', '-f', '-q'], added)
+  if (untracked.length > 0) await runOnPaths(ctx, ['clean', '-f', '-q'], untracked)
   return DONE
 }
 

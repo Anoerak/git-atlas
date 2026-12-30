@@ -4,9 +4,14 @@ import type { PlanStep, RebaseOptions } from '../model/rebase.ts'
 export type ResetMode = 'soft' | 'mixed' | 'hard'
 export type CheckoutKind = 'branch' | 'remote' | 'tag' | 'commit'
 
+// A file the person asked to throw away: what is lost depends on how git knows it.
 export interface DiscardTarget {
   path: string
   untracked: boolean
+  // Added with `git add -N`, or the new name of such a rename or copy: there is no content to go back to.
+  added: boolean
+  // The name a renamed file goes back to.
+  oldPath: string | null
 }
 
 // Everything the webview can ask the host to do. Prompts and confirmations happen in the host.
