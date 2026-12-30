@@ -5,6 +5,9 @@
 # so the demo cannot drift from the widgets. Open the result through a web server, not from the disk, because the page fetches its files:
 #
 #   bash site/build.sh && python3 -m http.server -d _site 8000
+#
+# The Downloads page is written from the releases of the repository, which the build reads from GitHub (set RELEASES_JSON to a file
+# holding that list to work offline). A build that cannot read them fails, so a stale or empty list is never published.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -20,6 +23,7 @@ cp "$shell/Icons.js" "$out/icons.js"
 python3 -I "$shell/tests/offscreen/sample_feed.py" > "$out/feed.json"
 cp "$root/apps/vscode/media/icon.png" "$out/icon.png"
 cp -r "$root/docs/images/plasma" "$root/docs/images/omarchy" "$out/images/"
+node "$here/downloads_build.mjs" "$out/downloads.html"
 # Pages would otherwise run the folder through Jekyll.
 touch "$out/.nojekyll"
 echo "Built $out"
