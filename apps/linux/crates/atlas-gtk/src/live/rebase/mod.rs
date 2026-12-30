@@ -96,7 +96,7 @@ fn open(live: &Rc<Live>, mut source: RebaseSource) {
     }));
     let backup = gtk::CheckButton::builder().active(source.options.backup).build();
     backup.set_label(Some(&tr_f!("Keep the old branch as {name}", name = source.backup_name)));
-    let options = gtk::Box::builder().spacing(18).build();
+    let options = adw::WrapBox::builder().child_spacing(18).line_spacing(4).build();
     options.append(&autostash);
     options.append(&backup);
     form.add(&headline);
