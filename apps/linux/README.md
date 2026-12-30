@@ -12,7 +12,7 @@ compiled.
 
 ## Install
 
-- **A package**, from the releases of the repository (`linux-edge` holds the newest `main`): on Arch `sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst`,
+- **A package**, from the releases of the repository (`linux-edge` holds the newest `main`): on Arch `sudo pacman -U git-atlas-<version>-x86_64.pkg.tar.zst` (x86_64 only; on aarch64 build a package from the recipe of the release tag, see [packaging/README.md](packaging/README.md)),
   on Fedora `sudo dnf install ./git-atlas-<version>.fc45.<arch>.rpm`, on Bazzite `rpm-ostree install ./git-atlas-<version>.fc45.<arch>.rpm` and a reboot. The packages need git,
   GTK 4.14 or newer, libadwaita 1.8 or newer, libsoup 3 and libsecret; a keyring such as gnome-keyring or kwallet keeps the GitHub token.
   [packaging/README.md](packaging/README.md) has the details and what was run.
