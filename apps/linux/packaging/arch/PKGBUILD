@@ -1,7 +1,7 @@
 # Builds Git Atlas from the checkout this file sits in (apps/linux/packaging/arch), not from a download: CI and make linux-pkg use it.
 # ../aur/PKGBUILD builds the release tag instead, for the AUR. Run makepkg in this folder; makepkg -si installs the result.
 pkgname=git-atlas
-pkgver=1.0.0
+pkgver=1.1.0
 # BUILD_NUMBER, set by build-pkg.sh, makes 1.<number>: a later build is newer than an earlier one.
 pkgrel=1${BUILD_NUMBER:+.$BUILD_NUMBER}
 pkgdesc='Git client with a commit graph, pull requests and an inbox'

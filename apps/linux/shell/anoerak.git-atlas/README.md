@@ -26,7 +26,7 @@ Keys in the card: arrows or `j` and `k` move, `h` and `l` or Tab change tab, `1`
 
    ```
    mkdir git-atlas-build && cd git-atlas-build
-   curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.0.0/apps/linux/packaging/aur/PKGBUILD
+   curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.1.0/apps/linux/packaging/aur/PKGBUILD
    makepkg -si
    ```
 2. Add the plugin and put it on the bar:
