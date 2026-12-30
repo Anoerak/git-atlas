@@ -27,25 +27,17 @@ Usage:
 
     scripts/commit/form.sh --non-interactive \
         --module <one of KIT_MODULES> \
-        [--internal <y|n>] \
-        [--test <y|n>] \
-        [--customer <name>] \
+        [--tag <Internal|Docs|Test|Security>] \
         [--description <text>] \
         [--issue <number>] \
         [--stage-all | --stage-file <path> ... | --no-stage] \
         [--no-verify] \
         [--yes]
 
-Security-only options (when module is security):
-    --security-package-manager <name>
-    --security-package-name <name>
-    --security-reference <cve-or-ref>
-    --security-classification <text>
-
 Notes:
     - Interactive mode is the default. On a branch made by make branch, Enter picks its module and its issue.
     - Interactive mode can ask GitHub Copilot CLI or Claude Code to write the description from the staged changes, see make writer-setup.
-    - The message is "[Module][Internal] Description. Ref #N". One second tag can follow the module: [Internal], [Test] or a customer.
+    - The message is "[Module][Internal] Description. Ref #N". One second tag can follow the module: [Internal], [Docs], [Test] or [Security].
     - --issue takes numbers: 123, #123 or "123 124".
     - In non-interactive mode, --yes skips the final confirmation prompt.
     - --no-verify commits without the pre-commit checks. In interactive mode, answer v at the confirmation instead.
@@ -108,25 +100,21 @@ select_module() {
     MODULE="[$MENU_ANSWER]"
 }
 
-# Puts the second tag, if any, in TAGS. [Internal] after [Internal] says nothing, so that module is only offered [Test].
+# The second tags, as they are typed after --tag and shown in the menu.
+TAG_NAMES=(Internal Docs Test Security)
+TAG_HELP=("no user-visible change" "documentation only" "tests, test tooling and coverage" "a security fix or an advisory")
+
+# Puts the second tag, if any, in TAGS. [Internal] after [Internal] says nothing, so that module is not offered it.
 select_tags() {
-    local customer options
+    local options=("None") i
     TAGS=""
-    if [[ $MODULE == "[Internal]" ]]; then
-        options=("None" "[Test]      tests, test tooling and coverage")
-    else
-        options=("None" "[Internal]  no user-visible change" "[Test]      tests, test tooling and coverage" "A customer tag")
-    fi
+    for i in "${!TAG_NAMES[@]}"; do
+        [[ $MODULE == "[Internal]" && ${TAG_NAMES[$i]} == Internal ]] && continue
+        options+=("$(printf '%-11s %s' "[${TAG_NAMES[$i]}]" "${TAG_HELP[$i]}")")
+    done
     MENU_DEFAULT=1 menu "Does it need a second tag?" "${options[@]}"
     case "$MENU_ANSWER" in
-        "[Internal]"*) TAGS="[Internal]" ;;
-        "[Test]"*) TAGS="[Test]" ;;
-        "A customer tag")
-            echo -ne "${YELLOW}Customer name${RESET}: "
-            read -r customer || exit 1
-            customer=$(trim "$customer")
-            [[ -n $customer ]] && TAGS="[$customer]"
-            ;;
+        "["*) TAGS=${MENU_ANSWER%%]*}]; ;;
     esac
 }
 
@@ -224,6 +212,19 @@ normalize_module() {
     fi
 }
 
+# Internal, docs or [Docs] give "[Docs]" and so on. Fails for any other tag.
+tag_normalize() {
+    local wanted name
+    wanted=$(echo "$1" | tr -d '[]' | tr '[:upper:]' '[:lower:]')
+    for name in "${TAG_NAMES[@]}"; do
+        if [[ $(echo "$name" | tr '[:upper:]' '[:lower:]') == "$wanted" ]]; then
+            echo "[$name]"
+            return 0
+        fi
+    done
+    return 1
+}
+
 # Puts the message in COMMIT_MSG: the module and tags, the text, then the issue. $1 is the text.
 build_message() {
     COMMIT_MSG="$MODULE$TAGS $1${ISSUE_ID:+ Ref $ISSUE_ID}"
@@ -235,17 +236,11 @@ NON_INTERACTIVE=false
 AUTO_CONFIRM=false
 NO_VERIFY=false
 CLI_MODULE=""
-CLI_INTERNAL=""
-CLI_TEST=""
-CLI_CUSTOMER=""
+CLI_TAG=""
 CLI_DESCRIPTION=""
 CLI_ISSUE_ID=""
 CLI_STAGE_MODE="prompt" # prompt|none|all|selected
 CLI_STAGE_FILES=()
-CLI_SECURITY_PACKAGE_MANAGER=""
-CLI_SECURITY_PACKAGE_NAME=""
-CLI_SECURITY_REFERENCE=""
-CLI_SECURITY_CLASSIFICATION=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -269,16 +264,8 @@ while [[ $# -gt 0 ]]; do
             CLI_MODULE="$2"
             shift 2
             ;;
-        --internal)
-            CLI_INTERNAL="$2"
-            shift 2
-            ;;
-        --test)
-            CLI_TEST="$2"
-            shift 2
-            ;;
-        --customer)
-            CLI_CUSTOMER="$2"
+        --tag)
+            CLI_TAG="$2"
             shift 2
             ;;
         --description)
@@ -301,22 +288,6 @@ while [[ $# -gt 0 ]]; do
         --no-stage)
             CLI_STAGE_MODE="none"
             shift
-            ;;
-        --security-package-manager)
-            CLI_SECURITY_PACKAGE_MANAGER="$2"
-            shift 2
-            ;;
-        --security-package-name)
-            CLI_SECURITY_PACKAGE_NAME="$2"
-            shift 2
-            ;;
-        --security-reference)
-            CLI_SECURITY_REFERENCE="$2"
-            shift 2
-            ;;
-        --security-classification)
-            CLI_SECURITY_CLASSIFICATION="$2"
-            shift 2
             ;;
         *)
             echo -e "${RED}Unknown argument: $1${RESET}"
@@ -356,52 +327,25 @@ if [[ "$NON_INTERACTIVE" == true ]]; then
     fi
 
     TAGS=""
-    if [ "$MODULE" == "[Security]" ]; then
-        PACKAGE_MANAGER="$CLI_SECURITY_PACKAGE_MANAGER"
-        PACKAGE_NAME="$CLI_SECURITY_PACKAGE_NAME"
-        REFERENCE="$CLI_SECURITY_REFERENCE"
-        CLASSIFICATION="$CLI_SECURITY_CLASSIFICATION"
-
-        if [ -z "$PACKAGE_MANAGER" ] || [ -z "$PACKAGE_NAME" ] || [ -z "$REFERENCE" ] || [ -z "$CLASSIFICATION" ]; then
-            echo -e "${RED}Security commit requires all --security-* fields.${RESET}"
-            show_usage
+    if [[ -n $CLI_TAG ]]; then
+        TAGS=$(tag_normalize "$CLI_TAG") || {
+            echo -e "${RED}Invalid --tag value. Use one of: ${TAG_NAMES[*]}.${RESET}"
+            exit 1
+        }
+        if [[ $MODULE == "[Internal]" && $TAGS == "[Internal]" ]]; then
+            echo -e "${RED}[Internal] after [Internal] says nothing, pick another --tag.${RESET}"
             exit 1
         fi
-
-        build_message "$PACKAGE_MANAGER: $PACKAGE_NAME $REFERENCE $(end_with_period "$CLASSIFICATION")"
-    else
-        for flag in "$CLI_INTERNAL" "$CLI_TEST"; do
-            case "$flag" in
-                y|Y|n|N|"") ;;
-                *)
-                    echo -e "${RED}Invalid --internal or --test value. Use y or n.${RESET}"
-                    exit 1
-                    ;;
-            esac
-        done
-        if [[ $CLI_INTERNAL =~ ^[Yy]$ && $CLI_TEST =~ ^[Yy]$ ]]; then
-            echo -e "${RED}Only one second tag: --internal and --test cannot be combined.${RESET}"
-            exit 1
-        fi
-        if [[ $CLI_TEST =~ ^[Yy]$ ]]; then
-            TAGS="[Test]"
-        elif [ "$MODULE" != "[Internal]" ]; then
-            if [[ $CLI_INTERNAL =~ ^[Yy]$ ]]; then
-                TAGS="[Internal]"
-            elif [ -n "$CLI_CUSTOMER" ]; then
-                TAGS="[$CLI_CUSTOMER]"
-            fi
-        fi
-
-        DESCRIPTION=$(trim "$CLI_DESCRIPTION")
-        if [ -z "$DESCRIPTION" ]; then
-            echo -e "${RED}Missing --description for non-security commit.${RESET}"
-            show_usage
-            exit 1
-        fi
-
-        build_message "$(finish_sentence "$DESCRIPTION")"
     fi
+
+    DESCRIPTION=$(trim "$CLI_DESCRIPTION")
+    if [ -z "$DESCRIPTION" ]; then
+        echo -e "${RED}Missing --description.${RESET}"
+        show_usage
+        exit 1
+    fi
+
+    build_message "$(finish_sentence "$DESCRIPTION")"
 
     case "$CLI_STAGE_MODE" in
         all)
@@ -437,29 +381,12 @@ else
 
     select_module
 
-    # If the module is [Security], prompt for additional details
-    if [ "$MODULE" == "[Security]" ]; then
-        echo ""
-        echo -e "${RED}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-        echo -e "${RED}${BOLD}  Security Issue Details${RESET}"
-        echo -e "${RED}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-        ask_required "Package manager ${DIM}(e.g., NODE, COMPOSER)${RESET}" PACKAGE_MANAGER
-        ask_required "Package name" PACKAGE_NAME
-        ask_required "CVE or other reference" REFERENCE
-        ask_required "Classification, description or notes" CLASSIFICATION
-        ask_issue
-        echo -e "${RED}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    select_tags
 
-        TAGS=""
-        build_message "$PACKAGE_MANAGER: $PACKAGE_NAME $REFERENCE $(end_with_period "$CLASSIFICATION")"
-    else
-        select_tags
+    ask_description
+    ask_issue
 
-        ask_description
-        ask_issue
-
-        build_message "$(finish_sentence "$DESCRIPTION")"
-    fi
+    build_message "$(finish_sentence "$DESCRIPTION")"
 fi
 
 # Do we confirm the commit with the constructed message?
