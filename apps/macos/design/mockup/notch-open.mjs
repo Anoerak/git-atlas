@@ -61,7 +61,7 @@ export function changesBoard() {
   ])}`))
 }
 
-const prRow = (p) => `<div class="pr-r"><span class="pr-i">${stIcon(p.state)}</span><span class="mono tx3 pr-n">#${p.n}</span><span class="pr-t">${p.title}</span><span class="pr-rp tx2">${p.repo}</span>${avatar(p.who)}<span class="pr-c k-${p.ci}">${ciIcon(p.ci)}${p.ci === 'none' ? '' : p.ciText.replace(' of ', '/').replace(' running', '').replace(' passed', '').replace(' failed', ' failed')}</span><span class="gr-d">${p.min < 60 ? p.min + 'm' : p.min < 1440 ? Math.round(p.min / 60) + 'h' : Math.round(p.min / 1440) + 'd'}</span></div>`
+const prRow = (p) => `<div class="pr-r"><span class="pr-i">${stIcon(p.state)}</span><span class="mono tx3 pr-n">#${p.n}</span><span class="pr-t">${p.title}</span><span class="pr-rp tx2">${p.repo}</span>${avatar(p.who)}<span class="pr-c k-${p.ci}">${ciIcon(p.ci)}${p.ci === 'none' ? '' : p.ciText.replace(' of ', '/').replace(' running', '').replace(' passed', '')}</span><span class="gr-d">${p.min < 60 ? p.min + 'm' : p.min < 1440 ? Math.round(p.min / 60) + 'h' : Math.round(p.min / 1440) + 'd'}</span></div>`
 const sec = (t, n, tone = '') => `<div class="pr-h">${ic('chev-d')}${t}<i class="${tone}">${n}</i></div>`
 
 export function prsBoard() {
