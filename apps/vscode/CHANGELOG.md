@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 (2026-12-30)
+
+- **The display name is now "Git Atlas for VS Code".** The extension stores want a name that no other extension has, so the name shown in the Extensions view and on the extension's page changes from Git Atlas. The extension id `anoerak.git-atlas-vscode`, the commands, the settings and the view keep their names, and an editor installs this version as an update of 1.0.1.
+- Nothing else changed: no new settings and no new commands.
+
 ## 1.0.1 (2026-12-30)
 
 - **The extension id is now `anoerak.git-atlas-vscode`.** Another extension already uses the name `git-atlas`, so the package name is now `git-atlas-vscode` and the file is `git-atlas-vscode-1.0.1.vsix`. The display name is still Git Atlas, and the commands, the settings and the view keep their names.
