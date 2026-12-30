@@ -187,6 +187,12 @@ Release workflow has run on x86_64 (the `linux-edge` release holds `git-atlas-0.
 `git-atlas-0.1.0-1.43.fc45.x86_64.rpm`), the archive URL of the tag `linux-v0.1.0` answers 200, the tag lacks the installer (see AUR
 above), and the name `git-atlas` is free on the AUR.
 
-Not run: the job `linux-arm` and the handing of its outputs from the matrix of the Linux leg, on GitHub (actionlint is not installed here;
-the three files parse as YAML), the Fedora 45 build on an arm runner (it ran in podman on this machine on 2026-12-29), `updpkgsums`
-against a tag that can be built, an install of either package, `namcap` (not installed), and anything on the AUR.
+Not run then: the job `linux-arm` and the handing of its outputs from the matrix of the Linux leg, on GitHub (actionlint is not
+installed here; the three files parse as YAML), `updpkgsums` against a tag that can be built, an install of either package, `namcap`
+(not installed), and anything on the AUR.
+
+Read from GitHub later the same day: the Release run for the merge that added `linux-arm` (13:04 to 13:15 UTC) ended green in all four
+jobs, `linux-arm` among them. That job starts only when the Linux leg has passed on a tag or the edge flag, so the handing of the
+outputs works. `linux-edge` then held `git-atlas-0.1.0-1.46-x86_64.pkg.tar.zst`, `git-atlas-0.1.0-1.46.fc45.x86_64.rpm` and
+`git-atlas-0.1.0-1.46.fc45.aarch64.rpm` (2.6 MB), all with the build number 46. Not run: opening or installing the aarch64 RPM, and a
+release made by a run that publishes (the part of `linux-arm` that attaches the RPM to a tag has not been used).
