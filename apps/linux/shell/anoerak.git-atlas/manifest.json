@@ -4,6 +4,7 @@
   "name": "Git Atlas",
   "version": "0.1.0",
   "author": "anoerak",
+  "license": "MIT",
   "description": "What needs you in Git Atlas, its live activities and a card with its graph, changes, pull requests and inbox",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
