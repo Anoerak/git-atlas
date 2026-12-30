@@ -23,7 +23,7 @@ struct FileTreeList<Row: View>: View {
   var rowHeight: CGFloat = 24
   // Space left of the first level: rows that sit in a padded pane need none.
   var inset = Indent.base
-  var folderAction: ((DirNode) -> FolderAction?)? = nil
+  var folderActions: ((DirNode) -> [FolderAction])? = nil
   var containsSelected: (DirNode) -> Bool = { _ in false }
   var onOpen: ((FileChange) -> Void)? = nil
   @ViewBuilder let row: (FileChange, Int?) -> Row
@@ -53,7 +53,7 @@ struct FileTreeList<Row: View>: View {
         case .dir(let dir):
           let key = dirKey(scope: scope, path: dir.path)
           keyed(FolderRow(dir: dir, depth: tree.depth, inset: inset, folded: open.contains(key), selected: open.contains(key) && containsSelected(dir), height: rowHeight,
-                          action: folderAction?(dir), toggle: { toggle(key) }, foldAll: { foldAll($0) }),
+                          actions: folderActions?(dir) ?? [], toggle: { toggle(key) }, foldAll: { foldAll($0) }),
                 id: "d:" + dir.path, order: order, dir: (key, open.contains(key)), file: nil)
         case .file(let file):
           keyed(row(file.file, tree.depth), id: "f:" + file.file.path, order: order, dir: nil, file: file.file)
@@ -114,7 +114,7 @@ struct FolderRow: View {
   let folded: Bool
   let selected: Bool
   let height: CGFloat
-  let action: FolderAction?
+  let actions: [FolderAction]
   let toggle: () -> Void
   let foldAll: (Bool) -> Void
   @State private var hovering = false
@@ -127,7 +127,7 @@ struct FolderRow: View {
       Spacer(minLength: 4)
       // A folded folder shows its totals, since its files are out of sight.
       if folded { LineStats(additions: dir.additions, deletions: dir.deletions) }
-      if let action {
+      ForEach(actions, id: \.help) { action in
         Button(action: action.run) {
           Image(systemName: action.symbol).font(.system(size: 10, weight: .bold)).frame(width: 22, height: 22).glassEffect(.regular.interactive(), in: Circle())
         }
@@ -145,9 +145,13 @@ struct FolderRow: View {
     .accessibilityLabel("\(dir.name), folder, \(dir.fileIndexes.count) files, \(folded ? "collapsed" : "expanded")")
     .accessibilityAddTraits(.isButton)
     .accessibilityAction(.default, toggle)
-    .accessibilityActions { if let action { Button(action.help, action: action.run) } }
+    .accessibilityActions { ForEach(actions, id: \.help) { Button($0.help, action: $0.run) } }
     .contextMenu {
       Button(folded ? "Expand Folder" : "Collapse Folder", action: toggle)
+      if !actions.isEmpty {
+        Divider()
+        ForEach(actions, id: \.help) { Button($0.help, action: $0.run) }
+      }
       Divider()
       Button("Collapse All Folders") { foldAll(true) }
       Button("Expand All Folders") { foldAll(false) }

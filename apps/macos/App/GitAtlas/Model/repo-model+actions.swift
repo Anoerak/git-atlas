@@ -11,6 +11,12 @@ extension RepoModel {
     await perform("Unstaging") { try await GitAtlasKit.unstage(git, paths: paths) }
   }
 
+  // Asks first, naming the files: a discard cannot be undone.
+  func discard(_ targets: [DiscardTarget]) async {
+    guard !targets.isEmpty, Prompts.confirm(Confirm.discard(targets)) else { return }
+    await perform("Discarding") { try await GitAtlasKit.discard(git, targets: targets) }
+  }
+
   func commit() async {
     let text = message
     let amending = amend

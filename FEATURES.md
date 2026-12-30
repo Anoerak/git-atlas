@@ -35,13 +35,14 @@ without running them.
 | Feature | VS Code | macOS | Linux | Note |
 | --- | :---: | :---: | :---: | --- |
 | Staged, unstaged and untracked lists; stage and unstage | ☑ | ☑ | ☑ | |
-| Discard changes of a file or a section | ☑ | ☐ | ☑ | macOS: no entry found in the Changes list, only Reset hard |
+| Discard changes of a file or a section | ☑ | ☑ | ☑ | macOS: per file, per folder and all tracked changes, from buttons and the right-click menu |
 | Commit box with amend | ☑ | ☑ | ☑ | |
 | Create a stash from the Changes page | ☑ | ☐ | ☐ | macOS has it in its Kit, no button |
 | Stash list: apply, pop, drop | ☑ | ☑ | ☑ | |
 | Changed files as a list or a tree | ☑ | ☑ | ☑ | |
 | Diff of a file | ☑ | ☑ | ☑ | VS Code uses its own diff editor; macOS and Linux draw inline or side by side |
 | Continue, skip or abort a stopped rebase, with its progress | ☑ | ☑ | ☑ | |
+| Warn about secrets and sensitive files before they are committed, and in the history on request | ☐ | ☐ | ☐ | Planned for macOS first (issue 72) |
 
 ## Branches, tags and history editing
 
@@ -69,6 +70,7 @@ without running them.
 | Force push with lease after a rewrite, as a setting | ☑ | ☑ | ☑ | |
 | Several repositories in one window | ☑ | ☑ | ☑ | |
 | Add a folder of repositories at once | ☐ | ☑ | ☑ | |
+| Remove a file from the whole history, with a dry run first | ☐ | ☐ | ☐ | Planned for macOS first (issue 73) |
 | Blame, file history | ☐ | ☐ | ☐ | Not planned in any app yet |
 
 ## Pull requests and inbox

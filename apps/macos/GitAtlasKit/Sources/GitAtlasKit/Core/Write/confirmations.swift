@@ -60,4 +60,20 @@ public enum Confirm {
   public static func restore(_ plan: RestorePlan) -> Confirmation {
     Confirmation(question: "Put \(plan.branch) back to \(shortHash(plan.hash))?", action: "Restore", detail: plan.detail)
   }
+
+  // The body names the files (up to eight) and says what cannot be undone.
+  public static func discard(_ targets: [DiscardTarget]) -> Confirmation {
+    let question = targets.count == 1 ? "Discard changes to \(targets[0].path)?" : "Discard changes to \(targets.count) files?"
+    var detail = "This cannot be undone."
+    if targets.contains(where: \.added) { detail = "New files are deleted. " + detail }
+    else if targets.contains(where: \.untracked) { detail = "Untracked files are deleted. " + detail }
+    if targets.count > 1 {
+      var names = targets.prefix(8).map { target in
+        if target.untracked { "\(target.path) (untracked)" } else if target.added { "\(target.path) (new)" } else { target.path }
+      }
+      if targets.count > 8 { names.append("and \(targets.count - 8) more") }
+      detail = names.joined(separator: "\n") + "\n\n" + detail
+    }
+    return Confirmation(question: question, action: "Discard", detail: detail)
+  }
 }
