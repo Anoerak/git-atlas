@@ -449,9 +449,3 @@ msgstr "내 리뷰 대기 중"
 
 msgid "No pull requests need you"
 msgstr "확인할 풀 리퀘스트가 없습니다"
-
-msgid "Next repository"
-msgstr "다음 저장소"
-
-msgid "Amend: on"
-msgstr "수정: 켜짐"

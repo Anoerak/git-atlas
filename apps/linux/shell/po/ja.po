@@ -449,9 +449,3 @@ msgstr "自分のレビュー待ち"
 
 msgid "No pull requests need you"
 msgstr "対応が必要なプルリクエストはありません"
-
-msgid "Next repository"
-msgstr "次のリポジトリ"
-
-msgid "Amend: on"
-msgstr "修正: オン"

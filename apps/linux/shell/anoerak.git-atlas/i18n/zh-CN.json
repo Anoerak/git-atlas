@@ -155,7 +155,5 @@
   "Quit Git Atlas": "退出 Git Atlas",
   "My pull requests": "我的拉取请求",
   "Waiting for my review": "等待我审查",
-  "No pull requests need you": "没有需要你处理的拉取请求",
-  "Next repository": "下一个仓库",
-  "Amend: on": "修订：开"
+  "No pull requests need you": "没有需要你处理的拉取请求"
 }

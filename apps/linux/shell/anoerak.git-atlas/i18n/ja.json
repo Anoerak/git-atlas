@@ -155,7 +155,5 @@
   "Quit Git Atlas": "Git Atlas を終了",
   "My pull requests": "自分のプルリクエスト",
   "Waiting for my review": "自分のレビュー待ち",
-  "No pull requests need you": "対応が必要なプルリクエストはありません",
-  "Next repository": "次のリポジトリ",
-  "Amend: on": "修正: オン"
+  "No pull requests need you": "対応が必要なプルリクエストはありません"
 }

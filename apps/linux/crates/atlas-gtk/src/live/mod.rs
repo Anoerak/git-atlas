@@ -468,6 +468,11 @@ fn reload(live: &Rc<Live>) {
                 }
                 let changed = *live.shown.borrow() != (snapshot.clone(), note);
                 if changed && !live.cancel.is_cancelled() {
+                    // A push from anywhere (a terminal, an editor) shows in the repository: the pull requests are asked for at once and
+                    // then every 20 seconds, as after a push the process list saw.
+                    if crate::pulls::push_landed(&live.shown.borrow().0.status, &snapshot.status) {
+                        crate::pulls::shared().pushed();
+                    }
                     live.view.show(&snapshot, note);
                     live.shown.replace((snapshot.clone(), note));
                     // The refs of a comparison on screen moved with the repository.

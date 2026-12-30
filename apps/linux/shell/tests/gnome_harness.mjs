@@ -63,5 +63,31 @@ const left = ran.length
 click(rows()[0], 1)
 out.left = ran.slice(left)
 out.menus = menus
+
+// The card above the tabs: the block of the stopped operation, the details of the checks, and no pill for the operation the block says.
+bar.menu.open()
+click(buttons().find((button) => (button.label ?? '').startsWith('Changes')))
+const words = () => everything(bar._body).flatMap((actor) => [actor.text, actor.label]).filter((text) => typeof text === 'string' && text !== '')
+out.words = words()
+const continues = named('Continue')
+out.continue = { reactive: continues?.reactive, focus: continues?.can_focus }
+const before = ran.length
+const closedBefore = bar.closed
+click(buttons().find((button) => (button.label ?? '').startsWith('Abort ')))
+out.abort = { argv: ran.slice(before), closed: bar.closed - closedBefore }
+// The options: a chip opens the four entries, and Quit asks the app to quit and closes the menu.
+bar.menu.open()
+click(named('\u22ef'))
+out.options = words().filter((text) => ['Settings', 'Open Repository\u2026', 'Open Git Atlas', 'Quit Git Atlas'].includes(text))
+const quit = ran.length
+click(named('Quit Git Atlas'))
+out.quit = ran.slice(quit)
+// Amending: the chip turns it on, the hint and the button change with it.
+bar.menu.open()
+const hint = () => everything(bar._body).find((actor) => 'hint_text' in actor)?.hint_text
+out.amend = { before: hint() }
+click(buttons().find((button) => (button.label ?? '').startsWith('Amend ')))
+out.amend.after = hint()
+out.amend.commit = words().includes('Amend')
 out.notices = Main.notices.length
 console.log('GNOME_RESULT ' + JSON.stringify(out))

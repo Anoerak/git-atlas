@@ -1,12 +1,28 @@
 //! How soon the pull requests are read again: on the interval in Settings, and quicker while something is moving. GitHub has no way to
 //! tell a desktop app that a check has finished, so the app asks, and asks more often only when there is something to see.
 
+use atlas_core::status::ParsedStatus;
+
 /// The shortest wait while something is moving. Two searches of one to three points each: a few hundred of the 5000 points an hour.
 pub const FAST_SECONDS: u32 = 20;
 /// How long after a push the pull request list is read quickly: the pull request is often opened a minute after it.
 const AFTER_PUSH: i64 = 600;
 /// How long checks that stay pending keep the quick pace on. A check that never ends must not use the quota for ever.
 const PENDING_LIMIT: i64 = 1800;
+
+/// Whether a push landed between two readings of a repository: the same branch at the same commit that has now fewer commits ahead of
+/// its upstream, or that has an upstream where it had none (a branch that was published). The process list shows a push only if a look
+/// falls inside it, and a push of a few commits is over in a second; the repository shows it however quick it was.
+pub fn push_landed(before: &ParsedStatus, after: &ParsedStatus) -> bool {
+    if before.branch.is_none() || before.branch != after.branch || before.head_hash != after.head_hash {
+        return false;
+    }
+    match (&before.upstream, &after.upstream) {
+        (None, Some(_)) => true,
+        (Some(old), Some(new)) => old == new && after.ahead < before.ahead,
+        _ => false,
+    }
+}
 
 #[derive(Default)]
 pub struct Pace {
@@ -83,6 +99,48 @@ mod tests {
         pace.pushed(2_700);
         pace.seen(1, 2_710);
         assert_eq!(pace.interval(300, 2_720 + PENDING_LIMIT - 20, false), 20);
+    }
+
+    fn status(branch: &str, upstream: Option<&str>, head: &str, ahead: u32) -> ParsedStatus {
+        ParsedStatus {
+            branch: Some(branch.into()),
+            upstream: upstream.map(String::from),
+            head_hash: Some(head.into()),
+            ahead,
+            ..ParsedStatus::default()
+        }
+    }
+
+    #[test]
+    fn a_push_is_seen_in_the_repository_when_the_commits_ahead_go() {
+        let before = status("feature/x", Some("origin/feature/x"), "a1", 3);
+        assert!(push_landed(&before, &status("feature/x", Some("origin/feature/x"), "a1", 0)));
+        assert!(push_landed(&before, &status("feature/x", Some("origin/feature/x"), "a1", 1)), "a part of them pushed");
+    }
+
+    #[test]
+    fn a_published_branch_counts_as_a_push() {
+        assert!(push_landed(&status("new", None, "b2", 2), &status("new", Some("origin/new"), "b2", 0)));
+    }
+
+    #[test]
+    fn what_is_not_a_push_is_left_alone() {
+        let before = status("feature/x", Some("origin/feature/x"), "a1", 3);
+        assert!(!push_landed(&before, &before), "nothing moved");
+        assert!(
+            !push_landed(&before, &status("feature/x", Some("origin/feature/x"), "a1", 4)),
+            "a commit more is not a push"
+        );
+        assert!(
+            !push_landed(&before, &status("feature/x", Some("origin/feature/x"), "z9", 0)),
+            "a reset, an amend or a pull moves the head"
+        );
+        assert!(!push_landed(&before, &status("other", Some("origin/other"), "a1", 0)), "another branch");
+        assert!(!push_landed(&status("x", None, "a1", 0), &status("x", None, "a1", 0)), "no upstream before and after");
+        assert!(
+            !push_landed(&ParsedStatus::default(), &status("x", Some("origin/x"), "a1", 0)),
+            "a detached or unread repository"
+        );
     }
 
     #[test]
