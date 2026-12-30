@@ -108,7 +108,7 @@ make macos-install TEAM=<team id>
 
 ### Linux
 
-A package from [Releases](https://github.com/Anoerak/git-atlas/releases) (`linux-edge` holds the newest `main`):
+A package from [Releases](https://github.com/Anoerak/git-atlas/releases) (`linux-edge` holds the newest `main`); the [Downloads page](https://anoerak.github.io/git-atlas/downloads.html) lists the newest of each app with its checksums:
 
 ```bash
 sudo pacman -U git-atlas-<version>-x86_64.pkg.tar.zst         # Arch and Omarchy, x86_64

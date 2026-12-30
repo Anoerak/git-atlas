@@ -1,6 +1,6 @@
 name: Pages
 
-# The demo of the Linux widgets, from site/. A pull request builds it to check it still builds; a push to main builds it again and commits the
+# The demo of the Linux widgets and the Downloads page, from site/. A pull request builds it to check it still builds; a push to main builds it again and commits the
 # finished files to the gh-pages branch, which GitHub Pages serves (Settings, Pages, Deploy from a branch: gh-pages, / (root)). The source stays
 # in site/, so the page keeps using the Model.js of the widgets, and every published version is a commit of gh-pages that can be read or reverted.
 
@@ -22,6 +22,12 @@ on:
       - apps/linux/shell/anoerak.git-atlas/tests/offscreen/sample_feed.py
       - docs/images/**
       - .github/workflows/pages.yml
+  # The Downloads page lists the files of the releases, so the site is built again when a Release run for a push to main or a run
+  # started by hand has finished.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -34,15 +40,18 @@ concurrency:
 jobs:
   build:
     name: Build the site
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Test the demo against the model of the widgets
-        run: node --test site/demo.test.mjs
+      - name: Test the demo and the downloads page
+        run: node --test site/demo.test.mjs site/downloads.test.mjs
       - name: Build the site
         run: bash site/build.sh _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Keep the site for the job that publishes it
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
