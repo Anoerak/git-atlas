@@ -248,7 +248,84 @@ fn a_commit_stops_when_the_window_is_closed() {
 }
 
 fn target(path: &str, untracked: bool) -> DiscardTarget {
-    DiscardTarget { path: path.into(), untracked }
+    DiscardTarget { path: path.into(), untracked, added: false, old_path: None }
+}
+
+// The targets as the Changes list makes them, from git's own status.
+fn changes(repo: &Repo) -> Vec<DiscardTarget> {
+    let status = read_parsed_status(&repo.git()).unwrap();
+    status.changed.iter().map(|file| DiscardTarget::new(file, false)).collect()
+}
+
+fn porcelain(repo: &Repo) -> String {
+    repo.sh(&["status", "--porcelain", "--untracked-files=all"])
+}
+
+#[test]
+fn a_discard_deletes_a_file_that_was_added_with_intent_to_add() {
+    let repo = base();
+    repo.write("new/deep/n.txt", "new\n");
+    repo.write("*.txt", "odd\n");
+    repo.sh(&["--literal-pathspecs", "add", "-N", "new/deep/n.txt", "*.txt"]);
+    repo.write("a.txt", "edited\n");
+    let targets: Vec<DiscardTarget> = changes(&repo).into_iter().filter(|target| target.path != "a.txt").collect();
+    assert_eq!(targets.len(), 2);
+    discard(&repo.git(), &targets).unwrap();
+    assert!(!repo.path.join("new/deep/n.txt").exists(), "deleted, not left empty");
+    assert!(!repo.path.join("*.txt").exists());
+    assert_eq!(porcelain(&repo), " M a.txt\n", "the `*` did not match its neighbours");
+}
+
+#[test]
+fn a_discard_gives_a_file_renamed_with_intent_to_add_its_old_name_back() {
+    let repo = base();
+    fs::rename(repo.path.join("a.txt"), repo.path.join("b.txt")).unwrap();
+    repo.sh(&["add", "-N", "b.txt"]);
+    let targets = changes(&repo);
+    assert_eq!((targets[0].path.as_str(), targets[0].old_path.as_deref()), ("b.txt", Some("a.txt")));
+    discard(&repo.git(), &targets).unwrap();
+    assert!(!repo.path.join("b.txt").exists());
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "one\n");
+    assert_eq!(porcelain(&repo), "");
+}
+
+#[test]
+fn a_discard_of_a_copy_deletes_the_copy_and_leaves_its_source() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.txt", "one\ntwo\nthree\n");
+    repo.sh(&["config", "status.renames", "copies"]);
+    repo.write("c.txt", "one\ntwo\nthree\n");
+    repo.write("a.txt", "one\ntwo\nthree\nfour\n");
+    repo.sh(&["add", "-N", "c.txt"]);
+    let targets: Vec<DiscardTarget> = changes(&repo).into_iter().filter(|target| target.path == "c.txt").collect();
+    assert!(targets[0].added && targets[0].old_path.is_none(), "{targets:?}");
+    discard(&repo.git(), &targets).unwrap();
+    assert!(!repo.path.join("c.txt").exists());
+    assert_eq!(porcelain(&repo), " M a.txt\n");
+}
+
+#[test]
+fn a_discard_of_an_edit_after_a_staged_rename_keeps_the_rename() {
+    let repo = base();
+    repo.sh(&["mv", "a.txt", "b.txt"]);
+    repo.write("b.txt", "one\nand more\n");
+    discard(&repo.git(), &changes(&repo)).unwrap();
+    assert_eq!(fs::read_to_string(repo.path.join("b.txt")).unwrap(), "one\n");
+    assert!(!repo.path.join("a.txt").exists());
+    assert_eq!(porcelain(&repo), "R  a.txt -> b.txt\n");
+}
+
+#[test]
+fn a_discard_refuses_an_old_name_that_leaves_the_repository() {
+    let repo = base();
+    fs::rename(repo.path.join("a.txt"), repo.path.join("b.txt")).unwrap();
+    repo.sh(&["add", "-N", "b.txt"]);
+    for bad in ["../outside.txt", "/etc/hostname", ".git/config", ""] {
+        let mut targets = changes(&repo);
+        targets[0].old_path = Some(bad.into());
+        let _ = refused(discard(&repo.git(), &targets));
+    }
+    assert!(repo.path.join("b.txt").exists(), "nothing is done when one name is refused");
 }
 
 #[test]
@@ -335,6 +412,10 @@ fn the_question_names_the_files_and_says_what_cannot_be_undone() {
     assert_eq!(one, ("Discard changes to src/a.rs?".to_string(), "This cannot be undone.".to_string()));
     let untracked = discard_question(&[target("n.txt", true)]);
     assert_eq!(untracked.1, "Untracked files are deleted. This cannot be undone.");
+    let added = DiscardTarget { added: true, ..target("n.txt", false) };
+    assert_eq!(discard_question(std::slice::from_ref(&added)).1, "New files are deleted. This cannot be undone.");
+    let mixed = discard_question(&[target("a.txt", false), added]).1;
+    assert_eq!(mixed, "a.txt\nn.txt (new)\n\nNew files are deleted. This cannot be undone.");
     let many: Vec<DiscardTarget> = (0..11).map(|n| target(&format!("f{n}"), n == 1)).collect();
     let (heading, body) = discard_question(&many);
     assert_eq!(heading, "Discard changes to 11 files?");
