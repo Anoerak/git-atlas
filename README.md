@@ -127,6 +127,17 @@ Each app has its own tests, and one command runs them all:
 The table is written by those commands from [docs/coverage.json](docs/coverage.json), between the two comments below. A row that the machine cannot measure keeps its last value, with its own date and commit. `make coverage-check` fails when the table does not match the file.
 
 <!-- coverage:start -->
+| App | Lines | Functions | Branches | Source files | Measured |
+| --- | ---: | ---: | ---: | --- | --- |
+| VS Code extension | 99.1% | 97.5% | 90.8% | 132 of 396 files, those the tests load | 30 Dec 2026, `ef6416c`, Node v26.15.1 |
+| macOS app | not measured yet | | | | `make macos-coverage` |
+| Linux app | 51.5% | 54.7% | - | 353 files | 30 Dec 2026, `ef6416c`, rustc 1.100.1, LLVM 23.1.5 |
+| Zed extension | no tests yet | | | | |
+
+Share of lines by part:
+
+- VS Code extension, by folder: `core` 99.0%, `host` 100.0%
+- Linux app, by crate: `atlas-core` 95.4%, `atlas-github` 97.0%, `atlas-gtk` 26.8%
 <!-- coverage:end -->
 
 Lines, functions and branches are the share that a test ran. The VS Code extension is measured with the coverage built into Node, which sees only the files a test loads, so its row says how many of the source files that is. The Linux and macOS apps are measured with LLVM source-based coverage over every file of the product code that was built. Their `tests` folders are left out, but the unit tests of the Rust crates sit in the same files as the code and are counted with it. The Rust report holds no branch data here, so that cell is empty.
