@@ -11,22 +11,22 @@
         "host": 100.0
       },
       "tool": "Node v26.15.1",
-      "commit": "014d96d",
+      "commit": "3af339b",
       "date": "2026-12-30"
     },
     "linux": {
-      "lines": 51.5,
-      "functions": 54.7,
+      "lines": 52.0,
+      "functions": 55.1,
       "branches": null,
-      "files": 353,
+      "files": 374,
       "files_total": null,
       "parts": {
-        "atlas-core": 95.4,
+        "atlas-core": 95.6,
         "atlas-github": 97.0,
-        "atlas-gtk": 26.8
+        "atlas-gtk": 26.7
       },
       "tool": "rustc 1.100.1, LLVM 23.1.5",
-      "commit": "014d96d",
+      "commit": "3af339b",
       "date": "2026-12-30"
     }
   }
