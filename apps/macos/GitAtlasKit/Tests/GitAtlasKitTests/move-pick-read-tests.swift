@@ -3,7 +3,7 @@ import Testing
 @testable import GitAtlasKit
 
 // The port's plans against the extension's own readers, field by field, on one repository with every case in it.
-@Suite(.enabled(if: ExtensionDump.available, "needs node and the extension next to this project"))
+@Suite(.callsNode, .enabled(if: ExtensionDump.available, "needs node and the extension next to this project"))
 struct MovePickReadTests {
   @Test func theMovePlansEqualTheExtensions() async throws {
     let scene = try await MovePickScene.make()

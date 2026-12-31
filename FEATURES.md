@@ -29,6 +29,8 @@ without running them.
 | Hide one branch from the graph (the eye) | ☑ | ☑ | ☑ | Linux: the eye on a branch row; the eye on the Branches heading leaves out the merged ones |
 | Drag a branch label onto a commit to move it | ☑ | n/a | n/a | Dropped on macOS and Linux for good; the extension keeps it. "Move Branch Here" in the menu of a commit does the same everywhere |
 | Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | |
+| Branch, remote and tag names as folders in the left panel, cut at their slashes | ☐ | ☐ | ☑ | Linux: a setting turns it back into one list; macOS: issue 92 |
+| Choose how many commits a page of history reads | ☑ | ☐ | ☑ | macOS reads 500 at a time: issue 94 |
 
 ## Working changes
 
@@ -98,7 +100,7 @@ without running them.
 | Choose what the inbox gathers, shows and counts | ☐ | ☐ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden" |
 | Alerts for a review request, failing checks, requested changes | ☑ | ☑ | ☑ | |
 | System notifications | ☐ | ☑ | ☑ | VS Code uses its own messages |
-| Quiet time | ☐ | ☑ | ☑ | |
+| Quiet time | ☐ | ☑ | ☑ | macOS: only from the Control Center control, Settings is issue 94 |
 
 ## Beyond the window
 
@@ -107,13 +109,15 @@ without running them.
 | Count of what needs you in a status area | ☑ | ☑ | ☑ | Status bar, menu bar item, tray icon |
 | Notch panel with tabs | n/a | ☑ | ☑ | Linux: a widget in the Omarchy bar, not a hardware notch |
 | Live activities (rebase, push, checks, merge, review request) | n/a | ☑ | ☑ | |
-| The current activity in words at rest, without opening anything | n/a | ☐ | ☑ | Linux: a line in the bar that scrolls when it does not fit. macOS shows the words only on hover and in the open panel |
+| The current activity in words at rest, without opening anything | n/a | ☑ | ☑ | A line that scrolls when it does not fit: in the bar on Linux, under the notch on macOS, where Settings can switch it off |
 | Desktop widgets | n/a | ☑ | ☑ | Linux: Plasma and GNOME packages, not run on those desktops |
 | gitatlas:// links | ☐ | ☑ | ☑ | |
 | Open at login; keep running in the background | n/a | ☑ | ☑ | |
 | Welcome guide | ☑ | ☑ | ☑ | |
 | Settings window | ☑ | ☑ | ☑ | |
 | Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
+| Keys for the panels, the next repository and the inbox | n/a | ☐ | ☑ | macOS has keys for the views, git actions, lists and file trees: issue 93 |
+| More than one window, each with its own repositories | n/a | ☐ | ☑ | macOS: issue 95 |
 | Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated |
 | Choose the language of the window in Settings | ☐ | ☐ | ☑ | Linux: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop |
 | Check for a newer package of the app, fetch it and check it against GitHub's checksum | ☐ | ☐ | ☑ | Linux: from the releases of the repository, off until chosen, once a day; the app shows the install command and does not install |
@@ -121,6 +125,7 @@ without running them.
 | Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☐ | ☑ | Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
 | Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
+| Choose who writes the commit message: Claude, OpenAI, Gemini, Copilot or your own command | ☐ | ☐ | ☑ | VS Code and macOS use Copilot; macOS: issue 91 |
 | Pull request title, description and label suggestions | ☐ | ☐ | ☑ | |
 | Installable package | ☑ | ☑ | ☑ | VS Code: a `.vsix`, the Visual Studio Marketplace and Open VSX; a zip signed for one Mac; Linux: an Arch package and an RPM for Fedora and Bazzite, built here in containers (aarch64) and not installed on a real machine, built by CI on each merge to main and attached to linux-edge (run on GitHub: the Arch package and the RPM for x86_64, and the RPM for aarch64), an AUR recipe that builds the release tag (not published), no Flatpak |
 | Several accounts or hosts (GitLab, Codeberg and others) | ☐ | ☐ | ☐ | |
