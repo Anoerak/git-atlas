@@ -43,15 +43,64 @@ private func withPaths(_ git: GitRunner, _ verb: [String], _ paths: [String]) as
   _ = try await git.run(verb + ["--pathspec-from-file=-", "--pathspec-file-nul"], stdin: paths.joined(separator: "\0"), env: literal)
 }
 
+// Nil when nothing is there. A link is not a folder.
+private func isFolder(_ root: String, _ path: String) -> Bool? {
+  let attributes = try? FileManager.default.attributesOfItem(atPath: (root as NSString).appendingPathComponent(path))
+  return (attributes?[.type] as? FileAttributeType).map { $0 == .typeDirectory }
+}
+
+// What restoring a name would delete and git has no copy of: a folder at the name, or a file where one of its folders was.
+private func inTheWay(_ root: String, _ path: String) -> (at: String, folder: Bool)? {
+  let parts = path.split(separator: "/")
+  for depth in parts.indices {
+    let at = parts[...depth].joined(separator: "/")
+    guard let folder = isFolder(root, at) else { return nil }
+    if depth == parts.count - 1 { return folder ? (at, true) : nil }
+    if !folder { return (at, false) }
+  }
+  return nil
+}
+
+// Everything is looked at before anything is touched.
+private func refuseToDeleteMore(_ git: GitRunner, restored: [String], added: [String], untracked: [String]) async throws {
+  func changed(_ at: String, _ folder: Bool) -> ActionRefused {
+    ActionRefused(message: "Nothing was discarded: \(at) is a \(folder ? "folder" : "file") now. Look at it again before discarding.")
+  }
+  // "git rm" follows a link that took a folder's place, also out of the repository.
+  for path in added {
+    if let found = inTheWay(git.cwd, path) { throw changed(found.at, found.folder) }
+  }
+  var submodules: Set<Substring>?
+  for path in restored {
+    guard let found = inTheWay(git.cwd, path) else { continue }
+    if found.folder {
+      // A submodule is a folder by nature, and restoring it deletes nothing.
+      if submodules == nil {
+        let entries = try await git.run(["ls-files", "--stage", "-z"]).split(separator: "\0").filter { $0.hasPrefix("160000 ") }
+        submodules = Set(entries.compactMap { $0.split(separator: "\t", maxSplits: 1).last })
+      }
+      if submodules?.contains(Substring(path)) == true { continue }
+    }
+    throw ActionRefused(message: "Nothing was discarded: restoring \(path) would delete the \(found.folder ? "folder" : "file") now at \(found.at). Move it first.")
+  }
+  // "git clean" given a folder's name empties it. A name ending in a slash is a repository of its own, which clean leaves alone.
+  for path in untracked where !path.hasSuffix("/") && isFolder(git.cwd, path) == true {
+    throw changed(path, true)
+  }
+}
+
 // Puts the tracked files back as the index has them (what is staged stays staged) and deletes the new ones. Nothing can be undone.
 public func discard(_ git: GitRunner, targets: [DiscardTarget]) async throws {
   for path in targets.flatMap({ [$0.path, $0.oldPath].compactMap { $0 } }) {
     if let problem = pathProblem(path) { throw ActionRefused(message: "\(problem): \(path)") }
   }
-  // "git checkout" would empty a file added with "git add -N" and keep it listed, so git removes those itself.
-  try await withPaths(git, ["rm", "-f", "-q"], targets.filter(\.added).map(\.path))
-  try await withPaths(git, ["checkout", "-q"], targets.filter { !$0.added && !$0.untracked }.map(\.path) + targets.compactMap(\.oldPath))
+  let restored = targets.filter { !$0.added && !$0.untracked }.map(\.path) + targets.compactMap(\.oldPath)
+  let added = targets.filter(\.added).map(\.path)
   let untracked = targets.filter(\.untracked).map(\.path)
+  try await refuseToDeleteMore(git, restored: restored, added: added, untracked: untracked)
+  // "git checkout" would empty a file added with "git add -N" and keep it listed, so git removes those itself.
+  try await withPaths(git, ["rm", "-f", "-q"], added)
+  try await withPaths(git, ["checkout", "-q"], restored)
   // "git clean" cannot read names from stdin.
   for start in stride(from: 0, to: untracked.count, by: cleanChunk) {
     _ = try await git.run(["clean", "-f", "-q", "--"] + untracked[start..<min(start + cleanChunk, untracked.count)], env: literal)

@@ -49,7 +49,9 @@ struct GitAtlasApp: App {
       SidebarCommands()
       CommandGroup(replacing: .help) {
         Button("Welcome Guide") { app.showGuide = true }
+        OpenWindowButton(title: "Report a Bug…", id: "report")
       }
+      CommandGroup(replacing: .appInfo) { OpenWindowButton(title: "About Git Atlas", id: "about") }
       CommandMenu("Go") {
         Button("Pull Requests: Needs You") { app.place = .pulls(.needsYou) }.keyboardShortcut("1")
         Button("Inbox: Unread") { app.place = .inbox(.unread) }.keyboardShortcut("2")
@@ -69,12 +71,13 @@ struct GitAtlasApp: App {
         Button("Pull") { Task { await app.current?.pull() } }.keyboardShortcut("l", modifiers: [.command, .option]).disabled(app.current == nil)
         Button("Push") { Task { await app.current?.push() } }.keyboardShortcut("p", modifiers: [.command, .option]).disabled(app.current == nil)
         Button("Commit Message") { app.writeCommit() }.keyboardShortcut("c", modifiers: [.command, .shift]).disabled(app.current == nil)
-        Button("Write Commit Message with Copilot") { app.writeCommit(); Task { await app.current?.writeMessage() } }
+        Button("Write Commit Message with the Assistant") { app.writeCommit(); Task { await app.current?.writeMessage() } }
           .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(app.current?.canWriteMessage != true)
         Divider()
         Button("Undo and Reflog…") { Task { await app.current?.openReflog() } }.disabled(app.current == nil)
         Button("Branch Health…") { Task { await app.current?.openHealth() } }.disabled(app.current == nil)
         Button("Lost and Found…") { Task { await app.current?.openLost() } }.keyboardShortcut("d", modifiers: [.command, .shift]).disabled(app.current == nil)
+        Button("Open a Pull Request…") { Task { await app.current?.openPull(from: nil, github: app.github) } }.disabled(app.current == nil)
       }
       CommandGroup(after: .sidebar) {
         Button("Show or Hide Details") { app.toggleDetails() }.keyboardShortcut("i", modifiers: [.command, .option]).disabled(app.detailsKey == nil)
@@ -94,5 +97,9 @@ struct GitAtlasApp: App {
     }
     .menuBarExtraStyle(.window)
     Settings { SettingsView().environment(app) }
+    Window("About Git Atlas", id: "about") { AboutView() }
+      .windowResizability(.contentSize).defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
+    Window("Report a Bug", id: "report") { BugReportView().environment(app) }
+      .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
   }
 }

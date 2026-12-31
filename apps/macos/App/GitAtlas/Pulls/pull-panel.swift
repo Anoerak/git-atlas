@@ -21,7 +21,10 @@ struct PullPanel: View {
     }
     .background(Theme.field)
     .onChange(of: github.openPullFile) { chosen = nil }
-    .task(id: key) { await github.loadConversation(repo: repo, number: number) }
+    .task(id: key) {
+      await github.loadConversation(repo: repo, number: number)
+      await github.loadActions(repo: repo, number: number)
+    }
   }
 
   @ViewBuilder private var content: some View {
@@ -31,14 +34,28 @@ struct PullPanel: View {
   @ViewBuilder private var conversation: some View {
     if let found = github.conversation(repo: repo, number: number) {
       let detail = github.detail(repo: repo, number: number)
-      ConversationWebView(html: pullPageHTML(PullPageInput(
-        conversation: found, checks: detail?.checks ?? [], reviewDecision: detail?.reviewDecision ?? .none, mergeable: detail?.mergeable ?? .unknown,
-        dark: scheme == .dark, ago: { parseTimestamp($0).map { Format.ago(Int($0.timeIntervalSince1970)) } ?? "" })))
+      VStack(spacing: 0) {
+        ConversationWebView(html: page(found, detail: detail), actionKey: github.actionKey) { action, id in
+          github.followThreadLink(action, id: id, repo: repo, number: number)
+        }
+        Divider()
+        // Its own state for each pull request: nothing typed for one is offered to another.
+        PullActionsBar(github: github, repo: repo, number: number).id(key)
+      }
     } else if let problem = github.conversationErrors[key] {
       PanelMessage(text: problem)
     } else {
       PanelMessage(text: "Reading the conversation…")
     }
+  }
+
+  private func page(_ found: PullConversation, detail: PullRequestDetail?) -> String {
+    var input = PullPageInput(
+      conversation: found, checks: detail?.checks ?? [], reviewDecision: detail?.reviewDecision ?? .none, mergeable: detail?.mergeable ?? .unknown,
+      dark: scheme == .dark, ago: { parseTimestamp($0).map { Format.ago(Int($0.timeIntervalSince1970)) } ?? "" })
+    input.threadActions = github.pullActions[key]?.threads ?? [:]
+    input.actionKey = github.actionKey
+    return pullPageHTML(input)
   }
 
   @ViewBuilder private func fileDiff(_ path: String) -> some View {
@@ -81,7 +98,7 @@ private struct PullPanelHeader: View {
       if github.openPullFile != nil {
         LayoutPicker(mode: $mode)
       }
-      Button { Task { await github.loadConversation(repo: repo, number: number, force: true) } } label: { Image(systemName: "arrow.clockwise") }.help("Read the conversation again").accessibilityLabel("Read the conversation again")
+      Button { Task { await github.loadConversation(repo: repo, number: number, force: true); await github.loadActions(repo: repo, number: number) } } label: { Image(systemName: "arrow.clockwise") }.help("Read the conversation again").accessibilityLabel("Read the conversation again")
       Button { github.pullPanelOpen = false } label: { Image(systemName: "xmark") }.help("Close the panel").accessibilityLabel("Close the panel").keyboardShortcut(.escape, modifiers: [])
     }
     .buttonStyle(.plain).foregroundStyle(Theme.dim)

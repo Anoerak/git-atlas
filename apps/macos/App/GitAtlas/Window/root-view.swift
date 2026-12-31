@@ -83,6 +83,7 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { repo.moveDialog != nil }, set: { if !$0 { repo.closeMove() } })) { MoveDialogView(repo: repo) }
         .sheet(isPresented: Binding(get: { repo.pickDialog != nil }, set: { if !$0 { repo.closePick() } })) { PickDialogView(repo: repo) }
         .sheet(isPresented: Binding(get: { repo.mergeDialog != nil }, set: { if !$0 { repo.closeMerge() } })) { MergeDialogView(repo: repo) }
+        .sheet(isPresented: Binding(get: { repo.openPullDialog != nil }, set: { if !$0 { repo.closeOpenPull() } })) { OpenPullDialogView(repo: repo) }
       } else {
         EmptyState()
       }

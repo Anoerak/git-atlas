@@ -63,12 +63,15 @@ an app installed in `~/Applications`. Open it from there.
   branch it was written on, the merge or pull request that brought it into the main branch, the other branches it reached, the first tag
   that has it (or that no release has it yet), the branches that have it and the ones that do not, with a Copy as text button. It reads
   only your local history and follows the extension's wording exactly (checked against its own code).
-- Commit messages with Copilot. A sparkle button next to Commit, in the window and in the notch, asks GitHub Copilot to write the message for
-  what is staged (or for the amended commit). It runs the Copilot command line tool (`brew install --cask copilot-cli`, then `copilot login`
-  once in a terminal), with its own sign-in. Before sending, a dialog says what goes out: the staged changes, never lock files, minified files or
-  files that may hold secrets, and the subjects of the last 12 commits; "Send, and do not ask again" switches the question off. Settings,
-  Git, has the switches, a model name and the path of the tool. The tool runs with no file or shell access, in an empty folder, with its
-  session history in a folder that is deleted afterwards. The prompt is visible in the process list while the tool runs.
+- Commit messages and pull request text by an assistant. A sparkle button next to Commit, in the window and in the notch, asks the assistant
+  you picked for a message for what is staged (or for the amended commit), and the form of a new pull request has a Write button. Settings,
+  Git, picks Claude, OpenAI, Gemini, GitHub Copilot (the default) or a command of your own, with a model and a tool path kept for each. The
+  command line tool of each does the work (`claude`, `codex`, `gemini`, `copilot`), with its own sign-in. Before sending, a dialog says what
+  goes out and to whom; for a commit message that is the staged changes, never lock files, minified files or files that may hold secrets, and
+  the subjects of the last 12 commits. "Send, and do not ask again" switches the question off, and picking another assistant switches it back
+  on. The tool runs in an empty folder that is deleted afterwards. How far each tool can be kept to text differs, and Settings says so: Codex
+  and Gemini have no switch to turn their tools off. With OpenAI, Gemini and Copilot the prompt is visible in the process list while the tool
+  runs.
 - GitHub sign-in. A token that needs single sign-on now has an "Authorize token for SSO…" button (Settings, Accounts, the account menu and
   the pull requests note) that opens the page GitHub gave for that token, or your token list. Settings, Accounts, also takes an OAuth app
   client ID: once set, the sign-in page offers "Sign in with <host> in the browser" (GitHub's device flow: a code to approve on GitHub, through
@@ -150,8 +153,9 @@ an app installed in `~/Applications`. Open it from there.
   were not pressed; the actions behind them are tested on real repositories. The "Cherry-pick onto Branch" menu does not grey out branches
   that already have the commit (the sheet says so instead).
 
-- Copilot: only the stand-in tool and one real call of the tool with a made-up prompt were run. The consent dialog was not looked at (it is a system alert),
-  no real model name was tried, and the message for "not signed in to Copilot" is unknown.
+- Assistants: each was run through the app with a stand-in tool. Copilot's tool also had one real call with a made-up prompt, before the other
+  assistants were added. The real tools of Claude, OpenAI and Gemini were not run, no real model name was tried, the consent dialog was not
+  looked at (it is a system alert), and what a tool says when it is not signed in is unknown.
 - The browser sign-in was run against a local stand-in server only. Whether a `<tenant>.ghe.com` host serves the device flow at the same
   paths on its web host is an assumption.
 

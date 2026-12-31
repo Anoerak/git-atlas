@@ -83,12 +83,12 @@ without running them.
 | Details: reviewers, checks, changed files and their diff | ☑ | ☑ | ☑ | |
 | Conversation page: description, comments, reviews, threads | ☑ | ☑ | ☑ | Read only in VS Code and macOS |
 | A branch in the graph carries its pull request and checks | ☑ | ☐ | ☐ | |
-| Comment or reply | ☐ | ☐ | ☑ | |
-| Submit a review (approve, request changes) | ☐ | ☐ | ☑ | |
-| Merge a pull request, or turn on auto-merge | ☐ | ☐ | ☑ | |
-| Edit title, description, labels, reviewers, draft and open state | ☐ | ☐ | ☑ | |
+| Comment or reply | ☐ | ☑ | ☑ | macOS: under the conversation, and Reply under a thread |
+| Submit a review (approve, request changes) | ☐ | ☑ | ☑ | |
+| Merge a pull request, or turn on auto-merge | ☐ | ☑ | ☑ | macOS: a sheet that names the branches and the commit |
+| Edit title, description, labels, reviewers, draft and open state | ☐ | ☑ | ☑ | |
 | Assignees, milestone, reactions, edit a comment, Projects | ☐ | ☐ | ☑ | |
-| Create a pull request | ☐ | ☐ | ☑ | |
+| Create a pull request | ☐ | ☑ | ☑ | macOS: from a branch already pushed; not to another repository from a fork |
 | Right-click: open on GitHub, copy link, show in graph | ☑ | ☑ | ☑ | |
 | Choose the repositories and organizations the lists cover | ☑ | ☐ | ☐ | The macOS and Linux searches are not narrowed: they list all of your pull requests |
 | GitHub Enterprise host | ☑ | ☑ | ☑ | |
@@ -96,8 +96,8 @@ without running them.
 | Sign in with the editor's GitHub account | ☑ | n/a | n/a | |
 | Sign in in the browser (device flow) | n/a | ☑ | ☑ | |
 | Inbox: read, done, mute | ☑ | ☑ | ☑ | |
-| Open the inbox on the web from the inbox page | ☐ | ☐ | ☑ | Linux: a button under the list, for the messages the API does not carry; a security alert thread opens the repository's alerts page |
-| Choose what the inbox gathers, shows and counts | ☐ | ☐ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden" |
+| Open the inbox on the web from the inbox page | ☐ | ☑ | ☑ | macOS: a button above the list; Linux: a button under the list. Both are for the messages the API does not carry, and a security alert thread opens the repository's alerts page |
+| Choose what the inbox gathers, shows and counts | ☐ | ☑ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden"; macOS: Settings, Inbox, with the same choices |
 | Alerts for a review request, failing checks, requested changes | ☑ | ☑ | ☑ | |
 | System notifications | ☐ | ☑ | ☑ | VS Code uses its own messages |
 | Quiet time | ☐ | ☑ | ☑ | macOS: from Settings, the notch's gear menu or the Control Center control |
@@ -121,11 +121,11 @@ without running them.
 | Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated |
 | Choose the language of the window in Settings | ☐ | ☐ | ☑ | Linux: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop |
 | Check for a newer package of the app, fetch it and check it against GitHub's checksum | ☐ | ☐ | ☑ | Linux: from the releases of the repository, off until chosen, once a day; the app shows the install command and does not install |
-| About window with the version, build and system facts, to copy or save | n/a | ☐ | ☑ | Linux: main menu, About Git Atlas; the build facts are the commit (when the package was built from a checkout), the Rust version, the profile and the target, and the system facts are those of a bug report; macOS shows the system's own About panel, not run; VS Code has its Extensions page |
-| Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☐ | ☑ | Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
+| About window with the version, build and system facts, to copy or save | n/a | ☑ | ☑ | Linux: main menu, About Git Atlas; the build facts are the commit (when the package was built from a checkout), the Rust version, the profile and the target, and the system facts are those of a bug report; macOS: the app menu, About Git Atlas; the build facts are the commit (when built from a checkout), the Xcode version, the configuration and the target; VS Code has its Extensions page |
+| Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☑ | ☑ | macOS: the Help menu; Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
-| Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
-| Choose who writes the commit message: Claude, OpenAI, Gemini, Copilot or your own command | ☐ | ☐ | ☑ | VS Code and macOS use Copilot; macOS: issue 91 |
-| Pull request title, description and label suggestions | ☐ | ☐ | ☑ | |
+| Commit message writer | ☑ | ☑ | ☑ | VS Code uses Copilot; macOS and Linux run the assistant you pick |
+| Choose who writes the commit message: Claude, OpenAI, Gemini, Copilot or your own command | ☐ | ☑ | ☑ | VS Code uses Copilot |
+| Pull request title, description and label suggestions | ☐ | ☑ | ☑ | |
 | Installable package | ☑ | ☑ | ☑ | VS Code: a `.vsix`, the Visual Studio Marketplace and Open VSX; a zip signed for one Mac; Linux: an Arch package and an RPM for Fedora and Bazzite, built here in containers (aarch64) and not installed on a real machine, built by CI on each merge to main and attached to linux-edge (run on GitHub: the Arch package and the RPM for x86_64, and the RPM for aarch64), an AUR recipe that builds the release tag (not published), no Flatpak |
 | Several accounts or hosts (GitLab, Codeberg and others) | ☐ | ☐ | ☐ | |
