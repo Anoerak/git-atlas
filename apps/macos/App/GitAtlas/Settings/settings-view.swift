@@ -7,7 +7,7 @@ struct SettingsView: View {
   @State private var tab: String? = "General"
 
   private static let panes: [(id: String, icon: String)] = [
-    ("General", "gearshape"), ("Notch", "rectangle.topthird.inset.filled"), ("Notifications", "bell"), ("Git", "arrow.triangle.branch"),
+    ("General", "gearshape"), ("Notch", "rectangle.topthird.inset.filled"), ("Notifications", "bell"), ("Inbox", "tray"), ("Git", "arrow.triangle.branch"),
     ("Accounts", "person.crop.circle"), ("Repositories", "folder"), ("Shortcuts", "command"),
   ]
 
@@ -32,6 +32,7 @@ struct SettingsView: View {
     switch tab ?? "General" {
     case "Notch": NotchPane()
     case "Notifications": NotificationsPane()
+    case "Inbox": InboxPane()
     case "Git": GitPane()
     case "Accounts": AccountsPane()
     case "Repositories": RepositoriesPane()
