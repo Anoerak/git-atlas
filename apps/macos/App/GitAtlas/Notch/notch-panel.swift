@@ -35,7 +35,7 @@ final class NotchPanel: NSPanel {
     if event.type == .leftMouseDown || event.type == .rightMouseDown { clicked?() }
     if event.type == .keyDown, event.keyCode == 53 { cancelled?(); return }
     if event.type == .keyDown, event.modifierFlags.isDisjoint(with: [.command, .control, .option]), !(firstResponder is NSText),
-       let key = notchKey(event.characters ?? ""), typed?(key) == true { return }
+       let key = notchKey(event.characters ?? "", keyCode: event.keyCode), typed?(key) == true { return }
     super.sendEvent(event)
   }
 

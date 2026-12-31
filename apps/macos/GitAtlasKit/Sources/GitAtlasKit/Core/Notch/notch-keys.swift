@@ -10,8 +10,10 @@ public enum NotchKey: Equatable, Sendable {
 }
 
 // `typed` is what one key press wrote, without Command, Control or Option.
-public func notchKey(_ typed: String) -> NotchKey? {
-  switch typed {
+public func notchKey(_ typed: String, keyCode: UInt16? = nil) -> NotchKey? {
+  // The first four keys of the number row are read by position: on a French keyboard they type & é " and ' unshifted.
+  if let keyCode, let tab = [18, 19, 20, 21].firstIndex(of: keyCode) { return .tab(tab) }
+  return switch typed {
   case "1", "2", "3", "4": .tab(Int(typed)! - 1)
   case "h": .tabStep(-1)
   case "l": .tabStep(1)

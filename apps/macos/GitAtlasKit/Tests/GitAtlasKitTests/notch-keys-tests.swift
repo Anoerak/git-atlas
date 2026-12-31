@@ -2,6 +2,13 @@ import Testing
 @testable import GitAtlasKit
 
 @Suite struct NotchKeyTests {
+  @Test func theNumberRowPicksATabWhateverItTypes() {
+    #expect(notchKey("&", keyCode: 18) == .tab(0))
+    #expect(notchKey("'", keyCode: 21) == .tab(3))
+    #expect(notchKey("2", keyCode: 84) == .tab(1))
+    #expect(notchKey("&") == nil)
+  }
+
   @Test func theDigitsPickATabAndTheLettersAct() {
     #expect(notchKey("1") == .tab(0))
     #expect(notchKey("4") == .tab(3))
