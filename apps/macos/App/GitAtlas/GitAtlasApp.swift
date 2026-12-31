@@ -49,7 +49,9 @@ struct GitAtlasApp: App {
       SidebarCommands()
       CommandGroup(replacing: .help) {
         Button("Welcome Guide") { app.showGuide = true }
+        OpenWindowButton(title: "Report a Bug…", id: "report")
       }
+      CommandGroup(replacing: .appInfo) { OpenWindowButton(title: "About Git Atlas", id: "about") }
       CommandMenu("Go") {
         Button("Pull Requests: Needs You") { app.place = .pulls(.needsYou) }.keyboardShortcut("1")
         Button("Inbox: Unread") { app.place = .inbox(.unread) }.keyboardShortcut("2")
@@ -94,5 +96,9 @@ struct GitAtlasApp: App {
     }
     .menuBarExtraStyle(.window)
     Settings { SettingsView().environment(app) }
+    Window("About Git Atlas", id: "about") { AboutView() }
+      .windowResizability(.contentSize).defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
+    Window("Report a Bug", id: "report") { BugReportView().environment(app) }
+      .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
   }
 }
