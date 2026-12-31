@@ -1,3 +1,4 @@
+import AppKit
 import GitAtlasKit
 import SwiftUI
 
@@ -92,6 +93,9 @@ struct InboxFilterBar: View {
         FilterMenu(title: "Reason", values: Array(Set(github.inbox.map(\.reason))).sorted(), selection: $github.notificationView.reasons, allWord: "Any", name: { $0.isEmpty ? "Other" : reasonText($0).prefix(1).uppercased() + reasonText($0).dropFirst() })
         FilterMenu(title: "Repository", values: Array(Set(github.inbox.map(\.repo))).sorted(), selection: $github.notificationView.repos, name: { $0.split(separator: "/").last.map(String.init) ?? $0 })
         Spacer()
+        // For the messages the API does not carry.
+        Button { if let url = URL(string: "https://\(github.host)/notifications") { NSWorkspace.shared.open(url) } } label: { Label("Open on GitHub", systemImage: "arrow.up.forward.square") }
+          .buttonStyle(.glass).help("Open the inbox on \(github.host)")
         Button { Task { await github.markDone(github.threads(tab).map(\.id)) } } label: { Label("Mark all done", systemImage: "checkmark") }
           .buttonStyle(.glass).disabled(github.threads(tab).isEmpty)
       }
