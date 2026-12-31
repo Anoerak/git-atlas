@@ -44,7 +44,9 @@ struct GitAtlasApp: App {
     .commands {
       CommandGroup(replacing: .newItem) {
         Button("Open Repository…") { app.chooseRepository() }.keyboardShortcut("o")
+        Button("Scan a Folder for Repositories…") { app.chooseRepositoryFolder(announce: true) }.keyboardShortcut("o", modifiers: [.command, .shift])
       }
+      SidebarCommands()
       CommandGroup(replacing: .help) {
         Button("Welcome Guide") { app.showGuide = true }
       }
@@ -55,6 +57,10 @@ struct GitAtlasApp: App {
         Button("Graph") { app.place = .git; app.section = .graph }.keyboardShortcut("3")
         Button("Changes") { app.place = .git; app.section = .changes }.keyboardShortcut("4")
         Button("Compare") { app.place = .git; app.section = .compare }.keyboardShortcut("5")
+        Button("Search or Filter") { app.find() }.keyboardShortcut("f")
+        Divider()
+        Button("Next Repository") { app.stepRepository(1) }.keyboardShortcut("]", modifiers: [.command, .shift]).disabled(app.repos.count < 2)
+        Button("Previous Repository") { app.stepRepository(-1) }.keyboardShortcut("[", modifiers: [.command, .shift]).disabled(app.repos.count < 2)
         Divider()
         Button("Refresh Pull Requests and Inbox") { Task { await app.github.refreshAll() } }.keyboardShortcut("r").disabled(!app.github.isSignedIn)
       }
@@ -62,10 +68,17 @@ struct GitAtlasApp: App {
         Button("Fetch") { Task { await app.current?.fetch() } }.keyboardShortcut("f", modifiers: [.command, .option]).disabled(app.current == nil)
         Button("Pull") { Task { await app.current?.pull() } }.keyboardShortcut("l", modifiers: [.command, .option]).disabled(app.current == nil)
         Button("Push") { Task { await app.current?.push() } }.keyboardShortcut("p", modifiers: [.command, .option]).disabled(app.current == nil)
+        Button("Commit Message") { app.writeCommit() }.keyboardShortcut("c", modifiers: [.command, .shift]).disabled(app.current == nil)
+        Button("Write Commit Message with Copilot") { app.writeCommit(); Task { await app.current?.writeMessage() } }
+          .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(app.current?.canWriteMessage != true)
         Divider()
         Button("Undo and Reflog…") { Task { await app.current?.openReflog() } }.disabled(app.current == nil)
         Button("Branch Health…") { Task { await app.current?.openHealth() } }.disabled(app.current == nil)
-        Button("Lost and Found…") { Task { await app.current?.openLost() } }.disabled(app.current == nil)
+        Button("Lost and Found…") { Task { await app.current?.openLost() } }.keyboardShortcut("d", modifiers: [.command, .shift]).disabled(app.current == nil)
+      }
+      CommandGroup(after: .sidebar) {
+        Button("Show or Hide Details") { app.toggleDetails() }.keyboardShortcut("i", modifiers: [.command, .option]).disabled(app.detailsKey == nil)
+        Button("Show or Hide Diff") { Task { await app.current?.toggleDiff() } }.keyboardShortcut("j").disabled(app.place != .git || app.current?.hasDiffToToggle != true)
       }
       CommandGroup(after: .toolbar) {
         Picker("Appearance", selection: $appearance) {
