@@ -26,7 +26,8 @@ extension GitHubModel {
     let flow = DeviceFlow(endpoints: GitHubEndpoints(host: host, base: apiBase), clientID: clientID)
     deviceTask = Task {
       do {
-        let code = try await flow.start()
+        // Projects are asked for only when wanted: the scope lets the token change every project the person can.
+        let code = try await flow.start(scope: AppDefaults.store.bool(forKey: StoreKey.githubProjects) ? "repo read:org project" : "repo read:org")
         device = DeviceSignIn(code: code, host: host)
         // The stand-in server in a debug build has no browser page to show.
         if apiBase == nil { NSWorkspace.shared.open(code.verificationURL) }

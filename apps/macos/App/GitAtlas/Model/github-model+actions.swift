@@ -48,6 +48,10 @@ extension GitHubModel {
     return done
   }
 
+  func projects(repo: String, number: Int) async throws -> PullProjects {
+    try await fetchPullProjects(client(), repo: repo, number: number)
+  }
+
   // The comment box sends a reply when a thread is chosen, each with its own draft.
   func sendComment(repo: String, number: Int) async {
     let key = "\(repo)#\(number)"

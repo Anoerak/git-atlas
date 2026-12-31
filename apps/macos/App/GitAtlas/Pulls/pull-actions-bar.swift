@@ -18,7 +18,7 @@ struct PullActionsBar: View {
     let actions: PullActions
   }
 
-  private enum Kind { case text, labels, reviewers, assignees, milestone }
+  private enum Kind { case text, labels, reviewers, assignees, milestone, projects }
   private struct Edit: Identifiable {
     let id = UUID()
     let kind: Kind
@@ -67,6 +67,7 @@ struct PullActionsBar: View {
       case .reviewers: ReviewersSheet(github: github, repo: repo, number: number)
       case .assignees: AssigneesSheet(github: github, repo: repo, number: number, actions: edit.actions)
       case .milestone: MilestoneSheet(github: github, repo: repo, number: number, actions: edit.actions)
+      case .projects: ProjectsSheet(github: github, repo: repo, number: number)
       }
     }
     .confirmationDialog("Close pull request #\(number)?", isPresented: $closing) {
@@ -84,6 +85,7 @@ struct PullActionsBar: View {
       if actions.canTriage {
         Button("Assignees…") { editing = Edit(kind: .assignees, actions: actions) }
         Button("Milestone…") { editing = Edit(kind: .milestone, actions: actions) }
+        Button("Projects…") { editing = Edit(kind: .projects, actions: actions) }
       }
       if actions.canChangeState {
         Divider()

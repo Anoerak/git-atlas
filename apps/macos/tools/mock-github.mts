@@ -39,6 +39,7 @@ const addedReview: Record<string, unknown>[] = []
 type Page = { nodes: Record<string, unknown>[]; totalCount: number }
 const milestones = [{ number: 3, title: 'v2.8' }, { number: 4, title: 'v3.0' }]
 const reactions = new Map<string, boolean>()
+const inProjects = new Map<string, Set<string>>()
 // What the signed in person may do to each comment, and the reactions: two thumbs on the first one, plus theirs.
 function access(talk: Talk, sample: boolean) {
   const groups = (id: string) => ['THUMBS_UP', 'THUMBS_DOWN', 'LAUGH', 'HOORAY', 'CONFUSED', 'HEART', 'ROCKET', 'EYES'].map((content) => {
@@ -85,6 +86,7 @@ const server = createServer((req, res) => {
       addedReview.length = 0
       talks = structuredClone(conversations) as unknown as Record<string, Talk>
       reactions.clear()
+      inProjects.clear()
       log.length = 0
       return send(res, 200, { ok: true })
     }
@@ -166,6 +168,17 @@ const server = createServer((req, res) => {
         }
         return send(res, 200, { data: { repository } })
       }
+      if (query.includes('projectItems(')) {
+        const key = `${String(variables.name)}#${String(variables.number)}`
+        entry.note = `projects ${key}`
+        const board = (id: string, title: string) => ({ id, title, closed: false, viewerCanUpdate: true })
+        const in_ = inProjects.get(key) ?? new Set(['P_1'])
+        const all = [board('P_1', 'Roadmap'), board('P_2', 'Triage')]
+        return send(res, 200, { data: { repository: {
+          projectsV2: { nodes: all }, owner: { projectsV2: { nodes: [] } },
+          pullRequest: { id: `PR_${String(variables.number)}`, projectItems: { nodes: all.filter((p) => in_.has(p.id)).map((project) => ({ id: `I_${project.id}`, project, fieldValueByName: { name: 'In progress' } })) } },
+        } } })
+      }
       // Before the conversation: this query asks for the threads too.
       if (query.includes('viewerCanEnableAutoMerge')) {
         const key = `${String(variables.name)}#${String(variables.number)}`
@@ -193,6 +206,16 @@ const server = createServer((req, res) => {
         const key = `${String(variables.name)}#${String(variables.number)}`
         entry.note = `detail ${key}${variables.after ? ` files after ${String(variables.after)}` : ''}`
         return send(res, 200, { data: { repository: { pullRequest: details[key] ? withFiles(key, details[key], variables.after) : null } } })
+      }
+      if (query.includes('ProjectV2')) {
+        const add = query.includes('addProjectV2ItemById(')
+        const key = 'harbor-api#421'
+        const in_ = inProjects.get(key) ?? new Set(['P_1'])
+        entry.note = `${add ? 'addProjectV2ItemById' : 'deleteProjectV2Item'} ${JSON.stringify(variables)}`
+        if (add) in_.add(String(variables.project))
+        else in_.delete(String(variables.project))
+        inProjects.set(key, in_)
+        return send(res, 200, { data: add ? { addProjectV2ItemById: { item: { id: 'I_new' } } } : { deleteProjectV2Item: { deletedItemId: String(variables.item) } } })
       }
       const mutation = /\b(addReaction|removeReaction|updateIssueComment|updatePullRequestReviewComment|deleteIssueComment|deletePullRequestReviewComment)\(/.exec(query)?.[1]
       if (mutation) {

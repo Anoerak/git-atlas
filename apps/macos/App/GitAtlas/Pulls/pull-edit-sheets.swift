@@ -236,3 +236,85 @@ struct EditCommentSheet: View {
     }
   }
 }
+
+// The projects it is in and the ones it can be added to, as ticks. Read when the sheet opens.
+struct ProjectsSheet: View {
+  let github: GitHubModel
+  let repo: String
+  let number: Int
+  @State private var found: PullProjects?
+  @State private var problem = ""
+  // The ids of the projects it should be in.
+  @State private var chosen: Set<String> = []
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    EditSheet(github: github, key: "\(repo)#\(number)", title: "Projects of \(repo) #\(number)") {
+      if let found { list(found) } else if problem.isEmpty { ProgressView().controlSize(.small) } else { refusal }
+    } buttons: {
+      Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+      Button("Apply") { apply() }.buttonStyle(.borderedProminent).disabled(found == nil)
+    }
+    .frame(width: 480)
+    .task { await read() }
+  }
+
+  private var refusal: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("The projects could not be read.").bold()
+      if looksLikeMissingScope(problem) {
+        Text("Projects need the project scope on the token. Turn on Ask for access to Projects in Settings, Accounts, then sign in again, or use a new token with that scope.")
+      }
+      Text("GitHub said: \(problem)").foregroundStyle(Theme.secondary).textSelection(.enabled)
+    }
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func list(_ found: PullProjects) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 6) {
+        if found.items.isEmpty && found.offered.isEmpty { Text("No open project you can add it to.").foregroundStyle(Theme.secondary) }
+        ForEach(found.items, id: \.id) { item in
+          tick(item.project.id, item.project.title, note: item.status ?? "").disabled(!item.project.canUpdate)
+        }
+        ForEach(found.offered, id: \.id) { tick($0.id, $0.title, note: "") }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .frame(height: 200)
+  }
+
+  private func tick(_ id: String, _ title: String, note: String) -> some View {
+    HStack {
+      Toggle(title, isOn: Binding(get: { chosen.contains(id) }, set: { if $0 { chosen.insert(id) } else { chosen.remove(id) } }))
+      Spacer()
+      Text(note).font(Theme.small).foregroundStyle(Theme.secondary)
+    }
+  }
+
+  private func read() async {
+    do {
+      let read = try await github.projects(repo: repo, number: number)
+      chosen = Set(read.items.map(\.project.id))
+      found = read
+    } catch {
+      problem = github.handle(error)
+    }
+  }
+
+  private func apply() {
+    guard let found else { return }
+    let removed = found.items.filter { !chosen.contains($0.project.id) }.map { ProjectChange.remove(projectId: $0.project.id, itemId: $0.id, title: $0.project.title) }
+    let added = found.offered.filter { chosen.contains($0.id) }.map { ProjectChange.add(projectId: $0.id, title: $0.title) }
+    let changes = removed + added, contentId = found.contentId
+    guard !changes.isEmpty else { return dismiss() }
+    Task {
+      if await github.write(repo: repo, number: number, { try await changeProjects($0, contentId: contentId, changes: changes) }) {
+        dismiss()
+      } else {
+        // Some may have gone through before the one that was refused.
+        await read()
+      }
+    }
+  }
+}

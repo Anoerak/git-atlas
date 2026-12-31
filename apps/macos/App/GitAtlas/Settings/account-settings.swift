@@ -4,6 +4,7 @@ import SwiftUI
 struct AccountsPane: View {
   @Environment(AppModel.self) private var app
   @AppStorage(StoreKey.githubClientID, store: AppDefaults.store) private var clientID = ""
+  @AppStorage(StoreKey.githubProjects, store: AppDefaults.store) private var projects = false
 
   var body: some View {
     let github = app.github
@@ -38,6 +39,9 @@ struct AccountsPane: View {
       Section("Sign in with the browser") {
         TextField("OAuth app client ID", text: $clientID).textFieldStyle(.roundedBorder)
         Text("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The sign-in page then offers a browser sign-in that goes through your organisation's single sign-on. A token pasted by hand keeps working.")
+          .font(.caption).foregroundStyle(.secondary)
+        Toggle("Ask for access to Projects", isOn: $projects)
+        Text("Adds the project scope at the next browser sign-in, so a pull request's projects can be read and changed. A token made by hand needs that scope itself.")
           .font(.caption).foregroundStyle(.secondary)
       }
     }
