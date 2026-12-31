@@ -34,16 +34,30 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     }
   }
 
+  // The raw value is what a launch option names the pane by, so the shown name is apart from it.
+  var title: String {
+    switch self {
+    case .general: String(localized: "General")
+    case .notch: String(localized: "Notch")
+    case .notifications: String(localized: "Notifications")
+    case .git: "Git"
+    case .accounts: String(localized: "Accounts")
+    case .inbox: String(localized: "Inbox")
+    case .repositories: String(localized: "Repositories")
+    case .shortcuts: String(localized: "Shortcuts")
+    }
+  }
+
   var summary: String {
     switch self {
-    case .general: "How the app looks and when it runs"
-    case .notch: "The notch and its Live Activities"
-    case .notifications: "Banners and quiet time"
-    case .git: "History, diffs, pushing and the assistant"
-    case .accounts: "GitHub sign-in and how often it is asked"
-    case .inbox: "What the inbox gathers, shows and counts"
-    case .repositories: "The repositories that are open"
-    case .shortcuts: "Keys for what the menus and the notch do"
+    case .general: String(localized: "How the app looks and when it runs")
+    case .notch: String(localized: "The notch and its Live Activities")
+    case .notifications: String(localized: "Banners and quiet time")
+    case .git: String(localized: "History, diffs, pushing and the assistant")
+    case .accounts: String(localized: "GitHub sign-in and how often it is asked")
+    case .inbox: String(localized: "What the inbox gathers, shows and counts")
+    case .repositories: String(localized: "The repositories that are open")
+    case .shortcuts: String(localized: "Keys for what the menus and the notch do")
     }
   }
 }
@@ -66,7 +80,7 @@ struct SettingsView: View {
         ForEach(Self.groups, id: \.first) { group in
           Section {
             ForEach(group) { item in
-              Label { Text(item.rawValue) } icon: { SettingsIcon(pane: item, size: 20) }.tag(item)
+              Label { Text(item.title) } icon: { SettingsIcon(pane: item, size: 20) }.tag(item)
             }
           }
         }
@@ -75,7 +89,7 @@ struct SettingsView: View {
       .toolbar(removing: .sidebarToggle)
     } detail: {
       content
-        .navigationTitle(pane.rawValue)
+        .navigationTitle(pane.title)
         .toolbar {
           ToolbarItem(placement: .navigation) {
             ControlGroup {
@@ -145,7 +159,7 @@ struct SettingsHeader: View {
     Section {
       VStack(spacing: 6) {
         SettingsIcon(pane: pane, size: 52)
-        Text(pane.rawValue).font(.title2.weight(.bold))
+        Text(pane.title).font(.title2.weight(.bold))
         Text(pane.summary).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
       }
       .frame(maxWidth: .infinity)

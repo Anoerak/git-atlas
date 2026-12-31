@@ -36,9 +36,11 @@ struct HealthDialogView: View {
   }
 
   private var deleteHelp: String {
-    if ticked.isEmpty { return "Tick the branches to delete" }
+    if ticked.isEmpty { return String(localized: "Tick the branches to delete") }
     let unmerged = ticked.filter { !$0.merged }.count
-    return unmerged > 0 ? "\(unmerged) of them have commits that \(data?.base ?? "the main branch") does not have" : "Delete the ticked branches"
+    if unmerged == 0 { return String(localized: "Delete the ticked branches") }
+    let base = data?.base ?? String(localized: "the main branch")
+    return unmerged == 1 ? String(localized: "\(unmerged) of them has commits that \(base) does not have") : String(localized: "\(unmerged) of them have commits that \(base) does not have")
   }
 
   private func set(_ edit: (inout HealthDialog) -> Void) {

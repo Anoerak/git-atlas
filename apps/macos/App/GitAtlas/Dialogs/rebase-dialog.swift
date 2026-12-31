@@ -68,7 +68,7 @@ private struct RebaseOptionsBar: View {
   var body: some View {
     HStack(spacing: 18) {
       Toggle(isOn: Binding(get: { repo.rebaseDialog?.options.autostash ?? true }, set: { repo.rebaseDialog?.options.autostash = $0 })) {
-        Text(source.stashable > 0 ? "Stash \(source.stashable) changed \(source.stashable == 1 ? "file" : "files") and bring them back" : "Stash local changes if there are any")
+        Text(source.stashable == 0 ? "Stash local changes if there are any" : source.stashable == 1 ? "Stash \(source.stashable) changed file and bring it back" : "Stash \(source.stashable) changed files and bring them back")
       }
       Toggle(isOn: Binding(get: { repo.rebaseDialog?.options.backup ?? true }, set: { repo.rebaseDialog?.options.backup = $0 })) {
         Text("Keep the old branch as \(source.backupName)")

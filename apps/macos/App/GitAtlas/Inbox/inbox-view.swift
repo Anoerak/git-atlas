@@ -73,7 +73,7 @@ struct InboxStatusLine: View {
       StatusSegment(text: "\(summary.unread) unread", color: .primary, bold: true, help: "Show the unread notifications") { app.focus(InboxFocus.unread) }
       Dot(); StatusSegment(text: Format.plural(summary.total, "notification"), help: "Show all notifications") { app.focus(InboxFocus.all) }
       if summary.reviewRequested > 0 { Dot(); StatusSegment(text: "\(summary.reviewRequested) review requested", color: Theme.running, help: "Go to the unread review request") { app.focus(InboxFocus.reviewRequested) } }
-      if summary.ciFailures > 0 { Dot(); StatusSegment(text: "\(summary.ciFailures) CI \(summary.ciFailures == 1 ? "failure" : "failures")", color: Theme.failing, help: "Go to the unread CI failure") { app.focus(InboxFocus.ciFailures) } }
+      if summary.ciFailures > 0 { Dot(); StatusSegment(text: summary.ciFailures == 1 ? String(localized: "\(summary.ciFailures) CI failure") : String(localized: "\(summary.ciFailures) CI failures"), color: Theme.failing, help: "Go to the unread CI failure") { app.focus(InboxFocus.ciFailures) } }
       if full, github.inboxRefreshed != nil { Dot(); StatusSegment(text: Format.refreshed(github.inboxRefreshed), help: "Refresh now") { Task { await github.refreshAll() } } }
     }
     .fixedSize()
