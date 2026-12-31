@@ -30,7 +30,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " Si vous n'êtes pas connecté, %@."
+            "value" : " Si vous n’êtes pas connecté, %@."
           }
         },
         "is" : {
@@ -124,7 +124,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ancienne branche est conservée sous le nom %@."
+            "value" : " L’ancienne branche est conservée sous le nom %@."
           }
         },
         "is" : {
@@ -218,7 +218,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ".gitignore est un lien : il n'est pas modifié."
+            "value" : ".gitignore est un lien symbolique : il n’est pas modifié."
           }
         },
         "is" : {
@@ -315,7 +315,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » n'est pas un nom de branche valide."
+            "value" : "« %@ » n’est pas un nom de branche valide."
           }
         },
         "is" : {
@@ -409,7 +409,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » n'est pas un nom d'étiquette valide."
+            "value" : "« %@ » n’est pas un nom de tag valide."
           }
         },
         "is" : {
@@ -897,7 +897,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : %2$@ reste où il est."
+            "value" : "%1$@ %2$@ ne bouge pas."
           }
         },
         "is" : {
@@ -1091,7 +1091,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a déjà ce changement : il n'y a rien à ajouter."
+            "value" : "%@ contient déjà cette modification : il n’y a rien à ajouter."
           }
         },
         "is" : {
@@ -1291,7 +1291,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ a demandé votre relecture de #%2$@"
+            "value" : "%1$@ vous demande de relire #%2$@"
           }
         },
         "is" : {
@@ -1585,7 +1585,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a changé depuis l'ouverture de l'éditeur. Fermez-le puis rouvrez-le."
+            "value" : "%@ a changé depuis l’ouverture de l’éditeur. Fermez-le puis rouvrez-le."
           }
         },
         "is" : {
@@ -1679,7 +1679,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Committez ou remisez vos modifications locales, puis réessayez."
+            "value" : "%@ Commitez ou mettez dans un stash vos modifications locales, puis réessayez."
           }
         },
         "is" : {
@@ -1773,7 +1773,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'a pas répondu dans la forme demandée. Réessayez."
+            "value" : "%@ n’a pas répondu dans le format demandé. Réessayez."
           }
         },
         "is" : {
@@ -1867,7 +1867,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Les fichiers sont aussi rétablis. Les modifications non committées sont conservées, et si elles devaient être écrasées, git s'arrête sans rien changer."
+            "value" : "%@ Les fichiers sont aussi rétablis. Les modifications non commitées sont conservées ; si elles devaient être écrasées, git s’arrête sans rien changer."
           }
         },
         "is" : {
@@ -1961,7 +1961,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a des commits qui ne sont fusionnés nulle part ailleurs."
+            "value" : "%@ contient des commits qui ne sont fusionnés nulle part ailleurs."
           }
         },
         "is" : {
@@ -2055,7 +2055,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'a aucun commit en dessous avec lequel le fondre."
+            "value" : "Il n’y a aucun commit sous %@ dans lequel le fondre."
           }
         },
         "is" : {
@@ -2155,7 +2155,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ n'a aucun commit absent de %2$@, il n'y a donc rien à décrire."
+            "value" : "%1$@ n’a aucun commit absent de %2$@ : il n’y a rien à décrire."
           }
         },
         "is" : {
@@ -2255,7 +2255,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ n'a aucun commit absent de %2$@, il n'y a donc rien à rebaser."
+            "value" : "%1$@ n’a aucun commit absent de %2$@ : il n’y a rien à rebaser."
           }
         },
         "is" : {
@@ -2349,7 +2349,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'a pas de branche amont vers laquelle forcer le push."
+            "value" : "%@ n’a pas de branche distante vers laquelle faire un push forcé."
           }
         },
         "is" : {
@@ -2443,7 +2443,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'a pas de branche amont, il n'y a donc rien à tirer. Poussez-la d'abord pour la publier."
+            "value" : "%@ n’a pas de branche distante : il n’y a rien à récupérer. Poussez-la d’abord pour la publier."
           }
         },
         "is" : {
@@ -2643,7 +2643,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ sur %2$@. Cliquez sur un résultat pour charger le graphe jusqu'à lui et le sélectionner."
+            "value" : "%1$@ dans %2$@. Cliquez sur un résultat pour charger le graphe jusqu’à lui et le sélectionner."
           }
         },
         "is" : {
@@ -2743,7 +2743,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ dans tout l'historique de toutes les branches, et pas seulement les %2$@ chargés dans le graphe."
+            "value" : "%1$@ dans tout l’historique de toutes les branches, et pas seulement dans les %2$@ chargés dans le graphe."
           }
         },
         "is" : {
@@ -2843,7 +2843,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ est déjà à %2$@, il n'y a donc rien à rebaser."
+            "value" : "%1$@ est déjà sur %2$@ : il n’y a rien à rebaser."
           }
         },
         "is" : {
@@ -2943,7 +2943,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ est déjà à %2$@."
+            "value" : "%1$@ est déjà sur %2$@."
           }
         },
         "is" : {
@@ -3037,7 +3037,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est la branche extraite : elle ne peut qu'avancer d'ici. Utilisez Réinitialiser dans le menu du commit pour aller ailleurs."
+            "value" : "%@ est la branche actuelle : elle ne peut qu’avancer à partir d’ici. Pour aller ailleurs, utilisez Réinitialiser dans le menu du commit."
           }
         },
         "is" : {
@@ -3131,7 +3131,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'est pas un commit de ce dépôt."
+            "value" : "%@ n’est pas un commit de ce dépôt."
           }
         },
         "is" : {
@@ -3225,7 +3225,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'est pas une branche distante."
+            "value" : "%@ n’est pas une branche distante."
           }
         },
         "is" : {
@@ -3319,7 +3319,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est inconnu ici. Faites d'abord un fetch."
+            "value" : "%@ est inconnu ici. Faites d’abord un fetch."
           }
         },
         "is" : {
@@ -3419,7 +3419,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ exclus : %2$@."
+            "value" : "%1$@ non envoyés : %2$@."
           }
         },
         "is" : {
@@ -3619,7 +3619,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ avance jusqu'à %2$@."
+            "value" : "%1$@ avance jusqu’à %2$@."
           }
         },
         "is" : {
@@ -3819,7 +3819,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ n'existe plus, HEAD est donc détaché sur %2$@."
+            "value" : "%1$@ n’existe plus : HEAD est donc détaché sur %2$@."
           }
         },
         "is" : {
@@ -4107,7 +4107,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a écrit plus qu'il n'est possible de lire."
+            "value" : "La sortie de %@ est trop longue pour être lue."
           }
         },
         "is" : {
@@ -4295,7 +4295,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'a envoyé aucune réponse. Réessayez."
+            "value" : "%@ n’a rien répondu. Réessayez."
           }
         },
         "is" : {
@@ -4389,7 +4389,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'a envoyé aucun titre. Réessayez."
+            "value" : "%@ n’a proposé aucun titre. Réessayez."
           }
         },
         "is" : {
@@ -4583,7 +4583,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ s'est arrêté sur un conflit"
+            "value" : "%@ s’est arrêté sur un conflit"
           }
         },
         "is" : {
@@ -4683,7 +4683,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ s'est arrêté avec l'état %2$d.%3$@"
+            "value" : "%1$@ s’est arrêté avec le code %2$d.%3$@"
           }
         },
         "is" : {
@@ -5077,7 +5077,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ est introuvable : %2$@"
+            "value" : "%1$@ est introuvable : %2$@"
           }
         },
         "is" : {
@@ -5171,7 +5171,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitteraient la branche, et resteraient un temps dans le reflog : %@"
+            "value" : "%@ quitteraient la branche et resteraient quelque temps dans le reflog"
           }
         },
         "is" : {
@@ -5265,7 +5265,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne seraient plus dessus : %@"
+            "value" : "%@ n’en feraient plus partie"
           }
         },
         "is" : {
@@ -5365,7 +5365,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, avant la fusion de ce commit. La prochaine version depuis %2$@ le contiendra."
+            "value" : "%1$@, avant que ceci ne soit fusionné. La prochaine release depuis %2$@ l’inclura."
           }
         },
         "is" : {
@@ -5465,7 +5465,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, la branche aura %2$lld d'avance sur lui"
+            "value" : "%1$@, la branche aura %2$lld d’avance sur lui"
           }
         },
         "is" : {
@@ -5559,7 +5559,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, vous aussi"
+            "value" : "%@, dont la vôtre"
           }
         },
         "is" : {
@@ -5659,7 +5659,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ; nouvel essai dans %2$lld s"
+            "value" : "%1$@ ; nouvel essai dans %2$lld s"
           }
         },
         "is" : {
@@ -5859,7 +5859,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. Ce commit n'est pas encore dans %2$@, aucune version issue de là ne le contient."
+            "value" : "%1$@. Ce commit n’est pas encore dans %2$@ : aucune release issue de là ne le contient."
           }
         },
         "is" : {
@@ -6757,13 +6757,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld branche a des commits que %@ n'a pas :"
+                  "value" : "%lld branche contient des commits absents de %@ :"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld branches ont des commits que %@ n'a pas :"
+                  "value" : "%lld branches contiennent des commits absents de %@ :"
                 }
               }
             }
@@ -7733,13 +7733,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commit est ajouté à la branche"
+                  "value" : "%lld commit sera ajouté à la branche"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commits sont ajoutés à la branche"
+                  "value" : "%lld commits seront ajoutés à la branche"
                 }
               }
             }
@@ -7977,13 +7977,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commit entrant"
+                  "value" : "%lld commit à intégrer"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commits entrants"
+                  "value" : "%lld commits à intégrer"
                 }
               }
             }
@@ -8221,13 +8221,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commit dans l'intervalle."
+                  "value" : "%lld commit dans la plage."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commits dans l'intervalle."
+                  "value" : "%lld commits dans la plage."
                 }
               }
             }
@@ -8640,7 +8640,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld commits se trouvent au-dessus de %2$@. Choisissez une base plus proche de la branche : l'éditeur en gère jusqu'à %3$lld."
+            "value" : "%1$lld commits se trouvent au-dessus de %2$@. Choisissez une base plus proche de la branche : l’éditeur en gère jusqu’à %3$lld."
           }
         },
         "is" : {
@@ -8976,9 +8976,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld abandonnés"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld supprimé"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld supprimés"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -9479,13 +9491,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld fichier change"
+                  "value" : "%lld fichier sera modifié"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld fichiers changent"
+                  "value" : "%lld fichiers seront modifiés"
                 }
               }
             }
@@ -11653,7 +11665,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld vérifications sur %2$lld en échec"
+            "value" : "Vérifications en échec : %1$lld sur %2$lld"
           }
         },
         "is" : {
@@ -11753,7 +11765,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld vérifications sur %2$lld encore en cours"
+            "value" : "Vérifications en cours : %1$lld sur %2$lld"
           }
         },
         "is" : {
@@ -12016,13 +12028,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld de vos %@ est dans des fichiers que cette fusion modifie aussi"
+                  "value" : "%lld de vos %@ se trouve dans des fichiers que cette fusion modifie aussi"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld de vos %@ sont dans des fichiers que cette fusion modifie aussi"
+                  "value" : "%lld de vos %@ se trouvent dans des fichiers que cette fusion modifie aussi"
                 }
               }
             }
@@ -12677,9 +12689,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld relectures demandées"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld relecture demandée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld relectures demandées"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -13015,9 +13039,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld reformulés"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reformulé"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reformulés"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -13109,9 +13145,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld squashés"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld squashé"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld squashés"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -13500,13 +13548,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld modification indexée empêche un commit de fusion. Committez, remisez ou désindexez-la d'abord."
+                  "value" : "%lld modification indexée bloque un commit de fusion. Commitez-la, mettez-la dans un stash ou désindexez-la d’abord."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld modifications indexées empêchent un commit de fusion. Committez, remisez ou désindexez-les d'abord."
+                  "value" : "%lld modifications indexées bloquent un commit de fusion. Commitez-les, mettez-les dans un stash ou désindexez-les d’abord."
                 }
               }
             }
@@ -13988,13 +14036,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld arrêt pour modifier"
+                  "value" : "%lld arrêt pour modification"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld arrêts pour modifier"
+                  "value" : "%lld arrêts pour modification"
                 }
               }
             }
@@ -14476,13 +14524,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld modification non committée"
+                  "value" : "%lld modification non commitée"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld modifications non committées"
+                  "value" : "%lld modifications non commitées"
                 }
               }
             }
@@ -14649,9 +14697,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld non lues"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld non lue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld non lues"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -14989,7 +15049,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld avec modifications demandées"
+            "value" : "%lld avec des modifications demandées"
           }
         },
         "is" : {
@@ -15341,7 +15401,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une opération est en cours (%@). Terminez-la ou abandonnez-la avant de commencer un rebasage."
+            "value" : "Une opération est en cours (%@). Terminez-la ou abandonnez-la avant de lancer un rebase."
           }
         },
         "is" : {
@@ -15435,7 +15495,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une opération est en cours (%@). Terminez-la ou abandonnez-la d'abord."
+            "value" : "Une opération est en cours (%@). Terminez-la ou abandonnez-la d’abord."
           }
         },
         "is" : {
@@ -15529,7 +15589,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'accepte pas ce nom (%@)."
+            "value" : "GitHub n’accepte pas ce nom (%@)."
           }
         },
         "is" : {
@@ -15623,7 +15683,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git n'accepte pas ce nom de branche."
+            "value" : "Git n’accepte pas ce nom de branche."
           }
         },
         "is" : {
@@ -15717,7 +15777,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un check a échoué."
+            "value" : "Une vérification a échoué."
           }
         },
         "is" : {
@@ -15905,7 +15965,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fichier n'a pas de nom utilisable"
+            "value" : "Un fichier n’a pas de nom utilisable"
           }
         },
         "is" : {
@@ -15999,7 +16059,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fichier hors du dépôt, ou dans le dossier de git, n'est pas touché"
+            "value" : "Un fichier situé hors du dépôt, ou dans le dossier interne de git, n’est pas modifié"
           }
         },
         "is" : {
@@ -16187,7 +16247,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un dossier de l’historique est illisible, rien n’a donc été modifié."
+            "value" : "Un dossier de l’historique est illisible : rien n’a été modifié."
           }
         },
         "is" : {
@@ -16469,7 +16529,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'accepte pas ce nom de label."
+            "value" : "GitHub n’accepte pas ce nom de label."
           }
         },
         "is" : {
@@ -16563,7 +16623,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un nouveau commit qui l'annule est créé."
+            "value" : "Un nouveau commit est créé pour l’annuler."
           }
         },
         "is" : {
@@ -16657,7 +16717,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une de vos pull requests avec des vérifications en cours apparaît ici."
+            "value" : "Une de vos pull requests dont les vérifications sont en cours s’affiche ici."
           }
         },
         "is" : {
@@ -16751,7 +16811,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un rebasage est en cours. Continuez-le ou abandonnez-le depuis l'onglet Modifications."
+            "value" : "Un rebase est en cours. Continuez-le ou abandonnez-le depuis l’onglet Modifications."
           }
         },
         "is" : {
@@ -16845,7 +16905,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une relecture est nécessaire avant de pouvoir fusionner."
+            "value" : "Une relecture est nécessaire avant la fusion."
           }
         },
         "is" : {
@@ -16939,7 +16999,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un secret poussé doit être considéré comme divulgué et révoqué."
+            "value" : "Un secret qui a été poussé doit être considéré comme compromis et révoqué."
           }
         },
         "is" : {
@@ -17033,7 +17093,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un rebasage, une fusion, un cherry-pick ou un revert arrêté apparaît ici."
+            "value" : "Un rebase, une fusion, un cherry-pick ou un revert interrompu s’affiche ici."
           }
         },
         "is" : {
@@ -17689,9 +17749,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "et %lld autres"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autre"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -17879,7 +17951,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliquez ou supprimez d’abord les remisages : ils garderaient les anciens commits."
+            "value" : "Appliquez ou supprimez d’abord les stashs : ils conserveraient les anciens commits."
           }
         },
         "is" : {
@@ -17973,7 +18045,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'application du remisage s'est arrêtée sur des conflits."
+            "value" : "L’application du stash s’est arrêtée sur des conflits."
           }
         },
         "is" : {
@@ -18537,7 +18609,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vous est assigné"
+            "value" : "assignée à vous"
           }
         },
         "is" : {
@@ -18731,7 +18803,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à l'étape %1$lld sur %2$lld"
+            "value" : "à l’étape %1$lld sur %2$lld"
           }
         },
         "is" : {
@@ -18919,7 +18991,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auteur trouve les commits par nom ou e-mail de l'auteur."
+            "value" : "« Auteur » trouve les commits d’après le nom ou l’e-mail de leur auteur."
           }
         },
         "is" : {
@@ -19013,7 +19085,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clé d'accès AWS"
+            "value" : "Clé d’accès AWS"
           }
         },
         "is" : {
@@ -19295,7 +19367,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les deux branches ont de nouveaux commits, donc un commit de fusion est créé quand même."
+            "value" : "Les deux branches ont de nouveaux commits : un commit de fusion est créé de toute façon."
           }
         },
         "is" : {
@@ -19483,7 +19555,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branches qui ne l'ont pas : %@"
+            "value" : "Branches qui ne le contiennent pas : %@"
           }
         },
         "is" : {
@@ -19577,7 +19649,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branches qui l'ont : %@"
+            "value" : "Branches qui le contiennent : %@"
           }
         },
         "is" : {
@@ -19671,7 +19743,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Construit sur une copie : votre arbre de travail et la branche extraite ne sont pas touchés."
+            "value" : "Construit sur une copie : votre copie de travail et la branche actuelle ne sont pas touchées."
           }
         },
         "is" : {
@@ -20047,7 +20119,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de construire une adresse web à partir de l'URL du dépôt distant %@."
+            "value" : "Impossible de construire une adresse web à partir de l’URL du dépôt distant %@."
           }
         },
         "is" : {
@@ -20517,7 +20589,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de fusionner."
+            "value" : "Pour fusionner, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -20611,7 +20683,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de tirer."
+            "value" : "Pour faire un pull, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -20705,7 +20777,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de pousser."
+            "value" : "Pour pousser, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -20799,7 +20871,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de la rebaser."
+            "value" : "Pour la rebaser, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -20893,7 +20965,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de rebaser."
+            "value" : "Pour rebaser, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -20987,7 +21059,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de réinitialiser."
+            "value" : "Pour réinitialiser, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -21081,7 +21153,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de la restaurer."
+            "value" : "Pour la restaurer, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -21175,7 +21247,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Placez-vous d’abord sur une branche."
+            "value" : "Basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -21269,7 +21341,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vérifiez la commande dans les Paramètres"
+            "value" : "vérifiez la commande dans les Réglages"
           }
         },
         "is" : {
@@ -21363,7 +21435,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraite ici"
+            "value" : "Utilisée ici"
           }
         },
         "is" : {
@@ -21457,7 +21529,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraite dans un autre arbre de travail"
+            "value" : "Utilisée dans un autre worktree"
           }
         },
         "is" : {
@@ -21551,7 +21623,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifié avec git merge-tree, rien n'a été modifié."
+            "value" : "Vérifié avec git merge-tree, rien n’a été modifié."
           }
         },
         "is" : {
@@ -21833,7 +21905,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checks en échec sur #%@"
+            "value" : "Vérifications en échec sur #%@"
           }
         },
         "is" : {
@@ -22021,7 +22093,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checks en échec"
+            "value" : "Vérifications en échec"
           }
         },
         "is" : {
@@ -22303,7 +22375,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checks en cours"
+            "value" : "Vérifications en cours"
           }
         },
         "is" : {
@@ -22685,7 +22757,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faire un cherry-pick de %@ sur la branche courante ?"
+            "value" : "Faire un cherry-pick de %@ sur la branche actuelle ?"
           }
         },
         "is" : {
@@ -22967,7 +23039,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le cherry-pick s'est arrêté sur des conflits."
+            "value" : "Le cherry-pick s’est arrêté sur des conflits."
           }
         },
         "is" : {
@@ -23531,7 +23603,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codex s'exécute dans son bac à sable en lecture seule, qui l'empêche d'écrire mais pas de lire des fichiers, et ne garde aucune session. Il n'a pas d'option pour désactiver ses outils."
+            "value" : "Codex s’exécute dans son bac à sable en lecture seule, qui l’empêche d’écrire mais pas de lire des fichiers, et ne conserve aucune session. Aucune option ne permet de désactiver ses outils."
           }
         },
         "is" : {
@@ -24189,7 +24261,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valider quand même"
+            "value" : "Commiter quand même"
           }
         },
         "is" : {
@@ -24283,7 +24355,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Validez ou annulez d’abord vos modifications."
+            "value" : "Commitez ou abandonnez d’abord vos modifications."
           }
         },
         "is" : {
@@ -24377,7 +24449,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valider ce qui ressemble à un secret ?"
+            "value" : "Commiter ce qui ressemble à un secret ?"
           }
         },
         "is" : {
@@ -24471,7 +24543,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des commits déjà présents sur la branche amont ont changé : la branche nécessite un push forcé."
+            "value" : "Des commits déjà présents sur la branche distante ont changé : la branche nécessite un push forcé."
           }
         },
         "is" : {
@@ -24847,7 +24919,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contenu trouve les commits qui ont ajouté ou retiré ce texte (git log -S)."
+            "value" : "« Contenu » trouve les commits qui ont ajouté ou retiré ce texte (git log -S)."
           }
         },
         "is" : {
@@ -25041,7 +25113,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de lancer %1$@ : %2$@"
+            "value" : "Impossible de lancer %1$@ : %2$@"
           }
         },
         "is" : {
@@ -25229,7 +25301,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichier d'identifiants"
+            "value" : "Fichier d’identifiants"
           }
         },
         "is" : {
@@ -25423,7 +25495,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer %1$@ de %2$@ ?"
+            "value" : "Supprimer %1$@ de %2$@ ?"
           }
         },
         "is" : {
@@ -25586,13 +25658,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld branche de %@ ?"
+                  "value" : "Supprimer %lld branche de %@ ?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld branches de %@ ?"
+                  "value" : "Supprimer %lld branches de %@ ?"
                 }
               }
             }
@@ -25830,13 +25902,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld branche des dépôts distants ?"
+                  "value" : "Supprimer %lld branche des dépôts distants ?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld branches des dépôts distants ?"
+                  "value" : "Supprimer %lld branches des dépôts distants ?"
                 }
               }
             }
@@ -26074,13 +26146,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld branche ?"
+                  "value" : "Supprimer %lld branche ?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld branches ?"
+                  "value" : "Supprimer %lld branches ?"
                 }
               }
             }
@@ -26343,7 +26415,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer la branche %@ ?"
+            "value" : "Supprimer la branche %@ ?"
           }
         },
         "is" : {
@@ -26437,7 +26509,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer l'étiquette %@ ?"
+            "value" : "Supprimer le tag %@ ?"
           }
         },
         "is" : {
@@ -26531,7 +26603,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer les anciens commits de ce Mac ?"
+            "value" : "Supprimer les anciens commits de ce Mac ?"
           }
         },
         "is" : {
@@ -27251,7 +27323,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le flux par appareil n'est pas activé pour cette application OAuth. Cochez Enable Device Flow dans les réglages de l'application sur GitHub."
+            "value" : "Le « device flow » n’est pas activé pour cette app OAuth. Cochez Enable Device Flow dans les réglages de l’app sur GitHub."
           }
         },
         "is" : {
@@ -27345,7 +27417,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler"
+            "value" : "Abandonner"
           }
         },
         "is" : {
@@ -27439,7 +27511,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler les modifications de %@ ?"
+            "value" : "Abandonner les modifications de %@ ?"
           }
         },
         "is" : {
@@ -27602,13 +27674,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Annuler les modifications de %lld fichier ?"
+                  "value" : "Abandonner les modifications de %lld fichier ?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Annuler les modifications de %lld fichiers ?"
+                  "value" : "Abandonner les modifications de %lld fichiers ?"
                 }
               }
             }
@@ -28059,7 +28131,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner"
+            "value" : "Supprimer"
           }
         },
         "is" : {
@@ -28153,7 +28225,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner %@ ?"
+            "value" : "Supprimer %@ ?"
           }
         },
         "is" : {
@@ -28811,7 +28883,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichier d'environnement"
+            "value" : "Fichier d’environnement"
           }
         },
         "is" : {
@@ -28999,7 +29071,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque commit à partir du premier qui le contient change d’identifiant. Le fichier reste dans votre dossier."
+            "value" : "Tous les commits à partir du premier qui le contient changent d’identifiant. Le fichier reste dans votre dossier."
           }
         },
         "is" : {
@@ -29187,7 +29259,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les commits sont abandonnés : il ne resterait rien sur la branche."
+            "value" : "Tous les commits sont supprimés : il ne resterait rien sur la branche."
           }
         },
         "is" : {
@@ -29281,7 +29353,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les outils de Claude Code sont désactivés, et il n'a ni serveurs, ni skills, ni session enregistrée."
+            "value" : "Tous les outils de Claude Code sont désactivés, et il n’a ni serveurs, ni skills, ni session enregistrée."
           }
         },
         "is" : {
@@ -29375,7 +29447,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les outils de Copilot sont désactivés, et il n'a ni serveurs ni instructions propres. Son dossier d'état est supprimé après chaque exécution."
+            "value" : "Tous les outils de Copilot sont désactivés, et il n’a ni serveurs ni instructions propres. Son dossier d’état est supprimé après chaque exécution."
           }
         },
         "is" : {
@@ -29563,7 +29635,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré il y a %lld j"
+            "value" : "actualisé il y a %lld j"
           }
         },
         "is" : {
@@ -29657,7 +29729,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré il y a %lld h"
+            "value" : "actualisé il y a %lld h"
           }
         },
         "is" : {
@@ -29751,7 +29823,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré il y a %lld min"
+            "value" : "actualisé il y a %lld min"
           }
         },
         "is" : {
@@ -29845,7 +29917,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré à l'instant"
+            "value" : "actualisé à l’instant"
           }
         },
         "is" : {
@@ -30033,7 +30105,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichier trouve les commits qui ont touché un fichier dont le chemin contient ce texte."
+            "value" : "« Fichier » trouve les commits qui ont touché un fichier dont le chemin contient ce texte."
           }
         },
         "is" : {
@@ -30221,7 +30293,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fichiers sont aussi rétablis, et les modifications non committées sont conservées. Les commits annulés restent un temps dans le reflog."
+            "value" : "Les fichiers sont aussi rétablis, et les modifications non commitées sont conservées. Les commits annulés restent quelque temps dans le reflog."
           }
         },
         "is" : {
@@ -30503,7 +30575,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminez d’abord le retrait précédent."
+            "value" : "Terminez d’abord la suppression précédente."
           }
         },
         "is" : {
@@ -30791,7 +30863,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mise en évidence de %1$@ · %2$lld commits sur %3$lld en pleine intensité"
+            "value" : "%1$@ en évidence · %2$lld commits sur %3$lld non estompés"
           }
         },
         "is" : {
@@ -30979,7 +31051,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Push forcé de %@ ?"
+            "value" : "Faire un push forcé de %@ ?"
           }
         },
         "is" : {
@@ -31073,7 +31145,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyer le nouvel historique avec un push forcé ?"
+            "value" : "Faire un push forcé du nouvel historique ?"
           }
         },
         "is" : {
@@ -31167,7 +31239,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gemini CLI n'a pas d'option pour désactiver ses outils, et une exécution ne peut en approuver aucun. Il peut garder son propre historique d'exécution sur ce Mac. Utilisez Autre avec votre propre commande si cela compte."
+            "value" : "Gemini CLI n’a aucune option pour désactiver ses outils, et une exécution n’a aucun moyen d’en approuver un. Il peut conserver son propre historique sur ce Mac. Si cela vous gêne, choisissez Autre avec votre propre commande."
           }
         },
         "is" : {
@@ -31355,7 +31427,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas ne peut pas annuler « %@ »."
+            "value" : "Git Atlas ne peut pas annuler « %@ »."
           }
         },
         "is" : {
@@ -31449,7 +31521,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas ne laisse pas un cherry-pick à moitié fait. Pour résoudre le conflit, basculez sur %@ et faites-y le cherry-pick."
+            "value" : "Git Atlas ne laisse pas de cherry-pick à moitié fait. Pour résoudre le conflit, basculez sur %@ et faites-y le cherry-pick."
           }
         },
         "is" : {
@@ -31543,7 +31615,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas n'envoie pas %@, et c'est tout ce qui est indexé. Écrivez ce message vous-même."
+            "value" : "Git Atlas n’envoie pas %@, et rien d’autre n’est indexé. Rédigez ce message vous-même."
           }
         },
         "is" : {
@@ -31637,7 +31709,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas n'envoie pas %@, et c'est tout ce que change cette branche. Écrivez la pull request vous-même."
+            "value" : "Git Atlas n’envoie pas %@, et la branche ne modifie rien d’autre. Rédigez la pull request vous-même."
           }
         },
         "is" : {
@@ -31731,7 +31803,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas envoie ceci à %@ pour écrire le message :"
+            "value" : "Pour rédiger le message, Git Atlas envoie à %@ :"
           }
         },
         "is" : {
@@ -31825,7 +31897,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas envoie ceci à %@ pour écrire la pull request :"
+            "value" : "Pour rédiger la pull request, Git Atlas envoie à %@ :"
           }
         },
         "is" : {
@@ -31919,7 +31991,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git a écrit d’autres objets que prévu, rien n’a donc été modifié."
+            "value" : "Git a écrit d’autres objets que ceux attendus : rien n’a été modifié."
           }
         },
         "is" : {
@@ -32013,7 +32085,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub a refusé l'accès (403)"
+            "value" : "GitHub a refusé l’accès (403)"
           }
         },
         "is" : {
@@ -32107,7 +32179,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub ne l'a pas fait."
+            "value" : "L’opération a échoué sur GitHub."
           }
         },
         "is" : {
@@ -32201,7 +32273,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas donné d'identifiant pour ceci."
+            "value" : "GitHub n’a renvoyé aucun identifiant."
           }
         },
         "is" : {
@@ -32295,7 +32367,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas donné cette pull request."
+            "value" : "GitHub n’a pas renvoyé cette pull request."
           }
         },
         "is" : {
@@ -32389,7 +32461,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas fusionné la pull request."
+            "value" : "GitHub n’a pas fusionné la pull request."
           }
         },
         "is" : {
@@ -32483,7 +32555,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas renvoyé de code de connexion"
+            "value" : "GitHub n’a pas renvoyé de code de connexion"
           }
         },
         "is" : {
@@ -32577,7 +32649,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas dit quel ticket il a créé."
+            "value" : "GitHub n’a pas indiqué quel ticket a été créé."
           }
         },
         "is" : {
@@ -32671,7 +32743,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas dit quelle pull request il a créée. Vérifiez sur GitHub avant de réessayer."
+            "value" : "GitHub n’a pas indiqué quelle pull request a été créée. Vérifiez sur GitHub avant de réessayer."
           }
         },
         "is" : {
@@ -32765,7 +32837,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas dit à qui appartient le jeton"
+            "value" : "GitHub n’a pas indiqué à qui appartient le jeton"
           }
         },
         "is" : {
@@ -32859,7 +32931,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'envoie pas le diff de ce fichier, car il est trop volumineux. Ouvrez la pull request sur GitHub pour le voir."
+            "value" : "GitHub n’envoie pas le diff de ce fichier, trop volumineux. Ouvrez la pull request sur GitHub pour le voir."
           }
         },
         "is" : {
@@ -32953,7 +33025,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas donné de somme de contrôle pour ce fichier, il n'est donc pas téléchargé."
+            "value" : "GitHub n’a fourni aucune somme de contrôle pour ce fichier : il n’est pas téléchargé."
           }
         },
         "is" : {
@@ -33141,7 +33213,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limite de requêtes de GitHub atteinte, réessayez après %@"
+            "value" : "Limite de requêtes GitHub atteinte, réessayez après %@"
           }
         },
         "is" : {
@@ -33235,7 +33307,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub a refusé le jeton à cause de l'authentification unique SAML"
+            "value" : "GitHub a refusé le jeton à cause du SSO SAML"
           }
         },
         "is" : {
@@ -33611,7 +33683,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a renvoyé aucune donnée"
+            "value" : "GitHub n’a renvoyé aucune donnée"
           }
         },
         "is" : {
@@ -33705,7 +33777,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a renvoyé aucun jeton"
+            "value" : "GitHub n’a renvoyé aucun jeton"
           }
         },
         "is" : {
@@ -34081,7 +34153,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner le push forcé ?"
+            "value" : "Abandonner le push forcé ?"
           }
         },
         "is" : {
@@ -34457,7 +34529,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réinitialisation dure"
+            "value" : "Reset hard"
           }
         },
         "is" : {
@@ -34557,7 +34629,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réinitialiser %1$@ sur %2$@ (hard) ?"
+            "value" : "Faire un reset --hard de %1$@ sur %2$@ ?"
           }
         },
         "is" : {
@@ -34745,7 +34817,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A des commits que la branche principale n'a pas"
+            "value" : "Contient des commits absents de la branche principale"
           }
         },
         "is" : {
@@ -34933,7 +35005,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hash trouve les commits par le début de leur hash, quatre caractères ou plus."
+            "value" : "« Hash » trouve les commits par le début de leur hash (quatre caractères au minimum)."
           }
         },
         "is" : {
@@ -35410,7 +35482,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "synchronisée"
+            "value" : "à jour"
           }
         },
         "is" : {
@@ -35786,7 +35858,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de basculer dessus :"
+            "value" : "Impossible de basculer dessus :"
           }
         },
         "is" : {
@@ -35880,7 +35952,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "elle n'existe plus"
+            "value" : "elle n’existe plus"
           }
         },
         "is" : {
@@ -35974,7 +36046,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "elle a de nouveaux commits depuis la lecture de la liste"
+            "value" : "elle a de nouveaux commits depuis le chargement de la liste"
           }
         },
         "is" : {
@@ -36068,7 +36140,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il s'exécute dans un dossier vide, avec le texte sur son entrée standard, et sa réponse est lue sur sa sortie standard. Aucun fichier d'un dépôt n'est accessible par un chemin relatif."
+            "value" : "Il s’exécute dans un dossier vide, avec le texte sur son entrée standard, et sa réponse est lue sur sa sortie standard. Aucun fichier d’un dépôt n’est accessible par un chemin relatif."
           }
         },
         "is" : {
@@ -36162,7 +36234,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à l'instant"
+            "value" : "à l’instant"
           }
         },
         "is" : {
@@ -36256,7 +36328,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gardez la sauvegarde hors du dépôt, pour qu’elle ne puisse pas être validée."
+            "value" : "Conservez la sauvegarde hors du dépôt, pour ne pas risquer de la commiter."
           }
         },
         "is" : {
@@ -36350,7 +36422,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder les changements, écrire un nouveau message"
+            "value" : "Garder les modifications, rédiger un nouveau message"
           }
         },
         "is" : {
@@ -36726,7 +36798,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 derniers jours"
+            "value" : "Les 7 derniers jours"
           }
         },
         "is" : {
@@ -37196,7 +37268,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fusionner dans le commit en dessous et combiner les deux messages"
+            "value" : "Intégrer au commit du dessous et combiner les deux messages"
           }
         },
         "is" : {
@@ -37290,7 +37362,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fusionner dans le commit en dessous et garder son message"
+            "value" : "Intégrer au commit du dessous en gardant son message"
           }
         },
         "is" : {
@@ -37384,7 +37456,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fusionné dans %@"
+            "value" : "Intégré à %@"
           }
         },
         "is" : {
@@ -37854,7 +37926,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fusion s'est arrêtée sur des conflits."
+            "value" : "La fusion s’est arrêtée sur des conflits."
           }
         },
         "is" : {
@@ -38480,7 +38552,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fusion de %1$@ dans %2$@ ne provoque aucun conflit : %3$@."
+            "value" : "La fusion de %1$@ dans %2$@ ne provoque aucun conflit : %3$@."
           }
         },
         "is" : {
@@ -38580,7 +38652,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fusion de %1$@ dans %2$@ s'arrêterait sur des conflits."
+            "value" : "La fusion de %1$@ dans %2$@ s’arrêterait sur des conflits."
           }
         },
         "is" : {
@@ -38862,7 +38934,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message trouve les commits dont le sujet ou le corps contient ce texte."
+            "value" : "« Message » trouve les commits dont le titre ou le corps contient ce texte."
           }
         },
         "is" : {
@@ -39244,7 +39316,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le déplacement s'est arrêté sur des conflits."
+            "value" : "Le déplacement s’est arrêté sur des conflits."
           }
         },
         "is" : {
@@ -39438,7 +39510,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplace la branche en arrière"
+            "value" : "Ramène la branche en arrière"
           }
         },
         "is" : {
@@ -39720,7 +39792,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erreur réseau : %@"
+            "value" : "Erreur réseau : %@"
           }
         },
         "is" : {
@@ -39814,7 +39886,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "jamais récupéré"
+            "value" : "jamais actualisé"
           }
         },
         "is" : {
@@ -40246,7 +40318,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les nouveaux fichiers sont supprimés."
+            "value" : "Les nouveaux fichiers sont supprimés. "
           }
         },
         "is" : {
@@ -40340,7 +40412,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valeur manquante : %@."
+            "value" : "Valeur manquante : %@."
           }
         },
         "is" : {
@@ -40434,7 +40506,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune branche n'est sélectionnée."
+            "value" : "Aucune branche n’est sélectionnée."
           }
         },
         "is" : {
@@ -40528,7 +40600,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun changement du plan pour l'instant"
+            "value" : "Le plan n’a pas encore été modifié"
           }
         },
         "is" : {
@@ -40808,9 +40880,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun commit depuis %lld jours"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aucun commit depuis %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aucun commit depuis %lld jours"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -40904,7 +40988,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun commit d’une branche ou d’une étiquette ne contient ce fichier."
+            "value" : "Aucun commit d’une branche ou d’un tag ne contient ce fichier."
           }
         },
         "is" : {
@@ -40998,7 +41082,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun commit ne correspond dans tout l'historique de %@ commits."
+            "value" : "Aucun commit ne correspond parmi les %@ commits de l’historique."
           }
         },
         "is" : {
@@ -42032,7 +42116,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas une avance rapide"
+            "value" : "Fast-forward impossible"
           }
         },
         "is" : {
@@ -42220,7 +42304,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout l’historique n’est pas sur ce Mac, il ne peut donc pas être réécrit."
+            "value" : "L’historique n’est pas complet sur ce Mac : il ne peut pas être réécrit."
           }
         },
         "is" : {
@@ -42314,7 +42398,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas extraite ici : votre arbre de travail n'est pas touché"
+            "value" : "Ce n’est pas la branche actuelle : votre copie de travail n’est pas touchée"
           }
         },
         "is" : {
@@ -42408,7 +42492,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore dans une version"
+            "value" : "Pas encore dans une release"
           }
         },
         "is" : {
@@ -42502,7 +42586,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non rejoué : %@ a déjà ce changement"
+            "value" : "Non rejoué : %@ contient déjà cette modification"
           }
         },
         "is" : {
@@ -42596,7 +42680,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non rejoué : la branche est reconstruite sur %@, ce merge n'est pas nécessaire"
+            "value" : "Non rejoué : la branche est reconstruite sur %@, ce commit de fusion est inutile"
           }
         },
         "is" : {
@@ -42972,7 +43056,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien d'autre ne quitte votre ordinateur."
+            "value" : "Rien d’autre ne quitte votre ordinateur."
           }
         },
         "is" : {
@@ -43066,7 +43150,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien du cherry-pick n'est conservé, et ce que vous avez résolu jusqu'ici est perdu."
+            "value" : "Le cherry-pick est entièrement abandonné, y compris les conflits déjà résolus."
           }
         },
         "is" : {
@@ -43160,7 +43244,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien du revert n'est conservé, et ce que vous avez résolu jusqu'ici est perdu."
+            "value" : "Le revert est entièrement abandonné, y compris les conflits déjà résolus."
           }
         },
         "is" : {
@@ -43254,7 +43338,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien en cours"
+            "value" : "Aucune opération en cours"
           }
         },
         "is" : {
@@ -43348,7 +43432,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'est extrait : vos modifications non committées ne gênent pas."
+            "value" : "Aucune branche n’est active : vos modifications non commitées ne gênent pas."
           }
         },
         "is" : {
@@ -43442,7 +43526,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'est extrait."
+            "value" : "Aucune branche n’est active."
           }
         },
         "is" : {
@@ -43536,7 +43620,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'est indexé. Indexez d'abord des modifications."
+            "value" : "Rien n’est indexé. Indexez d’abord des modifications."
           }
         },
         "is" : {
@@ -43724,7 +43808,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien de non lu."
+            "value" : "Tout est lu."
           }
         },
         "is" : {
@@ -43818,7 +43902,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'a été modifié."
+            "value" : "Rien n’a été modifié."
           }
         },
         "is" : {
@@ -43912,7 +43996,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'a été supprimé. %@."
+            "value" : "Rien n’a été supprimé. %@."
           }
         },
         "is" : {
@@ -44006,7 +44090,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'a été annulé : %@ est maintenant un fichier. Revérifiez avant d'annuler."
+            "value" : "Rien n’a été abandonné : %@ est maintenant un fichier. Vérifiez avant d’abandonner les modifications."
           }
         },
         "is" : {
@@ -44100,7 +44184,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'a été annulé : %@ est maintenant un dossier. Revérifiez avant d'annuler."
+            "value" : "Rien n’a été abandonné : %@ est maintenant un dossier. Vérifiez avant d’abandonner les modifications."
           }
         },
         "is" : {
@@ -44200,7 +44284,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'a été annulé : restaurer %1$@ supprimerait le fichier qui se trouve maintenant en %2$@. Déplacez-le d'abord."
+            "value" : "Rien n’a été abandonné : restaurer %1$@ supprimerait le fichier qui se trouve maintenant à l’emplacement %2$@. Déplacez-le d’abord."
           }
         },
         "is" : {
@@ -44300,7 +44384,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'a été annulé : restaurer %1$@ supprimerait le dossier qui se trouve maintenant en %2$@. Déplacez-le d'abord."
+            "value" : "Rien n’a été abandonné : restaurer %1$@ supprimerait le dossier qui se trouve maintenant à l’emplacement %2$@. Déplacez-le d’abord."
           }
         },
         "is" : {
@@ -44488,7 +44572,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "maintenant"
+            "value" : "à l’instant"
           }
         },
         "is" : {
@@ -44770,7 +44854,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seul le mode du fichier a changé"
+            "value" : "Seules les permissions du fichier ont changé"
           }
         },
         "is" : {
@@ -44864,7 +44948,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seule l'étiquette locale est supprimée. Une copie sur un dépôt distant y reste."
+            "value" : "Seul le tag local est supprimé. Une copie sur un dépôt distant y reste."
           }
         },
         "is" : {
@@ -45146,7 +45230,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les checks"
+            "value" : "Ouvrir les vérifications"
           }
         },
         "is" : {
@@ -45724,7 +45808,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à l’arrêt"
+            "value" : "interrompu"
           }
         },
         "is" : {
@@ -46758,7 +46842,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faire un pull et ramener le fichier retiré ?"
+            "value" : "Faire un pull et faire revenir le fichier supprimé ?"
           }
         },
         "is" : {
@@ -47134,7 +47218,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le pull s'est arrêté sur des conflits."
+            "value" : "Le pull s’est arrêté sur des conflits."
           }
         },
         "is" : {
@@ -47322,7 +47406,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites d’abord le push, ou abandonnez-le."
+            "value" : "Poussez d’abord, ou abandonnez le push."
           }
         },
         "is" : {
@@ -47760,7 +47844,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remettre %1$@ sur %2$@ ?"
+            "value" : "Ramener %1$@ sur %2$@ ?"
           }
         },
         "is" : {
@@ -47860,7 +47944,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ placé sur %2$@ sous la forme %3$@."
+            "value" : "%1$@ appliqué sur %2$@ sous la forme %3$@."
           }
         },
         "is" : {
@@ -47960,7 +48044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ placé sur %2$@."
+            "value" : "%1$@ appliqué sur %2$@."
           }
         },
         "is" : {
@@ -48054,7 +48138,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "en file"
+            "value" : "en attente"
           }
         },
         "is" : {
@@ -48336,7 +48420,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "rebasage"
+            "value" : "rebase"
           }
         },
         "is" : {
@@ -48530,7 +48614,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rebaser %1$@ sur %2$@ ?"
+            "value" : "Rebaser %1$@ sur %2$@ ?"
           }
         },
         "is" : {
@@ -48718,7 +48802,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rebasage s'est arrêté sur des conflits."
+            "value" : "Le rebase s’est arrêté sur des conflits."
           }
         },
         "is" : {
@@ -48812,7 +48896,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rebasage s'est arrêté sur des conflits. Résolvez-les dans l'onglet Modifications, puis continuez ou abandonnez."
+            "value" : "Le rebase s’est arrêté sur des conflits. Résolvez-les dans l’onglet Modifications, puis continuez ou abandonnez."
           }
         },
         "is" : {
@@ -49006,7 +49090,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rebasage réécrit les commits de cette branche. Si elle a déjà été poussée, il faudra forcer le push."
+            "value" : "Le rebase réécrit les commits de cette branche. Si elle a déjà été poussée, il faudra faire un push forcé."
           }
         },
         "is" : {
@@ -49100,7 +49184,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version"
+            "value" : "Release"
           }
         },
         "is" : {
@@ -49194,7 +49278,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branche de version"
+            "value" : "Branche de release"
           }
         },
         "is" : {
@@ -49382,7 +49466,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer de tout l’historique ?"
+            "value" : "Supprimer de tout l’historique ?"
           }
         },
         "is" : {
@@ -49476,7 +49560,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer le commit et ses changements"
+            "value" : "Supprimer le commit et ses modifications"
           }
         },
         "is" : {
@@ -49570,7 +49654,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimez d’abord les autres arborescences de travail : elles garderaient les anciens commits."
+            "value" : "Supprimez d’abord les autres worktrees : ils conserveraient les anciens commits."
           }
         },
         "is" : {
@@ -49664,7 +49748,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renommé, le contenu est identique"
+            "value" : "Renommé, contenu identique"
           }
         },
         "is" : {
@@ -50134,7 +50218,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des relectures ou des vérifications obligatoires manquent."
+            "value" : "Il manque des relectures ou des vérifications obligatoires."
           }
         },
         "is" : {
@@ -50228,7 +50312,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réinitialisation"
+            "value" : "Reset"
           }
         },
         "is" : {
@@ -50416,7 +50500,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résolvez d'abord les fichiers en conflit."
+            "value" : "Résolvez d’abord les fichiers en conflit."
           }
         },
         "is" : {
@@ -50510,7 +50594,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résolvez-les dans l'onglet Modifications, puis continuez ou abandonnez."
+            "value" : "Résolvez-les dans l’onglet Modifications, puis continuez ou abandonnez."
           }
         },
         "is" : {
@@ -51224,7 +51308,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revert de %@ ?"
+            "value" : "Annuler %@ avec un revert ?"
           }
         },
         "is" : {
@@ -51318,7 +51402,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le revert s'est arrêté sur des conflits."
+            "value" : "Le revert s’est arrêté sur des conflits."
           }
         },
         "is" : {
@@ -51600,7 +51684,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revue demandée"
+            "value" : "Relecture demandée"
           }
         },
         "is" : {
@@ -52930,7 +53014,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherche dans tout l'historique…"
+            "value" : "Recherche dans tout l’historique…"
           }
         },
         "is" : {
@@ -53306,7 +53390,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définissez d'abord la commande dans les Réglages."
+            "value" : "Définissez d’abord la commande dans les Réglages."
           }
         },
         "is" : {
@@ -53494,7 +53578,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuis la séparation"
+            "value" : "Depuis la divergence"
           }
         },
         "is" : {
@@ -53776,7 +53860,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelqu'un d'autre a poussé sur %@ depuis votre dernier fetch, le push forcé a donc été refusé. Faites un fetch, regardez ce qui a changé, puis poussez à nouveau."
+            "value" : "Quelqu’un d’autre a poussé sur %@ depuis votre dernier fetch : le push forcé a été refusé. Faites un fetch, regardez ce qui a changé, puis poussez à nouveau."
           }
         },
         "is" : {
@@ -54058,7 +54142,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compresser et fusionner"
+            "value" : "Squash et fusionner"
           }
         },
         "is" : {
@@ -54635,7 +54719,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S'arrêter ici pour pouvoir modifier le commit"
+            "value" : "S’arrêter ici pour modifier le commit"
           }
         },
         "is" : {
@@ -54917,7 +55001,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étiqueté %@"
+            "value" : "Tagué %@"
           }
         },
         "is" : {
@@ -55011,7 +55095,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n'est pas une branche."
+            "value" : "Ce n’est pas une branche."
           }
         },
         "is" : {
@@ -55105,7 +55189,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n'est pas un jalon."
+            "value" : "Ce n’est pas un jalon."
           }
         },
         "is" : {
@@ -55199,7 +55283,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n'est pas la pull request d'un dépôt."
+            "value" : "Ce n’est pas la pull request d’un dépôt."
           }
         },
         "is" : {
@@ -55293,7 +55377,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n'est pas un dépôt."
+            "value" : "Ce n’est pas un dépôt."
           }
         },
         "is" : {
@@ -55387,7 +55471,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ce dépôt distant n'existe plus"
+            "value" : "ce dépôt distant n’existe plus"
           }
         },
         "is" : {
@@ -55487,7 +55571,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec de la mise à jour (%1$@) : %2$@"
+            "value" : "Échec de la mise à jour (%1$@) : %2$@"
           }
         },
         "is" : {
@@ -55581,7 +55665,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Champ vide : %@."
+            "value" : "Champ vide : %@."
           }
         },
         "is" : {
@@ -55681,7 +55765,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : plus de %2$lld caractères."
+            "value" : "%1$@ : plus de %2$lld caractères."
           }
         },
         "is" : {
@@ -56019,7 +56103,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La base comparée à votre arbre de travail, avec vos modifications non validées."
+            "value" : "La base comparée à votre copie de travail, modifications non commitées comprises."
           }
         },
         "is" : {
@@ -56207,7 +56291,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche peut avancer en fast-forward, donc aucun commit de fusion n'est créé."
+            "value" : "La branche peut avancer en fast-forward : aucun commit de fusion n’est créé."
           }
         },
         "is" : {
@@ -56301,7 +56385,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche revient à %@, là où elle était avant le cherry-pick."
+            "value" : "La branche revient à %@, comme avant le cherry-pick."
           }
         },
         "is" : {
@@ -56395,7 +56479,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche revient à %@, là où elle était avant la fusion."
+            "value" : "La branche revient à %@, comme avant la fusion."
           }
         },
         "is" : {
@@ -56489,7 +56573,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche revient à %@, là où elle était avant le pull."
+            "value" : "La branche revient à %@, comme avant le pull."
           }
         },
         "is" : {
@@ -56583,7 +56667,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche revient à %@, là où elle était avant le rebasage."
+            "value" : "La branche revient à %@, comme avant le rebase."
           }
         },
         "is" : {
@@ -56677,7 +56761,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche revient à %@, là où elle était avant la réinitialisation."
+            "value" : "La branche revient à %@, comme avant le reset."
           }
         },
         "is" : {
@@ -56771,7 +56855,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche revient à %@, là où elle était avant le revert."
+            "value" : "La branche revient à %@, comme avant le revert."
           }
         },
         "is" : {
@@ -56865,7 +56949,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche revient à son état d'avant le début du rebase, et ce que vous avez résolu jusqu'ici est perdu."
+            "value" : "La branche revient à son état d’avant le rebase, et les conflits déjà résolus sont perdus."
           }
         },
         "is" : {
@@ -57053,7 +57137,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche est extraite une fois l'opération terminée."
+            "value" : "Vous basculerez sur la branche une fois l’opération terminée."
           }
         },
         "is" : {
@@ -57147,7 +57231,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche est extraite : elle ne peut qu'avancer d'ici. Utilisez Réinitialiser dans le menu du commit pour aller ailleurs."
+            "value" : "C’est la branche actuelle : elle ne peut qu’avancer à partir d’ici. Pour aller ailleurs, utilisez Réinitialiser dans le menu du commit."
           }
         },
         "is" : {
@@ -57241,7 +57325,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche est extraite : vos fichiers sont mis à jour. Les modifications non committées sont conservées, et git s'arrête si elles gênent."
+            "value" : "C’est la branche actuelle : vos fichiers sont mis à jour. Les modifications non commitées sont conservées, et git s’arrête si elles gênent."
           }
         },
         "is" : {
@@ -57335,7 +57419,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la branche ne fait qu'avancer"
+            "value" : "la branche ne fait qu’avancer"
           }
         },
         "is" : {
@@ -57429,7 +57513,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche a été réécrite ici (par un rebase ou une réinitialisation) : la copie distante doit donc être remplacée. Git Atlas pousse avec --force-with-lease : il refuse si quelqu'un d'autre a poussé depuis votre dernier fetch."
+            "value" : "La branche a été réécrite ici (par un rebase ou un reset) : la copie distante doit donc être remplacée. Git Atlas pousse avec --force-with-lease, qui refuse si quelqu’un d’autre a poussé depuis votre dernier fetch."
           }
         },
         "is" : {
@@ -57723,7 +57807,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le code a expiré avant d'être approuvé. Recommencez."
+            "value" : "Le code a expiré avant d’être approuvé. Recommencez."
           }
         },
         "is" : {
@@ -58005,7 +58089,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La commande se termine par une barre oblique inverse."
+            "value" : "La commande se termine par un antislash."
           }
         },
         "is" : {
@@ -58099,7 +58183,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La commande a un guillemet jamais refermé."
+            "value" : "La commande contient un guillemet non fermé."
           }
         },
         "is" : {
@@ -58287,7 +58371,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le commit « %@ » est retiré de la branche. Ses modifications restent indexées, rien n'est perdu."
+            "value" : "Le commit « %@ » est retiré de la branche. Ses modifications restent indexées : rien n’est perdu."
           }
         },
         "is" : {
@@ -58381,7 +58465,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le commit redevient ce qu'il était avant la modification. Les changements ajoutés restent indexés, rien n'est perdu."
+            "value" : "Le commit redevient tel qu’il était avant l’amend. Les modifications ajoutées restent indexées : rien n’est perdu."
           }
         },
         "is" : {
@@ -58475,7 +58559,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les commits restent un temps dans le reflog, et `git branch <name> <hash>` fait revenir une branche."
+            "value" : "Les commits restent quelque temps dans le reflog, et `git branch <name> <hash>` permet de récupérer une branche."
           }
         },
         "is" : {
@@ -58569,7 +58653,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les commits restent un temps dans le reflog, mais aucune branche ne pointera vers eux."
+            "value" : "Les commits restent quelque temps dans le reflog, mais plus aucune branche ne pointera vers eux."
           }
         },
         "is" : {
@@ -58851,7 +58935,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier ne correspond pas à sa somme de contrôle, il a donc été jeté."
+            "value" : "Le fichier ne correspond pas à sa somme de contrôle : il a été supprimé."
           }
         },
         "is" : {
@@ -58951,7 +59035,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier est créé par %1$@, que %2$@ n'a pas non plus"
+            "value" : "Le fichier est créé par %1$@, que %2$@ ne contient pas non plus"
           }
         },
         "is" : {
@@ -59045,7 +59129,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier n'est pas dans l'arbre de travail"
+            "value" : "Le fichier n’est pas dans la copie de travail"
           }
         },
         "is" : {
@@ -59139,7 +59223,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fichiers reviennent à leur état d'avant la fusion, et ce que vous avez résolu jusqu'ici est perdu."
+            "value" : "Les fichiers reviennent à leur état d’avant la fusion, et les conflits déjà résolus sont perdus."
           }
         },
         "is" : {
@@ -59233,7 +59317,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fichiers qui diffèrent entre les deux références telles qu'elles sont maintenant."
+            "value" : "Les fichiers qui diffèrent aujourd’hui entre les deux références."
           }
         },
         "is" : {
@@ -59327,7 +59411,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La dernière action n'a rien déplacé."
+            "value" : "La dernière action n’a rien déplacé."
           }
         },
         "is" : {
@@ -59521,7 +59605,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La dernière étiquette, %1$@, date de : %2$@"
+            "value" : "Le dernier tag, %1$@, a été créé %2$@"
           }
         },
         "is" : {
@@ -59872,7 +59956,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "les messages de son %lld commit"
+                  "value" : "le message de son %lld commit"
                 }
               },
               "other" : {
@@ -60141,7 +60225,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le nouvel historique n’a pas pu être empaqueté, rien n’a donc été modifié."
+            "value" : "Le nouvel historique n’a pas pu être empaqueté : rien n’a été modifié."
           }
         },
         "is" : {
@@ -60235,7 +60319,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les %@ correspondances les plus récentes"
+            "value" : "Les %@ résultats les plus récents"
           }
         },
         "is" : {
@@ -60329,7 +60413,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ancienne position, %@, reste dans le reflog de la branche."
+            "value" : "L’ancienne position, %@, reste dans le reflog de la branche."
           }
         },
         "is" : {
@@ -60517,7 +60601,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La base du rebasage n'est pas un commit."
+            "value" : "La base du rebase n’est pas un commit."
           }
         },
         "is" : {
@@ -60611,7 +60695,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rebasage s'est arrêté pour vous laisser modifier un commit. Modifiez-le, puis continuez depuis l'onglet Modifications."
+            "value" : "Le rebase s’est arrêté pour vous laisser modifier un commit. Faites l’amend, puis continuez depuis l’onglet Modifications."
           }
         },
         "is" : {
@@ -60705,7 +60789,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rebasage s'est arrêté : %@ Corrigez dans l'onglet Modifications, puis continuez ou abandonnez."
+            "value" : "Le rebase s’est arrêté : %@ Corrigez dans l’onglet Modifications, puis continuez ou abandonnez."
           }
         },
         "is" : {
@@ -60799,7 +60883,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche distante qu'elle suivait a été supprimée, en général après la fusion d'une pull request"
+            "value" : "La branche distante qu’elle suivait a été supprimée, en général après la fusion d’une pull request"
           }
         },
         "is" : {
@@ -60893,7 +60977,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dépôt distant a des commits que vous n'avez pas. Tirez d'abord, puis poussez à nouveau."
+            "value" : "Le dépôt distant a des commits que vous n’avez pas. Faites d’abord un pull, puis poussez à nouveau."
           }
         },
         "is" : {
@@ -60987,7 +61071,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dépôt distant garde l’ancien historique, avec le fichier. Un pull le ramènerait."
+            "value" : "Le dépôt distant conserve l’ancien historique, avec le fichier. Un pull le ferait revenir."
           }
         },
         "is" : {
@@ -61081,7 +61165,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dépôt distant a encore l’ancien historique. Faites d’abord le push forcé, depuis Retirer un fichier de l’historique."
+            "value" : "Le dépôt distant a encore l’ancien historique. Faites d’abord le push forcé, depuis « Supprimer un fichier de l’historique »."
           }
         },
         "is" : {
@@ -61269,7 +61353,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le début de ce rebasage n'est plus dans le reflog."
+            "value" : "Le début de ce rebase n’est plus dans le reflog."
           }
         },
         "is" : {
@@ -61363,7 +61447,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les modifications remisées sont supprimées."
+            "value" : "Les modifications du stash sont supprimées."
           }
         },
         "is" : {
@@ -61526,13 +61610,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "les sujets de votre %lld dernier commit"
+                  "value" : "le titre de votre dernier commit (%lld)"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "les sujets de vos %lld derniers commits"
+                  "value" : "les titres de vos %lld derniers commits"
                 }
               }
             }
@@ -61701,7 +61785,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La cible est la branche extraite : git l'applique dans votre arbre de travail."
+            "value" : "La cible est la branche actuelle : git l’applique dans votre copie de travail."
           }
         },
         "is" : {
@@ -61795,7 +61879,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "le modèle de la description"
+            "value" : "le modèle de description"
           }
         },
         "is" : {
@@ -61889,7 +61973,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le texte est trop long pour être transmis à %@. Indexez moins de fichiers, ou choisissez Claude ou Autre, qui le lisent sur leur entrée."
+            "value" : "Le texte est trop long pour être transmis à %@. Indexez moins de fichiers, ou choisissez Claude ou Autre, qui le reçoivent sur leur entrée standard."
           }
         },
         "is" : {
@@ -62171,7 +62255,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leurs commits sont tous dans %@."
+            "value" : "Tous leurs commits sont dans %@."
           }
         },
         "is" : {
@@ -62265,7 +62349,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leurs commits sont tous dans la branche principale."
+            "value" : "Tous leurs commits sont dans la branche principale."
           }
         },
         "is" : {
@@ -62359,7 +62443,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n'y a rien à remiser."
+            "value" : "Il n’y a rien à mettre dans un stash."
           }
         },
         "is" : {
@@ -62453,7 +62537,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aucun `%@` dans les dossiers habituels ni dans le PATH. Installez-le et connectez-vous, ou indiquez son chemin dans les Réglages."
+            "value" : "`%@` est introuvable dans les dossiers habituels et dans le PATH. Installez-le et connectez-vous, ou indiquez son chemin dans les Réglages."
           }
         },
         "is" : {
@@ -62547,7 +62631,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n'y a pas encore d'historique."
+            "value" : "Il n’y a pas encore d’historique."
           }
         },
         "is" : {
@@ -62641,7 +62725,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n'y a rien à changer."
+            "value" : "Il n’y a rien à changer."
           }
         },
         "is" : {
@@ -62735,7 +62819,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n'y a rien à rebaser."
+            "value" : "Il n’y a rien à rebaser."
           }
         },
         "is" : {
@@ -62829,7 +62913,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "il n'y a rien à exécuter à %@. Vérifiez le chemin dans les Réglages."
+            "value" : "aucun programme à l’emplacement %@. Vérifiez le chemin dans les Réglages."
           }
         },
         "is" : {
@@ -62923,7 +63007,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela efface aussi l’historique d’annulation de toutes les branches : les objets trouvés ne retrouveront rien d’avant."
+            "value" : "Cela efface aussi l’historique d’annulation de toutes les branches : les objets trouvés ne retrouveront rien d’antérieur."
           }
         },
         "is" : {
@@ -63111,7 +63195,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette branche n'a aucun conflit avec la branche de base"
+            "value" : "Cette branche n’a aucun conflit avec la branche de base"
           }
         },
         "is" : {
@@ -63205,7 +63289,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette branche est en retard sur la branche de base"
+            "value" : "Cette branche n’est pas à jour avec la branche de base"
           }
         },
         "is" : {
@@ -63393,7 +63477,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce clone est superficiel et ne contient pas tout l’historique. Récupérez d’abord le reste."
+            "value" : "Ce clone est partiel (shallow) et ne contient pas tout l’historique. Récupérez d’abord le reste."
           }
         },
         "is" : {
@@ -63487,7 +63571,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce commit n'a aucune modification à décrire."
+            "value" : "Ce commit n’a aucune modification à décrire."
           }
         },
         "is" : {
@@ -63581,7 +63665,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce fichier n'a aucune ligne modifiée, ou c'est un fichier binaire."
+            "value" : "Ce fichier n’a aucune ligne modifiée, ou c’est un fichier binaire."
           }
         },
         "is" : {
@@ -63675,7 +63759,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C'est un commit de fusion : il est annulé par rapport à son premier parent."
+            "value" : "C’est un commit de fusion : le revert se fait par rapport à son premier parent."
           }
         },
         "is" : {
@@ -63769,7 +63853,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C'est un commit de fusion : les modifications sont prises par rapport à son premier parent."
+            "value" : "C’est un commit de fusion : les modifications sont prises par rapport à son premier parent."
           }
         },
         "is" : {
@@ -63863,7 +63947,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C'est la première entrée de l'historique, il n'y a rien avant elle."
+            "value" : "C’est la première entrée de l’historique : il n’y a rien avant."
           }
         },
         "is" : {
@@ -63957,7 +64041,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il faut pour cela un dépôt avec un dossier de travail."
+            "value" : "Cette action nécessite un dépôt avec un dossier de travail."
           }
         },
         "is" : {
@@ -64145,7 +64229,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ceci supprime la branche sur le dépôt distant pour tout le monde."
+            "value" : "La branche sera supprimée sur le dépôt distant, pour tout le monde."
           }
         },
         "is" : {
@@ -64239,7 +64323,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ceci supprime les branches sur le dépôt distant pour tout le monde."
+            "value" : "Les branches seront supprimées sur le dépôt distant, pour tout le monde."
           }
         },
         "is" : {
@@ -64333,7 +64417,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela les remplace sur le dépôt distant. Les autres doivent recloner ou réinitialiser, sinon ils peuvent renvoyer les anciens commits."
+            "value" : "Cela les remplace sur le dépôt distant. Les autres devront recloner ou faire un reset, sans quoi ils risquent de repousser les anciens commits."
           }
         },
         "is" : {
@@ -64427,7 +64511,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce dépôt n'a pas de dépôt distant sur %@."
+            "value" : "Aucun dépôt distant de ce dépôt ne pointe vers %@."
           }
         },
         "is" : {
@@ -64521,7 +64605,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce dépôt n'a aucun dépôt distant."
+            "value" : "Aucun dépôt distant n’est configuré."
           }
         },
         "is" : {
@@ -64615,7 +64699,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce dépôt n'a aucune étiquette."
+            "value" : "Ce dépôt n’a aucun tag."
           }
         },
         "is" : {
@@ -64709,7 +64793,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce dépôt contient des références de remplacement, qui ne peuvent pas être réécrites."
+            "value" : "Ce dépôt contient des replace refs, qui ne peuvent pas être réécrites."
           }
         },
         "is" : {
@@ -64803,7 +64887,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce dépôt utilise un hachage inconnu ici."
+            "value" : "Ce dépôt utilise un type de hash inconnu ici."
           }
         },
         "is" : {
@@ -64897,7 +64981,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette version de git ne peut pas construire le résultat sans extraction. Basculez sur la branche et faites-y le cherry-pick."
+            "value" : "Cette version de git ne peut pas construire le résultat sans checkout. Basculez sur la branche et faites-y le cherry-pick."
           }
         },
         "is" : {
@@ -65085,7 +65169,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ces commits risquent d'être perdus, car rien d'autre ne pointe vers eux."
+            "value" : "Ces commits risquent d’être perdus, car rien d’autre ne pointe vers eux."
           }
         },
         "is" : {
@@ -65179,7 +65263,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pouce en bas"
+            "value" : "Pouce vers le bas"
           }
         },
         "is" : {
@@ -65273,7 +65357,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pouce en haut"
+            "value" : "Pouce vers le haut"
           }
         },
         "is" : {
@@ -65367,7 +65451,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pointes"
+            "value" : "Têtes"
           }
         },
         "is" : {
@@ -65555,7 +65639,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour en récupérer une : %@."
+            "value" : "Pour en récupérer une : %@."
           }
         },
         "is" : {
@@ -65649,7 +65733,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd'hui"
+            "value" : "Aujourd’hui"
           }
         },
         "is" : {
@@ -65840,7 +65924,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les modifications non committées des fichiers suivis sont perdues. Les commits qui ne sont plus sur la branche restent un temps dans le reflog."
+            "value" : "Les modifications non commitées des fichiers suivis sont perdues. Les commits retirés de la branche restent quelque temps dans le reflog."
           }
         },
         "is" : {
@@ -66028,7 +66112,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler l'amend"
+            "value" : "Annuler l’amend"
           }
         },
         "is" : {
@@ -66122,7 +66206,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler le changement de branche"
+            "value" : "Annuler le checkout"
           }
         },
         "is" : {
@@ -66592,7 +66676,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler le rebasage"
+            "value" : "Annuler le rebase"
           }
         },
         "is" : {
@@ -66686,7 +66770,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler la réinitialisation"
+            "value" : "Annuler le reset"
           }
         },
         "is" : {
@@ -66874,7 +66958,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réponse inattendue : résultat de recherche manquant"
+            "value" : "Réponse inattendue : résultat de recherche manquant"
           }
         },
         "is" : {
@@ -67250,7 +67334,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fichiers non suivis sont supprimés."
+            "value" : "Les fichiers non suivis sont supprimés. "
           }
         },
         "is" : {
@@ -67626,7 +67710,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "actualisé à l'instant"
+            "value" : "actualisé à l’instant"
           }
         },
         "is" : {
@@ -67814,7 +67898,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "en attente d'une modification"
+            "value" : "en attente d’une modification"
           }
         },
         "is" : {
@@ -68096,7 +68180,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En attente des autres"
+            "value" : "En attente d’autres personnes"
           }
         },
         "is" : {
@@ -68190,7 +68274,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que la branche a changé depuis qu'elle s'est séparée de la base (git diff base…branche)."
+            "value" : "Ce que la branche a changé depuis qu’elle a divergé de la base (git diff base...branch)."
           }
         },
         "is" : {
@@ -68378,7 +68462,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où est passé %@ ?"
+            "value" : "Où est passé %@ ?"
           }
         },
         "is" : {
@@ -68674,7 +68758,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbre de travail"
+            "value" : "Copie de travail"
           }
         },
         "is" : {
@@ -68768,7 +68852,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichier de l'arbre de travail, avec ses marqueurs de conflit"
+            "value" : "Fichier de la copie de travail, avec ses marqueurs de conflit"
           }
         },
         "is" : {
@@ -68956,7 +69040,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S'arrêterait à %@"
+            "value" : "S’arrêterait à %@"
           }
         },
         "is" : {
@@ -69056,7 +69140,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S'arrêterait sur %1$@ : %2$@"
+            "value" : "S’arrêterait sur %1$@ : %2$@"
           }
         },
         "is" : {
@@ -69526,7 +69610,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vous l'avez ouvert"
+            "value" : "vous l’avez ouvert"
           }
         },
         "is" : {
@@ -69783,13 +69867,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vous devrez d'abord committer ou remiser votre %lld modification non committée."
+                  "value" : "Vous devrez d’abord commiter ou mettre dans un stash votre modification non commitée (%lld)."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vous devrez d'abord committer ou remiser vos %lld modifications non committées."
+                  "value" : "Vous devrez d’abord commiter ou mettre dans un stash vos %lld modifications non commitées."
                 }
               }
             }
@@ -70027,13 +70111,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Votre %lld modification non committée ne chevauche pas cette fusion"
+                  "value" : "Votre modification non commitée (%lld) ne chevauche pas cette fusion"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Vos %lld modifications non committées ne chevauchent pas cette fusion"
+                  "value" : "Vos %lld modifications non commitées ne chevauchent pas cette fusion"
                 }
               }
             }
@@ -70296,7 +70380,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos modifications remisées entrent en conflit avec le résultat. Elles sont toujours dans le remisage."
+            "value" : "Les modifications de votre stash entrent en conflit avec le résultat. Elles sont toujours dans le stash."
           }
         },
         "is" : {
