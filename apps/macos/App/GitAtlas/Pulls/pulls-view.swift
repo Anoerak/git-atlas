@@ -31,6 +31,8 @@ struct PullsView: View {
       }
       .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
       .searchable(text: $github.pullsFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter by title or number")
+      // The Find command of the menu bar puts the cursor in the field.
+      .onChange(of: app.findRequest) { searching = true }
       .toolbar {
         ToolbarItem(placement: .primaryAction) { AccountMenu() }
         ToolbarItem(placement: .primaryAction) {
