@@ -41,13 +41,20 @@ struct NotchRootView: View {
       }
     } else if drawn.trailing > 0 || drawn.leading > 1 {
       let pair = app.activity.compact
-      HStack(spacing: 0) {
-        Group { if let left = pair.left { ActivityFlank(activity: left, showCount: pair.right != nil) } }.padding(.leading, 14).frame(width: drawn.leading, alignment: .leading)
-        Color.clear.frame(width: model.geometry.width)
-        // Room between the content and the curved edge, which cuts in at the bottom.
-        rightFlank(pair).padding(.trailing, 14).frame(width: drawn.trailing, alignment: .trailing)
+      let lined = drawn.height > model.geometry.height
+      VStack(spacing: 0) {
+        HStack(spacing: 0) {
+          Group { if let left = pair.left { ActivityFlank(activity: left, showCount: pair.right != nil) } }.padding(.leading, 14).frame(width: drawn.leading, alignment: .leading)
+          Color.clear.frame(width: model.geometry.width)
+          // Room between the content and the curved edge, which cuts in at the bottom.
+          rightFlank(pair).padding(.trailing, 14).frame(width: drawn.trailing, alignment: .trailing)
+        }
+        .frame(height: lined ? model.geometry.height : drawn.height)
+        if lined, let left = pair.left {
+          NotchRestLine(text: left.restLine).frame(height: drawn.height - model.geometry.height).padding(.horizontal, 18)
+        }
       }
-      .frame(height: drawn.height)
+      .frame(width: width)
     }
   }
 

@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 @testable import GitAtlasKit
 
 struct ExtensionResult: Decodable {
@@ -14,6 +15,8 @@ enum ExtensionDump {
   static let extensionFolder = ProcessInfo.processInfo.environment["GIT_ATLAS_EXTENSION"] ?? project.deletingLastPathComponent().appendingPathComponent("vscode").path
 
   static func node(_ args: [String], env: [String: String] = [:]) throws -> (Int32, Data) {
+    // --version answers whether a test can run at all, which is asked before its traits apply.
+    if args != ["--version"] && !CallsNode.active { Issue.record("add .callsNode to the suite or test that runs \(args)") }
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
     process.arguments = ["node", "--disable-warning=ExperimentalWarning", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON"] + args

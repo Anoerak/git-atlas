@@ -24,7 +24,7 @@ private let queries: [SearchQuery] = [
   SearchQuery(text: "x", scope: GraphFilter(remotes: false, tags: true)),
 ]
 
-@Suite("Search: git arguments match the extension", .enabled(if: ExtensionDump.available, "needs node and the extension"))
+@Suite("Search: git arguments match the extension", .callsNode, .enabled(if: ExtensionDump.available, "needs node and the extension"))
 struct SearchArgsParityTests {
   @Test func searchArguments() throws {
     for q in queries {

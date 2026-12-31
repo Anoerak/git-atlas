@@ -19,6 +19,7 @@ final class AppModel {
   let activity = ActivityCenter()
   let snapshots = SnapshotWriter()
   var notice: String?
+  var toolbarRoom = ToolbarRoom.all
   var scanNote: String?
   // Counted up by the menu; the list in front opens its search field.
   var findRequest = 0
