@@ -42,6 +42,9 @@ final class NotchModel {
   var expanded = false
   // The activity whose card the open panel shows instead of the tabs.
   var card: String?
+  // The row of the Changes tab under the keyboard's highlight, and a request for the commit box to take the keyboard.
+  var changeRow: Int?
+  var wantsCommitBox = false
   var tab: NotchTab {
     didSet { AppDefaults.store.set(tab.rawValue, forKey: StoreKey.notchTab) }
   }

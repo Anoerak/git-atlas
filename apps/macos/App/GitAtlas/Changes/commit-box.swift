@@ -8,6 +8,7 @@ import SwiftUI
 struct CommitBox: View {
   @Bindable var repo: RepoModel
   var docked = false
+  @Environment(AppModel.self) private var app
 
   private var stagedCount: Int { repo.status?.staged.count ?? 0 }
   private var blank: Bool { repo.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -43,7 +44,7 @@ struct CommitBox: View {
   }
 
   private var messageBox: some View {
-    CommitMessageField(text: $repo.message, size: 13).frame(height: docked ? 54 : 66)
+    CommitMessageField(text: $repo.message, size: 13, wantsFocus: Bindable(app).wantsCommitBox).frame(height: docked ? 54 : 66)
   }
 
   private var footer: some View {
