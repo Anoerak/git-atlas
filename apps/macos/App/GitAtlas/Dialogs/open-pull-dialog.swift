@@ -72,7 +72,7 @@ struct OpenPullDialogView: View {
   @ViewBuilder private func extras(_ dialog: OpenPullDialog) -> some View {
     if !dialog.choices.labels.isEmpty {
       Text("Labels").font(Theme.small).foregroundStyle(Theme.secondary)
-      LabelChips(labels: dialog.choices.labels, chosen: field(\.labels, []))
+      ChoiceChips(chips: dialog.choices.labels.map { Chip(name: $0.name, help: $0.description) }, chosen: field(\.labels, []))
     }
     if !dialog.choices.milestones.isEmpty {
       Picker("Milestone", selection: field(\.milestone, nil)) {

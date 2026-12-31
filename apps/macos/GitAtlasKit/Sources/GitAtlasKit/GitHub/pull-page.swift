@@ -24,8 +24,8 @@ public struct PullPageInput {
   public var dark: Bool
   // "3 days ago" for a GitHub timestamp.
   public var ago: (String) -> String
-  // The review threads that can be answered or resolved, and the key their links carry. No key, no links.
-  public var threadActions: [String: PullActions.Thread] = [:]
+  // What the person may do, and the key the app's own links carry. No key, no links.
+  public var actions: PullActions?
   public var actionKey = ""
 
   public init(conversation: PullConversation, checks: [CheckItem], reviewDecision: ReviewState, mergeable: MergeableState, dark: Bool, ago: @escaping (String) -> String) {
@@ -44,10 +44,11 @@ public func pullPageHTML(_ input: PullPageInput) -> String {
   let c = input.conversation
   var body = header(c)
   if !c.labels.isEmpty { body += "<div class=\"labels\">" + c.labels.map(labelHTML).joined() + "</div>" }
-  body += comment(author: c.author, avatar: c.avatarUrl, when: "commented \(input.ago(c.createdAt))", association: "", html: c.descriptionHTML, empty: "No description provided.")
-  var timeline: [(date: String, html: String)] = c.comments.map { ($0.createdAt, comment(author: $0.author, avatar: $0.avatarUrl, when: "commented \(input.ago($0.createdAt))", association: $0.association, html: $0.html, empty: "")) }
+  let description = input.actions.map { footer($0.nodeId, reactions: $0.reactions, canReact: $0.canReact, input) } ?? ""
+  body += comment(author: c.author, avatar: c.avatarUrl, when: "commented \(input.ago(c.createdAt))", association: "", html: c.descriptionHTML, empty: "No description provided.", footer: description)
+  var timeline: [(date: String, html: String)] = c.comments.map { ($0.createdAt, comment(author: $0.author, avatar: $0.avatarUrl, when: "commented \(input.ago($0.createdAt))", association: $0.association, html: $0.html, empty: "", footer: footer($0.id, input))) }
   timeline += c.reviews.map { ($0.submittedAt, reviewHTML($0, ago: input.ago)) }
-  timeline += c.threads.map { (($0.comments.first?.createdAt ?? ""), threadHTML($0, ago: input.ago, links: threadLinks($0.id, input))) }
+  timeline += c.threads.map { (($0.comments.first?.createdAt ?? ""), threadHTML($0, ago: input.ago, links: threadLinks($0.id, input), footer: { footer($0, input) })) }
   body += timeline.sorted { $0.date < $1.date }.map(\.html).joined()
   let hidden = (c.commentCount - c.comments.count) + (c.reviewCount - c.reviews.count) + (c.threadCount - c.threads.count)
   if hidden > 0 { body += "<div class=\"more\">\(hidden) more \(hidden == 1 ? "item is" : "items are") on GitHub.</div>" }
@@ -78,10 +79,10 @@ private func avatar(_ url: String) -> String {
   url.hasPrefix("https://") || url.hasPrefix("http://127.0.0.1") ? "<img class=\"av\" src=\"\(htmlEscape(url))\" alt=\"\">" : "<span class=\"av\"></span>"
 }
 
-private func comment(author: String, avatar url: String, when: String, association: String, html: String, empty: String) -> String {
+private func comment(author: String, avatar url: String, when: String, association: String, html: String, empty: String, footer: String) -> String {
   let tag = association.isEmpty ? "" : "<span class=\"assoc\">\(htmlEscape(association))</span>"
   let content = html.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "<span class=\"empty\">\(empty)</span>" : html
-  return "<div class=\"item\">\(avatar(url))<div class=\"box\"><div class=\"boxhead\"><b>\(htmlEscape(author))</b> \(htmlEscape(when))\(tag)</div><div class=\"md\">\(content)</div></div></div>"
+  return "<div class=\"item\">\(avatar(url))<div class=\"box\"><div class=\"boxhead\"><b>\(htmlEscape(author))</b> \(htmlEscape(when))\(tag)</div><div class=\"md\">\(content)</div>\(footer)</div></div>"
 }
 
 private func reviewHTML(_ r: PullReview, ago: (String) -> String) -> String {
@@ -108,20 +109,54 @@ private func hunkHTML(_ hunk: String) -> String {
   return "<div class=\"hunk\">\(rows.joined())</div>"
 }
 
+private func link(_ action: PageAction, _ id: String, _ text: String, _ input: PullPageInput, reaction: ReactionKind? = nil, attributes: String = "") -> String {
+  "<a\(attributes) href=\"\(htmlEscape(pageActionURL(action, id: id, key: input.actionKey, reaction: reaction)))\">\(text)</a>"
+}
+
+private func footer(_ id: String, _ input: PullPageInput) -> String {
+  guard let access = input.actions?.comments[id] else { return "" }
+  var tail = ""
+  if !input.actionKey.isEmpty {
+    if access.canUpdate { tail += link(.edit, id, "Edit", input) }
+    if access.canDelete { tail += link(.delete, id, "Delete", input) }
+  }
+  return footer(id, reactions: access.reactions, canReact: access.canReact, input, tail: tail)
+}
+
+// The reactions, each one a link that gives or takes back the person's own, with the picker for one not there yet. The picker is a
+// <details>, which opens without any script.
+private func footer(_ id: String, reactions: [Reaction], canReact: Bool, _ input: PullPageInput, tail: String = "") -> String {
+  let may = canReact && !input.actionKey.isEmpty
+  var out = reactions.map { r -> String in
+    let text = "\(r.kind.emoji) \(r.count)"
+    let look = " class=\"chip\(r.mine ? " mine" : "")\" title=\"\(r.kind.label)\(r.mine ? ", yours too" : "")\""
+    return may ? link(r.mine ? .unreact : .react, id, text, input, reaction: r.kind, attributes: look) : "<span\(look)>\(text)</span>"
+  }.joined()
+  if may {
+    let choices = ReactionKind.allCases.map { kind in
+      let mine = reactions.contains { $0.kind == kind && $0.mine }
+      return link(mine ? .unreact : .react, id, kind.emoji, input, reaction: kind, attributes: " title=\"\(kind.label)\"")
+    }.joined()
+    out += "<details class=\"pick\"><summary class=\"chip\" title=\"Add a reaction\">\u{263A}</summary><span>\(choices)</span></details>"
+  }
+  if !tail.isEmpty { out += "<span class=\"tail\">\(tail)</span>" }
+  return out.isEmpty ? "" : "<div class=\"foot\">\(out)</div>"
+}
+
 private func threadLinks(_ id: String, _ input: PullPageInput) -> String {
-  guard !input.actionKey.isEmpty, let may = input.threadActions[id] else { return "" }
-  let offered: [(Bool, ThreadAction, String)] = [(may.canReply, .reply, "Reply"), (may.canResolve, .resolve, "Resolve conversation"), (may.canUnresolve, .unresolve, "Unresolve conversation")]
-  let links = offered.filter(\.0).map { "<a href=\"\(htmlEscape(threadActionURL($0.1, threadId: id, key: input.actionKey)))\">\($0.2)</a>" }
+  guard !input.actionKey.isEmpty, let may = input.actions?.threads[id] else { return "" }
+  let offered: [(Bool, PageAction, String)] = [(may.canReply, .reply, "Reply"), (may.canResolve, .resolve, "Resolve conversation"), (may.canUnresolve, .unresolve, "Unresolve conversation")]
+  let links = offered.filter(\.0).map { link($0.1, id, $0.2, input) }
   return links.isEmpty ? "" : "<div class=\"acts\">" + links.joined() + "</div>"
 }
 
-private func threadHTML(_ t: ReviewThread, ago: (String) -> String, links: String) -> String {
+private func threadHTML(_ t: ReviewThread, ago: (String) -> String, links: String, footer: (String) -> String) -> String {
   let place = t.line.map { "\(t.path):\($0)" } ?? t.path
   let tags = (t.isResolved ? "<span class=\"tag\">Resolved</span>" : "") + (t.isOutdated ? "<span class=\"tag\">Outdated</span>" : "")
   var html = "<div class=\"thread\"><div class=\"path\">\(htmlEscape(place))\(tags)</div>"
   if let hunk = t.comments.first?.diffHunk, !hunk.isEmpty { html += hunkHTML(hunk) }
   for c in t.comments {
-    html += "<div class=\"reply\">\(avatar(c.avatarUrl))<div class=\"body\"><div class=\"who\"><b>\(htmlEscape(c.author))</b> \(htmlEscape(ago(c.createdAt)))</div><div class=\"md\">\(c.html)</div></div></div>"
+    html += "<div class=\"reply\">\(avatar(c.avatarUrl))<div class=\"body\"><div class=\"who\"><b>\(htmlEscape(c.author))</b> \(htmlEscape(ago(c.createdAt)))</div><div class=\"md\">\(c.html)</div>\(footer(c.id))</div></div>"
   }
   return html + links + "</div>"
 }

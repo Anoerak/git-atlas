@@ -87,7 +87,7 @@ without running them.
 | Submit a review (approve, request changes) | ☐ | ☑ | ☑ | |
 | Merge a pull request, or turn on auto-merge | ☐ | ☑ | ☑ | macOS: a sheet that names the branches and the commit |
 | Edit title, description, labels, reviewers, draft and open state | ☐ | ☑ | ☑ | |
-| Assignees, milestone, reactions, edit a comment, Projects | ☐ | ☐ | ☑ | |
+| Assignees, milestone, reactions, edit a comment, Projects | ☐ | ☑ | ☑ | |
 | Create a pull request | ☐ | ☑ | ☑ | macOS: from a branch already pushed; not to another repository from a fork |
 | Right-click: open on GitHub, copy link, show in graph | ☑ | ☑ | ☑ | |
 | Choose the repositories and organizations the lists cover | ☑ | ☐ | ☐ | The macOS and Linux searches are not narrowed: they list all of your pull requests |
