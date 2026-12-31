@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 pub use crate::assist_tools::Provider;
-use crate::assist_tools::{ARGUMENT_LIMIT, call};
+use crate::assist_tools::{ARGUMENT_LIMIT, COPILOT_TELEMETRY_FLAG, call};
 use crate::cancel::CancelToken;
 use crate::git_error::Failure;
 use crate::process::execute;
@@ -197,7 +197,7 @@ pub(crate) fn run_assistant_for(
     cancel: Option<&CancelToken>,
 ) -> Result<String, AssistError> {
     let provider = config.provider;
-    let (mut command, input) = match (call(provider, prompt, &config.model), provider.tool()) {
+    let (program, mut arguments, input) = match (call(provider, prompt, &config.model), provider.tool()) {
         (Some(call), Some(name)) => {
             let tool = find_tool(name, &config.tool_path).ok_or_else(|| {
                 AssistError::NotInstalled(format!(
@@ -211,9 +211,7 @@ pub(crate) fn run_assistant_for(
                     provider.product()
                 )));
             }
-            let mut command = Command::new(tool);
-            command.args(call.arguments);
-            (command, call.input)
+            (tool, call.arguments, call.input)
         }
         _ => {
             let words = split_command(&config.command).map_err(AssistError::Failed)?;
@@ -228,16 +226,26 @@ pub(crate) fn run_assistant_for(
             let found = found.ok_or_else(|| {
                 AssistError::NotInstalled(format!("The command {program} was not found. Check it in Settings."))
             })?;
-            let mut command = Command::new(found);
-            command.args(rest);
-            (command, Some(prompt.as_bytes().to_vec()))
+            (found, rest.to_vec(), Some(prompt.as_bytes().to_vec()))
         }
     };
     let scratch = Scratch::new()
         .map_err(|error| AssistError::Failed(format!("Could not make a folder for the run: {error}.")))?;
-    command.current_dir(scratch.0.join("work")).env("NO_COLOR", "1");
-    let finished = execute(command, input, Some(timeout), cancel)
-        .map_err(|error| AssistError::Failed(format!("Could not start the command: {error}.")))?;
+    let run = |arguments: &[String], input: Option<Vec<u8>>| {
+        let mut command = Command::new(&program);
+        command.args(arguments).current_dir(scratch.0.join("work")).env("NO_COLOR", "1");
+        execute(command, input, Some(timeout), cancel)
+            .map_err(|error| AssistError::Failed(format!("Could not start the command: {error}.")))
+    };
+    let mut finished = run(&arguments, input.clone())?;
+    // The refusal comes while the arguments are read, before anything is sent, so the run can be repeated.
+    if provider == Provider::Copilot
+        && finished.code != Some(0)
+        && said(&finished.stderr).contains(&format!("unknown option '{COPILOT_TELEMETRY_FLAG}'"))
+    {
+        arguments.retain(|argument| argument != COPILOT_TELEMETRY_FLAG);
+        finished = run(&arguments, input)?;
+    }
     let who = config.noun();
     match finished.stop {
         Some(Failure::TimedOut) => return Err(AssistError::TimedOut(who)),
@@ -440,6 +448,40 @@ mod tests {
             Err(AssistError::TimedOut("The command"))
         );
         assert_eq!(AssistError::TimedOut("Copilot").message(), "Copilot took too long to answer. Try again.");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_copilot_that_refuses_the_telemetry_flag_by_name_is_run_once_more_without_it_and_only_then() {
+        let dir = folder("old-copilot");
+        let log = dir.join("runs");
+        // Each run adds its arguments to the log, one run to a line.
+        let copilot = |name: &str, then: &str| {
+            let tool = script(&dir, name, &format!("echo \"$*\" >>'{}'\n{then}", log.display()));
+            let _ = fs::remove_file(&log);
+            let config = AssistConfig { tool_path: tool.display().to_string(), ..AssistConfig::default() };
+            let result = run_assistant(&config, "p", None);
+            (result, fs::read_to_string(&log).unwrap())
+        };
+        let with = crate::assist_tools::copilot_arguments("p", "");
+        let without: Vec<String> = with.iter().filter(|arg| *arg != COPILOT_TELEMETRY_FLAG).cloned().collect();
+        assert_eq!(without.len() + 1, with.len());
+        let both = format!("{}\n{}\n", with.join(" "), without.join(" "));
+        let refusal = format!("error: unknown option '{COPILOT_TELEMETRY_FLAG}'");
+
+        let old = format!(
+            "for a in \"$@\"; do [ \"$a\" != {COPILOT_TELEMETRY_FLAG} ] || {{ echo \"{refusal}\" >&2; exit 1; }}; done; echo answer"
+        );
+        assert_eq!(copilot("old", &old), (Ok("answer".to_string()), both.clone()));
+
+        let stubborn = format!("echo \"{refusal}\" >&2; exit 1");
+        assert_eq!(copilot("stubborn", &stubborn), (Err(AssistError::Failed(refusal)), both));
+
+        let other = "echo \"error: unknown option '--no-color'\" >&2; exit 1";
+        assert_eq!(
+            copilot("other", other),
+            (Err(AssistError::Failed("error: unknown option '--no-color'".into())), format!("{}\n", with.join(" ")))
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 
