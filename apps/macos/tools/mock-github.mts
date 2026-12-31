@@ -138,6 +138,15 @@ const server = createServer((req, res) => {
         })
         return send(res, 200, { data: { search: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: withPictures } } })
       }
+      if (query.includes('assignableUsers')) {
+        entry.note = `choices ${String(variables.name)}`
+        const repository = {
+          viewerPermission: 'WRITE', defaultBranchRef: { name: 'main' }, assignableUsers: { nodes: [{ login: ME }] },
+          labels: { nodes: [['bug', 'Something is broken'], ['enhancement', 'A new feature'], ['documentation', 'Docs only']].map(([name, description]) => ({ name, color: '0e8a16', description })) },
+          milestones: { nodes: [{ number: 3, title: 'v2.8' }] },
+        }
+        return send(res, 200, { data: { repository } })
+      }
       // Before the conversation: this query asks for the threads too.
       if (query.includes('viewerCanEnableAutoMerge')) {
         const key = `${String(variables.name)}#${String(variables.number)}`
@@ -165,6 +174,19 @@ const server = createServer((req, res) => {
         return send(res, 200, { data: { repository: { pullRequest: details[key] ? withFiles(key, details[key], variables.after) : null } } })
       }
       return send(res, 200, { errors: [{ message: 'The stand-in server does not know this query' }] })
+    }
+
+    const opened = /^\/repos\/([^/]+)\/([^/]+)\/pulls$/.exec(url.pathname)
+    if (opened && req.method === 'POST') {
+      const [, owner, repo] = opened
+      const sent = JSON.parse(raw) as { title?: string; head?: string; base?: string; draft?: boolean }
+      entry.note = `open ${repo} ${sent.head} into ${sent.base}${sent.draft ? ' as a draft' : ''}`
+      return send(res, 201, { number: 500, html_url: `https://github.com/${owner}/${repo}/pull/500` })
+    }
+    const extra = /^\/repos\/[^/]+\/([^/]+)\/issues\/(\d+)(\/(labels|assignees))?$/.exec(url.pathname)
+    if (extra && (req.method === 'POST' || req.method === 'PATCH')) {
+      entry.note = `${extra[4] ?? 'edit'} ${extra[1]}#${extra[2]} ${raw}`
+      return send(res, 200, {})
     }
 
     const write = /^\/repos\/[^/]+\/([^/]+)\/(issues|pulls)\/(\d+)\/(comments|reviews|merge)$/.exec(url.pathname)

@@ -86,7 +86,7 @@ without running them.
 | Merge a pull request, or turn on auto-merge | ☐ | ☑ | ☑ | macOS: a sheet that names the branches and the commit |
 | Edit title, description, labels, reviewers, draft and open state | ☐ | ☐ | ☑ | |
 | Assignees, milestone, reactions, edit a comment, Projects | ☐ | ☐ | ☑ | |
-| Create a pull request | ☐ | ☐ | ☑ | |
+| Create a pull request | ☐ | ☑ | ☑ | macOS: from a branch already pushed; not to another repository from a fork |
 | Right-click: open on GitHub, copy link, show in graph | ☑ | ☑ | ☑ | |
 | Choose the repositories and organizations the lists cover | ☑ | ☐ | ☐ | The macOS and Linux searches are not narrowed: they list all of your pull requests |
 | GitHub Enterprise host | ☑ | ☑ | ☑ | |
@@ -121,6 +121,6 @@ without running them.
 | Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☐ | ☑ | Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
 | Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
-| Pull request title, description and label suggestions | ☐ | ☐ | ☑ | |
+| Pull request title, description and label suggestions | ☐ | ☑ | ☑ | macOS: written by Copilot |
 | Installable package | ☑ | ☑ | ☑ | VS Code: a `.vsix`, the Visual Studio Marketplace and Open VSX; a zip signed for one Mac; Linux: an Arch package and an RPM for Fedora and Bazzite, built here in containers (aarch64) and not installed on a real machine, built by CI on each merge to main and attached to linux-edge (run on GitHub: the Arch package and the RPM for x86_64, and the RPM for aarch64), an AUR recipe that builds the release tag (not published), no Flatpak |
 | Several accounts or hosts (GitLab, Codeberg and others) | ☐ | ☐ | ☐ | |

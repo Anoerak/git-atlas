@@ -66,6 +66,7 @@ struct GitAtlasApp: App {
         Button("Undo and Reflog…") { Task { await app.current?.openReflog() } }.disabled(app.current == nil)
         Button("Branch Health…") { Task { await app.current?.openHealth() } }.disabled(app.current == nil)
         Button("Lost and Found…") { Task { await app.current?.openLost() } }.disabled(app.current == nil)
+        Button("Open a Pull Request…") { Task { await app.current?.openPull(from: nil, github: app.github) } }.disabled(app.current == nil)
       }
       CommandGroup(after: .toolbar) {
         Picker("Appearance", selection: $appearance) {

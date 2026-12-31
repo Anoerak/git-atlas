@@ -40,6 +40,10 @@ final class RepoModel: Identifiable {
   var moveDialog: MoveDialog?
   var pickDialog: PickDialog?
   var mergeDialog: MergeDialog?
+  var openPullDialog: OpenPullDialog?
+  var openingPull = false
+  // Copilot writing the text of that form, stopped when it closes.
+  @ObservationIgnored var pullTextTask: Task<Void, Never>?
   @ObservationIgnored var planSequence = 0
   var selectedHash: String?
   // A commit the graph is asked to scroll to; the side panel sets it.

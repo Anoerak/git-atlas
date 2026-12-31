@@ -18,13 +18,13 @@ struct GitPane: View {
         Stepper("Card delay: \(hoverDelay) ms", value: $hoverDelay, in: 100...2000, step: 100).disabled(!hoverCards)
       }
       Section("Commit messages with Copilot") {
-        Toggle("Show the Write button in the commit box", isOn: $copilotEnabled)
+        Toggle("Show the Write buttons", isOn: $copilotEnabled)
         Toggle("Ask before sending the changes", isOn: $copilotConfirm)
         TextField("Model", text: $copilotModel, prompt: Text("Copilot's default")).textFieldStyle(.roundedBorder)
         TextField("Path of the copilot tool", text: $copilotPath, prompt: Text("Found automatically")).textFieldStyle(.roundedBorder)
         Text(findCopilot(custom: copilotPath).map { "Found at \($0)" } ?? "Not found. Install it with brew install --cask copilot-cli and run copilot login in a terminal.")
           .font(.caption).foregroundStyle(.secondary)
-        Text("The staged changes and the subjects of the last commits go to GitHub Copilot through its command line tool, which uses its own sign-in. Lock files and files that may hold secrets stay out.")
+        Text("The staged changes and the subjects of the last commits go to GitHub Copilot through its command line tool, which uses its own sign-in. For a pull request, the commits and changes of the branch, its template and the names of the labels and milestones go. Lock files and files that may hold secrets stay out.")
           .font(.caption).foregroundStyle(.secondary)
       }
       Section("Pull and push") {
