@@ -11,6 +11,7 @@ struct ToolsMenu: View {
       Button("Undo and Reflog…") { Task { await repo.openReflog() } }
       Button("Branch Health…") { Task { await repo.openHealth() } }
       Button("Lost and Found…") { Task { await repo.openLost() } }
+      Button("Find Secrets…") { repo.openSecretSearch() }
       Divider()
       Button("Settings…") { openSettings() }
     } label: {

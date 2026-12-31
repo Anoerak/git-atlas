@@ -30,6 +30,13 @@ final class RepoModel: Identifiable {
   var compareState = CompareState()
   var reflogDialog: ReflogDialog?
   var lostDialog: LostDialog?
+  // Possible secrets in what is about to be committed, without the dismissed ones, and what the last look saw.
+  var stagedSecrets: [SecretFinding] = []
+  @ObservationIgnored var checkedIndex = ""
+  @ObservationIgnored var checkingSecrets = false
+  @ObservationIgnored var secretsAreStale = false
+  var secretsDialog: SecretsDialog?
+  @ObservationIgnored var historyScan: Task<Void, Never>?
   // The deeper search of Lost and Found, stopped when its dialog closes.
   @ObservationIgnored var lostSearch: Task<Void, Never>?
   var pins: [Pin] = []

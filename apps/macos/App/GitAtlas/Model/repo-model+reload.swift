@@ -26,6 +26,7 @@ extension RepoModel {
     } while dirty
     reloading = false
     onStatus?(self)
+    if isActive { checkStagedSecrets() }
     await refreshSelection()
     await refreshDiff()
   }

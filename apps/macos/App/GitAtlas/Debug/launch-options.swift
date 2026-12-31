@@ -85,7 +85,7 @@ enum LaunchOptions {
       if let repo = app.current { await repo.setFilter(filter) }
     }
     // GITATLAS_COMPARE=<base>..<target>[,mode=tips|merge-base|working-tree] opens Compare; GITATLAS_COMPARE_FILE=<path> opens that file's diff.
-    // GITATLAS_DIALOG=reflog|health|lost opens a dialog (lost with its first row open);GITATLAS_HEALTH=kind=remote,filter=gone,query=<x>,tick=all|<branch name>.
+    // GITATLAS_DIALOG=reflog|health|lost|secrets opens a dialog (lost with its first row open);GITATLAS_HEALTH=kind=remote,filter=gone,query=<x>,tick=all|<branch name>.
     // GITATLAS_PIN=<hash prefix,hash prefix> pins those commits (the note is GITATLAS_ANSWER); GITATLAS_HIDE=<branch,branch> hides those branches from the graph.
     if ["GITATLAS_COMPARE", "GITATLAS_DIALOG", "GITATLAS_PIN", "GITATLAS_HIDE"].contains(where: { environment[$0] != nil }) {
       var repo: RepoModel?
@@ -113,6 +113,7 @@ enum LaunchOptions {
       }
       if let repo, let dialog = environment["GITATLAS_DIALOG"] {
         if dialog == "reflog" { await repo.openReflog() }
+        if dialog == "secrets" { repo.openSecretSearch() }
         if dialog == "lost" {
           await repo.openLost()
           if let first = repo.lostDialog?.tips?.first { await repo.toggleLost(first.commit.hash) }

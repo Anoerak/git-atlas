@@ -29,6 +29,10 @@ enum Prompts {
     if confirmation.destructive { alert.alertStyle = .warning }
     alert.addButton(withTitle: confirmation.action)
     alert.addButton(withTitle: String(localized: "Cancel"))
+    if confirmation.cautious {
+      alert.buttons[0].keyEquivalent = ""
+      alert.buttons[1].keyEquivalent = "\u{1b}"
+    }
     NSApp.activate()
     return alert.runModal() == .alertFirstButtonReturn
   }
