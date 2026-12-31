@@ -24,6 +24,13 @@ public func gravatarURL(hash: String, size: Int, base: String = "https://gravata
   return URL(string: "\(base)\(hash)?s=\(size)&d=404")
 }
 
+// Where the picture for a graph row's key is: GitHub for the account of a noreply address, else Gravatar.
+public func authorPictureURL(key: String, size: Int, gravatar: String = "https://gravatar.com/avatar/",
+                             github: String = "https://avatars.githubusercontent.com/u/") -> URL? {
+  guard key.hasPrefix(githubKeyPrefix) else { return gravatarURL(hash: key, size: size, base: gravatar) }
+  return URL(string: "\(github)\(key.dropFirst(githubKeyPrefix.count))?s=\(size)")
+}
+
 // A picture address read from a response, sized for the circle; nil when it is not one to fetch.
 public func avatarURL(_ text: String?, size: Int) -> URL? {
   guard let text, var parts = URLComponents(string: text), isFetchable(parts) else { return nil }

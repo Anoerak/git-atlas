@@ -39,15 +39,19 @@ struct AvatarView: View {
   }
 }
 
-// A commit author's Gravatar when the setting is on, else the initials.
+// A commit author's picture when the setting is on, else the initials.
 struct CommitAvatar: View {
   let name: String
   let key: String
   var size: CGFloat = 18
-  @AppStorage(StoreKey.gravatar, store: AppDefaults.store) private var gravatar = true
+  @AppStorage(StoreKey.gravatar, store: AppDefaults.store) private var pictures = true
 
   var body: some View {
-    AvatarView(name: name, key: key, size: size, sources: gravatar ? gravatarURL(hash: key, size: Int(size * 3), base: AppDefaults.gravatarBase).map { [$0] } ?? [] : [])
+    AvatarView(name: name, key: key, size: size, sources: pictures ? source.map { [$0] } ?? [] : [])
+  }
+
+  private var source: URL? {
+    authorPictureURL(key: key, size: Int(size * 3), gravatar: AppDefaults.gravatarBase, github: AppDefaults.githubPictureBase)
   }
 }
 

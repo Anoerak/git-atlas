@@ -19251,6 +19251,100 @@
         }
       }
     },
+    "Author pictures" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfatterbilleder"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorenbilder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes de autores"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekijöiden kuvat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images des auteurs"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myndir höfunda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagini degli autori"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作者の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성자 사진"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfatterbilder"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto's van auteurs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagens dos autores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображения авторов"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Författarbilder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作者头像"
+          }
+        }
+      }
+    },
     "Authorize token for SSO…" : {
       "localizations" : {
         "da" : {
@@ -44558,190 +44652,96 @@
         }
       }
     },
-    "Gravatar looks up each commit author's picture with a hash of their email. Off, initials are shown." : {
+    "Gravatar looks up each commit author's picture with a hash of their email. For a GitHub noreply address, GitHub is asked with the account number in it. Off, initials are shown." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar slår hver forfatters billede op med en hash af e-mailadressen. Slået fra vises initialer."
+            "value" : "Gravatar slår hver forfatters billede op med en hash af e-mailadressen. For en GitHub noreply-adresse spørges GitHub med kontonummeret i den. Slået fra vises initialer."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar sucht das Bild jedes Commit-Autors anhand eines Hashs der E-Mail-Adresse. Ausgeschaltet werden Initialen gezeigt."
+            "value" : "Gravatar sucht das Bild jedes Commit-Autors anhand eines Hashs der E-Mail-Adresse. Bei einer Noreply-Adresse von GitHub wird GitHub mit der darin enthaltenen Kontonummer gefragt. Ausgeschaltet werden Initialen gezeigt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar busca la imagen de cada autor con un hash de su correo. Desactivado, se muestran las iniciales."
+            "value" : "Gravatar busca la imagen de cada autor con un hash de su correo. Para una dirección noreply de GitHub, se consulta a GitHub con el número de cuenta que contiene. Desactivado, se muestran las iniciales."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar hakee jokaisen tekijän kuvan sähköpostiosoitteen tiivisteellä. Pois päältä näytetään nimikirjaimet."
+            "value" : "Gravatar hakee jokaisen tekijän kuvan sähköpostiosoitteen tiivisteellä. GitHubin noreply-osoitteen kohdalla kysytään GitHubilta osoitteessa olevalla tilinumerolla. Pois päältä näytetään nimikirjaimet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar cherche l'image de chaque auteur avec une empreinte de son adresse e-mail. Désactivé, les initiales s'affichent."
+            "value" : "Gravatar cherche l'image de chaque auteur avec une empreinte de son adresse e-mail. Pour une adresse noreply de GitHub, GitHub est interrogé avec le numéro de compte qu'elle contient. Désactivé, les initiales s'affichent."
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar flettir upp mynd hvers höfundar með tæti af netfanginu. Sé slökkt eru upphafsstafir sýndir."
+            "value" : "Gravatar flettir upp mynd hvers höfundar með tæti af netfanginu. Fyrir noreply-netfang frá GitHub er GitHub spurt með reikningsnúmerinu í því. Sé slökkt eru upphafsstafir sýndir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar cerca l'immagine di ogni autore con un hash della sua email. Se spento, si mostrano le iniziali."
+            "value" : "Gravatar cerca l'immagine di ogni autore con un hash della sua email. Per un indirizzo noreply di GitHub, si chiede a GitHub con il numero di account che contiene. Se spento, si mostrano le iniziali."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar はメールのハッシュで作者の画像を探します。オフならイニシャルを表示します。"
+            "value" : "Gravatar はメールのハッシュで作者の画像を探します。GitHub の noreply アドレスでは、含まれるアカウント番号を GitHub に問い合わせます。オフならイニシャルを表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar는 이메일 해시로 작성자 사진을 찾습니다. 끄면 이니셜을 표시합니다."
+            "value" : "Gravatar는 이메일 해시로 작성자 사진을 찾습니다. GitHub noreply 주소는 그 안의 계정 번호로 GitHub에 요청합니다. 끄면 이니셜을 표시합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar slår opp bildet til hver forfatter med en hash av e-postadressen. Av viser initialer."
+            "value" : "Gravatar slår opp bildet til hver forfatter med en hash av e-postadressen. For en GitHub noreply-adresse spørres GitHub med kontonummeret i den. Av viser initialer."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar zoekt de foto van elke auteur op met een hash van het e-mailadres. Uit toont initialen."
+            "value" : "Gravatar zoekt de foto van elke auteur op met een hash van het e-mailadres. Bij een noreply-adres van GitHub wordt GitHub gevraagd met het accountnummer erin. Uit toont initialen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Gravatar procura a foto de cada autor com um hash do e-mail. Desligado, mostram-se as iniciais."
+            "value" : "O Gravatar procura a foto de cada autor com um hash do e-mail. Para um endereço noreply do GitHub, o GitHub é consultado com o número da conta contido nele. Desligado, mostram-se as iniciais."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar ищет картинку каждого автора по хешу его почты. Если выключено, показываются инициалы."
+            "value" : "Gravatar ищет картинку каждого автора по хешу его почты. Для noreply-адреса GitHub запрос идёт в GitHub с номером учётной записи из адреса. Если выключено, показываются инициалы."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar slår upp varje författares bild med en hash av e-postadressen. Avstängt visas initialer."
+            "value" : "Gravatar slår upp varje författares bild med en hash av e-postadressen. För en noreply-adress från GitHub frågas GitHub med kontonumret i den. Avstängt visas initialer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar 用邮箱的哈希值查找每位作者的头像。关闭后显示姓名首字母。"
-          }
-        }
-      }
-    },
-    "Gravatar pictures" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar-billeder"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar-Bilder"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imágenes de Gravatar"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar-kuvat"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Images Gravatar"
-          }
-        },
-        "is" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar-myndir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Immagini Gravatar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar の画像"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar 사진"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar-bilder"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar-afbeeldingen"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imagens do Gravatar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изображения Gravatar"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar-bilder"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gravatar 头像"
+            "value" : "Gravatar 用邮箱的哈希值查找每位作者的头像。对于 GitHub 的 noreply 邮箱，会用其中的账号编号向 GitHub 查询。关闭后显示姓名首字母。"
           }
         }
       }

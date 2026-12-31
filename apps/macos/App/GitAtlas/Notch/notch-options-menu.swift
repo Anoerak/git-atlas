@@ -21,7 +21,7 @@ struct NotchOptionsMenu: View {
       }
       Toggle("Send notifications", isOn: $notificationsOn)
       QuietToggle()
-      Toggle("Gravatar pictures", isOn: $gravatar)
+      Toggle("Author pictures", isOn: $gravatar)
       Divider()
       Button("Open Repository…") { controller.close(); app.chooseRepository() }
       Button("Quit Git Atlas") { NSApp.terminate(nil) }
