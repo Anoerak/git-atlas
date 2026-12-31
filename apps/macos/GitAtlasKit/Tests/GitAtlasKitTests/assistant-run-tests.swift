@@ -3,6 +3,8 @@ import Testing
 @testable import GitAtlasKit
 
 // A stand-in for the command line tool: a script that records how it was called and answers as the test says.
+private func copilot(_ path: String, model: String = "") -> AssistConfig { AssistConfig(provider: .copilot, toolPath: path, model: model) }
+
 private func fake(_ body: String) throws -> (path: String, folder: String) {
   let folder = (NSTemporaryDirectory() as NSString).appendingPathComponent("fake-copilot-\(UUID().uuidString)")
   try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
@@ -12,7 +14,7 @@ private func fake(_ body: String) throws -> (path: String, folder: String) {
   return (path, folder)
 }
 
-struct CopilotRunTests {
+struct AssistantRunTests {
   @Test func theReplyIsCleanedAndTheRunIsLockedDown() async throws {
     let (path, folder) = try fake(#"""
       printf '%s\n' "$@" > "$(dirname "$0")/args.txt"
@@ -22,7 +24,7 @@ struct CopilotRunTests {
       printf '```\nAdd the limiter\n\nWith a body\n```\n\n'
       """#)
     defer { try? FileManager.default.removeItem(atPath: folder) }
-    let message = try await runCopilot(prompt: "PROMPT TEXT", model: "gpt-x", executable: path)
+    let message = try await runAssistant(prompt: "PROMPT TEXT", config: copilot(path, model: "gpt-x"))
     #expect(message == "Add the limiter\n\nWith a body")
     let args = try String(contentsOfFile: folder + "/args.txt", encoding: .utf8).split(separator: "\n").map(String.init)
     #expect(Array(args.prefix(3)) == ["-p", "PROMPT TEXT", "-s"])
@@ -31,38 +33,97 @@ struct CopilotRunTests {
     }
     #expect(Array(args.suffix(2)) == ["--model", "gpt-x"])
     let home = try String(contentsOfFile: folder + "/home.txt", encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
-    #expect(home.contains("gitatlas-copilot-") && !FileManager.default.fileExists(atPath: home), "the state folder is gone")
+    #expect(home.contains("gitatlas-assist-") && !FileManager.default.fileExists(atPath: home), "the state folder is gone")
     #expect(try String(contentsOfFile: folder + "/files.txt", encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines) == "0", "the working folder is empty")
   }
 
   @Test func noModelMeansNoModelFlag() async throws {
     let (path, folder) = try fake("printf '%s\\n' \"$@\" > \"$(dirname \"$0\")/args.txt\"\necho hi")
     defer { try? FileManager.default.removeItem(atPath: folder) }
-    _ = try await runCopilot(prompt: "p", executable: path)
+    _ = try await runAssistant(prompt: "p", config: copilot(path))
     #expect(!(try String(contentsOfFile: folder + "/args.txt", encoding: .utf8)).contains("--model"))
   }
 
   @Test func aFailureCarriesWhatTheToolSaid() async throws {
     let (path, folder) = try fake("echo 'Error: Model \"x\" is not available.' >&2\nexit 1")
     defer { try? FileManager.default.removeItem(atPath: folder) }
-    await #expect(throws: CopilotError.failed("Error: Model \"x\" is not available.")) { try await runCopilot(prompt: "p", executable: path) }
+    await #expect(throws: AssistError.failed("Error: Model \"x\" is not available.")) { try await runAssistant(prompt: "p", config: copilot(path)) }
   }
 
   @Test func anEmptyReplyAndASlowRunAreReported() async throws {
     let (quiet, quietFolder) = try fake("printf '\\n\\n'")
     let (slow, slowFolder) = try fake("sleep 30")
     defer { for item in [quietFolder, slowFolder] { try? FileManager.default.removeItem(atPath: item) } }
-    await #expect(throws: CopilotError.empty) { try await runCopilot(prompt: "p", executable: quiet) }
+    await #expect(throws: AssistError.empty("Copilot")) { try await runAssistant(prompt: "p", config: copilot(quiet)) }
     let started = Date()
-    await #expect(throws: CopilotError.timedOut) { try await runCopilot(prompt: "p", executable: slow, timeout: 1) }
+    await #expect(throws: AssistError.timedOut("Copilot")) { try await runAssistant(prompt: "p", config: copilot(slow), timeout: 1) }
     #expect(Date().timeIntervalSince(started) < 10)
   }
 
   @Test func theToolIsFoundAtACustomPathOrOnPath() throws {
     let (path, folder) = try fake("echo hi")
     defer { try? FileManager.default.removeItem(atPath: folder) }
-    #expect(findCopilot(custom: path) == path)
-    #expect(findCopilot(custom: "/nonexistent/copilot") == nil)
+    #expect(findTool("copilot", custom: path) == path)
+    #expect(findTool("copilot", custom: "/nonexistent/copilot") == nil)
+    #expect(throws: AssistError.notInstalled("GitHub Copilot was not found: there is nothing to run at /nonexistent/copilot. Check the path in Settings.")) {
+      try assistantProgram(copilot("/nonexistent/copilot"))
+    }
+  }
+
+  @Test func eachToolIsKeptToTextAsFarAsItAllows() {
+    let claude = assistCall(.claude, prompt: "P", model: " sonnet ")
+    #expect(claude?.input == "P" && claude?.arguments == ["-p", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--model", "sonnet"])
+    let codex = assistCall(.openai, prompt: "P", model: "m")
+    #expect(codex?.input == nil && codex?.arguments == ["exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "--model", "m", "P"])
+    #expect(assistCall(.gemini, prompt: "P", model: "flash")?.arguments == ["-p", "P", "-m", "flash"])
+    #expect(assistCall(.gemini, prompt: "P", model: "")?.arguments == ["-p", "P"])
+    #expect(assistCall(.custom, prompt: "P", model: "m") == nil)
+    #expect(AssistProvider(saved: "") == .copilot && AssistProvider(saved: "nonsense") == .copilot && AssistProvider(saved: "claude") == .claude)
+  }
+
+  @Test func anOlderCopilotIsRunWithoutTheFlagItDoesNotKnow() async throws {
+    let (path, folder) = try fake(#"""
+      echo run >> "$(dirname "$0")/runs.txt"
+      for flag in "$@"; do
+        [ "$flag" = --disable-client-telemetry ] && { echo "error: unknown option '--disable-client-telemetry'" >&2; exit 1; }
+      done
+      echo answer
+      """#)
+    defer { try? FileManager.default.removeItem(atPath: folder) }
+    #expect(try await runAssistant(prompt: "p", config: copilot(path)) == "answer")
+    #expect(try String(contentsOfFile: folder + "/runs.txt", encoding: .utf8) == "run\nrun\n")
+  }
+
+  @Test func aCommandOfOnesOwnGetsThePromptOnItsInput() async throws {
+    let (path, folder) = try fake("echo \"$1\"; cat")
+    defer { try? FileManager.default.removeItem(atPath: folder) }
+    let config = AssistConfig(provider: .custom, command: "'\(path)' \"two words\"")
+    #expect(try await runAssistant(prompt: "the prompt", config: config) == "two words\nthe prompt")
+    #expect(try splitCommand("a 'b c' \"d \\\"e\\\"\" f\\ g ''") == ["a", "b c", "d \"e\"", "f g", ""])
+    #expect(throws: AssistError.self) { try splitCommand("a 'b") }
+    await #expect(throws: AssistError.notInstalled("Set the command in Settings first.")) { try await runAssistant(prompt: "p", config: AssistConfig(provider: .custom)) }
+  }
+
+  @Test func aToolThatDoesNotReadItsInputDoesNotEndTheApp() async throws {
+    let (path, folder) = try fake("echo done")
+    defer { try? FileManager.default.removeItem(atPath: folder) }
+    let long = String(repeating: "x", count: 1_000_000)
+    #expect(try await runAssistant(prompt: long, config: AssistConfig(provider: .claude, toolPath: path)) == "done")
+  }
+
+  @Test func whatTheToolLeavesRunningIsNotWaitedFor() async throws {
+    let (path, folder) = try fake("echo answer; sleep 20 & exit 0")
+    defer { try? FileManager.default.removeItem(atPath: folder) }
+    let started = Date()
+    #expect(try await runAssistant(prompt: "p", config: copilot(path)) == "answer")
+    #expect(Date().timeIntervalSince(started) < 15)
+  }
+
+  @Test func aScriptFindsItsInterpreterBesideIt() async throws {
+    let (path, folder) = try fake("echo \"$PATH\"")
+    defer { try? FileManager.default.removeItem(atPath: folder) }
+    let reply = try await runAssistant(prompt: "p", config: copilot(path), environment: ["PATH": "/bin"])
+    #expect(reply.hasPrefix(folder + ":/opt/homebrew/bin:") && reply.hasSuffix(":/bin"))
   }
 
   @Test func theJobHoldsTheStagedDiffAndLeavesLockFilesOut() async throws {

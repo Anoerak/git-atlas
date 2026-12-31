@@ -20,102 +20,6 @@ public struct GitError: Error, Sendable {
   }
 }
 
-private final class Child: @unchecked Sendable {
-  let process = Process()
-  func stop() { if process.isRunning { process.terminate() } }
-}
-
-// One run of a process. No thread waits for it: the output is read by handlers that run when there is data, and the caller resumes once the
-// process has exited and both pipes have reached their end. A thread blocked per call used up the dispatch pool under load, and the
-// readers then never got to run (a full test run hung on it).
-private final class Execution: @unchecked Sendable {
-  private let child: Child
-  private let lock = NSLock()
-  private var out = Data(), err = Data()
-  // The exit, the end of the output and the end of the error output.
-  private var remaining = 3
-  private var timer: DispatchWorkItem?
-  private var resume: ((Result<(Int32, String, String), Error>) -> Void)?
-
-  init(_ child: Child, resume: @escaping (Result<(Int32, String, String), Error>) -> Void) {
-    self.child = child
-    self.resume = resume
-  }
-
-  func start(stdin: String?, timeout: TimeInterval) {
-    let process = child.process
-    let outPipe = Pipe(), errPipe = Pipe(), inPipe = Pipe()
-    process.standardOutput = outPipe
-    process.standardError = errPipe
-    process.standardInput = inPipe
-    process.terminationHandler = { [self] _ in oneDone() }
-    do { try process.run() } catch {
-      process.terminationHandler = nil
-      finish(.failure(error))
-      return
-    }
-    read(outPipe.fileHandleForReading, isError: false)
-    read(errPipe.fileHandleForReading, isError: true)
-    let input = inPipe.fileHandleForWriting
-    // A git that exits before it reads its input must make the write fail with EPIPE, not end this process with SIGPIPE.
-    _ = fcntl(input.fileDescriptor, F_SETNOSIGPIPE, 1)
-    if let stdin {
-      DispatchQueue.global().async {
-        try? input.write(contentsOf: Data(stdin.utf8))
-        try? input.close()
-      }
-    } else {
-      try? input.close()
-    }
-    if timeout > 0 {
-      let item = DispatchWorkItem { [child] in child.stop() }
-      lock.withLock { timer = item }
-      DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: item)
-    }
-  }
-
-  private func read(_ handle: FileHandle, isError: Bool) {
-    handle.readabilityHandler = { [self] handle in
-      let chunk = handle.availableData
-      if chunk.isEmpty {
-        handle.readabilityHandler = nil
-        oneDone()
-      } else {
-        append(chunk, isError: isError)
-      }
-    }
-  }
-
-  private func append(_ chunk: Data, isError: Bool) {
-    let tooMuch = lock.withLock { () -> Bool in
-      if isError { err.append(chunk) } else { out.append(chunk) }
-      return out.count > GitRunner.maxOutputBytes
-    }
-    if tooMuch { child.stop() }
-  }
-
-  private func oneDone() {
-    let finished = lock.withLock { () -> Bool in
-      remaining -= 1
-      return remaining == 0
-    }
-    if finished {
-      child.process.terminationHandler = nil
-      let (stdout, stderr) = lock.withLock { (String(decoding: out, as: UTF8.self), String(decoding: err, as: UTF8.self)) }
-      finish(.success((child.process.terminationStatus, stdout, stderr)))
-    }
-  }
-
-  private func finish(_ result: Result<(Int32, String, String), Error>) {
-    let (done, pending) = lock.withLock { () -> (((Result<(Int32, String, String), Error>) -> Void)?, DispatchWorkItem?) in
-      defer { resume = nil; timer = nil }
-      return (resume, timer)
-    }
-    pending?.cancel()
-    done?(result)
-  }
-}
-
 public struct GitRunner: Sendable {
   static let maxOutputBytes = 64 * 1024 * 1024
   public static let defaultTimeout: TimeInterval = 60
@@ -144,7 +48,7 @@ public struct GitRunner: Sendable {
     child.process.environment = extra.isEmpty ? env : env.merging(extra) { $1 }
     let (code, out, err) = try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
-        Execution(child) { continuation.resume(with: $0) }.start(stdin: stdin, timeout: timeout)
+        Execution(child, limit: GitRunner.maxOutputBytes) { continuation.resume(with: $0) }.start(stdin: stdin, timeout: timeout)
       }
     } onCancel: { child.stop() }
     guard code == 0 else { throw GitError(args: args, stderr: err, stdout: out, code: code) }

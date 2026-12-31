@@ -1,6 +1,6 @@
 import Foundation
 
-// What goes to Copilot for the text of a new pull request: the commits and changes of the branch against its base, the template of
+// What goes to the assistant for the text of a new pull request: the commits and changes of the branch against its base, the template of
 // the repository, and the labels and milestones it offers. The reply is one JSON object, read back into a title, a description and
 // the labels and milestone that are among those offered. The same rules as the Linux app.
 
@@ -91,9 +91,9 @@ private func buildPrompt(_ request: PullTextRequest, commits: [BranchCommit], mo
   return lines.joined(separator: "\n")
 }
 
-private func consentText(_ request: PullTextRequest, commits: Int, shown: Int, chars: Int, leftOut: [LeftOutReason]) -> String {
+private func consentText(_ request: PullTextRequest, commits: Int, shown: Int, chars: Int, leftOut: [LeftOutReason], to recipient: String) -> String {
   var lines = [
-    "Git Atlas sends these to a GitHub Copilot model to write the pull request:",
+    "Git Atlas sends these to \(recipient) to write the pull request:",
     "- the changes of \(plural(shown, "file")) between \(request.base) and \(request.branch) (about \(max(1, Int((Double(chars) / 1024).rounded()))) KB)",
     "- the messages of its \(plural(commits, "commit"))",
   ]
@@ -105,7 +105,7 @@ private func consentText(_ request: PullTextRequest, commits: Int, shown: Int, c
 }
 
 // Reads the commits and the changes of the branch against remote/base. A refusal says what to do.
-public func preparePullText(_ git: GitRunner, request: PullTextRequest) async throws -> PullTextJob {
+public func preparePullText(_ git: GitRunner, request: PullTextRequest, config: AssistConfig = AssistConfig()) async throws -> PullTextJob {
   for name in [request.remote, request.base, request.branch] where !isValidRefName(name) { throw PullStartRefused(message: "That is not a branch.") }
   let base = "\(request.remote)/\(request.base)"
   let log: String
@@ -140,17 +140,17 @@ public func preparePullText(_ git: GitRunner, request: PullTextRequest) async th
   let more = max(0, total - commits.count)
   return PullTextJob(
     prompt: buildPrompt(request, commits: commits, more: more, files: listed, patches: fitted),
-    consent: consentText(request, commits: commits.count + more, shown: fitted.shown, chars: fitted.text.utf16.count, leftOut: leftOut))
+    consent: consentText(request, commits: commits.count + more, shown: fitted.shown, chars: fitted.text.utf16.count, leftOut: leftOut, to: config.recipient))
 }
 
 // Reads the reply: the object from the first { to the last }, since a reply may come wrapped in a fence or a sentence. Labels and a
 // milestone the repository does not offer are dropped.
-public func parsePullText(_ reply: String, labels: [String], milestones: [String]) throws -> PullText {
-  let unreadable = PullStartRefused(message: "Copilot did not answer in the form asked for. Try again.")
+public func parsePullText(_ reply: String, labels: [String], milestones: [String], from provider: AssistProvider = .copilot) throws -> PullText {
+  let unreadable = PullStartRefused(message: "\(provider.subject) did not answer in the form asked for. Try again.")
   guard let first = reply.firstIndex(of: "{"), let last = reply.lastIndex(of: "}"), first < last,
         let value = try? JSON(data: Data(reply[first...last].utf8)) else { throw unreadable }
   let title = String((value["title"].string ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(maxPullTitle))
-  if title.isEmpty { throw PullStartRefused(message: "Copilot sent no title. Try again.") }
+  if title.isEmpty { throw PullStartRefused(message: "\(provider.subject) sent no title. Try again.") }
   func matching(_ wanted: String, _ offered: [String]) -> String? {
     let wanted = wanted.trimmingCharacters(in: .whitespaces).lowercased()
     return offered.first { $0.lowercased() == wanted }
