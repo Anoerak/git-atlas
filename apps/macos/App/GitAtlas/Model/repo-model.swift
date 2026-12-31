@@ -5,7 +5,8 @@ import Observation
 // The watcher keeps it current, so nothing here refreshes on a timer.
 @Observable
 final class RepoModel: Identifiable {
-  static let pageSize = 500
+  // What one read of the history takes, and each "Show more commits" adds.
+  static var pageSize: Int { AppDefaults.commitsPerPage }
 
   let path: String
   let name: String
