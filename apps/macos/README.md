@@ -148,6 +148,22 @@ GITATLAS_GITHUB_BASE=http://127.0.0.1:8931 GITATLAS_NOW=2026-12-16T10:00:00 open
 
 With a real token, run the app normally, enter your host (github.com or `<tenant>.ghe.com`) and a classic token with the `repo` scope.
 
+## Make the download
+
+The downloadable app is built on the maintainer's Mac, from a committed checkout, signed with a Developer ID and notarized by
+Apple. Store the notary credentials in the Keychain once (the command asks for them), then build:
+
+```bash
+xcrun notarytool store-credentials git-atlas-notary
+```
+
+```bash
+make macos-release TEAM=<team id>
+```
+
+It writes `dist/GitAtlas-<version>.zip` and prints the two commands that attach it to the release and rebuild the Downloads page.
+`tools/build-release.sh --no-notarize` checks the build and signing without credentials, and marks the file as not for publishing.
+
 ## Rebuild the mock-up
 
 The boards are generated, not drawn by hand. Node 24 and Chrome are needed. `render.mjs` writes the boards and a
