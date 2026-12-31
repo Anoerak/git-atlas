@@ -1,0 +1,150 @@
+import Foundation
+
+// What can be written to a pull request from the app: a comment, a reply, a review, a merge and auto-merge. Each call is made
+// once, since a repeat after a lost answer could post twice, and a refusal comes back as GitHub's own sentence. The text a
+// person typed goes in the JSON body and nowhere else.
+
+private let maxText = 65_536
+private let maxTitle = 256
+
+public enum MergeMethod: String, CaseIterable, Sendable {
+  case merge, squash, rebase
+
+  var graphql: String { rawValue.uppercased() }
+
+  public var label: String {
+    switch self {
+    case .merge: "Create a merge commit"
+    case .squash: "Squash and merge"
+    case .rebase: "Rebase and merge"
+    }
+  }
+
+  // Rebase keeps the commits as they are, so it has no message of its own.
+  public var hasMessage: Bool { self != .rebase }
+}
+
+public enum ReviewEvent: String, CaseIterable, Sendable {
+  case comment = "COMMENT"
+  case approve = "APPROVE"
+  case requestChanges = "REQUEST_CHANGES"
+
+  public var label: String {
+    switch self {
+    case .comment: "Comment"
+    case .approve: "Approve"
+    case .requestChanges: "Request changes"
+    }
+  }
+
+  // GitHub refuses a comment or a change request with no text; an approval may go without.
+  public var needsText: Bool { self != .approve }
+}
+
+public struct MergeRequest: Equatable, Sendable {
+  public var method: MergeMethod
+  public var title: String?
+  public var message: String?
+  // The head the person looked at: GitHub refuses the merge if a push moved it since.
+  public var head: String
+
+  public init(method: MergeMethod, title: String? = nil, message: String? = nil, head: String) {
+    self.method = method
+    self.title = title
+    self.message = message
+    self.head = head
+  }
+}
+
+private func refused(_ text: String) -> GitHubError { .api(text) }
+
+private func textOf(_ text: String, _ what: String) throws -> String {
+  if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { throw refused("The \(what) is empty.") }
+  if text.unicodeScalars.count > maxText { throw refused("The \(what) is longer than \(maxText) characters.") }
+  return text
+}
+
+private func titleOf(_ text: String) throws -> String {
+  let title = text.trimmingCharacters(in: .whitespacesAndNewlines)
+  if title.isEmpty { throw refused("The title is empty.") }
+  if title.unicodeScalars.count > maxTitle || title.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) {
+    throw refused("The title is longer than \(maxTitle) characters or has more than one line.")
+  }
+  return title
+}
+
+private func nameOK(_ text: Substring) -> Bool {
+  let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._")
+  return !text.isEmpty && text.count <= 100 && text != "." && text != ".." && text.unicodeScalars.allSatisfy(allowed.contains)
+}
+
+// An id or a commit as GitHub gave it, checked so nothing else reaches a request.
+private func idOf(_ id: String) throws -> String {
+  let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-=")
+  guard !id.isEmpty, id.count <= 200, id.unicodeScalars.allSatisfy(allowed.contains) else { throw refused("GitHub did not give an id for this.") }
+  return id
+}
+
+// "owner/name" and a number, checked so that nothing but a name reaches the address.
+private func repoPath(_ repo: String, _ number: Int) throws -> String {
+  let parts = repo.split(separator: "/", omittingEmptySubsequences: false)
+  guard parts.count == 2, parts.allSatisfy(nameOK), number > 0 else { throw refused("That is not a pull request of a repository.") }
+  return "/repos/\(parts[0])/\(parts[1])"
+}
+
+private let replyMutation = "mutation($id: ID!, $body: String!) { addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $id, body: $body}) { comment { id } } }"
+private let resolveMutation = "mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { id } } }"
+private let unresolveMutation = "mutation($id: ID!) { unresolveReviewThread(input: {threadId: $id}) { thread { id } } }"
+private let autoMergeOnMutation = "mutation($id: ID!, $method: PullRequestMergeMethod!, $title: String, $body: String, $head: GitObjectID) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $method, commitHeadline: $title, commitBody: $body, expectedHeadOid: $head}) { pullRequest { id } } }"
+private let autoMergeOffMutation = "mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { pullRequest { id } } }"
+
+public func addPullComment(_ client: GitHubClient, repo: String, number: Int, text: String) async throws {
+  let url = client.resolve("\(try repoPath(repo, number))/issues/\(number)/comments")
+  _ = try await client.restWrite("POST", url, body: .object(["body": .string(try textOf(text, "comment"))]))
+}
+
+public func replyInThread(_ client: GitHubClient, threadId: String, text: String) async throws {
+  try await client.mutate(replyMutation, field: "addPullRequestReviewThreadReply", variables: ["id": .string(try idOf(threadId)), "body": .string(try textOf(text, "reply"))])
+}
+
+public func resolveThread(_ client: GitHubClient, threadId: String, resolve: Bool) async throws {
+  try await client.mutate(resolve ? resolveMutation : unresolveMutation, field: resolve ? "resolveReviewThread" : "unresolveReviewThread", variables: ["id": .string(try idOf(threadId))])
+}
+
+public func submitReview(_ client: GitHubClient, repo: String, number: Int, event: ReviewEvent, text: String, head: String) async throws {
+  var body: [String: JSON] = ["event": .string(event.rawValue)]
+  if event.needsText || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { body["body"] = .string(try textOf(text, "review")) }
+  // The review is of the commit the person looked at, not of whatever was pushed since.
+  if !head.isEmpty { body["commit_id"] = .string(try idOf(head)) }
+  let url = client.resolve("\(try repoPath(repo, number))/pulls/\(number)/reviews")
+  _ = try await client.restWrite("POST", url, body: .object(body))
+}
+
+public func mergePull(_ client: GitHubClient, repo: String, number: Int, request: MergeRequest) async throws {
+  var body: [String: JSON] = ["merge_method": .string(request.method.rawValue), "sha": .string(try idOf(request.head))]
+  if request.method.hasMessage {
+    if let title = request.title { body["commit_title"] = .string(try titleOf(title)) }
+    if let message = request.message {
+      if message.unicodeScalars.count > maxText { throw refused("The message is longer than \(maxText) characters.") }
+      body["commit_message"] = .string(message)
+    }
+  }
+  let url = client.resolve("\(try repoPath(repo, number))/pulls/\(number)/merge")
+  let answer = try await client.restWrite("PUT", url, body: .object(body))
+  // A 200 that says it did not merge is a refusal too.
+  if answer["merged"].bool == false { throw refused(answer["message"].string ?? "GitHub did not merge the pull request.") }
+}
+
+// A request turns auto-merge on with its method and message; nil turns it off.
+public func setAutoMerge(_ client: GitHubClient, nodeId: String, on request: MergeRequest?) async throws {
+  let id = try idOf(nodeId)
+  guard let request else {
+    return try await client.mutate(autoMergeOffMutation, field: "disablePullRequestAutoMerge", variables: ["id": .string(id)])
+  }
+  var variables: [String: JSON] = ["id": .string(id), "method": .string(request.method.graphql), "head": .string(try idOf(request.head))]
+  if request.method.hasMessage {
+    if let title = request.title { variables["title"] = .string(try titleOf(title)) }
+    if let message = request.message { variables["body"] = .string(message) }
+  }
+  try await client.mutate(autoMergeOnMutation, field: "enablePullRequestAutoMerge", variables: variables)
+}

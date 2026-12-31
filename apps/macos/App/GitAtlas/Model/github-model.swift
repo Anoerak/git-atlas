@@ -64,6 +64,14 @@ final class GitHubModel {
   // The file whose diff the panel shows, or nil for the conversation.
   var openPullFile: String?
   var pullPanelOpen = true
+  // What may be done to a pull request, what is typed and not yet sent, and the thread being answered.
+  var pullActions: [String: PullActions] = [:]
+  var commentDrafts: [String: String] = [:]
+  var replyTargets: [String: String] = [:]
+  var writeErrors: [String: String] = [:]
+  var writing = false
+  // The links of the conversation page carry it, so text on the page cannot pose as one.
+  @ObservationIgnored let actionKey = UUID().uuidString
 
   @ObservationIgnored var repoPaths: () -> [String] = { [] }
   // Called with every fresh load of the pull requests, so the activity centre can compare it with the last.
@@ -156,6 +164,10 @@ final class GitHubModel {
     inboxEtag = nil
     details = [:]
     detailFetchedAt = [:]
+    pullActions = [:]
+    commentDrafts = [:]
+    replyTargets = [:]
+    writeErrors = [:]
     selectedPull = nil
     selectedThread = nil
     pullsRefreshed = nil
