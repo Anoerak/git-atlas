@@ -7,7 +7,9 @@ import SwiftUI
 @MainActor
 final class NotchController {
   let model = NotchModel()
-  let app: AppModel
+  let hub: AppHub
+  // The notch shows the window in front.
+  var app: AppModel { hub.front }
   private let panel = NotchPanel()
   private let container = NotchContainer()
   private var screen = ScreenMetrics(frame: .zero, safeAreaTop: 0, leftAuxWidth: 0, rightAuxWidth: 0, menuBarHeight: 0)
@@ -32,8 +34,8 @@ final class NotchController {
   static let closeDelay: Duration = .milliseconds(400)
   static let settleDelay: Duration = .milliseconds(2500)
 
-  init(app: AppModel) {
-    self.app = app
+  init(hub: AppHub) {
+    self.hub = hub
     model.expanded = AppDefaults.store.bool(forKey: StoreKey.notchExpanded)
   }
 
@@ -47,7 +49,7 @@ final class NotchController {
   func start() {
     guard !started else { return }
     started = true
-    let host = NotchHostingView(rootView: NotchRootView(model: model, controller: self).environment(app))
+    let host = NotchHostingView(rootView: FrontWindow(hub: hub) { NotchRootView(model: model, controller: self) })
     host.sizingOptions = []
     host.safeAreaRegions = []
     host.frame = container.bounds
@@ -233,7 +235,7 @@ final class NotchController {
     closing?.cancel()
     if !model.isOpen {
       if let item = app.activity.compact.left, item.kind == .operation, let path = item.repoPath {
-        app.selectedPath = path
+        hub.select(path)
         model.tab = .changes
       }
       open(pinned: true)

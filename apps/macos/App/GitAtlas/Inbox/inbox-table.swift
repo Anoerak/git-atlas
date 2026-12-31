@@ -5,6 +5,7 @@ import SwiftUI
 // One row per thread. Unread is the only emphasis: a blue dot and a bolder subject. The All tab is grouped by day with collapsible groups.
 // The columns can be dragged, resized and hidden from the header, and every column title sorts.
 struct InboxTable: View {
+  @Environment(AppModel.self) private var app
   let github: GitHubModel
   let tab: InboxTab
   @AppStorage("inboxColumns", store: AppDefaults.store) private var columns: TableColumnCustomization<InboxRow>
@@ -15,7 +16,7 @@ struct InboxTable: View {
   private var sortOrder: [KeyPathComparator<InboxRow>] { [(InboxSort(rawValue: sortName) ?? .updated).comparator(ascending: ascending), KeyPathComparator(\InboxRow.updated, order: .reverse)] }
 
   var body: some View {
-    let items = github.threads(tab)
+    let items = github.threads(tab, on: app.pages)
     let labels = repoLabels(github.inbox.map(\.repo))
     let flat = items.map { InboxRow.thread($0, labels: labels, reason: github.reasonLabel($0)) }.sorted(using: sortOrder)
     let sections = tab == .all ? groups(flat) : []
@@ -60,7 +61,7 @@ struct InboxTable: View {
     .alternatingRowBackgrounds(.disabled)
     .onKeyPress("d") { finishSelected(mute: false) }
     .onKeyPress("m") { finishSelected(mute: true) }
-    .background(TableReveal(row: displayRow(of: github.selectedThread, flat: flat, sections: sections), key: "\(github.selectedThread ?? "")#\(github.revealTick)"))
+    .background(TableReveal(row: displayRow(of: app.pages.selectedThread, flat: flat, sections: sections), key: "\(app.pages.selectedThread ?? "")#\(app.pages.revealTick)"))
     .contextMenu(forSelectionType: String.self) { ids in
       if let item = ids.compactMap({ lookup[$0]?.item }).first { ThreadMenu(github: github, item: item) }
     } primaryAction: { ids in
@@ -76,7 +77,7 @@ struct InboxTable: View {
   }
 
   private func finishSelected(mute: Bool) -> KeyPress.Result {
-    guard let id = github.selectedThread, github.thread(id: id) != nil else { return .ignored }
+    guard let id = app.pages.selectedThread, github.thread(id: id) != nil else { return .ignored }
     Task { await github.markDone([id], mute: mute) }
     return .handled
   }
@@ -85,7 +86,7 @@ struct InboxTable: View {
     if !github.inboxLoaded {
       HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Reading your notifications…") }.foregroundStyle(.secondary)
     } else {
-      Text(tab == .unread && !github.notificationView.isFiltering && github.inboxFilter.isEmpty ? "Nothing unread." : "No notification matches the filters.").foregroundStyle(.secondary)
+      Text(tab == .unread && !app.pages.notificationView.isFiltering && app.pages.inboxFilter.isEmpty ? "Nothing unread." : "No notification matches the filters.").foregroundStyle(.secondary)
     }
   }
 
@@ -113,10 +114,10 @@ struct InboxTable: View {
 
   private func selection(_ lookup: [String: InboxRow]) -> Binding<String?> {
     Binding(
-      get: { github.selectedThread.flatMap { lookup[$0] }?.id },
+      get: { app.pages.selectedThread.flatMap { lookup[$0] }?.id },
       set: { id in
         guard let item = id.flatMap({ lookup[$0] })?.item else { return }
-        github.selectedThread = item.id
+        app.pages.selectedThread = item.id
         if item.subjectType == "PullRequest", let number = item.number { Task { await github.loadDetail(repo: item.repo, number: number) } }
       })
   }
@@ -146,6 +147,7 @@ struct InboxTable: View {
 
 // What a right click on a notification offers, in addition to the buttons of the inspector.
 private struct ThreadMenu: View {
+  @Environment(AppModel.self) private var app
   let github: GitHubModel
   let item: GithubNotification
 
@@ -159,7 +161,7 @@ private struct ThreadMenu: View {
       NSPasteboard.general.clearContents()
       NSPasteboard.general.setString(item.webUrl, forType: .string)
     }
-    Button("Only This Repository") { github.notificationView.repos = [item.repo] }
+    Button("Only This Repository") { app.pages.notificationView.repos = [item.repo] }
   }
 }
 

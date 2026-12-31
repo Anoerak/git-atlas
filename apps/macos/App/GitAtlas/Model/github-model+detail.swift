@@ -24,9 +24,13 @@ extension GitHubModel {
     }
   }
 
-  // The selected row's checks change while it is open, so the loop refreshes them.
+  // The selected rows' checks change while they are open, so the loop refreshes them, once each however many windows show one.
   func refreshSelectedDetail() async {
-    if let pr = pull(url: selectedPull) { await loadDetail(repo: pr.repo, number: pr.number, force: true) }
-    if let item = thread(id: selectedThread), item.subjectType == "PullRequest", let number = item.number { await loadDetail(repo: item.repo, number: number, force: true) }
+    var wanted: [String: (repo: String, number: Int)] = [:]
+    for pages in pageStates() {
+      if let pr = pull(url: pages.selectedPull) { wanted["\(pr.repo)#\(pr.number)"] = (pr.repo, pr.number) }
+      if let item = thread(id: pages.selectedThread), item.subjectType == "PullRequest", let number = item.number { wanted["\(item.repo)#\(number)"] = (item.repo, number) }
+    }
+    for (_, pr) in wanted { await loadDetail(repo: pr.repo, number: pr.number, force: true) }
   }
 }

@@ -28,6 +28,12 @@ view, Compare, the reflog and branch health sheets, and the app icon. Step D is 
 request as GitHub renders it (description, comments, reviews, review threads, merge state) or the diff of a file picked in the inspector. Diff
 colours and the default layout are settings, and Settings has General (appearance, open at login). [BETA.md](BETA.md) describes the first installable build (0.1.0 beta 1: install, what is in and out, what was not checked). The interactive rebase editor of step E is built (a sheet from the graph menus). Release notes for a branch or tag, "where did this go", GitHub sign-in with an SSO action and a browser sign-in, and commit messages and pull request text written by the assistant you pick (Claude, OpenAI, Gemini, GitHub Copilot or a command of your own) are built too. Move branch here, cherry-pick onto a branch and the merge preview are built too, which completes step E.
 
+File, New Window (Command N) opens another window with its own repositories, selected repository, page, view and pull request and
+inbox filters. A repository is in one window only: opening it again, or following a link or a notification to it, goes to that window.
+The open windows and their repositories come back at the next start. Closing a window drops its repositories from that list while
+another window is open; the last one closed keeps them. The menus, the notch and the menu bar item act on the window you were last in,
+and the widgets, activities and counts cover all of them.
+
 The app, its notices and its widgets are also in 15 other languages, the ones the Linux app has. The language is chosen in Settings, General
 (or follows the system) and applies after a restart; the widgets follow the system. The translations are machine made and not reviewed by
 native speakers. What goes to others stays English: the bug report, the request to the assistant, release notes and git's own messages.

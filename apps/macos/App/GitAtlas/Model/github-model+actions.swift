@@ -71,7 +71,7 @@ extension GitHubModel {
     }
   }
 
-  func followPageLink(_ request: PageRequest, repo: String, number: Int) {
+  func followPageLink(_ request: PageRequest, repo: String, number: Int, on pages: PageState) {
     let key = "\(repo)#\(number)"
     switch request.action {
     case .reply: replyTargets[key] = request.id
@@ -83,7 +83,7 @@ extension GitHubModel {
     case .edit, .delete:
       guard let access = pullActions[key]?.comments[request.id] else { return }
       writeErrors[key] = nil
-      commentRequest = CommentRequest(action: request.action, id: request.id, repo: repo, number: number, access: access)
+      pages.commentRequest = CommentRequest(action: request.action, id: request.id, repo: repo, number: number, access: access)
     }
   }
 

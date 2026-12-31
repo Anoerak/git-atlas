@@ -196,11 +196,11 @@ enum LaunchOptions {
     if let number = environment["GITATLAS_PULL"].flatMap(Int.init) {
       for _ in 0..<100 {
         if let pr = app.github.allPulls().first(where: { $0.number == number }) {
-          app.github.selectedPull = pr.url
+          app.pages.selectedPull = pr.url
           if let path = environment["GITATLAS_PULL_FILE"] {
             // After the selection has settled, which resets the open file.
             try? await Task.sleep(for: .milliseconds(600))
-            await app.github.openPullFile(path, repo: pr.repo, number: pr.number)
+            await app.github.openPullFile(path, repo: pr.repo, number: pr.number, on: app.pages)
           }
           // GITATLAS_PAGE_DUMP=<file> writes the conversation page's HTML there, to look at all of it in a browser.
           if let file = environment["GITATLAS_PAGE_DUMP"] {
@@ -220,7 +220,7 @@ enum LaunchOptions {
     if environment["GITATLAS_THREAD"] != nil {
       for _ in 0..<100 {
         if let item = app.github.inbox.first(where: { $0.subjectType == "PullRequest" && $0.number != nil }) {
-          app.github.selectedThread = item.id
+          app.pages.selectedThread = item.id
           break
         }
         try? await Task.sleep(for: .milliseconds(200))

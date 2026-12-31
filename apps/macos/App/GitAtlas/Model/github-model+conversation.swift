@@ -25,10 +25,10 @@ extension GitHubModel {
   }
 
   // A click on a file of the pull request: the panel shows its diff. The patches of all files come in one read and stay for the session.
-  func openPullFile(_ path: String, repo: String, number: Int) async {
+  func openPullFile(_ path: String, repo: String, number: Int, on pages: PageState) async {
     let key = "\(repo)#\(number)"
-    openPullFile = path
-    pullPanelOpen = true
+    pages.openPullFile = path
+    pages.pullPanelOpen = true
     guard pullPatches[key] == nil else { return }
     do {
       pullPatches[key] = try await fetchPullFilePatches(client(), repo: repo, number: number)

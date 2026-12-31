@@ -13,7 +13,7 @@ extension GitHubModel {
   // The threads the settings do not leave out. Badges and figures follow this list.
   var shownInbox: [GithubNotification] { inboxScope.shown(inbox) }
   // What the inbox page lists, with the left out ones when they are asked for.
-  var listedInbox: [GithubNotification] { showHiddenThreads ? inbox : shownInbox }
+  func listedInbox(_ pages: PageState) -> [GithubNotification] { pages.showHiddenThreads ? inbox : shownInbox }
   var hiddenThreadCount: Int { inbox.count - shownInbox.count }
   // The threads the count of what needs the person, and the widgets, are made from.
   var countedInbox: [GithubNotification] { inboxScope.counted(inbox) }
@@ -27,12 +27,12 @@ extension GitHubModel {
   }
 
   // The rows of the chosen tab with the inbox's own filters and search applied, newest first.
-  func threads(_ tab: InboxTab, from source: [GithubNotification]? = nil) -> [GithubNotification] {
-    var view = notificationView
+  func threads(_ tab: InboxTab, on pages: PageState, from source: [GithubNotification]? = nil) -> [GithubNotification] {
+    var view = pages.notificationView
     view.unreadOnly = tab == .unread
     view.participatingOnly = tab == .participating
-    let text = inboxFilter.trimmingCharacters(in: .whitespaces).lowercased()
-    return view.filter(source ?? listedInbox).filter { text.isEmpty || $0.title.lowercased().contains(text) || $0.repo.lowercased().contains(text) }
+    let text = pages.inboxFilter.trimmingCharacters(in: .whitespaces).lowercased()
+    return view.filter(source ?? listedInbox(pages)).filter { text.isEmpty || $0.title.lowercased().contains(text) || $0.repo.lowercased().contains(text) }
   }
 
   func thread(id: String?) -> GithubNotification? { inbox.first { $0.id == id } }
@@ -100,7 +100,7 @@ extension GitHubModel {
   func markDone(_ ids: [String], mute: Bool = false) async {
     let removed = inbox.filter { ids.contains($0.id) }
     inbox.removeAll { ids.contains($0.id) }
-    if let selected = selectedThread, ids.contains(selected) { selectedThread = nil }
+    for pages in pageStates() where pages.selectedThread.map(ids.contains) == true { pages.selectedThread = nil }
     let client = client()
     let outcomes = (try? await mapConcurrently(removed, limit: 4) { item -> Bool in
       do {

@@ -19,9 +19,9 @@ struct NotchPullsTab: View {
         ForEach(groups, id: \.title) { group in
           NotchColumnHeader(title: group.title, count: group.prs.count) {}
           ForEach(group.prs, id: \.url) { pr in
-            NotchPullRow(pr: pr, selected: app.github.selectedPull == pr.url)
+            NotchPullRow(pr: pr, selected: app.pages.selectedPull == pr.url)
               .onTapGesture(count: 2) { openInWindow(pr) }
-              .onTapGesture { app.github.selectedPull = pr.url }
+              .onTapGesture { app.pages.selectedPull = pr.url }
               .help("\(pr.repo)#\(String(pr.number))  \(pr.title)\nBy \(pr.author), \(prState(pr).short). Click to select, double click to open in the window.")
               .contextMenu { menu(for: pr) }
           }
@@ -33,14 +33,14 @@ struct NotchPullsTab: View {
     .focusable().focusEffectDisabled()
     .onKeyPress(.downArrow) { move(1) }
     .onKeyPress(.upArrow) { move(-1) }
-    .onKeyPress(.return) { if let pr = app.github.pull(url: app.github.selectedPull) { openInWindow(pr) }; return .handled }
+    .onKeyPress(.return) { if let pr = app.github.pull(url: app.pages.selectedPull) { openInWindow(pr) }; return .handled }
   }
 
   @ViewBuilder private func menu(for pr: PullRequest) -> some View {
     Button("Open on GitHub") { if let url = URL(string: pr.url) { NSWorkspace.shared.open(url) } }
     Button("Open in Window") { openInWindow(pr) }
     if let path = app.github.localRepos[pr.repo.lowercased()] {
-      Button("Show in Graph") { app.show(repoAt: path); controller.close(); app.showWindow() }
+      Button("Show in Graph") { app.open(.graph(repoPath: path)); controller.close() }
     }
     Divider()
     Button("Copy Link") { copyText(pr.url) }
@@ -48,14 +48,14 @@ struct NotchPullsTab: View {
   }
 
   private func move(_ step: Int) -> KeyPress.Result {
-    guard let index = urls.firstIndex(where: { $0 == app.github.selectedPull }) else { app.github.selectedPull = urls.first; return .handled }
-    if urls.indices.contains(index + step) { app.github.selectedPull = urls[index + step] }
+    guard let index = urls.firstIndex(where: { $0 == app.pages.selectedPull }) else { app.pages.selectedPull = urls.first; return .handled }
+    if urls.indices.contains(index + step) { app.pages.selectedPull = urls[index + step] }
     return .handled
   }
 
   private func openInWindow(_ pr: PullRequest) {
-    app.github.selectedPull = pr.url
-    app.github.revealTick += 1
+    app.pages.selectedPull = pr.url
+    app.pages.revealTick += 1
     app.place = .pulls(.allOpen)
     controller.close()
     app.showWindow()

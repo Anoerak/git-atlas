@@ -42,10 +42,10 @@ extension GitHubModel {
   func count(_ scope: PullsScope) -> Int { baseGroups(scope).reduce(0) { $0 + $1.prs.count } }
 
   // The rows the table shows: the table's filters and search applied. The table orders them. Empty groups are left out.
-  func groups(_ scope: PullsScope) -> [TableGroup] {
-    let text = pullsFilter.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "#", with: "")
+  func groups(_ scope: PullsScope, on pages: PageState) -> [TableGroup] {
+    let text = pages.pullsFilter.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "#", with: "")
     func matches(_ pr: PullRequest) -> Bool {
-      prView.matches(pr) && (text.isEmpty || pr.title.lowercased().contains(text) || String(pr.number).contains(text) || pr.repo.lowercased().contains(text) || pr.author.lowercased().contains(text))
+      pages.prView.matches(pr) && (text.isEmpty || pr.title.lowercased().contains(text) || String(pr.number).contains(text) || pr.repo.lowercased().contains(text) || pr.author.lowercased().contains(text))
     }
     return baseGroups(scope).map { TableGroup(title: $0.title, prs: $0.prs.filter(matches)) }.filter { !$0.prs.isEmpty }
   }

@@ -9,11 +9,12 @@ struct PullsView: View {
   @State private var searching = false
 
   var body: some View {
-    @Bindable var github = app.github
+    let github = app.github
+    @Bindable var pages = app.pages
     GitHubGate {
-      BottomPanel(isOpen: github.pullPanelOpen && github.pull(url: github.selectedPull) != nil, key: StoreKey.pullPanelHeight, standard: 520) {
+      BottomPanel(isOpen: pages.pullPanelOpen && github.pull(url: pages.selectedPull) != nil, key: StoreKey.pullPanelHeight, standard: 520) {
         VStack(spacing: 0) {
-          PullsFilterBar(github: github)
+          PullsFilterBar(github: github, pages: pages)
           if let problem = github.pullsError ?? github.pullsNote {
             Note(text: problem, isError: github.pullsError != nil)
               .overlay(alignment: .trailing) {
@@ -23,20 +24,20 @@ struct PullsView: View {
           PullsTable(github: github, scope: scope)
         }
       } panel: {
-        if let pr = github.pull(url: github.selectedPull) { PullPanel(github: github, repo: pr.repo, number: pr.number) }
+        if let pr = github.pull(url: pages.selectedPull) { PullPanel(github: github, repo: pr.repo, number: pr.number) }
       }
-      .onChange(of: github.selectedPull) {
-        github.openPullFile = nil
-        github.pullPanelOpen = true
+      .onChange(of: pages.selectedPull) {
+        pages.openPullFile = nil
+        pages.pullPanelOpen = true
       }
       .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
-      .searchable(text: $github.pullsFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter by title or number")
+      .searchable(text: $pages.pullsFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter by title or number")
       // The Find command of the menu bar puts the cursor in the field.
       .onChange(of: app.findRequest) { searching = true }
       .toolbar {
         ToolbarItem(placement: .primaryAction) { AccountMenu() }
         ToolbarItem(placement: .primaryAction) {
-          Button { github.pullPanelOpen.toggle() } label: { Label("Conversation", systemImage: "rectangle.bottomhalf.inset.filled") }.help("Show or hide the conversation panel")
+          Button { pages.pullPanelOpen.toggle() } label: { Label("Conversation", systemImage: "rectangle.bottomhalf.inset.filled") }.help("Show or hide the conversation panel")
         }
         ToolbarItem(placement: .primaryAction) {
           Button { inspecting.toggle() } label: { Label("Details", systemImage: "sidebar.trailing") }.help("Show or hide the pull request details")
@@ -46,7 +47,7 @@ struct PullsView: View {
   }
 
   @ViewBuilder private func inspector(_ github: GitHubModel) -> some View {
-    if let pr = github.pull(url: github.selectedPull) {
+    if let pr = github.pull(url: app.pages.selectedPull) {
       PullDetailContent(github: github, repo: pr.repo, number: pr.number, fallback: pr, opensFiles: true) {}
         .id(pr.url)
         .task(id: pr.url) { await github.loadDetail(repo: pr.repo, number: pr.number) }

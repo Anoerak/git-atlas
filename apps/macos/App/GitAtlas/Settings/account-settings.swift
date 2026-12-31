@@ -66,10 +66,10 @@ struct RepositoriesPane: View {
     Form {
       SettingsHeader(pane: .repositories)
       Section("Open repositories") {
-        if app.repos.isEmpty { Text("No repository is open.").foregroundStyle(.secondary) }
-        ForEach(app.repos, id: \.path) { repo in
+        if app.hub.repos.isEmpty { Text("No repository is open.").foregroundStyle(.secondary) }
+        ForEach(app.hub.repos, id: \.path) { repo in
           LabeledContent {
-            Button("Remove") { app.remove(repo) }
+            Button("Remove") { app.hub.remove(repo) }
           } label: {
             VStack(alignment: .leading, spacing: 2) {
               Text(repo.name)

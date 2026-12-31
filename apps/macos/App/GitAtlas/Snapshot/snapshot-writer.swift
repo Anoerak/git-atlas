@@ -7,7 +7,7 @@ import WidgetKit
 // a widget shows changed, because the system gives each widget a daily budget of reloads.
 @MainActor
 final class SnapshotWriter {
-  private weak var app: AppModel?
+  private weak var hub: AppHub?
   private var settling: Task<Void, Never>?
   private var lastContent: WidgetSnapshot?
   private var lastWrite = Date.distantPast
@@ -15,16 +15,16 @@ final class SnapshotWriter {
   private var reading: Set<String> = []
   private(set) var latest: WidgetSnapshot?
 
-  func attach(_ app: AppModel) {
-    self.app = app
+  func attach(_ hub: AppHub) {
+    self.hub = hub
     arm()
   }
 
   // Reads everything the snapshot is made of and is told when any of it changes. The notification comes before the change lands,
   // so the next read waits two seconds, which also folds a burst of changes into one write.
   private func arm() {
-    guard let app else { return }
-    let snapshot = withObservationTracking { build(app) } onChange: { [weak self] in
+    guard let hub else { return }
+    let snapshot = withObservationTracking { build(hub) } onChange: { [weak self] in
       Task { @MainActor in self?.changed() }
     }
     publish(snapshot)
@@ -39,11 +39,11 @@ final class SnapshotWriter {
     }
   }
 
-  private func build(_ app: AppModel) -> WidgetSnapshot {
-    let github = app.github
+  private func build(_ hub: AppHub) -> WidgetSnapshot {
+    let github = hub.github
     // A poll that changed nothing still moves these, which is how an old snapshot gets its time refreshed.
     _ = (github.pullsRefreshed, github.inboxRefreshed)
-    let repos = app.repos.map { SnapshotRepoInput(name: $0.name, path: $0.path, graph: $0.graph ?? cachedGraph($0), status: $0.status) }
+    let repos = hub.repos.map { SnapshotRepoInput(name: $0.name, path: $0.path, graph: $0.graph ?? cachedGraph($0), status: $0.status) }
     return makeSnapshot(
       signedIn: github.isSignedIn, login: github.info?.login, sections: github.sections, inbox: github.countedInbox, repos: repos,
       details: github.details, now: AppClock.now)

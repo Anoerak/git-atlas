@@ -9,14 +9,14 @@ extension NotchController {
     case .tab(let index): model.tab = tabs[index]
     case .tabStep(let step): model.tab = tabs[((tabs.firstIndex(of: model.tab) ?? 0) + step + tabs.count) % tabs.count]
     case .nextRepository:
-      app.stepRepository(1)
+      hub.stepRepository(1)
       model.changeRow = nil
     case .commitBox:
       guard app.current != nil else { return false }
       model.tab = .changes
       model.wantsCommitBox = true
     case .done, .mute:
-      guard model.tab == .inbox, let id = app.github.selectedThread, app.github.thread(id: id) != nil else { return false }
+      guard model.tab == .inbox, let id = app.pages.selectedThread, app.github.thread(id: id) != nil else { return false }
       Task { await app.github.markDone([id], mute: key == .mute) }
     case .move, .toggleStage, .stageAll, .unstageAll:
       guard model.tab == .changes, let repo = app.current, let status = repo.status else { return false }
