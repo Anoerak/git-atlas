@@ -7,13 +7,8 @@ struct NotchPane: View {
 
   var body: some View {
     Form {
-      Section("The notch") {
-        LabeledContent("Display") {
-          VStack(alignment: .trailing, spacing: 1) {
-            Text("Main display").foregroundStyle(.secondary)
-            Text("A hardware notch is extended, never covered").font(.caption).foregroundStyle(.secondary)
-          }
-        }
+      SettingsHeader(pane: .notch)
+      Section {
         Picker("If the main display has no notch", selection: $mode) {
           ForEach(NotchDisplayMode.allCases) { Text($0.rawValue).tag($0.rawValue) }
         }
@@ -34,6 +29,10 @@ struct NotchPane: View {
           }
         }
         .disabled(openOn != NotchOpenMode.hover.rawValue)
+      } header: {
+        Text("The notch")
+      } footer: {
+        Text("It is on the main display. A hardware notch is extended, never covered.")
       }
       ActivitiesSection()
     }
@@ -46,10 +45,12 @@ struct NotificationsPane: View {
 
   var body: some View {
     Form {
-      Section("Notifications") {
+      SettingsHeader(pane: .notifications)
+      Section {
         Toggle("Send notifications", isOn: $notificationsOn)
         QuietToggle()
-        Text("Banners for the same events the notch shows. Which of them also show in the notch is set under Notch, Live Activities.").font(.caption).foregroundStyle(.secondary)
+      } footer: {
+        Text("Banners for the same events the notch shows. Which of them also show in the notch is set under Notch, Live Activities.")
       }
     }
     .formStyle(.grouped)

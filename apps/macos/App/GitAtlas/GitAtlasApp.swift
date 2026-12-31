@@ -97,6 +97,8 @@ struct GitAtlasApp: App {
     }
     .menuBarExtraStyle(.window)
     Settings { SettingsView().environment(app) }
+      .windowResizability(.contentSize)
+      .defaultSize(width: 780, height: 640)
     Window("About Git Atlas", id: "about") { AboutView() }
       .windowResizability(.contentSize).defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
     Window("Report a Bug", id: "report") { BugReportView().environment(app) }

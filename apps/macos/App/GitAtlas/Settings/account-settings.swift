@@ -9,7 +9,8 @@ struct AccountsPane: View {
   var body: some View {
     let github = app.github
     Form {
-      Section("GitHub account") {
+      SettingsHeader(pane: .accounts)
+      Section {
         if github.isSignedIn, let info = github.info {
           LabeledContent("Signed in as") { Text("\(info.name ?? info.login) (\(info.login))") }
           LabeledContent("Host") { Text(github.host) }
@@ -23,26 +24,35 @@ struct AccountsPane: View {
         } else {
           Text("Not signed in. Open Pull Requests or Inbox and enter a token.").foregroundStyle(.secondary)
         }
-        Text("Tokens live in the Keychain. The app writes none to a file.").font(.caption).foregroundStyle(.secondary)
+      } header: {
+        Text("GitHub account")
+      } footer: {
+        Text("Tokens live in the Keychain. The app writes none to a file.")
       }
-      Section("Refresh") {
+      Section {
         Picker("Pull requests", selection: Binding(get: { Int(AppDefaults.pullsInterval) }, set: { AppDefaults.store.set($0, forKey: StoreKey.pullsInterval) })) {
           ForEach([(60, "1 minute"), (120, "2 minutes"), (300, "5 minutes"), (600, "10 minutes"), (1800, "30 minutes")], id: \.0) { Text($0.1).tag($0.0) }
         }
         Picker("Notifications", selection: Binding(get: { Int(AppDefaults.inboxInterval) }, set: { AppDefaults.store.set($0, forKey: StoreKey.inboxInterval) })) {
           ForEach([(60, "1 minute"), (120, "2 minutes"), (300, "5 minutes"), (600, "10 minutes")], id: \.0) { Text($0.1).tag($0.0) }
         }
-        Text("GitHub has no push channel for this app, so it polls. It may ask for a longer wait for notifications, and the app never goes faster.").font(.caption).foregroundStyle(.secondary)
         LabeledContent("Local repositories") { Text("automatic").foregroundStyle(.secondary) }
-        Text("File changes under .git and the work tree, not a timer.").font(.caption).foregroundStyle(.secondary)
+      } header: {
+        Text("Refresh")
+      } footer: {
+        Text("GitHub has no push channel for this app, so it polls, and never faster than GitHub asks. Local repositories are read when their files change, not on a timer.")
       }
-      Section("Sign in with the browser") {
-        TextField("OAuth app client ID", text: $clientID).textFieldStyle(.roundedBorder)
+      Section {
+        TextField("OAuth app client ID", text: $clientID)
+      } header: {
+        Text("Sign in with the browser")
+      } footer: {
         Text("Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The sign-in page then offers a browser sign-in that goes through your organisation's single sign-on. A token pasted by hand keeps working.")
-          .font(.caption).foregroundStyle(.secondary)
+      }
+      Section {
         Toggle("Ask for access to Projects", isOn: $projects)
+      } footer: {
         Text("Adds the project scope at the next browser sign-in, so a pull request's projects can be read and changed. A token made by hand needs that scope itself.")
-          .font(.caption).foregroundStyle(.secondary)
       }
     }
     .formStyle(.grouped)
@@ -54,6 +64,7 @@ struct RepositoriesPane: View {
 
   var body: some View {
     Form {
+      SettingsHeader(pane: .repositories)
       Section("Open repositories") {
         if app.repos.isEmpty { Text("No repository is open.").foregroundStyle(.secondary) }
         ForEach(app.repos, id: \.path) { repo in
