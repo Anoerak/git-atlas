@@ -45,7 +45,7 @@ final class SnapshotWriter {
     _ = (github.pullsRefreshed, github.inboxRefreshed)
     let repos = app.repos.map { SnapshotRepoInput(name: $0.name, path: $0.path, graph: $0.graph ?? cachedGraph($0), status: $0.status) }
     return makeSnapshot(
-      signedIn: github.isSignedIn, login: github.info?.login, sections: github.sections, inbox: github.inbox, repos: repos,
+      signedIn: github.isSignedIn, login: github.info?.login, sections: github.sections, inbox: github.countedInbox, repos: repos,
       details: github.details, now: AppClock.now)
   }
 

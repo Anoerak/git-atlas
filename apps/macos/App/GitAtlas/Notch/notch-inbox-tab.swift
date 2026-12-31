@@ -6,12 +6,12 @@ struct NotchInboxTab: View {
   @Environment(AppModel.self) private var app
   @AppStorage(StoreKey.notchInboxAll, store: AppDefaults.store) private var showAll = false
 
-  private var items: [GithubNotification] { app.github.threads(showAll ? .all : .unread).sorted { $0.updatedAt > $1.updatedAt } }
+  private var items: [GithubNotification] { app.github.threads(showAll ? .all : .unread, from: app.github.shownInbox).sorted { $0.updatedAt > $1.updatedAt } }
 
   var body: some View {
     VStack(spacing: 0) {
       Picker("Show", selection: $showAll) {
-        Text("Unread \(app.github.threads(.unread).count)").tag(false)
+        Text("Unread \(app.github.threads(.unread, from: app.github.shownInbox).count)").tag(false)
         Text("All notifications").tag(true)
       }
       .pickerStyle(.segmented).labelsHidden().controlSize(.small).frame(width: 230)

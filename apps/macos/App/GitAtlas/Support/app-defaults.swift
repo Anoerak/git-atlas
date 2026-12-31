@@ -139,3 +139,22 @@ extension AppDefaults {
   static func collapsed(_ key: String) -> Set<String> { Set((store.string(forKey: key) ?? "").split(separator: "\n").map(String.init)) }
   static func setCollapsed(_ titles: Set<String>, for key: String) { store.set(titles.sorted().joined(separator: "\n"), forKey: key) }
 }
+
+// What the inbox gathers, shows and counts.
+extension AppDefaults {
+  static var inboxScope: InboxScope {
+    get {
+      InboxScope(
+        mode: InboxMode(rawValue: store.string(forKey: "inboxMode") ?? "") ?? .all,
+        hiddenReasons: Set(store.stringArray(forKey: "inboxHiddenReasons") ?? []),
+        hiddenPlaces: (store.stringArray(forKey: "inboxHiddenPlaces") ?? []).compactMap(inboxPlace),
+        countOwn: store.bool(forKey: "inboxCountOwn"))
+    }
+    set {
+      store.set(newValue.mode.rawValue, forKey: "inboxMode")
+      store.set(newValue.hiddenReasons.sorted(), forKey: "inboxHiddenReasons")
+      store.set(newValue.hiddenPlaces, forKey: "inboxHiddenPlaces")
+      store.set(newValue.countOwn, forKey: "inboxCountOwn")
+    }
+  }
+}
