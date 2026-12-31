@@ -60,6 +60,18 @@ struct AssistantRunTests {
     #expect(Date().timeIntervalSince(started) < 10)
   }
 
+  // The tool can exit before its reply has been read, and a process it started can hold the pipe open after it.
+  @Test func theReplyIsReadToItsEndButNotWaitedForForever() async throws {
+    let (late, lateFolder) = try fake("(sleep 0.5; echo last) &\necho first")
+    let (held, heldFolder) = try fake("sleep 30 &\necho hi")
+    defer { for item in [lateFolder, heldFolder] { try? FileManager.default.removeItem(atPath: item) } }
+    // A limit that a busy machine does not reach, so that only the end of the pipe ends this wait.
+    #expect(try await runAssistant(prompt: "p", config: copilot(late), drainLimit: 60).hasSuffix("last"))
+    let started = Date()
+    #expect(try await runAssistant(prompt: "p", config: copilot(held)) == "hi")
+    #expect(Date().timeIntervalSince(started) < 20)
+  }
+
   @Test func theToolIsFoundAtACustomPathOrOnPath() throws {
     let (path, folder) = try fake("echo hi")
     defer { try? FileManager.default.removeItem(atPath: folder) }
@@ -109,14 +121,6 @@ struct AssistantRunTests {
     defer { try? FileManager.default.removeItem(atPath: folder) }
     let long = String(repeating: "x", count: 1_000_000)
     #expect(try await runAssistant(prompt: long, config: AssistConfig(provider: .claude, toolPath: path)) == "done")
-  }
-
-  @Test func whatTheToolLeavesRunningIsNotWaitedFor() async throws {
-    let (path, folder) = try fake("echo answer; sleep 20 & exit 0")
-    defer { try? FileManager.default.removeItem(atPath: folder) }
-    let started = Date()
-    #expect(try await runAssistant(prompt: "p", config: copilot(path)) == "answer")
-    #expect(Date().timeIntervalSince(started) < 15)
   }
 
   @Test func aScriptFindsItsInterpreterBesideIt() async throws {

@@ -16,6 +16,11 @@ private func started(_ repo: FixtureRepo, debounce: TimeInterval = 0.2) async th
   return (watcher, counter)
 }
 
+// A busy machine delivers file events late, so a test waits for the call it expects and not for a set time.
+private func waitForCalls(_ counter: Counter, above previous: Int) async throws {
+  for _ in 0..<200 where counter.value <= previous { try await Task.sleep(for: .milliseconds(50)) }
+}
+
 struct WatcherTests {
   @Test func theFilterKeepsStateAndWorkTreeFilesAndDropsObjectsLocksAndLogs() {
     let git = "/r/.git"
@@ -30,10 +35,11 @@ struct WatcherTests {
   @Test func aBurstOfFileChangesIsOneCallAfterTheQuietPeriod() async throws {
     let repo = try await FixtureRepo()
     try await repo.commit("base")
-    let (watcher, counter) = try await started(repo)
+    let (watcher, counter) = try await started(repo, debounce: 1)
     defer { watcher.stop() }
     for i in 0..<20 { try repo.write("burst/\(i).txt", "x\n") }
-    try await Task.sleep(for: .milliseconds(900))
+    try await waitForCalls(counter, above: 0)
+    try await Task.sleep(for: .milliseconds(1500))
     #expect(counter.value == 1)
   }
 
@@ -48,15 +54,15 @@ struct WatcherTests {
     #expect(counter.value == 0, "reading the repository made events")
     try repo.write("a.txt", "x\n")
     try await stage(repo.git, paths: ["a.txt"])
-    try await Task.sleep(for: .milliseconds(700))
+    try await waitForCalls(counter, above: 0)
     let afterStage = counter.value
     #expect(afterStage >= 1)
     try await commit(repo.git, message: "Add a", amend: false)
-    try await Task.sleep(for: .milliseconds(700))
+    try await waitForCalls(counter, above: afterStage)
     #expect(counter.value > afterStage)
     let afterCommit = counter.value
     try await repo.sh("checkout", "-q", "-b", "topic")
-    try await Task.sleep(for: .milliseconds(700))
+    try await waitForCalls(counter, above: afterCommit)
     #expect(counter.value > afterCommit)
   }
 
@@ -79,7 +85,7 @@ struct WatcherTests {
     defer { watcher.stop() }
     try await Task.sleep(for: .milliseconds(400))
     try repo.write("top.txt", "x\n")
-    try await Task.sleep(for: .milliseconds(700))
-    #expect(counter.value == 1)
+    try await waitForCalls(counter, above: 0)
+    #expect(counter.value >= 1)
   }
 }

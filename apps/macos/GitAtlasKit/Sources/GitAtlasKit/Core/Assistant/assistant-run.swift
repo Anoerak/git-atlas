@@ -122,7 +122,8 @@ private let replyLimit = 1 << 20
 // Runs one prompt through the chosen tool and returns the cleaned reply. Every run gets an empty working folder, deleted
 // afterwards, so that no file of a repository is in reach.
 public func runAssistant(
-  prompt: String, config: AssistConfig, timeout: TimeInterval = 120, environment: [String: String] = ProcessInfo.processInfo.environment
+  prompt: String, config: AssistConfig, timeout: TimeInterval = 120, drainLimit: TimeInterval = 5,
+  environment: [String: String] = ProcessInfo.processInfo.environment
 ) async throws -> String {
   let provider = config.provider
   let (program, words) = try assistantProgram(config, environment: environment)
@@ -158,7 +159,7 @@ public func runAssistant(
     do {
       let (code, out, err) = try await withTaskCancellationHandler {
         try await withCheckedThrowingContinuation { continuation in
-          Execution(child, limit: replyLimit, grace: 2) { continuation.resume(with: $0) }.start(stdin: input, timeout: timeout)
+          Execution(child, limit: replyLimit, grace: drainLimit) { continuation.resume(with: $0) }.start(stdin: input, timeout: timeout)
         }
       } onCancel: { child.stop() }
       return (code, out, err, child.timedOut)

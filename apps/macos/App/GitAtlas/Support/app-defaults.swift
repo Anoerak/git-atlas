@@ -27,6 +27,7 @@ enum StoreKey {
   static let diffRemovedDark = "diffRemovedDark"
   static let gravatar = "gravatar"
   static let githubClientID = "githubClientID"
+  static let flatBranches = "flatBranches"
   static let copilotEnabled = "copilotEnabled"
   static let copilotConfirm = "copilotConfirm"
   static let copilotModel = "copilotModel"
@@ -54,6 +55,7 @@ enum StoreKey {
   static let notchInboxAll = "notchInboxAll"
   static let hideMenuBarItemUntilNeeded = "hideMenuBarItemUntilNeeded"
   static let activitiesIn = "activitiesIn"
+  static let notchLine = "notchLine"
   static let notificationsOn = "notificationsOn"
   static let pullsInterval = "pullsInterval"
   static let inboxInterval = "inboxInterval"
@@ -121,6 +123,7 @@ extension AppDefaults {
   static var pullsInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.pullsInterval) as? Int) ?? 300) }
   static var inboxInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.inboxInterval) as? Int) ?? 60) }
   static func shows(_ kind: ActivityKind) -> Bool { (store.object(forKey: StoreKey.activity(kind)) as? Bool) ?? true }
+  static var notchLine: Bool { (store.object(forKey: StoreKey.notchLine) as? Bool) ?? true }
   static var hoverDelay: Int { (store.object(forKey: StoreKey.notchHoverDelay) as? Int) ?? 300 }
 }
 

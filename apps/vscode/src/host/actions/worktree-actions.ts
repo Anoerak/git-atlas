@@ -25,14 +25,31 @@ export async function unstageAll(ctx: ActionContext): Promise<ActionResult> {
   return DONE
 }
 
-// What bringing a file back would delete: a folder at its name, or a file where one of its folders was.
-async function inTheWay(root: string, path: string): Promise<{ path: string; kind: 'file' | 'folder' } | null> {
+type Blocker = { path: string; kind: 'file' | 'folder' }
+
+// What stands in the way of a file's name: a folder at it, or a file (a link is one) where one of its folders was.
+async function inTheWay(root: string, path: string): Promise<Blocker | null> {
   const parts = path.split('/')
   for (let depth = 1; depth <= parts.length; depth++) {
     const at = parts.slice(0, depth).join('/')
     const found = await lstat(join(root, at)).catch(() => null)
     if (!found) return null
     if (found.isDirectory() !== (depth < parts.length)) return { path: at, kind: found.isDirectory() ? 'folder' : 'file' }
+  }
+  return null
+}
+
+// A submodule is a folder by nature: the index holds a commit at its name (mode 160000).
+async function isSubmodule(ctx: ActionContext, path: string): Promise<boolean> {
+  const entries = await runOnPaths(ctx, ['ls-files', '--stage', '-z'], [path])
+  return entries.split('\0').some((entry) => entry.startsWith('160000 ') && entry.slice(entry.indexOf('\t') + 1) === path)
+}
+
+// The first of these names that something stands in the way of. git has no copy of what it would delete there.
+async function firstBlocked(ctx: ActionContext, names: string[]): Promise<{ name: string; blocker: Blocker } | null> {
+  for (const name of names) {
+    const blocker = await inTheWay(ctx.repo.git.cwd, name)
+    if (blocker && !(blocker.kind === 'folder' && (await isSubmodule(ctx, name)))) return { name, blocker }
   }
   return null
 }
@@ -46,11 +63,13 @@ export async function discard(ctx: ActionContext, files: DiscardTarget[]): Promi
   const subject = files.length === 1 ? files[0]!.path : `${files.length} files`
   const deleted = added.length > 0 ? 'New files are deleted. ' : untracked.length > 0 ? 'Untracked files are deleted. ' : ''
   if (!(await confirm(`Discard changes to ${subject}?`, 'Discard', `${deleted}This cannot be undone.`))) return CANCELLED
-  // `git checkout` would delete what stands in the way of an old name, so all of it is checked before anything is touched.
-  for (const { oldPath } of files) {
-    const blocker = oldPath ? await inTheWay(ctx.repo.git.cwd, oldPath) : null
-    if (blocker) return failed(`Nothing was discarded: restoring ${oldPath} would delete the ${blocker.kind} now at ${blocker.path}. Move it first.`)
-  }
+  // Every name is checked before anything is touched. `git checkout` deletes what stands in the way of a name it brings back.
+  const back = await firstBlocked(ctx, restored)
+  if (back) return failed(`Nothing was discarded: restoring ${back.name} would delete the ${back.blocker.kind} now at ${back.blocker.path}. Move it first.`)
+  // `git clean` empties a folder now at a name, and `git rm` deletes through a folder that became a link.
+  // An untracked name ending in `/` is a repository of its own, which clean leaves alone.
+  const gone = await firstBlocked(ctx, [...added, ...untracked.filter((path) => !path.endsWith('/'))])
+  if (gone) return failed(`Nothing was discarded: ${gone.blocker.path} is a ${gone.blocker.kind} now. Look at it again before discarding.`)
   // The old names come back first, so that a new file is never deleted when they cannot.
   if (restored.length > 0) await runOnPaths(ctx, ['checkout'], restored)
   // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.

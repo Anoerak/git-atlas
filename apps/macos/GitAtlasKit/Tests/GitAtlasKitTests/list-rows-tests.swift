@@ -4,7 +4,7 @@ import Testing
 
 private let noon = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 12))!
 
-@Suite("Graph list: date headings match the extension", .enabled(if: ExtensionDump.available, "needs node and the extension"))
+@Suite("Graph list: date headings match the extension", .callsNode, .enabled(if: ExtensionDump.available, "needs node and the extension"))
 struct BucketParityTests {
   @Test func headings() throws {
     let now = noon.timeIntervalSince1970

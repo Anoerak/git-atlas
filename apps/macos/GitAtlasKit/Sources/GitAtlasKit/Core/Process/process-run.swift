@@ -1,5 +1,9 @@
 import Foundation
 
+// Timeouts need a serial queue of their own. A global queue gets no thread while Swift tasks are queued up, so a timeout set there
+// waits for the whole backlog.
+let processTimeouts = DispatchQueue(label: "git-atlas.process-timeouts")
+
 final class Child: @unchecked Sendable {
   let process = Process()
   private let lock = NSLock()
@@ -55,7 +59,8 @@ final class Execution: @unchecked Sendable {
     // A process that exits before it reads its input must make the write fail with EPIPE, not end this process with SIGPIPE.
     _ = fcntl(input.fileDescriptor, F_SETNOSIGPIPE, 1)
     if let stdin {
-      DispatchQueue.global().async {
+      // A queue for this write alone: it blocks while git reads, and a global queue could hold it back until after the timeout.
+      DispatchQueue(label: "git-atlas.process-stdin").async {
         try? input.write(contentsOf: Data(stdin.utf8))
         try? input.close()
       }
@@ -65,7 +70,7 @@ final class Execution: @unchecked Sendable {
     if timeout > 0 {
       let item = DispatchWorkItem { [child] in child.expire() }
       lock.withLock { timer = item }
-      DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: item)
+      processTimeouts.asyncAfter(deadline: .now() + timeout, execute: item)
     }
   }
 
@@ -92,7 +97,7 @@ final class Execution: @unchecked Sendable {
   private func exited() {
     oneDone()
     guard let grace else { return }
-    DispatchQueue.global().asyncAfter(deadline: .now() + grace) { [self] in
+    processTimeouts.asyncAfter(deadline: .now() + grace) { [self] in
       for reader in lock.withLock({ readers }) { reader.readabilityHandler = nil }
       deliver()
     }
