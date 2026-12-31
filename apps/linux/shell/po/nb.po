@@ -18,22 +18,22 @@ msgid "Options"
 msgstr "Alternativer"
 
 msgid "Show the next repository (r)"
-msgstr "Vis neste repository (r)"
+msgstr "Vis neste repo (r)"
 
 msgid "{count} repositories · r switches"
-msgstr "{count} repositories · r bytter"
+msgstr "{count} repoer · r bytter"
 
 msgid "Git Atlas is not running"
 msgstr "Git Atlas kjører ikke"
 
 msgid "Start Git Atlas to see its repositories here"
-msgstr "Start Git Atlas for å se repositoriene dets her"
+msgstr "Start Git Atlas for å se repoene her"
 
 msgid "Start Git Atlas"
 msgstr "Start Git Atlas"
 
 msgid "No repository is open in Git Atlas"
-msgstr "Ingen repository er åpent i Git Atlas"
+msgstr "Ingen repoer er åpne i Git Atlas"
 
 msgid "Nothing changed"
 msgstr "Ingenting er endret"
@@ -42,16 +42,16 @@ msgid "Stage all"
 msgstr "Stage alle"
 
 msgid "Unstage all"
-msgstr "Fjern alle fra stage"
+msgstr "Unstage alle"
 
 msgid "Stage"
 msgstr "Stage"
 
 msgid "Unstage"
-msgstr "Fjern fra stage"
+msgstr "Unstage"
 
 msgid "Commit message"
-msgstr "Commit-melding"
+msgstr "Commitmelding"
 
 msgid "Keep the message, or write a new one"
 msgstr "Behold meldingen, eller skriv en ny"
@@ -69,25 +69,25 @@ msgid "No commits yet"
 msgstr "Ingen commits ennå"
 
 msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
-msgstr "↑↓ flytt · Return åpne i Git Atlas · . meny · h l faner · r repository · Esc lukk"
+msgstr "↑↓ flytt · Retur åpne i Git Atlas · . meny · h l faner · r repo · Esc lukk"
 
 msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ flytt · Space stage · a alle · c commit · Return åpne · . meny · h l faner · Esc lukk"
+msgstr "↑↓ flytt · Mellomrom stage · a alle · c commit · Retur åpne · . meny · h l faner · Esc lukk"
 
 msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ flytt · Return åpne · . meny · h l faner · Esc lukk"
+msgstr "↑↓ flytt · Retur åpne · . meny · h l faner · Esc lukk"
 
 msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
-msgstr "↑↓ flytt · Return åpne · d ferdig · m demp · . meny · h l faner · Esc lukk"
+msgstr "↑↓ flytt · Retur åpne · d ferdig · m demp · . meny · h l faner · Esc lukk"
 
 msgid "Esc close"
 msgstr "Esc lukk"
 
 msgid "↑↓ move · Return choose · Esc or . close the menu"
-msgstr "↑↓ flytt · Return velg · Esc eller . lukk menyen"
+msgstr "↑↓ flytt · Retur velg · Esc eller . lukk menyen"
 
 msgid "Nothing unread"
-msgstr "Ingenting uleste"
+msgstr "Ingenting ulest"
 
 msgid "Sign in to GitHub in Git Atlas"
 msgstr "Logg inn på GitHub i Git Atlas"
@@ -117,7 +117,7 @@ msgid "Untracked"
 msgstr "Ikke sporet"
 
 msgid "Nothing needs you"
-msgstr "Ingenting trenger deg"
+msgstr "Ingenting venter på deg"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
@@ -130,15 +130,15 @@ msgstr[0] "{count} pull request feiler"
 msgstr[1] "{count} pull requests feiler"
 
 msgid "{count} with changes requested"
-msgstr "{count} med forespurte endringer"
+msgstr "Endringer ønskes på {count}"
 
 msgid "{count} unread"
-msgstr "{count} uleste"
+msgstr "Uleste: {count}"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} ting trenger deg"
-msgstr[1] "{count} ting trenger deg"
+msgstr[0] "{count} ting venter på deg"
+msgstr[1] "{count} ting venter på deg"
 
 msgid "just now"
 msgstr "nå nettopp"
@@ -168,7 +168,7 @@ msgid "Approved"
 msgstr "Godkjent"
 
 msgid "Changes requested"
-msgstr "Endringer forespurt"
+msgstr "Endringer ønskes"
 
 msgid "Review required"
 msgstr "Review kreves"
@@ -183,7 +183,7 @@ msgid "Your team was mentioned"
 msgstr "Teamet ditt ble nevnt"
 
 msgid "A check run finished"
-msgstr "En sjekkekjøring ble ferdig"
+msgstr "En sjekk er ferdig"
 
 msgid "It was assigned to you"
 msgstr "Den ble tildelt deg"
@@ -195,7 +195,7 @@ msgid "You opened it"
 msgstr "Du åpnet den"
 
 msgid "Its state changed"
-msgstr "Statusen endret seg"
+msgstr "Statusen ble endret"
 
 msgid "You are watching it"
 msgstr "Du følger den"
@@ -210,7 +210,7 @@ msgid "A security alert"
 msgstr "Et sikkerhetsvarsel"
 
 msgid "You were credited in a security advisory"
-msgstr "Du ble nevnt i en sikkerhetsmelding"
+msgstr "Du ble kreditert i en sikkerhetsmelding"
 
 msgid "Discussion"
 msgstr "Diskusjon"
@@ -222,10 +222,10 @@ msgid "Pull request"
 msgstr "Pull request"
 
 msgid "Release"
-msgstr "Release"
+msgstr "Utgivelse"
 
 msgid "Check suite"
-msgstr "Sjekkesuite"
+msgstr "Sjekksuite"
 
 msgid "Updated {when}"
 msgstr "Oppdatert {when}"
@@ -246,7 +246,7 @@ msgid "Opened by {author}"
 msgstr "Åpnet av {author}"
 
 msgid "Repository {repo}"
-msgstr "Repository {repo}"
+msgstr "Repo {repo}"
 
 msgid "Read"
 msgstr "Lest"
@@ -258,16 +258,16 @@ msgid "{kind} in {repo}"
 msgstr "{kind} i {repo}"
 
 msgid "A fetch or a pull is running"
-msgstr "En fetch eller pull kjører"
+msgstr "Fetch eller pull pågår"
 
 msgid "A push is running"
-msgstr "En push kjører"
+msgstr "Push pågår"
 
 msgid "Git stopped half way and waits for you to finish it"
-msgstr "Git stoppet halvveis og venter på at du gjør det ferdig"
+msgstr "Git stoppet halvveis og venter på at du fullfører"
 
 msgid "A pull request was merged"
-msgstr "En pull request ble slått sammen"
+msgstr "En pull request ble merget"
 
 msgid "Checks on one of your pull requests"
 msgstr "Sjekker på en av pull requestene dine"
@@ -346,10 +346,10 @@ msgid "{count} of yours failing"
 msgstr "{count} av dine feiler"
 
 msgid "{count} waiting for your review"
-msgstr "{count} venter på reviewet ditt"
+msgstr "{count} venter på review fra deg"
 
 msgid "Sign in to GitHub in Git Atlas to see notifications"
-msgstr "Logg inn på GitHub i Git Atlas for å se varsler"
+msgstr "Logg inn på GitHub i Git Atlas for å se varslinger"
 
 msgid "{count} review request"
 msgid_plural "{count} review requests"
@@ -360,7 +360,7 @@ msgid "no commits yet"
 msgstr "ingen commits ennå"
 
 msgid "detached HEAD"
-msgstr "frakoblet HEAD"
+msgstr "detached HEAD"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -368,7 +368,7 @@ msgstr[0] "{count} endring"
 msgstr[1] "{count} endringer"
 
 msgid "{count} staged"
-msgstr "{count} stagede"
+msgstr "{count} staget"
 
 msgid "{count} ahead"
 msgstr "{count} foran"
@@ -377,13 +377,13 @@ msgid "{count} behind"
 msgstr "{count} bak"
 
 msgid "fetched {when}"
-msgstr "hentet {when}"
+msgstr "fetchet {when}"
 
 msgid "No repository is open."
-msgstr "Ingen repository er åpent."
+msgstr "Ingen repoer er åpne."
 
 msgid "Enter a commit message."
-msgstr "Skriv en commit-melding."
+msgstr "Skriv en commitmelding."
 
 msgid "Nothing is staged. Stage some changes first."
 msgstr "Ingenting er staget. Stage noen endringer først."
@@ -428,7 +428,7 @@ msgid "Continue the {kind}"
 msgstr "Fortsett {kind}"
 
 msgid "Resolve the files in conflict first"
-msgstr "Løs filene i konflikt først"
+msgstr "Løs konfliktene i filene først"
 
 msgid "Abort {kind}"
 msgstr "Avbryt {kind}"
@@ -440,7 +440,7 @@ msgid "Settings"
 msgstr "Innstillinger"
 
 msgid "Open Repository…"
-msgstr "Åpne repository…"
+msgstr "Åpne repo…"
 
 msgid "Open Git Atlas"
 msgstr "Åpne Git Atlas"
@@ -452,7 +452,7 @@ msgid "My pull requests"
 msgstr "Mine pull requests"
 
 msgid "Waiting for my review"
-msgstr "Venter på reviewet mitt"
+msgstr "Venter på review fra meg"
 
 msgid "No pull requests need you"
-msgstr "Ingen pull requests trenger deg"
+msgstr "Ingen pull requests venter på deg"

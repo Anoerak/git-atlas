@@ -69,22 +69,22 @@ msgid "No commits yet"
 msgstr "Aún no hay commits"
 
 msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
-msgstr "↑↓ mover · Return abrir en Git Atlas · . menú · h l pestañas · r repositorio · Esc cerrar"
+msgstr "↑↓ mover · Intro abrir en Git Atlas · . menú · h l pestañas · r repositorio · Esc cerrar"
 
 msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ mover · Space preparar · a todo · c commit · Return abrir · . menú · h l pestañas · Esc cerrar"
+msgstr "↑↓ mover · Espacio preparar · a todo · c commit · Intro abrir · . menú · h l pestañas · Esc cerrar"
 
 msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ mover · Return abrir · . menú · h l pestañas · Esc cerrar"
+msgstr "↑↓ mover · Intro abrir · . menú · h l pestañas · Esc cerrar"
 
 msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
-msgstr "↑↓ mover · Return abrir · d hecho · m silenciar · . menú · h l pestañas · Esc cerrar"
+msgstr "↑↓ mover · Intro abrir · d hecho · m silenciar · . menú · h l pestañas · Esc cerrar"
 
 msgid "Esc close"
 msgstr "Esc cerrar"
 
 msgid "↑↓ move · Return choose · Esc or . close the menu"
-msgstr "↑↓ mover · Return elegir · Esc o . cerrar el menú"
+msgstr "↑↓ mover · Intro elegir · Esc o . cerrar el menú"
 
 msgid "Nothing unread"
 msgstr "Nada sin leer"
@@ -117,7 +117,7 @@ msgid "Untracked"
 msgstr "Sin seguimiento"
 
 msgid "Nothing needs you"
-msgstr "Nada te necesita"
+msgstr "Nada pendiente de ti"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
@@ -126,8 +126,8 @@ msgstr[1] "{count} revisiones pedidas"
 
 msgid "{count} pull request failing"
 msgid_plural "{count} pull requests failing"
-msgstr[0] "{count} pull request fallando"
-msgstr[1] "{count} pull requests fallando"
+msgstr[0] "{count} pull request con fallos"
+msgstr[1] "{count} pull requests con fallos"
 
 msgid "{count} with changes requested"
 msgstr "{count} con cambios solicitados"
@@ -137,11 +137,11 @@ msgstr "{count} sin leer"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} cosa te necesita"
-msgstr[1] "{count} cosas te necesitan"
+msgstr[0] "{count} cosa pendiente de ti"
+msgstr[1] "{count} cosas pendientes de ti"
 
 msgid "just now"
-msgstr "justo ahora"
+msgstr "ahora mismo"
 
 msgid "{count} min ago"
 msgstr "hace {count} min"
@@ -162,10 +162,10 @@ msgid "Checks are running"
 msgstr "Los checks están en curso"
 
 msgid "No checks on this pull request"
-msgstr "No hay checks en esta pull request"
+msgstr "No hay checks en este pull request"
 
 msgid "Approved"
-msgstr "Aprobada"
+msgstr "Aprobado"
 
 msgid "Changes requested"
 msgstr "Cambios solicitados"
@@ -174,19 +174,19 @@ msgid "Review required"
 msgstr "Revisión requerida"
 
 msgid "You were asked to review it"
-msgstr "Se te pidió que la revisaras"
+msgstr "Te han pedido que lo revises"
 
 msgid "You were mentioned"
 msgstr "Te mencionaron"
 
 msgid "Your team was mentioned"
-msgstr "Tu equipo fue mencionado"
+msgstr "Mencionaron a tu equipo"
 
 msgid "A check run finished"
 msgstr "Terminó una ejecución de checks"
 
 msgid "It was assigned to you"
-msgstr "Te la asignaron"
+msgstr "Te lo asignaron"
 
 msgid "Someone commented"
 msgstr "Alguien comentó"
@@ -198,10 +198,10 @@ msgid "Its state changed"
 msgstr "Cambió su estado"
 
 msgid "You are watching it"
-msgstr "La estás siguiendo"
+msgstr "Lo sigues"
 
 msgid "You subscribed to it"
-msgstr "Te suscribiste a ella"
+msgstr "Te has suscrito"
 
 msgid "You were invited"
 msgstr "Te invitaron"
@@ -213,7 +213,7 @@ msgid "You were credited in a security advisory"
 msgstr "Te mencionaron en un aviso de seguridad"
 
 msgid "Discussion"
-msgstr "Discusión"
+msgstr "Debate"
 
 msgid "Issue"
 msgstr "Issue"
@@ -243,7 +243,7 @@ msgid "By {author}"
 msgstr "Por {author}"
 
 msgid "Opened by {author}"
-msgstr "Abierta por {author}"
+msgstr "Abierto por {author}"
 
 msgid "Repository {repo}"
 msgstr "Repositorio {repo}"
@@ -267,13 +267,13 @@ msgid "Git stopped half way and waits for you to finish it"
 msgstr "Git se detuvo a medias y espera a que lo termines"
 
 msgid "A pull request was merged"
-msgstr "Se fusionó una pull request"
+msgstr "Se ha fusionado un pull request"
 
 msgid "Checks on one of your pull requests"
-msgstr "Checks de una de tus pull requests"
+msgstr "Checks de uno de tus pull requests"
 
 msgid "Someone asked you to review a pull request"
-msgstr "Alguien te pidió que revisaras una pull request"
+msgstr "Alguien te ha pedido que revises un pull request"
 
 msgid "{count} file in conflict"
 msgid_plural "{count} files in conflict"
@@ -340,13 +340,13 @@ msgid "Pulls"
 msgstr "Pulls"
 
 msgid "Sign in to GitHub in Git Atlas to see pull requests"
-msgstr "Inicia sesión en GitHub en Git Atlas para ver las pull requests"
+msgstr "Inicia sesión en GitHub en Git Atlas para ver los pull requests"
 
 msgid "{count} of yours failing"
-msgstr "{count} de las tuyas fallan"
+msgstr "Tuyos con fallos: {count}"
 
 msgid "{count} waiting for your review"
-msgstr "{count} esperan tu revisión"
+msgstr "Esperan tu revisión: {count}"
 
 msgid "Sign in to GitHub in Git Atlas to see notifications"
 msgstr "Inicia sesión en GitHub en Git Atlas para ver las notificaciones"
@@ -360,7 +360,7 @@ msgid "no commits yet"
 msgstr "aún no hay commits"
 
 msgid "detached HEAD"
-msgstr "HEAD desacoplado"
+msgstr "HEAD separado"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -368,7 +368,7 @@ msgstr[0] "{count} cambio"
 msgstr[1] "{count} cambios"
 
 msgid "{count} staged"
-msgstr "{count} preparados"
+msgstr "Preparados: {count}"
 
 msgid "{count} ahead"
 msgstr "{count} por delante"
@@ -434,7 +434,7 @@ msgid "Abort {kind}"
 msgstr "Abortar {kind}"
 
 msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Cancelar el {kind}. Git Atlas pregunta antes."
+msgstr "Abortar el {kind}. Git Atlas pide confirmación antes."
 
 msgid "Settings"
 msgstr "Ajustes"
@@ -455,4 +455,4 @@ msgid "Waiting for my review"
 msgstr "Esperando mi revisión"
 
 msgid "No pull requests need you"
-msgstr "Ninguna pull request te necesita"
+msgstr "Ningún pull request pendiente de ti"

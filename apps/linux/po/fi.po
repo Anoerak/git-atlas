@@ -52,11 +52,11 @@ msgstr "Claude Coden kaikki työkalut on kytketty pois, eikä sillä ole palveli
 
 #: crates/atlas-core/src/assist_tools.rs
 msgid "Codex runs in its read-only sandbox, which cannot write, and keeps no session. It has no switch to turn its tools off."
-msgstr "Codex toimii vain luku -hiekkalaatikossaan, joka ei voi kirjoittaa, eikä se tallenna istuntoa. Sillä ei ole kytkintä työkalujen poistamiseen."
+msgstr "Codex toimii vain luku -hiekkalaatikossaan, joka ei voi kirjoittaa, eikä se tallenna istuntoa. Sen työkaluja ei voi kytkeä pois."
 
 #: crates/atlas-core/src/assist_tools.rs
 msgid "Gemini CLI has no switch to turn its tools off, and a run has no way to approve one. It may keep its own history of a run on this computer. Use Other with your own command if that matters."
-msgstr "Gemini CLI:ssä ei ole kytkintä työkalujen poistamiseen, eikä ajo voi hyväksyä mitään niistä. Se voi tallentaa oman historiansa ajosta tälle tietokoneelle. Käytä vaihtoehtoa Muu omalla komennollasi, jos sillä on väliä."
+msgstr "Gemini CLI:n työkaluja ei voi kytkeä pois, eikä yhdenkään käyttöä voi hyväksyä ajon aikana. Se saattaa säilyttää ajoista omaa historiaa tällä tietokoneella. Jos sillä on väliä, valitse Muu ja käytä omaa komentoa."
 
 #: crates/atlas-core/src/assist_tools.rs
 msgid "It runs in an empty folder, so no file of a repository is in reach."
@@ -140,19 +140,19 @@ msgstr "Haaroittumisesta lähtien"
 #: crates/atlas-core/src/compare_model.rs crates/atlas-gtk/src/diff/header.rs
 #: crates/atlas-gtk/src/hover/branch_card.rs
 msgid "Working tree"
-msgstr "Työpuu"
+msgstr "Työhakemisto"
 
 #: crates/atlas-core/src/compare_model.rs
 msgid "The files that differ between the two refs as they are now."
-msgstr "Tiedostot, jotka eroavat kahden refin välillä sellaisina kuin ne nyt ovat."
+msgstr "Tiedostot, jotka eroavat kahden viitteen välillä sellaisina kuin ne nyt ovat."
 
 #: crates/atlas-core/src/compare_model.rs
 msgid "What the branch changed since it split from the base (git diff base...branch)."
-msgstr "Mitä haara on muuttanut sen jälkeen, kun se erkani pohjasta (git diff pohja...haara)."
+msgstr "Mitä haara on muuttanut sen jälkeen, kun se erkani pohjasta (git diff base...branch)."
 
 #: crates/atlas-core/src/compare_model.rs
 msgid "The base against your working tree, with your uncommitted changes."
-msgstr "Pohja verrattuna työpuuhusi, mukana commitoimattomat muutoksesi."
+msgstr "Pohja verrattuna työhakemistoosi, mukana commitoimattomat muutoksesi."
 
 #: crates/atlas-core/src/compare_model.rs
 msgid "Cannot be merged"
@@ -166,13 +166,13 @@ msgstr "Tarkistettu komennolla git merge-tree, mitään ei muutettu."
 #, rust-format
 msgid "Would conflict in {count} file"
 msgid_plural "Would conflict in {count} files"
-msgstr[0] "Ristiriita {count} tiedostossa"
-msgstr[1] "Ristiriitoja {count} tiedostossa"
+msgstr[0] "Aiheuttaisi ristiriidan {count} tiedostossa"
+msgstr[1] "Aiheuttaisi ristiriitoja {count} tiedostossa"
 
 #: crates/atlas-core/src/compare_model.rs
 #, rust-format
 msgid "Merging {target} into {base} would stop on conflicts."
-msgstr "Kohteen {target} yhdistäminen kohteeseen {base} pysähtyisi ristiriitoihin."
+msgstr "Haaran {target} yhdistäminen haaraan {base} pysähtyisi ristiriitoihin."
 
 #: crates/atlas-core/src/compare_model.rs
 #, rust-format
@@ -188,7 +188,7 @@ msgstr "{commits}, {files}"
 msgid "{count} commit"
 msgid_plural "{count} commits"
 msgstr[0] "{count} commit"
-msgstr[1] "{count} committia"
+msgstr[1] "{count} commitia"
 
 #: crates/atlas-core/src/compare_model.rs
 #: crates/atlas-gtk/src/commit_box/notes.rs
@@ -207,7 +207,7 @@ msgstr "Yhdistyy ilman ristiriitoja"
 #: crates/atlas-core/src/compare_model.rs
 #, rust-format
 msgid "Merging {target} into {base} has no conflicts: {size}."
-msgstr "Kohteen {target} yhdistämisessä kohteeseen {base} ei ole ristiriitoja: {size}."
+msgstr "Haaran {target} yhdistäminen haaraan {base} ei aiheuta ristiriitoja: {size}."
 
 #: crates/atlas-core/src/diff_model.rs
 msgid "Conflicts"
@@ -266,7 +266,7 @@ msgstr "Haara, jota se seurasi, poistettiin etäpalvelimelta, yleensä pull requ
 
 #: crates/atlas-core/src/health_model.rs
 msgid "Has commits the main branch does not have"
-msgstr "Siinä on committeja, joita pääharassa ei ole"
+msgstr "Siinä on commiteja, joita pääharassa ei ole"
 
 #: crates/atlas-core/src/hover_card_text.rs
 msgid "Remote branch, as last fetched"
@@ -284,7 +284,7 @@ msgstr "Paikallinen haara · ei pushattu"
 #: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
 msgid "↑{ahead} ahead ↓{behind} behind {tail}"
-msgstr "↑{ahead} edellä ↓{behind} jäljessä: {tail}"
+msgstr "↑{ahead} edellä ↓{behind} jäljessä {tail}"
 
 #: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
@@ -333,24 +333,24 @@ msgstr "Puhdas"
 
 #: crates/atlas-core/src/hover_card_text.rs
 msgid "No commits"
-msgstr "Ei committeja"
+msgstr "Ei commiteja"
 
 #: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
 msgid "{count} commit after it left {base}"
 msgid_plural "{count} commits after it left {base}"
 msgstr[0] "{count} commit sen jälkeen, kun se erkani: {base}"
-msgstr[1] "{count} committia sen jälkeen, kun se erkani: {base}"
+msgstr[1] "{count} commitia sen jälkeen, kun se erkani: {base}"
 
 #: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
 msgid "Already merged into {base}"
-msgstr "Jo yhdistetty: {base}"
+msgstr "Yhdistetty jo haaraan {base}"
 
 #: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
 msgid "Merges cleanly into {base}"
-msgstr "Yhdistyy ilman ristiriitoja: {base}"
+msgstr "Yhdistyy haaraan {base} ilman ristiriitoja"
 
 #: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
@@ -401,7 +401,7 @@ msgstr "ja {more} muuta"
 
 #: crates/atlas-core/src/merge_rows.rs
 msgid "Can be fast-forwarded, nothing to resolve"
-msgstr "Voidaan pikakelata, ei mitään ratkaistavaa"
+msgstr "Onnistuu fast-forwardina, ei ratkaistavaa"
 
 #: crates/atlas-core/src/merge_rows.rs crates/atlas-gtk/src/live/pick_dialog.rs
 msgid "No conflicts"
@@ -412,7 +412,7 @@ msgstr "Ei ristiriitoja"
 msgid "{count} commit comes in"
 msgid_plural "{count} commits come in"
 msgstr[0] "{count} commit tulee mukaan"
-msgstr[1] "{count} committia tulee mukaan"
+msgstr[1] "{count} commitia tulee mukaan"
 
 #: crates/atlas-core/src/merge_text.rs
 msgid "Already up to date. Nothing to merge."
@@ -440,7 +440,7 @@ msgstr[1] "{count} tiedostoa aiheuttaisi ristiriidan"
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
 #: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Merge"
-msgstr "Yhdistäminen"
+msgstr "Yhdistä"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -453,15 +453,15 @@ msgstr[1] "Yhdistä ja ratkaise sitten {count} ristiriitaa"
 #, rust-format
 msgid "Your {count} uncommitted change does not overlap with this merge"
 msgid_plural "Your {count} uncommitted changes do not overlap with this merge"
-msgstr[0] "{count} commitoimaton muutos ei limity tämän yhdistämisen kanssa"
-msgstr[1] "{count} commitoimatonta muutosta ei limity tämän yhdistämisen kanssa"
+msgstr[0] "Commitoimaton muutoksesi ({count}) ei ole päällekkäinen tämän yhdistämisen kanssa"
+msgstr[1] "Commitoimattomat muutoksesi ({count}) eivät ole päällekkäisiä tämän yhdistämisen kanssa"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
 msgid "{count} of your {changes} is in files this merge also changes"
 msgid_plural "{count} of your {changes} are in files this merge also changes"
-msgstr[0] "{changes}: {count} on tiedostoissa, joita tämä yhdistäminen myös muuttaa"
-msgstr[1] "{changes}: {count} on tiedostoissa, joita tämä yhdistäminen myös muuttaa"
+msgstr[0] "{changes}: niistä {count} on tiedostoissa, joita tämä yhdistäminen myös muuttaa"
+msgstr[1] "{changes}: niistä {count} on tiedostoissa, joita tämä yhdistäminen myös muuttaa"
 
 #: crates/atlas-core/src/merge_text.rs
 #, rust-format
@@ -479,27 +479,27 @@ msgstr[1] "{count} stagetettua muutosta estää yhdistämiscommitin. Commitoi, s
 
 #: crates/atlas-core/src/merge_text.rs
 msgid "The branch can fast-forward, so no merge commit is created."
-msgstr "Haara voidaan pikakelata (fast-forward), joten yhdistämiscommitia ei luoda."
+msgstr "Haaralle voidaan tehdä fast-forward, joten yhdistämiscommitia ei luoda."
 
 #: crates/atlas-core/src/merge_text.rs
 msgid "Both branches have new commits, so a merge commit is created anyway."
-msgstr "Molemmissa haaroissa on uusia committeja, joten yhdistämiscommit luodaan silti."
+msgstr "Molemmissa haaroissa on uusia commiteja, joten yhdistämiscommit luodaan silti."
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
-msgstr "Haara palaa tilaan, jossa se oli ennen rebasen alkua, ja tähän mennessä ratkaisemasi hylätään."
+msgstr "Haara palaa tilaan, jossa se oli ennen rebasen alkua, ja tähän mennessä tekemäsi ratkaisut hylätään."
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The files go back to how they were before the merge, and what you resolved so far is thrown away."
-msgstr "Tiedostot palaavat tilaan, jossa ne olivat ennen yhdistämistä, ja tähän mennessä ratkaisemasi hylätään."
+msgstr "Tiedostot palaavat tilaan, jossa ne olivat ennen yhdistämistä, ja tähän mennessä tekemäsi ratkaisut hylätään."
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "Nothing from the cherry-pick is kept, and what you resolved so far is thrown away."
-msgstr "Cherry-pickistä ei jää mitään, ja tähän mennessä ratkaisemasi hylätään."
+msgstr "Cherry-pickistä ei säilytetä mitään, ja tähän mennessä tekemäsi ratkaisut hylätään."
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
-msgstr "Revertistä ei jää mitään, ja tähän mennessä ratkaisemasi hylätään."
+msgstr "Revertistä ei säilytetä mitään, ja tähän mennessä tekemäsi ratkaisut hylätään."
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Keep the commit as it is"
@@ -507,11 +507,11 @@ msgstr "Säilytä commit sellaisenaan"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Pick"
-msgstr "Valitse"
+msgstr "Poimi"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Reword"
-msgstr "Muotoile uudelleen"
+msgstr "Muokkaa viestiä"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Keep the changes, write a new message"
@@ -525,7 +525,7 @@ msgstr "Muokkaa"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Stop here so you can amend the commit"
-msgstr "Pysähdy tähän, jotta voit muokata committia"
+msgstr "Pysähdy tähän, jotta voit muokata commitia"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Squash"
@@ -533,7 +533,7 @@ msgstr "Squash"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Meld into the commit below and combine both messages"
-msgstr "Yhdistä alla olevaan committiin ja yhdistä molemmat viestit"
+msgstr "Sulauta alla olevaan commitiin ja yhdistä molemmat viestit"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Fixup"
@@ -541,7 +541,7 @@ msgstr "Fixup"
 
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Meld into the commit below and keep its message"
-msgstr "Yhdistä alla olevaan committiin ja säilytä sen viesti"
+msgstr "Sulauta alla olevaan commitiin ja säilytä sen viesti"
 
 #: crates/atlas-core/src/rebase_actions.rs crates/atlas-gtk/src/live/refs.rs
 msgid "Drop"
@@ -564,12 +564,12 @@ msgstr "Aiheuttaisi ristiriidan kohteessa {files}"
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
 msgid "Melted into {subject}"
-msgstr "Yhdistetty committiin {subject}"
+msgstr "Sulautettu commitiin {subject}"
 
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
 msgid "Squashed into {subject}"
-msgstr "Squashattu committiin {subject}"
+msgstr "Squashattu commitiin {subject}"
 
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
@@ -581,7 +581,7 @@ msgstr[1] "Tulos {count} commitista"
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
 msgid "Not replayed: the branch is rebuilt on {onto}, so this merge is not needed"
-msgstr "Ei toisteta: haara rakennetaan uudelleen kohteen {onto} päälle, joten tätä mergeä ei tarvita"
+msgstr "Ei toisteta: haara rakennetaan uudelleen kohteen {onto} päälle, joten tätä yhdistämistä ei tarvita"
 
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
@@ -592,17 +592,17 @@ msgstr "Ei toisteta: {onto} sisältää jo tämän muutoksen"
 #, rust-format
 msgid "{count} commit becomes {result}"
 msgid_plural "{count} commits become {result}"
-msgstr[0] "{count} commit, tuloksena {result}"
-msgstr[1] "{count} commitia, tuloksena {result}"
+msgstr[0] "{count} commitista tulee {result}"
+msgstr[1] "{count} commitista tulee {result}"
 
 #: crates/atlas-core/src/rebase_text.rs
 msgid "Would stop at the last commit"
-msgstr "Pysähtyisi viimeiseen committiin"
+msgstr "Pysähtyisi viimeiseen commitiin"
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
 msgid "Would stop at the last commit: {files}"
-msgstr "Pysähtyisi viimeiseen committiin: {files}"
+msgstr "Pysähtyisi viimeiseen commitiin: {files}"
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
@@ -617,24 +617,24 @@ msgstr "Pysähtyisi kohtaan {place}: {files}"
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
 msgid "{count} squashed"
-msgstr "{count} squashattu"
+msgstr "Squashattu: {count}"
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
 msgid "{count} reworded"
-msgstr "{count} uudelleenmuotoiltu"
+msgstr "Viestejä muokattu: {count}"
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
 msgid "{count} dropped"
-msgstr "{count} hylätty"
+msgstr "Hylätty: {count}"
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
 msgid "{count} stop to edit"
 msgid_plural "{count} stops to edit"
-msgstr[0] "{count} pysäytys muokkausta varten"
-msgstr[1] "{count} pysäytystä muokkausta varten"
+msgstr[0] "{count} pysähdys muokkausta varten"
+msgstr[1] "{count} pysähdystä muokkausta varten"
 
 #: crates/atlas-core/src/rebase_text.rs
 msgid "No change to the plan yet"
@@ -661,7 +661,7 @@ msgstr[1] "{count} on jo kohteessa {remote}"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Checking out"
-msgstr "Tarkistetaan haaraa"
+msgstr "Vaihdetaan haaraa"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Creating the branch"
@@ -698,7 +698,7 @@ msgstr "Yhdistetään"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-gtk/src/live/actions.rs
 msgid "Rebasing"
-msgstr "Rebasetaan"
+msgstr "Rebasoidaan"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Moving the branch"
@@ -727,7 +727,7 @@ msgstr "Hylätään stash"
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/sidebar/ref_menu.rs
 msgid "Checkout"
-msgstr "Siirry tähän"
+msgstr "Vaihda tähän"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Branch creation"
@@ -782,15 +782,15 @@ msgstr "Reset"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Stash apply"
-msgstr "Ota stash käyttöön"
+msgstr "Stashin käyttöönotto"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Stash pop"
-msgstr "Ota stash käyttöön ja poista"
+msgstr "Stashin pop"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Stash drop"
-msgstr "Hylkää stash"
+msgstr "Stashin hylkäys"
 
 #: crates/atlas-core/src/reflog.rs crates/atlas-github/src/notification.rs
 #: crates/atlas-gtk/src/commit_box/mod.rs
@@ -833,35 +833,35 @@ msgstr "Tiedosto"
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Message finds commits whose subject or body contains this text."
-msgstr "Viesti etsii commitit, joiden otsikko tai teksti sisältää tämän tekstin."
+msgstr "Viesti-haku löytää commitit, joiden otsikossa tai viestin rungossa on tämä teksti."
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Author finds commits by author name or email."
-msgstr "Tekijä etsii commitit tekijän nimen tai sähköpostin mukaan."
+msgstr "Tekijä-haku löytää commitit tekijän nimen tai sähköpostin perusteella."
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Hash finds commits by the start of their hash, four characters or more."
-msgstr "Hash etsii commitit hashin alun mukaan, vähintään neljä merkkiä."
+msgstr "Hash-haku löytää commitit hashin alun perusteella, vähintään neljällä merkillä."
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Content finds commits that added or removed this text (git log -S)."
-msgstr "Sisältö etsii commitit, jotka lisäsivät tai poistivat tämän tekstin (git log -S)."
+msgstr "Sisältö-haku löytää commitit, jotka lisäsivät tai poistivat tämän tekstin (git log -S)."
 
 #: crates/atlas-core/src/search_model.rs
 msgid "File finds commits that touched a file whose path contains this text."
-msgstr "Tiedosto etsii commitit, jotka koskivat tiedostoa, jonka polku sisältää tämän tekstin."
+msgstr "Tiedosto-haku löytää commitit, jotka koskivat tiedostoa, jonka polussa on tämä teksti."
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Any time"
-msgstr "Mikä tahansa aika"
+msgstr "Milloin tahansa"
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Past week"
-msgstr "Viime viikko"
+msgstr "Viimeinen viikko"
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Past month"
-msgstr "Viime kuukausi"
+msgstr "Viimeinen kuukausi"
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Past 3 months"
@@ -869,14 +869,14 @@ msgstr "Viimeiset 3 kuukautta"
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Past year"
-msgstr "Viime vuosi"
+msgstr "Viimeinen vuosi"
 
 #: crates/atlas-core/src/search_model.rs
 #, rust-format
 msgid "{total} commit"
 msgid_plural "{total} commits"
 msgstr[0] "{total} commit"
-msgstr[1] "{total} committia"
+msgstr[1] "{total} commitia"
 
 #: crates/atlas-core/src/search_model.rs
 msgid "Searching the whole history..."
@@ -886,8 +886,8 @@ msgstr "Haetaan koko historiasta..."
 #, rust-format
 msgid "No commits match in the whole history of {total} commit."
 msgid_plural "No commits match in the whole history of {total} commits."
-msgstr[0] "Mikään commit ei täsmää koko {total} commitin historiassa."
-msgstr[1] "Mikään commit ei täsmää koko {total} commitin historiassa."
+msgstr[0] "Yksikään commit ei vastaa hakua koko historiassa ({total} commit)."
+msgstr[1] "Yksikään commit ei vastaa hakua koko historiassa ({total} commitia)."
 
 #: crates/atlas-core/src/search_model.rs
 #, rust-format
@@ -897,17 +897,17 @@ msgstr "Uusimmat {count} osumaa"
 #: crates/atlas-core/src/search_model.rs
 #, rust-format
 msgid "{shown} in the whole history of all branches, not only the {loaded} loaded in the graph."
-msgstr "{shown} kaikkien haarojen koko historiassa, ei vain graafiin ladatuissa {loaded}."
+msgstr "{shown} kaikkien haarojen koko historiassa, ei vain graafiin ladatuissa ({loaded})."
 
 #: crates/atlas-core/src/search_model.rs
 #, rust-format
 msgid "{commits} or more in {scanned}. Press a result, or Return, to show its commit in the graph."
-msgstr "{commits} tai enemmän kohteesta {scanned}. Paina tulosta tai Enteriä näyttääksesi sen commitin graafissa."
+msgstr "{commits} tai enemmän (haettu: {scanned}). Napsauta tulosta tai paina Enter, niin sen commit näkyy graafissa."
 
 #: crates/atlas-core/src/search_model.rs
 #, rust-format
 msgid "{commits} in {scanned}. Press a result, or Return, to show its commit in the graph."
-msgstr "{commits} kohteesta {scanned}. Paina tulosta tai Enteriä näyttääksesi sen commitin graafissa."
+msgstr "{commits} (haettu: {scanned}). Napsauta tulosta tai paina Enter, niin sen commit näkyy graafissa."
 
 #: crates/atlas-github/src/activity_build.rs
 msgid "Rebase failed"
@@ -957,7 +957,7 @@ msgstr "{branch} kohteen {onto} päälle"
 
 #: crates/atlas-github/src/activity_build.rs
 msgid "detached HEAD"
-msgstr "irrotettu HEAD"
+msgstr "irrallinen HEAD"
 
 #: crates/atlas-github/src/activity_build.rs
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
@@ -972,7 +972,7 @@ msgstr "Tarkistukset käynnissä"
 #: crates/atlas-github/src/activity_build.rs
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
 msgid "Checks passed"
-msgstr "Tarkistukset läpäisty"
+msgstr "Tarkistukset onnistuivat"
 
 #: crates/atlas-github/src/activity_build.rs
 #, rust-format
@@ -983,12 +983,12 @@ msgstr "#{number} kohteeseen {base}"
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
 msgid "Review requested"
-msgstr "Review pyydetty"
+msgstr "Katselmointia pyydetty"
 
 #: crates/atlas-github/src/activity_build.rs
 #, rust-format
 msgid "{author} asked for #{number}"
-msgstr "{author} pyysi kohdetta #{number}"
+msgstr "{author} pyysi sinua katselmoimaan #{number}"
 
 #: crates/atlas-github/src/activity_build.rs
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
@@ -1066,7 +1066,7 @@ msgstr "Näytä graafissa"
 #: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "{author} requested your review"
-msgstr "{author} pyysi reviewtasi"
+msgstr "{author} pyysi sinulta katselmointia"
 
 #: crates/atlas-github/src/notice_plan.rs
 #: crates/atlas-github/src/pull_request_state.rs
@@ -1095,7 +1095,7 @@ msgstr "Avaa tarkistukset"
 #: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "Checks passed on #{number}"
-msgstr "Tarkistukset läpäistiin: #{number}"
+msgstr "Tarkistukset onnistuivat: #{number}"
 
 #: crates/atlas-github/src/notice_plan.rs
 #, rust-format
@@ -1106,8 +1106,8 @@ msgstr "#{number} yhdistettiin kohteeseen {base}"
 #, rust-format
 msgid "Pushed {count} commit"
 msgid_plural "Pushed {count} commits"
-msgstr[0] "Pushattu {count} commit"
-msgstr[1] "Pushattu {count} committia"
+msgstr[0] "{count} commit pushattu"
+msgstr[1] "{count} commitia pushattu"
 
 #: crates/atlas-github/src/notice_plan.rs
 msgid "Push finished"
@@ -1147,7 +1147,7 @@ msgstr "mainitsi sinut"
 
 #: crates/atlas-github/src/notification.rs
 msgid "review requested"
-msgstr "review pyydetty"
+msgstr "katselmointia pyydetty"
 
 #: crates/atlas-github/src/notification.rs
 msgid "security alert"
@@ -1163,7 +1163,7 @@ msgstr "seuraat sitä"
 
 #: crates/atlas-github/src/notification.rs
 msgid "your team was mentioned"
-msgstr "tiimiäsi mainittiin"
+msgstr "tiimisi mainittiin"
 
 #: crates/atlas-github/src/notification.rs
 #: crates/atlas-gtk/src/live/notes_dialog.rs
@@ -1196,7 +1196,7 @@ msgstr "Tällä viikolla"
 
 #: crates/atlas-github/src/notification_view.rs
 msgid "Older"
-msgstr "Vanhemmat"
+msgstr "Aiemmat"
 
 #: crates/atlas-github/src/pull_request_state.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
@@ -1205,7 +1205,7 @@ msgstr "Luonnos"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Waiting for review"
-msgstr "Odottaa reviewta"
+msgstr "Odottaa katselmointia"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Changes requested"
@@ -1221,7 +1221,7 @@ msgstr "Odottaa"
 
 #: crates/atlas-github/src/scopes.rs
 msgid "Needs you"
-msgstr "Tarvitsee huomiotasi"
+msgstr "Odottaa sinua"
 
 #: crates/atlas-github/src/scopes.rs
 msgid "Mine"
@@ -1309,7 +1309,7 @@ msgstr "Kirjaudu ensin palveluun {service}."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "The report stopped unexpectedly."
-msgstr "Raportin lähetys pysähtyi odottamattomasti."
+msgstr "Raportin lähetys keskeytyi odottamatta."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 #: crates/atlas-gtk/src/conversation/edit_dialog.rs
@@ -1318,7 +1318,7 @@ msgstr "Otsikko on tyhjä."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "Write what happens first: the report holds only the system so far."
-msgstr "Kirjoita ensin, mitä tapahtuu: raportissa on toistaiseksi vain järjestelmä."
+msgstr "Kirjoita ensin, mitä tapahtuu: raportissa on toistaiseksi vain järjestelmätiedot."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 #, rust-format
@@ -1353,11 +1353,11 @@ msgstr "Otsikko"
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "The report, as it will be sent. Read it and take out anything private."
-msgstr "Raportti sellaisena kuin se lähetetään. Lue se ja poista kaikki yksityinen."
+msgstr "Raportti sellaisena kuin se lähetetään. Lue se ja poista siitä kaikki yksityiset tiedot."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "Create Issue makes it with your account on github.com, in the Git Atlas repository."
-msgstr "Luo issue luo sen github.com-tilillä Git Atlasin repositoriolle."
+msgstr "”Luo issue” luo issuen github.com-tililläsi Git Atlasin repositorioon."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "To create the issue here, sign in with a github.com account. Otherwise open it on GitHub."
@@ -1374,7 +1374,7 @@ msgstr "Raportti on liian pitkä osoitteeseen, joten se on kopioitu: liitä se s
 #: crates/atlas-gtk/src/changes/file_menu.rs
 #: crates/atlas-gtk/src/changes/row.rs
 msgid "Stage"
-msgstr "Stagetä"
+msgstr "Stageta"
 
 #: crates/atlas-gtk/src/changes/file_menu.rs
 #: crates/atlas-gtk/src/changes/row.rs
@@ -1392,7 +1392,7 @@ msgstr "Hylkää muutokset…"
 
 #: crates/atlas-gtk/src/changes/file_menu.rs
 msgid "Stage Folder"
-msgstr "Stagetä kansio"
+msgstr "Stageta kansio"
 
 #: crates/atlas-gtk/src/changes/file_menu.rs
 msgid "Unstage Folder"
@@ -1420,7 +1420,7 @@ msgstr "Ei muutoksia"
 
 #: crates/atlas-gtk/src/changes/mod.rs
 msgid "The working tree matches the last commit."
-msgstr "Työpuu vastaa viimeisintä committia."
+msgstr "Työhakemisto vastaa viimeisintä commitia."
 
 #: crates/atlas-gtk/src/changes/mod.rs crates/atlas-gtk/src/compare/header.rs
 #: crates/atlas-gtk/src/details/mod.rs
@@ -1442,7 +1442,7 @@ msgstr "Kutista kaikki"
 
 #: crates/atlas-gtk/src/changes/mod.rs
 msgid "Closes every folder, or opens them all when none is open"
-msgstr "Sulkee jokaisen kansion tai avaa ne kaikki, kun yksikään ei ole auki"
+msgstr "Kutistaa kaikki kansiot tai laajentaa ne, jos yksikään ei ole auki"
 
 #: crates/atlas-gtk/src/changes/mod.rs
 msgid "Expand all"
@@ -1455,7 +1455,7 @@ msgstr "Hylkää kaikki"
 #: crates/atlas-gtk/src/changes/row.rs
 #, rust-format
 msgid "{path} from {old}"
-msgstr "{path} lähteestä {old}"
+msgstr "{path} (aiemmin {old})"
 
 #: crates/atlas-gtk/src/changes/row.rs
 msgid "Discard changes"
@@ -1471,11 +1471,11 @@ msgstr "Poista tämä kansio stagesta"
 
 #: crates/atlas-gtk/src/changes/row.rs
 msgid "Stage this folder"
-msgstr "Stagetä tämä kansio"
+msgstr "Stageta tämä kansio"
 
 #: crates/atlas-gtk/src/changes/staging.rs
 msgid "Stage all"
-msgstr "Stagetä kaikki"
+msgstr "Stageta kaikki"
 
 #: crates/atlas-gtk/src/changes/staging.rs
 msgid "Unstage all"
@@ -1487,7 +1487,7 @@ msgstr "Viesti (Ctrl+Enter commitoi)"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 msgid "Amend previous commit"
-msgstr "Muokkaa edellistä committia"
+msgstr "Muokkaa edellistä commitia"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 #: crates/atlas-gtk/src/live/open_pull_form.rs
@@ -1501,25 +1501,25 @@ msgstr "Kirjoitetaan viestiä"
 #: crates/atlas-gtk/src/commit_box/mod.rs
 #, rust-format
 msgid "Committing to {branch}"
-msgstr "Commit haaraan {branch}"
+msgstr "Commitin kohde: {branch}"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 msgid "a detached HEAD"
-msgstr "irrotettu HEAD"
+msgstr "irrallinen HEAD"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 #, rust-format
 msgid "Amend previous commit ({hash})"
-msgstr "Muokkaa edellistä committia ({hash})"
+msgstr "Muokkaa edellistä commitia ({hash})"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 msgid "Amend commit"
-msgstr "Muokkaa committia"
+msgstr "Muokkaa commitia"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 #, rust-format
 msgid "Commit {staged} staged"
-msgstr "Commitoi {staged} stagetettua"
+msgstr "Commitoi stagetetut ({staged})"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 msgid "Commit (Ctrl+Enter)"
@@ -1527,7 +1527,7 @@ msgstr "Commitoi (Ctrl+Enter)"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 msgid "Stage some changes first"
-msgstr "Stagetä ensin joitain muutoksia"
+msgstr "Stageta ensin muutoksia"
 
 #: crates/atlas-gtk/src/commit_box/mod.rs
 msgid "Enter a commit message"
@@ -1544,7 +1544,7 @@ msgstr "Kirjoita commit-viesti avustajalla"
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #, rust-format
 msgid "A {kind} is in progress"
-msgstr "Käynnissä: {kind}"
+msgstr "Kesken: {kind}"
 
 #: crates/atlas-gtk/src/commit_box/notes.rs
 msgid "No file is in conflict."
@@ -1553,7 +1553,7 @@ msgstr "Yksikään tiedosto ei ole ristiriidassa."
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #, rust-format
 msgid "{files} in conflict. Resolve them in your editor, then stage them."
-msgstr "{files} ristiriidassa. Ratkaise ne editorissasi ja stagetä ne sitten."
+msgstr "{files} ristiriidassa. Ratkaise ne editorissasi ja stageta ne sitten."
 
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #, rust-format
@@ -1595,19 +1595,19 @@ msgstr "ja {count} muuta"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "Choose a ref"
-msgstr "Valitse ref"
+msgstr "Valitse viite"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "The base: what the other ref is compared with"
-msgstr "Pohja: se, johon toista refiä verrataan"
+msgstr "Pohja: se, johon toista viitettä verrataan"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "The ref that is compared with the base"
-msgstr "Ref, jota verrataan pohjaan"
+msgstr "Viite, jota verrataan pohjaan"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "Swap the two refs"
-msgstr "Vaihda kaksi refiä keskenään"
+msgstr "Vaihda viitteet keskenään"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "Base"
@@ -1619,15 +1619,15 @@ msgstr "Vertaa"
 
 #: crates/atlas-gtk/src/compare/mod.rs
 msgid "Choose two refs"
-msgstr "Valitse kaksi refiä"
+msgstr "Valitse kaksi viitettä"
 
 #: crates/atlas-gtk/src/compare/mod.rs
 msgid "Pick a base and a branch, tag or commit to compare with it. Right-click a branch or a commit and choose Compare to start from there."
-msgstr "Valitse pohja sekä haara, tagi tai commit, jota verrataan siihen. Napsauta haaraa tai committia hiiren oikealla ja valitse Vertaa aloittaaksesi siitä."
+msgstr "Valitse pohja sekä siihen verrattava haara, tagi tai commit. Voit aloittaa myös napsauttamalla haaraa tai commitia kakkospainikkeella ja valitsemalla Vertaa."
 
 #: crates/atlas-gtk/src/compare/mod.rs
 msgid "These refs cannot be compared"
-msgstr "Näitä refejä ei voi verrata"
+msgstr "Näitä viitteitä ei voi verrata"
 
 #: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
 #: crates/atlas-gtk/src/pulls/table.rs
@@ -1650,7 +1650,7 @@ msgstr "Ei mitään"
 #: crates/atlas-gtk/src/compare/rows.rs
 #, rust-format
 msgid "{count} more not listed"
-msgstr "{count} lisää ei näytetä"
+msgstr "Lisäksi näyttämättä: {count}"
 
 #: crates/atlas-gtk/src/compare/rows.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
@@ -1659,11 +1659,11 @@ msgstr "Muuttuneet tiedostot"
 
 #: crates/atlas-gtk/src/compare/rows.rs
 msgid "No files differ."
-msgstr "Mikään tiedosto ei eroa."
+msgstr "Tiedostoissa ei ole eroja."
 
 #: crates/atlas-gtk/src/conversation/actions_model.rs
 msgid "Reading what can be done to the pull request failed unexpectedly."
-msgstr "Pull requestille tehtävien toimien lukeminen epäonnistui odottamatta."
+msgstr "Pull requestin toimintojen lukeminen epäonnistui odottamatta."
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 #: crates/atlas-gtk/src/conversation/labels_dialog.rs
@@ -1679,7 +1679,7 @@ msgstr "Vastuuhenkilöt"
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 msgid "Filter the people"
-msgstr "Suodata ihmiset"
+msgstr "Suodata henkilöitä"
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 #, rust-format
@@ -1688,7 +1688,7 @@ msgstr "{service} ei listannut ketään, jolle tämän pull requestin voi osoitt
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 msgid "Someone not in the list (user names, separated by commas or spaces)"
-msgstr "Joku, joka ei ole listassa (käyttäjänimet pilkulla tai välilyönnillä eroteltuina)"
+msgstr "Joku muu (käyttäjänimet pilkuilla tai välilyönneillä erotettuina)"
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 msgid "Changing the assignees"
@@ -1697,7 +1697,7 @@ msgstr "Muutetaan vastuuhenkilöitä"
 #: crates/atlas-gtk/src/conversation/body_view.rs
 #, rust-format
 msgid "The rest of this text is on {service}."
-msgstr "Loppu tästä tekstistä on palvelussa {service}."
+msgstr "Tekstin loppuosa on palvelussa {service}."
 
 #: crates/atlas-gtk/src/conversation/body_view.rs
 #, rust-format
@@ -1722,7 +1722,7 @@ msgstr "Lisää reaktio"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Change the comment"
-msgstr "Muuta kommenttia"
+msgstr "Muokkaa kommenttia"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
@@ -1762,7 +1762,7 @@ msgstr "Poista kommentti"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Delete this comment? It cannot be undone."
-msgstr "Poistetaanko tämä kommentti? Sitä ei voi perua."
+msgstr "Poistetaanko tämä kommentti? Sitä ei voi kumota."
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Deleting the comment"
@@ -1790,11 +1790,11 @@ msgstr "Avaa pull request uudelleen"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Review…"
-msgstr "Review…"
+msgstr "Katselmoi…"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Approve, ask for changes or comment as a review"
-msgstr "Hyväksy, pyydä muutoksia tai kommentoi reviewna"
+msgstr "Hyväksy, pyydä muutoksia tai kommentoi katselmointina"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Posting the comment"
@@ -1841,16 +1841,16 @@ msgstr "Labelit"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Assign or unassign people"
-msgstr "Osoita tai poista ihmisiä"
+msgstr "Lisää tai poista vastuuhenkilöitä"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 #: crates/atlas-gtk/src/conversation/milestone_dialog.rs
 msgid "Milestone"
-msgstr "Etappi"
+msgstr "Virstanpylväs"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Set or clear the milestone"
-msgstr "Aseta tai tyhjennä etappi"
+msgstr "Aseta tai poista virstanpylväs"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Add it to a project, or take it out of one"
@@ -1864,12 +1864,12 @@ msgstr "Projektit"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Ask someone to review, or take a request back"
-msgstr "Pyydä joltakulta review tai peruuta pyyntö"
+msgstr "Pyydä katselmointia tai peruuta pyyntö"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Reviewers"
-msgstr "Reviewaajat"
+msgstr "Katselmoijat"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Convert to draft"
@@ -1877,11 +1877,11 @@ msgstr "Muuta luonnokseksi"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Ready for review"
-msgstr "Valmis reviewhin"
+msgstr "Valmis katselmointiin"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Mark it as not ready"
-msgstr "Merkitse ei valmiiksi"
+msgstr "Merkitse keskeneräiseksi"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Take the draft mark off"
@@ -1914,7 +1914,7 @@ msgstr "Yhdistä pull request…"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Merge without waiting…"
-msgstr "Yhdistä odottamatta…"
+msgstr "Yhdistä heti…"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "The branch has conflicts: resolve them first."
@@ -1923,7 +1923,7 @@ msgstr "Haarassa on ristiriitoja: ratkaise ne ensin."
 #: crates/atlas-gtk/src/conversation/controls.rs
 #, rust-format
 msgid "{service} says the required checks or reviews are not met."
-msgstr "{service} kertoo, ettei vaadittuja tarkistuksia tai revieweja ole täytetty."
+msgstr "Palvelun {service} mukaan vaaditut tarkistukset tai katselmoinnit eivät täyty."
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Auto-merge…"
@@ -1931,7 +1931,7 @@ msgstr "Automaattinen yhdistäminen…"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Merge by itself once the checks and reviews allow it"
-msgstr "Yhdistä itsestään, kun tarkistukset ja reviewt sallivat"
+msgstr "Yhdistä automaattisesti, kun tarkistukset ja katselmoinnit sen sallivat"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Answer in this thread"
@@ -2005,11 +2005,11 @@ msgstr "Vanhentunut"
 #: crates/atlas-gtk/src/conversation/labels_dialog.rs
 #, rust-format
 msgid "This repository has no labels, or {service} did not list them."
-msgstr "Tässä repositoryssä ei ole labeleita, tai {service} ei listannut niitä."
+msgstr "Tässä repositoriossa ei ole labeleita, tai {service} ei listannut niitä."
 
 #: crates/atlas-gtk/src/conversation/labels_dialog.rs
 msgid "Filter the labels"
-msgstr "Suodata labelit"
+msgstr "Suodata labeleita"
 
 #: crates/atlas-gtk/src/conversation/labels_dialog.rs
 msgid "Changing the labels"
@@ -2021,7 +2021,7 @@ msgstr "Ota automaattinen yhdistäminen käyttöön"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Merge without waiting"
-msgstr "Yhdistä odottamatta"
+msgstr "Yhdistä heti"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Merge pull request"
@@ -2038,7 +2038,7 @@ msgstr "Haaran vaatimuksia ei ole täytetty. Ylläpitäjänä voit silti yhdist�
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 #, rust-format
 msgid "{service}'s default title for this repository"
-msgstr "Palvelun {service} oletusotsikko tälle repositorylle"
+msgstr "Palvelun {service} oletusotsikko tälle repositoriolle"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Commit title (optional)"
@@ -2055,15 +2055,15 @@ msgstr "Otetaan automaattista yhdistämistä käyttöön"
 #: crates/atlas-gtk/src/conversation/milestone_dialog.rs
 #: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "No milestone"
-msgstr "Ei etappia"
+msgstr "Ei virstanpylvästä"
 
 #: crates/atlas-gtk/src/conversation/milestone_dialog.rs
 msgid "This repository has no open milestones."
-msgstr "Tässä repositoryssä ei ole avoimia etappeja."
+msgstr "Tässä repositoriossa ei ole avoimia virstanpylväitä."
 
 #: crates/atlas-gtk/src/conversation/milestone_dialog.rs
 msgid "Changing the milestone"
-msgstr "Muutetaan etappia"
+msgstr "Muutetaan virstanpylvästä"
 
 #: crates/atlas-gtk/src/conversation/mod.rs
 msgid "Select a pull request to read its conversation."
@@ -2107,12 +2107,12 @@ msgstr "Projekteja ei voitu lukea."
 
 #: crates/atlas-gtk/src/conversation/projects_dialog.rs
 msgid "Projects need the project scope on the token. Turn on Ask for access to Projects in Settings, under Accounts, then sign in again, or make a new token with that scope."
-msgstr "Projektit vaativat tokenilta project-oikeuden. Ota Asetuksissa Tilit-kohdassa käyttöön Pyydä pääsy Projekteihin ja kirjaudu sitten uudelleen, tai luo uusi token tällä oikeudella."
+msgstr "Projektit vaativat, että tokenilla on project-oikeus. Ota käyttöön ”Pyydä pääsy projekteihin” Asetusten kohdassa Tilit ja kirjaudu sitten uudelleen, tai luo uusi token, jolla on tämä oikeus."
 
 #: crates/atlas-gtk/src/conversation/projects_dialog.rs
 #, rust-format
 msgid "{service} said: {text}"
-msgstr "{service} sanoi: {text}"
+msgstr "{service} vastasi: {text}"
 
 #: crates/atlas-gtk/src/conversation/projects_dialog.rs
 msgid "Reading the projects…"
@@ -2120,7 +2120,7 @@ msgstr "Luetaan projekteja…"
 
 #: crates/atlas-gtk/src/conversation/projects_dialog.rs
 msgid "It is in no project, and the repository and its owner have no open project you can add it to."
-msgstr "Se ei ole missään projektissa, eikä repositoryllä ja sen omistajalla ole avointa projektia, johon voisit sen lisätä."
+msgstr "Se ei ole missään projektissa, eikä repositoriolla tai sen omistajalla ole avointa projektia, johon voisit sen lisätä."
 
 #: crates/atlas-gtk/src/conversation/projects_dialog.rs
 msgid "Changing the projects"
@@ -2128,15 +2128,15 @@ msgstr "Muutetaan projekteja"
 
 #: crates/atlas-gtk/src/conversation/review_dialog.rs
 msgid "Review changes"
-msgstr "Käy muutokset läpi"
+msgstr "Katselmoi muutokset"
 
 #: crates/atlas-gtk/src/conversation/review_dialog.rs
 msgid "Submit review"
-msgstr "Lähetä review"
+msgstr "Lähetä katselmointi"
 
 #: crates/atlas-gtk/src/conversation/review_dialog.rs
 msgid "Your review"
-msgstr "Reviewsi"
+msgstr "Katselmointisi"
 
 #: crates/atlas-gtk/src/conversation/review_dialog.rs
 msgid "Say what you think: a comment or a request for changes needs text."
@@ -2144,15 +2144,15 @@ msgstr "Kerro, mitä mieltä olet: kommentti tai muutospyyntö tarvitsee tekstin
 
 #: crates/atlas-gtk/src/conversation/review_dialog.rs
 msgid "Sending the review"
-msgstr "Lähetetään reviewta"
+msgstr "Lähetetään katselmointia"
 
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Request review"
-msgstr "Pyydä review"
+msgstr "Pyydä katselmointia"
 
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Ask for a review from (user names, separated by commas or spaces)"
-msgstr "Pyydä review keneltä (käyttäjänimet pilkulla tai välilyönnillä eroteltuina)"
+msgstr "Pyydä katselmointia (käyttäjänimet pilkuilla tai välilyönneillä erotettuina)"
 
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Still waited for"
@@ -2172,7 +2172,7 @@ msgstr "Kirjoita vähintään yksi käyttäjätunnus."
 
 #: crates/atlas-gtk/src/conversation/reviewers_dialog.rs
 msgid "Asking for a review"
-msgstr "Pyydetään reviewta"
+msgstr "Pyydetään katselmointia"
 
 #: crates/atlas-gtk/src/conversation/writes.rs
 #: crates/atlas-gtk/src/live/commits.rs crates/atlas-gtk/src/live/compare.rs
@@ -2224,16 +2224,16 @@ msgstr "Commit {hash}"
 #: crates/atlas-gtk/src/diff/header.rs
 #, rust-format
 msgid "Comparison, up to {hash}"
-msgstr "Vertailu, kohteeseen {hash} asti"
+msgstr "Vertailu commitiin {hash} asti"
 
 #: crates/atlas-gtk/src/diff/header.rs
 msgid "Comparison with the working tree"
-msgstr "Vertailu työpuuhun"
+msgstr "Vertailu työhakemistoon"
 
 #: crates/atlas-gtk/src/diff/header.rs
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgid "Inline"
-msgstr "Rivinsisäinen"
+msgstr "Yhtenäinen"
 
 #: crates/atlas-gtk/src/diff/header.rs
 #: crates/atlas-gtk/src/settings/panes/diff.rs
@@ -2255,7 +2255,7 @@ msgstr "Takaisin keskusteluun"
 #: crates/atlas-gtk/src/diff/header.rs
 #, rust-format
 msgid "from {old}"
-msgstr "lähteestä {old}"
+msgstr "aiemmin {old}"
 
 #: crates/atlas-gtk/src/diff/mod.rs crates/atlas-gtk/src/window/view.rs
 msgid "Reading"
@@ -2277,7 +2277,7 @@ msgstr "Tiedostossa on enemmän rivejä kuin paneeli näyttää."
 #: crates/atlas-gtk/src/github/dialog/account_page.rs
 #: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
 msgid "Host"
-msgstr "Isäntä"
+msgstr "Palvelin"
 
 #: crates/atlas-gtk/src/github/dialog/account_page.rs
 msgid "Signed in as"
@@ -2285,21 +2285,21 @@ msgstr "Kirjautunut käyttäjänä"
 
 #: crates/atlas-gtk/src/github/dialog/account_page.rs
 msgid "Token ends"
-msgstr "Tokenin loppu"
+msgstr "Tokenin loppuosa"
 
 #: crates/atlas-gtk/src/github/dialog/account_page.rs
 msgid "The token has no repo scope, so private repositories are missing."
-msgstr "Tokenilla ei ole repo-oikeutta, joten yksityiset repositoryt puuttuvat."
+msgstr "Tokenilla ei ole repo-oikeutta, joten yksityiset repositoriot puuttuvat."
 
 #: crates/atlas-gtk/src/github/dialog/account_page.rs
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "Authorize token for SSO…"
-msgstr "Valtuuta token SSO:ta varten…"
+msgstr "Valtuuta token SSO:lle…"
 
 #: crates/atlas-gtk/src/github/dialog/account_page.rs
 #, rust-format
 msgid "The token needs SAML single sign-on authorisation on {service}."
-msgstr "Token tarvitsee SAML-kertakirjautumisen valtuutuksen palvelussa {service}."
+msgstr "Token on valtuutettava SAML-kertakirjautumiseen palvelussa {service}."
 
 #: crates/atlas-gtk/src/github/dialog/account_page.rs
 msgid "Sign out"
@@ -2316,7 +2316,7 @@ msgstr "Tili"
 
 #: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
 msgid "Git Atlas reads your pull requests and notifications with a personal access token. It is kept in the Secret Service of your session and sent only to the host below."
-msgstr "Git Atlas lukee pull requestisi ja ilmoituksesi henkilökohtaisella käyttötokenilla. Se säilytetään istuntosi Secret Servicessä ja lähetetään vain alla olevalle isännälle."
+msgstr "Git Atlas lukee pull requestisi ja ilmoituksesi henkilökohtaisella käyttöoikeustokenilla. Se säilytetään istuntosi Secret Servicessä ja lähetetään vain alla olevalle palvelimelle."
 
 #: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
 msgid "Token"
@@ -2324,7 +2324,7 @@ msgstr "Token"
 
 #: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
 msgid "A classic token with the repo scope. Paste it here; it is never shown again."
-msgstr "Klassinen token repo-oikeudella. Liitä se tähän; sitä ei näytetä enää uudelleen."
+msgstr "Perinteinen token repo-oikeudella. Liitä se tähän; sitä ei näytetä enää uudelleen."
 
 #: crates/atlas-gtk/src/github/dialog/sign_in_page.rs
 #, rust-format
@@ -2375,7 +2375,7 @@ msgstr "Avaa palvelussa {service}"
 
 #: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service could not be read"
-msgstr "Secret Servicea ei voitu lukea"
+msgstr "Secret Serviceä ei voitu lukea"
 
 #: crates/atlas-gtk/src/github/secret.rs
 msgid "The saved token is not readable text"
@@ -2392,7 +2392,7 @@ msgstr "Secret Service ei voinut poistaa tokenia"
 #: crates/atlas-gtk/src/github/session.rs
 #, rust-format
 msgid "The Secret Service could not be read: {error}"
-msgstr "Secret Servicea ei voitu lukea: {error}"
+msgstr "Secret Serviceä ei voitu lukea: {error}"
 
 #: crates/atlas-gtk/src/github/session.rs
 msgid "Looking for the saved sign-in failed unexpectedly."
@@ -2440,7 +2440,7 @@ msgstr "Kiinnitä commit…"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Select for Compare"
-msgstr "Valitse vertailua varten"
+msgstr "Valitse vertailuun"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 #, rust-format
@@ -2449,7 +2449,7 @@ msgstr "Vertaa kohteeseen {commit}"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Checkout Commit (Detached)"
-msgstr "Siirry commitiin (irrallinen)"
+msgstr "Vaihda commitiin (irrallinen HEAD)"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Create Branch Here…"
@@ -2496,7 +2496,7 @@ msgstr "Revert…"
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 #, rust-format
 msgid "Reset {into} to Here"
-msgstr "Nollaa {into} tähän"
+msgstr "Resetoi {into} tähän"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Soft: Keep All Changes"
@@ -2504,7 +2504,7 @@ msgstr "Soft: säilytä kaikki muutokset"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Mixed: Keep Changes, Unstaged"
-msgstr "Mixed: säilytä muutokset, ei stagettuina"
+msgstr "Mixed: säilytä muutokset stagettamatta"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Hard: Discard All Changes"
@@ -2517,7 +2517,7 @@ msgstr "Minne tämä katosi?…"
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 #: crates/atlas-gtk/src/sidebar/pin_menu.rs
 msgid "Copy Commit Hash"
-msgstr "Kopioi commitin tiiviste"
+msgstr "Kopioi commitin hash"
 
 #: crates/atlas-gtk/src/graph/commit_menu.rs
 msgid "Copy Subject"
@@ -2529,7 +2529,7 @@ msgstr "Avaa etäpalvelimella"
 
 #: crates/atlas-gtk/src/graph/row_view.rs
 msgid "Show more commits"
-msgstr "Näytä lisää committeja"
+msgstr "Näytä lisää commiteja"
 
 #: crates/atlas-gtk/src/graph/row_view.rs crates/atlas-gtk/src/sidebar/mod.rs
 msgid "Pinned"
@@ -2544,11 +2544,11 @@ msgstr "Commitoimattomat muutokset"
 msgid "Show this {count} commit"
 msgid_plural "Show these {count} commits"
 msgstr[0] "Näytä tämä {count} commit"
-msgstr[1] "Näytä nämä {count} committia"
+msgstr[1] "Näytä nämä {count} commitia"
 
 #: crates/atlas-gtk/src/graph/table.rs
 msgid "Graph and subject"
-msgstr "Kaavio ja otsikko"
+msgstr "Graafi ja otsikko"
 
 #: crates/atlas-gtk/src/graph/table.rs
 msgctxt "column"
@@ -2561,7 +2561,7 @@ msgstr "Päiväys"
 
 #: crates/atlas-gtk/src/graph/table.rs
 msgid "Clear focus"
-msgstr "Poista kohdistus"
+msgstr "Poista korostus"
 
 #: crates/atlas-gtk/src/graph/table.rs
 msgid "Show every commit again (Esc)"
@@ -2626,7 +2626,7 @@ msgstr "Tiivistä tavalliset commitit"
 #: crates/atlas-gtk/src/graph/view_menu.rs
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Folds runs with no branch, tag or merge into one line"
-msgstr "Tiivistää ilman haaraa, tagia tai yhdistämistä olevat jaksot yhdelle riville"
+msgstr "Tiivistää yhdelle riville jaksot, joissa ei ole haaroja, tageja eikä yhdistämisiä"
 
 #: crates/atlas-gtk/src/graph/view_menu.rs
 #: crates/atlas-gtk/src/settings/panes/git.rs
@@ -2649,7 +2649,7 @@ msgstr "Tänään, eilen, viimeiset 7 päivää, sen jälkeen kuukausittain"
 
 #: crates/atlas-gtk/src/graph/view_menu.rs
 msgid "The branches the graph draws"
-msgstr "Haarat, jotka kaavio piirtää"
+msgstr "Haarat, jotka graafi piirtää"
 
 #: crates/atlas-gtk/src/graph/view_menu.rs
 msgid "View options"
@@ -2699,16 +2699,16 @@ msgstr "Tätä haaraa ei voitu lukea."
 
 #: crates/atlas-gtk/src/hover/commit_card.rs
 msgid "Reading the commit…"
-msgstr "Luetaan committia…"
+msgstr "Luetaan commitia…"
 
 #: crates/atlas-gtk/src/hover/commit_card.rs
 #, rust-format
 msgid "Could not read this commit. {error}"
-msgstr "Tätä committia ei voitu lukea. {error}"
+msgstr "Tätä commitia ei voitu lukea. {error}"
 
 #: crates/atlas-gtk/src/hover/commit_card.rs
 msgid "Could not read this commit."
-msgstr "Tätä committia ei voitu lukea."
+msgstr "Tätä commitia ei voitu lukea."
 
 #: crates/atlas-gtk/src/icon_variants/mod.rs
 msgid "Default"
@@ -2748,7 +2748,7 @@ msgstr "Grafiitinvärinen laatta, yksi vaalea väri"
 
 #: crates/atlas-gtk/src/inbox/inspect.rs
 msgid "Review requested from you"
-msgstr "Sinulta pyydetty review"
+msgstr "Sinulta pyydettiin katselmointia"
 
 #: crates/atlas-gtk/src/inbox/inspect.rs
 msgid "Assigned to you"
@@ -2760,7 +2760,7 @@ msgstr "Sinut mainittiin"
 
 #: crates/atlas-gtk/src/inbox/inspect.rs
 msgid "Your team was mentioned"
-msgstr "Tiimiäsi mainittiin"
+msgstr "Tiimisi mainittiin"
 
 #: crates/atlas-gtk/src/inbox/inspect.rs
 msgid "You opened it"
@@ -2779,8 +2779,8 @@ msgstr "Päivitetty"
 #, rust-format
 msgid "{service} did not accept one thread, so it was put back."
 msgid_plural "{service} did not accept {count} threads, so they were put back."
-msgstr[0] "{service} ei hyväksynyt yhtä ketjua, joten se laitettiin takaisin."
-msgstr[1] "{service} ei hyväksynyt {count} ketjua, joten ne laitettiin takaisin."
+msgstr[0] "{service} ei hyväksynyt yhtä ketjua, joten se palautettiin."
+msgstr[1] "{service} ei hyväksynyt {count} ketjua, joten ne palautettiin."
 
 #: crates/atlas-gtk/src/inbox/model.rs
 msgid "Reading the notifications failed unexpectedly."
@@ -2789,7 +2789,7 @@ msgstr "Ilmoitusten lukeminen epäonnistui odottamatta."
 #: crates/atlas-gtk/src/inbox/page.rs
 #, rust-format
 msgid "{service} inbox"
-msgstr "{service}n saapuneet"
+msgstr "{service}-saapuneet"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 #, rust-format
@@ -2817,7 +2817,7 @@ msgstr "Mykistä"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Stop being told about it, and take it out. M does the same."
-msgstr "Älä saa enää ilmoituksia siitä, ja poista se. M tekee saman."
+msgstr "Lopeta sitä koskevat ilmoitukset ja poista se saapuneista. M tekee saman."
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
@@ -2827,7 +2827,7 @@ msgstr "Syy"
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pulls/filter_bar.rs crates/atlas-gtk/src/pulls/table.rs
 msgid "Repository"
-msgstr "Repository"
+msgstr "Repositorio"
 
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/pulls/filter_bar.rs
 msgid "Clear"
@@ -2835,7 +2835,7 @@ msgstr "Tyhjennä"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Threads that Settings, Inbox leaves out of the list and of the count."
-msgstr "Ketjut, jotka Asetukset, Saapuneet jättää pois luettelosta ja laskurista."
+msgstr "Ketjut, jotka on jätetty pois luettelosta ja laskurista kohdassa Asetukset, Saapuneet."
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Mark all done"
@@ -2847,11 +2847,11 @@ msgstr "Poista kaikki tällä välilehdellä näkyvä saapuneista"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Filter by title or repository"
-msgstr "Suodata otsikon tai repositoryn mukaan"
+msgstr "Suodata otsikon tai repositorion mukaan"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Done threads come back only when something new happens in them. A muted thread does not notify again."
-msgstr "Valmiit ketjut palaavat vain, kun niissä tapahtuu jotain uutta. Mykistetty ketju ei ilmoita uudelleen."
+msgstr "Valmiit ketjut palaavat vain, kun niissä tapahtuu jotain uutta. Mykistetystä ketjusta ei enää ilmoiteta."
 
 #: crates/atlas-gtk/src/inbox/page.rs
 #, rust-format
@@ -2872,12 +2872,12 @@ msgstr "Tyhjennä suodattimet nähdäksesi lisää."
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "No notification matches"
-msgstr "Mikään ilmoitus ei täsmää"
+msgstr "Ei vastaavia ilmoituksia"
 
 #: crates/atlas-gtk/src/inbox/status.rs crates/atlas-gtk/src/tray/view.rs
 #, rust-format
 msgid "{count} unread"
-msgstr "{count} lukematonta"
+msgstr "Lukemattomia: {count}"
 
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
@@ -2889,7 +2889,7 @@ msgstr[1] "{count} ilmoitusta"
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
 msgid "{count} review requested"
-msgstr "{count} reviewta pyydetty"
+msgstr "Katselmointipyyntöjä: {count}"
 
 #: crates/atlas-gtk/src/inbox/status.rs
 #, rust-format
@@ -2909,7 +2909,7 @@ msgstr "Ketjun tyyppi"
 #: crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/live/rebase/message.rs
 msgid "Subject"
-msgstr "Aihe"
+msgstr "Otsikko"
 
 #: crates/atlas-gtk/src/inbox/table.rs crates/atlas-gtk/src/pulls/table.rs
 #: crates/atlas-gtk/src/tray/menu.rs
@@ -2918,7 +2918,7 @@ msgstr "Kopioi linkki"
 
 #: crates/atlas-gtk/src/inbox/table.rs crates/atlas-gtk/src/pulls/table.rs
 msgid "Only This Repository"
-msgstr "Vain tämä repository"
+msgstr "Vain tämä repositorio"
 
 #: crates/atlas-gtk/src/live/actions.rs
 msgid "Staging"
@@ -2950,7 +2950,7 @@ msgstr "Keskeytetään"
 
 #: crates/atlas-gtk/src/live/actions.rs
 msgid "Undoing"
-msgstr "Perutaan"
+msgstr "Kumotaan"
 
 #: crates/atlas-gtk/src/live/actions.rs
 msgid "Restoring"
@@ -2976,7 +2976,7 @@ msgstr "Toiminto pysähtyi odottamatta."
 #: crates/atlas-gtk/src/live/actions.rs
 #, rust-format
 msgid "{noun} did not finish"
-msgstr "{noun} ei valmistunut"
+msgstr "{noun} jäi kesken"
 
 #: crates/atlas-gtk/src/live/assist.rs
 msgid "Send"
@@ -2984,7 +2984,7 @@ msgstr "Lähetä"
 
 #: crates/atlas-gtk/src/live/assist.rs
 msgid "Send, and do not ask again"
-msgstr "Lähetä, äläkä kysy uudelleen"
+msgstr "Lähetä äläkä kysy uudelleen"
 
 #: crates/atlas-gtk/src/live/assist.rs
 msgid "The assistant could not write the message"
@@ -2993,7 +2993,7 @@ msgstr "Avustaja ei pystynyt kirjoittamaan viestiä"
 #: crates/atlas-gtk/src/live/assist.rs
 #, rust-format
 msgid "Send the staged changes to {who}?"
-msgstr "Lähetetäänkö stagetetut muutokset: {who}?"
+msgstr "Lähetetäänkö stagetetut muutokset työkalulle {who}?"
 
 #: crates/atlas-gtk/src/live/assist.rs
 msgid "The assistant sent no message. Try again."
@@ -3007,15 +3007,15 @@ msgstr "Haaran lukeminen pysähtyi odottamatta."
 #: crates/atlas-gtk/src/live/assist_pull.rs
 #, rust-format
 msgid "Send the changes of this branch to {who}?"
-msgstr "Lähetetäänkö tämän haaran muutokset: {who}?"
+msgstr "Lähetetäänkö tämän haaran muutokset työkalulle {who}?"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes."
-msgstr "Tarkistettuja, pää- tai julkaisuhaaroja ei voi valita. Git Atlas kysyy kerran ennen poistamista."
+msgstr "Käytössä olevia haaroja sekä pää- ja julkaisuhaaroja ei voi valita. Git Atlas kysyy kerran ennen poistamista."
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does."
-msgstr "Etähaaran poistaminen poistaa sen etäpalvelimelta kaikilta. Git Atlas kysyy kerran ennen sitä."
+msgstr "Etähaaran poistaminen poistaa sen etäpalvelimelta kaikilta. Git Atlas varmistaa asian kerran ennen poistoa."
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branch health"
@@ -3040,19 +3040,19 @@ msgstr "Haara, johon muita verrataan"
 #: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "No commit for {days} days"
-msgstr "Ei committia {days} päivään"
+msgstr "Ei commiteja {days} päivään"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "The list could not be read."
-msgstr "Listaa ei voitu lukea."
+msgstr "Luetteloa ei voitu lukea."
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Find finished and abandoned branches, oldest first, and delete them together."
-msgstr "Löydä valmiit ja hylätyt haarat, vanhimmat ensin, ja poista ne yhdessä."
+msgstr "Etsi valmiit ja hylätyt haarat, vanhimmat ensin, ja poista ne kerralla."
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "No main branch was found, so nothing can be called merged. Choose a branch to compare with."
-msgstr "Pääharaa ei löytynyt, joten mitään ei voi sanoa yhdistetyksi. Valitse haara, johon verrataan."
+msgstr "Pääharaa ei löytynyt, joten mitään ei voida pitää yhdistettynä. Valitse haara, johon verrataan."
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "none"
@@ -3084,11 +3084,11 @@ msgstr "Valitse poistettavat haarat"
 #: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "{count} of them have commits that {base} does not have"
-msgstr "{count} niistä sisältää committeja, joita haarassa {base} ei ole"
+msgstr "{count} niistä sisältää commiteja, joita haarassa {base} ei ole"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "the main branch"
-msgstr "pääharaa"
+msgstr "päähaara"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Delete the ticked branches"
@@ -3111,33 +3111,33 @@ msgstr "Jokainen commit on jo haarassa {base}"
 #: crates/atlas-gtk/src/live/health_row.rs
 #, rust-format
 msgid "No commit since {date}"
-msgstr "Ei committia {date} jälkeen"
+msgstr "Ei commiteja {date} jälkeen"
 
 #: crates/atlas-gtk/src/live/health_row.rs
 #, rust-format
 msgid "{ahead} commits that {base} does not have, and {behind} that it has and this branch does not"
-msgstr "{ahead} committia, joita haarassa {base} ei ole, ja {behind}, jotka siinä on mutta tässä haarassa ei"
+msgstr "Commiteja, joita haarassa {base} ei ole: {ahead}. Commiteja, jotka siinä on mutta tässä haarassa ei: {behind}."
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Commits that no branch, tag, remote branch or stash reaches any more, found in the reflogs. Keep one on a new branch: the branch you are on and your files stay as they are."
-msgstr "Commitit, joihin mikään haara, tagi, etähaara tai stash ei enää yllä, löydetty reflogeista. Säilytä yksi uudessa haarassa: nykyinen haara ja tiedostosi pysyvät ennallaan."
+msgstr "Reflogeista löytyneet commitit, joihin mikään haara, tagi, etähaara tai stash ei enää yllä. Voit säilyttää commitin uudessa haarassa: nykyinen haarasi ja tiedostosi pysyvät ennallaan."
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Every object of the repository was read, so this also has the commits of a deleted branch and a dropped stash."
-msgstr "Repositoryn jokainen objekti luettiin, joten tässä on myös poistetun haaran ja hylätyn stashin commitit."
+msgstr "Repositorion kaikki objektit luettiin, joten mukana ovat myös poistettujen haarojen ja hylättyjen stashien commitit."
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Git forgets reflog entries after 30 to 90 days and removes unreachable commits when it cleans up. Changes that were never committed cannot be recovered."
-msgstr "Git unohtaa reflog-merkinnät 30 - 90 päivän jälkeen ja poistaa tavoittamattomat commitit siivotessaan. Muutoksia, joita ei koskaan commitoitu, ei voi palauttaa."
+msgstr "Git unohtaa reflog-merkinnät 30-90 päivän kuluttua ja poistaa tavoittamattomat commitit siivotessaan. Muutoksia, joita ei koskaan commitoitu, ei voi palauttaa."
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "A merge commit: it lists no files."
-msgstr "Yhdistämiscommit: se ei listaa tiedostoja."
+msgstr "Yhdistämiscommit, joten tiedostoja ei luetella."
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 #, rust-format
 msgid "and {count} more files"
-msgstr "ja {count} tiedostoa lisää"
+msgstr "ja muita tiedostoja: {count}"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "No message"
@@ -3153,7 +3153,7 @@ msgstr "Säilytä haarana"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Give this commit a new branch"
-msgstr "Anna tälle commitille uusi haara"
+msgstr "Luo commitille uusi haara"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Keeping…"
@@ -3186,7 +3186,7 @@ msgstr "Mitään ei ole hukassa."
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Search deeper"
-msgstr "Hae syvemmin"
+msgstr "Etsi syvemmältä"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Lost and found"
@@ -3194,11 +3194,11 @@ msgstr "Löytötavarat"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Read every object of the repository. It takes longer, and finds what the reflogs forgot"
-msgstr "Lukee repositoryn jokaisen objektin. Se kestää kauemmin ja löytää sen, minkä reflogit ovat unohtaneet"
+msgstr "Lukee repositorion kaikki objektit. Kestää kauemmin, mutta löytää senkin, minkä reflogit ovat unohtaneet"
 
 #: crates/atlas-gtk/src/live/lost_found_dialog.rs
 msgid "Nothing is lost that the reflogs still remember. Search deeper reads every object and can find more."
-msgstr "Mitään ei ole hukassa siitä, minkä reflogit vielä muistavat. Hae syvemmin lukee jokaisen objektin ja voi löytää lisää."
+msgstr "Mitään, mikä on vielä reflogeissa, ei ole menetetty. ”Etsi syvemmältä” lukee kaikki objektit ja voi löytää lisää."
 
 #: crates/atlas-gtk/src/live/merge_dialog.rs
 #, rust-format
@@ -3207,11 +3207,11 @@ msgstr "Yhdistä {name} kohteeseen {into}"
 
 #: crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Nothing in your repository changes until you press Merge."
-msgstr "Repositoriossa ei muutu mitään ennen kuin painat painiketta Yhdistäminen."
+msgstr "Repositoriossa ei muutu mitään ennen kuin painat Yhdistä."
 
 #: crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Fast-forward when possible"
-msgstr "Pikakelaa (fast-forward), kun mahdollista"
+msgstr "Fast-forward, kun mahdollista"
 
 #: crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Always create a merge commit"
@@ -3239,7 +3239,7 @@ msgstr "Julkaisutiedot"
 
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 msgid "The commits the newer ref has and the older one does not. Titles come from the pull request merge commits, so a branch name is used when the merge has none."
-msgstr "Commitit, jotka uudemmalla refillä on ja vanhemmalla ei. Otsikot tulevat pull requestien yhdistämiscommiteista, ja haaran nimi käytetään, kun yhdistämisellä ei ole otsikkoa."
+msgstr "Commitit, jotka ovat uudemmassa viitteessä mutta eivät vanhemmassa. Otsikot tulevat pull requestien yhdistämiscommiteista; jos otsikkoa ei ole, käytetään haaran nimeä."
 
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 msgid "From (older)"
@@ -3259,7 +3259,7 @@ msgstr "Ryhmittele"
 
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 msgid "Reading the commits."
-msgstr "Luetaan committeja."
+msgstr "Luetaan commiteja."
 
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 msgid "Save…"
@@ -3277,11 +3277,11 @@ msgstr "Tallennettu: {path}."
 #: crates/atlas-gtk/src/live/notes_dialog.rs
 #, rust-format
 msgid "The notes could not be saved: {error}."
-msgstr "Muistiinpanoja ei voitu tallentaa: {error}."
+msgstr "Julkaisutietoja ei voitu tallentaa: {error}."
 
 #: crates/atlas-gtk/src/live/open_pull.rs
 msgid "Check out a branch first: a pull request is opened from one."
-msgstr "Tarkista ensin haara: pull request avataan haarasta."
+msgstr "Vaihda ensin haaraan: pull request avataan haarasta."
 
 #: crates/atlas-gtk/src/live/open_pull.rs
 #, rust-format
@@ -3291,11 +3291,11 @@ msgstr "{branch} ei ole vielä palvelimella {remote}. Pushaa se ensin ja avaa si
 #: crates/atlas-gtk/src/live/open_pull.rs
 #, rust-format
 msgid "{service} did not answer for {repo}."
-msgstr "{service} ei vastannut kohteelle {repo}."
+msgstr "{service} ei vastannut repositorion {repo} kyselyyn."
 
 #: crates/atlas-gtk/src/live/open_pull.rs
 msgid "Asking for the repository stopped unexpectedly."
-msgstr "Repositoryn kysely pysähtyi odottamatta."
+msgstr "Repositorion kysely keskeytyi odottamatta."
 
 #: crates/atlas-gtk/src/live/open_pull.rs
 #, rust-format
@@ -3304,7 +3304,7 @@ msgstr "Palvelimella {remote} ei ole toista haaraa, johon pull request voitaisii
 
 #: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "The pull request stopped unexpectedly."
-msgstr "Pull request pysähtyi odottamatta."
+msgstr "Pull requestin avaaminen keskeytyi odottamatta."
 
 #: crates/atlas-gtk/src/live/open_pull_form.rs
 #: crates/atlas-gtk/src/live/refs.rs
@@ -3318,11 +3318,11 @@ msgstr "Avaa pull request"
 #: crates/atlas-gtk/src/live/open_pull_form.rs
 #, rust-format
 msgid "{head} on {remote}, a branch of {repo}"
-msgstr "{head} palvelimella {remote}, haara repositoryssä {repo}"
+msgstr "{head} palvelimella {remote}, repositorion {repo} haara"
 
 #: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Write the title, the description and the labels with the assistant. Replaces what is here."
-msgstr "Kirjoita otsikko, kuvaus ja labelit avustajalla. Korvaa sen, mitä tässä on."
+msgstr "Kirjoita otsikko, kuvaus ja labelit avustajalla. Korvaa nykyisen sisällön."
 
 #: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Create as a draft"
@@ -3359,7 +3359,7 @@ msgstr "Haarassa {target} on jo tämä muutos, joten ei ole mitään lisättäv�
 #: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "{target} moves from {tip} to a new commit."
-msgstr "{target} siirtyy kohteesta {tip} uuteen committiin."
+msgstr "{target} siirtyy kohdasta {tip} uuteen commitiin."
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
 msgid "It is a merge commit: its changes are taken against its first parent."
@@ -3380,7 +3380,7 @@ msgstr "Kirjaa viestiin, mistä se tulee"
 #: crates/atlas-gtk/src/live/pick_dialog.rs
 #, rust-format
 msgid "Check out {target} afterwards"
-msgstr "Tarkista sen jälkeen {target}"
+msgstr "Vaihda sitten haaraan {target}"
 
 #: crates/atlas-gtk/src/live/pins.rs
 msgid "Why did you pin it? (optional)"
@@ -3458,11 +3458,11 @@ msgstr "Kirjoita uusi viesti"
 
 #: crates/atlas-gtk/src/live/rebase/rows.rs
 msgid "Applies cleanly"
-msgstr "Tulee voimaan ilman ristiriitoja"
+msgstr "Onnistuu ilman ristiriitoja"
 
 #: crates/atlas-gtk/src/live/reflog.rs
 msgid "There is nothing to undo."
-msgstr "Ei ole mitään peruttavaa."
+msgstr "Ei ole mitään kumottavaa."
 
 #: crates/atlas-gtk/src/live/reflog.rs
 #: crates/atlas-gtk/src/live/reflog_dialog.rs
@@ -3475,11 +3475,11 @@ msgstr "Palauta"
 
 #: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "Git trims the reflog after 90 days, and after 30 for commits no branch reaches."
-msgstr "Git karsii reflogin 90 päivän jälkeen ja 30 päivän jälkeen niistä commiteista, joihin mikään haara ei yllä."
+msgstr "Git poistaa reflog-merkinnät 90 päivän kuluttua, ja jos mikään haara ei enää yllä commitiin, jo 30 päivän kuluttua."
 
 #: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "Where HEAD has been, newest first. HEAD is detached, so an entry can become a branch but the branch cannot be restored."
-msgstr "Missä HEAD on ollut, uusimmat ensin. HEAD on irrotettu, joten merkinnästä voi tehdä haaran, mutta haaraa ei voi palauttaa."
+msgstr "Missä HEAD on ollut, uusimmat ensin. HEAD on irrallaan, joten merkinnästä voi tehdä haaran, mutta haaraa ei voi palauttaa."
 
 #: crates/atlas-gtk/src/live/reflog_dialog.rs
 #, rust-format
@@ -3496,12 +3496,12 @@ msgstr "Hylkää"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "the branch that is checked out"
-msgstr "tarkistettu haara"
+msgstr "käytössä oleva haara"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "It starts at {hash} and is checked out."
-msgstr "Se alkaa kohdasta {hash} ja on tarkistettuna."
+msgstr "Se alkaa kohdasta {hash}, ja siihen vaihdetaan."
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Branch name"
@@ -3514,7 +3514,7 @@ msgstr "Luo haara"
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "It points at {hash}. A message makes it an annotated tag."
-msgstr "Se osoittaa kohtaan {hash}. Viestillä siitä tulee annotoitu tagi."
+msgstr "Se osoittaa kohtaan {hash}. Jos kirjoitat viestin, siitä tulee annotoitu tagi."
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Create a tag"
@@ -3531,7 +3531,7 @@ msgstr "Tagin nimi"
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "\"{subject}\" is copied onto {into} as a new commit."
-msgstr "\"{subject}\" kopioidaan kohteeseen {into} uutena committina."
+msgstr "”{subject}” kopioidaan haaraan {into} uutena commitina."
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid ""
@@ -3546,44 +3546,44 @@ msgstr ""
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Cherry-pick {hash}?"
-msgstr "Cherry-pick: {hash}?"
+msgstr "Tehdäänkö commitista {hash} cherry-pick?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "A new commit on {into} undoes \"{subject}\". Nothing is rewritten."
-msgstr "Uusi commit kohteessa {into} kumoaa: \"{subject}\". Mitään ei kirjoiteta uudelleen."
+msgstr "Haaraan {into} tehdään uusi commit, joka kumoaa commitin ”{subject}”. Mitään ei kirjoiteta uudelleen."
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Revert {hash}?"
-msgstr "Revert: {hash}?"
+msgstr "Tehdäänkö commitille {hash} revert?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Soft reset"
-msgstr "Pehmeä reset"
+msgstr "Soft reset"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "{into} moves to \"{subject}\". The changes of the commits after it stay staged."
-msgstr "{into} siirtyy kohtaan \"{subject}\". Sitä seuraavien committien muutokset pysyvät stagetettuina."
+msgstr "{into} siirtyy kohtaan ”{subject}”. Sitä seuraavien commitien muutokset pysyvät stagetettuina."
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Mixed reset"
-msgstr "Sekoitettu reset"
+msgstr "Mixed reset"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "{into} moves to \"{subject}\". The changes of the commits after it stay in your files, unstaged."
-msgstr "{into} siirtyy kohtaan \"{subject}\". Sitä seuraavien committien muutokset jäävät tiedostoihisi, ei stagetettuina."
+msgstr "{into} siirtyy kohtaan ”{subject}”. Sitä seuraavien commitien muutokset jäävät tiedostoihisi stagettamatta."
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Hard reset"
-msgstr "Kova reset"
+msgstr "Hard reset"
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "{into} moves to \"{subject}\". The commits after it are dropped from the branch, and every uncommitted change in your files is lost for good."
-msgstr "{into} siirtyy kohtaan \"{subject}\". Sitä seuraavat commitit poistetaan haarasta, ja jokainen commitoimaton muutos tiedostoissasi menetetään pysyvästi."
+msgstr "{into} siirtyy kohtaan ”{subject}”. Sitä seuraavat commitit poistetaan haarasta, ja kaikki tiedostojesi commitoimattomat muutokset menetetään pysyvästi."
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3598,8 +3598,8 @@ msgstr "Jokainen sen commit on myös toisessa haarassa, tagissa tai etähaarassa
 #, rust-format
 msgid "{count} commit on it is on no other branch, tag or remote branch. Once the branch is gone it is left in the reflog only, and git drops it in time."
 msgid_plural "{count} commits on it are on no other branch, tag or remote branch. Once the branch is gone they are left in the reflog only, and git drops them in time."
-msgstr[0] "{count} sen commit ei ole missään muussa haarassa, tagissa tai etähaarassa. Kun haara on poissa, se jää vain reflogiin, ja git hylkää sen aikanaan."
-msgstr[1] "{count} sen committia ei ole missään muussa haarassa, tagissa tai etähaarassa. Kun haara on poissa, ne jäävät vain reflogiin, ja git hylkää ne aikanaan."
+msgstr[0] "Haaran {count} commit ei ole missään muussa haarassa, tagissa tai etähaarassa. Kun haara on poistettu, se jää vain reflogiin, ja git poistaa sen aikanaan."
+msgstr[1] "Haaran {count} commitia ei ole missään muussa haarassa, tagissa tai etähaarassa. Kun haara on poistettu, ne jäävät vain reflogiin, ja git poistaa ne aikanaan."
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Delete branch"
@@ -3630,7 +3630,7 @@ msgstr "Uusi nimi"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "This repository has no remote."
-msgstr "Tällä repositoryllä ei ole etäpalvelinta."
+msgstr "Tällä repositoriolla ei ole etäpalvelinta."
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
@@ -3639,7 +3639,7 @@ msgstr "Pushataanko tagi {name}?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Which remote should get it?"
-msgstr "Mikä etäpalvelin sen saa?"
+msgstr "Mille etäpalvelimelle se lähetetään?"
 
 #: crates/atlas-gtk/src/live/refs.rs crates/atlas-gtk/src/remote_bar.rs
 #: crates/atlas-gtk/src/shortcuts.rs
@@ -3648,7 +3648,7 @@ msgstr "Push"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Only the tag goes; the commit stays. A copy of the tag on a remote is not touched."
-msgstr "Vain tagi poistuu; commit säilyy. Tagin kopioon etäpalvelimella ei kosketa."
+msgstr "Vain tagi poistetaan, commit säilyy. Etäpalvelimella olevaan kopioon ei kosketa."
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Delete tag"
@@ -3676,16 +3676,16 @@ msgstr "{hash} on valittu. Avaa toisen commitin valikko ja valitse Vertaa siihen
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "{into} is replayed on top of {name}: its commits are copied and the old ones leave the branch. If both sides changed the same lines it stops, and you resolve it in the Changes page. Commits that were already pushed need a force push afterwards."
-msgstr "{into} toistetaan kohteen {name} päälle: sen commitit kopioidaan ja vanhat poistuvat haarasta. Jos molemmat puolet muuttivat samoja rivejä, se pysähtyy ja ratkaiset sen Muutokset-sivulla. Jo pushatut commitit tarvitsevat sen jälkeen force pushin."
+msgstr "{into} toistetaan kohteen {name} päälle: sen commitit kopioidaan ja vanhat poistuvat haarasta. Jos molemmat puolet ovat muuttaneet samoja rivejä, toiminto pysähtyy ja ratkaiset ristiriidan Muutokset-sivulla. Jo pushatut commitit vaativat sen jälkeen force pushin."
 
 #: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Rebase {into} onto {name}?"
-msgstr "Rebasetaanko {into} kohteen {name} päälle?"
+msgstr "Rebasoidaanko {into} kohteen {name} päälle?"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Could not open the commit"
-msgstr "Committia ei voitu avata"
+msgstr "Commitia ei voitu avata"
 
 #: crates/atlas-gtk/src/live/search.rs
 msgid "The search stopped unexpectedly."
@@ -3693,7 +3693,7 @@ msgstr "Haku pysähtyi odottamatta."
 
 #: crates/atlas-gtk/src/live/sync.rs
 msgid "Fetched every remote."
-msgstr "Kaikki etäpalvelimet fetchattu."
+msgstr "Fetchattu kaikista etäpalvelimista."
 
 #: crates/atlas-gtk/src/live/sync.rs
 msgid "Pulled."
@@ -3710,15 +3710,15 @@ msgstr "Julkaistu."
 #: crates/atlas-gtk/src/live/sync.rs
 #, rust-format
 msgid "{branch} was rewritten here, so pushing it needs a force push, which is off. Turn on \"Allow force push\" in Settings, then push again."
-msgstr "{branch} kirjoitettiin tässä uudelleen, joten sen pushaaminen vaatii force pushin, joka on pois päältä. Ota Asetuksissa käyttöön Salli force push ja pushaa uudelleen."
+msgstr "{branch} kirjoitettiin uudelleen, joten sen pushaaminen vaatii force pushin, joka ei ole käytössä. Ota Asetuksissa käyttöön ”Salli force push” ja pushaa uudelleen."
 
 #: crates/atlas-gtk/src/live/sync.rs
 msgid "Pushed with force."
-msgstr "Pushattu forcella."
+msgstr "Force push tehty."
 
 #: crates/atlas-gtk/src/live/sync.rs
 msgid "Another action is running in this repository. Try again when it is done."
-msgstr "Toinen toiminto on käynnissä tässä repositoryssä. Yritä uudelleen, kun se on valmis."
+msgstr "Toinen toiminto on käynnissä tässä repositoriossa. Yritä uudelleen, kun se on valmis."
 
 #: crates/atlas-gtk/src/live/sync.rs
 msgid "Could not fetch"
@@ -3734,7 +3734,7 @@ msgstr "Push ei onnistunut"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "Could not read where the commit went"
-msgstr "Ei voitu lukea, minne commit meni"
+msgstr "Commitin sijaintia ei voitu selvittää"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "Copy"
@@ -3762,11 +3762,11 @@ msgstr "Haarat, joissa sitä ei ole: {names}"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "The Omarchy theme when there is one, else the system's light or dark"
-msgstr "Omarchy-teema, kun sellainen on, muuten järjestelmän vaalea tai tumma"
+msgstr "Omarchy-teema, kun sellainen on, muuten järjestelmän vaalea tai tumma tila"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "libadwaita's own accent and status colours, on the system's light or dark"
-msgstr "libadwaitan omat korostus- ja tilavärit, järjestelmän vaalealla tai tummalla"
+msgstr "libadwaitan omat korostus- ja tilavärit, järjestelmän vaalean tai tumman tilan mukaan"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "The blue of the Fedora logo, on the GNOME look, with its dark blue in the header bar when the system is dark"
@@ -3774,11 +3774,11 @@ msgstr "Fedoran logon sininen GNOME-ulkoasulla, ja sen tummansininen otsikkopalk
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "The blue to violet of the Bazzite logo, the violet as the accent, on the system's light or dark"
-msgstr "Bazzite-logon sininen violetiksi, violetti korostuksena, järjestelmän vaalealla tai tummalla"
+msgstr "Bazzite-logon liukuväri sinisestä violettiin, violetti korostusvärinä, järjestelmän vaalean tai tumman tilan mukaan"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "Flat greys, a blue accent and Fluent's corner radii of 4 and 8 pixels, on the system's light or dark"
-msgstr "Litteät harmaat sävyt, sininen korostus ja Fluentin 4 ja 8 pikselin kulmapyöristykset, järjestelmän vaalealla tai tummalla"
+msgstr "Litteät harmaat sävyt, sininen korostus ja Fluentin 4 ja 8 pikselin kulmapyöristykset, järjestelmän vaalean tai tumman tilan mukaan"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "Soft dark, with a pastel blue accent"
@@ -3806,7 +3806,7 @@ msgstr "Oma tyylisi"
 
 #: crates/atlas-gtk/src/main.rs
 msgid "Start without a window and keep running"
-msgstr "Käynnistä ilman ikkunaa ja jatka ajoa"
+msgstr "Käynnistä ilman ikkunaa ja pidä käynnissä"
 
 #: crates/atlas-gtk/src/main.rs
 msgid "Print the version and exit"
@@ -3830,17 +3830,17 @@ msgstr "Skannaa"
 
 #: crates/atlas-gtk/src/open.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "Scan a folder for repositories"
-msgstr "Skannaa kansio repositorioiden varalta"
+msgstr "Etsi repositorioita kansiosta"
 
 #: crates/atlas-gtk/src/open.rs
 #, rust-format
 msgid "No repository found under {name}."
-msgstr "Repositorya ei löytynyt kohteesta {name}."
+msgstr "Kansiosta {name} ei löytynyt yhtään repositoriota."
 
 #: crates/atlas-gtk/src/open.rs
 #, rust-format
 msgid "Found {total}, {fresh} new."
-msgstr "Löytyi {total}, {fresh} uutta."
+msgstr "Löytyi {total}, joista uusia {fresh}."
 
 #: crates/atlas-gtk/src/open.rs
 #, rust-format
@@ -3858,7 +3858,7 @@ msgid ""
 "\n"
 "Merge keeps both histories and adds a merge commit. Rebase replays your commits on top of theirs and rewrites them."
 msgstr ""
-"Haarassa {branch} ja sen upstream-haarassa on molemmissa uusia committeja. Miten ne yhdistetään?\n"
+"Sekä haarassa {branch} että sen upstream-haarassa on uusia commiteja. Miten ne yhdistetään?\n"
 "\n"
 "Yhdistäminen säilyttää molemmat historiat ja lisää yhdistämiscommitin. Rebase toistaa commitisi niiden päälle ja kirjoittaa ne uudelleen."
 
@@ -3869,7 +3869,7 @@ msgstr "Julkaistaanko {branch}?"
 
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Which remote should it go to? It becomes the upstream of the branch."
-msgstr "Mille etäpalvelimelle se menee? Siitä tulee haaran upstream."
+msgstr "Mille etäpalvelimelle se julkaistaan? Siitä tulee haaran upstream."
 
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Publish"
@@ -3878,11 +3878,11 @@ msgstr "Julkaise"
 #: crates/atlas-gtk/src/prompts.rs
 #, rust-format
 msgid "Force push {branch}?"
-msgstr "Force push: {branch}?"
+msgstr "Tehdäänkö haaralle {branch} force push?"
 
 #: crates/atlas-gtk/src/prompts.rs
 msgid "The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch."
-msgstr "Haara kirjoitettiin tässä uudelleen (rebasella tai resetillä), joten etäkopio on korvattava. Git Atlas pushaa valinnalla --force-with-lease: se kieltäytyy, jos joku muu on pushannut viimeisimmän fetchisi jälkeen."
+msgstr "Haara kirjoitettiin uudelleen (rebasella tai resetillä), joten etäpalvelimen versio on korvattava. Git Atlas pushaa valinnalla --force-with-lease: push hylätään, jos joku muu on pushannut viimeisimmän fetchisi jälkeen."
 
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Force push"
@@ -3922,7 +3922,7 @@ msgstr "Suljettu ilman yhdistämistä"
 
 #: crates/atlas-gtk/src/pull_detail/rows.rs crates/atlas-gtk/src/pulls/table.rs
 msgid "Review"
-msgstr "Review"
+msgstr "Katselmointi"
 
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #, rust-format
@@ -3942,7 +3942,7 @@ msgstr "{pending} / {total} käynnissä"
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #, rust-format
 msgid "{passed} of {total} passed"
-msgstr "{passed} / {total} läpäisty"
+msgstr "{passed} / {total} onnistui"
 
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #: crates/atlas-gtk/src/pulls/filter_bar.rs crates/atlas-gtk/src/pulls/table.rs
@@ -3988,7 +3988,7 @@ msgstr "Luetaan pull requestia…"
 
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
 msgid "Passing"
-msgstr "Läpäisty"
+msgstr "Kunnossa"
 
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
 msgid "Failing"
@@ -4016,7 +4016,7 @@ msgstr "Omat pull requestini, jotka vaativat huomiota"
 
 #: crates/atlas-gtk/src/pulls/look.rs
 msgid "Waiting for my review"
-msgstr "Odottaa omaa reviewtani"
+msgstr "Odottaa katselmointiani"
 
 #: crates/atlas-gtk/src/pulls/look.rs
 msgid "Waiting on others"
@@ -4029,7 +4029,7 @@ msgstr "Ei päivityksiä yli {days} päivään"
 
 #: crates/atlas-gtk/src/pulls/model.rs
 msgid "Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing."
-msgstr "Jotkin organisaatiot vaativat tokenin valtuuttamista SAML-kertakirjautumista varten, joten niiden pull requestit puuttuvat."
+msgstr "Joissakin organisaatioissa token täytyy valtuuttaa SAML-kertakirjautumiselle, joten niiden pull requestit puuttuvat."
 
 #: crates/atlas-gtk/src/pulls/model.rs
 msgid "Reading the pull requests failed unexpectedly."
@@ -4045,15 +4045,15 @@ msgstr "Valitse ilmoitus lukeaksesi sen tässä."
 
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "Nothing matches"
-msgstr "Mikään ei täsmää"
+msgstr "Ei osumia"
 
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "No review is asked of you and none of your pull requests needs attention."
-msgstr "Sinulta ei pyydetä reviewta, eikä mikään pull requestisi vaadi huomiota."
+msgstr "Sinulta ei odoteta katselmointeja, eikä mikään pull requestisi vaadi huomiota."
 
 #: crates/atlas-gtk/src/pulls/page.rs crates/atlas-gtk/src/tray/view.rs
 msgid "Nothing needs you"
-msgstr "Mikään ei tarvitse sinua"
+msgstr "Mikään ei odota sinua"
 
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "No pull requests of yours"
@@ -4061,7 +4061,7 @@ msgstr "Ei omia pull requesteja"
 
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "The open ones you wrote show here."
-msgstr "Kirjoittamasi avoimet näkyvät tässä."
+msgstr "Itse tekemäsi avoimet pull requestit näkyvät tässä."
 
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "No drafts"
@@ -4086,7 +4086,7 @@ msgstr "Näytä tai piilota pull requestin tiedot"
 #: crates/atlas-gtk/src/pulls/page.rs
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Refresh"
-msgstr "Päivitys"
+msgstr "Päivitä"
 
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "Could not read the pull requests"
@@ -4106,7 +4106,7 @@ msgstr "Tarkistetaan tiliä"
 
 #: crates/atlas-gtk/src/pulls/page.rs
 msgid "Add a token to see the pull requests that are yours or waiting for your review."
-msgstr "Lisää token nähdäksesi omat pull requestisi ja ne, jotka odottavat reviewtasi."
+msgstr "Lisää token nähdäksesi omat pull requestisi ja ne, jotka odottavat katselmointiasi."
 
 #: crates/atlas-gtk/src/pulls/page.rs
 #, rust-format
@@ -4129,7 +4129,7 @@ msgstr "päivitetty {minutes} min sitten"
 #: crates/atlas-gtk/src/pulls/status.rs
 #, rust-format
 msgid "refreshed {hours} h ago"
-msgstr "päivitetty {hours} h sitten"
+msgstr "päivitetty {hours} t sitten"
 
 #: crates/atlas-gtk/src/pulls/status.rs
 #, rust-format
@@ -4139,19 +4139,19 @@ msgstr "päivitetty {days} pv sitten"
 #: crates/atlas-gtk/src/pulls/status.rs
 #, rust-format
 msgid "{count} open"
-msgstr "{count} avointa"
+msgstr "Avoinna: {count}"
 
 #: crates/atlas-gtk/src/pulls/status.rs
 #, rust-format
 msgid "{count} need you"
-msgstr "{count} tarvitsee sinua"
+msgstr "{count} odottaa sinua"
 
 #: crates/atlas-gtk/src/pulls/status.rs
 #, rust-format
 msgid "{count} of yours is failing"
 msgid_plural "{count} of yours are failing"
-msgstr[0] "{count} omasta epäonnistuu"
-msgstr[1] "{count} omasta epäonnistuu"
+msgstr[0] "{count} omistasi epäonnistuu"
+msgstr[1] "{count} omistasi epäonnistuu"
 
 #: crates/atlas-gtk/src/pulls/status.rs
 #, rust-format
@@ -4162,7 +4162,7 @@ msgstr[1] "Muutoksia pyydetty: {count}"
 
 #: crates/atlas-gtk/src/pulls/table.rs crates/atlas-gtk/src/tray/menu.rs
 msgid "Copy Reference"
-msgstr "Kopioi viittaus"
+msgstr "Kopioi viite"
 
 #: crates/atlas-gtk/src/pulls/table.rs
 msgid "Only This Author"
@@ -4174,29 +4174,29 @@ msgstr "Fetch"
 
 #: crates/atlas-gtk/src/remote_bar.rs
 msgid "Fetch every remote and drop the remote branches deleted there (Ctrl+Shift+F)"
-msgstr "Fetch kaikista etäpalvelimista ja poista sieltä poistetut etähaarat (Ctrl+Vaihto+F)"
+msgstr "Fetchaa kaikki etäpalvelimet ja siivoa niiltä poistetut etähaarat (Ctrl+Vaihto+F)"
 
 #: crates/atlas-gtk/src/remote_bar.rs
 msgid "Pull the current branch from its upstream (Ctrl+Shift+L)"
-msgstr "Pull nykyinen haara sen upstreamista (Ctrl+Vaihto+L)"
+msgstr "Pullaa nykyinen haara sen upstream-haarasta (Ctrl+Vaihto+L)"
 
 #: crates/atlas-gtk/src/remote_bar.rs
 #, rust-format
 msgid "Pull the current branch from its upstream: {count} commit behind (Ctrl+Shift+L)"
 msgid_plural "Pull the current branch from its upstream: {count} commits behind (Ctrl+Shift+L)"
-msgstr[0] "Pull nykyinen haara sen upstreamista: {count} commit jäljessä (Ctrl+Vaihto+L)"
-msgstr[1] "Pull nykyinen haara sen upstreamista: {count} committia jäljessä (Ctrl+Vaihto+L)"
+msgstr[0] "Pullaa nykyinen haara sen upstream-haarasta: {count} commit jäljessä (Ctrl+Vaihto+L)"
+msgstr[1] "Pullaa nykyinen haara sen upstream-haarasta: {count} commitia jäljessä (Ctrl+Vaihto+L)"
 
 #: crates/atlas-gtk/src/remote_bar.rs
 msgid "Push the current branch, or publish it if it has no upstream (Ctrl+Shift+P)"
-msgstr "Push nykyinen haara tai julkaise se, jos sillä ei ole upstreamia (Ctrl+Vaihto+P)"
+msgstr "Pushaa nykyinen haara tai julkaise se, jos sillä ei ole upstream-haaraa (Ctrl+Vaihto+P)"
 
 #: crates/atlas-gtk/src/remote_bar.rs
 #, rust-format
 msgid "Push the current branch, or publish it if it has no upstream: {count} commit ahead (Ctrl+Shift+P)"
 msgid_plural "Push the current branch, or publish it if it has no upstream: {count} commits ahead (Ctrl+Shift+P)"
-msgstr[0] "Push nykyinen haara tai julkaise se, jos sillä ei ole upstreamia: {count} commit edellä (Ctrl+Vaihto+P)"
-msgstr[1] "Push nykyinen haara tai julkaise se, jos sillä ei ole upstreamia: {count} committia edellä (Ctrl+Vaihto+P)"
+msgstr[0] "Pushaa nykyinen haara tai julkaise se, jos sillä ei ole upstream-haaraa: {count} commit edellä (Ctrl+Vaihto+P)"
+msgstr[1] "Pushaa nykyinen haara tai julkaise se, jos sillä ei ole upstream-haaraa: {count} commitia edellä (Ctrl+Vaihto+P)"
 
 #: crates/atlas-gtk/src/restart.rs
 msgid "Git Atlas was updated. Restart to use the new version."
@@ -4249,7 +4249,7 @@ msgstr "Tätä hakua ei voi suorittaa"
 
 #: crates/atlas-gtk/src/search/mod.rs
 msgid "No commits match"
-msgstr "Mikään commit ei täsmää"
+msgstr "Ei vastaavia commiteja"
 
 #: crates/atlas-gtk/src/settings/dialog.rs crates/atlas-gtk/src/shortcuts.rs
 #: crates/atlas-gtk/src/tray/menu.rs crates/atlas-gtk/src/window.rs
@@ -4259,11 +4259,11 @@ msgstr "Asetukset"
 #: crates/atlas-gtk/src/settings/dialog.rs
 #, rust-format
 msgid "Not saved ({message}). It holds until you quit."
-msgstr "Ei tallennettu ({message}). Se on voimassa, kunnes lopetat."
+msgstr "Ei tallennettu ({message}). Se on voimassa, kunnes suljet sovelluksen."
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Not signed in"
-msgstr "Ei kirjautuneena"
+msgstr "Et ole kirjautunut"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Sign in…"
@@ -4296,7 +4296,7 @@ msgstr "Päivitä ilmoitukset"
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 #, rust-format
 msgid "How often the inbox asks {service} again. {service} may ask for a longer wait, and the app never goes faster."
-msgstr "Kuinka usein saapuneet kysyy palvelulta {service} uudelleen. {service} voi pyytää pidempää odotusta, eikä sovellus koskaan kysy sitä nopeammin."
+msgstr "Kuinka usein saapuneet haetaan uudelleen palvelusta {service}. {service} voi pyytää pidempää väliä, eikä sovellus koskaan kysy tiheämmin."
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Local repositories"
@@ -4304,7 +4304,7 @@ msgstr "Paikalliset repositoriot"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "File changes under .git and the work tree, not a timer."
-msgstr "Tiedostomuutokset .git-kansion alla ja työpuussa, ei ajastinta."
+msgstr "Tiedostomuutokset .git-kansion alla ja työhakemistossa, ei ajastinta."
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "automatic"
@@ -4316,11 +4316,11 @@ msgstr "Kirjaudu selaimella"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Optional. Register an OAuth app on your GitHub host (Settings, Developer settings, OAuth Apps), tick Enable Device Flow and paste its client ID here. The account dialog then offers to sign in with the browser. The token goes to the Secret Service, as a pasted one does."
-msgstr "Valinnainen. Rekisteröi OAuth-sovellus GitHub-palvelimellesi (Asetukset, Kehittäjäasetukset, OAuth-sovellukset), valitse Enable Device Flow ja liitä sen asiakastunnus tähän. Tilidialogi tarjoaa sitten kirjautumista selaimella. Token tallennetaan Secret Serviceen, kuten liitetty token."
+msgstr "Valinnainen. Rekisteröi OAuth-sovellus GitHub-palvelimellasi (Settings, Developer settings, OAuth Apps), valitse Enable Device Flow ja liitä sen client ID tähän. Tilin valintaikkuna tarjoaa sitten kirjautumista selaimella. Token tallennetaan Secret Serviceen, kuten liitetty token."
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "OAuth app client ID"
-msgstr "OAuth-sovelluksen asiakastunnus"
+msgstr "OAuth-sovelluksen client ID"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Ask for access to Projects"
@@ -4328,7 +4328,7 @@ msgstr "Pyydä pääsy projekteihin"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Adds the project scope when you sign in or make a token, so the Projects button of a pull request can read and change its projects. It lets the token change your projects, so it is off until you want it. Sign in again after turning it on."
-msgstr "Lisää project-laajuuden, kun kirjaudut sisään tai luot tokenin, jotta pull requestin Projektit-painike voi lukea ja muuttaa sen projekteja. Se antaa tokenin muuttaa projektejasi, joten se on pois päältä, kunnes tarvitset sitä. Kirjaudu uudelleen sisään, kun olet kytkenyt sen päälle."
+msgstr "Lisää project-oikeuden, kun kirjaudut sisään tai luot tokenin, jotta pull requestin Projektit-painike voi lukea ja muuttaa sen projekteja. Sen myötä token voi muuttaa projektejasi, joten asetus on pois päältä, kunnes tarvitset sitä. Kirjaudu uudelleen sisään, kun olet kytkenyt sen päälle."
 
 #: crates/atlas-gtk/src/settings/panes/appearance.rs
 msgid "App icon"
@@ -4336,7 +4336,7 @@ msgstr "Sovelluskuvake"
 
 #: crates/atlas-gtk/src/settings/panes/appearance.rs
 msgid "For the launcher, the window and the tray. A copy is kept in ~/.local/share/icons; the Omarchy one follows the theme."
-msgstr "Käynnistimelle, ikkunalle ja ilmoitusalueelle. Kopio tallennetaan kansioon ~/.local/share/icons; Omarchyn kuvake seuraa teemaa."
+msgstr "Käytetään käynnistimessä, ikkunassa ja ilmoitusalueella. Kopio tallennetaan kansioon ~/.local/share/icons; Omarchyn kuvake seuraa teemaa."
 
 #: crates/atlas-gtk/src/settings/panes/appearance.rs
 msgid "Look"
@@ -4345,7 +4345,7 @@ msgstr "Tyyli"
 #: crates/atlas-gtk/src/settings/panes/appearance.rs
 #, rust-format
 msgid "Colours and shapes. Add your own as a folder with a look.css in {folder}."
-msgstr "Värit ja muodot. Lisää oma kansiona, jossa on look.css, kansioon {folder}."
+msgstr "Värit ja muodot. Lisää oma tyyli tekemällä kansioon {folder} alikansio, jossa on look.css."
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 #, rust-format
@@ -4364,7 +4364,7 @@ msgstr "{limits} Työkalu käyttää omaa kirjautumistaan, joten mitään ei tal
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Words as in a shell, without one: no expansion and no pipes. It gets the prompt on its standard input and prints the answer. It runs in an empty folder, so no file of a repository is in reach."
-msgstr "Sanat kuten kuoressa, mutta ilman kuorta: ei laajennuksia eikä putkia. Se saa kehotteen vakiosyötteeseensä ja tulostaa vastauksen. Se toimii tyhjässä kansiossa, joten mikään repositorion tiedosto ei ole sen ulottuvilla."
+msgstr "Sanat erotellaan kuten komentotulkissa, mutta komentotulkkia ei käytetä: ei laajennuksia eikä putkia. Komento saa kehotteen vakiosyötteeseensä ja tulostaa vastauksen. Se ajetaan tyhjässä kansiossa, joten mikään repositorion tiedosto ei ole sen ulottuvilla."
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Assistant"
@@ -4372,7 +4372,7 @@ msgstr "Avustaja"
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Writes commit messages and the title, text, labels and milestone of a pull request. The changes and a few commit subjects go to the tool you pick, which uses its own sign-in. Lock files and files that may hold secrets stay out."
-msgstr "Kirjoittaa commit-viestit sekä pull requestin otsikon, tekstin, tunnisteet ja välitavoitteen. Muutokset ja muutama commit-otsikko lähetetään valitsemallesi työkalulle, joka käyttää omaa kirjautumistaan. Lukkotiedostot ja tiedostot, jotka voivat sisältää salaisuuksia, jätetään pois."
+msgstr "Kirjoittaa commit-viestit sekä pull requestin otsikon, tekstin, labelit ja virstanpylvään. Muutokset ja muutama commit-otsikko lähetetään valitsemallesi työkalulle, joka käyttää omaa kirjautumistaan. Lukkotiedostot ja mahdollisesti salaisuuksia sisältävät tiedostot jätetään pois."
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "Show the Write buttons"
@@ -4416,7 +4416,7 @@ msgstr "Komento"
 
 #: crates/atlas-gtk/src/settings/panes/assistant.rs
 msgid "How it is run"
-msgstr "Miten se ajetaan"
+msgstr "Suoritustapa"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgctxt "appearance"
@@ -4458,7 +4458,7 @@ msgstr "Diffin asettelu"
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgid "What a diff opens in. Its own button is per diff."
-msgstr "Missä muodossa diff avautuu. Sen oma painike koskee yksittäistä diffiä."
+msgstr "Missä muodossa diff avautuu. Diffin oma painike muuttaa vain kyseistä diffiä."
 
 #: crates/atlas-gtk/src/settings/panes/diff.rs
 msgid "Added lines"
@@ -4490,7 +4490,7 @@ msgstr "Käyttöliittymän kieli"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Restart Git Atlas to use the new language."
-msgstr "Käynnistä Git Atlas uudelleen ottaaksesi uuden kielen käyttöön."
+msgstr "Uusi kieli tulee käyttöön, kun käynnistät Git Atlasin uudelleen."
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Pictures"
@@ -4502,11 +4502,11 @@ msgstr "Gravatar-kuvat"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Looks up each commit author's picture on Gravatar, using a hash of their email. Initials when off."
-msgstr "Hakee jokaisen commitin tekijän kuvan Gravatarista sähköpostin tiivisteellä. Nimikirjaimet, kun pois päältä."
+msgstr "Hakee jokaisen commitin tekijän kuvan Gravatarista sähköpostin hashin perusteella. Kun asetus on pois päältä, näytetään nimikirjaimet."
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Starts Git Atlas without a window when you log in, with a file in ~/.config/autostart."
-msgstr "Käynnistää Git Atlasin ilman ikkunaa kirjautumisen yhteydessä, tiedostolla kansiossa ~/.config/autostart."
+msgstr "Käynnistää Git Atlasin ilman ikkunaa, kun kirjaudut sisään. Käyttää tiedostoa kansiossa ~/.config/autostart."
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Open at login"
@@ -4523,7 +4523,7 @@ msgstr "Tausta"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Keep running when the last window closes"
-msgstr "Jatka ajamista, kun viimeinen ikkuna suljetaan"
+msgstr "Pidä käynnissä, kun viimeinen ikkuna suljetaan"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Pull requests, notifications and the feed stay current with no window open. Quit with Ctrl+Q."
@@ -4556,7 +4556,7 @@ msgstr "Näytä"
 #: crates/atlas-gtk/src/settings/panes/git.rs crates/atlas-gtk/src/shortcuts.rs
 #: crates/atlas-gtk/src/sidebar/mod.rs
 msgid "Graph"
-msgstr "Kaavio"
+msgstr "Graafi"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "This many plain commits in a row, or more"
@@ -4564,16 +4564,16 @@ msgstr "Näin monta tavallista commitia peräkkäin tai useampi"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Commits per page"
-msgstr "Commitit sivua kohti"
+msgstr "Commiteja sivulla"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 #, rust-format
 msgid "{min} to {max}. The first read, and each press of Show more commits."
-msgstr "{min} - {max}. Ensimmäinen lataus ja jokainen Näytä lisää committeja -painallus."
+msgstr "{min}-{max}. Koskee ensimmäistä latausta ja jokaista ”Näytä lisää commiteja” -painallusta."
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Hover cards"
-msgstr "Osoitinkortit"
+msgstr "Tietokortit"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Show details when the pointer rests on a commit or a branch"
@@ -4581,7 +4581,7 @@ msgstr "Näytä tiedot, kun osoitin viipyy commitin tai haaran päällä"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "A card with who and when, the files, and the branches and tags that reach a commit, or where a branch stands."
-msgstr "Kortti, jossa näkyy kuka ja milloin, tiedostot sekä haarat ja tagit, jotka saavuttavat commitin, tai missä haara on."
+msgstr "Kortti, jossa näkyy kuka ja milloin, tiedostot sekä commitin sisältävät haarat ja tagit, tai missä kohdassa haara on."
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Card delay"
@@ -4589,7 +4589,7 @@ msgstr "Kortin viive"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Milliseconds the pointer waits before the card rises"
-msgstr "Millisekuntia, jotka osoitin odottaa ennen kortin ilmestymistä"
+msgstr "Kuinka monta millisekuntia osoittimen on oltava paikallaan ennen kuin kortti ilmestyy"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Changed files"
@@ -4597,7 +4597,7 @@ msgstr "Muuttuneet tiedostot"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "In Changes. A tree folds its folders."
-msgstr "Muutokset-sivulla. Puu tiivistää kansionsa."
+msgstr "Muutokset-sivulla. Puunäkymässä kansiot voi kutistaa."
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Sidebar"
@@ -4609,7 +4609,7 @@ msgstr "Litteä haaraluettelo"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "One list with the whole name of each branch, remote branch and tag, instead of folders at each slash."
-msgstr "Yksi luettelo, jossa jokaisen haaran, etähaaran ja tagin koko nimi on näkyvissä, ei kansioita jokaisen kauttaviivan kohdalla."
+msgstr "Yksi luettelo, jossa näkyvät haarojen, etähaarojen ja tagien koko nimet, eikä kauttaviivoista muodosteta kansioita."
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "Pull and push"
@@ -4621,7 +4621,7 @@ msgstr "Salli force push (lease-suojauksella)"
 
 #: crates/atlas-gtk/src/settings/panes/git.rs
 msgid "After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch."
-msgstr "Rebasen tai resetin jälkeen haaran julkaiseminen vaatii force pushin. Se hylätään, jos joku muu on pushannut viimeisen fetchisi jälkeen."
+msgstr "Rebasen tai resetin jälkeen haaran julkaiseminen vaatii force pushin. Se hylätään, jos joku muu on pushannut viimeisimmän fetchisi jälkeen."
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "What to gather"
@@ -4630,11 +4630,11 @@ msgstr "Mitä kerätään"
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 #, rust-format
 msgid "What the inbox asks {service} for. A change asks again at once."
-msgstr "Mitä saapuneet kysyy palvelulta {service}. Muutos kysyy uudelleen heti."
+msgstr "Mitä saapuneisiin haetaan palvelusta {service}. Kun vaihdat, tiedot haetaan heti uudelleen."
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Everything not done"
-msgstr "Kaikki, mikä ei ole valmista"
+msgstr "Kaikki keskeneräiset"
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 #, rust-format
@@ -4656,15 +4656,15 @@ msgstr "Vain missä olet mukana"
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 #, rust-format
 msgid "{service}'s own filter: the threads you are in or are mentioned in, read or not."
-msgstr "Palvelun {service} oma suodatin: ketjut, joissa olet mukana tai joissa sinut mainitaan, luettuina tai ei."
+msgstr "Palvelun {service} oma suodatin: ketjut, joissa olet mukana tai joissa sinut mainitaan, sekä luetut että lukemattomat."
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Show threads about"
-msgstr "Näytä ketjut aiheesta"
+msgstr "Näytä ketjut, jotka koskevat"
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Turn one off to leave its threads out of the list and the count. They stay one click away under Show hidden in the inbox."
-msgstr "Kytke yksi pois, niin sen ketjut jäävät pois luettelosta ja laskurista. Ne ovat yhden napsautuksen päässä kohdasta Näytä piilotetut saapuneissa."
+msgstr "Poista jokin käytöstä, niin sen ketjut jäävät pois luettelosta ja laskurista. Saat ne näkyviin yhdellä napsautuksella saapuneiden kohdasta Näytä piilotetut."
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Show it again"
@@ -4672,15 +4672,15 @@ msgstr "Näytä uudelleen"
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Leave out repositories and organizations"
-msgstr "Jätä pois repositoryt ja organisaatiot"
+msgstr "Jätä pois repositoriot ja organisaatiot"
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Type owner/name for one repository, or owner for all the repositories of an organization. Press Enter to add."
-msgstr "Kirjoita owner/name yhdelle repositorylle tai owner organisaation kaikille repositoryille. Lisää painamalla Enter."
+msgstr "Kirjoita omistaja/nimi yhtä repositoriota varten tai omistaja organisaation kaikkia repositorioita varten. Lisää painamalla Enter."
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Repository or organization"
-msgstr "Repository tai organisaatio"
+msgstr "Repositorio tai organisaatio"
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Leave it out"
@@ -4692,11 +4692,11 @@ msgstr "Mitä laskuri laskee"
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "Count only what needs you"
-msgstr "Laske vain se, mikä tarvitsee sinua"
+msgstr "Laske vain sinua odottavat"
 
 #: crates/atlas-gtk/src/settings/panes/inbox.rs
 msgid "The number in the notch, the tray and the window counts the unread threads where you were asked to review, mentioned or assigned, and no others. Pull requests that need you are counted either way, and threads you left out never are."
-msgstr "Luku notchissa, ilmoitusalueella ja ikkunassa laskee lukemattomat ketjut, joissa sinulta on pyydetty reviewta tai sinut on mainittu tai osoitettu, eikä muita. Pull requestit, jotka tarvitsevat sinua, lasketaan joka tapauksessa, eikä pois jättämiäsi ketjuja lasketa koskaan."
+msgstr "Lovessa, ilmoitusalueella ja ikkunassa näkyvä luku laskee vain lukemattomat ketjut, joissa sinulta on pyydetty katselmointia, sinut on mainittu tai sinut on nimetty vastuuhenkilöksi. Sinua odottavat pull requestit lasketaan joka tapauksessa, eikä pois jättämiäsi ketjuja lasketa koskaan."
 
 #: crates/atlas-gtk/src/settings/panes/mod.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "General"
@@ -4708,7 +4708,7 @@ msgstr "Ulkoasu"
 
 #: crates/atlas-gtk/src/settings/panes/mod.rs
 msgid "Notch"
-msgstr "Notch"
+msgstr "Lovi"
 
 #: crates/atlas-gtk/src/settings/panes/mod.rs
 msgid "Notifications"
@@ -4734,7 +4734,7 @@ msgstr "Rebase, yhdistäminen tai cherry-pick pysähtyi"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "Stays in the bar while it waits for you"
-msgstr "Pysyy palkissa, kun se odottaa sinua"
+msgstr "Pysyy palkissa niin kauan kuin se odottaa sinua"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "Push in progress"
@@ -4746,11 +4746,11 @@ msgstr "Fetch tai pull käynnissä"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "Checks on my pull requests"
-msgstr "Pull requestieni checkit"
+msgstr "Pull requestieni tarkistukset"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "Running, and a tick for 5 seconds when they pass"
-msgstr "Käynnissä, ja valintamerkki 5 sekunnin ajan, kun ne läpäistään"
+msgstr "Näkyy käynnissä ollessaan, ja onnistumisen jälkeen valintamerkki 5 sekunnin ajan"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "Pull request merged"
@@ -4762,7 +4762,7 @@ msgstr "Näkyy 6 sekuntia"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "The widget is a plugin of the Omarchy shell, a Plasma widget or a GNOME Shell extension, in shell/ in the source. It reads the feed Git Atlas writes while it runs, so it shows nothing for a Git Atlas that is closed."
-msgstr "Widget on Omarchy-kuoren lisäosa, Plasma-widget tai GNOME Shell -laajennus, lähdekoodin kansiossa shell/. Se lukee syötteen, jonka Git Atlas kirjoittaa käydessään, joten se ei näytä mitään suljetusta Git Atlasista."
+msgstr "Widget on Omarchy-kuoren lisäosa, Plasma-widget tai GNOME Shell -laajennus, lähdekoodin kansiossa shell/. Se lukee syötettä, jota Git Atlas kirjoittaa käynnissä ollessaan, joten kun Git Atlas on suljettu, widget ei näytä mitään."
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
@@ -4771,15 +4771,15 @@ msgstr "Palkin widget"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "Show live activities"
-msgstr "Näytä live-aktiviteetit"
+msgstr "Näytä live-toiminnot"
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "A stopped rebase or merge, a push, checks running and a review asked of you, in the bar beside the count of what needs you."
-msgstr "Pysähtynyt rebase tai yhdistäminen, push, käynnissä olevat checkit ja sinulta pyydetty review palkissa huomiotasi vaativien asioiden määrän vieressä."
+msgstr "Pysähtynyt rebase tai yhdistäminen, push, käynnissä olevat tarkistukset ja sinulta pyydetty katselmointi palkissa sinua odottavien asioiden määrän vieressä."
 
 #: crates/atlas-gtk/src/settings/panes/notch.rs
 msgid "Live activities"
-msgstr "Live-aktiviteetit"
+msgstr "Live-toiminnot"
 
 #: crates/atlas-gtk/src/settings/panes/notch_preview.rs
 msgid "The bar widget is off"
@@ -4791,7 +4791,7 @@ msgstr "Esikatselu"
 
 #: crates/atlas-gtk/src/settings/panes/notch_preview.rs
 msgid "The bar with the choices below, going through sample activities. The real widget draws them in the font and colours of the bar."
-msgstr "Palkki alla olevilla valinnoilla, esimerkkiaktiviteetit läpi käyden. Oikea widget piirtää ne palkin fontilla ja väreillä."
+msgstr "Palkki alla olevilla valinnoilla, esimerkkitoiminnot läpi käyden. Oikea widget piirtää ne palkin fontilla ja väreillä."
 
 #: crates/atlas-gtk/src/settings/panes/notch_preview.rs
 msgid "Preview of the bar widget"
@@ -4819,11 +4819,11 @@ msgstr "#41 kohteeseen main"
 
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
 msgid "devon asked for #7"
-msgstr "devon pyysi kohdetta #7"
+msgstr "devon pyysi sinua katselmoimaan #7"
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "No banner and no toast until it ends. The activities that are running stay in the widget."
-msgstr "Ei bannereita eikä ilmoituksia ennen kuin se on ohi. Käynnissä olevat aktiviteetit pysyvät widgetissä."
+msgstr "Ei bannereita eikä ilmoituksia ennen kuin se on ohi. Käynnissä olevat toiminnot pysyvät widgetissä."
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 #, rust-format
@@ -4836,11 +4836,11 @@ msgstr "Missä se näkyy"
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "Turn on as many as you like. The widget and the tray icon show only while Git Atlas runs: under General it can keep running in the background."
-msgstr "Kytke päälle niin monta kuin haluat. Widget ja ilmoitusalueen kuvake näkyvät vain Git Atlasin käydessä: kohdassa Yleiset sen voi pitää käynnissä taustalla."
+msgstr "Kytke päälle niin monta kuin haluat. Widget ja ilmoitusalueen kuvake näkyvät vain, kun Git Atlas on käynnissä: kohdassa Yleiset sen voi jättää käyntiin taustalle."
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "The Git Atlas widget in the bar of Omarchy, Plasma or GNOME: the count of what needs you and the live activities, with a card to act from. What it shows is chosen under Notch."
-msgstr "Git Atlasin widget Omarchyn, Plasman tai GNOMEn palkissa: huomiotasi vaativien asioiden määrä ja live-aktiviteetit, kortilla josta voi toimia. Mitä se näyttää, valitaan kohdassa Notch."
+msgstr "Git Atlasin widget Omarchyn, Plasman tai GNOMEn palkissa: sinua odottavien asioiden määrä ja live-toiminnot sekä kortti, josta niihin voi tarttua. Näytettävät tiedot valitaan kohdassa Lovi."
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "Tray icon"
@@ -4848,7 +4848,7 @@ msgstr "Ilmoitusalueen kuvake"
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "An icon in the system tray that turns amber while something needs you. It opens Git Atlas, and its menu goes to the pull requests, the inbox and Settings."
-msgstr "Kuvake ilmoitusalueella, joka muuttuu keltaiseksi, kun jokin vaatii huomiotasi. Se avaa Git Atlasin, ja sen valikko johtaa pull requesteihin, saapuneisiin ja Asetuksiin."
+msgstr "Kuvake ilmoitusalueella, joka muuttuu keltaiseksi, kun jokin odottaa sinua. Se avaa Git Atlasin, ja sen valikosta pääsee pull requesteihin, saapuneisiin ja Asetuksiin."
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "System notifications"
@@ -4856,7 +4856,7 @@ msgstr "Järjestelmäilmoitukset"
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "A banner when a merge or rebase stops on a conflict, a review is asked of you, the checks of a pull request of yours fail, or one of yours is merged. None while a Git Atlas window has the focus."
-msgstr "Banneri, kun yhdistäminen tai rebase pysähtyy ristiriitaan, sinulta pyydetään reviewta, jonkin pull requestisi checkit epäonnistuvat tai jokin omistasi yhdistetään. Ei silloin, kun Git Atlasin ikkunalla on kohdistus."
+msgstr "Banneri, kun yhdistäminen tai rebase pysähtyy ristiriitaan, sinulta pyydetään katselmointia, oman pull requestisi tarkistukset epäonnistuvat tai pull requestisi yhdistetään. Ei silloin, kun Git Atlasin ikkuna on aktiivinen."
 
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 msgid "Quiet"
@@ -4865,11 +4865,11 @@ msgstr "Hiljainen"
 #: crates/atlas-gtk/src/settings/panes/notifications.rs
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Quiet for 1 hour"
-msgstr "Hiljainen 1 tunnin"
+msgstr "Hiljennä tunniksi"
 
 #: crates/atlas-gtk/src/settings/panes/shortcuts.rs
 msgid "Every key the app has. The same list is on Ctrl+? and in the main menu."
-msgstr "Sovelluksen jokainen näppäin. Sama luettelo on kohdassa Ctrl+? ja päävalikossa."
+msgstr "Sovelluksen kaikki pikanäppäimet. Saman luettelon saa näkyviin painamalla Ctrl+? tai päävalikosta."
 
 #: crates/atlas-gtk/src/settings/panes/updates_group.rs
 msgid "Checks the releases of the Git Atlas repository on GitHub with your account, once a day. Installing stays with you: it needs your password, so Git Atlas shows the command."
@@ -4897,11 +4897,11 @@ msgstr "Ilmoita"
 
 #: crates/atlas-gtk/src/settings/panes/updates_group.rs
 msgid "Include builds from main"
-msgstr "Sisällytä mainin koosteet"
+msgstr "Ota mukaan main-haaran koontiversiot"
 
 #: crates/atlas-gtk/src/settings/panes/updates_group.rs
 msgid "Untested builds of the latest main, which come before the releases."
-msgstr "Testaamattomia koosteita uusimmasta mainista, jotka tulevat ennen julkaisuja."
+msgstr "Testaamattomia koontiversioita uusimmasta main-haarasta. Ne ilmestyvät ennen julkaisuja."
 
 #: crates/atlas-gtk/src/settings/panes/updates_group.rs
 msgid "Check for an update"
@@ -4917,11 +4917,11 @@ msgstr "Siirry"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pull requests: Needs you"
-msgstr "Pull requestit: tarvitsevat huomiotasi"
+msgstr "Pull requestit: odottavat sinua"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Compare two refs"
-msgstr "Vertaa kahta refiä"
+msgstr "Vertaa kahta viitettä"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Search the history"
@@ -4949,7 +4949,7 @@ msgstr "Paneelit"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Sidebar: show it and go in, again to hide it"
-msgstr "Sivupalkki: näytä ja siirry siihen, uudelleen piilottaaksesi"
+msgstr "Sivupalkki: näytä ja siirry siihen; toinen painallus piilottaa"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Details of the commit, pull request or thread"
@@ -4981,7 +4981,7 @@ msgstr "Siirrä korostusta"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Lock the highlighted row, open a file, fold a folder"
-msgstr "Lukitse korostettu rivi, avaa tiedosto, tiivistä kansio"
+msgstr "Lukitse korostettu rivi, avaa tiedosto, kutista kansio"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Close or open a folder of branches; from a branch, go up to its folder"
@@ -5001,7 +5001,7 @@ msgstr "Sulje diff tai keskustelu"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Stage the highlighted file"
-msgstr "Stagea korostettu tiedosto"
+msgstr "Stageta korostettu tiedosto"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Unstage the highlighted file"
@@ -5009,7 +5009,7 @@ msgstr "Poista korostettu tiedosto stagesta"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Commit, from the message box"
-msgstr "Commit, viestikentästä"
+msgstr "Commitoi viestikentästä"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Leave the message box for the files"
@@ -5021,7 +5021,7 @@ msgstr "Pull requestin keskustelu"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Send the comment, from the comment box"
-msgstr "Lähetä kommentti, kommenttikentästä"
+msgstr "Lähetä kommentti kommenttikentästä"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Leave the comment box (the text is kept)"
@@ -5029,7 +5029,7 @@ msgstr "Poistu kommenttikentästä (teksti säilyy)"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Apply the change in a pull request dialog"
-msgstr "Ota muutos käyttöön pull requestin dialogissa"
+msgstr "Hyväksy muutos pull requestin valintaikkunassa"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Mark the thread as done"
@@ -5045,11 +5045,11 @@ msgstr "Lukemattomat"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Participating"
-msgstr "Osallistuvat"
+msgstr "Olet mukana"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Clear the focus on a branch"
-msgstr "Poista kohdistus haaraan"
+msgstr "Poista haaran korostus"
 
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pin the highlighted commit, or take its pin off"
@@ -5109,15 +5109,15 @@ msgstr "{count} / {total}"
 #, rust-format
 msgid "{count} branch merged into {base} is hidden. Press to show it"
 msgid_plural "{count} branches merged into {base} are hidden. Press to show them"
-msgstr[0] "{count} haara, joka on yhdistetty haaraan {base}, on piilotettu. Paina näyttääksesi sen"
-msgstr[1] "{count} haaraa, jotka on yhdistetty haaraan {base}, on piilotettu. Paina näyttääksesi ne"
+msgstr[0] "Haaraan {base} yhdistettyjä haaroja piilotettu: {count}. Näytä ne painamalla"
+msgstr[1] "Haaraan {base} yhdistettyjä haaroja piilotettu: {count}. Näytä ne painamalla"
 
 #: crates/atlas-gtk/src/sidebar/mod.rs
 #, rust-format
 msgid "Hide the {count} branch merged into {base}"
 msgid_plural "Hide the {count} branches merged into {base}"
-msgstr[0] "Piilota {count} haara, joka on yhdistetty haaraan {base}"
-msgstr[1] "Piilota {count} haaraa, jotka on yhdistetty haaraan {base}"
+msgstr[0] "Piilota haaraan {base} yhdistetty haara ({count})"
+msgstr[1] "Piilota haaraan {base} yhdistetyt haarat ({count})"
 
 #: crates/atlas-gtk/src/sidebar/pin_menu.rs
 msgid "Edit Note…"
@@ -5151,7 +5151,7 @@ msgstr "Poista haara…"
 
 #: crates/atlas-gtk/src/sidebar/ref_menu.rs
 msgid "Checkout as Local Branch"
-msgstr "Siirry paikallisena haarana"
+msgstr "Vaihda paikallisena haarana"
 
 #: crates/atlas-gtk/src/sidebar/ref_menu.rs
 msgid "Delete Remote Branch…"
@@ -5159,7 +5159,7 @@ msgstr "Poista etähaara…"
 
 #: crates/atlas-gtk/src/sidebar/ref_menu.rs
 msgid "Checkout (Detached)"
-msgstr "Siirry (irrallinen)"
+msgstr "Vaihda tähän (irrallinen HEAD)"
 
 #: crates/atlas-gtk/src/sidebar/ref_menu.rs
 msgid "Push Tag"
@@ -5171,7 +5171,7 @@ msgstr "Poista tagi…"
 
 #: crates/atlas-gtk/src/sidebar/ref_menu.rs
 msgid "Focus the graph on this branch"
-msgstr "Kohdista kaavio tähän haaraan"
+msgstr "Korosta tämä haara graafissa"
 
 #: crates/atlas-gtk/src/sidebar/rows.rs
 msgid "merged"
@@ -5179,11 +5179,11 @@ msgstr "yhdistetty"
 
 #: crates/atlas-gtk/src/sidebar/rows.rs
 msgid "Hide the branch from the graph"
-msgstr "Piilota haara kaaviosta"
+msgstr "Piilota haara graafista"
 
 #: crates/atlas-gtk/src/sidebar/rows.rs
 msgid "Show the branch in the graph"
-msgstr "Näytä haara kaaviossa"
+msgstr "Näytä haara graafissa"
 
 #: crates/atlas-gtk/src/sidebar/stash_menu.rs
 msgid "Apply Stash"
@@ -5216,11 +5216,11 @@ msgstr "revert kesken"
 #: crates/atlas-gtk/src/status_line/plan.rs
 #, rust-format
 msgid "detached at {hash}"
-msgstr "irrallinen kohdassa {hash}"
+msgstr "irrallaan kohdassa {hash}"
 
 #: crates/atlas-gtk/src/status_line/plan.rs
 msgid "no commits yet"
-msgstr "ei vielä committeja"
+msgstr "ei vielä commiteja"
 
 #: crates/atlas-gtk/src/status_line/plan.rs
 msgid "no changes"
@@ -5260,8 +5260,8 @@ msgstr "fetchattu {count} pv sitten"
 #, rust-format
 msgid "latest {count} commit"
 msgid_plural "latest {count} commits"
-msgstr[0] "viimeinen {count} commit"
-msgstr[1] "viimeiset {count} committia"
+msgstr[0] "uusin {count} commit"
+msgstr[1] "uusimmat {count} commitia"
 
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Show in Git Atlas"
@@ -5277,14 +5277,14 @@ msgstr "Lopeta hiljainen tunti"
 
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Quit Git Atlas"
-msgstr "Poistu Git Atlaksesta"
+msgstr "Lopeta Git Atlas"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
-msgstr[0] "{count} review pyydetty"
-msgstr[1] "{count} reviewta pyydetty"
+msgstr[0] "{count} katselmointipyyntö"
+msgstr[1] "{count} katselmointipyyntöä"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format
@@ -5296,28 +5296,28 @@ msgstr[1] "{count} pull requestia epäonnistuu"
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format
 msgid "{count} with changes requested"
-msgstr "{count} pyydetyillä muutoksilla"
+msgstr "Muutoksia pyydetty: {count}"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} asia tarvitsee sinua"
-msgstr[1] "{count} asiaa tarvitsee sinua"
+msgstr[0] "{count} asia odottaa sinua"
+msgstr[1] "{count} asiaa odottaa sinua"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format
 msgid "Pull requests ({count} need you)"
-msgstr "Pull requestit ({count} tarvitsee sinua)"
+msgstr "Pull requestit ({count} odottaa sinua)"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format
 msgid "Inbox ({count} unread)"
-msgstr "Saapuneet ({count} lukematonta)"
+msgstr "Saapuneet (lukemattomia: {count})"
 
 #: crates/atlas-gtk/src/updates/mod.rs
 msgid "The check stopped before it was done."
-msgstr "Tarkistus pysähtyi ennen valmistumista."
+msgstr "Tarkistus keskeytyi ennen valmistumista."
 
 #: crates/atlas-gtk/src/updates/mod.rs
 msgid "Sign in again to download it."
@@ -5325,17 +5325,17 @@ msgstr "Kirjaudu uudelleen sisään ladataksesi päivityksen."
 
 #: crates/atlas-gtk/src/updates/mod.rs
 msgid "The download stopped before it was done."
-msgstr "Lataus pysähtyi ennen valmistumista."
+msgstr "Lataus keskeytyi ennen valmistumista."
 
 #: crates/atlas-gtk/src/updates/texts.rs
 #, rust-format
 msgid "{version}, build {build} from main"
-msgstr "{version}, mainin koostenumero {build}"
+msgstr "{version}, main-haaran koontiversio {build}"
 
 #: crates/atlas-gtk/src/updates/texts.rs
 #, rust-format
 msgid "{version}, build {build}"
-msgstr "{version}, koostenumero {build}"
+msgstr "{version}, koontiversio {build}"
 
 #: crates/atlas-gtk/src/updates/texts.rs
 #, rust-format
@@ -5460,11 +5460,11 @@ msgstr "Tervetuloa Git Atlasiin"
 #: crates/atlas-gtk/src/welcome/steps.rs
 #, rust-format
 msgid "Your repositories as a graph, your pull requests and your {service} inbox, in this window, in the widget on the bar and in the tray. This takes a minute, and it is in the main menu if you want it again."
-msgstr "Repositoriosi kaaviona, pull requestisi ja {service}-saapuneesi tässä ikkunassa, palkin widgetissä ja ilmoitusalueella. Se vie minuutin, ja se löytyy päävalikosta, jos haluat nähdä sen uudelleen."
+msgstr "Repositoriosi graafina, pull requestisi ja {service}-saapuneet tässä ikkunassa, palkin widgetissä ja ilmoitusalueella. Tämä vie minuutin, ja löydät sen päävalikosta, jos haluat nähdä sen uudelleen."
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Pick any folder inside a git repository. Open as many as you like in the same window: each is a row under Repositories, and Ctrl+Page Down goes to the next. Git Atlas follows the changes as they happen, so there is nothing to refresh."
-msgstr "Valitse mikä tahansa kansio git-repositoriossa. Avaa niin monta kuin haluat samaan ikkunaan: jokainen on rivi kohdassa Repositoriot, ja Ctrl+Page Down siirtyy seuraavaan. Git Atlas seuraa muutoksia niiden tapahtuessa, joten mitään ei tarvitse päivittää."
+msgstr "Valitse mikä tahansa kansio git-repositorion sisältä. Avaa niin monta kuin haluat samaan ikkunaan: jokainen on rivi kohdassa Repositoriot, ja Ctrl+Page Down siirtyy seuraavaan. Git Atlas seuraa muutoksia reaaliajassa, joten mitään ei tarvitse päivittää."
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Open Repository…"
@@ -5472,15 +5472,15 @@ msgstr "Avaa repositorio…"
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Graph, Changes, Compare"
-msgstr "Kaavio, Muutokset, Vertaa"
+msgstr "Graafi, Muutokset, Vertaa"
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Click a commit to see its files, and a file to read its diff in the panel below. Right-click anything, or press Menu, for its menu. Ctrl+3, Ctrl+4 and Ctrl+5 switch between the pages."
-msgstr "Napsauta commitia nähdäksesi sen tiedostot ja tiedostoa lukeaksesi sen diffin alla olevasta paneelista. Napsauta mitä tahansa hiiren kakkospainikkeella tai paina Valikko-näppäintä sen valikkoa varten. Ctrl+3, Ctrl+4 ja Ctrl+5 vaihtavat sivua."
+msgstr "Napsauta commitia, niin näet sen tiedostot, ja tiedostoa, niin näet sen diffin alapaneelissa. Kakkospainikkeella tai Valikko-näppäimellä saat minkä tahansa kohteen valikon. Ctrl+3, Ctrl+4 ja Ctrl+5 vaihtavat sivua."
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Show the Graph"
-msgstr "Näytä kaavio"
+msgstr "Näytä graafi"
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Pull requests and Inbox"
@@ -5489,7 +5489,7 @@ msgstr "Pull requestit ja saapuneet"
 #: crates/atlas-gtk/src/welcome/steps.rs
 #, rust-format
 msgid "Sign in with a token (classic, scopes repo and read:org). You get the pull requests that need you, their checks and conversation as {service} shows them, and your notifications. Comment, review and merge from the panel."
-msgstr "Kirjaudu tokenilla (classic, laajuudet repo ja read:org). Saat pull requestit, jotka tarvitsevat sinua, niiden checkit ja keskustelun sellaisina kuin {service} ne näyttää, sekä ilmoituksesi. Kommentoi, tee review ja yhdistä paneelista."
+msgstr "Kirjaudu tokenilla (classic, oikeudet repo ja read:org). Saat sinua odottavat pull requestit, niiden tarkistukset ja keskustelun sellaisena kuin {service} ne näyttää sekä ilmoituksesi. Kommentoi, katselmoi ja yhdistä suoraan paneelista."
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Open Pull Requests"
@@ -5501,7 +5501,7 @@ msgstr "Widget, ilmoitusalue ja tyyli"
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "On Omarchy the widget on the bar shows a rebase or merge that stopped, a push, the checks on your pull requests and a review asked of you, and opens a card with your pull requests and inbox. The tray icon says how many things need you. Settings turns each of them off, chooses where the notifications go, and picks the look and the icon of the app."
-msgstr "Omarchylla palkin widget näyttää pysähtyneen rebasen tai yhdistämisen, pushin, pull requestiesi checkit ja sinulta pyydetyn reviewn, ja avaa kortin, jossa ovat pull requestisi ja saapuneet. Ilmoitusalueen kuvake kertoo, kuinka moni asia vaatii huomiotasi. Asetuksista voi kytkeä kunkin pois, valita minne ilmoitukset menevät ja säätää sovelluksen tyylin ja kuvakkeen."
+msgstr "Omarchyssa palkin widget näyttää pysähtyneen rebasen tai yhdistämisen, pushin, pull requestiesi tarkistukset ja sinulta pyydetyn katselmoinnin, ja se avaa kortin, jossa ovat pull requestisi ja saapuneet. Ilmoitusalueen kuvake kertoo, kuinka moni asia odottaa sinua. Asetuksissa voit kytkeä kunkin pois, päättää, minne ilmoitukset menevät, sekä valita sovelluksen tyylin ja kuvakkeen."
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Open Settings"
@@ -5513,7 +5513,7 @@ msgstr "Näppäimistö"
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Ctrl+? lists every shortcut, and so does Settings. A few: Ctrl+1 to Ctrl+6 go to a page, Ctrl+B the sidebar, Ctrl+I the details, Ctrl+M the commit box, Ctrl+Shift+F, L and P fetch, pull and push. Arrow keys move through lists, Return opens, Escape leaves a box."
-msgstr "Ctrl+? listaa kaikki pikanäppäimet, samoin Asetukset. Muutama: Ctrl+1:stä Ctrl+6:een siirrytään sivulle, Ctrl+B sivupalkki, Ctrl+I tiedot, Ctrl+M viestikenttä, Ctrl+Vaihto+F, L ja P tekevät fetchin, pullin ja pushin. Nuolinäppäimet liikkuvat luetteloissa, Return avaa, Esc poistuu kentästä."
+msgstr "Ctrl+? näyttää kaikki pikanäppäimet, samoin Asetukset. Muutama: Ctrl+1 … Ctrl+6 vaihtavat sivua, Ctrl+B avaa sivupalkin, Ctrl+I tiedot ja Ctrl+M commit-kentän, ja Ctrl+Vaihto+F, L ja P tekevät fetchin, pullin ja pushin. Nuolinäppäimillä liikutaan luetteloissa, Return avaa ja Esc poistuu kentästä."
 
 #: crates/atlas-gtk/src/welcome/steps.rs
 msgid "Show the Shortcuts"
@@ -5529,11 +5529,11 @@ msgstr "Uusi ikkuna"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Scan a Folder for Repositories…"
-msgstr "Skannaa kansio repositorioiden varalta…"
+msgstr "Etsi repositorioita kansiosta…"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Undo and Reflog…"
-msgstr "Kumoa ja reflog…"
+msgstr "Kumoaminen ja reflog…"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Lost and Found…"
@@ -5549,7 +5549,7 @@ msgstr "Julkaisutiedot…"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Account…"
-msgstr "Tilit…"
+msgstr "Tili…"
 
 #: crates/atlas-gtk/src/window.rs
 msgid "Authorize Token for SSO…"
