@@ -28,12 +28,12 @@ private func said(_ error: GitError, _ pattern: String) -> Bool {
 }
 
 public func pull(_ git: GitRunner) async throws -> PullOutcome {
-  let branch = try await requireBranch(git, "pulling")
+  let branch = try await requireBranch(git, String(localized: "Check out a branch before pulling.", bundle: .module))
   guard await upstreamOf(git) != nil else {
-    throw ActionRefused(message: "\(branch) has no upstream branch, so there is nothing to pull. Push it first to publish it.")
+    throw ActionRefused(message: String(localized: "\(branch) has no upstream branch, so there is nothing to pull. Push it first to publish it.", bundle: .module))
   }
   do {
-    try await guardConflicts("Pull") { _ = try await git.run(["pull"], timeout: 0, env: noPrompt) }
+    try await guardConflicts(String(localized: "Pull stopped on conflicts.", bundle: .module)) { _ = try await git.run(["pull"], timeout: 0, env: noPrompt) }
     return .done
   } catch let error as GitError where said(error, "divergent branches|reconcile") {
     return .diverged
@@ -43,7 +43,7 @@ public func pull(_ git: GitRunner) async throws -> PullOutcome {
 // The fetch of the failed pull already brought the remote commits in, so combining them is local.
 public func combineWithUpstream(_ git: GitRunner, how: CombineHow) async throws {
   let args = how == .merge ? ["merge", "--no-edit", "@{u}", "--"] : ["rebase", "@{u}", "--"]
-  try await guardConflicts("Pull") { _ = try await git.run(args, timeout: 0) }
+  try await guardConflicts(String(localized: "Pull stopped on conflicts.", bundle: .module)) { _ = try await git.run(args, timeout: 0) }
 }
 
 // The upstream's tip is a commit this branch used to point at and is not in it any more: the history was rewritten here by a rebase or
@@ -55,19 +55,19 @@ func rewrittenSincePush(_ git: GitRunner, branch: String) async -> Bool {
 }
 
 public func push(_ git: GitRunner) async throws -> PushOutcome {
-  let branch = try await requireBranch(git, "pushing")
+  let branch = try await requireBranch(git, String(localized: "Check out a branch before pushing.", bundle: .module))
   if await upstreamOf(git) != nil {
     do {
       _ = try await git.run(["push"], timeout: 0, env: noPrompt)
     } catch let error as GitError where said(error, "(?m)^\\s*!\\s+\\[rejected\\]") {
       if await rewrittenSincePush(git, branch: branch) { return .rewritten }
-      throw ActionRefused(message: "The remote has commits you do not have. Pull first, then push again.")
+      throw ActionRefused(message: String(localized: "The remote has commits you do not have. Pull first, then push again.", bundle: .module))
     }
     return .done
   }
   let remotes = await listRemotes(git)
   switch remotes.count {
-  case 0: throw ActionRefused(message: "This repository has no remote.")
+  case 0: throw ActionRefused(message: String(localized: "This repository has no remote.", bundle: .module))
   case 1:
     try await publish(git, remote: remotes[0])
     return .done
@@ -76,19 +76,19 @@ public func push(_ git: GitRunner) async throws -> PushOutcome {
 }
 
 public func publish(_ git: GitRunner, remote: String) async throws {
-  let branch = try await requireBranch(git, "pushing")
+  let branch = try await requireBranch(git, String(localized: "Check out a branch before pushing.", bundle: .module))
   _ = try await git.run(["push", "--set-upstream", remote, branch], timeout: 0, env: noPrompt)
 }
 
 // Refuses if somebody else pushed since the last fetch.
 public func forcePushWithLease(_ git: GitRunner) async throws {
-  let branch = try await requireBranch(git, "pushing")
+  let branch = try await requireBranch(git, String(localized: "Check out a branch before pushing.", bundle: .module))
   let remote = await git.probe(["config", "--get", "branch.\(branch).remote"])?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
   let merge = await git.probe(["config", "--get", "branch.\(branch).merge"])?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-  guard !remote.isEmpty, !merge.isEmpty else { throw ActionRefused(message: "\(branch) has no upstream branch to force push to.") }
+  guard !remote.isEmpty, !merge.isEmpty else { throw ActionRefused(message: String(localized: "\(branch) has no upstream branch to force push to.", bundle: .module)) }
   do {
     _ = try await git.run(["push", "--force-with-lease", remote, "\(branch):\(merge)"], timeout: 0, env: noPrompt)
   } catch let error as GitError where said(error, "stale info|\\[rejected\\]") {
-    throw ActionRefused(message: "Somebody else pushed to \(remote) since your last fetch, so the force push was refused. Fetch, look at what changed, then push again.")
+    throw ActionRefused(message: String(localized: "Somebody else pushed to \(remote) since your last fetch, so the force push was refused. Fetch, look at what changed, then push again.", bundle: .module))
   }
 }

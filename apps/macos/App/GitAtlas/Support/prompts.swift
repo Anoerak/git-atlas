@@ -21,16 +21,14 @@ enum Prompts {
     #endif
   }
 
-  private static let dangerous: Set<String> = ["Delete", "Delete anyway", "Discard", "Hard reset", "Drop", "Force push"]
-
   static func confirm(_ confirmation: Confirmation) -> Bool {
     if automatic { return true }
     let alert = NSAlert()
     alert.messageText = confirmation.question
     if let detail = confirmation.detail { alert.informativeText = detail }
-    if dangerous.contains(confirmation.action) { alert.alertStyle = .warning }
+    if confirmation.destructive { alert.alertStyle = .warning }
     alert.addButton(withTitle: confirmation.action)
-    alert.addButton(withTitle: "Cancel")
+    alert.addButton(withTitle: String(localized: "Cancel"))
     NSApp.activate()
     return alert.runModal() == .alertFirstButtonReturn
   }
@@ -49,7 +47,7 @@ enum Prompts {
       field.placeholderString = placeholder
       alert.accessoryView = field
       alert.addButton(withTitle: action)
-      alert.addButton(withTitle: "Cancel")
+      alert.addButton(withTitle: String(localized: "Cancel"))
       alert.window.initialFirstResponder = field
       NSApp.activate()
       guard alert.runModal() == .alertFirstButtonReturn else { return nil }
@@ -73,7 +71,7 @@ enum Prompts {
     let alert = NSAlert()
     alert.messageText = question
     alert.informativeText = detail
-    for title in buttons + ["Cancel"] { alert.addButton(withTitle: title) }
+    for title in buttons + [String(localized: "Cancel")] { alert.addButton(withTitle: title) }
     NSApp.activate()
     let index = alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
     return index < buttons.count ? index : nil
@@ -88,7 +86,7 @@ enum Prompts {
     popup.addItems(withTitles: options)
     alert.accessoryView = popup
     alert.addButton(withTitle: action)
-    alert.addButton(withTitle: "Cancel")
+    alert.addButton(withTitle: String(localized: "Cancel"))
     NSApp.activate()
     return alert.runModal() == .alertFirstButtonReturn ? popup.indexOfSelectedItem : nil
   }

@@ -115,7 +115,7 @@ public func readBranchCard(_ git: GitRunner, name: String, now: Int = Int(Date()
   let fields = ["%(objectname)", "%(upstream:short)", "%(upstream:track)", "%(committerdate:unix)", "%(authorname)", "%(subject)", "%(HEAD)"].joined(separator: "%1f")
   let text = try await git.run(["for-each-ref", "--format=\(fields)", "\(isLocal ? "refs/heads/" : "refs/remotes/")\(name)"])
   let parts = text.trimmingCharacters(in: .newlines).components(separatedBy: "\u{1f}")
-  guard parts.count >= 7, !parts[0].isEmpty else { throw ActionRefused(message: "Branch \(name) was not found.") }
+  guard parts.count >= 7, !parts[0].isEmpty else { throw ActionRefused(message: String(localized: "Branch \(name) was not found.", bundle: .module)) }
   let current = parts[6] == "*"
   let remotes = (await git.probe(["remote"]) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
   let base = await detectBase(git, wanted: nil, remotes: remotes)

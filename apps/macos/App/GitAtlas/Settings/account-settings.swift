@@ -31,10 +31,10 @@ struct AccountsPane: View {
       }
       Section {
         Picker("Pull requests", selection: Binding(get: { Int(AppDefaults.pullsInterval) }, set: { AppDefaults.store.set($0, forKey: StoreKey.pullsInterval) })) {
-          ForEach([(60, "1 minute"), (120, "2 minutes"), (300, "5 minutes"), (600, "10 minutes"), (1800, "30 minutes")], id: \.0) { Text($0.1).tag($0.0) }
+          ForEach([(60, String(localized: "1 minute")), (120, String(localized: "2 minutes")), (300, String(localized: "5 minutes")), (600, String(localized: "10 minutes")), (1800, String(localized: "30 minutes"))], id: \.0) { Text($0.1).tag($0.0) }
         }
         Picker("Notifications", selection: Binding(get: { Int(AppDefaults.inboxInterval) }, set: { AppDefaults.store.set($0, forKey: StoreKey.inboxInterval) })) {
-          ForEach([(60, "1 minute"), (120, "2 minutes"), (300, "5 minutes"), (600, "10 minutes")], id: \.0) { Text($0.1).tag($0.0) }
+          ForEach([(60, String(localized: "1 minute")), (120, String(localized: "2 minutes")), (300, String(localized: "5 minutes")), (600, String(localized: "10 minutes"))], id: \.0) { Text($0.1).tag($0.0) }
         }
         LabeledContent("Local repositories") { Text("automatic").foregroundStyle(.secondary) }
       } header: {

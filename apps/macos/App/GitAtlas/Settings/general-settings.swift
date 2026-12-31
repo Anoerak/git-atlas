@@ -57,7 +57,7 @@ struct GeneralPane: View {
       if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
       problem = nil
     } catch {
-      problem = "The system refused: \(error.localizedDescription)"
+      problem = String(localized: "The system refused: \(error.localizedDescription)")
     }
     atLogin = SMAppService.mainApp.status == .enabled
   }

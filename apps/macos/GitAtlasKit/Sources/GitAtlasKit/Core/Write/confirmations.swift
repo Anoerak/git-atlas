@@ -5,75 +5,77 @@ public struct Confirmation: Sendable, Equatable {
   public var question: String
   public var action: String
   public var detail: String?
+  // Set where saying yes throws something away, so the question looks like a warning.
+  public var destructive = false
 }
 
 // A full hash is shown short.
 private func label(_ ref: String) -> String { isFullHash(ref) ? shortHash(ref) : ref }
 
 public enum Confirm {
-  public static func deleteBranch(_ name: String) -> Confirmation { Confirmation(question: "Delete branch \(name)?", action: "Delete") }
+  public static func deleteBranch(_ name: String) -> Confirmation { Confirmation(question: String(localized: "Delete branch \(name)?", bundle: .module), action: String(localized: "Delete", bundle: .module), destructive: true) }
 
   public static func deleteUnmergedBranch(_ name: String) -> Confirmation {
-    Confirmation(question: "\(name) has commits that are not merged anywhere else.", action: "Delete anyway",
-                 detail: "The commits stay in the reflog for a while, but no branch will point to them.")
+    Confirmation(question: String(localized: "\(name) has commits that are not merged anywhere else.", bundle: .module), action: String(localized: "Delete anyway", bundle: .module),
+                 detail: String(localized: "The commits stay in the reflog for a while, but no branch will point to them.", bundle: .module), destructive: true)
   }
 
   public static func deleteRemoteBranch(remote: String, branch: String) -> Confirmation {
-    Confirmation(question: "Delete \(branch) from \(remote)?", action: "Delete", detail: "This removes the branch on the remote for everyone.")
+    Confirmation(question: String(localized: "Delete \(branch) from \(remote)?", bundle: .module), action: String(localized: "Delete", bundle: .module), detail: String(localized: "This removes the branch on the remote for everyone.", bundle: .module), destructive: true)
   }
 
   public static func forcePush(_ branch: String) -> Confirmation {
-    Confirmation(question: "Force push \(branch)?", action: "Force push",
-                 detail: "The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch.")
+    Confirmation(question: String(localized: "Force push \(branch)?", bundle: .module), action: String(localized: "Force push", bundle: .module),
+                 detail: String(localized: "The branch was rewritten here (by a rebase or a reset), so the remote copy has to be replaced. Git Atlas pushes with --force-with-lease: it refuses if somebody else pushed since your last fetch.", bundle: .module), destructive: true)
   }
 
   public static func rebase(branch: String, onto: String) -> Confirmation {
-    Confirmation(question: "Rebase \(branch) onto \(label(onto))?", action: "Rebase",
-                 detail: "Rebasing rewrites the commits of this branch. If it was already pushed you will need to force-push it.")
+    Confirmation(question: String(localized: "Rebase \(branch) onto \(label(onto))?", bundle: .module), action: String(localized: "Rebase", bundle: .module),
+                 detail: String(localized: "Rebasing rewrites the commits of this branch. If it was already pushed you will need to force-push it.", bundle: .module))
   }
 
   public static func cherryPick(_ hash: String, isMerge: Bool) -> Confirmation {
-    Confirmation(question: "Cherry-pick \(shortHash(hash)) onto the current branch?", action: "Cherry-pick",
-                 detail: isMerge ? "This is a merge commit, so the changes are taken relative to its first parent." : nil)
+    Confirmation(question: String(localized: "Cherry-pick \(shortHash(hash)) onto the current branch?", bundle: .module), action: String(localized: "Cherry-pick", bundle: .module),
+                 detail: isMerge ? String(localized: "This is a merge commit, so the changes are taken relative to its first parent.", bundle: .module) : nil)
   }
 
   public static func revert(_ hash: String, isMerge: Bool) -> Confirmation {
-    Confirmation(question: "Revert \(shortHash(hash))?", action: "Revert",
-                 detail: isMerge ? "This is a merge commit, so it is reverted relative to its first parent." : "A new commit that undoes it is created.")
+    Confirmation(question: String(localized: "Revert \(shortHash(hash))?", bundle: .module), action: String(localized: "Revert", bundle: .module),
+                 detail: isMerge ? String(localized: "This is a merge commit, so it is reverted relative to its first parent.", bundle: .module) : String(localized: "A new commit that undoes it is created.", bundle: .module))
   }
 
   public static func hardReset(branch: String, hash: String) -> Confirmation {
-    Confirmation(question: "Hard reset \(branch) to \(shortHash(hash))?", action: "Hard reset",
-                 detail: "Uncommitted changes in tracked files are lost. Commits that are no longer on the branch stay in the reflog for a while.")
+    Confirmation(question: String(localized: "Hard reset \(branch) to \(shortHash(hash))?", bundle: .module), action: String(localized: "Hard reset", bundle: .module),
+                 detail: String(localized: "Uncommitted changes in tracked files are lost. Commits that are no longer on the branch stay in the reflog for a while.", bundle: .module), destructive: true)
   }
 
   public static func deleteTag(_ name: String) -> Confirmation {
-    Confirmation(question: "Delete tag \(name)?", action: "Delete", detail: "Only the local tag is deleted. A copy on a remote stays there.")
+    Confirmation(question: String(localized: "Delete tag \(name)?", bundle: .module), action: String(localized: "Delete", bundle: .module), detail: String(localized: "Only the local tag is deleted. A copy on a remote stays there.", bundle: .module), destructive: true)
   }
 
   public static func dropStash(_ ref: String) -> Confirmation {
-    Confirmation(question: "Drop \(ref)?", action: "Drop", detail: "The stashed changes are deleted.")
+    Confirmation(question: String(localized: "Drop \(ref)?", bundle: .module), action: String(localized: "Drop", bundle: .module), detail: String(localized: "The stashed changes are deleted.", bundle: .module), destructive: true)
   }
 
-  public static func undo(_ plan: UndoPlan) -> Confirmation { Confirmation(question: "\(plan.title)?", action: "Undo", detail: plan.detail) }
+  public static func undo(_ plan: UndoPlan) -> Confirmation { Confirmation(question: "\(plan.title)?", action: String(localized: "Undo", bundle: .module), detail: plan.detail) }
 
   public static func restore(_ plan: RestorePlan) -> Confirmation {
-    Confirmation(question: "Put \(plan.branch) back to \(shortHash(plan.hash))?", action: "Restore", detail: plan.detail)
+    Confirmation(question: String(localized: "Put \(plan.branch) back to \(shortHash(plan.hash))?", bundle: .module), action: String(localized: "Restore", bundle: .module), detail: plan.detail)
   }
 
   // The body names the files (up to eight) and says what cannot be undone.
   public static func discard(_ targets: [DiscardTarget]) -> Confirmation {
-    let question = targets.count == 1 ? "Discard changes to \(targets[0].path)?" : "Discard changes to \(targets.count) files?"
-    var detail = "This cannot be undone."
-    if targets.contains(where: \.added) { detail = "New files are deleted. " + detail }
-    else if targets.contains(where: \.untracked) { detail = "Untracked files are deleted. " + detail }
+    let question = targets.count == 1 ? String(localized: "Discard changes to \(targets[0].path)?", bundle: .module) : String(localized: "Discard changes to \(targets.count) files?", bundle: .module)
+    var detail = String(localized: "This cannot be undone.", bundle: .module)
+    if targets.contains(where: \.added) { detail = String(localized: "New files are deleted. ", bundle: .module) + detail }
+    else if targets.contains(where: \.untracked) { detail = String(localized: "Untracked files are deleted. ", bundle: .module) + detail }
     if targets.count > 1 {
       var names = targets.prefix(8).map { target in
         if target.untracked { "\(target.path) (untracked)" } else if target.added { "\(target.path) (new)" } else { target.path }
       }
-      if targets.count > 8 { names.append("and \(targets.count - 8) more") }
+      if targets.count > 8 { names.append(String(localized: "and \(targets.count - 8) more", bundle: .module)) }
       detail = names.joined(separator: "\n") + "\n\n" + detail
     }
-    return Confirmation(question: question, action: "Discard", detail: detail)
+    return Confirmation(question: question, action: String(localized: "Discard", bundle: .module), detail: detail, destructive: true)
   }
 }

@@ -34,45 +34,44 @@ public struct NotificationPlan: Equatable, Sendable {
 
 private func operationWord(_ kind: OperationKind) -> String {
   switch kind {
-  case .merge: "Merge"
-  case .rebase: "Rebase"
-  case .cherryPick: "Cherry-pick"
-  case .revert: "Revert"
+  case .merge: String(localized: "Merge", bundle: .module)
+  case .rebase: String(localized: "Rebase", bundle: .module)
+  case .cherryPick: String(localized: "Cherry-pick", bundle: .module)
+  case .revert: String(localized: "Revert", bundle: .module)
   }
 }
 
-private func plural(_ n: Int, _ word: String) -> String { "\(n) \(word)\(n == 1 ? "" : "s")" }
 
 public func notificationPlan(for event: ActivityEvent) -> NotificationPlan {
   switch event {
   case let .operationStopped(repoName, repoPath, kind, files, step, total, branch):
-    let place = [branch, "in \(repoName)"].compactMap { $0 }.joined(separator: " ")
-    let progress = step.flatMap { s in total.map { " at step \(s) of \($0)" } } ?? ""
+    let place = [branch, String(localized: "in \(repoName)", bundle: .module)].compactMap { $0 }.joined(separator: " ")
+    let progress = step.flatMap { s in total.map { String(localized: "at step \(s) of \($0)", bundle: .module) } } ?? ""
     return NotificationPlan(
-      id: "operation:\(repoPath)", thread: repoName, title: "\(operationWord(kind)) stopped on a conflict",
-      body: "\(place). \(plural(files, "file")) in conflict\(progress).", level: .timeSensitive, surface: .changes,
+      id: "operation:\(repoPath)", thread: repoName, title: String(localized: "\(operationWord(kind)) stopped on a conflict", bundle: .module),
+      body: "\(place). \(String(localized: "\(files) files in conflict", bundle: .module))\(progress.isEmpty ? "" : " \(progress)").", level: .timeSensitive, surface: .changes,
       open: .changes(repoPath: repoPath),
-      actions: [PlanAction(id: "editor", title: "Open in VS Code", target: .editor(repoPath: repoPath)), PlanAction(id: "graph", title: "Show in graph", target: .graph(repoPath: repoPath))])
+      actions: [PlanAction(id: "editor", title: String(localized: "Open in VS Code", bundle: .module), target: .editor(repoPath: repoPath)), PlanAction(id: "graph", title: String(localized: "Show in graph", bundle: .module), target: .graph(repoPath: repoPath))])
   case let .reviewRequested(pr):
     return NotificationPlan(
-      id: "review:\(pr.url)", thread: shortRepo(pr.repo), title: "\(pr.author) requested your review",
+      id: "review:\(pr.url)", thread: shortRepo(pr.repo), title: String(localized: "\(pr.author) requested your review", bundle: .module),
       body: "\(shortRepo(pr.repo)) #\(pr.number): \(pr.title)", level: .active, surface: .pulls, open: .pull(url: pr.url),
-      actions: [PlanAction(id: "open", title: "Open", target: .pull(url: pr.url)), PlanAction(id: "web", title: "Open on GitHub", target: .web(url: pr.url))])
+      actions: [PlanAction(id: "open", title: String(localized: "Open", bundle: .module), target: .pull(url: pr.url)), PlanAction(id: "web", title: String(localized: "Open on GitHub", bundle: .module), target: .web(url: pr.url))])
   case let .checksFailed(pr):
     let counts = pr.checkCounts
     let total = counts.map { $0.passed + $0.failed + $0.pending }
-    let how = counts.flatMap { c in total.map { "\(c.failed) of \($0) failed." } } ?? "A check failed."
+    let how = counts.flatMap { c in total.map { String(localized: "\(c.failed) of \($0) failed.", bundle: .module) } } ?? String(localized: "A check failed.", bundle: .module)
     return NotificationPlan(
-      id: "checks:\(pr.url)", thread: shortRepo(pr.repo), title: "Checks failed on #\(pr.number)",
+      id: "checks:\(pr.url)", thread: shortRepo(pr.repo), title: String(localized: "Checks failed on #\(String(pr.number))", bundle: .module),
       body: "\(shortRepo(pr.repo)): \(how)", level: .active, surface: .pulls, open: .pull(url: pr.url),
-      actions: [PlanAction(id: "checks", title: "Open checks", target: .web(url: pr.url + "/checks"))])
+      actions: [PlanAction(id: "checks", title: String(localized: "Open checks", bundle: .module), target: .web(url: pr.url + "/checks"))])
   case let .merged(detail):
     return NotificationPlan(
-      id: "merged:\(detail.url)", thread: shortRepo(detail.repo), title: "#\(detail.number) merged into \(detail.base)",
+      id: "merged:\(detail.url)", thread: shortRepo(detail.repo), title: String(localized: "#\(String(detail.number)) merged into \(detail.base)", bundle: .module),
       body: "\(shortRepo(detail.repo)): \(detail.title)", level: .passive, surface: .pulls, open: .pull(url: detail.url), actions: [])
   case let .pushFinished(repoName, repoPath, branch, remote, commits):
-    let what = commits > 0 ? "Pushed \(plural(commits, "commit"))" : "Push finished"
-    let to = [branch, remote.map { "to \($0)" }].compactMap { $0 }.joined(separator: " ")
+    let what = commits > 0 ? String(localized: "Pushed \(commits) commits", bundle: .module) : String(localized: "Push finished", bundle: .module)
+    let to = [branch, remote.map { String(localized: "to \($0)", bundle: .module) }].compactMap { $0 }.joined(separator: " ")
     return NotificationPlan(
       id: "push:\(repoPath ?? repoName)", thread: repoName, title: what, body: to, level: .passive, surface: .graph,
       open: repoPath.map { .graph(repoPath: $0) } ?? .web(url: ""), actions: [])

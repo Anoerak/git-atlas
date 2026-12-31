@@ -185,7 +185,7 @@ struct DiscardTests {
 
   @Test func theQuestionNamesTheFilesAndSaysWhatCannotBeUndone() {
     let one = Confirm.discard([DiscardTarget(path: "src/a.rs")])
-    #expect(one == Confirmation(question: "Discard changes to src/a.rs?", action: "Discard", detail: "This cannot be undone."))
+    #expect(one == Confirmation(question: "Discard changes to src/a.rs?", action: "Discard", detail: "This cannot be undone.", destructive: true))
     #expect(Confirm.discard([DiscardTarget(path: "n.txt", untracked: true)]).detail == "Untracked files are deleted. This cannot be undone.")
     #expect(Confirm.discard([DiscardTarget(path: "n.txt", added: true)]).detail == "New files are deleted. This cannot be undone.")
     let many = Confirm.discard((0..<11).map { DiscardTarget(path: "f\($0)", untracked: $0 == 1) })

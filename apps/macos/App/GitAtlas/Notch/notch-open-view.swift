@@ -40,7 +40,7 @@ struct NotchRepoGate<Content: View>: View {
   @ViewBuilder let content: (RepoModel) -> Content
 
   var body: some View {
-    if let repo = app.current { content(repo) } else { NotchEmpty(text: "Open a repository in the window to see it here.", action: "Open Git Atlas") { app.showWindow() } }
+    if let repo = app.current { content(repo) } else { NotchEmpty(text: String(localized: "Open a repository in the window to see it here."), action: String(localized: "Open Git Atlas")) { app.showWindow() } }
   }
 }
 
@@ -49,7 +49,7 @@ struct NotchGitHubGate<Content: View>: View {
   @ViewBuilder let content: () -> Content
 
   var body: some View {
-    if app.github.isSignedIn { content() } else { NotchEmpty(text: "Sign in to GitHub in the window to see your pull requests and inbox.", action: "Open Git Atlas") { app.showWindow() } }
+    if app.github.isSignedIn { content() } else { NotchEmpty(text: String(localized: "Sign in to GitHub in the window to see your pull requests and inbox."), action: String(localized: "Open Git Atlas")) { app.showWindow() } }
   }
 }
 

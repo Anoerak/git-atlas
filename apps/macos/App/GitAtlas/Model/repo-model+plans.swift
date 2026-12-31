@@ -47,7 +47,7 @@ extension RepoModel {
   func confirmMove() async {
     guard let dialog = moveDialog else { return }
     closeMove()
-    await perform("Moving \(dialog.branch)") { _ = try await moveBranch(git, branch: dialog.branch, hash: dialog.hash) }
+    await perform(String(localized: "Moving \(dialog.branch)")) { _ = try await moveBranch(git, branch: dialog.branch, hash: dialog.hash) }
   }
 
   func openPick(hash: String, target: String) async {
@@ -71,10 +71,10 @@ extension RepoModel {
     guard let dialog = pickDialog else { return }
     closePick()
     var said = ""
-    let done = await perform("Cherry-picking") {
+    let done = await perform(String(localized: "Cherry-picking")) {
       said = try await pickOnto(git, hash: dialog.hash, target: dialog.target, record: dialog.record, checkout: dialog.checkout)
     }
-    if done, said.contains("could not be checked out") { say(said) }
+    if done, said.contains(pickCheckoutFailed) { say(said) }
   }
 
   // A conflict is resolved on the branch itself: check it out, then the ordinary cherry-pick takes over.
@@ -85,7 +85,7 @@ extension RepoModel {
   }
 
   func openMerge(_ ref: String) async {
-    guard let into = await currentBranch(git) else { return say("Check out a branch before merging.") }
+    guard let into = await currentBranch(git) else { return say(String(localized: "Check out a branch before merging.")) }
     planSequence += 1
     let sequence = planSequence
     mergeDialog = MergeDialog(target: ref, into: into)
@@ -105,6 +105,6 @@ extension RepoModel {
   func confirmMerge() async {
     guard let dialog = mergeDialog else { return }
     closeMerge()
-    await perform("Merging") { try await GitAtlasKit.merge(git, ref: dialog.target, mode: dialog.mode) }
+    await perform(String(localized: "Merging")) { try await GitAtlasKit.merge(git, ref: dialog.target, mode: dialog.mode) }
   }
 }

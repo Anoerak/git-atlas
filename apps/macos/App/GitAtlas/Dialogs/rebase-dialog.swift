@@ -9,7 +9,7 @@ struct RebaseDialogView: View {
   private var dialog: RebaseDialog? { repo.rebaseDialog }
 
   var body: some View {
-    DialogFrame(title: "Interactive rebase", subtitle: subtitle, note: dialog?.failure ?? headline, noteIsError: dialog?.failure != nil) {
+    DialogFrame(title: String(localized: "Interactive rebase"), subtitle: subtitle, note: dialog?.failure ?? headline, noteIsError: dialog?.failure != nil) {
       if let dialog, let source = dialog.source, let plan = dialog.plan {
         VStack(spacing: 0) {
           RebaseTags(dialog: dialog, source: source, plan: plan)
@@ -24,14 +24,14 @@ struct RebaseDialogView: View {
       Button("Start Rebase") { Task { await repo.startRebase() } }
         .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
         .disabled(dialog?.plan == nil || dialog?.problem != nil)
-        .help(dialog?.problem ?? "Rewrite the branch with this plan")
+        .help(dialog?.problem ?? String(localized: "Rewrite the branch with this plan"))
     }
     .frame(width: 780, height: 600)
   }
 
   private var subtitle: String {
     guard let source = dialog?.source else { return "" }
-    return "\(source.branch) onto \(source.label). Pick an action for each commit and drag a row to move it. The newest commit is on top."
+    return String(localized: "\(source.branch) onto \(source.label). Pick an action for each commit and drag a row to move it. The newest commit is on top.")
   }
 
   private var headline: String {
@@ -68,7 +68,7 @@ private struct RebaseOptionsBar: View {
   var body: some View {
     HStack(spacing: 18) {
       Toggle(isOn: Binding(get: { repo.rebaseDialog?.options.autostash ?? true }, set: { repo.rebaseDialog?.options.autostash = $0 })) {
-        Text(source.stashable == 0 ? "Stash local changes if there are any" : source.stashable == 1 ? "Stash \(source.stashable) changed file and bring it back" : "Stash \(source.stashable) changed files and bring them back")
+        Text(source.stashable == 0 ? String(localized: "Stash local changes if there are any") : String(localized: "Stash \(source.stashable) changed files and bring them back"))
       }
       Toggle(isOn: Binding(get: { repo.rebaseDialog?.options.backup ?? true }, set: { repo.rebaseDialog?.options.backup = $0 })) {
         Text("Keep the old branch as \(source.backupName)")

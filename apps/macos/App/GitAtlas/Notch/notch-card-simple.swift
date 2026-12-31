@@ -21,14 +21,14 @@ struct ChecksCardBody: View {
               Image(systemName: symbol(check.status)).foregroundStyle(color(check.status)).frame(width: 18)
               Text(check.name)
               Spacer()
-              Text(check.duration(now: AppClock.now) ?? "queued").foregroundStyle(Theme.faint).monospacedDigit()
+              Text(check.duration(now: AppClock.now) ?? String(localized: "queued")).foregroundStyle(Theme.faint).monospacedDigit()
             }
             .frame(height: 26)
           }
         }
       }
       HStack(spacing: 8) {
-        Button { app.open(.pull(url: checks.url)); controller.close() } label: { Label("Open #\(checks.number)", systemImage: "arrow.triangle.pull") }
+        Button { app.open(.pull(url: checks.url)); controller.close() } label: { Label("Open #\(String(checks.number))", systemImage: "arrow.triangle.pull") }
           .buttonStyle(.glassProminent)
         Button { app.open(.web(url: checks.url)) } label: { Label("Open on GitHub", systemImage: "arrow.up.forward.app") }
           .buttonStyle(.glass)
@@ -37,8 +37,8 @@ struct ChecksCardBody: View {
   }
 
   private var summary: String {
-    guard let c = checks.counts else { return "Checks are running." }
-    return "\(c.passed) passed, \(c.failed) failed, \(c.pending) still running."
+    guard let c = checks.counts else { return String(localized: "Checks are running.") }
+    return String(localized: "\(c.passed) passed, \(c.failed) failed, \(c.pending) still running.")
   }
 
   private func symbol(_ status: CheckStatus) -> String {

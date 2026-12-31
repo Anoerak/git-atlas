@@ -63,7 +63,7 @@ struct ChangesBadge: View {
   let count: Int
 
   var body: some View {
-    Text(Format.plural(count, "change"))
+    Text(Format.changes(count))
       .font(.system(size: 11, weight: .semibold)).lineLimit(1).fixedSize()
       .foregroundStyle(Theme.ink(0.7))
       .padding(.horizontal, 6).frame(height: 18)

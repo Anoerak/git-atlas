@@ -9,7 +9,7 @@ extension RepoModel {
       await showMore()
     }
     guard graph?.rows.contains(where: { $0.hash == hash }) == true else {
-      say("That commit is not in the graph: it may be hidden by the branch filter or older than the commits loaded.")
+      say(String(localized: "That commit is not in the graph: it may be hidden by the branch filter or older than the commits loaded."))
       return
     }
     await select(hash)

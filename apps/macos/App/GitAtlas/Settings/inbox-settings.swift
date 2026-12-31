@@ -68,7 +68,7 @@ struct InboxPane: View {
   private func leaveOut() {
     guard !place.trimmingCharacters(in: .whitespaces).isEmpty else { return }
     guard let name = inboxPlace(place) else {
-      problem = "\"\(place)\" is not an owner or owner/name."
+      problem = String(localized: "\"\(place)\" is not an owner or owner/name.")
       return
     }
     if !app.github.inboxScope.hiddenPlaces.contains(name) { app.github.inboxScope.hiddenPlaces.append(name) }

@@ -22,12 +22,17 @@ public struct RowModel: Equatable, Sendable, Identifiable {
 }
 
 private func conflictNote(_ files: [String]) -> String {
-  "Would conflict in \(files.prefix(2).joined(separator: ", "))\(files.count > 2 ? " and \(files.count - 2) more" : "")"
+  let shown = files.prefix(2).joined(separator: ", ")
+  let named = files.count > 2 ? "\(shown) \(andMoreText(files.count - 2))" : shown
+  return String(localized: "Would conflict in \(named)", bundle: .module)
 }
 
 private func stepNote(_ hash: String, group: PlanGroup?, owner: [String: PlanGroup], index: CommitIndex, action: RebaseAction) -> String? {
-  if let owning = owner[hash], owning.head != hash { return "\(action == .fixup ? "Melted" : "Squashed") into \(index[owning.head]?.subject ?? String(owning.head.prefix(7)))" }
-  if let group, !group.members.isEmpty { return "Result of \(group.members.count + 1) commits" }
+  if let owning = owner[hash], owning.head != hash {
+    let into = index[owning.head]?.subject ?? String(owning.head.prefix(7))
+    return action == .fixup ? String(localized: "Melted into \(into)", bundle: .module) : String(localized: "Squashed into \(into)", bundle: .module)
+  }
+  if let group, !group.members.isEmpty { return String(localized: "Result of \(group.members.count + 1) commits", bundle: .module) }
   return nil
 }
 
@@ -42,7 +47,7 @@ extension RebasePlan {
     var rows = order.map { hash -> RowModel in
       let commit = index[hash]!
       guard let action = actions[hash] else {
-        let note = commit.kind == .merge ? "Not replayed: the branch is rebuilt on \(ontoLabel), so this merge is not needed" : "Not replayed: \(ontoLabel) already has this change"
+        let note = commit.kind == .merge ? String(localized: "Not replayed: the branch is rebuilt on \(ontoLabel), so this merge is not needed", bundle: .module) : String(localized: "Not replayed: \(ontoLabel) already has this change", bundle: .module)
         return RowModel(hash: hash, kind: .locked, action: nil, subject: commit.subject, edited: false, note: note, warn: false, status: .none, joinUp: false, joinDown: false)
       }
       let group = byHead[hash]

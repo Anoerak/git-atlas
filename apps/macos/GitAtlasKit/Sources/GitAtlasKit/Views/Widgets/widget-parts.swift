@@ -125,13 +125,13 @@ public struct WidgetEmpty: View {
 }
 
 public func updatedText(_ snapshot: WidgetSnapshot, now: Date) -> String {
-  guard snapshot.generatedAt > .distantPast else { return "not updated yet" }
+  guard snapshot.generatedAt > .distantPast else { return String(localized: "not updated yet", bundle: .module) }
   let seconds = max(0, Int(now.timeIntervalSince(snapshot.generatedAt)))
   switch seconds {
-  case ..<60: return "updated just now"
-  case ..<3600: return "updated \(seconds / 60) min ago"
-  case ..<86400: return "updated \(seconds / 3600) h ago"
-  default: return "updated \(seconds / 86400) d ago"
+  case ..<60: return String(localized: "updated just now", bundle: .module)
+  case ..<3600: return String(localized: "updated \(seconds / 60) min ago", bundle: .module)
+  case ..<86400: return String(localized: "updated \(seconds / 3600) h ago", bundle: .module)
+  default: return String(localized: "updated \(seconds / 86400) d ago", bundle: .module)
   }
 }
 
@@ -139,17 +139,17 @@ public func updatedText(_ snapshot: WidgetSnapshot, now: Date) -> String {
 public func updatedShort(_ snapshot: WidgetSnapshot, now: Date) -> String? {
   guard snapshot.generatedAt > .distantPast else { return nil }
   let minutes = max(0, Int(now.timeIntervalSince(snapshot.generatedAt) / 60))
-  return minutes < 1 ? "just now" : minutes < 60 ? "\(minutes) min ago" : "\(minutes / 60) h ago"
+  return minutes < 1 ? String(localized: "just now", bundle: .module) : minutes < 60 ? String(localized: "\(minutes) min ago", bundle: .module) : String(localized: "\(minutes / 60) h ago", bundle: .module)
 }
 
 public func fetchedText(_ repo: WidgetRepo, now: Date) -> String {
-  guard let at = repo.fetchedAt else { return "never fetched" }
+  guard let at = repo.fetchedAt else { return String(localized: "never fetched", bundle: .module) }
   let seconds = max(0, Int(now.timeIntervalSince1970 - at / 1000))
   switch seconds {
-  case ..<60: return "fetched just now"
-  case ..<3600: return "fetched \(seconds / 60) min ago"
-  case ..<86400: return "fetched \(seconds / 3600) h ago"
-  default: return "fetched \(seconds / 86400) d ago"
+  case ..<60: return String(localized: "fetched just now", bundle: .module)
+  case ..<3600: return String(localized: "fetched \(seconds / 60) min ago", bundle: .module)
+  case ..<86400: return String(localized: "fetched \(seconds / 3600) h ago", bundle: .module)
+  default: return String(localized: "fetched \(seconds / 86400) d ago", bundle: .module)
   }
 }
 

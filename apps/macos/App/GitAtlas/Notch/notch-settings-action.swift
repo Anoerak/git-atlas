@@ -5,7 +5,7 @@ import AppKit
 func openSettingsWindow() {
   NSApp.activate()
   let menu = NSApp.mainMenu?.items.first?.submenu
-  if let index = menu?.items.firstIndex(where: { $0.title.hasPrefix("Settings") }) {
+  if let index = menu?.items.firstIndex(where: { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask == .command }) {
     menu?.performActionForItem(at: index)
   } else {
     NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)

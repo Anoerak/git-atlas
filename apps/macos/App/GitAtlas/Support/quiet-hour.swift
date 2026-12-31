@@ -14,8 +14,8 @@ struct QuietToggle: View {
   }
 
   private var title: String {
-    guard quiet, let until else { return "Quiet for 1 hour" }
-    return "Quiet until \(until.formatted(date: .omitted, time: .shortened))"
+    guard quiet, let until else { return String(localized: "Quiet for 1 hour") }
+    return String(localized: "Quiet until \(until.formatted(date: .omitted, time: .shortened))")
   }
 
   private func set(_ on: Bool) {

@@ -20,9 +20,9 @@ public func unstageAll(_ git: GitRunner) async throws {
 // With `amend` and an empty message the old message stays. No timeout: a hook may run for as long as it likes.
 public func commit(_ git: GitRunner, message: String, amend: Bool) async throws {
   let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
-  if text.isEmpty && !amend { throw ActionRefused(message: "Enter a commit message.") }
+  if text.isEmpty && !amend { throw ActionRefused(message: String(localized: "Enter a commit message.", bundle: .module)) }
   let hasStaged = await git.probe(["diff", "--cached", "--quiet"]) == nil
-  if !hasStaged && !amend { throw ActionRefused(message: "Nothing is staged. Stage some changes first.") }
+  if !hasStaged && !amend { throw ActionRefused(message: String(localized: "Nothing is staged. Stage some changes first.", bundle: .module)) }
   let args = ["commit"] + (amend ? ["--amend"] : []) + (text.isEmpty ? ["--no-edit"] : ["-F", "-"])
   _ = try await git.run(args, stdin: text, timeout: 0)
 }

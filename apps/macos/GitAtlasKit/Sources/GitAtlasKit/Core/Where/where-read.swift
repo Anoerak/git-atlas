@@ -14,7 +14,7 @@ private func parseInfo(_ line: String) -> WhereCommit? {
 
 private func infoOf(_ git: GitRunner, _ hash: String) async throws -> WhereCommit {
   let text = (await git.probe(["show", "-s", "--format=\(infoFormat)", hash, "--"]))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-  guard let info = parseInfo(text) else { throw GitError(args: ["show", hash], stderr: "Commit \(hash) was not found.", stdout: "", code: 1) }
+  guard let info = parseInfo(text) else { throw GitError(args: ["show", hash], stderr: String(localized: "Commit \(hash) was not found.", bundle: .module), stdout: "", code: 1) }
   return info
 }
 

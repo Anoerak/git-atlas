@@ -10,7 +10,7 @@ struct WidgetPullRow: View {
   var body: some View {
     HStack(spacing: 5) {
       Image(systemName: pull.section == "review" ? "clock" : "arrow.triangle.pull").foregroundStyle(pull.section == "review" ? WidgetInk.running : .secondary).frame(width: 13)
-      Text("#\(pull.number)").foregroundStyle(.secondary).monospacedDigit()
+      Text(verbatim: "#\(pull.number)").foregroundStyle(.secondary).monospacedDigit()
       Text(pull.title).lineLimit(1)
       Spacer(minLength: 2)
       InitialsDot(pull.author, size: 15)
@@ -27,13 +27,13 @@ public struct PullsMediumView: View {
 
   public var body: some View {
     if !snapshot.signedIn {
-      WidgetEmpty(symbol: "person.crop.circle.badge.questionmark", title: "Not signed in", detail: "Open Git Atlas to sign in to GitHub.")
+      WidgetEmpty(symbol: "person.crop.circle.badge.questionmark", title: String(localized: "Not signed in", bundle: .module), detail: String(localized: "Open Git Atlas to sign in to GitHub.", bundle: .module))
     } else {
       VStack(alignment: .leading, spacing: 5) {
-        WidgetHeader(symbol: "arrow.triangle.pull", title: "Pull requests", trailing: updatedShort(snapshot, now: now))
+        WidgetHeader(symbol: "arrow.triangle.pull", title: String(localized: "Pull requests", bundle: .module), trailing: updatedShort(snapshot, now: now))
         summary
         if snapshot.pulls.isEmpty {
-          Text("No open pull requests.").font(.system(size: 12)).foregroundStyle(.secondary).padding(.top, 4)
+          Text("No open pull requests.", bundle: .module).font(.system(size: 12)).foregroundStyle(.secondary).padding(.top, 4)
         } else {
           VStack(alignment: .leading, spacing: 5) {
             ForEach(snapshot.pulls.prefix(4)) { pull in
@@ -50,10 +50,10 @@ public struct PullsMediumView: View {
 
   private var summary: some View {
     HStack(spacing: 5) {
-      Text("\(snapshot.needs.total) need you").fontWeight(.semibold)
+      Text("\(snapshot.needs.total) need you", bundle: .module).fontWeight(.semibold)
       if snapshot.needs.failing > 0 {
         Text("·").foregroundStyle(.secondary)
-        Text("\(snapshot.needs.failing) of yours \(snapshot.needs.failing == 1 ? "is" : "are") failing").foregroundStyle(WidgetInk.failing)
+        Text("\(snapshot.needs.failing) of yours are failing", bundle: .module).foregroundStyle(WidgetInk.failing)
       }
     }.font(.system(size: 11.5)).lineLimit(1)
   }

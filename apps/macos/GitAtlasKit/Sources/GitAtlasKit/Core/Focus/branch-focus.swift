@@ -59,7 +59,7 @@ public struct BranchFocus: Equatable, Sendable {
 }
 
 public func focusBarText(label: String, lit: Int, total: Int) -> String {
-  "Focused on \(label) · \(lit) of \(total) commits at full strength"
+  String(localized: "Focused on \(label) · \(lit) of \(total) commits at full strength", bundle: .module)
 }
 
 // The commits of the branch a badge names, found from the row the badge sits on; nil for a tag or a stash, or when nothing is loaded.

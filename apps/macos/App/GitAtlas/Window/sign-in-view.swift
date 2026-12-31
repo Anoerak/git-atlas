@@ -19,8 +19,8 @@ struct SignInView: View {
       Text("Git Atlas reads your pull requests and notifications with a personal access token. It is kept in your Keychain and sent only to the host below.")
         .multilineTextAlignment(.center).foregroundStyle(Theme.secondary).frame(maxWidth: 380)
       VStack(alignment: .leading, spacing: 12) {
-        field("Host") { TextField("github.com", text: $host).textFieldStyle(.roundedBorder) }
-        field("Token") { SecureField("Paste a classic token with the repo scope", text: $token).textFieldStyle(.roundedBorder).onSubmit(submit) }
+        field(String(localized: "Host")) { TextField("github.com", text: $host).textFieldStyle(.roundedBorder) }
+        field(String(localized: "Token")) { SecureField("Paste a classic token with the repo scope", text: $token).textFieldStyle(.roundedBorder).onSubmit(submit) }
         HStack {
           Button { NSWorkspace.shared.open(GitHubEndpoints(host: typedHost).newTokenPage) } label: { Label("Create a token on \(typedHost)", systemImage: "arrow.up.right.square") }
             .buttonStyle(.glass)

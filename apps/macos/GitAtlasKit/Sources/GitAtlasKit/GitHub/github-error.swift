@@ -11,10 +11,10 @@ public enum GitHubError: Error, Sendable, Equatable {
 
   public var message: String {
     switch self {
-    case .notSignedIn: "Not signed in to GitHub"
-    case .rejected: "GitHub rejected the sign-in token"
-    case .saml: "GitHub refused the token because of SAML single sign-on"
-    case .rateLimited(let date): "GitHub rate limit reached, retry after \(date.formatted(date: .omitted, time: .shortened))"
+    case .notSignedIn: String(localized: "Not signed in to GitHub", bundle: .module)
+    case .rejected: String(localized: "GitHub rejected the sign-in token", bundle: .module)
+    case .saml: String(localized: "GitHub refused the token because of SAML single sign-on", bundle: .module)
+    case .rateLimited(let date): String(localized: "GitHub rate limit reached, retry after \(date.formatted(date: .omitted, time: .shortened))", bundle: .module)
     case .network(let text), .api(let text): text
     }
   }

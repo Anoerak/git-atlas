@@ -37,7 +37,7 @@ struct EditTextSheet: View {
   }
 
   var body: some View {
-    EditSheet(github: github, key: "\(repo)#\(number)", title: "Edit \(repo) #\(number)") {
+    EditSheet(github: github, key: "\(repo)#\(String(number))", title: String(localized: "Edit \(repo) #\(String(number))")) {
       TextField("Title", text: $title).textFieldStyle(.roundedBorder)
       Text("Description (markdown)").font(Theme.small).foregroundStyle(Theme.secondary)
       TextEditor(text: $text).font(.system(size: 12, design: .monospaced)).frame(height: 240)
@@ -66,7 +66,7 @@ struct LabelsSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    EditSheet(github: github, key: "\(repo)#\(number)", title: "Labels of \(repo) #\(number)") {
+    EditSheet(github: github, key: "\(repo)#\(String(number))", title: String(localized: "Labels of \(repo) #\(String(number))")) {
       if actions.repoLabels.isEmpty { Text("This repository has no labels.").foregroundStyle(Theme.secondary) }
       ScrollView { ChoiceChips(chips: actions.repoLabels.map { Chip(name: $0.name, help: $0.description) }, chosen: $chosen).frame(maxWidth: .infinity, alignment: .leading) }.frame(height: 150)
     } buttons: {
@@ -105,7 +105,7 @@ struct ReviewersSheet: View {
   private var waiting: [String] { github.pullActions[key]?.reviewers ?? [] }
 
   var body: some View {
-    EditSheet(github: github, key: key, title: "Reviewers of \(repo) #\(number)") {
+    EditSheet(github: github, key: key, title: String(localized: "Reviewers of \(repo) #\(String(number))")) {
       TextField("Ask for a review from: user names, separated by commas", text: $names).textFieldStyle(.roundedBorder)
       if !waiting.isEmpty {
         Text("Still waited for").font(Theme.small).foregroundStyle(Theme.secondary)
@@ -144,7 +144,7 @@ struct AssigneesSheet: View {
   private var people: [String] { actions.assignees.filter { !actions.assignable.contains($0) } + actions.assignable }
 
   var body: some View {
-    EditSheet(github: github, key: "\(repo)#\(number)", title: "Assignees of \(repo) #\(number)") {
+    EditSheet(github: github, key: "\(repo)#\(String(number))", title: String(localized: "Assignees of \(repo) #\(String(number))")) {
       ScrollView { ChoiceChips(chips: people.map { Chip(name: $0) }, chosen: $chosen).frame(maxWidth: .infinity, alignment: .leading) }.frame(height: 150)
       TextField("Others, by user name, separated by commas", text: $names).textFieldStyle(.roundedBorder)
     } buttons: {
@@ -187,7 +187,7 @@ struct MilestoneSheet: View {
   }
 
   var body: some View {
-    EditSheet(github: github, key: "\(repo)#\(number)", title: "Milestone of \(repo) #\(number)") {
+    EditSheet(github: github, key: "\(repo)#\(String(number))", title: String(localized: "Milestone of \(repo) #\(String(number))")) {
       Picker("Milestone", selection: $chosen) {
         Text("None").tag(0)
         ForEach(choices, id: \.number) { Text($0.title).tag($0.number) }
@@ -214,7 +214,7 @@ struct EditCommentSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    EditSheet(github: github, key: "\(request.repo)#\(request.number)", title: "Edit comment") {
+    EditSheet(github: github, key: "\(request.repo)#\(request.number)", title: String(localized: "Edit comment")) {
       TextEditor(text: $text).font(.system(size: 12, design: .monospaced)).frame(height: 200)
         .scrollContentBackground(.hidden).padding(6).background(.quinary, in: RoundedRectangle(cornerRadius: 6))
     } buttons: {
@@ -249,7 +249,7 @@ struct ProjectsSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    EditSheet(github: github, key: "\(repo)#\(number)", title: "Projects of \(repo) #\(number)") {
+    EditSheet(github: github, key: "\(repo)#\(String(number))", title: String(localized: "Projects of \(repo) #\(String(number))")) {
       if let found { list(found) } else if problem.isEmpty { ProgressView().controlSize(.small) } else { refusal }
     } buttons: {
       Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)

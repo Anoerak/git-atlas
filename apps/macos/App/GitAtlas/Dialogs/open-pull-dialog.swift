@@ -16,7 +16,7 @@ struct OpenPullDialogView: View {
   }
 
   private func done(_ made: CreatedPull, note: String?) -> some View {
-    DialogFrame(title: "Opened #\(made.number)", subtitle: made.url) {
+    DialogFrame(title: String(localized: "Opened #\(String(made.number))"), subtitle: made.url) {
       Text(note ?? "").font(Theme.small).foregroundStyle(Theme.failing)
         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.bottom, 12)
     } buttons: {
@@ -30,7 +30,7 @@ struct OpenPullDialogView: View {
   }
 
   private func form(_ dialog: OpenPullDialog) -> some View {
-    DialogFrame(title: "Open a pull request", subtitle: "\(dialog.facts.head) on \(dialog.facts.remote), a branch of \(dialog.facts.repo)",
+    DialogFrame(title: String(localized: "Open a pull request"), subtitle: String(localized: "\(dialog.facts.head) on \(dialog.facts.remote), a branch of \(dialog.facts.repo)"),
                 note: dialog.failure ?? unpushedNote(dialog.facts.unpushed), noteIsError: dialog.failure != nil) {
       ScrollView {
         VStack(alignment: .leading, spacing: 10) {
@@ -66,7 +66,7 @@ struct OpenPullDialogView: View {
   }
 
   private func unpushedNote(_ count: Int) -> String {
-    count == 0 ? "" : "\(count) \(count == 1 ? "commit is" : "commits are") not pushed yet: the pull request will not have \(count == 1 ? "it" : "them") until you push."
+    count == 0 ? "" : String(localized: "\(count) commits are not pushed yet: the pull request will not have them until you push.")
   }
 
   @ViewBuilder private func extras(_ dialog: OpenPullDialog) -> some View {

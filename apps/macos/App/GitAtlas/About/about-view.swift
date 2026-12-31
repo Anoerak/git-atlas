@@ -32,8 +32,8 @@ struct AboutView: View {
       Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
         ForEach(facts.rows, id: \.label) { row in
           GridRow {
-            Text(row.label).fontWeight(.semibold).gridColumnAlignment(.trailing)
-            Text(row.value).foregroundStyle(.secondary).textSelection(.enabled).lineLimit(1).fixedSize()
+            Text(shown(row).label).fontWeight(.semibold).gridColumnAlignment(.trailing)
+            Text(shown(row).value).foregroundStyle(.secondary).textSelection(.enabled).lineLimit(1).fixedSize()
           }
         }
       }
@@ -66,6 +66,19 @@ struct AboutView: View {
     .frame(width: 300)
     .containerBackground(.thickMaterial, for: .window)
     .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
+  }
+
+  // On screen the facts follow the app's language; the copied text and the bug report stay English for whoever reads them.
+  private func shown(_ row: SystemFacts.Row) -> (label: String, value: String) {
+    switch row.label {
+    case "Built with": return (String(localized: "Built with"), row.value)
+    case "Build": return (String(localized: "about.build", defaultValue: "Build"), row.value)
+    case "System": return (String(localized: "System"), row.value)
+    case "Language":
+      let running = Bundle.main.preferredLocalizations.first
+      return (String(localized: "Language"), AppLanguage.choices.first { $0.code == running }?.name ?? row.value)
+    default: return (row.label, row.value)
+    }
   }
 
   private func save() {

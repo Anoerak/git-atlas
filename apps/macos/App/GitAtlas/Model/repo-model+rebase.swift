@@ -19,7 +19,7 @@ struct RebaseDialog {
 // The interactive rebase editor: the plan lives here while the sheet is open, and git is only touched when it starts.
 extension RepoModel {
   func openRebase(onto: String) async {
-    guard await currentBranch(git) != nil else { return say("Check out a branch before rebasing.") }
+    guard await currentBranch(git) != nil else { return say(String(localized: "Check out a branch before rebasing.")) }
     rebaseDialog = RebaseDialog(onto: onto)
     do {
       let source = try await readRebaseSource(git, onto: onto)
@@ -81,7 +81,7 @@ extension RepoModel {
     let run = RebaseRun(onto: source.base.hash, label: source.label, head: source.headHash, steps: plan.steps(dialog.index), options: dialog.options)
     closeRebase()
     var outcome: RebaseOutcome?
-    await perform("Rebasing") { outcome = try await runRebase(git, run) }
+    await perform(String(localized: "Rebasing")) { outcome = try await runRebase(git, run) }
     if let outcome { say(outcome.message) }
   }
 }

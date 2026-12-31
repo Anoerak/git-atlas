@@ -3,16 +3,24 @@ import Foundation
 public enum SearchMode: String, CaseIterable, Codable, Sendable {
   case message, author, hash, content, file
 
-  public var label: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
+  public var label: String {
+    switch self {
+    case .message: String(localized: "Message", bundle: .module)
+    case .author: String(localized: "Author", bundle: .module)
+    case .hash: String(localized: "Hash", bundle: .module)
+    case .content: String(localized: "Content", bundle: .module)
+    case .file: String(localized: "File", bundle: .module)
+    }
+  }
 
   // What each mode looks at, shown next to the filters.
   public var note: String {
     switch self {
-    case .message: "Message finds commits whose subject or body contains this text."
-    case .author: "Author finds commits by author name or email."
-    case .hash: "Hash finds commits by the start of their hash, four characters or more."
-    case .content: "Content finds commits that added or removed this text (git log -S)."
-    case .file: "File finds commits that touched a file whose path contains this text."
+    case .message: String(localized: "Message finds commits whose subject or body contains this text.", bundle: .module)
+    case .author: String(localized: "Author finds commits by author name or email.", bundle: .module)
+    case .hash: String(localized: "Hash finds commits by the start of their hash, four characters or more.", bundle: .module)
+    case .content: String(localized: "Content finds commits that added or removed this text (git log -S).", bundle: .module)
+    case .file: String(localized: "File finds commits that touched a file whose path contains this text.", bundle: .module)
     }
   }
 }
@@ -22,11 +30,11 @@ public enum DateRange: String, CaseIterable, Codable, Sendable {
 
   public var label: String {
     switch self {
-    case .any: "Any time"
-    case .week: "Past week"
-    case .month: "Past month"
-    case .quarter: "Past 3 months"
-    case .year: "Past year"
+    case .any: String(localized: "Any time", bundle: .module)
+    case .week: String(localized: "Past week", bundle: .module)
+    case .month: String(localized: "Past month", bundle: .module)
+    case .quarter: String(localized: "Past 3 months", bundle: .module)
+    case .year: String(localized: "Past year", bundle: .module)
     }
   }
 }

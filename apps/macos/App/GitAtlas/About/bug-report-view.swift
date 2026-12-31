@@ -26,7 +26,7 @@ struct BugReportView: View {
       if let problem { Text(problem).foregroundStyle(Theme.failing) }
       if let made {
         HStack {
-          Text("Issue #\(made.number) created. Thank you for the report.")
+          Text("Issue #\(String(made.number)) created. Thank you for the report.")
           Link("Open", destination: made.url)
         }
       }
@@ -51,9 +51,9 @@ struct BugReportView: View {
 
   private func isReady() -> Bool {
     if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      problem = "The title is empty."
+      problem = String(localized: "The title is empty.")
     } else if !BugReport.isWritten(text, facts) {
-      problem = "Write what happens first: the report holds only the system so far."
+      problem = String(localized: "Write what happens first: the report holds only the system so far.")
     } else {
       problem = nil
     }
@@ -67,7 +67,7 @@ struct BugReportView: View {
     } else {
       copyText(text)
       NSWorkspace.shared.open(BugReport.blankIssuePage)
-      problem = "The report is too long for an address, so it is copied: paste it into the page."
+      problem = String(localized: "The report is too long for an address, so it is copied: paste it into the page.")
     }
   }
 

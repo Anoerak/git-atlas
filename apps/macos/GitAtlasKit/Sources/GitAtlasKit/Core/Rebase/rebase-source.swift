@@ -99,14 +99,14 @@ public func readRebaseSource(_ git: GitRunner, onto: String, defaults: RebaseDef
   let headHash = trim(await git.probe(["rev-parse", "--verify", "-q", "HEAD"])) ?? ""
   func fail(_ text: String) -> RebaseSource { .failed(branch: branch, head: headHash, label: onto, error: text, defaults: defaults) }
   // A stopped rebase leaves HEAD detached, so the operation has to be named before the missing branch is.
-  if let operation = await readOperation(git) { return fail("A \(operation.rawValue) is in progress. Finish or abort it before starting a rebase.") }
-  if branch.isEmpty { return fail("Check out a branch before rebasing it.") }
-  guard let ontoHash = trim(await git.probe(["rev-parse", "--verify", "--quiet", "\(onto)^{commit}"])), !ontoHash.isEmpty else { return fail("\(onto) is not a commit of this repository.") }
-  if ontoHash == headHash { return fail("\(branch) is already at \(onto), so there is nothing to rebase.") }
+  if let operation = await readOperation(git) { return fail(String(localized: "A \(operation.localizedName) is in progress. Finish or abort it before starting a rebase.", bundle: .module)) }
+  if branch.isEmpty { return fail(String(localized: "Check out a branch before rebasing it.", bundle: .module)) }
+  guard let ontoHash = trim(await git.probe(["rev-parse", "--verify", "--quiet", "\(onto)^{commit}"])), !ontoHash.isEmpty else { return fail(String(localized: "\(onto) is not a commit of this repository.", bundle: .module)) }
+  if ontoHash == headHash { return fail(String(localized: "\(branch) is already at \(onto), so there is nothing to rebase.", bundle: .module)) }
 
   let range = rangeFlags + ["\(ontoHash)...\(headHash)"]
   let count = Int(trim(try await git.run(["rev-list", "--count", "--right-only", "\(ontoHash)...\(headHash)"])) ?? "") ?? 0
-  if count > maxRebaseCommits { return fail("\(count) commits sit above \(onto). Choose a base closer to the branch: the editor handles up to \(maxRebaseCommits).") }
+  if count > maxRebaseCommits { return fail(String(localized: "\(count) commits sit above \(onto). Choose a base closer to the branch: the editor handles up to \(maxRebaseCommits).", bundle: .module)) }
 
   let upstream = trim(await git.probe(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"])).flatMap { $0.isEmpty ? nil : $0 }
   async let log = git.run(["log"] + range + ["--format=\(format)", "--"])
@@ -118,7 +118,7 @@ public func readRebaseSource(_ git: GitRunner, onto: String, defaults: RebaseDef
   async let autoSquash = git.probe(["config", "--type=bool", "--get", "rebase.autoSquash"])
   async let backupName = freeBackupName(git, branch: branch)
   let rows = parseRows(try await log)
-  if !rows.contains(where: { kind(of: $0) == .pick }) { return fail("\(branch) has no commit that \(onto) lacks, so there is nothing to rebase.") }
+  if !rows.contains(where: { kind(of: $0) == .pick }) { return fail(String(localized: "\(branch) has no commit that \(onto) lacks, so there is nothing to rebase.", bundle: .module)) }
 
   let index = indexBadges(try await refs, showTags: true, showStashes: false)
   let stats = parseStats(try await numstat)
@@ -134,7 +134,7 @@ public func readRebaseSource(_ git: GitRunner, onto: String, defaults: RebaseDef
     commit.badges = badgesFor(commit.hash, index)
     return commit
   }
-  guard let baseRow = parseRows(try await baseLog).first else { return fail("\(onto) is not a commit of this repository.") }
+  guard let baseRow = parseRows(try await baseLog).first else { return fail(String(localized: "\(onto) is not a commit of this repository.", bundle: .module)) }
   let parsed = try await status
   return RebaseSource(
     branch: branch, headHash: headHash, label: onto, base: build(baseRow, .pick, false),

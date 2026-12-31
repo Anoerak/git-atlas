@@ -14,7 +14,7 @@ struct GraphView: View {
       } else if let graph = repo.graph {
         GraphTable(repo: repo, graph: graph)
       } else {
-        Text(repo.failure ?? "Reading the repository…").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+        Text(repo.failure ?? String(localized: "Reading the repository…")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
     .inspector(isPresented: $inspecting) {

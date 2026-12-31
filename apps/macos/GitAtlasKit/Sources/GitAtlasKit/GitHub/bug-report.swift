@@ -106,7 +106,7 @@ public enum BugReport {
     let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
     let answer = try await client.restCreate(client.resolve("/repos/\(repository)/issues"), body: .object(["title": .string(title), "body": .string(body), "labels": .array([.string("bug")])]))
     guard let number = answer["number"].int, number > 0, let url = answer["html_url"].string.flatMap(URL.init(string:)), url.scheme == "https" else {
-      throw GitHubError.api("GitHub did not say which issue it made.")
+      throw GitHubError.api(String(localized: "GitHub did not say which issue it made.", bundle: .module))
     }
     return CreatedIssue(number: number, url: url)
   }

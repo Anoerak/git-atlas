@@ -27,10 +27,10 @@ public func commitURL(remoteURL: String, hash: String) -> String? {
 // The web page of a commit on origin, or on the first remote when there is no origin.
 public func remoteCommitPage(_ git: GitRunner, hash: String) async throws -> URL {
   let remotes = await listRemotes(git)
-  guard let name = remotes.contains("origin") ? "origin" : remotes.first else { throw ActionRefused(message: "This repository has no remote.") }
+  guard let name = remotes.contains("origin") ? "origin" : remotes.first else { throw ActionRefused(message: String(localized: "This repository has no remote.", bundle: .module)) }
   let url = await git.probe(["remote", "get-url", name])?.trimmingCharacters(in: .whitespacesAndNewlines)
   guard let url, let page = commitURL(remoteURL: url, hash: hash).flatMap(URL.init(string:)) else {
-    throw ActionRefused(message: "Cannot build a web address from the URL of remote \(name).")
+    throw ActionRefused(message: String(localized: "Cannot build a web address from the URL of remote \(name).", bundle: .module))
   }
   return page
 }

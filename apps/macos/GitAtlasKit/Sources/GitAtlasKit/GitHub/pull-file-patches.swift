@@ -18,7 +18,7 @@ public struct PullFilePatch: Sendable, Equatable, Identifiable {
       var empty = FileDiff(path: path, oldPath: oldPath)
       empty.additions = additions
       empty.deletions = deletions
-      empty.note = additions + deletions == 0 ? "This file has no line changes, or it is binary." : "GitHub does not send the diff of this file, because it is too large. Open the pull request on GitHub to see it."
+      empty.note = additions + deletions == 0 ? String(localized: "This file has no line changes, or it is binary.", bundle: .module) : String(localized: "GitHub does not send the diff of this file, because it is too large. Open the pull request on GitHub to see it.", bundle: .module)
       return empty
     }
     var parsed = parseDiff(patch, path: path, oldPath: oldPath)

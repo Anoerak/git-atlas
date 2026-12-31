@@ -3,10 +3,10 @@ import WidgetKit
 
 private func reviewWord(_ state: ReviewState?) -> String {
   switch state {
-  case .approved: "approved"
-  case .changesRequested: "changes"
-  case .required: "waiting"
-  default: "open"
+  case .approved: String(localized: "approved", bundle: .module)
+  case .changesRequested: String(localized: "review.changes", defaultValue: "changes", bundle: .module)
+  case .required: String(localized: "waiting", bundle: .module)
+  default: String(localized: "review.open", defaultValue: "open", bundle: .module)
   }
 }
 
@@ -18,16 +18,16 @@ public struct BranchSmallView: View {
     if let repo {
       VStack(alignment: .leading, spacing: 5) {
         WidgetHeader(symbol: "arrow.triangle.branch", title: repo.name)
-        Text(repo.branch ?? "detached").font(.system(size: 15, weight: .bold)).lineLimit(2).minimumScaleFactor(0.8)
+        Text(repo.branch ?? String(localized: "detached", bundle: .module)).font(.system(size: 15, weight: .bold)).lineLimit(2).minimumScaleFactor(0.8)
         HStack(spacing: 6) {
           if repo.ahead > 0 { Label("\(repo.ahead)", systemImage: "arrow.up").labelStyle(.titleAndIcon).foregroundStyle(WidgetInk.accent).widgetAccentable() }
           if repo.behind > 0 { Label("\(repo.behind)", systemImage: "arrow.down").foregroundStyle(WidgetInk.running) }
-          Text(repo.changes == 0 ? "clean" : "\(repo.changes) change\(repo.changes == 1 ? "" : "s")").foregroundStyle(.secondary)
+          Text(repo.changes == 0 ? String(localized: "clean", bundle: .module) : String(localized: "\(repo.changes) changes", bundle: .module)).foregroundStyle(.secondary)
         }.font(.system(size: 12, weight: .medium))
         Spacer(minLength: 0)
         if let number = repo.prNumber {
           HStack(spacing: 5) {
-            Text("#\(number)").foregroundStyle(.secondary)
+            Text(verbatim: "#\(number)").foregroundStyle(.secondary)
             if let progress = checksProgress(repo.prChecks) {
               Image(systemName: "circle.dotted").foregroundStyle(WidgetInk.running)
               Text("\(progress.done)/\(progress.total)").foregroundStyle(WidgetInk.running).monospacedDigit()
@@ -36,7 +36,7 @@ public struct BranchSmallView: View {
         }
       }
     } else {
-      WidgetEmpty(symbol: "arrow.triangle.branch", title: "No repository", detail: "Open Git Atlas and add one.")
+      WidgetEmpty(symbol: "arrow.triangle.branch", title: String(localized: "No repository", bundle: .module), detail: String(localized: "Open Git Atlas and add one.", bundle: .module))
     }
   }
 }
@@ -50,12 +50,12 @@ public struct BranchMediumView: View {
     if let repo {
       VStack(alignment: .leading, spacing: 8) {
         WidgetHeader(symbol: "arrow.triangle.branch", title: repo.name, trailing: fetchedText(repo, now: now))
-        Text(repo.branch ?? "detached").font(.system(size: 18, weight: .bold)).lineLimit(1)
+        Text(repo.branch ?? String(localized: "detached", bundle: .module)).font(.system(size: 18, weight: .bold)).lineLimit(1)
         HStack(spacing: 6) {
-          tile(repo.ahead > 0 ? "↑\(repo.ahead)" : "0", repo.ahead > 0 ? "ahead of origin" : "in sync", accented: repo.ahead > 0)
-          tile("\(repo.changes)", "\(repo.staged) staged")
-          if let number = repo.prNumber { tile("#\(number)", reviewWord(repo.prReview)) } else { tile("none", "no pull request") }
-          if let progress = checksProgress(repo.prChecks) { tile("\(progress.done)/\(progress.total)", "checks running", tint: WidgetInk.running) } else { tile("-", "no checks") }
+          tile(repo.ahead > 0 ? String(localized: "↑\(repo.ahead)", bundle: .module) : "0", repo.ahead > 0 ? String(localized: "ahead of origin", bundle: .module) : String(localized: "in sync", bundle: .module), accented: repo.ahead > 0)
+          tile("\(repo.changes)", String(localized: "\(repo.staged) staged", bundle: .module))
+          if let number = repo.prNumber { tile("#\(number)", reviewWord(repo.prReview)) } else { tile(String(localized: "none", bundle: .module), String(localized: "no pull request", bundle: .module)) }
+          if let progress = checksProgress(repo.prChecks) { tile("\(progress.done)/\(progress.total)", String(localized: "checks running", bundle: .module), tint: WidgetInk.running) } else { tile("-", String(localized: "no checks", bundle: .module)) }
         }
         if let hash = repo.headHash {
           HStack(spacing: 6) {
@@ -65,7 +65,7 @@ public struct BranchMediumView: View {
         }
       }
     } else {
-      WidgetEmpty(symbol: "arrow.triangle.branch", title: "No repository", detail: "Open Git Atlas and add one.")
+      WidgetEmpty(symbol: "arrow.triangle.branch", title: String(localized: "No repository", bundle: .module), detail: String(localized: "Open Git Atlas and add one.", bundle: .module))
     }
   }
 

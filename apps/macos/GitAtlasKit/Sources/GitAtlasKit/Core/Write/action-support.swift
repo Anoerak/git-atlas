@@ -8,16 +8,16 @@ extension GitError {
 }
 
 // Runs a step that can stop on conflicts and says so, instead of showing git's own text.
-func guardConflicts(_ label: String, _ step: () async throws -> Void) async throws {
+func guardConflicts(_ stopped: String, _ step: () async throws -> Void) async throws {
   do { try await step() } catch let error as GitError where error.isConflict {
-    throw ActionRefused(message: "\(label) stopped on conflicts. Resolve them in the Changes tab, then continue or abort.")
+    throw ActionRefused(message: "\(stopped) \(String(localized: "Resolve them in the Changes tab, then continue or abort.", bundle: .module))")
   }
 }
 
 // git refuses a reset --keep or a checkout that would overwrite local changes; say what to do about it.
 func explainLocalChanges(_ step: () async throws -> Void) async throws {
   do { try await step() } catch let error as GitError where "\(error.stderr)".range(of: "not uptodate|would be overwritten|Cannot merge", options: [.regularExpression, .caseInsensitive]) != nil {
-    throw ActionRefused(message: "\(error.message) Commit or stash your local changes, then try again.")
+    throw ActionRefused(message: String(localized: "\(error.message) Commit or stash your local changes, then try again.", bundle: .module))
   }
 }
 
@@ -26,14 +26,14 @@ public func currentBranch(_ git: GitRunner) async -> String? {
   return name?.isEmpty == false ? name : nil
 }
 
-func requireBranch(_ git: GitRunner, _ doing: String) async throws -> String {
-  guard let branch = await currentBranch(git) else { throw ActionRefused(message: "Check out a branch before \(doing).") }
+func requireBranch(_ git: GitRunner, _ refusal: String) async throws -> String {
+  guard let branch = await currentBranch(git) else { throw ActionRefused(message: refusal) }
   return branch
 }
 
 // A stopped merge, rebase, cherry-pick or revert has to be finished or aborted before anything moves the branch again.
 public func guardNoOperation(_ git: GitRunner) async throws {
-  if let operation = await readOperation(git) { throw ActionRefused(message: "A \(operation.rawValue) is in progress. Finish or abort it first.") }
+  if let operation = await readOperation(git) { throw ActionRefused(message: String(localized: "A \(operation.localizedName) is in progress. Finish or abort it first.", bundle: .module)) }
 }
 
 public func listRemotes(_ git: GitRunner) async -> [String] {

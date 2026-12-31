@@ -51,22 +51,23 @@ public func buildReleaseNotes(_ data: NotesData, _ options: NotesOptions) -> Not
     summary: NotesSummary(commits: data.commits.count, changes: changes.count, pullRequests: pullRequests, authors: Set(changes.map(\.record.authorName)).count))
 }
 
-private func plural(_ count: Int, _ one: String, _ many: String? = nil) -> String { "\(count) \(count == 1 ? one : (many ?? one + "s"))" }
 
 // The sentences under the options of the release notes dialog.
 public func describeNotes(_ summary: NotesSummary, _ group: NotesGroup, truncated: Bool = false) -> [String] {
-  let lead = "\(plural(summary.commits, "commit")) in the range."
-  let by = "by \(plural(summary.authors, "author"))"
+  let lead = String(localized: "\(summary.commits) commits in the range.", bundle: .module)
+  let authors = String(localized: "\(summary.authors) authors", bundle: .module)
+  let changes = String(localized: "\(summary.changes) changes", bundle: .module)
   var lines: [String]
   if group == .pullRequest {
-    let second = "\(plural(summary.changes, "change")) in \(plural(summary.pullRequests, "pull request")) \(by)."
+    let pulls = String(localized: "\(summary.pullRequests) pull requests", bundle: .module)
+    let second = String(localized: "\(changes) in \(pulls) by \(authors).", bundle: .module)
     let heads = summary.pullRequests
-    let note = heads == 0 ? "" : " The \(plural(heads, "merge commit")) \(heads == 1 ? "becomes a heading" : "become headings")."
+    let note = heads == 0 ? "" : " " + String(localized: "The \(heads) merge commits become headings.", bundle: .module)
     lines = [lead, "\(second)\(note)"]
   } else {
-    lines = [lead, "\(plural(summary.changes, "change")) \(by)."]
+    lines = [lead, String(localized: "\(changes) by \(authors).", bundle: .module)]
   }
-  return truncated ? lines + ["Only the newest \(notesLimit) commits are included."] : lines
+  return truncated ? lines + [String(localized: "Only the newest \(String(notesLimit)) commits are included.", bundle: .module)] : lines
 }
 
 public enum NotesBlock: Equatable, Sendable {

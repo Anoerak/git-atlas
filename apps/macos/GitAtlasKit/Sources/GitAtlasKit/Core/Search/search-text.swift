@@ -26,18 +26,19 @@ func toHit(_ commit: CommitWithBody, _ query: SearchQuery, _ found: [SearchMatch
 }
 
 private func number(_ value: Int) -> String { value.formatted(.number.locale(Locale(identifier: "en_US"))) }
-private func commits(_ value: Int) -> String { "\(number(value)) \(value == 1 ? "commit" : "commits")" }
 
 // The line under the search box: how much history was searched and how much of it is on screen.
 public func describeSearch(_ result: SearchResult?, loaded: Int, loading: Bool) -> String {
-  guard let result else { return loading ? "Searching the whole history..." : "" }
+  guard let result else { return loading ? String(localized: "Searching the whole history...", bundle: .module) : "" }
   if let error = result.error { return error }
-  if result.hits.isEmpty { return "No commits match in the whole history of \(number(result.scanned)) commits." }
-  let shown = result.truncated ? "The newest \(number(result.hits.count)) matches" : commits(result.hits.count)
-  return "\(shown) in the whole history of all branches, not only the \(number(loaded)) loaded in the graph."
+  if result.hits.isEmpty { return String(localized: "No commits match in the whole history of \(number(result.scanned)) commits.", bundle: .module) }
+  let shown = result.truncated ? String(localized: "The newest \(number(result.hits.count)) matches", bundle: .module) : commitsText(result.hits.count)
+  return String(localized: "\(shown) in the whole history of all branches, not only the \(number(loaded)) loaded in the graph.", bundle: .module)
 }
 
 public func describeSearchFoot(_ result: SearchResult?) -> String {
   guard let result, result.error == nil, !result.hits.isEmpty else { return "" }
-  return "\(commits(result.hits.count))\(result.truncated ? " or more" : "") in \(number(result.scanned)). Click a result to load the graph down to it and select it."
+  let hits = commitsText(result.hits.count)
+  let shown = result.truncated ? String(localized: "\(hits) or more", bundle: .module) : hits
+  return String(localized: "\(shown) in \(number(result.scanned)). Click a result to load the graph down to it and select it.", bundle: .module)
 }

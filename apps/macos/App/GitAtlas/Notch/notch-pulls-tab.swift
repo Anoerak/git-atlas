@@ -8,7 +8,7 @@ struct NotchPullsTab: View {
 
   private var groups: [(title: String, prs: [PullRequest])] {
     let sections = app.github.sections
-    return [("Waiting for my review", sections?[.review]?.prs ?? []), ("My pull requests", sections?[.mine]?.prs ?? [])].filter { !$0.1.isEmpty }.map { ($0.0, $0.1) }
+    return [(String(localized: "Waiting for my review"), sections?[.review]?.prs ?? []), (String(localized: "My pull requests"), sections?[.mine]?.prs ?? [])].filter { !$0.1.isEmpty }.map { ($0.0, $0.1) }
   }
 
   private var urls: [String] { groups.flatMap { $0.prs.map(\.url) } }
@@ -22,7 +22,7 @@ struct NotchPullsTab: View {
             NotchPullRow(pr: pr, selected: app.github.selectedPull == pr.url)
               .onTapGesture(count: 2) { openInWindow(pr) }
               .onTapGesture { app.github.selectedPull = pr.url }
-              .help("\(pr.repo)#\(pr.number)  \(pr.title)\nBy \(pr.author), \(prState(pr).short). Click to select, double click to open in the window.")
+              .help("\(pr.repo)#\(String(pr.number))  \(pr.title)\nBy \(pr.author), \(prState(pr).short). Click to select, double click to open in the window.")
               .contextMenu { menu(for: pr) }
           }
         }
@@ -70,7 +70,7 @@ private struct NotchPullRow: View {
     let state = prState(pr)
     HStack(spacing: 8) {
       StateIcon(state: state)
-      Text("#\(pr.number)").font(Theme.mono).foregroundStyle(Theme.muted).frame(width: 40, alignment: .leading)
+      Text(verbatim: "#\(pr.number)").font(Theme.mono).foregroundStyle(Theme.muted).frame(width: 40, alignment: .leading)
       Text(pr.title).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
       Text(pr.repo.split(separator: "/").last.map(String.init) ?? pr.repo).font(Theme.small).foregroundStyle(Theme.dim).lineLimit(1).frame(width: 84, alignment: .leading)
       PullAvatar(pr: pr)

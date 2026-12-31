@@ -16,7 +16,7 @@ extension RepoModel {
       try assistantProgram(config)
       let job = try await prepareCommitMessage(git, amend: amend, config: config)
       if AppDefaults.copilotConfirm {
-        guard let answer = Prompts.ask("Send the staged changes to \(config.provider.noun)?", detail: job.consent, buttons: ["Send", "Send, and do not ask again"]) else { return }
+        guard let answer = Prompts.ask(String(localized: "Send the staged changes to \(config.provider.noun)?"), detail: job.consent, buttons: [String(localized: "Send"), String(localized: "Send, and do not ask again")]) else { return }
         if answer == 1 { AppDefaults.store.set(false, forKey: StoreKey.copilotConfirm) }
       }
       message = try await runAssistant(prompt: job.prompt, config: config)

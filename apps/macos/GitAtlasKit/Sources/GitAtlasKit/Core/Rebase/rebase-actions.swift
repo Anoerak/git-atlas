@@ -9,12 +9,12 @@ public struct ActionInfo: Sendable {
 
 // In the order the picker lists them; Drop sits apart at the end.
 public let actionList: [ActionInfo] = [
-  ActionInfo(action: .pick, label: "Pick", hint: "Keep the commit as it is", key: "P"),
-  ActionInfo(action: .reword, label: "Reword", hint: "Keep the changes, write a new message", key: "R"),
-  ActionInfo(action: .edit, label: "Edit", hint: "Stop here so you can amend the commit", key: "E"),
-  ActionInfo(action: .squash, label: "Squash", hint: "Meld into the commit below and combine both messages", key: "S"),
-  ActionInfo(action: .fixup, label: "Fixup", hint: "Meld into the commit below and keep its message", key: "F"),
-  ActionInfo(action: .drop, label: "Drop", hint: "Remove the commit and its changes", key: "D"),
+  ActionInfo(action: .pick, label: String(localized: "Pick", bundle: .module), hint: String(localized: "Keep the commit as it is", bundle: .module), key: "P"),
+  ActionInfo(action: .reword, label: String(localized: "Reword", bundle: .module), hint: String(localized: "Keep the changes, write a new message", bundle: .module), key: "R"),
+  ActionInfo(action: .edit, label: String(localized: "Edit", bundle: .module), hint: String(localized: "Stop here so you can amend the commit", bundle: .module), key: "E"),
+  ActionInfo(action: .squash, label: String(localized: "Squash", bundle: .module), hint: String(localized: "Meld into the commit below and combine both messages", bundle: .module), key: "S"),
+  ActionInfo(action: .fixup, label: String(localized: "Fixup", bundle: .module), hint: String(localized: "Meld into the commit below and keep its message", bundle: .module), key: "F"),
+  ActionInfo(action: .drop, label: String(localized: "Drop", bundle: .module), hint: String(localized: "Remove the commit and its changes", bundle: .module), key: "D"),
 ]
 
 public func actionInfo(_ action: RebaseAction) -> ActionInfo { actionList.first { $0.action == action }! }

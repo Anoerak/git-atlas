@@ -31,7 +31,7 @@ struct GraphRowView: View {
         BadgeView(badge: badge, laneColor: LanePalette.adaptive[row.lane.color % LanePalette.adaptive.count])
           .contextMenu { BadgeMenu(repo: repo, badge: badge) }
       }
-      Text(isWip ? "Uncommitted changes" : row.subject)
+      Text(isWip ? String(localized: "Uncommitted changes") : row.subject)
         .lineLimit(1).truncationMode(.tail)
         .foregroundStyle(isWip ? Theme.secondary : Theme.text)
     }
@@ -51,7 +51,7 @@ struct GraphRowView: View {
           .font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Theme.ink(0.45))
           .frame(width: GraphColumns.hash, alignment: .leading).opacity(fade)
       }
-      Text(isWip ? "now" : Format.age(row.authorTime))
+      Text(isWip ? String(localized: "now") : Format.age(row.authorTime))
         .font(.system(size: 11.5)).foregroundStyle(Theme.ink(0.5))
         .frame(width: GraphColumns.date, alignment: .trailing).opacity(fade)
     }

@@ -5,7 +5,7 @@ struct FilterMenu: View {
   let title: String
   let values: [String]
   @Binding var selection: [String]
-  var allWord = "All"
+  var allWord = String(localized: "filter.all", defaultValue: "All")
   let name: (String) -> String
 
   var body: some View {

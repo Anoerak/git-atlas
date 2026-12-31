@@ -12,13 +12,13 @@ struct NotchCommitBox: View {
 
   private var why: String? {
     if canCommit || repo.running != nil { return nil }
-    if stagedCount == 0 { return "Stage at least one file to commit." }
-    return "Write a commit message."
+    if stagedCount == 0 { return String(localized: "Stage at least one file to commit.") }
+    return String(localized: "Write a commit message.")
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      NotchColumnHeader(title: "Commit to \(repo.status?.branch ?? "a detached HEAD")") {}.padding(.horizontal, 0)
+      NotchColumnHeader(title: String(localized: "Commit to \(repo.status?.branch ?? "a detached HEAD")")) {}.padding(.horizontal, 0)
       if let operation = repo.status?.operation {
         OperationNote(operation: operation, status: repo.status)
       } else {
@@ -55,7 +55,7 @@ struct NotchCommitBox: View {
         .frame(maxWidth: .infinity)
       }
       .buttonStyle(.glassProminent).tint(Theme.accent).controlSize(.large).disabled(!canCommit).keyboardShortcut(.return, modifiers: .command)
-      .help(why ?? "Commit with the message above (⌘↵)")
+      .help(why ?? String(localized: "Commit with the message above (⌘↵)"))
       if let why { Text(why).font(.system(size: 11)).foregroundStyle(Theme.faint) }
     }
   }

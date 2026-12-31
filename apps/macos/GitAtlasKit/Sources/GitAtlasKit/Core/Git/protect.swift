@@ -6,10 +6,10 @@ func isMainName(_ name: String, baseName: String?) -> Bool { name == baseName ||
 
 // Branches that Git Atlas will not delete from the health dialog. `name` is the branch name without its remote.
 func protectedReason(name: String, current: Bool, otherWorktree: Bool, baseName: String?) -> String? {
-  if current { return "Checked out here" }
-  if otherWorktree { return "Checked out in another worktree" }
-  if isMainName(name, baseName: baseName) { return "Main branch" }
-  if name.hasPrefix("release/") { return "Release branch" }
+  if current { return String(localized: "Checked out here", bundle: .module) }
+  if otherWorktree { return String(localized: "Checked out in another worktree", bundle: .module) }
+  if isMainName(name, baseName: baseName) { return String(localized: "Main branch", bundle: .module) }
+  if name.hasPrefix("release/") { return String(localized: "Release branch", bundle: .module) }
   return nil
 }
 

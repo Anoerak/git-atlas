@@ -97,8 +97,7 @@ struct SidebarRefs: View {
 
   // Leaves the merged branches out of this list; the graph keeps them.
   private func mergedSwitch(_ count: Int, base: String) -> some View {
-    let what = "\(count) \(count == 1 ? "branch" : "branches") merged into \(base)"
-    let help = hideMerged ? "Show the \(what)" : "Hide the \(what)"
+    let help = hideMerged ? String(localized: "Show the \(count) branches merged into \(base)") : String(localized: "Hide the \(count) branches merged into \(base)")
     return Button { hideMerged.toggle() } label: { Image(systemName: hideMerged ? "eye.slash" : "eye") }
       .buttonStyle(.borderless).help(help).accessibilityLabel(help)
   }

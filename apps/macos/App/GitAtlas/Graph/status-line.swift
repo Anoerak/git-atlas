@@ -27,7 +27,7 @@ struct StatusLine: View {
         if status.behind > 0 { Text("↓\(status.behind)").foregroundStyle(Theme.running) }
         if let operation = status.operation { Dot(); Text(label(operation)).foregroundStyle(Theme.running) }
         Dot()
-        Text(repo.changeCount == 0 ? "no changes" : Format.plural(repo.changeCount, "change"))
+        Text(repo.changeCount == 0 ? String(localized: "no changes") : Format.changes(repo.changeCount))
         if full { Dot(); Text(Format.fetched(status.fetchedAt)) }
       }
       if let failure = repo.failure { Dot(); Text(failure).foregroundStyle(Theme.failing).frame(maxWidth: 240) }
@@ -37,15 +37,15 @@ struct StatusLine: View {
 
   private func branch(_ status: StatusData) -> String {
     if let name = status.branch { return name }
-    return status.headHash.map { "detached at \(shortHash($0))" } ?? "no commits yet"
+    return status.headHash.map { String(localized: "detached at \(shortHash($0))") } ?? String(localized: "no commits yet")
   }
 
   private func label(_ operation: OperationKind) -> String {
     switch operation {
-    case .merge: "merge in progress"
-    case .rebase: "rebase in progress"
-    case .cherryPick: "cherry-pick in progress"
-    case .revert: "revert in progress"
+    case .merge: String(localized: "merge in progress")
+    case .rebase: String(localized: "rebase in progress")
+    case .cherryPick: String(localized: "cherry-pick in progress")
+    case .revert: String(localized: "revert in progress")
     }
   }
 }
