@@ -15,6 +15,18 @@ public struct SystemFacts: Equatable, Sendable {
 
   public init() {}
 
+  public struct Row: Equatable, Sendable {
+    public var label: String
+    public var value: String
+  }
+
+  // The same facts as the About window sets them out, a label and a value each. The target is left to `lines`.
+  public var rows: [Row] {
+    let spoken = Locale(identifier: "en").localizedString(forIdentifier: language) ?? language
+    return [("Commit", clean(commit)), ("Built with", clean(compiler)), ("Build", clean(configuration).capitalized), ("System", clean(system)), ("Language", clean(spoken))]
+      .filter { !$0.1.isEmpty }.map { Row(label: $0.0, value: $0.1) }
+  }
+
   // A Markdown list, one fact a line. What is not known is left out.
   public var lines: String {
     let named = build.isEmpty ? clean(version) : "\(clean(version)) (build \(clean(build)))"
