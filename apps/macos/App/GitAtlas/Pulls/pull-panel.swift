@@ -35,12 +35,19 @@ struct PullPanel: View {
     if let found = github.conversation(repo: repo, number: number) {
       let detail = github.detail(repo: repo, number: number)
       VStack(spacing: 0) {
-        ConversationWebView(html: page(found, detail: detail), actionKey: github.actionKey) { action, id in
-          github.followThreadLink(action, id: id, repo: repo, number: number)
+        ConversationWebView(html: page(found, detail: detail), page: key, actionKey: github.actionKey) { request in
+          github.followPageLink(request, repo: repo, number: number)
         }
         Divider()
         // Its own state for each pull request: nothing typed for one is offered to another.
         PullActionsBar(github: github, repo: repo, number: number).id(key)
+      }
+      .sheet(item: Binding(get: { request(.edit) }, set: { if $0 == nil { github.commentRequest = nil } })) { EditCommentSheet(github: github, request: $0) }
+      .confirmationDialog("Delete this comment?", isPresented: Binding(get: { request(.delete) != nil }, set: { if !$0 { github.commentRequest = nil } }),
+                          presenting: request(.delete)) { request in
+        Button("Delete Comment", role: .destructive) { github.delete(request) }
+      } message: { _ in
+        Text("It cannot be undone.")
       }
     } else if let problem = github.conversationErrors[key] {
       PanelMessage(text: problem)
@@ -49,11 +56,15 @@ struct PullPanel: View {
     }
   }
 
+  private func request(_ action: PageAction) -> CommentRequest? {
+    github.commentRequest.flatMap { $0.action == action && $0.repo == repo && $0.number == number ? $0 : nil }
+  }
+
   private func page(_ found: PullConversation, detail: PullRequestDetail?) -> String {
     var input = PullPageInput(
       conversation: found, checks: detail?.checks ?? [], reviewDecision: detail?.reviewDecision ?? .none, mergeable: detail?.mergeable ?? .unknown,
       dark: scheme == .dark, ago: { parseTimestamp($0).map { Format.ago(Int($0.timeIntervalSince1970)) } ?? "" })
-    input.threadActions = github.pullActions[key]?.threads ?? [:]
+    input.actions = github.pullActions[key]
     input.actionKey = github.actionKey
     return pullPageHTML(input)
   }
