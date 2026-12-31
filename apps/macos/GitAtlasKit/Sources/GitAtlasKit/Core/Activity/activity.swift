@@ -66,6 +66,11 @@ public struct Activity: Equatable, Identifiable, Sendable {
   public var body: ActivityBody
 }
 
+extension Activity {
+  // The words under the resting notch, as the Linux bar writes them.
+  public var restLine: String { subtitle.isEmpty ? title : "\(title) · \(subtitle)" }
+}
+
 // The urgent activity on the left flank and the next one on the right; at most two are compact.
 public func compactPair(_ activities: [Activity]) -> (left: Activity?, right: Activity?) {
   let ordered = activities.sorted { ($0.urgency, $1.id) > ($1.urgency, $0.id) }

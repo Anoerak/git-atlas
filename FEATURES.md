@@ -109,7 +109,7 @@ without running them.
 | Count of what needs you in a status area | ☑ | ☑ | ☑ | Status bar, menu bar item, tray icon |
 | Notch panel with tabs | n/a | ☑ | ☑ | Linux: a widget in the Omarchy bar, not a hardware notch |
 | Live activities (rebase, push, checks, merge, review request) | n/a | ☑ | ☑ | |
-| The current activity in words at rest, without opening anything | n/a | ☐ | ☑ | Linux: a line in the bar that scrolls when it does not fit. macOS shows the words only on hover and in the open panel |
+| The current activity in words at rest, without opening anything | n/a | ☑ | ☑ | A line that scrolls when it does not fit: in the bar on Linux, under the notch on macOS, where Settings can switch it off |
 | Desktop widgets | n/a | ☑ | ☑ | Linux: Plasma and GNOME packages, not run on those desktops |
 | gitatlas:// links | ☐ | ☑ | ☑ | |
 | Open at login; keep running in the background | n/a | ☑ | ☑ | |
