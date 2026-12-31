@@ -169,6 +169,14 @@ public struct GitHubClient: Sendable {
     guard (200..<300).contains(result.status) else { throw failure(result) }
   }
 
+  // A write that GitHub answers with what it made. Sent once: a repeat after a lost answer would make it twice.
+  public func restCreate(_ url: URL, body: JSON) async throws -> JSON {
+    let result = try await send(try await request(url, method: "POST", accept: "application/vnd.github+json", body: try body.data()))
+    guard (200..<300).contains(result.status) else { throw failure(result) }
+    guard let answer = try? JSON(data: result.body) else { throw GitHubError.api("GitHub returned an unreadable response") }
+    return answer
+  }
+
   private func nextLink(_ header: String?) -> URL? {
     header?.split(separator: ",").compactMap { part -> URL? in
       guard part.contains("rel=\"next\""), let open = part.firstIndex(of: "<"), let close = part.firstIndex(of: ">"), open < close else { return nil }
