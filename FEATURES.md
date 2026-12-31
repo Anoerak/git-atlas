@@ -97,7 +97,7 @@ without running them.
 | Sign in in the browser (device flow) | n/a | ☑ | ☑ | |
 | Inbox: read, done, mute | ☑ | ☑ | ☑ | |
 | Open the inbox on the web from the inbox page | ☐ | ☑ | ☑ | macOS: a button above the list; Linux: a button under the list. Both are for the messages the API does not carry, and a security alert thread opens the repository's alerts page |
-| Choose what the inbox gathers, shows and counts | ☐ | ☐ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden" |
+| Choose what the inbox gathers, shows and counts | ☐ | ☑ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden"; macOS: Settings, Inbox, with the same choices |
 | Alerts for a review request, failing checks, requested changes | ☑ | ☑ | ☑ | |
 | System notifications | ☐ | ☑ | ☑ | VS Code uses its own messages |
 | Quiet time | ☐ | ☑ | ☑ | macOS: only from the Control Center control, Settings is issue 94 |

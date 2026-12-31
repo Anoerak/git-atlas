@@ -101,8 +101,12 @@ struct InboxFilterBar: View {
           Text("Participating").tag(InboxTab.participating)
         }
         .pickerStyle(.segmented).labelsHidden().fixedSize()
-        FilterMenu(title: "Reason", values: Array(Set(github.inbox.map(\.reason))).sorted(), selection: $github.notificationView.reasons, allWord: "Any", name: { $0.isEmpty ? "Other" : reasonText($0).prefix(1).uppercased() + reasonText($0).dropFirst() })
-        FilterMenu(title: "Repository", values: Array(Set(github.inbox.map(\.repo))).sorted(), selection: $github.notificationView.repos, name: { $0.split(separator: "/").last.map(String.init) ?? $0 })
+        FilterMenu(title: "Reason", values: Array(Set(github.listedInbox.map(\.reason))).sorted(), selection: $github.notificationView.reasons, allWord: "Any", name: { $0.isEmpty ? "Other" : reasonText($0).prefix(1).uppercased() + reasonText($0).dropFirst() })
+        FilterMenu(title: "Repository", values: Array(Set(github.listedInbox.map(\.repo))).sorted(), selection: $github.notificationView.repos, name: { $0.split(separator: "/").last.map(String.init) ?? $0 })
+        // What Settings leaves out stays one click away.
+        if github.hiddenThreadCount > 0 || github.showHiddenThreads {
+          Toggle("Show hidden (\(github.hiddenThreadCount))", isOn: $github.showHiddenThreads).toggleStyle(.button).buttonStyle(.glass)
+        }
         Spacer()
         // For the messages the API does not carry.
         Button { if let url = URL(string: "https://\(github.host)/notifications") { NSWorkspace.shared.open(url) } } label: { Label("Open on GitHub", systemImage: "arrow.up.forward.square") }
