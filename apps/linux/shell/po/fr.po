@@ -24,7 +24,7 @@ msgid "{count} repositories · r switches"
 msgstr "{count} dépôts · r pour changer"
 
 msgid "Git Atlas is not running"
-msgstr "Git Atlas n'est pas lancé"
+msgstr "Git Atlas n’est pas lancé"
 
 msgid "Start Git Atlas to see its repositories here"
 msgstr "Lancez Git Atlas pour voir ses dépôts ici"
@@ -33,10 +33,10 @@ msgid "Start Git Atlas"
 msgstr "Lancer Git Atlas"
 
 msgid "No repository is open in Git Atlas"
-msgstr "Aucun dépôt n'est ouvert dans Git Atlas"
+msgstr "Aucun dépôt n’est ouvert dans Git Atlas"
 
 msgid "Nothing changed"
-msgstr "Rien n'a changé"
+msgstr "Aucune modification"
 
 msgid "Stage all"
 msgstr "Tout indexer"
@@ -54,7 +54,7 @@ msgid "Commit message"
 msgstr "Message de commit"
 
 msgid "Keep the message, or write a new one"
-msgstr "Gardez le message, ou écrivez-en un nouveau"
+msgstr "Conservez le message ou écrivez-en un nouveau"
 
 msgid "Amend"
 msgstr "Amender"
@@ -66,28 +66,28 @@ msgid "Amend {hash}"
 msgstr "Amender {hash}"
 
 msgid "No commits yet"
-msgstr "Aucun commit pour l'instant"
+msgstr "Aucun commit pour l’instant"
 
 msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
-msgstr "↑↓ déplacer · Return ouvrir dans Git Atlas · . menu · h l onglets · r dépôt · Esc fermer"
+msgstr "↑↓ naviguer · Entrée ouvrir dans Git Atlas · . menu · h l onglets · r dépôt · Échap fermer"
 
 msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ déplacer · Space indexer · a tout · c commit · Return ouvrir · . menu · h l onglets · Esc fermer"
+msgstr "↑↓ naviguer · Espace indexer · a tout · c commiter · Entrée ouvrir · . menu · h l onglets · Échap fermer"
 
 msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ déplacer · Return ouvrir · . menu · h l onglets · Esc fermer"
+msgstr "↑↓ naviguer · Entrée ouvrir · . menu · h l onglets · Échap fermer"
 
 msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
-msgstr "↑↓ déplacer · Return ouvrir · d terminé · m ignorer · . menu · h l onglets · Esc fermer"
+msgstr "↑↓ naviguer · Entrée ouvrir · d terminé · m sourdine · . menu · h l onglets · Échap fermer"
 
 msgid "Esc close"
-msgstr "Esc fermer"
+msgstr "Échap fermer"
 
 msgid "↑↓ move · Return choose · Esc or . close the menu"
-msgstr "↑↓ déplacer · Return choisir · Esc ou . fermer le menu"
+msgstr "↑↓ naviguer · Entrée choisir · Échap ou . fermer le menu"
 
 msgid "Nothing unread"
-msgstr "Rien de non lu"
+msgstr "Tout est lu"
 
 msgid "Sign in to GitHub in Git Atlas"
 msgstr "Connectez-vous à GitHub dans Git Atlas"
@@ -99,16 +99,16 @@ msgid "Mark this thread as done (d)"
 msgstr "Marquer ce fil comme terminé (d)"
 
 msgid "Mute"
-msgstr "Ignorer"
+msgstr "Mettre en sourdine"
 
 msgid "Mute this thread (m)"
-msgstr "Ignorer ce fil (m)"
+msgstr "Mettre ce fil en sourdine (m)"
 
 msgid "Conflicted"
 msgstr "En conflit"
 
 msgid "Staged"
-msgstr "Indexé"
+msgstr "Indexés"
 
 msgid "Changed"
 msgstr "Modifiés"
@@ -130,18 +130,18 @@ msgstr[0] "{count} pull request en échec"
 msgstr[1] "{count} pull requests en échec"
 
 msgid "{count} with changes requested"
-msgstr "{count} avec modifications demandées"
+msgstr "{count} avec des modifications demandées"
 
 msgid "{count} unread"
-msgstr "{count} non lues"
+msgstr "Non lues : {count}"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} chose vous attend"
-msgstr[1] "{count} choses vous attendent"
+msgstr[0] "{count} élément vous attend"
+msgstr[1] "{count} éléments vous attendent"
 
 msgid "just now"
-msgstr "à l'instant"
+msgstr "à l’instant"
 
 msgid "{count} min ago"
 msgstr "il y a {count} min"
@@ -183,16 +183,16 @@ msgid "Your team was mentioned"
 msgstr "Votre équipe a été mentionnée"
 
 msgid "A check run finished"
-msgstr "Une exécution de vérification s'est terminée"
+msgstr "Une vérification est terminée"
 
 msgid "It was assigned to you"
 msgstr "Elle vous a été assignée"
 
 msgid "Someone commented"
-msgstr "Quelqu'un a commenté"
+msgstr "Quelqu’un a commenté"
 
 msgid "You opened it"
-msgstr "Vous l'avez ouvert"
+msgstr "Vous l’avez ouvert"
 
 msgid "Its state changed"
 msgstr "Son état a changé"
@@ -222,7 +222,7 @@ msgid "Pull request"
 msgstr "Pull request"
 
 msgid "Release"
-msgstr "Version"
+msgstr "Release"
 
 msgid "Check suite"
 msgstr "Suite de vérifications"
@@ -252,7 +252,7 @@ msgid "Read"
 msgstr "Lu"
 
 msgid "Unread"
-msgstr "Non lus"
+msgstr "Non lues"
 
 msgid "{kind} in {repo}"
 msgstr "{kind} dans {repo}"
@@ -264,16 +264,16 @@ msgid "A push is running"
 msgstr "Un push est en cours"
 
 msgid "Git stopped half way and waits for you to finish it"
-msgstr "Git s'est arrêté en route et attend que vous terminiez"
+msgstr "Git s’est arrêté en cours de route et attend que vous terminiez"
 
 msgid "A pull request was merged"
 msgstr "Une pull request a été fusionnée"
 
 msgid "Checks on one of your pull requests"
-msgstr "Vérifications d'une de vos pull requests"
+msgstr "Vérifications d’une de vos pull requests"
 
 msgid "Someone asked you to review a pull request"
-msgstr "Quelqu'un vous a demandé de relire une pull request"
+msgstr "Quelqu’un vous a demandé de relire une pull request"
 
 msgid "{count} file in conflict"
 msgid_plural "{count} files in conflict"
@@ -284,10 +284,10 @@ msgid "In {repo}"
 msgstr "Dans {repo}"
 
 msgid "{done} of {total} checks finished"
-msgstr "{done} vérifications sur {total} terminées"
+msgstr "Vérifications terminées : {done} sur {total}"
 
 msgid "{done} of {total} checks finished, {failed} failed"
-msgstr "{done} vérifications sur {total} terminées, {failed} en échec"
+msgstr "Vérifications terminées : {done} sur {total}, {failed} en échec"
 
 msgid "{seconds} s"
 msgstr "{seconds} s"
@@ -299,22 +299,22 @@ msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
 msgid "{count} of {total} checks passed"
-msgstr "{count} vérifications sur {total} réussies"
+msgstr "Vérifications réussies : {count} sur {total}"
 
 msgid "by {author}"
 msgstr "par {author}"
 
 msgid "Step {step} of {total}, onto {onto}."
-msgstr "Étape {step} sur {total}, vers {onto}."
+msgstr "Étape {step} sur {total}, rebase sur {onto}."
 
 msgid "Step {step} of {total}."
 msgstr "Étape {step} sur {total}."
 
 msgid "No file is in conflict."
-msgstr "Aucun fichier n'est en conflit."
+msgstr "Aucun fichier n’est en conflit."
 
 msgid "{count} or more files in conflict."
-msgstr "{count} fichiers en conflit ou plus."
+msgstr "Au moins {count} fichiers en conflit."
 
 msgid "{count} file in conflict."
 msgid_plural "{count} files in conflict."
@@ -322,7 +322,7 @@ msgstr[0] "{count} fichier en conflit."
 msgstr[1] "{count} fichiers en conflit."
 
 msgid "Resolve them in your editor, then stage them."
-msgstr "Résolvez-les dans votre éditeur, puis indexez-les."
+msgstr "Résolvez les conflits dans votre éditeur, puis indexez le résultat."
 
 msgid "A {kind} is in progress"
 msgstr "Un {kind} est en cours"
@@ -337,7 +337,7 @@ msgid "Inbox"
 msgstr "Boîte de réception"
 
 msgid "Pulls"
-msgstr "Pulls"
+msgstr "PR"
 
 msgid "Sign in to GitHub in Git Atlas to see pull requests"
 msgstr "Connectez-vous à GitHub dans Git Atlas pour voir les pull requests"
@@ -357,7 +357,7 @@ msgstr[0] "{count} demande de relecture"
 msgstr[1] "{count} demandes de relecture"
 
 msgid "no commits yet"
-msgstr "aucun commit pour l'instant"
+msgstr "aucun commit pour l’instant"
 
 msgid "detached HEAD"
 msgstr "HEAD détaché"
@@ -368,25 +368,25 @@ msgstr[0] "{count} modification"
 msgstr[1] "{count} modifications"
 
 msgid "{count} staged"
-msgstr "{count} indexés"
+msgstr "Indexés : {count}"
 
 msgid "{count} ahead"
-msgstr "{count} en avance"
+msgstr "{count} d’avance"
 
 msgid "{count} behind"
-msgstr "{count} en retard"
+msgstr "{count} de retard"
 
 msgid "fetched {when}"
-msgstr "récupéré {when}"
+msgstr "actualisé {when}"
 
 msgid "No repository is open."
-msgstr "Aucun dépôt n'est ouvert."
+msgstr "Aucun dépôt n’est ouvert."
 
 msgid "Enter a commit message."
 msgstr "Saisissez un message de commit."
 
 msgid "Nothing is staged. Stage some changes first."
-msgstr "Rien n'est indexé. Indexez d'abord des modifications."
+msgstr "Rien n’est indexé. Indexez d’abord des modifications."
 
 msgid "The message is too long."
 msgstr "Le message est trop long."
@@ -410,16 +410,16 @@ msgid "Copy Commit Hash"
 msgstr "Copier le hash du commit"
 
 msgid "Copy Subject"
-msgstr "Copier le sujet"
+msgstr "Copier le titre"
 
 msgid "Copy Path"
 msgstr "Copier le chemin"
 
 msgid "Stopped at"
-msgstr "Arrêté à"
+msgstr "Arrêté sur"
 
 msgid "and {count} more"
-msgstr "et {count} autres"
+msgstr "et {count} de plus"
 
 msgid "Continue"
 msgstr "Continuer"
@@ -428,16 +428,16 @@ msgid "Continue the {kind}"
 msgstr "Continuer le {kind}"
 
 msgid "Resolve the files in conflict first"
-msgstr "Résolvez d'abord les fichiers en conflit"
+msgstr "Résolvez d’abord les fichiers en conflit"
 
 msgid "Abort {kind}"
-msgstr "Abandonner : {kind}"
+msgstr "Abandonner le {kind}"
 
 msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Abandonner le {kind}. Git Atlas demande d'abord."
+msgstr "Abandonner le {kind}. Git Atlas demande d’abord confirmation."
 
 msgid "Settings"
-msgstr "Paramètres"
+msgstr "Réglages"
 
 msgid "Open Repository…"
 msgstr "Ouvrir un dépôt…"
