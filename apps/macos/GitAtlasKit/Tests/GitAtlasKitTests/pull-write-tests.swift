@@ -128,19 +128,21 @@ import Testing
   }
 }
 
-@Suite struct ThreadActionTests {
+@Suite struct PageActionTests {
   @Test func aLinkWithThePagesKeyIsReadBack() throws {
-    let url = try #require(URL(string: threadActionURL(.resolve, threadId: "PRRT_a=b", key: "k1")))
-    let found = try #require(threadAction(from: url, key: "k1"))
-    #expect(found.action == .resolve && found.threadId == "PRRT_a=b")
+    let url = try #require(URL(string: pageActionURL(.resolve, id: "PRRT_a=b", key: "k1")))
+    #expect(pageAction(from: url, key: "k1") == PageRequest(action: .resolve, id: "PRRT_a=b"))
+    let react = try #require(URL(string: pageActionURL(.react, id: "IC_1", key: "k1", reaction: .thumbsUp)))
+    #expect(pageAction(from: react, key: "k1") == PageRequest(action: .react, id: "IC_1", reaction: .thumbsUp))
   }
 
   @Test func aLinkWithoutThePagesKeyDoesNothing() throws {
-    let url = try #require(URL(string: threadActionURL(.reply, threadId: "T", key: "k1")))
-    #expect(threadAction(from: url, key: "k2") == nil)
-    #expect(threadAction(from: url, key: "") == nil)
-    for text in ["gitatlas-thread://reply?id=T", "gitatlas-thread://delete?id=T&key=k1", "https://reply?id=T&key=k1", "gitatlas-thread://reply?key=k1"] {
-      #expect(threadAction(from: try #require(URL(string: text)), key: "k1") == nil, "\(text)")
+    let url = try #require(URL(string: pageActionURL(.delete, id: "T", key: "k1")))
+    #expect(pageAction(from: url, key: "k2") == nil)
+    #expect(pageAction(from: url, key: "") == nil)
+    for text in ["gitatlas-action://reply?id=T", "gitatlas-action://merge?id=T&key=k1", "https://reply?id=T&key=k1", "gitatlas-action://reply?key=k1",
+                 "gitatlas-action://react?id=T&key=k1", "gitatlas-action://react?id=T&key=k1&content=PARTY"] {
+      #expect(pageAction(from: try #require(URL(string: text)), key: "k1") == nil, "\(text)")
     }
   }
 }
