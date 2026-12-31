@@ -274,3 +274,34 @@ public func removeReviewers(_ client: GitHubClient, repo: String, number: Int, l
 public func setDraft(_ client: GitHubClient, nodeId: String, draft: Bool) async throws {
   try await client.mutate(draft ? draftMutation : readyMutation, field: draft ? "convertPullRequestToDraft" : "markPullRequestReadyForReview", variables: ["id": .string(try idOf(nodeId))])
 }
+
+public func removeAssignees(_ client: GitHubClient, repo: String, number: Int, logins: [String]) async throws {
+  let url = client.resolve("\(try repoPath(repo, number))/issues/\(number)/assignees")
+  _ = try await client.restWrite("DELETE", url, body: .object(["assignees": .array(try namesOf(logins, "assignee"))]))
+}
+
+private let editCommentMutation = "mutation($id: ID!, $body: String!) { updateIssueComment(input: {id: $id, body: $body}) { issueComment { id } } }"
+private let editThreadCommentMutation = "mutation($id: ID!, $body: String!) { updatePullRequestReviewComment(input: {pullRequestReviewCommentId: $id, body: $body}) { pullRequestReviewComment { id } } }"
+private let deleteCommentMutation = "mutation($id: ID!) { deleteIssueComment(input: {id: $id}) { clientMutationId } }"
+private let deleteThreadCommentMutation = "mutation($id: ID!) { deletePullRequestReviewComment(input: {id: $id}) { clientMutationId } }"
+private let reactMutation = "mutation($id: ID!, $content: ReactionContent!) { addReaction(input: {subjectId: $id, content: $content}) { reaction { content } } }"
+private let unreactMutation = "mutation($id: ID!, $content: ReactionContent!) { removeReaction(input: {subjectId: $id, content: $content}) { reaction { content } } }"
+
+public func editComment(_ client: GitHubClient, id: String, inThread: Bool, text: String) async throws {
+  try await client.mutate(
+    inThread ? editThreadCommentMutation : editCommentMutation, field: inThread ? "updatePullRequestReviewComment" : "updateIssueComment",
+    variables: ["id": .string(try idOf(id)), "body": .string(try textOf(text, "comment"))])
+}
+
+public func deleteComment(_ client: GitHubClient, id: String, inThread: Bool) async throws {
+  try await client.mutate(
+    inThread ? deleteThreadCommentMutation : deleteCommentMutation, field: inThread ? "deletePullRequestReviewComment" : "deleteIssueComment",
+    variables: ["id": .string(try idOf(id))])
+}
+
+// Puts the person's reaction on a comment or on the pull request itself, or takes it back.
+public func setReaction(_ client: GitHubClient, subjectId: String, kind: ReactionKind, on: Bool) async throws {
+  try await client.mutate(
+    on ? reactMutation : unreactMutation, field: on ? "addReaction" : "removeReaction",
+    variables: ["id": .string(try idOf(subjectId)), "content": .string(kind.rawValue)])
+}

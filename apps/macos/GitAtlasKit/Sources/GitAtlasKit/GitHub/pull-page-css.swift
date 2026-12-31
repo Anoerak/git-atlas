@@ -40,6 +40,13 @@ func pullPageCSS(dark: Bool) -> String {
   .thread { margin: 0 0 16px 52px; border: 1px solid \(c.line); border-radius: 6px; }
   .thread .path { background: \(c.head); padding: 8px 14px; border-bottom: 1px solid \(c.line); font: 12px ui-monospace, Menlo, monospace; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .thread .acts { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid \(c.line); font-size: 12px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 14px 10px; font-size: 12px; }
+  .reply .foot { padding: 4px 0 0; }
+  .chip { border: 1px solid \(c.line); border-radius: 2em; padding: 0 8px; line-height: 20px; color: \(c.muted); text-decoration: none; cursor: default; user-select: none; }
+  .chip.mine { border-color: \(c.link); color: \(c.link); }
+  .pick { display: flex; gap: 6px; align-items: center; } .pick summary { list-style: none; } .pick summary::-webkit-details-marker { display: none; }
+  .pick[open] span { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: middle; } .pick span a { text-decoration: none; padding: 0 4px; font-size: 15px; }
+  .tail { margin-left: auto; display: flex; gap: 14px; } .tail a { color: \(c.muted); text-decoration: none; }
   .tag { font: 12px -apple-system, sans-serif; border: 1px solid \(c.line); border-radius: 2em; padding: 0 7px; color: \(c.muted); }
   .hunk { margin: 0; padding: 0; border-bottom: 1px solid \(c.line); overflow: auto; }
   .hunk div { padding: 0 14px; white-space: pre; } .hunk .add { background: \(c.add); } .hunk .del { background: \(c.del); } .hunk .at { color: \(c.muted); background: \(c.head); }
