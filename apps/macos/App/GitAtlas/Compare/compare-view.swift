@@ -16,7 +16,7 @@ struct CompareView: View {
     }
     .toolbar {
       SyncToolbar(repo: repo, words: app.toolbarRoom.words)
-      ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words) }
+      ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words).id(app.toolbarRoom.words) }
     }
     .task { if state.data == nil && state.base != nil && state.target != nil { await repo.runCompare() } }
   }

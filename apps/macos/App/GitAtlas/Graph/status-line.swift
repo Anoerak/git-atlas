@@ -4,7 +4,7 @@ import SwiftUI
 // Where you are and how far from the remote, in the middle of the toolbar. Same line in Graph and Changes.
 struct StatusLine: View {
   let repo: RepoModel
-  // The toolbar's buttons have their words, so the line gives them room.
+  // The toolbar needs the room for its buttons, so the line leaves out the repository and the last fetch.
   var short = false
 
   var body: some View {

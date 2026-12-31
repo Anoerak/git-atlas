@@ -23,7 +23,7 @@ struct ChangesView: View {
     list.safeAreaInset(edge: .bottom, spacing: 0) { CommitBox(repo: repo, docked: repo.diffTarget != nil) }
       .toolbar {
         SyncToolbar(repo: repo, words: app.toolbarRoom.words)
-        ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words) }
+        ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words).id(app.toolbarRoom.words) }
       }
   }
 

@@ -26,8 +26,8 @@ struct GraphView: View {
     .toolbar {
       ToolbarItem(placement: .navigation) { BranchMenu(repo: repo) }
       SyncToolbar(repo: repo, words: app.toolbarRoom.words)
-      ToolbarItem(placement: .primaryAction) { ViewOptionsMenu(repo: repo, words: app.toolbarRoom.words) }
-      ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words) }
+      ToolbarItem(placement: .primaryAction) { ViewOptionsMenu(repo: repo, words: app.toolbarRoom.words).id(app.toolbarRoom.words) }
+      ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words).id(app.toolbarRoom.words) }
       ToolbarItem(placement: .primaryAction) {
         Button { inspecting.toggle() } label: { Label("Commit details", systemImage: "sidebar.trailing") }.help("Show or hide the commit details")
       }

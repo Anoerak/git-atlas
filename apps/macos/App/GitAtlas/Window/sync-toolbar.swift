@@ -25,15 +25,19 @@ struct SyncToolbar: ToolbarContent {
     .disabled(repo.running != nil)
     .help(help)
     .accessibilityLabel(count > 0 ? "\(title), \(count)" : title)
+    // The system toolbar keeps a button's first size, so a button with or without its word is a new one.
+    .id(words)
   }
 }
 
-// How much of the top bar fits in the detail column: icons alone, words with a short status line, or everything.
+// How much of the top bar fits in the column beside the sidebar. A long status line beside too many words would push buttons
+// into the toolbar's overflow menu.
 nonisolated enum ToolbarRoom {
-  case icons, words, all
+  case tight, icons, words, all
 
-  init(width: CGFloat) { self = width >= 1380 ? .all : width >= 1150 ? .words : .icons }
-  var words: Bool { self != .icons }
+  init(width: CGFloat) { self = width >= 1380 ? .all : width >= 1050 ? .words : width >= 920 ? .icons : .tight }
+  var words: Bool { self == .words || self == .all }
+  var shortStatus: Bool { self == .words || self == .tight }
 }
 
 // A name cut in the middle, where the start and the end tell branches apart.
