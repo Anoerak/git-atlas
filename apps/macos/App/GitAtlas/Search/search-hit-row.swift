@@ -30,7 +30,7 @@ struct SearchHitRow: View {
     }
     .padding(.horizontal, 12).padding(.vertical, 6)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(selected ? Theme.rowSelected : .clear)
+    .background(selected ? Theme.rowSelected : .clear, ignoresSafeAreaEdges: [])
     .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
   }

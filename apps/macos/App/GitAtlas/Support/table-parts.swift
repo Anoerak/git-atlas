@@ -11,6 +11,7 @@ struct GroupTitle: View {
       Text("\(count)").font(.system(size: 11, weight: .semibold)).padding(.horizontal, 6).background(Theme.chip, in: Capsule())
     }
     .rowInk(Theme.dim)
+    .fixedSize()
   }
 }
 

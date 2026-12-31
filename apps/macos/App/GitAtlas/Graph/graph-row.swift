@@ -57,7 +57,7 @@ struct GraphRowView: View {
     }
     .padding(.trailing, 12)
     .frame(height: geometry.rowHeight)
-    .background(selected ? Theme.rowSelected : .clear)
+    .background(selected ? Theme.rowSelected : .clear, ignoresSafeAreaEdges: [])
     .overlay(alignment: .leading) { if selected { Theme.accent.frame(width: 2) } }
     .contentShape(Rectangle())
   }

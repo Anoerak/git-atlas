@@ -45,6 +45,9 @@ struct CommitBox: View {
 
   private var messageBox: some View {
     CommitMessageField(text: $repo.message, size: 13, wantsFocus: Bindable(app).wantsCommitBox).frame(height: docked ? 54 : 66)
+      .padding(8)
+      .background(Theme.field, in: RoundedRectangle(cornerRadius: 10))
+      .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.chip))
   }
 
   private var footer: some View {

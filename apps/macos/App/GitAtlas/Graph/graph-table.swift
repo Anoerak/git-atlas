@@ -49,7 +49,7 @@ struct GraphTable: View {
               .onTapGesture { if NSEvent.modifierFlags.contains(.option), row.hash != wipHash { repo.selectForCompare(row.hash) } else { choose(row) } }
               .hoverCard(active: row.hash != wipHash, show: row.hash == forcedCard) { CommitCardView(repo: repo, hash: row.hash, avatar: row.avatar) }
               .contextMenu { if row.hash != wipHash { CommitMenu(repo: repo, row: row) } }
-              .background(repo.pendingCompare == row.hash ? Theme.accent.opacity(0.10) : Color.clear)
+              .background(repo.pendingCompare == row.hash ? Theme.accent.opacity(0.10) : Color.clear, ignoresSafeAreaEdges: [])
           case .run(let id, let rows):
             RunRowView(repo: repo, rows: rows, id: id, laneCount: graph.laneCount, geometry: geometry, focus: repo.focus)
           case .sep(let label, let count, let segments):

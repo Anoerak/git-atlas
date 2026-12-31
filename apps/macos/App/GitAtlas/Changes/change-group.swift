@@ -105,7 +105,7 @@ struct ChangeRow: View {
       button(staged ? "minus" : "plus", staged ? "Unstage" : "Stage", action: toggle)
     }
     .padding(.leading, Indent.base + (depth.map { CGFloat($0) * Indent.step + Indent.chevron } ?? 0)).padding(.trailing, Indent.base)
-    .background(selected ? Theme.rowSelected : (hovering ? Theme.hover : .clear))
+    .background(selected ? Theme.rowSelected : (hovering ? Theme.hover : .clear), ignoresSafeAreaEdges: [])
     .overlay(alignment: .leading) { if selected { Theme.accent.frame(width: 2) } }
     .contentShape(Rectangle())
     .onHover { hovering = $0 }
