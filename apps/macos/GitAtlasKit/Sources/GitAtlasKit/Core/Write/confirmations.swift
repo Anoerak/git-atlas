@@ -7,6 +7,8 @@ public struct Confirmation: Sendable, Equatable {
   public var detail: String?
   // Set where saying yes throws something away, so the question looks like a warning.
   public var destructive = false
+  // Set where Return must not say yes.
+  public var cautious = false
 }
 
 // A full hash is shown short.
@@ -51,6 +53,15 @@ public enum Confirm {
 
   public static func deleteTag(_ name: String) -> Confirmation {
     Confirmation(question: String(localized: "Delete tag \(name)?", bundle: .module), action: String(localized: "Delete", bundle: .module), detail: String(localized: "Only the local tag is deleted. A copy on a remote stays there.", bundle: .module), destructive: true)
+  }
+
+  public static func commitSecrets(_ findings: [SecretFinding]) -> Confirmation {
+    let files = secretsByFile(findings)
+    var lines = files.prefix(5).map { file in "\(file.path): \(file.findings.map(\.kind.title).joined(separator: ", "))" }
+    if files.count > 5 { lines.append("…") }
+    lines += ["", String(localized: "A secret that is pushed should be treated as leaked and revoked.", bundle: .module)]
+    return Confirmation(question: String(localized: "Commit what looks like a secret?", bundle: .module), action: String(localized: "Commit anyway", bundle: .module),
+                        detail: lines.joined(separator: "\n"), destructive: true, cautious: true)
   }
 
   public static func dropStash(_ ref: String) -> Confirmation {

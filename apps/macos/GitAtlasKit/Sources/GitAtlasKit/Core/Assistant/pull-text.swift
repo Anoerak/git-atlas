@@ -123,14 +123,21 @@ public func preparePullText(_ git: GitRunner, request: PullTextRequest, config: 
 
   let range = "\(base)...\(request.branch)"
   let files = try await readDiffFiles(git, [range])
-  let leftOut = files.compactMap { leftOutReason($0.path) }
+  var leftOut = files.compactMap { leftOutReason($0.path) }
   let included = files.filter { leftOutReason($0.path) == nil }
-  let listed = included.map { "\($0.status.rawValue) \($0.path)" }
-    + files.filter { leftOutReason($0.path) != nil }.map { "\($0.status.rawValue) \($0.path) (changes not shown)" }
   var patches: [FilePatch] = []
+  var held: [FilePatch] = []
   if !included.isEmpty {
     let paths = included.prefix(300).flatMap { file in file.oldPath.map { [$0, file.path] } ?? [file.path] }
-    patches = splitPatch(try await git.run(["--literal-pathspecs", "diff", "--no-color", "--no-ext-diff", "-M", "-U2", range, "--"] + paths))
+    let all = splitPatch(try await git.run(["--literal-pathspecs", "diff", "--no-color", "--no-ext-diff", "-M", "-U2", range, "--"] + paths))
+    // A key or token anywhere in a file's patch keeps that patch here, whatever the file is called.
+    held = all.filter { patchHoldsSecret($0.patch) }
+    patches = all.filter { !held.contains($0) }
+    leftOut += held.map { _ in .secret }
+  }
+  let listed = files.map { file in
+    let shown = leftOutReason(file.path) == nil && !held.contains { $0.header.hasSuffix("b/\(file.path)") }
+    return "\(file.status.rawValue) \(file.path)" + (shown ? "" : " (changes not shown)")
   }
   if patches.isEmpty && !files.isEmpty {
     throw PullStartRefused(message: String(localized: "Git Atlas does not send \(leftOutText(leftOut)), and that is all this branch changes. Write the pull request yourself.", bundle: .module))

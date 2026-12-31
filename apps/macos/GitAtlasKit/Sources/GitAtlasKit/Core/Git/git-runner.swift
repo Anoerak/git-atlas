@@ -55,6 +55,64 @@ public struct GitRunner: Sendable {
     return out
   }
 
+  // Hands over the output line by line as it comes, for output too large to hold. Lines are cut at `longest`. Cancelling the
+  // task stops git.
+  func eachLine(_ args: [String], env extra: [String: String] = [:], longest: Int = 1 << 20, _ body: @escaping @Sendable ([UInt8]) -> Void) async throws {
+    try Task.checkCancellation()
+    let child = Child()
+    let pipe = Pipe()
+    child.process.executableURL = URL(fileURLWithPath: binary)
+    child.process.arguments = args
+    child.process.currentDirectoryURL = URL(fileURLWithPath: cwd)
+    child.process.environment = env.merging(extra) { $1 }
+    child.process.standardOutput = pipe
+    child.process.standardError = FileHandle.nullDevice
+    child.process.standardInput = FileHandle.nullDevice
+    try child.process.run()
+    await withTaskCancellationHandler {
+      await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+        // Reading blocks, so it has a thread of its own.
+        Thread.detachNewThread {
+          var lines = LineSplitter(longest: longest)
+          while case let chunk = pipe.fileHandleForReading.availableData, !chunk.isEmpty { lines.take(chunk, body) }
+          lines.finish(body)
+          child.process.waitUntilExit()
+          continuation.resume()
+        }
+      }
+    } onCancel: { child.stop() }
+    try Task.checkCancellation()
+    let code = child.process.terminationStatus
+    guard code == 0 else { throw GitError(args: args, stderr: "", stdout: "", code: code) }
+  }
+
   // Resolves to nil instead of throwing, for probes where failure is an answer.
   public func probe(_ args: [String]) async -> String? { try? await run(args) }
+}
+
+struct LineSplitter {
+  let longest: Int
+  private var held: [UInt8] = []
+
+  init(longest: Int) { self.longest = longest }
+
+  mutating func take(_ chunk: Data, _ body: ([UInt8]) -> Void) {
+    let bytes = [UInt8](chunk)
+    var start = 0
+    while let end = bytes[start...].firstIndex(of: 10) {
+      keep(bytes[start..<end])
+      body(held)
+      held.removeAll(keepingCapacity: true)
+      start = end + 1
+    }
+    keep(bytes[start...])
+  }
+
+  // The last line, when the output does not end with one.
+  mutating func finish(_ body: ([UInt8]) -> Void) {
+    if !held.isEmpty { body(held) }
+    held = []
+  }
+
+  private mutating func keep(_ part: ArraySlice<UInt8>) { held += part.prefix(max(0, longest - held.count)) }
 }

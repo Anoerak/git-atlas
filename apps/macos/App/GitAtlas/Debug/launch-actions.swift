@@ -5,7 +5,7 @@ import GitAtlasKit
 // checked without a right click. A revision such as HEAD~1 stands for its hash. With GITATLAS_AUTOCONFIRM=1 the questions answer themselves,
 // and GITATLAS_ANSWER is the text a name prompt gets. Actions: checkout:<ref>:<branch|remote|tag|commit>, createBranch:<from>, createTag:<at>,
 // renameBranch:<name>, deleteBranch:<name>, deleteTag:<name>, merge:<ref>, rebase:<onto>, cherryPick:<rev>, revert:<rev>, reset:<rev>:<soft|mixed|hard>,
-// releaseNotes:<from>[:author,body,preview], where:<rev>, focus:<branch>, selectCompare:<rev>, move:<branch>:<rev>, pick:<rev>:<branch>, writeMessage, interactiveRebase:<onto>[:autosquash,drop=<subject start>,start], stashApply:<ref>, stashPop:<ref>, stashDrop:<ref>, pushTag:<name>, deleteRemoteBranch:<remote>:<name>, undo, copyMessage:<rev>, fetch, pull, push.
+// releaseNotes:<from>[:author,body,preview], where:<rev>, focus:<branch>, selectCompare:<rev>, move:<branch>:<rev>, pick:<rev>:<branch>, commit:<message>, writeMessage, interactiveRebase:<onto>[:autosquash,drop=<subject start>,start], stashApply:<ref>, stashPop:<ref>, stashDrop:<ref>, pushTag:<name>, deleteRemoteBranch:<remote>:<name>, undo, copyMessage:<rev>, fetch, pull, push.
 // GITATLAS_ACT_OUT=<file> gets the result.
 enum LaunchActions {
   static func run(_ spec: String, _ app: AppModel) async {
@@ -75,6 +75,9 @@ enum LaunchActions {
     case "pull": await repo.pull()
     case "push": await repo.push()
     case "copyMessage": await repo.copyMessage(of: await rev(first))
+    case "commit":
+      repo.message = first
+      await repo.commit()
     default: break
     }
     // GITATLAS_ACT_OUT=<file> gets what the app said: "failed: <message>" or "done".

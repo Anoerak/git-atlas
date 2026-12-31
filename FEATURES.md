@@ -44,7 +44,7 @@ without running them.
 | Changed files as a list or a tree | ☑ | ☑ | ☑ | |
 | Diff of a file | ☑ | ☑ | ☑ | VS Code uses its own diff editor; macOS and Linux draw inline or side by side |
 | Continue, skip or abort a stopped rebase, with its progress | ☑ | ☑ | ☑ | |
-| Warn about secrets and sensitive files before they are committed, and in the history on request | ☐ | ☐ | ☐ | Planned for macOS first (issue 72) |
+| Warn about secrets and sensitive files before they are committed, and in the history on request | ☐ | ☑ | ☐ | By file name and well known key formats, all on the machine; the value is never shown or kept |
 
 ## Branches, tags and history editing
 

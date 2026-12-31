@@ -77,6 +77,7 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { repo.reflogDialog != nil }, set: { if !$0 { repo.reflogDialog = nil } })) { ReflogDialogView(repo: repo) }
         .sheet(isPresented: Binding(get: { repo.healthDialog != nil }, set: { if !$0 { repo.healthDialog = nil } })) { HealthDialogView(repo: repo) }
         .sheet(isPresented: Binding(get: { repo.lostDialog != nil }, set: { if !$0 { repo.closeLost() } })) { LostFoundDialogView(repo: repo) }
+        .sheet(isPresented: Binding(get: { repo.secretsDialog != nil }, set: { if !$0 { repo.closeSecretSearch() } })) { SecretsDialogView(repo: repo) }
         .sheet(isPresented: Binding(get: { repo.rebaseDialog != nil }, set: { if !$0 { repo.closeRebase() } })) { RebaseDialogView(repo: repo) }
         .sheet(isPresented: Binding(get: { repo.notesDialog != nil }, set: { if !$0 { repo.closeNotes() } })) { NotesDialogView(repo: repo) }
         .sheet(isPresented: Binding(get: { repo.whereDialog != nil }, set: { if !$0 { repo.closeWhere() } })) { WhereDialogView(repo: repo) }

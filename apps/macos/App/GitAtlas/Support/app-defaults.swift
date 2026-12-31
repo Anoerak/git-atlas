@@ -21,6 +21,7 @@ enum StoreKey {
   static let updateChecks = "updateChecks"
   static let updateChecked = "updateChecked"
   static let updateFound = "updateFound"
+  static let dismissedSecrets = "dismissedSecrets"
   static let collapsedDirs = "collapsedDirs"
   static let fileView = "fileView"
   static let diffPanelHeight = "diffPanelHeight"

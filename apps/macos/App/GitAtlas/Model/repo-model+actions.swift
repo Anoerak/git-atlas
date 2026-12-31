@@ -20,7 +20,13 @@ extension RepoModel {
   func commit() async {
     let text = message
     let amending = amend
-    let done = await perform(amending ? String(localized: "Amending") : String(localized: "Committing")) { try await GitAtlasKit.commit(git, message: text, amend: amending) }
+    let label = amending ? String(localized: "Amending") : String(localized: "Committing")
+    // Looked through again here: the index may have changed since the warning was drawn.
+    running = label
+    let secrets = await unseenSecrets(amend: amending)
+    running = nil
+    if !secrets.isEmpty, !Prompts.confirm(Confirm.commitSecrets(secrets)) { return }
+    let done = await perform(label) { try await GitAtlasKit.commit(git, message: text, amend: amending) }
     if done {
       message = ""
       amend = false
@@ -30,6 +36,7 @@ extension RepoModel {
   // Ticking Amend shows the message that stays, so an empty box does not look like "no message".
   func setAmend(_ on: Bool) async {
     amend = on
+    checkStagedSecrets()
     guard on, message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let head = status?.headHash,
       let view = try? await readCommit(git, hash: head) else { return }
     message = view.detail.body.isEmpty ? view.detail.subject : "\(view.detail.subject)\n\n\(view.detail.body)"

@@ -42,6 +42,12 @@ Settings, General, Updates (off until chosen) and the app menu's Check for Updat
 your token. A download is kept in Downloads only when it has the size and SHA-256 GitHub lists, and is marked as from the web,
 so Gatekeeper checks the app that comes out of it. Installing it is yours: unzip and move it to Applications.
 
+Before a commit, the app warns about files that look like secrets: by name (`.env`, private key and credentials files) and by
+well known formats (private keys, and the tokens of GitHub, GitLab, AWS, Slack, Stripe, Google, npm and others). Tools, Find
+Secrets reads every commit of every branch and tag for the same. Everything happens on the Mac, no value is shown or kept, and a
+finding can be dismissed for that repository. It knows only those names and formats: finding nothing does not mean there is
+nothing. A file that holds one is also left out of what goes to the assistant.
+
 The app, its notices and its widgets are also in 15 other languages, the ones the Linux app has. The language is chosen in Settings, General
 (or follows the system) and applies after a restart; the widgets follow the system. The translations are machine made and not reviewed by
 native speakers. What goes to others stays English: the bug report, the request to the assistant, release notes and git's own messages.

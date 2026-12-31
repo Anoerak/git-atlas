@@ -33,6 +33,7 @@ struct CommitBox: View {
 
   private var content: some View {
     VStack(alignment: .leading, spacing: 10) {
+      if !repo.stagedSecrets.isEmpty { SecretWarning(repo: repo) }
       if let operation = repo.status?.operation {
         OperationNote(operation: operation, status: repo.status)
       } else {
