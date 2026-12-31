@@ -1,3 +1,6 @@
+// The watcher is written for inotify. kqueue, which it is built on for the tests on a Mac, reports changes differently.
+#![cfg(target_os = "linux")]
+
 mod support;
 
 use std::path::Path;

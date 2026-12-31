@@ -12,3 +12,7 @@ publish = false
 [dependencies]
 libc = "0.2"
 notify = { version = "8.2", default-features = false }
+
+# The app is for Linux. This only gives notify a backend so that the tests build on a Mac.
+[target.'cfg(target_os = "macos")'.dependencies]
+notify = { version = "8.2", default-features = false, features = ["macos_kqueue"] }
