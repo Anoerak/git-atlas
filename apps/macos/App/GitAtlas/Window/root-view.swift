@@ -53,7 +53,7 @@ struct RootView: View {
   private var statusLine: some View {
     switch app.place {
     case .git: if let repo = app.current { StatusLine(repo: repo, short: app.toolbarRoom.shortStatus) }
-    case .pulls: if app.github.isSignedIn { PullsStatusLine(github: app.github) }
+    case .pulls: if app.github.isSignedIn { PullsStatusLine(github: app.github, short: !app.toolbarRoom.words) }
     case .inbox: if app.github.isSignedIn { InboxStatusLine(github: app.github) }
     }
   }
