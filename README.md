@@ -207,7 +207,7 @@ Each app is released on its own: `vscode-v1.0.2`, `macos-v0.1.0-beta.10`, `linux
 
 ## Privacy and security
 
-Git Atlas runs your local `git` and talks to the GitHub host you sign in to. Your token is kept in the secure storage of the system: the Keychain on macOS, the Secret Service on Linux, and VS Code's own sign-in in the extension. Author pictures come from Gravatar, which receives a hash of the author's email address; for a GitHub noreply address, the macOS app asks GitHub for the picture of the account number in it instead. A setting turns the pictures off. The Linux app also asks GitHub for the newest release, and downloads a package only when you ask; it never installs one.
+Git Atlas runs your local `git` and talks to the GitHub host you sign in to. Your token is kept in the secure storage of the system: the Keychain on macOS, the Secret Service on Linux, and VS Code's own sign-in in the extension. Author pictures come from Gravatar, which receives a hash of the author's email address; for a GitHub noreply address, the macOS app asks GitHub for the picture of the account number in it instead. A setting turns the pictures off. The Linux and macOS apps can also ask GitHub for the newest release, off until you choose it, and download it; they never install it. The macOS app asks without your token.
 
 A vulnerability is reported privately, as [SECURITY.md](SECURITY.md) describes.
 

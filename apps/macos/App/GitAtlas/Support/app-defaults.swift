@@ -18,6 +18,8 @@ enum StoreKey {
   static let appearance = "appearance"
   static let look = "look"
   static let appIcon = "appIcon"
+  static let updateChecks = "updateChecks"
+  static let updateChecked = "updateChecked"
   static let collapsedDirs = "collapsedDirs"
   static let fileView = "fileView"
   static let diffPanelHeight = "diffPanelHeight"

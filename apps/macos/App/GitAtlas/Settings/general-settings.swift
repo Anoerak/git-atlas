@@ -4,6 +4,8 @@ import SwiftUI
 
 // How the app looks and whether it starts with the Mac.
 struct GeneralPane: View {
+  @Environment(AppModel.self) private var app
+  @AppStorage(StoreKey.updateChecks, store: AppDefaults.store) private var updateChecks = UpdateChoice.never.rawValue
   @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
   @AppStorage(StoreKey.look, store: AppDefaults.store) private var look = Look.standard.rawValue
   @AppStorage(StoreKey.appIcon, store: AppDefaults.store) private var icon = AppIconStyle.standard.rawValue
@@ -66,6 +68,23 @@ struct GeneralPane: View {
         Text("Startup and pictures")
       } footer: {
         Text("Gravatar looks up each commit author's picture with a hash of their email. For a GitHub noreply address, GitHub is asked with the account number in it. Off, initials are shown.")
+      }
+      Section {
+        Picker("Check for updates", selection: $updateChecks) {
+          ForEach(UpdateChoice.allCases) { Text($0.label).tag($0.rawValue) }
+        }
+        .onChange(of: updateChecks) {
+          if updateChecks != UpdateChoice.never.rawValue { Task { await app.hub.updates.check(asked: false) } }
+        }
+        LabeledContent {
+          HStack { UpdateActions(updates: app.hub.updates, offersCheck: true) }
+        } label: {
+          Text(app.hub.updates.status).fixedSize(horizontal: false, vertical: true)
+        }
+      } header: {
+        Text("Updates")
+      } footer: {
+        Text("Automatic checks run once a day. GitHub is asked without your account, and nothing is installed for you.")
       }
     }
     .formStyle(.grouped)

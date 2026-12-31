@@ -68,6 +68,7 @@ struct GitAtlasApp: App {
         OpenWindowButton(title: String(localized: "Report a Bug…"), id: "report")
       }
       CommandGroup(replacing: .appInfo) { OpenWindowButton(title: String(localized: "About Git Atlas"), id: "about") }
+      CommandGroup(after: .appInfo) { Button("Check for Updates…") { hub.checkForUpdates() } }
       CommandMenu("Go") {
         Button("Pull Requests: Needs You") { app.place = .pulls(.needsYou) }.keyboardShortcut("1")
         Button("Inbox: Unread") { app.place = .inbox(.unread) }.keyboardShortcut("2")

@@ -9,6 +9,7 @@ final class AppHub {
   let github = GitHubModel()
   let activity = ActivityCenter()
   let snapshots = SnapshotWriter()
+  let updates = Updates()
   private(set) var windows: [AppModel] = []
   // The window the user was last in: the menus, the notch and the menu bar item act on it. There is always one.
   private(set) var front: AppModel!
@@ -75,6 +76,13 @@ final class AppHub {
     windows.append(model)
     front = model
     openWindow?(model.id)
+  }
+
+  // The menu's check says its answer in a window, so there has to be one.
+  func checkForUpdates() {
+    NSApp.activate()
+    if windows.allSatisfy({ $0.window == nil }) { front.showWindow() }
+    Task { await updates.check(asked: true) }
   }
 
   func shown(_ model: AppModel, in window: NSWindow) {
