@@ -207,7 +207,8 @@ pub fn conflict(kind: &str) -> Repo {
 pub fn rebase_stop(how: &str) -> Repo {
     let r = conflict_setup();
     r.sh(&["checkout", "-q", "other"]);
-    let todo = [("GIT_SEQUENCE_EDITOR", "sed -i 1s/^pick/edit/")];
+    // A suffix right after -i is the one in-place form that both GNU and BSD sed take.
+    let todo = [("GIT_SEQUENCE_EDITOR", "sed -i.bak 1s/^pick/edit/")];
     match how {
         "conflict" => r.attempt(&["rebase", "main"]),
         "apply" => r.attempt(&["rebase", "--apply", "main"]),
