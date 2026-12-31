@@ -40,13 +40,23 @@ type Page = { nodes: Record<string, unknown>[]; totalCount: number }
 const milestones = [{ number: 3, title: 'v2.8' }, { number: 4, title: 'v3.0' }]
 const reactions = new Map<string, boolean>()
 const inProjects = new Map<string, Set<string>>()
+// The text of a sample comment that only has its HTML. Repeated until nothing changes, so that no tag is left behind.
+function textOf(html: string): string {
+  let text = html
+  let before: string
+  do {
+    before = text
+    text = text.replace(/<[^>]+>/g, '')
+  } while (text !== before)
+  return text
+}
 // What the signed in person may do to each comment, and the reactions: two thumbs on the first one, plus theirs.
 function access(talk: Talk, sample: boolean) {
   const groups = (id: string) => ['THUMBS_UP', 'THUMBS_DOWN', 'LAUGH', 'HOORAY', 'CONFUSED', 'HEART', 'ROCKET', 'EYES'].map((content) => {
     const mine = reactions.has(`${id} ${content}`)
     return { content, viewerHasReacted: mine, reactors: { totalCount: (mine ? 1 : 0) + (sample && content === 'THUMBS_UP' && id.startsWith('PR_') ? 2 : 0) } }
   })
-  const one = (node: Record<string, unknown>, c = node as Comment) => ({ id: c.id, body: c.body ?? c.bodyHTML.replace(/<[^>]+>/g, ''), viewerCanUpdate: c.author?.login === ME, viewerCanDelete: c.author?.login === ME, viewerCanReact: true, reactionGroups: groups(c.id) })
+  const one = (node: Record<string, unknown>, c = node as Comment) => ({ id: c.id, body: c.body ?? textOf(c.bodyHTML), viewerCanUpdate: c.author?.login === ME, viewerCanDelete: c.author?.login === ME, viewerCanReact: true, reactionGroups: groups(c.id) })
   return {
     viewerCanReact: true, reactionGroups: groups(`PR_${talk.number as number}`),
     comments: { nodes: talk.comments.nodes.map((n) => one(n)) },
