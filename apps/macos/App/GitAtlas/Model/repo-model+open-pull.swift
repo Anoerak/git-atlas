@@ -57,33 +57,34 @@ extension RepoModel {
     openPullDialog = nil
   }
 
-  // The form's Write button: the branch's commits and changes go to Copilot after the person agreed, and the reply fills the form.
+  // The form's Write button: the branch's commits and changes go to the assistant after the person agreed, and the reply fills the form.
   func writePullText() {
     guard let dialog = openPullDialog, !dialog.writing, !dialog.busy else { return }
-    guard let executable = findCopilot(custom: AppDefaults.copilotPath) else {
-      openPullDialog?.failure = CopilotError.notInstalled.message
+    let config = AppDefaults.assist
+    do { try assistantProgram(config) } catch {
+      openPullDialog?.failure = (error as? AssistError)?.message ?? RepoModel.describe(error)
       return
     }
     openPullDialog?.writing = true
     openPullDialog?.failure = nil
-    pullTextTask = Task { await fillPullText(dialog, executable: executable) }
+    pullTextTask = Task { await fillPullText(dialog, config: config) }
   }
 
-  private func fillPullText(_ dialog: OpenPullDialog, executable: String) async {
+  private func fillPullText(_ dialog: OpenPullDialog, config: AssistConfig) async {
     let request = PullTextRequest(
       remote: dialog.facts.remote, base: dialog.base, branch: dialog.branch, template: dialog.facts.template,
       labels: dialog.choices.canTriage ? dialog.choices.labels : [], milestones: dialog.choices.canTriage ? dialog.choices.milestones.map(\.title) : [])
     // A closed form is a cancelled task, and whatever it was doing must not land in the next one.
     defer { if !Task.isCancelled { openPullDialog?.writing = false } }
     do {
-      let job = try await preparePullText(git, request: request)
+      let job = try await preparePullText(git, request: request, config: config)
       try Task.checkCancellation()
       if AppDefaults.copilotConfirm {
-        guard let answer = Prompts.ask("Send the changes of this branch to Copilot?", detail: job.consent, buttons: ["Send", "Send, and do not ask again"]) else { return }
+        guard let answer = Prompts.ask("Send the changes of this branch to \(config.provider.noun)?", detail: job.consent, buttons: ["Send", "Send, and do not ask again"]) else { return }
         if answer == 1 { AppDefaults.store.set(false, forKey: StoreKey.copilotConfirm) }
       }
-      let reply = try await runCopilot(prompt: job.prompt, model: AppDefaults.copilotModel, executable: executable)
-      let text = try parsePullText(reply, labels: request.labels.map(\.name), milestones: request.milestones)
+      let reply = try await runAssistant(prompt: job.prompt, config: config)
+      let text = try parsePullText(reply, labels: request.labels.map(\.name), milestones: request.milestones, from: config.provider)
       try Task.checkCancellation()
       openPullDialog?.title = text.title
       openPullDialog?.body = text.body
@@ -92,7 +93,7 @@ extension RepoModel {
     } catch is CancellationError {
     } catch let refused as PullStartRefused {
       openPullDialog?.failure = refused.message
-    } catch let error as CopilotError {
+    } catch let error as AssistError {
       openPullDialog?.failure = error.message
     } catch {
       openPullDialog?.failure = RepoModel.describe(error)

@@ -5,7 +5,7 @@ public struct CommitMessageBlock: Error, Sendable, Equatable {
   public var message: String
 }
 
-// What goes to Copilot: the prompt, and the text that tells the person what is in it before it is sent.
+// What goes to the assistant: the prompt, and the text that tells the person what is in it before it is sent.
 public struct CommitMessageJob: Sendable, Equatable {
   public var prompt: String
   public var consent: String
@@ -13,9 +13,9 @@ public struct CommitMessageJob: Sendable, Equatable {
 
 private func plural(_ count: Int, _ word: String) -> String { "\(count) \(word)\(count == 1 ? "" : "s")" }
 
-func consentText(_ changes: StagedChanges, chars: Int, shown: Int) -> String {
+func consentText(_ changes: StagedChanges, chars: Int, shown: Int, to recipient: String) -> String {
   var lines = [
-    "Git Atlas sends these to a GitHub Copilot model to write the message:",
+    "Git Atlas sends these to \(recipient) to write the message:",
     "- the changes of \(plural(shown, "staged file")) (about \(max(1, Int((Double(chars) / 1024).rounded()))) KB)",
     "- the subjects of your last \(plural(changes.recent.count, "commit"))",
   ]
@@ -25,7 +25,7 @@ func consentText(_ changes: StagedChanges, chars: Int, shown: Int) -> String {
 }
 
 // Reads the staged changes (or the amended commit) and builds what is sent. Lock files and files that may hold secrets stay out.
-public func prepareCommitMessage(_ git: GitRunner, amend: Bool) async throws -> CommitMessageJob {
+public func prepareCommitMessage(_ git: GitRunner, amend: Bool, config: AssistConfig = AssistConfig()) async throws -> CommitMessageJob {
   let changes = try await readStagedChanges(git, amend: amend)
   if changes.files.isEmpty { throw CommitMessageBlock(message: amend ? "This commit has no changes to describe." : "Nothing is staged. Stage some changes first.") }
   if changes.patches.isEmpty {
@@ -34,5 +34,5 @@ public func prepareCommitMessage(_ git: GitRunner, amend: Bool) async throws -> 
   let patches = fitPatches(changes.patches)
   let files = changes.included.map { "\($0.status.rawValue) \($0.path)" } + changes.leftOut.map { "\($0.file.status.rawValue) \($0.file.path) (changes not shown)" }
   let prompt = buildCommitPrompt(PromptInput(branch: changes.branch, recent: changes.recent, files: files, patches: patches, amending: changes.amending))
-  return CommitMessageJob(prompt: prompt, consent: consentText(changes, chars: patches.text.utf16.count, shown: patches.shown))
+  return CommitMessageJob(prompt: prompt, consent: consentText(changes, chars: patches.text.utf16.count, shown: patches.shown, to: config.recipient))
 }

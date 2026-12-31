@@ -7,6 +7,7 @@ struct OpenPullDialogView: View {
   @Environment(AppModel.self) private var app
   let repo: RepoModel
   @AppStorage(StoreKey.copilotEnabled, store: AppDefaults.store) private var writerShown = true
+  @AppStorage(StoreKey.assistProvider, store: AppDefaults.store) private var writer = ""
 
   var body: some View {
     if let dialog = repo.openPullDialog {
@@ -40,7 +41,7 @@ struct OpenPullDialogView: View {
                 if dialog.writing { ProgressView().controlSize(.small) } else { Label("Write", systemImage: "sparkles") }
               }
               .disabled(dialog.writing || dialog.busy)
-              .help("Write the title, the description and the labels with Copilot. Replaces what is here.")
+              .help("Write the title, the description and the labels with \(AssistProvider(saved: writer).noun). Replaces what is here.")
             }
           }
           Text("Description (markdown)").font(Theme.small).foregroundStyle(Theme.secondary)
