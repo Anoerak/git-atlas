@@ -6,8 +6,15 @@ struct NotchPane: View {
   @AppStorage(StoreKey.notchHoverDelay, store: AppDefaults.store) private var delay = 300
 
   var body: some View {
+    // The preview takes the place of the pane's card, and stays while the switches scroll under it.
+    VStack(spacing: 0) {
+      NotchPreview().padding(.horizontal, 20).padding(.top, 16)
+      choices
+    }
+  }
+
+  private var choices: some View {
     Form {
-      SettingsHeader(pane: .notch)
       Section {
         Picker("If the main display has no notch", selection: $mode) {
           ForEach(NotchDisplayMode.allCases) { Text($0.rawValue).tag($0.rawValue) }
