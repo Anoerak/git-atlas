@@ -8,7 +8,7 @@ extension AppModel {
     guard url.scheme == "gitatlas", let route = url.host else { return }
     let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
     func value(_ key: String) -> String? { items.first { $0.name == key }?.value }
-    func repoPath() -> String? { value("path").flatMap { path in repos.contains { $0.path == path } ? path : nil } }
+    func repoPath() -> String? { value("path").flatMap { path in hub.window(with: path) == nil ? nil : path } }
     switch route {
     case "pulls":
       place = .pulls(.needsYou)
@@ -25,13 +25,9 @@ extension AppModel {
     case "editor":
       if let path = repoPath() { open(.editor(repoPath: path)) }
     case "fetch-all":
-      Task { await fetchAll() }
+      Task { await hub.fetchAll() }
     default:
       showWindow()
     }
-  }
-
-  func fetchAll() async {
-    for repo in repos { await repo.fetch() }
   }
 }

@@ -3,7 +3,6 @@ import SwiftUI
 // A standard split view, so the system draws the Liquid Glass sidebar, toolbar and inspector.
 struct RootView: View {
   @Environment(AppModel.self) private var app
-  @Environment(\.openWindow) private var openWindow
   @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
 
   var body: some View {
@@ -20,10 +19,7 @@ struct RootView: View {
           ToolbarItem(placement: .principal) { statusLine }
         }
     }
-    .onAppear {
-      app.openMainWindow = { openWindow(id: "main") }
-      showGuideOnFirstRun()
-    }
+    .onAppear { showGuideOnFirstRun() }
     .sheet(isPresented: Binding(get: { app.showGuide }, set: { app.showGuide = $0 })) { WelcomeGuide() }
     .frame(minWidth: 1100, idealWidth: 1340, minHeight: 560, idealHeight: 800)
     .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
@@ -38,7 +34,7 @@ struct RootView: View {
       return
     }
     #endif
-    if !AppDefaults.store.bool(forKey: StoreKey.guideSeen) { app.showGuide = true }
+    if app === app.hub.windows.first, !AppDefaults.store.bool(forKey: StoreKey.guideSeen) { app.showGuide = true }
   }
 
   private var title: String {

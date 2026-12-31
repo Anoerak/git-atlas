@@ -5,45 +5,57 @@ import SwiftUI
 // The gitatlas:// links of the widgets and controls arrive here, not as a new window.
 final class LinkDelegate: NSObject, NSApplicationDelegate {
   static var open: (URL) -> Void = { _ in }
+  static var quitting: () -> Void = {}
 
   func application(_ application: NSApplication, open urls: [URL]) { urls.forEach { LinkDelegate.open($0) } }
+
+  // Windows that close because the app quits are opened again at the next start.
+  func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    LinkDelegate.quitting()
+    return .terminateNow
+  }
 }
 
 @main
 struct GitAtlasApp: App {
   @NSApplicationDelegateAdaptor(LinkDelegate.self) private var links
-  @State private var app: AppModel
+  @State private var hub: AppHub
   @State private var notch: NotchController
   @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
 
   @AppStorage(StoreKey.showMenuBarItem, store: AppDefaults.store) private var showItem = true
   @AppStorage(StoreKey.hideMenuBarItemUntilNeeded, store: AppDefaults.store) private var hideUntilNeeded = false
 
+  // The window the menus act on.
+  private var app: AppModel { hub.front }
+
   // Optionally only while something needs you.
   private var itemInserted: Bool { showItem && (!hideUntilNeeded || (app.github.isSignedIn && app.github.attention.total > 0)) }
 
   init() {
+    // The app reopens its own windows. With state of its own saved for them too, macOS can start the app with no window at all
+    // after a Quit.
+    UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
     _ = AppLanguage.atLaunch
-    let model = AppModel()
-    LinkDelegate.open = { [weak model] url in model?.handle(url) }
-    _app = State(initialValue: model)
-    _notch = State(initialValue: NotchController(app: model))
+    let hub = AppHub()
+    LinkDelegate.open = { [weak hub] url in hub?.front.handle(url) }
+    LinkDelegate.quitting = { [weak hub] in hub?.quitting = true }
+    _hub = State(initialValue: hub)
+    _notch = State(initialValue: NotchController(hub: hub))
   }
 
   var body: some Scene {
-    WindowGroup(id: "main") {
-      RootView()
-        .environment(app)
-        .task { notch.start() }
-        #if DEBUG
-        .task { await LaunchOptions.apply(app, notch: notch) }
-        #endif
+    WindowGroup(id: "main", for: UUID.self) { $id in
+      WindowRoot(hub: hub, id: id, notch: notch)
+    } defaultValue: {
+      hub.unshown
     }
     .defaultSize(width: 1340, height: 800)
     // Links arrive in LinkDelegate; without this SwiftUI opens a new window for every one.
     .handlesExternalEvents(matching: [])
     .commands {
       CommandGroup(replacing: .newItem) {
+        Button("New Window") { hub.newWindow() }.keyboardShortcut("n")
         Button("Open Repository…") { app.chooseRepository() }.keyboardShortcut("o")
         Button("Scan a Folder for Repositories…") { app.chooseRepositoryFolder(announce: true) }.keyboardShortcut("o", modifiers: [.command, .shift])
       }
@@ -92,19 +104,19 @@ struct GitAtlasApp: App {
       }
     }
     MenuBarExtra(isInserted: .constant(itemInserted)) {
-      MenuBarContent(controller: notch).environment(app)
+      FrontWindow(hub: hub) { MenuBarContent(controller: notch) }
     } label: {
-      MenuBarLabel().environment(app)
+      FrontWindow(hub: hub) { MenuBarLabel() }
     }
     .menuBarExtraStyle(.window)
-    Settings { SettingsView().environment(app) }
+    Settings { FrontWindow(hub: hub) { SettingsView() } }
       .windowResizability(.contentSize)
       .defaultSize(width: 780, height: 640)
     Window("About Git Atlas", id: "about") { AboutView() }
       .windowResizability(.contentSize).defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
       // No title bar over the icon, and the window can be moved by any part of it.
       .windowStyle(.hiddenTitleBar).windowBackgroundDragBehavior(.enabled)
-    Window("Report a Bug", id: "report") { BugReportView().environment(app) }
+    Window("Report a Bug", id: "report") { FrontWindow(hub: hub) { BugReportView() } }
       .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
   }
 }

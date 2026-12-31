@@ -13,7 +13,7 @@ final class ActivityCenter {
   var arrivalTick = 0
   var arrival: Activity?
 
-  @ObservationIgnored weak var app: AppModel?
+  @ObservationIgnored weak var hub: AppHub?
   @ObservationIgnored let notifier = NotificationEngine()
   @ObservationIgnored let live = LiveActivityHost()
   @ObservationIgnored var pullTracker = PullTracker()
@@ -25,10 +25,10 @@ final class ActivityCenter {
   // The notch says what it shows, so a notice for what is already open is skipped.
   @ObservationIgnored var notchState: () -> (open: Bool, surface: EventSurface?) = { (false, nil) }
 
-  func attach(_ app: AppModel) {
-    self.app = app
-    app.github.onPulls = { [weak self] mine, review in self?.pullsLoaded(mine: mine, review: review) }
-    notifier.opened = { [weak self] target in self?.app?.open(target) }
+  func attach(_ hub: AppHub) {
+    self.hub = hub
+    hub.github.onPulls = { [weak self] mine, review in self?.pullsLoaded(mine: mine, review: review) }
+    notifier.opened = { [weak self] target in self?.hub?.front.open(target) }
     notifier.start()
     live.attach(self)
     tasks = [Task { await pollPushes() }, Task { await pollChecks() }]
@@ -36,14 +36,14 @@ final class ActivityCenter {
 
   // Most urgent first.
   var current: [Activity] {
-    guard let app else { return [] }
+    guard let hub else { return [] }
     var list: [Activity] = []
-    for repo in app.repos {
+    for repo in hub.repos {
       if let status = repo.status, let item = operationActivity(repoName: repo.name, repoPath: repo.path, status: status) { list.append(item) }
     }
     list += pushes
-    for pr in myPulls(app) {
-      if let item = checksActivity(pr, detail: app.github.detail(repo: pr.repo, number: pr.number)) { list.append(item) }
+    for pr in myPulls(hub) {
+      if let item = checksActivity(pr, detail: hub.github.detail(repo: pr.repo, number: pr.number)) { list.append(item) }
     }
     list += toasts
     return list.filter { AppDefaults.shows($0.kind) }.sorted { ($0.urgency, $1.id) > ($1.urgency, $0.id) }
@@ -56,8 +56,8 @@ final class ActivityCenter {
 
   func activity(id: String?) -> Activity? { id.flatMap { id in current.first { $0.id == id } } }
 
-  private func myPulls(_ app: AppModel) -> [PullRequest] {
-    (app.github.sections?[.mine]?.prs ?? []) + (app.github.sections?[.drafts]?.prs ?? [])
+  private func myPulls(_ hub: AppHub) -> [PullRequest] {
+    (hub.github.sections?[.mine]?.prs ?? []) + (hub.github.sections?[.drafts]?.prs ?? [])
   }
 
   // MARK: Events
@@ -80,9 +80,9 @@ final class ActivityCenter {
 
   // A pull request that left the open list was merged, or closed; the lookup says which.
   private func lookUpGone(_ pr: PullRequest) async {
-    guard let app else { return }
-    await app.github.loadDetail(repo: pr.repo, number: pr.number, force: true)
-    guard let detail = app.github.detail(repo: pr.repo, number: pr.number), detail.state == .merged else { return }
+    guard let hub else { return }
+    await hub.github.loadDetail(repo: pr.repo, number: pr.number, force: true)
+    guard let detail = hub.github.detail(repo: pr.repo, number: pr.number), detail.state == .merged else { return }
     toast(mergedActivity(detail))
     announce(.merged(detail))
   }
@@ -143,7 +143,7 @@ final class ActivityCenter {
           if let found { pushDirectories[process.pid] = found }
         }
         let directory = pushDirectories[process.pid]
-        let repo = directory.flatMap { directory in app?.repos.first { directory == $0.path || directory.hasPrefix($0.path + "/") } }
+        let repo = directory.flatMap { directory in hub?.repos.first { directory == $0.path || directory.hasPrefix($0.path + "/") } }
         let name = repo?.name ?? directory.map { ($0 as NSString).lastPathComponent } ?? "git"
         items.append(pushActivity(process, repoName: name, repoPath: repo?.path, branch: repo?.status?.branch))
       }
@@ -157,12 +157,12 @@ final class ActivityCenter {
   private func pollChecks() async {
     while !Task.isCancelled {
       try? await Task.sleep(for: .seconds(10))
-      guard let app, app.github.isSignedIn else { continue }
-      let pending = myPulls(app).filter { $0.checks == .pending }
+      guard let hub, hub.github.isSignedIn else { continue }
+      let pending = myPulls(hub).filter { $0.checks == .pending }
       guard !pending.isEmpty || Date() < fastUntil else { continue }
-      await app.github.refreshPulls()
-      for pr in myPulls(app).filter({ $0.checks == .pending }).prefix(3) {
-        await app.github.loadDetail(repo: pr.repo, number: pr.number, force: true)
+      await hub.github.refreshPulls()
+      for pr in myPulls(hub).filter({ $0.checks == .pending }).prefix(3) {
+        await hub.github.loadDetail(repo: pr.repo, number: pr.number, force: true)
       }
     }
   }

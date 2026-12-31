@@ -17,7 +17,7 @@ extension AppModel {
       return
     case .needYou:
       scope = .needsYou
-      wanted = github.groups(scope).flatMap(\.prs).map(\.url)
+      wanted = github.groups(scope, on: pages).flatMap(\.prs).map(\.url)
     case .failing:
       scope = .mine
       wanted = (sections?[.mine]?.prs ?? []).filter { $0.checks == .failure }.map(\.url)
@@ -27,13 +27,13 @@ extension AppModel {
     }
     place = .pulls(scope)
     // A filter that hides the pull request would make the click look like nothing happened.
-    if let first = wanted.first, !github.groups(scope).flatMap(\.prs).contains(where: { $0.url == first }) {
-      github.prView = PrView()
-      github.pullsFilter = ""
+    if let first = wanted.first, !github.groups(scope, on: pages).flatMap(\.prs).contains(where: { $0.url == first }) {
+      pages.prView = PrView()
+      pages.pullsFilter = ""
     }
-    github.selectedPull = next(in: wanted, after: github.selectedPull)
-    github.revealTick += 1
-    expandGroup(of: github.selectedPull, in: scope)
+    pages.selectedPull = next(in: wanted, after: pages.selectedPull)
+    pages.revealTick += 1
+    expandGroup(of: pages.selectedPull, in: scope)
   }
 
   func focus(_ target: InboxFocus) {
@@ -45,20 +45,20 @@ extension AppModel {
       let reason = target == .reviewRequested ? "review_requested" : "ci_activity"
       wanted = github.shownInbox.filter { $0.unread && $0.reason == reason }.map(\.id)
       place = .inbox(.unread)
-      if let first = wanted.first, !github.threads(.unread).contains(where: { $0.id == first }) {
-        github.notificationView = NotificationView()
-        github.inboxFilter = ""
+      if let first = wanted.first, !github.threads(.unread, on: pages).contains(where: { $0.id == first }) {
+        pages.notificationView = NotificationView()
+        pages.inboxFilter = ""
       }
     }
     if !wanted.isEmpty {
-      github.selectedThread = next(in: wanted, after: github.selectedThread)
-      github.revealTick += 1
+      pages.selectedThread = next(in: wanted, after: pages.selectedThread)
+      pages.revealTick += 1
     }
   }
 
   // A pull request inside a collapsed group would be selected without being seen.
   private func expandGroup(of url: String?, in scope: PullsScope) {
-    guard let url, let title = github.groups(scope).first(where: { group in group.prs.contains { $0.url == url } })?.title else { return }
+    guard let url, let title = github.groups(scope, on: pages).first(where: { group in group.prs.contains { $0.url == url } })?.title else { return }
     var titles = AppDefaults.collapsed(StoreKey.collapsedPullGroups)
     if titles.remove(title) != nil { AppDefaults.setCollapsed(titles, for: StoreKey.collapsedPullGroups) }
   }

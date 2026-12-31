@@ -104,9 +104,9 @@ struct PullDetailContent<Actions: View>: View {
       }
       .padding(.top, 6)
       VStack(spacing: 0) {
-        FileTreeList(files: detail.files, scope: "pull", inset: 0, onOpen: opensFiles ? { file in Task { await github.openPullFile(file.path, repo: repo, number: number) } } : nil) { file, depth in InspectorFileRow(
-            file: file, depth: depth, open: opensFiles ? { file in Task { await github.openPullFile(file.path, repo: repo, number: number) } } : nil,
-            isOpen: opensFiles && github.openPullFile == file.path) }
+        FileTreeList(files: detail.files, scope: "pull", inset: 0, onOpen: opensFiles ? { file in Task { await github.openPullFile(file.path, repo: repo, number: number, on: app.pages) } } : nil) { file, depth in InspectorFileRow(
+            file: file, depth: depth, open: opensFiles ? { file in Task { await github.openPullFile(file.path, repo: repo, number: number, on: app.pages) } } : nil,
+            isOpen: opensFiles && app.pages.openPullFile == file.path) }
       }
       // Only the first pages are read for a very large pull request.
       if detail.files.count < detail.changedFiles {

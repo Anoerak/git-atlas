@@ -26,11 +26,6 @@ final class GitHubModel {
   var samlBlocked = false
   var device: DeviceSignIn?
   var pullsRefreshed: Date?
-  var prView = PrView()
-  var pullsFilter = ""
-  var selectedPull: String?
-  // Counts the clicks on the status line that ask to see a selection, so a list scrolls to it even when it was already selected.
-  var revealTick = 0
   var localRepos: [String: String] = [:]
 
   // Inbox
@@ -38,7 +33,6 @@ final class GitHubModel {
   var inboxLoaded = false
   var inboxError: String?
   var inboxRefreshed: Date?
-  var notificationView = NotificationView()
   // What is asked of GitHub, left out of the list and counted; and whether the page shows what is left out.
   var inboxScope = AppDefaults.inboxScope {
     didSet {
@@ -49,9 +43,6 @@ final class GitHubModel {
       Task { await refreshInbox() }
     }
   }
-  var showHiddenThreads = false
-  var inboxFilter = ""
-  var selectedThread: String?
 
   // Pull request details, fetched when one is selected.
   var details: [String: PullRequestDetail] = [:]
@@ -61,20 +52,18 @@ final class GitHubModel {
   var conversationErrors: [String: String] = [:]
   var pullPatches: [String: [PullFilePatch]] = [:]
   var patchErrors: [String: String] = [:]
-  // The file whose diff the panel shows, or nil for the conversation.
-  var openPullFile: String?
-  var pullPanelOpen = true
   // What may be done to a pull request, what is typed and not yet sent, and the thread being answered.
   var pullActions: [String: PullActions] = [:]
   var commentDrafts: [String: String] = [:]
   var replyTargets: [String: String] = [:]
-  var commentRequest: CommentRequest?
   var writeErrors: [String: String] = [:]
   var writing = false
   // The links of the conversation page carry it, so text on the page cannot pose as one.
   @ObservationIgnored let actionKey = UUID().uuidString
 
   @ObservationIgnored var repoPaths: () -> [String] = { [] }
+  // What the windows have selected and filtered, set by the app.
+  @ObservationIgnored var pageStates: () -> [PageState] = { [] }
   // Called with every fresh load of the pull requests, so the activity centre can compare it with the last.
   @ObservationIgnored var onPulls: (([PullRequest], [PullRequest]) -> Void)?
   @ObservationIgnored var inboxEtag: String?
@@ -168,10 +157,12 @@ final class GitHubModel {
     pullActions = [:]
     commentDrafts = [:]
     replyTargets = [:]
-    commentRequest = nil
     writeErrors = [:]
-    selectedPull = nil
-    selectedThread = nil
+    for pages in pageStates() {
+      pages.commentRequest = nil
+      pages.selectedPull = nil
+      pages.selectedThread = nil
+    }
     pullsRefreshed = nil
     inboxRefreshed = nil
     pullsError = nil

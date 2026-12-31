@@ -26,6 +26,7 @@ struct ShortcutsPane: View {
       (String(localized: "Push"), "⌥⌘P"),
       (String(localized: "Write the commit message with the assistant"), "⇧⌘M"),
       (String(localized: "Lost and Found"), "⇧⌘D"),
+      (String(localized: "New Window"), "⌘N"),
       (String(localized: "Open a repository"), "⌘O"),
       (String(localized: "Scan a folder for repositories"), "⇧⌘O"),
     ]),

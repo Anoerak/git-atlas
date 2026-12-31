@@ -21,8 +21,8 @@ struct NotchHeader: View {
   // The chip is the repository picker, with its branch.
   private var repository: some View {
     Menu {
-      ForEach(app.repos) { repo in
-        Button { app.selectedPath = repo.path } label: { Label(repo.name, systemImage: repo.path == app.selectedPath ? "checkmark" : "folder") }
+      ForEach(app.hub.repos) { repo in
+        Button { app.hub.select(repo.path) } label: { Label(repo.name, systemImage: repo.path == app.selectedPath ? "checkmark" : "folder") }
       }
       Divider()
       Button("Open Repository…") { app.chooseRepository() }

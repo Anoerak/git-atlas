@@ -66,5 +66,5 @@ struct NotchActivityCard: View {
     }
   }
 
-  private var repoModel: RepoModel? { app.repos.first { $0.path == activity.repoPath } }
+  private var repoModel: RepoModel? { app.hub.repos.first { $0.path == activity.repoPath } }
 }

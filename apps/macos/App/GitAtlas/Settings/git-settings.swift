@@ -41,6 +41,6 @@ struct GitPane: View {
       AssistantSettingsSection()
     }
     .formStyle(.grouped)
-    .onChange(of: commitsPerPage) { for repo in app.repos { Task { await repo.repage() } } }
+    .onChange(of: commitsPerPage) { for repo in app.hub.repos { Task { await repo.repage() } } }
   }
 }

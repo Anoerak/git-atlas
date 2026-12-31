@@ -6,12 +6,12 @@ struct NotchInboxTab: View {
   @Environment(AppModel.self) private var app
   @AppStorage(StoreKey.notchInboxAll, store: AppDefaults.store) private var showAll = false
 
-  private var items: [GithubNotification] { app.github.threads(showAll ? .all : .unread, from: app.github.shownInbox).sorted { $0.updatedAt > $1.updatedAt } }
+  private var items: [GithubNotification] { app.github.threads(showAll ? .all : .unread, on: app.pages, from: app.github.shownInbox).sorted { $0.updatedAt > $1.updatedAt } }
 
   var body: some View {
     VStack(spacing: 0) {
       Picker("Show", selection: $showAll) {
-        Text("Unread \(app.github.threads(.unread, from: app.github.shownInbox).count)").tag(false)
+        Text("Unread \(app.github.threads(.unread, on: app.pages, from: app.github.shownInbox).count)").tag(false)
         Text("All notifications").tag(true)
       }
       .pickerStyle(.segmented).labelsHidden().controlSize(.small).frame(width: 230)
@@ -25,9 +25,9 @@ struct NotchInboxTab: View {
     return ScrollView {
       LazyVStack(spacing: 0) {
         ForEach(items) { item in
-          NotchInboxRow(item: item, reason: app.github.reasonLabel(item), selected: app.github.selectedThread == item.id) { Task { await app.github.markDone([item.id]) } }
+          NotchInboxRow(item: item, reason: app.github.reasonLabel(item), selected: app.pages.selectedThread == item.id) { Task { await app.github.markDone([item.id]) } }
             .onTapGesture(count: 2) { app.github.open(item) }
-            .onTapGesture { app.github.selectedThread = item.id }
+            .onTapGesture { app.pages.selectedThread = item.id }
             .help("\(item.title)\n\(item.repo), \(app.github.reasonLabel(item)). Click to select, double click to open on GitHub.")
             .contextMenu {
               Button("Open on GitHub") { app.github.open(item) }
@@ -45,12 +45,12 @@ struct NotchInboxTab: View {
     .focusable().focusEffectDisabled()
     .onKeyPress(.downArrow) { move(1, items) }
     .onKeyPress(.upArrow) { move(-1, items) }
-    .onKeyPress(.return) { if let item = app.github.thread(id: app.github.selectedThread) { app.github.open(item) }; return .handled }
+    .onKeyPress(.return) { if let item = app.github.thread(id: app.pages.selectedThread) { app.github.open(item) }; return .handled }
   }
 
   private func move(_ step: Int, _ items: [GithubNotification]) -> KeyPress.Result {
-    guard let index = items.firstIndex(where: { $0.id == app.github.selectedThread }) else { app.github.selectedThread = items.first?.id; return .handled }
-    if items.indices.contains(index + step) { app.github.selectedThread = items[index + step].id }
+    guard let index = items.firstIndex(where: { $0.id == app.pages.selectedThread }) else { app.pages.selectedThread = items.first?.id; return .handled }
+    if items.indices.contains(index + step) { app.pages.selectedThread = items[index + step].id }
     return .handled
   }
 }

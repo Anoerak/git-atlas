@@ -16,7 +16,7 @@ struct PullsTable: View {
   private var sortOrder: [KeyPathComparator<PullRow>] { [(PullSort(rawValue: sortName) ?? .updated).comparator(ascending: ascending)] }
 
   var body: some View {
-    let groups = github.groups(scope)
+    let groups = github.groups(scope, on: app.pages)
     let sections = build(groups)
     let rows = Dictionary(sections.flatMap { [$0.heading] + $0.rows }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     Table(of: PullRow.self, selection: selection(sections), sortOrder: sortBinding, columnCustomization: $columns) {
@@ -62,7 +62,7 @@ struct PullsTable: View {
       }
     }
     .alternatingRowBackgrounds(.disabled)
-    .background(TableReveal(row: displayRow(of: github.selectedPull, in: sections), key: "\(github.selectedPull ?? "")#\(github.revealTick)"))
+    .background(TableReveal(row: displayRow(of: app.pages.selectedPull, in: sections), key: "\(app.pages.selectedPull ?? "")#\(app.pages.revealTick)"))
     .contextMenu(forSelectionType: String.self) { ids in
       if let pr = ids.compactMap({ rows[$0]?.pr }).first { PullMenu(github: github, pr: pr) }
     } primaryAction: { ids in
@@ -75,7 +75,7 @@ struct PullsTable: View {
     if github.sections == nil {
       HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Reading your pull requests…") }.foregroundStyle(.secondary)
     } else {
-      Text(github.prView.isFiltering || !github.pullsFilter.isEmpty ? "No pull request matches the filters." : "Nothing here.").foregroundStyle(.secondary)
+      Text(app.pages.prView.isFiltering || !app.pages.pullsFilter.isEmpty ? "No pull request matches the filters." : "Nothing here.").foregroundStyle(.secondary)
     }
   }
 
@@ -104,10 +104,10 @@ struct PullsTable: View {
   // Only pull requests are selectable; a click on a heading leaves the selection where it was.
   private func selection(_ sections: [Section]) -> Binding<String?> {
     Binding(
-      get: { sections.lazy.flatMap(\.rows).first { $0.pr?.url == github.selectedPull }?.id },
+      get: { sections.lazy.flatMap(\.rows).first { $0.pr?.url == app.pages.selectedPull }?.id },
       set: { id in
         guard let row = sections.lazy.flatMap(\.rows).first(where: { $0.id == id }), let pr = row.pr else { return }
-        github.selectedPull = pr.url
+        app.pages.selectedPull = pr.url
       })
   }
 
@@ -147,8 +147,8 @@ private struct PullMenu: View {
     Button("Copy Link") { copy(pr.url) }
     Button("Copy Reference") { copy("\(pr.repo)#\(pr.number)") }
     Divider()
-    Button("Only This Repository") { github.prView.repos = [pr.repo] }
-    Button("Only This Author") { github.prView.authors = [pr.author] }
+    Button("Only This Repository") { app.pages.prView.repos = [pr.repo] }
+    Button("Only This Author") { app.pages.prView.authors = [pr.author] }
   }
 
   private func copy(_ text: String) {

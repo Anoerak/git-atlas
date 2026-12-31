@@ -16,82 +16,71 @@ enum RepoSection: String, CaseIterable {
   }
 }
 
-// The repositories that are open, which one is in front, and which view of it.
+// One window: its repositories, which one is in front, and which view of it.
 @Observable
-final class AppModel {
+final class AppModel: Identifiable {
+  let id: UUID
+  @ObservationIgnored unowned let hub: AppHub
+  // Nil while the window is closed.
+  @ObservationIgnored weak var window: NSWindow?
   var repos: [RepoModel] = []
   var showGuide = false
   var section = RepoSection.graph
   var place = Place.git
-  let github = GitHubModel()
-  let activity = ActivityCenter()
-  let snapshots = SnapshotWriter()
+  var github: GitHubModel { hub.github }
+  var activity: ActivityCenter { hub.activity }
+  var snapshots: SnapshotWriter { hub.snapshots }
   var notice: String?
   var toolbarRoom = ToolbarRoom.all
   var scanNote: String?
+  let pages = PageState()
   // Counted up by the menu; the list in front opens its search field.
   var findRequest = 0
   // Set by the menu; the commit box that shows takes the keyboard and clears it.
   var wantsCommitBox = false
-  // Set by the window, so a click in the notch or the menu bar can open it again after it was closed.
-  @ObservationIgnored var openMainWindow: (() -> Void)?
   var selectedPath: String? {
     didSet {
       for repo in repos { repo.isActive = repo.path == selectedPath }
-      if persists { AppDefaults.store.set(selectedPath, forKey: Keys.selected) }
+      hub.save()
     }
   }
-
-  private enum Keys {
-    static let repositories = "repositories"
-    static let selected = "selectedRepository"
-  }
-
-  // Debug builds can name the repositories in GITATLAS_REPOS (colon separated), which are then not remembered.
-  @ObservationIgnored private var persists = true
 
   var current: RepoModel? { repos.first { $0.path == selectedPath } }
 
-  init() {
-    var paths = AppDefaults.store.stringArray(forKey: Keys.repositories) ?? []
-    var chosen = AppDefaults.store.string(forKey: Keys.selected)
-    #if DEBUG
-    if let named = ProcessInfo.processInfo.environment["GITATLAS_REPOS"] {
-      paths = named.split(separator: ":").map(String.init)
-      chosen = paths.first
-      persists = false
-    }
-    #endif
-    for path in paths where FileManager.default.fileExists(atPath: path) { add(path) }
-    selectedPath = repos.contains { $0.path == chosen } ? chosen : repos.first?.path
-    github.repoPaths = { [weak self] in self?.repos.map(\.path) ?? [] }
-    activity.attach(self)
-    snapshots.attach(self)
+  init(hub: AppHub, id: UUID = UUID(), layout: WindowLayout = WindowLayout()) {
+    self.hub = hub
+    self.id = id
+    for path in layout.paths { add(path) }
+    selectedPath = layout.selected ?? repos.first?.path
   }
+
+  var layout: WindowLayout { WindowLayout(paths: repos.map(\.path), selected: selectedPath) }
 
   private func add(_ path: String) {
     let repo = RepoModel(path: path)
-    repo.onStatus = { [weak self] repo in self?.activity.statusRead(repo) }
+    repo.onStatus = { [weak hub] repo in hub?.activity.statusRead(repo) }
     repos.append(repo)
     Task { await repo.start() }
   }
 
-  private func save() {
-    if persists { AppDefaults.store.set(repos.map(\.path), forKey: Keys.repositories) }
+  private func topLevel(of url: URL) async -> String? {
+    let top = await GitRunner(cwd: url.path).probe(["rev-parse", "--show-toplevel"])?.trimmingCharacters(in: .whitespacesAndNewlines)
+    return top?.isEmpty == false ? top : nil
   }
 
-  // Any folder inside a repository opens that repository.
+  // Any folder inside a repository opens that repository: in the window that has it, else in this one.
   func open(_ url: URL) async {
-    let git = GitRunner(cwd: url.path)
-    guard let top = await git.probe(["rev-parse", "--show-toplevel"])?.trimmingCharacters(in: .whitespacesAndNewlines), !top.isEmpty else {
+    guard let top = await topLevel(of: url) else {
       notice = String(localized: "\(url.lastPathComponent) is not inside a git repository.")
       return
     }
     notice = nil
-    if !repos.contains(where: { $0.path == top }) {
-      add(top)
-      save()
+    if let other = hub.window(with: top), other !== self {
+      hub.select(top)
+      other.showWindow()
+      return
     }
+    if !repos.contains(where: { $0.path == top }) { add(top) }
     selectedPath = top
   }
 
@@ -131,18 +120,19 @@ final class AppModel {
     AppDefaults.store.set(!(AppDefaults.store.object(forKey: key) as? Bool ?? true), forKey: key)
   }
 
-  // From a pull request to the same repository's graph.
+  // From a pull request to the same repository's graph, in the window that has it.
   func show(repoAt path: String) {
-    selectedPath = path
-    section = .graph
-    place = .git
+    let model = hub.select(path) ?? self
+    model.section = .graph
+    model.place = .git
+    if model !== self { model.showWindow() }
   }
 
   func remove(_ repo: RepoModel) {
     repo.stop()
     repos.removeAll { $0.path == repo.path }
     if selectedPath == repo.path { selectedPath = repos.first?.path }
-    save()
+    hub.save()
   }
 
   // Every repository found under a folder (three levels down) is added; the note under the button says how many were new.
@@ -156,7 +146,12 @@ final class AppModel {
     let found = findRepositories(under: url)
     let before = repos.count
     Task {
-      for folder in found { await open(folder) }
+      // A scan only adds: a repository another window has stays there.
+      for folder in found {
+        guard let top = await topLevel(of: folder), hub.window(with: top) == nil else { continue }
+        add(top)
+        selectedPath = top
+      }
       let added = repos.count - before
       scanNote = found.isEmpty ? String(localized: "No repository found under \(url.lastPathComponent).") : String(localized: "Found \(found.count), \(added) new.")
       // The note sits in Settings, which is not in front when the menu asked.
@@ -171,6 +166,9 @@ final class AppModel {
     panel.prompt = String(localized: "Open")
     panel.message = String(localized: "Choose a git repository")
     guard panel.runModal() == .OK, let url = panel.url else { return }
-    Task { await open(url) }
+    Task {
+      await open(url)
+      if window == nil, current != nil { showWindow() }
+    }
   }
 }

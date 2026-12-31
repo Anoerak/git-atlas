@@ -118,7 +118,7 @@ without running them.
 | Preview of the notch and its activities in Settings | n/a | ☑ | ☑ | Follows the switches, with made-up activities. Linux draws the bar widget with its tray icon and banner; macOS the notch and the Live Activity |
 | Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
 | Keys for the panels, the next repository and the inbox | n/a | ☑ | ☑ | macOS lists them in Settings, Shortcuts |
-| More than one window, each with its own repositories | n/a | ☐ | ☑ | macOS: issue 95 |
+| More than one window, each with its own repositories | n/a | ☑ | ☑ | The open windows come back at the next start. New window: Command N on macOS, Ctrl+N on Linux |
 | Translations | ☐ | ☑ | ☑ | Linux and macOS: 15 languages, the window, the notices and the widgets, machine translated. What goes to others (a bug report, the request to the assistant, release notes) stays English |
 | Choose the language of the window in Settings | ☐ | ☑ | ☑ | Linux and macOS: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop or the system |
 | Check for a newer package of the app, fetch it and check it against GitHub's checksum | ☐ | ☐ | ☑ | Linux: from the releases of the repository, off until chosen, once a day; the app shows the install command and does not install |
