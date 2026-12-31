@@ -27,7 +27,7 @@ without running them.
 | Hover card on a commit | ☑ | ☑ | ☑ | |
 | Pinned commits with a note | ☑ | ☑ | ☑ | |
 | Hide one branch from the graph (the eye) | ☑ | ☑ | ☑ | Linux: the eye on a branch row; the eye on the Branches heading leaves out the merged ones |
-| Drag a branch label onto a commit to move it | ☑ | ☑ | n/a | Dropped on Linux for good and to be removed from macOS (still there until then); the extension keeps it. "Move Branch Here" in the menu of a commit does the same everywhere |
+| Drag a branch label onto a commit to move it | ☑ | n/a | n/a | Dropped on macOS and Linux for good; the extension keeps it. "Move Branch Here" in the menu of a commit does the same everywhere |
 | Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | |
 
 ## Working changes

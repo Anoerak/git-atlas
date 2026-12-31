@@ -146,9 +146,9 @@ an app installed in `~/Applications`. Open it from there.
   Branch", "Select for Compare"), ⌥ click and the P key were not pressed, the folder scan dialog was not opened, and the refresh pickers were not
   watched over time. The Live Activities switches were seen but not tried with a real activity.
 
-- Dragging a branch label onto a commit: built, never done by hand (my test copy cannot be driven with the mouse). The three sheets were seen open
-  through launch options. The menu entries and the confirm buttons of the new sheets were not pressed; the actions behind them are tested on real
-  repositories. The "Cherry-pick onto Branch" menu does not grey out branches that already have the commit (the sheet says so instead).
+- The move, cherry-pick and merge sheets were seen open through launch options. The menu entries and the confirm buttons of the new sheets
+  were not pressed; the actions behind them are tested on real repositories. The "Cherry-pick onto Branch" menu does not grey out branches
+  that already have the commit (the sheet says so instead).
 
 - Copilot: only the stand-in tool and one real call of the tool with a made-up prompt were run. The consent dialog was not looked at (it is a system alert),
   no real model name was tried, and the message for "not signed in to Copilot" is unknown.

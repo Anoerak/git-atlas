@@ -5,7 +5,7 @@ import GitAtlasKit
 // checked without a right click. A revision such as HEAD~1 stands for its hash. With GITATLAS_AUTOCONFIRM=1 the questions answer themselves,
 // and GITATLAS_ANSWER is the text a name prompt gets. Actions: checkout:<ref>:<branch|remote|tag|commit>, createBranch:<from>, createTag:<at>,
 // renameBranch:<name>, deleteBranch:<name>, deleteTag:<name>, merge:<ref>, rebase:<onto>, cherryPick:<rev>, revert:<rev>, reset:<rev>:<soft|mixed|hard>,
-// releaseNotes:<from>[:author,body,preview], where:<rev>, focus:<branch>, selectCompare:<rev>, dragBranch:<branch> (with GITATLAS_DROP=<hash prefix> the hint shows on that row), move:<branch>:<rev>, pick:<rev>:<branch>, writeMessage, interactiveRebase:<onto>[:autosquash,drop=<subject start>,start], stashApply:<ref>, stashPop:<ref>, stashDrop:<ref>, pushTag:<name>, deleteRemoteBranch:<remote>:<name>, undo, copyMessage:<rev>, fetch, pull, push.
+// releaseNotes:<from>[:author,body,preview], where:<rev>, focus:<branch>, selectCompare:<rev>, move:<branch>:<rev>, pick:<rev>:<branch>, writeMessage, interactiveRebase:<onto>[:autosquash,drop=<subject start>,start], stashApply:<ref>, stashPop:<ref>, stashDrop:<ref>, pushTag:<name>, deleteRemoteBranch:<remote>:<name>, undo, copyMessage:<rev>, fetch, pull, push.
 // GITATLAS_ACT_OUT=<file> gets the result.
 enum LaunchActions {
   static func run(_ spec: String, _ app: AppModel) async {
@@ -61,9 +61,6 @@ enum LaunchActions {
         try? "badge \(badge?.label ?? "none"), tip \(badge.flatMap { repo.tip(of: $0) } ?? "none"), focus \(repo.focus?.text ?? "none")".write(toFile: out, atomically: true, encoding: .utf8)
         return
       }
-    case "dragBranch":
-      for _ in 0..<50 where repo.refs == nil { try? await Task.sleep(for: .milliseconds(100)) }
-      if let tip = repo.refs?.branches.first(where: { $0.name == first })?.hash { repo.branchDrag = BranchDragState(branch: first, tip: tip) }
     case "selectCompare": repo.selectForCompare(await rev(first))
     case "move": await repo.openMove(branch: first, hash: await rev(parts.count > 2 ? parts[2] : "HEAD"))
     case "pick": await repo.openPick(hash: await rev(first), target: parts.count > 2 ? parts[2] : "")
