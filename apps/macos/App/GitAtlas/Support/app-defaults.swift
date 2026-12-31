@@ -27,6 +27,7 @@ enum StoreKey {
   static let diffRemovedDark = "diffRemovedDark"
   static let gravatar = "gravatar"
   static let githubClientID = "githubClientID"
+  static let flatBranches = "flatBranches"
   static let copilotEnabled = "copilotEnabled"
   static let copilotConfirm = "copilotConfirm"
   static let copilotModel = "copilotModel"
