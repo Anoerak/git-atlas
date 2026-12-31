@@ -21,7 +21,6 @@ struct AboutView: View {
   private static let home = "https://github.com/\(BugReport.repository)"
   @State private var copied = false
   @Environment(\.openWindow) private var openWindow
-  @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
 
   var body: some View {
     VStack(spacing: 0) {
@@ -64,8 +63,8 @@ struct AboutView: View {
     .padding(.horizontal, 24)
     .padding(.bottom, 20)
     .frame(width: 300)
-    .containerBackground(.thickMaterial, for: .window)
-    .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
+    .containerBackground(LookMaterial(otherwise: .thickMaterial), for: .window)
+    .modifier(WindowLook())
   }
 
   // On screen the facts follow the app's language; the copied text and the bug report stay English for whoever reads them.

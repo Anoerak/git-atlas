@@ -5,7 +5,9 @@ public enum LanePalette {
   static let darkHex: [UInt32] = [0x4da3ff, 0xc586c0, 0x4ec9b0, 0xe2a53a, 0xf2777a, 0x9ccc65]
   static let lightHex: [UInt32] = [0x0969da, 0x8250df, 0x0e8a77, 0xbc7a00, 0xcf222e, 0x4f9a1d]
   public static let dark: [Color] = darkHex.map { Color(hex: $0) }
-  public static let adaptive: [Color] = zip(lightHex, darkHex).map { Color(light: Color(hex: $0), dark: Color(hex: $1)) }
+  public static let adaptive: [Color] = zip(lightHex, darkHex).enumerated().map {
+    Color.look(.lane($0.offset), else: Color(light: Color(hex: $0.element.0), dark: Color(hex: $0.element.1)))
+  }
   static let uncommitted = Color(light: .black.opacity(0.3), dark: .white.opacity(0.35))
   static let uncommittedNode = Color(light: .black.opacity(0.45), dark: .white.opacity(0.5))
 
@@ -58,10 +60,10 @@ public struct LaneCell: View {
     let center = CGPoint(x: geometry.laneX(row.lane.column), y: geometry.rowHeight / 2)
     func circle(_ radius: CGFloat) -> Path { Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)) }
     if row.wip != nil {
-      context.fill(circle(4.2), with: .color(.black))
+      context.fill(circle(4.2), with: .color(.look(.background, else: .black)))
       context.stroke(circle(4.2), with: .color(LanePalette.uncommittedNode), style: StrokeStyle(lineWidth: 2, dash: [2.4, 2]))
     } else if row.lane.merge {
-      context.fill(circle(4.6), with: .color(.black))
+      context.fill(circle(4.6), with: .color(.look(.background, else: .black)))
       context.stroke(circle(4.6), with: .color(LanePalette.color(row.lane.color, in: palette)), lineWidth: 2.2)
     } else {
       context.fill(circle(4.2), with: .color(LanePalette.color(row.lane.color, in: palette)))

@@ -67,7 +67,7 @@ private struct DiffHeader: View {
     .buttonStyle(.plain).foregroundStyle(Theme.dim)
     .font(.system(size: 12))
     .padding(.horizontal, 12).frame(height: 32)
-    .background(.bar)
+    .background(Theme.bar)
   }
 
   private var origin: String {

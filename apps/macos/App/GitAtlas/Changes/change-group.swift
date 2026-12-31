@@ -54,7 +54,7 @@ struct ChangeGroupView: View {
     }
     .font(.system(size: 11, weight: .semibold)).tracking(0.55).textCase(.uppercase).foregroundStyle(.secondary)
     .padding(.horizontal, 12).frame(height: 28)
-    .background(.bar)
+    .background(Theme.bar)
   }
 
   private func target(for file: FileChange) -> DiffTarget {

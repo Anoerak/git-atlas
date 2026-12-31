@@ -124,7 +124,7 @@ without running them.
 | Check for a newer package of the app, fetch it and check it against GitHub's checksum | ☐ | ☐ | ☑ | Linux: from the releases of the repository, off until chosen, once a day; the app shows the install command and does not install |
 | About window with the version, build and system facts, to copy or save | n/a | ☑ | ☑ | Linux: main menu, About Git Atlas; the build facts are the commit (when the package was built from a checkout), the Rust version, the profile and the target, and the system facts are those of a bug report; macOS: the app menu, About Git Atlas; the build facts are the commit (when built from a checkout), the Xcode version, the configuration and the target; VS Code has its Extensions page |
 | Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☑ | ☑ | macOS: the Help menu; Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
-| Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
+| Selectable looks and icon variants | n/a | ☑ | ☑ | Both: Catppuccin Mocha and Latte, Nord, Dracula and Gruvbox. Linux also has desktop looks and looks of your own; on macOS the icon changes in the Dock and app switcher while the app runs |
 | Commit message writer | ☑ | ☑ | ☑ | VS Code uses Copilot; macOS and Linux run the assistant you pick |
 | Choose who writes the commit message: Claude, OpenAI, Gemini, Copilot or your own command | ☐ | ☑ | ☑ | VS Code uses Copilot |
 | Pull request title, description and label suggestions | ☐ | ☑ | ☑ | |

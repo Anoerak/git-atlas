@@ -87,7 +87,7 @@ struct Sidebar: View {
       }
       .buttonStyle(.plain).foregroundStyle(.secondary)
       .padding(.horizontal, 16).padding(.vertical, 12)
-      .background(.bar)
+      .background(Theme.bar)
     }
   }
 }

@@ -18,7 +18,7 @@ struct GraphView: View {
       }
     }
     .inspector(isPresented: $inspecting) {
-      CommitDetails(view: repo.selected, open: openDiff, openPath: openPath).inspectorColumnWidth(min: 280, ideal: 320, max: 460)
+      CommitDetails(view: repo.selected, open: openDiff, openPath: openPath).lookBackground(.surface).inspectorColumnWidth(min: 280, ideal: 320, max: 460)
     }
     .searchable(text: $repo.search, isPresented: $repo.searchOpen, placement: .toolbar, prompt: "Search the whole history")
     .onChange(of: repo.search) { _, _ in repo.searchSoon() }

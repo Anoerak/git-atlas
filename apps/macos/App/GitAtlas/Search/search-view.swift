@@ -14,7 +14,7 @@ struct SearchView: View {
       SearchFilterBar(repo: repo)
       Divider()
       content
-      if let foot = footText { Text(foot).font(Theme.small).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 6).background(.bar) }
+      if let foot = footText { Text(foot).font(Theme.small).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 6).background(Theme.bar) }
     }
   }
 

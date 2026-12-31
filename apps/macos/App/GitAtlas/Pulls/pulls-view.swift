@@ -30,7 +30,7 @@ struct PullsView: View {
         pages.openPullFile = nil
         pages.pullPanelOpen = true
       }
-      .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
+      .inspector(isPresented: $inspecting) { inspector(github).lookBackground(.surface).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
       .searchable(text: $pages.pullsFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter by title or number")
       // The Find command of the menu bar puts the cursor in the field.
       .onChange(of: app.findRequest) { searching = true }
@@ -63,7 +63,7 @@ struct Note: View {
 
   var body: some View {
     Text(text).foregroundStyle(isError ? Theme.failing : Theme.running).lineLimit(2)
-      .padding(.horizontal, 12).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).background(.bar)
+      .padding(.horizontal, 12).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).background(Theme.bar)
   }
 }
 

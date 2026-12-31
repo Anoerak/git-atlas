@@ -1,8 +1,8 @@
-// The look of the conversation page: GitHub's own, in its light and dark palettes.
-func pullPageCSS(dark: Bool) -> String {
-  let c = dark
-    ? (bg: "#0d1117", box: "#0d1117", head: "#151b23", line: "#3d444d", text: "#f0f6fc", muted: "#9198a1", link: "#4493f8", code: "#656c7633", add: "#2ea04326", del: "#f8514926")
-    : (bg: "#ffffff", box: "#ffffff", head: "#f6f8fa", line: "#d1d9e0", text: "#1f2328", muted: "#59636e", link: "#0969da", code: "#818b981f", add: "#dafbe1", del: "#ffebe9")
+// The style of the conversation page: GitHub's own, in its light and dark palettes, or the colours of the chosen look.
+func pullPageCSS(dark: Bool, palette: LookPalette? = nil) -> String {
+  let c = palette.map(pageColours) ?? (dark
+    ? (bg: "#0d1117", box: "#0d1117", head: "#151b23", line: "#3d444d", text: "#f0f6fc", muted: "#9198a1", link: "#4493f8", code: "#656c7633", add: "#2ea04326", del: "#f8514926", ok: "#3fb950", bad: "#f85149")
+    : (bg: "#ffffff", box: "#ffffff", head: "#f6f8fa", line: "#d1d9e0", text: "#1f2328", muted: "#59636e", link: "#0969da", code: "#818b981f", add: "#dafbe1", del: "#ffebe9", ok: "#3fb950", bad: "#f85149"))
   return """
   :root { color-scheme: \(dark ? "dark" : "light"); }
   * { box-sizing: border-box; }
@@ -26,7 +26,7 @@ func pullPageCSS(dark: Bool) -> String {
   .boxhead { background: \(c.head); padding: 8px 14px; color: \(c.muted); border-bottom: 1px solid \(c.line); border-radius: 6px 6px 0 0; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
   .boxhead b { color: \(c.text); font-weight: 600; }
   .assoc { margin-left: auto; font-size: 12px; border: 1px solid \(c.line); border-radius: 2em; padding: 0 7px; }
-  .verdict-approved { color: #3fb950; font-weight: 600; } .verdict-changes { color: #f85149; font-weight: 600; }
+  .verdict-approved { color: \(c.ok); font-weight: 600; } .verdict-changes { color: \(c.bad); font-weight: 600; }
   .md { padding: 12px 14px; overflow-wrap: anywhere; }
   .md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
   .md a { color: \(c.link); text-decoration: none; } .md a:hover { text-decoration: underline; }
@@ -58,6 +58,17 @@ func pullPageCSS(dark: Bool) -> String {
   .merge .row { display: flex; gap: 10px; align-items: baseline; padding: 12px 14px; border-top: 1px solid \(c.line); } .merge .row:first-child { border-top: 0; }
   .merge .row b { font-weight: 600; } .merge .row .sub { color: \(c.muted); }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-  .ok { background: #3fb950; } .bad { background: #f85149; } .wait { background: #d29922; } .none { background: #6e7681; }
+  .ok { background: \(c.ok); } .bad { background: \(c.bad); } .wait { background: #d29922; } .none { background: #6e7681; }
   """
+}
+
+private typealias PageColours = (bg: String, box: String, head: String, line: String, text: String, muted: String, link: String,
+                                 code: String, add: String, del: String, ok: String, bad: String)
+
+private func pageColours(_ palette: LookPalette) -> PageColours {
+  func hex(_ role: LookRole) -> String { String(format: "#%06x", palette.hex(role)) }
+  // A line between the text and the page, nearer the page.
+  let line = String(format: "#%06x", LookPalette.mix(palette.hex(.background), palette.hex(.text), 22))
+  return (bg: hex(.background), box: hex(.background), head: hex(.surface), line: line, text: hex(.text), muted: hex(.muted),
+          link: hex(.moved), code: hex(.muted) + "33", add: hex(.passing) + "26", del: hex(.failing) + "26", ok: hex(.passing), bad: hex(.failing))
 }

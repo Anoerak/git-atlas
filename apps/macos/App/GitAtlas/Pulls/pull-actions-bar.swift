@@ -56,7 +56,7 @@ struct PullActionsBar: View {
     }
     .font(.system(size: 12))
     .padding(.horizontal, 12).padding(.vertical, 8)
-    .background(.bar)
+    .background(Theme.bar)
     .onChange(of: thread) { if thread != nil { typing = true } }
     .sheet(item: $reviewing) { ReviewSheet(github: github, repo: repo, number: number, actions: $0.actions) }
     .sheet(item: $merging) { MergeSheet(github: github, repo: repo, number: number, actions: $0.actions) }

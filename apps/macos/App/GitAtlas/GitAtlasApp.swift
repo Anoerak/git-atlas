@@ -7,6 +7,8 @@ final class LinkDelegate: NSObject, NSApplicationDelegate {
   static var open: (URL) -> Void = { _ in }
   static var quitting: () -> Void = {}
 
+  func applicationDidFinishLaunching(_ notification: Notification) { AppIcon.apply() }
+
   func application(_ application: NSApplication, open urls: [URL]) { urls.forEach { LinkDelegate.open($0) } }
 
   // Windows that close because the app quits are opened again at the next start.
@@ -22,6 +24,7 @@ struct GitAtlasApp: App {
   @State private var hub: AppHub
   @State private var notch: NotchController
   @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
+  @AppStorage(StoreKey.look, store: AppDefaults.store) private var look = Look.standard.rawValue
 
   @AppStorage(StoreKey.showMenuBarItem, store: AppDefaults.store) private var showItem = true
   @AppStorage(StoreKey.hideMenuBarItemUntilNeeded, store: AppDefaults.store) private var hideUntilNeeded = false
@@ -101,6 +104,11 @@ struct GitAtlasApp: App {
           ForEach(Appearance.allCases) { Text($0.label).tag($0.rawValue) }
         }
         .pickerStyle(.inline)
+        // A look brings its own light or dark.
+        .disabled(look != Look.standard.rawValue)
+        Picker("Look", selection: $look) {
+          ForEach(Look.allCases) { Text($0.label).tag($0.rawValue) }
+        }
       }
     }
     MenuBarExtra(isInserted: .constant(itemInserted)) {
@@ -116,7 +124,7 @@ struct GitAtlasApp: App {
       .windowResizability(.contentSize).defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
       // No title bar over the icon, and the window can be moved by any part of it.
       .windowStyle(.hiddenTitleBar).windowBackgroundDragBehavior(.enabled)
-    Window("Report a Bug", id: "report") { FrontWindow(hub: hub) { BugReportView() } }
+    Window("Report a Bug", id: "report") { FrontWindow(hub: hub) { BugReportView().lookBackground().modifier(WindowLook()) } }
       .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
   }
 }

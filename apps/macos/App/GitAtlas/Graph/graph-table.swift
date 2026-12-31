@@ -105,7 +105,7 @@ struct GraphTable: View {
         Spacer(minLength: 0)
       }
       .padding(.horizontal, 12).frame(height: 28)
-      .background(.bar)
+      .background(Theme.bar)
       .accessibilityElement(children: .combine)
     }
   }
@@ -120,7 +120,7 @@ struct GraphTable: View {
         Spacer(minLength: 0)
       }
       .padding(.horizontal, 12).frame(height: 28)
-      .background(.bar)
+      .background(Theme.bar)
       .accessibilityElement(children: .combine)
     }
   }
@@ -135,7 +135,7 @@ struct GraphTable: View {
     }
     .font(.system(size: 11, weight: .semibold)).tracking(0.55).textCase(.uppercase).foregroundStyle(Theme.muted)
     .padding(.horizontal, 12).frame(height: 26)
-    .background(.bar)
+    .background(Theme.bar)
   }
 
   // The uncommitted row opens the Changes view; any other row shows its details.

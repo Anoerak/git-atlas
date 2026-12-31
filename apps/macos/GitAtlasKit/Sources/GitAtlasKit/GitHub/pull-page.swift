@@ -22,6 +22,8 @@ public struct PullPageInput {
   public var reviewDecision: ReviewState
   public var mergeable: MergeableState
   public var dark: Bool
+  // The chosen look, where the window has one.
+  public var palette: LookPalette?
   // "3 days ago" for a GitHub timestamp.
   public var ago: (String) -> String
   // What the person may do, and the key the app's own links carry. No key, no links.
@@ -56,7 +58,7 @@ public func pullPageHTML(_ input: PullPageInput) -> String {
   return """
   <!doctype html><html><head><meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http://127.0.0.1:* data:; style-src 'unsafe-inline'">
-  <style>\(pullPageCSS(dark: input.dark))</style></head><body><div class="wrap">\(body)</div></body></html>
+  <style>\(pullPageCSS(dark: input.dark, palette: input.palette))</style></head><body><div class="wrap">\(body)</div></body></html>
   """
 }
 

@@ -65,7 +65,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 // The Settings window, laid out as System Settings is: the panes in the system's own sidebar, which cannot be folded away, and the
 // pane's name in the toolbar.
 struct SettingsView: View {
-  @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
 
   @State private var pane = SettingsPane.general
   // The panes to go back and forward to, as the arrows of System Settings do.
@@ -85,12 +84,14 @@ struct SettingsView: View {
           }
         }
       }
+      .lookBackground(.surface)
       // Settings ignores the column width alone; the frame keeps the longest translated name whole.
       .frame(minWidth: 200)
       .navigationSplitViewColumnWidth(200)
       .toolbar(removing: .sidebarToggle)
     } detail: {
       content
+        .lookBackground()
         .navigationTitle(pane.title)
         .toolbar {
           ToolbarItem(placement: .navigation) {
@@ -109,7 +110,7 @@ struct SettingsView: View {
     // GITATLAS_SETTINGS_TAB=<name> opens that pane.
     .onAppear { if let name = ProcessInfo.processInfo.environment["GITATLAS_SETTINGS_TAB"], let asked = SettingsPane(rawValue: name) { pane = asked } }
     #endif
-    .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
+    .modifier(WindowLook())
   }
 
   private func open(_ next: SettingsPane) {

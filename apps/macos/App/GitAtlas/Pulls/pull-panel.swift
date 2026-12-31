@@ -5,6 +5,7 @@ import SwiftUI
 struct PullPanel: View {
   @Environment(AppModel.self) private var app
   @Environment(\.colorScheme) private var scheme
+  @Environment(\.look) private var look
   let github: GitHubModel
   let repo: String
   let number: Int
@@ -65,6 +66,7 @@ struct PullPanel: View {
     var input = PullPageInput(
       conversation: found, checks: detail?.checks ?? [], reviewDecision: detail?.reviewDecision ?? .none, mergeable: detail?.mergeable ?? .unknown,
       dark: scheme == .dark, ago: { parseTimestamp($0).map { Format.ago(Int($0.timeIntervalSince1970)) } ?? "" })
+    input.palette = look.palette
     input.actions = github.pullActions[key]
     input.actionKey = github.actionKey
     return pullPageHTML(input)
@@ -117,6 +119,6 @@ private struct PullPanelHeader: View {
     .buttonStyle(.plain).foregroundStyle(Theme.dim)
     .font(.system(size: 12))
     .padding(.horizontal, 12).frame(height: 32)
-    .background(.bar)
+    .background(Theme.bar)
   }
 }
