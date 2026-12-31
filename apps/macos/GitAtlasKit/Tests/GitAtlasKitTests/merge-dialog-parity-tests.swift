@@ -19,7 +19,7 @@ private struct Case {
 
 private func call(_ function: String, _ args: [Any]) throws -> Any? { try extensionCall("core/merge/text.ts", function, args) }
 
-@Suite(.enabled(if: ExtensionDump.available, "needs node and the extension next to this project"))
+@Suite(.callsNode, .enabled(if: ExtensionDump.available, "needs node and the extension next to this project"))
 struct MergeDialogParityTests {
   private let cases = [
     Case(), Case(incoming: 1, files: 1, fastForward: true), Case(incoming: 4, files: 5), Case(conflicts: ["a.txt", "b.txt"], incoming: 2, files: 3),

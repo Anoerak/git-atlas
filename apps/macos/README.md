@@ -67,8 +67,9 @@ cd GitAtlasKit
 swift test
 ```
 
-Without node or the extension the parity tests are skipped and say so. To compare against the extension on a repository
-of your own (read only):
+Without node or the extension the parity tests are skipped and say so. A test that runs node blocks its thread, so its suite
+takes the `.callsNode` trait, which keeps it off the threads the other tests need; without the trait the test fails and says so.
+To compare against the extension on a repository of your own (read only):
 
 ```bash
 GIT_ATLAS_PARITY_REPO=/path/to/repo swift test --filter RealRepositoryParityTests

@@ -16,7 +16,7 @@ struct BranchMenu: View {
   private var value: String {
     switch picked.count {
     case 0: "All"
-    case 1: picked[0]
+    case 1: middleCut(picked[0], 20)
     default: "\(picked.count) of \(total)"
     }
   }

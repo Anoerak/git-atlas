@@ -22,6 +22,8 @@ struct ActivitiesSection: View {
   @Environment(AppModel.self) private var app
   @AppStorage(StoreKey.activitiesIn, store: AppDefaults.store) private var activitiesIn = ActivityPlacement.notch.rawValue
 
+  @AppStorage(StoreKey.notchLine, store: AppDefaults.store) private var line = true
+
   private static let kinds: [(ActivityKind, String, String?)] = [
     (.operation, "Rebase, merge or cherry-pick stopped", "Opens by itself for 4 seconds"),
     (.push, "Push in progress", nil),
@@ -38,6 +40,8 @@ struct ActivitiesSection: View {
       .pickerStyle(.segmented)
       Text("Notch draws its own. Menu bar uses the system's Live Activity beside the notch.").font(.caption).foregroundStyle(.secondary)
       if let note = liveNote { Text(note).font(.caption).foregroundStyle(Theme.running) }
+      HintedToggle(title: "Show the activity in words under the notch", hint: "A line under the resting notch; text that does not fit scrolls", isOn: $line)
+        .disabled(activitiesIn == ActivityPlacement.menuBar.rawValue)
       ForEach(Self.kinds, id: \.0) { kind, title, hint in
         HintedToggle(title: title, hint: hint, isOn: Binding(
           get: { AppDefaults.shows(kind) },
