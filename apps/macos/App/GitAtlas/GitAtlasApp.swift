@@ -99,6 +99,8 @@ struct GitAtlasApp: App {
     Settings { SettingsView().environment(app) }
     Window("About Git Atlas", id: "about") { AboutView() }
       .windowResizability(.contentSize).defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
+      // No title bar over the icon, and the window can be moved by any part of it.
+      .windowStyle(.hiddenTitleBar).windowBackgroundDragBehavior(.enabled)
     Window("Report a Bug", id: "report") { BugReportView().environment(app) }
       .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
   }

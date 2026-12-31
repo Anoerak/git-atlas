@@ -31,6 +31,14 @@ import Testing
     #expect(!noCheckout.lines.contains("Language"))
   }
 
+  @Test func theAboutWindowHasALabelAndAValueForWhatIsKnown() {
+    let rows = facts().rows
+    #expect(rows.map(\.label) == ["Commit", "Built with", "Build", "System", "Language"])
+    #expect(rows.map(\.value).prefix(3) == ["3af339b12345", "Xcode 27.3 (27A1)", "Release"])
+    #expect(rows.last?.value == "German (Germany)")
+    #expect(SystemFacts().rows.isEmpty)
+  }
+
   @Test func aValueCannotBreakTheListOrRunLong() {
     var odd = SystemFacts()
     odd.version = "1.0.0"
