@@ -44,7 +44,7 @@ without running them.
 | Changed files as a list or a tree | ☑ | ☑ | ☑ | |
 | Diff of a file | ☑ | ☑ | ☑ | VS Code uses its own diff editor; macOS and Linux draw inline or side by side |
 | Continue, skip or abort a stopped rebase, with its progress | ☑ | ☑ | ☑ | |
-| Warn about secrets and sensitive files before they are committed, and in the history on request | ☐ | ☑ | ☐ | By file name and well known key formats, all on the machine; the value is never shown or kept |
+| Warn about secrets and sensitive files before they are committed, and in the history on request | ☐ | ☑ | ☐ | By file name and well known key formats, all on the machine; the value is never shown or kept. Linux and VS Code to follow |
 
 ## Branches, tags and history editing
 
@@ -74,6 +74,7 @@ without running them.
 | Add a folder of repositories at once | ☐ | ☑ | ☑ | |
 | Remove a file from the whole history, with a dry run first | ☐ | ☐ | ☐ | Planned for macOS first (issue 73) |
 | Blame, file history | ☐ | ☐ | ☐ | Not planned in any app yet |
+| Remove a file from every commit of every branch and tag, with a preview, a backup and a guarded force push | ☐ | ☑ | ☐ | Refused while stashes, other worktrees or changes would keep the old commits. Linux and VS Code to follow |
 
 ## Pull requests and inbox
 

@@ -95,6 +95,7 @@ struct GitAtlasApp: App {
         Button("Branch Health…") { Task { await app.current?.openHealth() } }.disabled(app.current == nil)
         Button("Lost and Found…") { Task { await app.current?.openLost() } }.keyboardShortcut("d", modifiers: [.command, .shift]).disabled(app.current == nil)
         Button("Find Secrets…") { app.current?.openSecretSearch() }.disabled(app.current == nil)
+        Button("Remove a File from History…") { app.current?.openRemoval() }.disabled(app.current == nil)
         Button("Open a Pull Request…") { Task { await app.current?.openPull(from: nil, github: app.github) } }.disabled(app.current == nil)
       }
       CommandGroup(after: .sidebar) {

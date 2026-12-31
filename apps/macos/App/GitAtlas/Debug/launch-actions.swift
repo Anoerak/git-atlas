@@ -5,7 +5,7 @@ import GitAtlasKit
 // checked without a right click. A revision such as HEAD~1 stands for its hash. With GITATLAS_AUTOCONFIRM=1 the questions answer themselves,
 // and GITATLAS_ANSWER is the text a name prompt gets. Actions: checkout:<ref>:<branch|remote|tag|commit>, createBranch:<from>, createTag:<at>,
 // renameBranch:<name>, deleteBranch:<name>, deleteTag:<name>, merge:<ref>, rebase:<onto>, cherryPick:<rev>, revert:<rev>, reset:<rev>:<soft|mixed|hard>,
-// releaseNotes:<from>[:author,body,preview], where:<rev>, focus:<branch>, selectCompare:<rev>, move:<branch>:<rev>, pick:<rev>:<branch>, commit:<message>, writeMessage, interactiveRebase:<onto>[:autosquash,drop=<subject start>,start], stashApply:<ref>, stashPop:<ref>, stashDrop:<ref>, pushTag:<name>, deleteRemoteBranch:<remote>:<name>, undo, copyMessage:<rev>, fetch, pull, push.
+// releaseNotes:<from>[:author,body,preview], where:<rev>, focus:<branch>, selectCompare:<rev>, move:<branch>:<rev>, pick:<rev>:<branch>, commit:<message>, removal:<path>:<step>, writeMessage, interactiveRebase:<onto>[:autosquash,drop=<subject start>,start], stashApply:<ref>, stashPop:<ref>, stashDrop:<ref>, pushTag:<name>, deleteRemoteBranch:<remote>:<name>, undo, copyMessage:<rev>, fetch, pull, push.
 // GITATLAS_ACT_OUT=<file> gets the result.
 enum LaunchActions {
   static func run(_ spec: String, _ app: AppModel) async {
@@ -75,6 +75,18 @@ enum LaunchActions {
     case "pull": await repo.pull()
     case "push": await repo.push()
     case "copyMessage": await repo.copyMessage(of: await rev(first))
+    case "removal":
+      // removal:<path>[:preview|apply|push|purge] goes through the window's steps; the backup goes to GITATLAS_BACKUP, or nowhere.
+      let steps = ["preview", "apply", "push", "purge"]
+      let last = steps.firstIndex(of: parts.count > 2 ? parts[2] : "preview") ?? 0
+      repo.openRemoval(path: first)
+      for _ in 0..<600 where repo.removalDialog?.paths == nil { try? await Task.sleep(for: .milliseconds(100)) }
+      repo.previewRemoval()
+      for _ in 0..<600 where repo.removalDialog?.working != nil { try? await Task.sleep(for: .milliseconds(100)) }
+      repo.removalDialog?.backup = ProcessInfo.processInfo.environment["GITATLAS_BACKUP"] != nil
+      if last >= 1 { await repo.applyRemovalPlan() }
+      if last >= 2 { await repo.pushRemovalHistory() }
+      if last >= 3 { await repo.purgeRemovedCommits() }
     case "commit":
       repo.message = first
       await repo.commit()

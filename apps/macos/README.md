@@ -48,6 +48,14 @@ Secrets reads every commit of every branch and tag for the same. Everything happ
 finding can be dismissed for that repository. It knows only those names and formats: finding nothing does not mean there is
 nothing. A file that holds one is also left out of what goes to the assistant.
 
+Tools, Remove a File from History (also offered on each finding) takes files out of every commit of every branch and tag, and
+needs nothing installed. A commit that does not change keeps its id and signature, a rewritten one loses the signature, and a
+commit left empty stays. It previews first, offers a backup bundle, and is refused while stashes, other worktrees, changes or an
+operation in progress would get in the way. The force push is a separate step: it replaces only what the remote already had, and
+fails as a whole for a remote where someone else pushed in the meantime. Delete Old Commits then drops the old ones from this
+Mac. Other clones, forks and GitHub's pull request refs and caches can keep them, so a leaked secret has to be revoked. For a
+file in Git LFS only the pointer is in git: the content stays in the LFS stores, on the Mac and on the server.
+
 The app, its notices and its widgets are also in 15 other languages, the ones the Linux app has. The language is chosen in Settings, General
 (or follows the system) and applies after a restart; the widgets follow the system. The translations are machine made and not reviewed by
 native speakers. What goes to others stays English: the bug report, the request to the assistant, release notes and git's own messages.

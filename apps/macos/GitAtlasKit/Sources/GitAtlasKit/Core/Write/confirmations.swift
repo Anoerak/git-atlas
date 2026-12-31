@@ -55,6 +55,39 @@ public enum Confirm {
     Confirmation(question: String(localized: "Delete tag \(name)?", bundle: .module), action: String(localized: "Delete", bundle: .module), detail: String(localized: "Only the local tag is deleted. A copy on a remote stays there.", bundle: .module), destructive: true)
   }
 
+  public static func removeFromHistory(_ plan: RemovalPlan) -> Confirmation {
+    var lines = plan.paths.prefix(5).map { $0 }
+    if plan.paths.count > 5 { lines.append("…") }
+    lines += ["", String(localized: "Every commit from the first one that has it gets a new id. The file stays in your folder.", bundle: .module)]
+    return Confirmation(question: String(localized: "Remove from the whole history?", bundle: .module), action: String(localized: "Remove", bundle: .module),
+                        detail: lines.joined(separator: "\n"), destructive: true, cautious: true)
+  }
+
+  public static func forcePushRemoval(_ pending: PendingRemoval) -> Confirmation {
+    var lines = (pending.remoteBranches + pending.tags).prefix(8).map { $0 }
+    if pending.remoteBranches.count + pending.tags.count > 8 { lines.append("…") }
+    lines += ["", String(localized: "This replaces them on the remote. Others have to clone again or reset, or they can push the old commits back.", bundle: .module)]
+    return Confirmation(question: String(localized: "Force push the new history?", bundle: .module), action: String(localized: "Force push", bundle: .module),
+                        detail: lines.joined(separator: "\n"), destructive: true, cautious: true)
+  }
+
+  public static func giveUpRemovalPush() -> Confirmation {
+    Confirmation(question: String(localized: "Give up the force push?", bundle: .module), action: String(localized: "Give up", bundle: .module),
+                 detail: String(localized: "The remote keeps the old history, with the file. Pulling would bring it back.", bundle: .module), destructive: true, cautious: true)
+  }
+
+  public static func purgeRemoved() -> Confirmation {
+    Confirmation(question: String(localized: "Delete the old commits from this Mac?", bundle: .module), action: String(localized: "Delete", bundle: .module),
+                 detail: String(localized: "This also clears the undo history of every branch, so Lost and Found will find nothing from before.", bundle: .module),
+                 destructive: true, cautious: true)
+  }
+
+  public static func pullAfterRemoval() -> Confirmation {
+    Confirmation(question: String(localized: "Pull and bring the removed file back?", bundle: .module), action: String(localized: "Pull anyway", bundle: .module),
+                 detail: String(localized: "The remote still has the old history. Force push it first, from Remove a File from History.", bundle: .module),
+                 destructive: true, cautious: true)
+  }
+
   public static func commitSecrets(_ findings: [SecretFinding]) -> Confirmation {
     let files = secretsByFile(findings)
     var lines = files.prefix(5).map { file in "\(file.path): \(file.findings.map(\.kind.title).joined(separator: ", "))" }
