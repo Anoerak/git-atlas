@@ -74,7 +74,7 @@ extension RepoModel {
     historyScan = Task {
       do {
         let found = try await scanHistorySecrets(git) { read, total in
-          Task { @MainActor [weak self] in self?.searched(read, of: total) }
+          Task { @MainActor in self.searched(read, of: total) }
         }
         guard !Task.isCancelled else { return }
         secretsDialog?.found = found

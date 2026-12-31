@@ -16,7 +16,7 @@ struct SecretsDialogView: View {
                 noteIsError: dialog.failure != nil) {
       content
     } buttons: {
-      if hidden > 0 { Button("Show \(hidden) Dismissed") { repo.showDismissedSecrets() } }
+      if hidden > 0 { Button("Show Dismissed (\(hidden))") { repo.showDismissedSecrets() } }
       Button(dialog.found == nil ? "Cancel" : "Close") { repo.closeSecretSearch() }.keyboardShortcut(.cancelAction)
     }
     .frame(width: 660, height: 520)
