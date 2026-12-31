@@ -81,7 +81,15 @@ struct InboxFilterBar: View {
   @Bindable var github: GitHubModel
   @Binding var tab: InboxTab
 
+  // The two buttons keep their words while the row fits, so the filters beside them are not cut.
   var body: some View {
+    ViewThatFits(in: .horizontal) {
+      row(words: true)
+      row(words: false)
+    }
+  }
+
+  private func row(words: Bool) -> some View {
     GlassEffectContainer(spacing: 8) {
       HStack(spacing: 8) {
         Picker("Show", selection: $tab) {
@@ -95,11 +103,22 @@ struct InboxFilterBar: View {
         Spacer()
         // For the messages the API does not carry.
         Button { if let url = URL(string: "https://\(github.host)/notifications") { NSWorkspace.shared.open(url) } } label: { Label("Open on GitHub", systemImage: "arrow.up.forward.square") }
-          .buttonStyle(.glass).help("Open the inbox on \(github.host)")
+          .labelStyle(ButtonWords(shown: words)).buttonStyle(.glass).help("Open the inbox on \(github.host)")
         Button { Task { await github.markDone(github.threads(tab).map(\.id)) } } label: { Label("Mark all done", systemImage: "checkmark") }
-          .buttonStyle(.glass).disabled(github.threads(tab).isEmpty)
+          .labelStyle(ButtonWords(shown: words)).buttonStyle(.glass).help("Mark all done").disabled(github.threads(tab).isEmpty)
       }
       .padding(.horizontal, 12).padding(.vertical, 8)
+    }
+  }
+}
+
+private struct ButtonWords: LabelStyle {
+  let shown: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 4) {
+      configuration.icon
+      if shown { configuration.title }
     }
   }
 }
