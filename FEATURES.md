@@ -115,6 +115,7 @@ without running them.
 | Open at login; keep running in the background | n/a | ☑ | ☑ | |
 | Welcome guide | ☑ | ☑ | ☑ | |
 | Settings window | ☑ | ☑ | ☑ | |
+| Preview of the notch and its activities in Settings | n/a | ☑ | ☑ | Follows the switches, with made-up activities. Linux draws the bar widget with its tray icon and banner; macOS the notch and the Live Activity |
 | Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
 | Keys for the panels, the next repository and the inbox | n/a | ☑ | ☑ | macOS lists them in Settings, Shortcuts |
 | More than one window, each with its own repositories | n/a | ☐ | ☑ | macOS: issue 95 |

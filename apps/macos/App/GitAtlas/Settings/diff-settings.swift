@@ -9,12 +9,11 @@ struct DiffSettingsSection: View {
   @AppStorage(StoreKey.diffRemovedDark, store: AppDefaults.store) private var removedDark = DiffColors.removedDark
 
   var body: some View {
-    Section("Diff") {
+    Section {
       Picker("Layout", selection: $layout) {
         ForEach(DiffMode.allCases, id: \.rawValue) { Label($0.title, systemImage: $0.symbol).tag($0.rawValue) }
       }
       .pickerStyle(.segmented)
-      Text("What a diff opens in. The button in a diff's header changes that one view only.").font(.caption).foregroundStyle(.secondary)
       LabeledContent("Added lines") { pickers(light: $addedLight, dark: $addedDark) }
       LabeledContent("Removed lines") { pickers(light: $removedLight, dark: $removedDark) }
       HStack(spacing: 10) {
@@ -25,6 +24,10 @@ struct DiffSettingsSection: View {
         Spacer()
         Button("Reset the colours", action: reset).disabled(isStandard)
       }
+    } header: {
+      Text("Diff")
+    } footer: {
+      Text("The layout is what a diff opens in. The button in a diff's header changes that one view only.")
     }
   }
 

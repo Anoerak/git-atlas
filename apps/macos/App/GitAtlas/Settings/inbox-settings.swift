@@ -10,6 +10,7 @@ struct InboxPane: View {
   var body: some View {
     @Bindable var github = app.github
     Form {
+      SettingsHeader(pane: .inbox)
       Section {
         Picker("Gather", selection: $github.inboxScope.mode) {
           Text("Everything not done").tag(InboxMode.all)
