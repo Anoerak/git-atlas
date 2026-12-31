@@ -148,6 +148,9 @@ struct AvatarURLTests {
   @Test func aHashBecomesAGravatarAddressAndAnEmptyOneDoesNot() {
     #expect(gravatarURL(hash: "abc", size: 36)?.absoluteString == "https://gravatar.com/avatar/abc?s=36&d=404")
     #expect(gravatarURL(hash: "", size: 36) == nil)
+    #expect(authorPictureURL(key: "abc", size: 36) == gravatarURL(hash: "abc", size: 36))
+    #expect(authorPictureURL(key: "github:49699333", size: 54)?.absoluteString == "https://avatars.githubusercontent.com/u/49699333?s=54")
+    #expect(authorPictureURL(key: "", size: 36) == nil)
     #expect(gravatarURL(hash: "abc", size: 36, base: "http://127.0.0.1:8931/avatar/")?.host == "127.0.0.1")
   }
 

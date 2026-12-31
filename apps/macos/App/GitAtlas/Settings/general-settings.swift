@@ -61,11 +61,11 @@ struct GeneralPane: View {
           Text("Allow Git Atlas under System Settings, General, Login Items.").font(.caption).foregroundStyle(Theme.running)
         }
         if let problem { Text(problem).font(.caption).foregroundStyle(Theme.failing) }
-        Toggle("Gravatar pictures", isOn: $gravatar)
+        Toggle("Author pictures", isOn: $gravatar)
       } header: {
         Text("Startup and pictures")
       } footer: {
-        Text("Gravatar looks up each commit author's picture with a hash of their email. Off, initials are shown.")
+        Text("Gravatar looks up each commit author's picture with a hash of their email. For a GitHub noreply address, GitHub is asked with the account number in it. Off, initials are shown.")
       }
     }
     .formStyle(.grouped)

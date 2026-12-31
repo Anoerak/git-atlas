@@ -95,6 +95,12 @@ struct ParseTests {
   @Test func theAvatarKeyIsTheSha256OfTheLowerCasedAddress() {
     #expect(avatarKey("  Ada@Example.com ") == "b5fc85e55755f9e0d030a10ab4429b6b2944855f9a0d60077fe832becbc41d72")
     #expect(avatarKey("no address") == "")
+    #expect(avatarKey(" 49699333+Dependabot[bot]@users.noreply.GitHub.com ") == "github:49699333")
+    // No number, not GitHub's address, or not a number: the hash, as for any other address.
+    for other in ["ada@users.noreply.github.com", "1+ada@users.noreply.example.com", "a1+ada@users.noreply.github.com",
+                  "+ada@users.noreply.github.com", "12+ada@users.noreply.github.com.example"] {
+      #expect(avatarKey(other).count == 64, "\(other)")
+    }
   }
 
   @Test func logArgumentsAskForOneCommitMoreAndNeverAll() {

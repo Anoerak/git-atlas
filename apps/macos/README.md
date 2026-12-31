@@ -124,7 +124,7 @@ and needs macOS 27.3: build with the "GitAtlas (installed)" scheme (`python3 too
 `tools/install-app.sh <built app>`. Settings says so when the app runs from somewhere else. `tools/build-install.sh` builds Release and installs it
 in one go (`DEVELOPMENT_TEAM=<team id>` if the project has none; quit a running Git Atlas first).
 More debug options: `GITATLAS_PULL=<number>` selects a pull request (with `GITATLAS_PULL_FILE=<path>` it opens that file's diff in the panel, and
-`GITATLAS_PAGE_DUMP=<file>`, `GITATLAS_GUIDE=<page>`, `GITATLAS_SETTINGS_TAB=<name>` writes the conversation page's HTML), `GITATLAS_SECTION=graph`, `GITATLAS_AVATAR_BASE=<loopback url>` (sends the Gravatar lookups to the stand-in, which answers
+`GITATLAS_PAGE_DUMP=<file>`, `GITATLAS_GUIDE=<page>`, `GITATLAS_SETTINGS_TAB=<name>` writes the conversation page's HTML), `GITATLAS_SECTION=graph`, `GITATLAS_AVATAR_BASE=<loopback url>` (sends the picture lookups to the stand-in, which answers
 for hashes ending in 0 to 7), `GITATLAS_ROLL=1` (long names start rolling), `GITATLAS_CARD=<hash prefix>` (raises that commit's hover card without
 a hover), and `GITATLAS_ACT=<action>:<argument>` (runs one of the graph menus' actions on the open repository, see `Debug/launch-actions.swift`)
 with `GITATLAS_AUTOCONFIRM=1` (the questions answer themselves), `GITATLAS_ANSWER=<text>` (what a name prompt gets) and

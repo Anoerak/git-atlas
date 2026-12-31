@@ -111,15 +111,19 @@ enum NotchOpenMode: String, CaseIterable, Identifiable {
 }
 
 extension AppDefaults {
-  // Sends a hash of each commit author's email to Gravatar, as the extension's setting of the same name does.
+  // Author pictures: a hash of each commit author's email goes to Gravatar, or the account number of a noreply address to GitHub.
   static var gravatar: Bool { (store.object(forKey: StoreKey.gravatar) as? Bool) ?? true }
 
-  // A debug build can send the lookups to the local stand-in instead of Gravatar.
+  // A debug build can send the lookups to the local stand-in instead of Gravatar and GitHub.
   static var gravatarBase: String {
     #if DEBUG
     if let base = ProcessInfo.processInfo.environment["GITATLAS_AVATAR_BASE"], let host = URL(string: base)?.host, host == "127.0.0.1" || host == "localhost" { return base }
     #endif
     return "https://gravatar.com/avatar/"
+  }
+
+  static var githubPictureBase: String {
+    gravatarBase == "https://gravatar.com/avatar/" ? "https://avatars.githubusercontent.com/u/" : gravatarBase + "github-"
   }
 
   static var notchMode: NotchDisplayMode { NotchDisplayMode(rawValue: store.string(forKey: StoreKey.notchMode) ?? "") ?? .draw }
