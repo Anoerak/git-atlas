@@ -61,6 +61,13 @@ private func serving(_ body: Data, status: Int = 200) -> StubTransport {
     #expect(try found([release("macos-v2.0.0/..", [("GitAtlas-2.0.0.zip", 10, nil)])]) == nil)
   }
 
+  @Test func whatWasFoundIsComparedAgainAfterARestart() throws {
+    #expect(isNewerVersion("1.1.0", than: "1.0.9"))
+    #expect(!isNewerVersion("1.1.0", than: "1.1.0"))
+    #expect(!isNewerVersion("1.1.0", than: ""))
+    #expect(try JSONDecoder().decode(AppUpdate.self, from: JSONEncoder().encode(update())) == update())
+  }
+
   @Test func theCheckSendsNoToken() async throws {
     let transport = serving(Data("[\(release("macos-v1.1.0", [("GitAtlas-1.1.0.zip", 10, nil)]))]".utf8))
     #expect(try await checkForUpdate(running: "1.0.0", transport: transport)?.version == "1.1.0")

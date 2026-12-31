@@ -73,9 +73,7 @@ struct GeneralPane: View {
         Picker("Check for updates", selection: $updateChecks) {
           ForEach(UpdateChoice.allCases) { Text($0.label).tag($0.rawValue) }
         }
-        .onChange(of: updateChecks) {
-          if updateChecks != UpdateChoice.never.rawValue { Task { await app.hub.updates.check(asked: false) } }
-        }
+        .onChange(of: updateChecks) { Task { await app.hub.updates.choiceChanged() } }
         LabeledContent {
           HStack { UpdateActions(updates: app.hub.updates, offersCheck: true) }
         } label: {

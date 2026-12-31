@@ -41,6 +41,21 @@ enum UpdateChoice: String, CaseIterable, Identifiable {
   private var dismissed = false
   @ObservationIgnored private var started = false
 
+  // What the last check found is kept, so that a restart neither forgets it nor claims that nothing was looked for.
+  init() {
+    if let data = AppDefaults.store.data(forKey: StoreKey.updateFound),
+       let found = try? JSONDecoder().decode(AppUpdate.self, from: data), isNewerVersion(found.version, than: Self.running) {
+      state = .found(found)
+      // With checks off, a find of an earlier manual one stays in Settings and the window stays quiet.
+      dismissed = Self.choice == .never
+    } else if !updateIsDue(now: Date(), last: Self.lastChecked) {
+      state = .current
+    }
+  }
+
+  private static var running: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+  private static var lastChecked: Date? { AppDefaults.store.object(forKey: StoreKey.updateChecked) as? Date }
+
   static var choice: UpdateChoice { AppDefaults.store.string(forKey: StoreKey.updateChecks).flatMap(UpdateChoice.init) ?? .never }
 
   // The words for where things stand, in the strip above a window and in Settings.
@@ -78,9 +93,11 @@ enum UpdateChoice: String, CaseIterable, Identifiable {
     guard !started else { return }
     started = true
     Task {
+      // Found before this start and not fetched yet: a file that is already there is not fetched again.
+      if Self.choice == .download { await download() }
       try? await Task.sleep(for: .seconds(firstLook))
       while !Task.isCancelled {
-        if Self.choice != .never, updateIsDue(now: Date(), last: AppDefaults.store.object(forKey: StoreKey.updateChecked) as? Date) {
+        if Self.choice != .never, updateIsDue(now: Date(), last: Self.lastChecked) {
           await check(asked: false)
         }
         try? await Task.sleep(for: .seconds(3600))
@@ -88,18 +105,26 @@ enum UpdateChoice: String, CaseIterable, Identifiable {
     }
   }
 
+  func choiceChanged() async {
+    guard Self.choice != .never else { return }
+    dismissed = false
+    await check(asked: false)
+  }
+
   func check(asked: Bool) async {
-    if asked {
-      self.asked = true
-      dismissed = false
+    if asked { dismissed = false }
+    // One that is asked for while another runs takes that one's answer.
+    if busy {
+      self.asked = self.asked || asked
+      return
     }
-    guard !busy else { return }
+    self.asked = asked
     let before = state
     state = .checking
     do {
-      let update = try await checkForUpdate(running: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
-                                            source: source)
+      let update = try await checkForUpdate(running: Self.running, source: source)
       AppDefaults.store.set(Date(), forKey: StoreKey.updateChecked)
+      AppDefaults.store.set(update.flatMap { try? JSONEncoder().encode($0) }, forKey: StoreKey.updateFound)
       guard let update else {
         state = .current
         hideSoon()

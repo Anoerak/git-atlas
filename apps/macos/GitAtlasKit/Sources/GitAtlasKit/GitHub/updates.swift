@@ -5,7 +5,7 @@ import Foundation
 // Newer releases of this app. The repository is public, so it is asked without a token, whatever host the user is signed in to.
 // A download is checked against what GitHub lists for the file. Nothing is installed.
 
-public struct AppUpdate: Sendable, Equatable {
+public struct AppUpdate: Sendable, Equatable, Codable {
   public let version: String
   // "GitAtlas-1.2.0.zip", its size and the SHA-256 GitHub lists for it.
   public let file: String
@@ -41,6 +41,11 @@ private func versionNumbers(_ text: Substring) -> [Int]? {
   let parts = text.split(separator: ".", omittingEmptySubsequences: false)
   guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty && $0.count < 9 && $0.allSatisfy { ("0"..."9").contains($0) } }) else { return nil }
   return parts.compactMap { Int($0) }
+}
+
+public func isNewerVersion(_ version: String, than running: String) -> Bool {
+  guard let found = versionNumbers(version[...]), let mine = versionNumbers(running[...]) else { return false }
+  return mine.lexicographicallyPrecedes(found)
 }
 
 // The newest stable macOS release that holds the download and is newer than the running version. Drafts, pre-releases and the
