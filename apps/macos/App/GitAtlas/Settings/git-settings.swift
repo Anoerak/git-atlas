@@ -10,6 +10,8 @@ struct GitPane: View {
   @AppStorage(StoreKey.copilotConfirm, store: AppDefaults.store) private var copilotConfirm = true
   @AppStorage(StoreKey.copilotModel, store: AppDefaults.store) private var copilotModel = ""
   @AppStorage(StoreKey.copilotPath, store: AppDefaults.store) private var copilotPath = ""
+  @AppStorage(StoreKey.commitsPerPage, store: AppDefaults.store) private var commitsPerPage = 500
+  @Environment(AppModel.self) private var app
 
   var body: some View {
     Form {
@@ -21,6 +23,10 @@ struct GitPane: View {
       Section("Hover cards") {
         Toggle("Show details of a commit when the pointer rests on it", isOn: $hoverCards)
         Stepper("Card delay: \(hoverDelay) ms", value: $hoverDelay, in: 100...2000, step: 100).disabled(!hoverCards)
+      }
+      Section("Graph") {
+        Stepper("Commits per page: \(commitsPerPage)", value: $commitsPerPage, in: 50...5000, step: 50)
+        Text("The first read of the history, and each press of \"Show more commits\".").font(.caption).foregroundStyle(.secondary)
       }
       Section("Commit messages with Copilot") {
         Toggle("Show the Write buttons", isOn: $copilotEnabled)
@@ -38,5 +44,6 @@ struct GitPane: View {
       }
     }
     .formStyle(.grouped)
+    .onChange(of: commitsPerPage) { for repo in app.repos { Task { await repo.repage() } } }
   }
 }
