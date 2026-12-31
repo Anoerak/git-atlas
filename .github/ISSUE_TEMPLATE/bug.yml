@@ -18,7 +18,7 @@ body:
     id: version
     attributes:
       label: Version and system
-      description: "Linux: the output of `git-atlas --version`, your distribution and desktop (the main menu's Report a Bug… fills them in). macOS: the app and macOS versions. VS Code or Zed: the extension and editor versions."
+      description: "Linux: the output of `git-atlas --version`, your distribution and desktop (the main menu's Report a Bug… fills them in). macOS: the app and macOS versions (Help, Report a Bug… fills them in). VS Code or Zed: the extension and editor versions."
     validations:
       required: true
   - type: textarea
