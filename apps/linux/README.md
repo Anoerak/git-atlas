@@ -152,7 +152,7 @@ Parts of this were read from the code and run against local repositories or a st
 Needs Rust, git, and the GTK4 (4.14 or newer, for the path drawing) and libadwaita (1.8 or newer: the keyboard shortcuts dialog is new in 1.8, and 1.6 defines the CSS colour variables the theme following uses) development packages, libsoup 3 (Gravatar and GitHub), libsecret (the token store) and `glib-compile-resources`, which bundles the app's own icons into the binary (Arch: `pacman -S rust gtk4 libadwaita libsoup3 libsecret`, the tool comes with glib2; Fedora: `dnf install rust cargo gtk4-devel libadwaita-devel libsoup3-devel libsecret-devel glib2-devel`; Ubuntu 26.04, as the CI job does: `apt install libgtk-4-dev libadwaita-1-dev libsoup-3.0-dev libsecret-1-dev`). At run time https needs glib-networking (it is installed with GTK on Arch and Fedora desktops); without it the pictures stay initials. A token needs a Secret Service on the session bus (gnome-keyring on Omarchy); without one the sign-in says so and nothing is kept.
 
 ```bash
-cargo test -p atlas-core          # the git logic, runs anywhere
+cargo test -p atlas-core          # the git logic; a Mac skips the watcher and other Linux-only tests
 cargo run -p atlas-gtk -- /path/to/repo
 cargo fmt --all --check           # the style of rustfmt.toml; the CI job runs it too
 tools/install-user.sh             # installs with a launcher entry
