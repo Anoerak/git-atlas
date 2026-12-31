@@ -31,9 +31,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld vous attendent"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vous attend"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vous attendent"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -371,7 +383,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un rebasage, une fusion, un cherry-pick ou un revert arrêté, avec ses fichiers en conflit."
+            "value" : "Un rebase, une fusion, un cherry-pick ou un revert interrompu, avec ses fichiers en conflit."
           }
         },
         "is" : {
@@ -559,7 +571,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checks"
+            "value" : "Vérifications"
           }
         },
         "is" : {
@@ -747,7 +759,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fait un fetch de chaque dépôt ouvert dans Git Atlas."
+            "value" : "Fait un fetch sur chaque dépôt ouvert dans Git Atlas."
           }
         },
         "is" : {
@@ -1123,7 +1135,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune bannière ni carte qui s'ouvre seule, pendant une heure."
+            "value" : "Aucune bannière ni fiche qui s’ouvre toute seule pendant une heure."
           }
         },
         "is" : {
@@ -1593,7 +1605,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencieux"
+            "value" : "Silence"
           }
         },
         "is" : {
@@ -1687,7 +1699,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencieux pendant 1 heure"
+            "value" : "Silence pendant 1 heure"
           }
         },
         "is" : {
@@ -1781,7 +1793,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rebase arrêté"
+            "value" : "Rebase interrompu"
           }
         },
         "is" : {
@@ -1969,7 +1981,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les relectures qu'on vous demande et vos pull requests à surveiller."
+            "value" : "Les relectures qu’on vous demande et vos pull requests à surveiller."
           }
         },
         "is" : {
@@ -2063,7 +2075,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche d'un dépôt : avance, modifications, sa pull request et ses vérifications."
+            "value" : "La branche d’un dépôt : commits d’avance, modifications, pull request et vérifications."
           }
         },
         "is" : {
@@ -2251,7 +2263,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le graphe d'un dépôt, avec ce qui vous attend en dessous."
+            "value" : "Le graphe d’un dépôt, avec ce qui vous attend en dessous."
           }
         },
         "is" : {
@@ -2345,7 +2357,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dépôt affiché par ce widget. Ajoutez le widget deux fois pour deux dépôts."
+            "value" : "Le dépôt affiché par ce widget. Ajoutez le widget une seconde fois pour un deuxième dépôt."
           }
         },
         "is" : {
@@ -2533,7 +2545,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui vous attend en priorité, avec les vérifications et l'ancienneté."
+            "value" : "Ce qui vous attend en priorité, avec les vérifications et l’ancienneté."
           }
         },
         "is" : {
