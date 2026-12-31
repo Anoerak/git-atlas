@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Discard no longer deletes what has taken a file's place.** Bringing a deleted file back removed a folder now at its name, or a file or link where one of its folders was. The same went for an untracked file that had become a folder since it was listed, and for a file added with `git add -N` under a folder that had become a link, even one leading out of the repository. In these cases Discard now says so and discards nothing. A submodule does not stop it.
 - **Discard deletes a file added with `git add -N`.** It was left empty and stayed under Changes. A file renamed that way now gets its old name back instead of being emptied, and the question says that new files are deleted. If something now stands in the way of the old name, such as a folder of that name, Discard says so and discards nothing.
 - **A file name with `*`, `?` or `[` in it means that one file.** Discard, Stage and Unstage read such a name as a pattern, so discarding an untracked file named `*.rs` also deleted `b.rs`.
 

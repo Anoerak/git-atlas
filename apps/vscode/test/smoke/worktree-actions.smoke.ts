@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { chmodSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import type { DiscardTarget } from '../../src/core/protocol/actions.ts'
@@ -148,6 +148,95 @@ test('discard: a file standing where a folder of the old name was is not deleted
   const result = await act(fx, { kind: 'discard', files }, { confirm: [true] })
   assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: restoring dir/sub/in.txt would delete the file now at dir/sub. Move it first.'])
   assert.deepEqual([read(fx, 'dir/sub'), read(fx, 'moved.txt')], ['mine\n', 'in\n'])
+})
+
+test('discard: a folder standing at the name of a deleted file is not deleted, and nothing else is discarded', async () => {
+  const fx = createFixture()
+  fx.commit('a.txt', 'a\n', 'Add a')
+  rmSync(join(fx.dir, 'a.txt'))
+  fx.write('a.txt/mine.txt', 'mine\n')
+  fx.write('README.md', 'edited\n')
+  const result = await act(fx, { kind: 'discard', files: await changes(fx) }, { confirm: [true] })
+  assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: restoring a.txt would delete the folder now at a.txt. Move it first.'])
+  assert.deepEqual([read(fx, 'a.txt/mine.txt'), read(fx, 'README.md')], ['mine\n', 'edited\n'])
+})
+
+test('discard: a file standing where a folder of a deleted file was is not deleted', async () => {
+  const fx = createFixture()
+  fx.commit('dir/sub/in.txt', 'in\n', 'Add in')
+  rmSync(join(fx.dir, 'dir/sub'), { recursive: true })
+  fx.write('dir/sub', 'mine\n')
+  const result = await act(fx, { kind: 'discard', files: await changes(fx) }, { confirm: [true] })
+  assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: restoring dir/sub/in.txt would delete the file now at dir/sub. Move it first.'])
+  assert.equal(read(fx, 'dir/sub'), 'mine\n')
+})
+
+// Windows needs a privilege to make a symbolic link.
+const NO_LINKS = process.platform === 'win32'
+
+// A folder next to the repository, holding one file, and a link to it where the folder `dir` of the repository was.
+function linkAway(fx: Fixture, name: string): string {
+  const away = join(fx.root, 'away')
+  mkdirSync(away)
+  writeFileSync(join(away, name), 'mine\n')
+  rmSync(join(fx.dir, 'dir'), { recursive: true })
+  symlinkSync(away, join(fx.dir, 'dir'))
+  return join(away, name)
+}
+
+test('discard: a link standing where a folder of a deleted file was is not deleted', { skip: NO_LINKS }, async () => {
+  const fx = createFixture()
+  fx.commit('dir/in.txt', 'in\n', 'Add in')
+  linkAway(fx, 'other.txt')
+  const files = (await changes(fx)).filter((file) => file.path === 'dir/in.txt')
+  const result = await act(fx, { kind: 'discard', files }, { confirm: [true] })
+  assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: restoring dir/in.txt would delete the file now at dir. Move it first.'])
+  assert.equal(lstatSync(join(fx.dir, 'dir')).isSymbolicLink(), true)
+})
+
+test('discard: a new file is not deleted through a folder that became a link after it was listed', { skip: NO_LINKS }, async () => {
+  const fx = createFixture()
+  fx.write('dir/n.txt', 'new\n')
+  fx.git('add', '-N', '--', 'dir/n.txt')
+  const files = await changes(fx)
+  const outside = linkAway(fx, 'n.txt')
+  const result = await act(fx, { kind: 'discard', files }, { confirm: [true] })
+  assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: dir is a file now. Look at it again before discarding.'])
+  assert.equal(readFileSync(outside, 'utf8'), 'mine\n')
+})
+
+test('discard: an untracked file that became a folder after it was listed is not emptied', async () => {
+  const fx = createFixture()
+  fx.write('u', 'new\n')
+  const files = [target('u', true)]
+  rmSync(join(fx.dir, 'u'))
+  fx.write('u/mine.txt', 'mine\n')
+  fx.write('README.md', 'edited\n')
+  const result = await act(fx, { kind: 'discard', files: [target('README.md'), ...files] }, { confirm: [true] })
+  assert.deepEqual([result.ok, result.message], [false, 'Nothing was discarded: u is a folder now. Look at it again before discarding.'])
+  assert.deepEqual([read(fx, 'u/mine.txt'), read(fx, 'README.md')], ['mine\n', 'edited\n'])
+})
+
+test('discard: an untracked repository, listed as a folder, stays and does not stop the rest', async () => {
+  const fx = createFixture()
+  fx.git('init', '-q', 'nested')
+  fx.write('nested/n.txt', 'n\n')
+  fx.write('u.txt', 'u\n')
+  ok(await act(fx, { kind: 'discard', files: [target('nested/', true), target('u.txt', true)] }, { confirm: [true] }))
+  assert.deepEqual([read(fx, 'nested/n.txt'), exists(fx, 'u.txt')], ['n\n', false])
+})
+
+test('discard: a changed submodule is a folder by nature and does not stop the rest', async () => {
+  const fx = createFixture()
+  const library = createFixture()
+  fx.git('-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', library.dir, 'sub')
+  fx.git('commit', '-q', '-m', 'Add sub')
+  fx.git('-C', 'sub', 'commit', '-q', '--allow-empty', '-m', 'Ahead')
+  fx.write('README.md', 'edited\n')
+  const files = await changes(fx)
+  assert.deepEqual(files.map((file) => file.path), ['README.md', 'sub'])
+  ok(await act(fx, { kind: 'discard', files }, { confirm: [true] }))
+  assert.deepEqual([read(fx, 'README.md'), exists(fx, 'sub/README.md')], ['# Harbor\n', true])
 })
 
 // Windows does not allow `*` in a file name.
