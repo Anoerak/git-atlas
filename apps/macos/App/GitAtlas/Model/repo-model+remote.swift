@@ -5,6 +5,7 @@ import GitAtlasKit
 extension RepoModel {
   func pull() async {
     let git = self.git
+    if let waiting = try? await pendingRemoval(git), !waiting.isEmpty, !Prompts.confirm(Confirm.pullAfterRemoval()) { return }
     await perform(String(localized: "Pulling")) {
       guard try await GitAtlasKit.pull(git) == .diverged else { return }
       let branch = await currentBranch(git) ?? String(localized: "The branch")

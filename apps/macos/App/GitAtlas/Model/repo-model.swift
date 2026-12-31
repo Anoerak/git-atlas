@@ -36,6 +36,8 @@ final class RepoModel: Identifiable {
   @ObservationIgnored var checkingSecrets = false
   @ObservationIgnored var secretsAreStale = false
   var secretsDialog: SecretsDialog?
+  var removalDialog: RemovalDialog?
+  @ObservationIgnored var removalTask: Task<Void, Never>?
   @ObservationIgnored var historyScan: Task<Void, Never>?
   // The deeper search of Lost and Found, stopped when its dialog closes.
   @ObservationIgnored var lostSearch: Task<Void, Never>?

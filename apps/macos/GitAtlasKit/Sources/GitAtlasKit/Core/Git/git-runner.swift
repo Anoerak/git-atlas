@@ -41,16 +41,8 @@ public struct GitRunner: Sendable {
 
   // timeout 0 disables it, for operations that wait on the network or a hook. `env` is added for this one command.
   public func run(_ args: [String], stdin: String? = nil, timeout: TimeInterval = defaultTimeout, env extra: [String: String] = [:]) async throws -> String {
-    let child = Child()
-    child.process.executableURL = URL(fileURLWithPath: binary)
-    child.process.arguments = args
-    child.process.currentDirectoryURL = URL(fileURLWithPath: cwd)
-    child.process.environment = extra.isEmpty ? env : env.merging(extra) { $1 }
-    let (code, out, err) = try await withTaskCancellationHandler {
-      try await withCheckedThrowingContinuation { continuation in
-        Execution(child, limit: GitRunner.maxOutputBytes) { continuation.resume(with: $0) }.start(stdin: stdin, timeout: timeout)
-      }
-    } onCancel: { child.stop() }
+    let (code, data, err) = try await execute(args, input: stdin.map { Data($0.utf8) }, timeout: timeout, limit: GitRunner.maxOutputBytes, env: extra)
+    let out = String(decoding: data, as: UTF8.self)
     guard code == 0 else { throw GitError(args: args, stderr: err, stdout: out, code: code) }
     return out
   }
@@ -85,6 +77,28 @@ public struct GitRunner: Sendable {
     try Task.checkCancellation()
     let code = child.process.terminationStatus
     guard code == 0 else { throw GitError(args: args, stderr: "", stdout: "", code: code) }
+  }
+
+  // Bytes in and out, for git's object formats. No limit: the objects of a whole history are held at once.
+  func data(_ args: [String], input: Data, env extra: [String: String] = [:]) async throws -> Data {
+    try Task.checkCancellation()
+    let (code, out, err) = try await execute(args, input: input, timeout: 0, limit: .max, env: extra)
+    try Task.checkCancellation()
+    guard code == 0 else { throw GitError(args: args, stderr: err, stdout: "", code: code) }
+    return out
+  }
+
+  private func execute(_ args: [String], input: Data?, timeout: TimeInterval, limit: Int, env extra: [String: String]) async throws -> (Int32, Data, String) {
+    let child = Child()
+    child.process.executableURL = URL(fileURLWithPath: binary)
+    child.process.arguments = args
+    child.process.currentDirectoryURL = URL(fileURLWithPath: cwd)
+    child.process.environment = extra.isEmpty ? env : env.merging(extra) { $1 }
+    return try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { continuation in
+        Execution(child, limit: limit) { continuation.resume(with: $0) }.start(stdin: input, timeout: timeout)
+      }
+    } onCancel: { child.stop() }
   }
 
   // Resolves to nil instead of throwing, for probes where failure is an answer.

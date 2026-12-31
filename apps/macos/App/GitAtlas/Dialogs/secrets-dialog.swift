@@ -62,6 +62,11 @@ struct SecretsDialogView: View {
         .help("Show this commit in the graph")
       }
       Button("Not a Secret") { repo.dismissSecret(finding) }
+      Button("Remove…") {
+        repo.closeSecretSearch()
+        repo.openRemoval(path: finding.path)
+      }
+      .help("Remove this file from the whole history")
     }
     .controlSize(.small)
     .padding(.horizontal, 20).padding(.vertical, 7)

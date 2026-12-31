@@ -12,6 +12,7 @@ struct ToolsMenu: View {
       Button("Branch Health…") { Task { await repo.openHealth() } }
       Button("Lost and Found…") { Task { await repo.openLost() } }
       Button("Find Secrets…") { repo.openSecretSearch() }
+      Button("Remove a File from History…") { repo.openRemoval() }
       Divider()
       Button("Settings…") { openSettings() }
     } label: {

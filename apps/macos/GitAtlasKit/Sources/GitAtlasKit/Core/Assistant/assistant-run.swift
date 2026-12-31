@@ -159,10 +159,10 @@ public func runAssistant(
     do {
       let (code, out, err) = try await withTaskCancellationHandler {
         try await withCheckedThrowingContinuation { continuation in
-          Execution(child, limit: replyLimit, grace: drainLimit) { continuation.resume(with: $0) }.start(stdin: input, timeout: timeout)
+          Execution(child, limit: replyLimit, grace: drainLimit) { continuation.resume(with: $0) }.start(stdin: input.map { Data($0.utf8) }, timeout: timeout)
         }
       } onCancel: { child.stop() }
-      return (code, out, err, child.timedOut)
+      return (code, String(decoding: out, as: UTF8.self), err, child.timedOut)
     } catch {
       throw AssistError.failed(String(localized: "Could not start \(provider.product): \(error.localizedDescription)", bundle: .module))
     }

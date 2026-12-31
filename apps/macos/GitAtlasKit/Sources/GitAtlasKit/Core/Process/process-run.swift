@@ -31,16 +31,16 @@ final class Execution: @unchecked Sendable {
   private var remaining = 3
   private var timer: DispatchWorkItem?
   private var readers: [FileHandle] = []
-  private var resume: ((Result<(Int32, String, String), Error>) -> Void)?
+  private var resume: ((Result<(Int32, Data, String), Error>) -> Void)?
 
-  init(_ child: Child, limit: Int, grace: TimeInterval? = nil, resume: @escaping (Result<(Int32, String, String), Error>) -> Void) {
+  init(_ child: Child, limit: Int, grace: TimeInterval? = nil, resume: @escaping (Result<(Int32, Data, String), Error>) -> Void) {
     self.child = child
     self.limit = limit
     self.grace = grace
     self.resume = resume
   }
 
-  func start(stdin: String?, timeout: TimeInterval) {
+  func start(stdin: Data?, timeout: TimeInterval) {
     let process = child.process
     let outPipe = Pipe(), errPipe = Pipe(), inPipe = Pipe()
     process.standardOutput = outPipe
@@ -61,7 +61,7 @@ final class Execution: @unchecked Sendable {
     if let stdin {
       // A queue for this write alone: it blocks while git reads, and a global queue could hold it back until after the timeout.
       DispatchQueue(label: "git-atlas.process-stdin").async {
-        try? input.write(contentsOf: Data(stdin.utf8))
+        try? input.write(contentsOf: stdin)
         try? input.close()
       }
     } else {
@@ -116,12 +116,12 @@ final class Execution: @unchecked Sendable {
   private func deliver() {
     guard lock.withLock({ resume != nil }) else { return }
     child.process.terminationHandler = nil
-    let (stdout, stderr) = lock.withLock { (String(decoding: out, as: UTF8.self), String(decoding: err, as: UTF8.self)) }
+    let (stdout, stderr) = lock.withLock { (out, String(decoding: err, as: UTF8.self)) }
     finish(.success((child.process.terminationStatus, stdout, stderr)))
   }
 
-  private func finish(_ result: Result<(Int32, String, String), Error>) {
-    let (done, pending) = lock.withLock { () -> (((Result<(Int32, String, String), Error>) -> Void)?, DispatchWorkItem?) in
+  private func finish(_ result: Result<(Int32, Data, String), Error>) {
+    let (done, pending) = lock.withLock { () -> (((Result<(Int32, Data, String), Error>) -> Void)?, DispatchWorkItem?) in
       defer { resume = nil; timer = nil; readers = [] }
       return (resume, timer)
     }
