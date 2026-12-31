@@ -70,6 +70,7 @@ private func ours(_ plan: RebasePlan, _ index: CommitIndex, dir: String, edited:
   ])
 }
 
+@Suite(.callsNode)
 struct RebaseParityTests {
   @Test(.enabled(if: RebaseDump.available, "node or the extension is not available")) func everyScenarioPlansAndWritesItsTodoLikeTheExtension() throws {
     let dump = RebaseDump.result

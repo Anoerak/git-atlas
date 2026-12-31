@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import GitAtlasKit
 
+@Suite(.callsNode)
 struct CardParityTests {
   @Test(.enabled(if: ExtensionDump.available, "node or the extension is not available")) func theSmallParsersMatchTheExtension() throws {
     let listing = "refs/heads/main\nrefs/heads/feature/x\n refs/remotes/origin/main \nrefs/remotes/origin/HEAD\nrefs/tags/v1\nrefs/tags/v2.0\nrefs/stash\n\n"

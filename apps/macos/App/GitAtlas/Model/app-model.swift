@@ -19,6 +19,7 @@ final class AppModel {
   let activity = ActivityCenter()
   let snapshots = SnapshotWriter()
   var notice: String?
+  var toolbarRoom = ToolbarRoom.all
   var scanNote: String?
   // Set by the window, so a click in the notch or the menu bar can open it again after it was closed.
   @ObservationIgnored var openMainWindow: (() -> Void)?
