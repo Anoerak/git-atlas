@@ -37,8 +37,24 @@ let liveMine = structuredClone(board.mine) as Record<string, unknown>[]
 const addedReview: Record<string, unknown>[] = []
 // Comments, reviews and merges made while the app runs land in this copy, so the panel shows them after it reads again.
 type Page = { nodes: Record<string, unknown>[]; totalCount: number }
+const milestones = [{ number: 3, title: 'v2.8' }, { number: 4, title: 'v3.0' }]
+const reactions = new Map<string, boolean>()
+// What the signed in person may do to each comment, and the reactions: two thumbs on the first one, plus theirs.
+function access(talk: Talk, sample: boolean) {
+  const groups = (id: string) => ['THUMBS_UP', 'THUMBS_DOWN', 'LAUGH', 'HOORAY', 'CONFUSED', 'HEART', 'ROCKET', 'EYES'].map((content) => {
+    const mine = reactions.has(`${id} ${content}`)
+    return { content, viewerHasReacted: mine, reactors: { totalCount: (mine ? 1 : 0) + (sample && content === 'THUMBS_UP' && id.startsWith('PR_') ? 2 : 0) } }
+  })
+  const one = (node: Record<string, unknown>, c = node as Comment) => ({ id: c.id, body: c.body ?? c.bodyHTML.replace(/<[^>]+>/g, ''), viewerCanUpdate: c.author?.login === ME, viewerCanDelete: c.author?.login === ME, viewerCanReact: true, reactionGroups: groups(c.id) })
+  return {
+    viewerCanReact: true, reactionGroups: groups(`PR_${talk.number as number}`),
+    comments: { nodes: talk.comments.nodes.map((n) => one(n)) },
+    reviewThreads: { nodes: talk.reviewThreads.nodes.map((t) => ({ id: t.id, viewerCanReply: true, viewerCanResolve: !t.isResolved, viewerCanUnresolve: t.isResolved, comments: { nodes: t.comments.nodes.map((n) => one(n)) } })) },
+  }
+}
 const repoLabels = [['bug', 'Something is broken'], ['enhancement', 'A new feature'], ['documentation', 'Docs only']].map(([name, description]) => ({ name, color: '0e8a16', description }))
-type Talk = Record<string, unknown> & { labels?: { nodes: { name: string; color: string }[] }; asked?: string[]; title?: string; isDraft?: boolean; state?: string; comments: Page; reviews: Page; reviewThreads: { nodes: { id: string; isResolved: boolean }[] } }
+type Comment = { id: string; body?: string; bodyHTML: string; author?: { login: string } }
+type Talk = Record<string, unknown> & { assignees?: { nodes: { login: string }[] }; milestone?: { number: number; title: string } | null; labels?: { nodes: { name: string; color: string }[] }; asked?: string[]; title?: string; isDraft?: boolean; state?: string; comments: Page; reviews: Page; reviewThreads: { nodes: { id: string; isResolved: boolean; comments: Page }[] } }
 let talks = structuredClone(conversations) as unknown as Record<string, Talk>
 const HEAD = '0123456789abcdef0123456789abcdef01234567'
 const safeHtml = (text: string): string => `<p>${text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`
@@ -68,6 +84,7 @@ const server = createServer((req, res) => {
       liveMine = structuredClone(board.mine) as Record<string, unknown>[]
       addedReview.length = 0
       talks = structuredClone(conversations) as unknown as Record<string, Talk>
+      reactions.clear()
       log.length = 0
       return send(res, 200, { ok: true })
     }
@@ -139,7 +156,8 @@ const server = createServer((req, res) => {
         })
         return send(res, 200, { data: { search: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: withPictures } } })
       }
-      if (query.includes('assignableUsers')) {
+      // The actions query asks for the assignable people too.
+      if (query.includes('assignableUsers') && !query.includes('viewerCanEnableAutoMerge')) {
         entry.note = `choices ${String(variables.name)}`
         const repository = {
           viewerPermission: 'WRITE', defaultBranchRef: { name: 'main' }, assignableUsers: { nodes: [{ login: ME }] },
@@ -161,7 +179,8 @@ const server = createServer((req, res) => {
               reviewThreads: { nodes: talk.reviewThreads.nodes.map((t) => ({ id: t.id, viewerCanReply: true, viewerCanResolve: !t.isResolved, viewerCanUnresolve: t.isResolved })) },
             }
           : null
-        return send(res, 200, { data: { repository: { labels: { nodes: repoLabels }, mergeCommitAllowed: true, squashMergeAllowed: true, rebaseMergeAllowed: false, autoMergeAllowed: true, viewerPermission: 'WRITE', pullRequest } } })
+        if (pullRequest && talk) Object.assign(pullRequest, access(talk, variables.number === 421), { assignees: talk.assignees ?? { nodes: [] }, milestone: talk.milestone ?? null })
+        return send(res, 200, { data: { repository: { assignableUsers: { nodes: [ME, 'priya-n', 'devon-t'].map((login) => ({ login })) }, milestones: { nodes: milestones }, labels: { nodes: repoLabels }, mergeCommitAllowed: true, squashMergeAllowed: true, rebaseMergeAllowed: false, autoMergeAllowed: true, viewerPermission: 'WRITE', pullRequest } } })
       }
       if (query.includes('reviewThreads(first')) {
         const key = `${String(variables.name)}#${String(variables.number)}`
@@ -174,6 +193,22 @@ const server = createServer((req, res) => {
         const key = `${String(variables.name)}#${String(variables.number)}`
         entry.note = `detail ${key}${variables.after ? ` files after ${String(variables.after)}` : ''}`
         return send(res, 200, { data: { repository: { pullRequest: details[key] ? withFiles(key, details[key], variables.after) : null } } })
+      }
+      const mutation = /\b(addReaction|removeReaction|updateIssueComment|updatePullRequestReviewComment|deleteIssueComment|deletePullRequestReviewComment)\(/.exec(query)?.[1]
+      if (mutation) {
+        const id = String(variables.id)
+        entry.note = `${mutation} ${id}${variables.content ? ` ${String(variables.content)}` : ''}${variables.body ? ` ${String(variables.body)}` : ''}`
+        if (mutation === 'addReaction') reactions.set(`${id} ${String(variables.content)}`, true)
+        if (mutation === 'removeReaction') reactions.delete(`${id} ${String(variables.content)}`)
+        for (const talk of Object.values(talks)) {
+          for (const list of [talk.comments, ...talk.reviewThreads.nodes.map((t) => t.comments)]) {
+            const at = list.nodes.findIndex((c) => c.id === id)
+            if (at < 0) continue
+            if (mutation.startsWith('delete')) list.nodes.splice(at, 1)
+            if (mutation.startsWith('update')) Object.assign(list.nodes[at]!, { body: String(variables.body), bodyHTML: safeHtml(String(variables.body)) })
+          }
+        }
+        return send(res, 200, { data: { [mutation]: { clientMutationId: null } } })
       }
       return send(res, 200, { errors: [{ message: 'The stand-in server does not know this query' }] })
     }
@@ -209,6 +244,18 @@ const server = createServer((req, res) => {
       const sent = JSON.parse(raw) as { title?: string; head?: string; base?: string; draft?: boolean }
       entry.note = `open ${repo} ${sent.head} into ${sent.base}${sent.draft ? ' as a draft' : ''}`
       return send(res, 201, { number: 500, html_url: `https://github.com/${owner}/${repo}/pull/500` })
+    }
+    const people = /^\/repos\/[^/]+\/([^/]+)\/issues\/(\d+)(\/assignees)?$/.exec(url.pathname)
+    const person = people && talks[`${people[1]}#${people[2]}`]
+    if (people && person && (req.method === 'PATCH' || req.method === 'DELETE' || (req.method === 'POST' && people[3]))) {
+      const sent = JSON.parse(raw) as { assignees?: string[]; milestone?: number | null }
+      entry.note = `${req.method === 'DELETE' ? 'unassign' : people[3] ? 'assign' : 'milestone'} ${people[1]}#${people[2]} ${raw}`
+      if (people[3]) {
+        const has = person.assignees?.nodes.map((a) => a.login) ?? []
+        const logins = sent.assignees ?? []
+        person.assignees = { nodes: (req.method === 'DELETE' ? has.filter((l) => !logins.includes(l)) : [...has, ...logins]).map((login) => ({ login })) }
+      } else person.milestone = milestones.find((m) => m.number === sent.milestone) ?? null
+      return send(res, 200, {})
     }
     const extra = /^\/repos\/[^/]+\/([^/]+)\/issues\/(\d+)(\/(labels|assignees))?$/.exec(url.pathname)
     if (extra && (req.method === 'POST' || req.method === 'PATCH')) {

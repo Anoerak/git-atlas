@@ -57,6 +57,7 @@ final class GitHubModel {
   var pullActions: [String: PullActions] = [:]
   var commentDrafts: [String: String] = [:]
   var replyTargets: [String: String] = [:]
+  var commentRequest: CommentRequest?
   var writeErrors: [String: String] = [:]
   var writing = false
   // The links of the conversation page carry it, so text on the page cannot pose as one.
@@ -156,6 +157,7 @@ final class GitHubModel {
     pullActions = [:]
     commentDrafts = [:]
     replyTargets = [:]
+    commentRequest = nil
     writeErrors = [:]
     selectedPull = nil
     selectedThread = nil

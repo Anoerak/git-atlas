@@ -18,7 +18,7 @@ struct PullActionsBar: View {
     let actions: PullActions
   }
 
-  private enum Kind { case text, labels, reviewers }
+  private enum Kind { case text, labels, reviewers, assignees, milestone }
   private struct Edit: Identifiable {
     let id = UUID()
     let kind: Kind
@@ -50,7 +50,7 @@ struct PullActionsBar: View {
         if let actions, actions.canMerge || actions.canDisableAutoMerge || actions.canEnableAutoMerge {
           Button(actions.autoMerge == nil ? "Merge…" : "Auto-merge on…") { merging = Opened(actions: actions) }.disabled(github.writing)
         }
-        if let actions, actions.canUpdate || actions.canEditLabels || actions.canEditReviewers { editMenu(actions) }
+        if let actions, actions.canUpdate || actions.canTriage || actions.canEditReviewers { editMenu(actions) }
         if github.writing { ProgressView().controlSize(.small) }
       }
     }
@@ -65,6 +65,8 @@ struct PullActionsBar: View {
       case .text: EditTextSheet(github: github, repo: repo, number: number, actions: edit.actions)
       case .labels: LabelsSheet(github: github, repo: repo, number: number, actions: edit.actions)
       case .reviewers: ReviewersSheet(github: github, repo: repo, number: number)
+      case .assignees: AssigneesSheet(github: github, repo: repo, number: number, actions: edit.actions)
+      case .milestone: MilestoneSheet(github: github, repo: repo, number: number, actions: edit.actions)
       }
     }
     .confirmationDialog("Close pull request #\(number)?", isPresented: $closing) {
@@ -79,6 +81,10 @@ struct PullActionsBar: View {
       if actions.canUpdate { Button("Title and Description…") { editing = Edit(kind: .text, actions: actions) } }
       if actions.canEditLabels { Button("Labels…") { editing = Edit(kind: .labels, actions: actions) } }
       if actions.canEditReviewers { Button("Reviewers…") { editing = Edit(kind: .reviewers, actions: actions) } }
+      if actions.canTriage {
+        Button("Assignees…") { editing = Edit(kind: .assignees, actions: actions) }
+        Button("Milestone…") { editing = Edit(kind: .milestone, actions: actions) }
+      }
       if actions.canChangeState {
         Divider()
         if actions.isOpen {
