@@ -191,13 +191,13 @@ extension FileChange {
     case .D: word = "deleted"
     case .R: word = "renamed"
     case .C: word = "copied"
-    case .T: word = "type changed"
-    case .U: word = "conflict"
+    case .T: word = String(localized: "type changed")
+    case .U: word = String(localized: "conflict")
     case .X: word = "changed"
     }
     var text = "\(path), \(word)"
-    if let additions { text += ", \(additions) lines added" }
-    if let deletions { text += ", \(deletions) removed" }
+    if let additions { text += String(localized: ", \(additions) lines added") }
+    if let deletions { text += String(localized: ", \(deletions) removed") }
     return text
   }
 }

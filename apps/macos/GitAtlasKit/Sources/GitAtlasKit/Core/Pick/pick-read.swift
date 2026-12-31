@@ -13,15 +13,15 @@ private func parentInfo(_ git: GitRunner, _ hash: String) async throws -> (paren
 }
 
 private func reasonFor(_ git: GitRunner, path: String, target: String, changes: [FileChange]) async -> String {
-  if changes.first(where: { $0.path == path })?.status == .D { return "deleted here, changed on \(target)" }
-  return await git.probe(["cat-file", "-e", "\(target):\(path)"]) == nil ? "edited here, missing on \(target)" : "changed on both sides"
+  if changes.first(where: { $0.path == path })?.status == .D { return String(localized: "deleted here, changed on \(target)", bundle: .module) }
+  return await git.probe(["cat-file", "-e", "\(target):\(path)"]) == nil ? String(localized: "edited here, missing on \(target)", bundle: .module) : String(localized: "changed on both sides", bundle: .module)
 }
 
 // When a file is missing on the target, the commit that creates it is usually the one that has to go first.
 private func creatorNote(_ git: GitRunner, hash: String, target: String, path: String) async -> String? {
   guard let creator = await git.probe(["log", "-1", "--diff-filter=A", "--format=%H", hash, "--", path])?.tidy, !creator.isEmpty, creator != hash,
     !(await isAncestor(git, creator, of: target)) else { return nil }
-  return "The file is created by \(shortHash(creator)), which \(target) does not have either"
+  return String(localized: "The file is created by \(shortHash(creator)), which \(target) does not have either", bundle: .module)
 }
 
 // What putting `hash` on the local branch `target` would do, worked out on a copy.
@@ -47,7 +47,7 @@ public func readPickPlan(_ git: GitRunner, hash: String, target: String) async t
     files.append(PickFile(path: change.path, additions: change.additions, deletions: change.deletions, conflict: conflict))
   }
   files = files.filter { $0.conflict != nil } + files.filter { $0.conflict == nil }
-  let missing = files.first { $0.conflict?.hasPrefix("edited here, missing") == true }
+  let missing = files.first { $0.conflict == String(localized: "edited here, missing on \(target)", bundle: .module) }
   let note = if let missing { await creatorNote(git, hash: hash, target: target, path: missing.path) } else { String?.none }
   let state = try await status
   return PickPlan(

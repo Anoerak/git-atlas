@@ -12,7 +12,7 @@ private func splitRemoteRef(_ git: GitRunner, _ ref: String) async -> (remote: S
 public func checkout(_ git: GitRunner, ref: String, kind: CheckoutKind) async throws {
   switch kind {
   case .remote:
-    guard let parts = await splitRemoteRef(git, ref) else { throw ActionRefused(message: "\(ref) is not a remote branch.") }
+    guard let parts = await splitRemoteRef(git, ref) else { throw ActionRefused(message: String(localized: "\(ref) is not a remote branch.", bundle: .module)) }
     let exists = await git.probe(["rev-parse", "--verify", "-q", "refs/heads/\(parts.branch)"]) != nil
     // The local name is given, because `checkout --track origin/x` takes everything after the first slash as the name, which is wrong
     // for a remote called "team/origin".
@@ -24,8 +24,8 @@ public func checkout(_ git: GitRunner, ref: String, kind: CheckoutKind) async th
 
 // What is wrong with a name for a new or renamed branch; nil when it is fine.
 public func branchNameError(_ git: GitRunner, _ name: String) async -> String? {
-  if name.trimmingCharacters(in: .whitespaces).isEmpty { return "Enter a name." }
-  return await git.probe(["check-ref-format", "--branch", name]) == nil ? "\"\(name)\" is not a valid branch name." : nil
+  if name.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Enter a name.", bundle: .module) }
+  return await git.probe(["check-ref-format", "--branch", name]) == nil ? String(localized: "\"\(name)\" is not a valid branch name.", bundle: .module) : nil
 }
 
 public func createBranch(_ git: GitRunner, name: String, from: String) async throws {
@@ -54,8 +54,8 @@ public func deleteRemoteBranch(_ git: GitRunner, remote: String, name: String) a
 }
 
 public func tagNameError(_ git: GitRunner, _ name: String) async -> String? {
-  if name.trimmingCharacters(in: .whitespaces).isEmpty { return "Enter a name." }
-  return await git.probe(["check-ref-format", "refs/tags/\(name)"]) == nil ? "\"\(name)\" is not a valid tag name." : nil
+  if name.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Enter a name.", bundle: .module) }
+  return await git.probe(["check-ref-format", "refs/tags/\(name)"]) == nil ? String(localized: "\"\(name)\" is not a valid tag name.", bundle: .module) : nil
 }
 
 // A lightweight tag is just a name; with a message it is annotated and keeps the author and the date.

@@ -45,7 +45,7 @@ struct NotchHeader: View {
   }
 
   private var chipTitle: String {
-    guard let repo = app.current else { return "No repository" }
+    guard let repo = app.current else { return String(localized: "No repository") }
     return repo.status?.branch.map { "\(repo.name)  \($0)" } ?? repo.name
   }
 
@@ -53,9 +53,9 @@ struct NotchHeader: View {
     GlassEffectContainer(spacing: 6) {
       HStack(spacing: 6) {
         if model.tab == .graph {
-          icon(model.expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", help: model.expanded ? "Fold the graph back" : "Extend the graph") { controller.toggleExpanded() }
+          icon(model.expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", help: model.expanded ? String(localized: "Fold the graph back") : String(localized: "Extend the graph")) { controller.toggleExpanded() }
         }
-        icon("macwindow", help: "Open Git Atlas") { controller.close(); app.showWindow() }
+        icon("macwindow", help: String(localized: "Open Git Atlas")) { controller.close(); app.showWindow() }
         NotchOptionsMenu(controller: controller)
       }
     }

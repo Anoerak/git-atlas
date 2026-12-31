@@ -17,11 +17,11 @@ struct NotchPane: View {
     Form {
       Section {
         Picker("If the main display has no notch", selection: $mode) {
-          ForEach(NotchDisplayMode.allCases) { Text($0.rawValue).tag($0.rawValue) }
+          ForEach(NotchDisplayMode.allCases) { Text($0.title).tag($0.rawValue) }
         }
         .pickerStyle(.segmented)
         Picker("Open", selection: $openOn) {
-          ForEach(NotchOpenMode.allCases) { Text($0.rawValue).tag($0.rawValue) }
+          ForEach(NotchOpenMode.allCases) { Text($0.title).tag($0.rawValue) }
         }
         .pickerStyle(.segmented)
         LabeledContent {

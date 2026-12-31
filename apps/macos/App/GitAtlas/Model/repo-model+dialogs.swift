@@ -41,7 +41,7 @@ extension RepoModel {
     do {
       let plan = try await planRestore(git, hash: hash)
       guard Prompts.confirm(Confirm.restore(plan)) else { return }
-      await perform("Restoring") { try await GitAtlasKit.restore(git, hash: hash) }
+      await perform(String(localized: "Restoring")) { try await GitAtlasKit.restore(git, hash: hash) }
     } catch let error as ActionRefused {
       say(error.message)
     } catch {
@@ -81,7 +81,7 @@ extension RepoModel {
     if let blocked = await deletionBlocked(git, items, base: data.base) { return say(blocked) }
     guard Prompts.confirm(deleteConfirmation(items, base: data.base)) else { return }
     var result: BulkDeletion?
-    await perform("Deleting branches") { result = await deleteBranches(git, items) }
+    await perform(String(localized: "Deleting branches")) { result = await deleteBranches(git, items) }
     if let result { say(result.message) }
     healthDialog?.selected = []
     await loadHealth()

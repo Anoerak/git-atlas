@@ -51,7 +51,7 @@ struct Sidebar: View {
       let _ = resync
       Section("Pull requests") {
         ForEach(PullsScope.allCases, id: \.self) { scope in
-          Label(scope.rawValue, systemImage: scope.icon).badge(app.github.isSignedIn ? app.github.count(scope) : 0).tag(SidebarItem.pulls(scope))
+          Label(scope.title, systemImage: scope.icon).badge(app.github.isSignedIn ? app.github.count(scope) : 0).tag(SidebarItem.pulls(scope))
         }
       }
       Section("Inbox") {
@@ -68,9 +68,9 @@ struct Sidebar: View {
       }
       if let repo = app.current {
         Section("Git") {
-          Label(RepoSection.graph.rawValue, systemImage: "arrow.triangle.branch").tag(SidebarItem.section(.graph))
-          Label(RepoSection.changes.rawValue, systemImage: "plusminus.circle").badge(repo.changeCount).tag(SidebarItem.section(.changes))
-          Label(RepoSection.compare.rawValue, systemImage: "arrow.left.arrow.right").tag(SidebarItem.section(.compare))
+          Label(RepoSection.graph.title, systemImage: "arrow.triangle.branch").tag(SidebarItem.section(.graph))
+          Label(RepoSection.changes.title, systemImage: "plusminus.circle").badge(repo.changeCount).tag(SidebarItem.section(.changes))
+          Label(RepoSection.compare.title, systemImage: "arrow.left.arrow.right").tag(SidebarItem.section(.compare))
         }
         SidebarRefs(repo: repo)
       }

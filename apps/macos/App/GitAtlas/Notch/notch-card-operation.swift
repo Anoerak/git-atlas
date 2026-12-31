@@ -9,7 +9,15 @@ struct OperationCardBody: View {
   let controller: NotchController
   @Environment(AppModel.self) private var app
 
-  private var word: String { op.kind.rawValue }
+  // A whole phrase for each operation: the word does not slot into every language.
+  private var words: (resume: String, abort: String, ask: String, hint: String) {
+    switch op.kind {
+    case .merge: (String(localized: "Continue the merge"), String(localized: "Abort merge"), String(localized: "Abort the merge?"), String(localized: "Abort the merge. Asks first."))
+    case .rebase: (String(localized: "Continue the rebase"), String(localized: "Abort rebase"), String(localized: "Abort the rebase?"), String(localized: "Abort the rebase. Asks first."))
+    case .cherryPick: (String(localized: "Continue the cherry-pick"), String(localized: "Abort cherry-pick"), String(localized: "Abort the cherry-pick?"), String(localized: "Abort the cherry-pick. Asks first."))
+    case .revert: (String(localized: "Continue the revert"), String(localized: "Abort revert"), String(localized: "Abort the revert?"), String(localized: "Abort the revert. Asks first."))
+    }
+  }
   private var busy: Bool { repo?.running != nil }
 
   var body: some View {
@@ -77,10 +85,10 @@ struct OperationCardBody: View {
       Spacer()
       Button("Continue") { Task { await repo?.continueOperation() } }
         .buttonStyle(.glass).disabled(!op.files.isEmpty || busy)
-        .help(op.files.isEmpty ? "Continue the \(word)" : "Resolve the files in conflict first")
-      Button("Abort \(word)") { if confirmAbort() { Task { await repo?.abortOperation() } } }
+        .help(op.files.isEmpty ? words.resume : String(localized: "Resolve the files in conflict first"))
+      Button(words.abort) { if confirmAbort() { Task { await repo?.abortOperation() } } }
         .buttonStyle(.glass).foregroundStyle(Theme.failing).disabled(busy)
-        .help("Abort the \(word). Asks first.")
+        .help(words.hint)
     }
     .disabled(activity.repoPath == nil)
   }
@@ -88,10 +96,10 @@ struct OperationCardBody: View {
   private func confirmAbort() -> Bool {
     let alert = NSAlert()
     alert.alertStyle = .warning
-    alert.messageText = "Abort the \(word)?"
+    alert.messageText = words.ask
     alert.informativeText = abortWarning(kind: op.kind)
-    alert.addButton(withTitle: "Abort \(word)")
-    alert.addButton(withTitle: "Cancel")
+    alert.addButton(withTitle: words.abort)
+    alert.addButton(withTitle: String(localized: "Cancel"))
     NSApp.activate()
     return alert.runModal() == .alertFirstButtonReturn
   }

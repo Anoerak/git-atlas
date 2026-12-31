@@ -33,14 +33,14 @@ nonisolated struct InboxRow: Identifiable, Hashable, Sendable {
   }
 
   // The day groups of the All tab, newest first.
-  static let buckets = ["Today", "Yesterday", "This week", "Older"]
+  static let buckets = [String(localized: "Today"), String(localized: "Yesterday"), String(localized: "This week"), String(localized: "Older")]
 
   static func bucket(of date: Date, now: Date, calendar: Calendar = .current) -> String {
     let today = calendar.startOfDay(for: now)
-    if date >= today { return "Today" }
-    if date >= calendar.date(byAdding: .day, value: -1, to: today) ?? today { return "Yesterday" }
-    if date >= calendar.date(byAdding: .day, value: -6, to: today) ?? today { return "This week" }
-    return "Older"
+    if date >= today { return String(localized: "Today") }
+    if date >= calendar.date(byAdding: .day, value: -1, to: today) ?? today { return String(localized: "Yesterday") }
+    if date >= calendar.date(byAdding: .day, value: -6, to: today) ?? today { return String(localized: "This week") }
+    return String(localized: "Older")
   }
 }
 

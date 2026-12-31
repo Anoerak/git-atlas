@@ -33,7 +33,7 @@ struct NotchGraphTab: View {
       .onKeyPress(.upArrow) { move(-1, graph) }
       .onKeyPress(.return) { openSelected(graph) }
     } else {
-      Text(repo.failure ?? "Reading the repository…").foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+      Text(repo.failure ?? String(localized: "Reading the repository…")).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
 
@@ -47,8 +47,8 @@ struct NotchGraphTab: View {
   }
 
   private func help(for row: GraphRow) -> String {
-    if row.hash == wipHash { return "Uncommitted changes. Click to see them in the Changes tab." }
-    return "\(row.subject)\n\(shortHash(row.hash)) by \(row.authorName), \(Format.ago(row.authorTime))\nClick to select, double click to open in the window."
+    if row.hash == wipHash { return String(localized: "Uncommitted changes. Click to see them in the Changes tab.") }
+    return String(localized: "\(row.subject)\n\(shortHash(row.hash)) by \(row.authorName), \(Format.ago(row.authorTime))\nClick to select, double click to open in the window.")
   }
 
   @ViewBuilder private func menu(for row: GraphRow) -> some View {

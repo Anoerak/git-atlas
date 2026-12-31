@@ -17,9 +17,9 @@ public enum DeviceFlowError: Error, Sendable, Equatable {
 
   public var message: String {
     switch self {
-    case .notEnabled: "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on GitHub."
-    case .expired: "The code expired before it was approved. Start again."
-    case .denied: "The sign-in was cancelled on GitHub."
+    case .notEnabled: String(localized: "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on GitHub.", bundle: .module)
+    case .expired: String(localized: "The code expired before it was approved. Start again.", bundle: .module)
+    case .denied: String(localized: "The sign-in was cancelled on GitHub.", bundle: .module)
     case .failed(let text): text
     }
   }
@@ -42,7 +42,7 @@ public struct DeviceFlow: Sendable {
     let body = try await post("login/device/code", ["client_id": clientID, "scope": scope])
     try check(body)
     guard let device = body["device_code"].string, let user = body["user_code"].string, let link = body["verification_uri"].string.flatMap(URL.init(string:)) else {
-      throw DeviceFlowError.failed("GitHub did not return a sign-in code")
+      throw DeviceFlowError.failed(String(localized: "GitHub did not return a sign-in code", bundle: .module))
     }
     return DeviceCode(deviceCode: device, userCode: user, verificationURL: link, interval: body["interval"].int ?? 5, expiresIn: body["expires_in"].int ?? 900)
   }
@@ -64,7 +64,7 @@ public struct DeviceFlow: Sendable {
       }
       if body["error"].string == "authorization_pending" { continue }
       try check(body)
-      throw DeviceFlowError.failed("GitHub returned no token")
+      throw DeviceFlowError.failed(String(localized: "GitHub returned no token", bundle: .module))
     }
     throw DeviceFlowError.expired
   }
@@ -96,9 +96,9 @@ public struct DeviceFlow: Sendable {
     } catch is CancellationError {
       throw CancellationError()
     } catch {
-      throw DeviceFlowError.failed("Network error: \(error.localizedDescription)")
+      throw DeviceFlowError.failed(String(localized: "Network error: \(error.localizedDescription)", bundle: .module))
     }
-    guard let body = try? JSON(data: result.body), body.isObject else { throw DeviceFlowError.failed("GitHub returned \(result.status)") }
+    guard let body = try? JSON(data: result.body), body.isObject else { throw DeviceFlowError.failed(String(localized: "GitHub returned \(result.status)", bundle: .module)) }
     return body
   }
 }

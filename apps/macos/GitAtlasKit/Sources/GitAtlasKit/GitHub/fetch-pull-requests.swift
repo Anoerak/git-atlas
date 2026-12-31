@@ -34,7 +34,7 @@ private func searchAllPages(_ client: GitHubClient, query: String) async throws 
     found.warnings += response.warnings
     if response.samlBlocked { found.samlBlocked = true }
     let search = response.data["search"]
-    guard search.isObject else { throw GitHubError.api("Unexpected response: missing search result") }
+    guard search.isObject else { throw GitHubError.api(String(localized: "Unexpected response: missing search result", bundle: .module)) }
     found.prs += search["nodes"].array.compactMap(mapSearchNode)
     guard search["pageInfo"]["hasNextPage"].bool == true, let cursor = search["pageInfo"]["endCursor"].string else { break }
     after = cursor

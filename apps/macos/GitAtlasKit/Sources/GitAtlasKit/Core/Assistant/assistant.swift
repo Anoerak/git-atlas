@@ -14,7 +14,7 @@ public enum AssistProvider: String, CaseIterable, Sendable {
     case .openai: "OpenAI"
     case .gemini: "Gemini"
     case .copilot: "GitHub Copilot"
-    case .custom: "Other"
+    case .custom: String(localized: "Other", bundle: .module)
     }
   }
 
@@ -36,7 +36,7 @@ public enum AssistProvider: String, CaseIterable, Sendable {
     case .openai: "OpenAI Codex"
     case .gemini: "Gemini CLI"
     case .copilot: "GitHub Copilot"
-    case .custom: "The command"
+    case .custom: String(localized: "The command", bundle: .module)
     }
   }
 
@@ -47,31 +47,31 @@ public enum AssistProvider: String, CaseIterable, Sendable {
     case .openai: "OpenAI"
     case .gemini: "Gemini"
     case .copilot: "Copilot"
-    case .custom: "your command"
+    case .custom: String(localized: "your command", bundle: .module)
     }
   }
 
   // The same, to start a sentence.
-  public var subject: String { self == .custom ? "The command" : noun }
+  public var subject: String { self == .custom ? String(localized: "The command", bundle: .module) : noun }
 
   var signIn: String {
     switch self {
-    case .claude: "run `claude auth login` in a terminal"
-    case .openai: "run `codex login` in a terminal"
-    case .gemini: "run `gemini` once in a terminal and sign in"
-    case .copilot: "run `copilot login` in a terminal"
-    case .custom: "check the command in Settings"
+    case .claude: String(localized: "run `claude auth login` in a terminal", bundle: .module)
+    case .openai: String(localized: "run `codex login` in a terminal", bundle: .module)
+    case .gemini: String(localized: "run `gemini` once in a terminal and sign in", bundle: .module)
+    case .copilot: String(localized: "run `copilot login` in a terminal", bundle: .module)
+    case .custom: String(localized: "check the command in Settings", bundle: .module)
     }
   }
 
   // How far the tool lets the app keep it to text, said where it is chosen.
   public var limits: String {
     switch self {
-    case .claude: "Every tool of Claude Code is off, and it has no servers, skills or saved session."
-    case .openai: "Codex runs in its read-only sandbox, which stops it from writing but not from reading files, and keeps no session. It has no switch to turn its tools off."
-    case .gemini: "Gemini CLI has no switch to turn its tools off, and a run has no way to approve one. It may keep its own history of a run on this Mac. Use Other with your own command if that matters."
-    case .copilot: "Every tool of Copilot is off, and it has no servers or instructions of its own. Its state folder is deleted after each run."
-    case .custom: "It runs in an empty folder, with the text on its standard input, and its answer is read from its standard output. No file of a repository is in reach by a relative path."
+    case .claude: String(localized: "Every tool of Claude Code is off, and it has no servers, skills or saved session.", bundle: .module)
+    case .openai: String(localized: "Codex runs in its read-only sandbox, which stops it from writing but not from reading files, and keeps no session. It has no switch to turn its tools off.", bundle: .module)
+    case .gemini: String(localized: "Gemini CLI has no switch to turn its tools off, and a run has no way to approve one. It may keep its own history of a run on this Mac. Use Other with your own command if that matters.", bundle: .module)
+    case .copilot: String(localized: "Every tool of Copilot is off, and it has no servers or instructions of its own. Its state folder is deleted after each run.", bundle: .module)
+    case .custom: String(localized: "It runs in an empty folder, with the text on its standard input, and its answer is read from its standard output. No file of a repository is in reach by a relative path.", bundle: .module)
     }
   }
 }
@@ -94,11 +94,11 @@ public struct AssistConfig: Equatable, Sendable {
   // Who gets the text, for the question before it is sent.
   public var recipient: String {
     switch provider {
-    case .claude: "a Claude model"
-    case .openai: "an OpenAI model"
-    case .gemini: "a Gemini model"
-    case .copilot: "a GitHub Copilot model"
-    case .custom: "the command you set (\(command.trimmingCharacters(in: .whitespaces)))"
+    case .claude: String(localized: "a Claude model", bundle: .module)
+    case .openai: String(localized: "an OpenAI model", bundle: .module)
+    case .gemini: String(localized: "a Gemini model", bundle: .module)
+    case .copilot: String(localized: "a GitHub Copilot model", bundle: .module)
+    case .custom: String(localized: "the command you set (\(command.trimmingCharacters(in: .whitespaces)))", bundle: .module)
     }
   }
 }

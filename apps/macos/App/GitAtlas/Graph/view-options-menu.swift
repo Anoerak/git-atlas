@@ -12,10 +12,10 @@ struct ViewOptionsMenu: View {
   var body: some View {
     Menu {
       Section("Show") {
-        flag("Remote branches", \.remotes)
-        flag("Tags", \.tags)
-        flag("Stashes", \.stashes)
-        flag("First-parent only", \.firstParent).help("Hides commits that were merged in from other branches")
+        flag(String(localized: "Remote branches"), \.remotes)
+        flag(String(localized: "Tags"), \.tags)
+        flag(String(localized: "Stashes"), \.stashes)
+        flag(String(localized: "First-parent only"), \.firstParent).help("Hides commits that were merged in from other branches")
       }
       Section("List") {
         Toggle("Collapse plain commits", isOn: $collapseRuns).help("Folds runs with no branch, tag or merge into one line")

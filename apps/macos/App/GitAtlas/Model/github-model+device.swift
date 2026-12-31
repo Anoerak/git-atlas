@@ -19,7 +19,7 @@ extension GitHubModel {
   func startDeviceSignIn(hostText: String) {
     let host = GitHubEndpoints.normalizeHost(hostText).isEmpty ? GitHubEndpoints.dotCom : GitHubEndpoints.normalizeHost(hostText)
     guard !clientID.isEmpty else {
-      session = .signedOut("Enter an OAuth app client ID in Settings, Accounts, to sign in with the browser.")
+      session = .signedOut(String(localized: "Enter an OAuth app client ID in Settings, Accounts, to sign in with the browser."))
       return
     }
     deviceTask?.cancel()

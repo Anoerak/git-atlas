@@ -16,7 +16,7 @@ extension GitHubModel {
         conversations[key] = found
         conversationErrors[key] = nil
       } else {
-        conversationErrors[key] = "GitHub has no such pull request, or the token cannot see it."
+        conversationErrors[key] = String(localized: "GitHub has no such pull request, or the token cannot see it.")
       }
     } catch {
       let text = handle(error)

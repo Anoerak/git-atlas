@@ -70,6 +70,14 @@ enum ActivityPlacement: String, CaseIterable, Identifiable {
   case notch = "Notch"
   case menuBar = "Menu bar"
   case both = "Both"
+
+  var title: String {
+    switch self {
+    case .notch: String(localized: "Notch")
+    case .menuBar: String(localized: "Menu bar")
+    case .both: String(localized: "Both")
+    }
+  }
   var id: String { rawValue }
 }
 
@@ -77,12 +85,26 @@ enum ActivityPlacement: String, CaseIterable, Identifiable {
 enum NotchDisplayMode: String, CaseIterable, Identifiable {
   case draw = "Draw one"
   case menuBarOnly = "Menu bar item only"
+
+  var title: String {
+    switch self {
+    case .draw: String(localized: "Draw one")
+    case .menuBarOnly: String(localized: "Menu bar item only")
+    }
+  }
   var id: String { rawValue }
 }
 
 enum NotchOpenMode: String, CaseIterable, Identifiable {
   case hover = "On hover"
   case click = "On click"
+
+  var title: String {
+    switch self {
+    case .hover: String(localized: "On hover")
+    case .click: String(localized: "On click")
+    }
+  }
   var id: String { rawValue }
 }
 

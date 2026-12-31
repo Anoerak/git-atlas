@@ -32,7 +32,7 @@ extension GitHubModel {
     func prs(_ id: SectionID) -> [PullRequest] { sections[id]?.prs ?? [] }
     func title(_ id: SectionID) -> String { id.title(staleDays: staleDays).uppercased() }
     switch scope {
-    case .needsYou: return [TableGroup(title: title(.review), prs: prs(.review)), TableGroup(title: "MY PULL REQUESTS NEEDING ATTENTION", prs: prs(.mine).filter(needsAttention))]
+    case .needsYou: return [TableGroup(title: title(.review), prs: prs(.review)), TableGroup(title: String(localized: "MY PULL REQUESTS NEEDING ATTENTION"), prs: prs(.mine).filter(needsAttention))]
     case .mine: return [TableGroup(title: title(.mine), prs: prs(.mine))]
     case .drafts: return [TableGroup(title: title(.drafts), prs: prs(.drafts))]
     case .allOpen: return [TableGroup(title: title(.review), prs: prs(.review)), TableGroup(title: title(.mine), prs: prs(.mine)), TableGroup(title: title(.old), prs: prs(.old)), TableGroup(title: title(.drafts), prs: prs(.drafts))]
@@ -67,7 +67,7 @@ extension GitHubModel {
       pullsRefreshed = AppClock.now
       pullsError = nil
       samlBlocked = result.samlBlocked
-      pullsNote = result.samlBlocked ? "Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing." : result.warnings.first
+      pullsNote = result.samlBlocked ? String(localized: "Some organisations need the token authorised for SAML single sign-on, so their pull requests are missing.") : result.warnings.first
       localRepos = await detectLocalRepos()
       onPulls?(result.mine, result.review)
     } catch {

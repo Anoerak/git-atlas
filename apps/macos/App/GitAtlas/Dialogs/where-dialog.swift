@@ -9,12 +9,12 @@ struct WhereDialogView: View {
 
   private var subtitle: String {
     if let error = dialog?.error { return error }
-    guard let data = dialog?.data else { return "Looking through your local history…" }
+    guard let data = dialog?.data else { return String(localized: "Looking through your local history…") }
     return "\(data.subject) · \(shortName(of: data.author)) · \(Format.ago(data.time))"
   }
 
   var body: some View {
-    DialogFrame(title: "Where did \(shortHash(dialog?.hash ?? "")) go?", subtitle: subtitle, note: "Read only, worked out from your local history.", noteIsError: false) {
+    DialogFrame(title: String(localized: "Where did \(shortHash(dialog?.hash ?? "")) go?"), subtitle: subtitle, note: String(localized: "Read only, worked out from your local history."), noteIsError: false) {
       if let data = dialog?.data {
         ScrollView {
           VStack(alignment: .leading, spacing: 16) {
@@ -22,8 +22,8 @@ struct WhereDialogView: View {
             VStack(alignment: .leading, spacing: 0) {
               ForEach(Array(data.steps.enumerated()), id: \.offset) { index, step in WhereStepRow(step: step, last: index == data.steps.count - 1) }
             }
-            names("Branches that have it", data.have, off: false)
-            names("Branches that do not", data.missing, off: true)
+            names(String(localized: "Branches that have it"), data.have, off: false)
+            names(String(localized: "Branches that do not"), data.missing, off: true)
           }
           .padding(.horizontal, 20).padding(.bottom, 12).frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -46,9 +46,9 @@ struct WhereDialogView: View {
 
   private func stats(_ data: WhereData) -> some View {
     HStack(spacing: 10) {
-      stat("\(data.stats.branches)", "branches contain it")
-      stat("\(data.stats.tags)", "tags contain it")
-      if let number = data.stats.pullRequest { stat("#\(number)", "pull request that merged it") }
+      stat("\(data.stats.branches)", String(localized: "branches contain it"))
+      stat("\(data.stats.tags)", String(localized: "tags contain it"))
+      if let number = data.stats.pullRequest { stat("#\(number)", String(localized: "pull request that merged it")) }
     }
   }
 

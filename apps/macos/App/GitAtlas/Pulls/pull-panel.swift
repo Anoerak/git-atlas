@@ -52,7 +52,7 @@ struct PullPanel: View {
     } else if let problem = github.conversationErrors[key] {
       PanelMessage(text: problem)
     } else {
-      PanelMessage(text: "Reading the conversation…")
+      PanelMessage(text: String(localized: "Reading the conversation…"))
     }
   }
 
@@ -73,12 +73,12 @@ struct PullPanel: View {
     if let problem = github.patchErrors[key] {
       PanelMessage(text: problem)
     } else if github.pullPatches[key] == nil {
-      PanelMessage(text: "Reading the diff…")
+      PanelMessage(text: String(localized: "Reading the diff…"))
     } else if let patch = github.patch(repo: repo, number: number, path: path) {
       let diff = patch.diff
-      if diff.hunks.isEmpty { PanelMessage(text: diff.note ?? "No differences") } else { DiffBody(diff: diff, mode: mode) }
+      if diff.hunks.isEmpty { PanelMessage(text: diff.note ?? String(localized: "No differences")) } else { DiffBody(diff: diff, mode: mode) }
     } else {
-      PanelMessage(text: "GitHub does not list this file in the pull request.")
+      PanelMessage(text: String(localized: "GitHub does not list this file in the pull request."))
     }
   }
 }

@@ -70,7 +70,7 @@ struct PullActionsBar: View {
       case .projects: ProjectsSheet(github: github, repo: repo, number: number)
       }
     }
-    .confirmationDialog("Close pull request #\(number)?", isPresented: $closing) {
+    .confirmationDialog("Close pull request #\(String(number))?", isPresented: $closing) {
       Button("Close Pull Request", role: .destructive) { setOpen(false) }
     } message: {
       Text("It cannot be merged until it is reopened.")
@@ -108,7 +108,7 @@ struct PullActionsBar: View {
   }
 
   private func place(of thread: String) -> String {
-    guard let found = github.conversation(repo: repo, number: number)?.threads.first(where: { $0.id == thread }) else { return "a thread" }
+    guard let found = github.conversation(repo: repo, number: number)?.threads.first(where: { $0.id == thread }) else { return String(localized: "a thread") }
     return found.line.map { "\(found.path):\($0)" } ?? found.path
   }
 }
@@ -126,7 +126,7 @@ private struct ReviewSheet: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("Review \(repo) #\(number)").font(.headline)
+      Text("Review \(repo) #\(String(number))").font(.headline)
       Picker("Review", selection: $event) {
         ForEach(actions.reviewEvents, id: \.self) { Text($0.label).tag($0) }
       }
@@ -179,7 +179,7 @@ private struct MergeSheet: View {
   var body: some View {
     let conversation = github.conversation(repo: repo, number: number)
     VStack(alignment: .leading, spacing: 10) {
-      Text("Merge \(repo) #\(number)").font(.headline)
+      Text("Merge \(repo) #\(String(number))").font(.headline)
       if let conversation { Text("\(conversation.branch) into \(conversation.base), at commit \(String(actions.head.prefix(7)))").foregroundStyle(Theme.dim) }
       if let on = actions.autoMerge {
         Text("Auto-merge is on (\(on.label.lowercased())): GitHub merges when the branch's rules are met.")

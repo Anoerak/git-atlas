@@ -5,11 +5,11 @@ public enum SectionID: String, Sendable, CaseIterable, Codable {
 
   public func title(staleDays: Int) -> String {
     switch self {
-    case .mine: "My pull requests"
-    case .review: "Waiting for my review"
-    case .waiting: "Waiting on others"
-    case .drafts: "Drafts"
-    case .old: "No updates for \(staleDays)+ days"
+    case .mine: String(localized: "My pull requests", bundle: .module)
+    case .review: String(localized: "Waiting for my review", bundle: .module)
+    case .waiting: String(localized: "Waiting on others", bundle: .module)
+    case .drafts: String(localized: "Drafts", bundle: .module)
+    case .old: String(localized: "No updates for \(staleDays)+ days", bundle: .module)
     }
   }
 }

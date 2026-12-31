@@ -29,7 +29,7 @@ public struct URLSessionTransport: GitHubTransport {
 
   public func send(_ request: URLRequest) async throws -> HTTPResult {
     let (data, response) = try await session.data(for: request)
-    guard let http = response as? HTTPURLResponse else { throw GitHubError.network("No HTTP response") }
+    guard let http = response as? HTTPURLResponse else { throw GitHubError.network(String(localized: "No HTTP response", bundle: .module)) }
     var headers: [String: String] = [:]
     for (key, value) in http.allHeaderFields { headers["\(key)".lowercased()] = "\(value)" }
     return HTTPResult(status: http.statusCode, headers: headers, body: data)

@@ -11,14 +11,14 @@ struct CompareBody: View {
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-        commits("Only on \(data.target)", data.onlyInTarget, total: data.targetCount)
-        commits("Only on \(data.base)", data.onlyInBase, total: data.baseCount)
-        Section { files } header: { header("Files changed", detail: lineTotals) }
+        commits(String(localized: "Only on \(data.target)"), data.onlyInTarget, total: data.targetCount)
+        commits(String(localized: "Only on \(data.base)"), data.onlyInBase, total: data.baseCount)
+        Section { files } header: { header(String(localized: "Files changed"), detail: lineTotals) }
       }
     }
   }
 
-  private var lineTotals: String { "\(Format.plural(data.files.count, "file")) · +\(data.additions) −\(data.deletions)" }
+  private var lineTotals: String { "\(Format.files(data.files.count)) · +\(data.additions) −\(data.deletions)" }
 
   @ViewBuilder
   private func commits(_ title: String, _ list: [CommitRecord], total: Int) -> some View {
@@ -37,7 +37,7 @@ struct CompareBody: View {
       if total > list.count {
         Text("\(total - list.count) more not listed").font(Theme.small).foregroundStyle(Theme.muted).padding(.horizontal, 14).padding(.vertical, 6)
       }
-    } header: { header(title, detail: Format.plural(total, "commit")) }
+    } header: { header(title, detail: Format.commits(total)) }
   }
 
   @ViewBuilder

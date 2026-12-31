@@ -59,7 +59,7 @@ extension RepoModel {
     do {
       try markdown.write(to: url, atomically: true, encoding: .utf8)
     } catch {
-      say("The notes could not be saved: \(error.localizedDescription)")
+      say(String(localized: "The notes could not be saved: \(error.localizedDescription)"))
     }
   }
 }

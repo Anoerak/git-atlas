@@ -65,10 +65,10 @@ public func partialNote(_ refused: [(what: String, message: String)]) -> String?
   guard let first = refused.first else { return nil }
   if refused.allSatisfy({ $0.message == first.message }) {
     let all = refused.map(\.what)
-    let names = all.count == 1 ? all[0] : "\(all.dropLast().joined(separator: ", ")) and \(all[all.count - 1])"
-    return "The \(names) could not be set: \(first.message)"
+    let names = all.count == 1 ? all[0] : String(localized: "\(all.dropLast().joined(separator: ", ")) and \(all[all.count - 1])", bundle: .module)
+    return String(localized: "The \(names) could not be set: \(first.message)", bundle: .module)
   }
-  return refused.map { "The \($0.what) could not be set: \($0.message)" }.joined(separator: " ")
+  return refused.map { String(localized: "The \($0.what) could not be set: \($0.message)", bundle: .module) }.joined(separator: " ")
 }
 
 public struct PullStartFacts: Equatable, Sendable {
@@ -108,7 +108,7 @@ func readPullTemplate(root: String) -> String? {
 
 // `branch` is a local branch of the repository at `root`; `host` is where the signed-in account lives.
 public func readPullStartFacts(_ git: GitRunner, root: String, branch: String, host: String) async throws -> PullStartFacts {
-  if branch.isEmpty || branch.hasPrefix("-") { throw PullStartRefused(message: "That is not a branch.") }
+  if branch.isEmpty || branch.hasPrefix("-") { throw PullStartRefused(message: String(localized: "That is not a branch.", bundle: .module)) }
   func probed(_ args: [String]) async -> String? {
     let text = await git.probe(args)?.trimmingCharacters(in: .whitespacesAndNewlines)
     return text?.isEmpty == false ? text : nil
@@ -119,7 +119,7 @@ public func readPullStartFacts(_ git: GitRunner, root: String, branch: String, h
     return (String(parts[0].dropFirst("remote.".count).dropLast(".url".count)), String(parts[1]))
   }
   let tracked = await probed(["config", "--get", "branch.\(branch).remote"])
-  guard let target = targetRemote(remotes, tracked: tracked, host: host) else { throw PullStartRefused(message: "This repository has no remote on \(host).") }
+  guard let target = targetRemote(remotes, tracked: tracked, host: host) else { throw PullStartRefused(message: String(localized: "This repository has no remote on \(host).", bundle: .module)) }
   let upstream = await probed(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "\(branch)@{upstream}"])
   let head = headOnRemote(branch, upstream: upstream, remote: target.name)
   let prefix = "refs/remotes/\(target.name)/"

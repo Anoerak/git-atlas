@@ -84,11 +84,11 @@ struct PullsStatusLine: View {
 
   private func line(_ summary: PullsSummary, full: Bool) -> some View {
     HStack(spacing: 8) {
-      StatusSegment(text: "\(summary.open) open", color: .primary, bold: true, help: "Show all open pull requests") { app.focus(PullFocus.open) }
-      if summary.needYou > 0 { Dot(); StatusSegment(text: "\(summary.needYou) need you", color: Theme.running, help: "Go to the pull requests that need you") { app.focus(PullFocus.needYou) } }
-      if summary.failing > 0 { Dot(); StatusSegment(text: summary.failing == 1 ? String(localized: "\(summary.failing) of yours is failing") : String(localized: "\(summary.failing) of yours are failing"), color: Theme.failing, help: "Go to your failing pull request") { app.focus(PullFocus.failing) } }
-      if summary.changesRequested > 0 { Dot(); StatusSegment(text: summary.changesRequested == 1 ? String(localized: "\(summary.changesRequested) has changes requested") : String(localized: "\(summary.changesRequested) have changes requested"), color: Theme.running, help: "Go to the pull request with changes requested") { app.focus(PullFocus.changesRequested) } }
-      if full, github.pullsRefreshed != nil { Dot(); StatusSegment(text: Format.refreshed(github.pullsRefreshed), help: "Refresh now") { Task { await github.refreshAll() } } }
+      StatusSegment(text: String(localized: "\(summary.open) open"), color: .primary, bold: true, help: String(localized: "Show all open pull requests")) { app.focus(PullFocus.open) }
+      if summary.needYou > 0 { Dot(); StatusSegment(text: String(localized: "\(summary.needYou) need you"), color: Theme.running, help: String(localized: "Go to the pull requests that need you")) { app.focus(PullFocus.needYou) } }
+      if summary.failing > 0 { Dot(); StatusSegment(text: String(localized: "\(summary.failing) of yours are failing"), color: Theme.failing, help: String(localized: "Go to your failing pull request")) { app.focus(PullFocus.failing) } }
+      if summary.changesRequested > 0 { Dot(); StatusSegment(text: String(localized: "\(summary.changesRequested) have changes requested"), color: Theme.running, help: String(localized: "Go to the pull request with changes requested")) { app.focus(PullFocus.changesRequested) } }
+      if full, github.pullsRefreshed != nil { Dot(); StatusSegment(text: Format.refreshed(github.pullsRefreshed), help: String(localized: "Refresh now")) { Task { await github.refreshAll() } } }
       if full { Dot(); Text(github.host) }
     }
     .fixedSize()

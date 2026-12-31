@@ -47,9 +47,9 @@ public func parsePushProcesses(_ output: String) -> [PushProcess] {
 }
 
 public func pushActivity(_ process: PushProcess, repoName: String, repoPath: String?, branch: String?) -> Activity {
-  let target = [process.branch ?? branch, process.remote.map { "to \($0)" }].compactMap { $0 }.joined(separator: " ")
+  let target = [process.branch ?? branch, process.remote.map { String(localized: "to \($0)", bundle: .module) }].compactMap { $0 }.joined(separator: " ")
   return Activity(
     id: "push:\(repoPath ?? String(process.pid))", kind: .push, repoName: repoName, repoPath: repoPath,
-    title: "Pushing", subtitle: target, symbol: "arrow.up", count: nil, tint: .info, urgency: 40, lasts: nil,
+    title: String(localized: "Pushing", bundle: .module), subtitle: target, symbol: "arrow.up", count: nil, tint: .info, urgency: 40, lasts: nil,
     body: .push(PushBody(branch: process.branch ?? branch, remote: process.remote, seconds: process.seconds)))
 }

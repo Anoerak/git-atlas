@@ -22,10 +22,10 @@ struct CommitDetails: View {
           if !detail.body.isEmpty {
             Text(detail.body).font(.system(size: 12)).foregroundStyle(Theme.secondary).lineSpacing(3)
           }
-          KeyValue(label: "Commit", value: shortHash(detail.hash))
-          if !detail.parents.isEmpty { KeyValue(label: detail.parents.count > 1 ? "Parents" : "Parent", value: detail.parents.map(shortHash).joined(separator: "  ")) }
+          KeyValue(label: String(localized: "Commit"), value: shortHash(detail.hash))
+          if !detail.parents.isEmpty { KeyValue(label: detail.parents.count > 1 ? String(localized: "Parents") : String(localized: "Parent"), value: detail.parents.map(shortHash).joined(separator: "  ")) }
           HStack {
-            Text(Format.plural(view.files.count, "file") + " changed").font(.system(size: 11, weight: .semibold)).tracking(0.55).textCase(.uppercase)
+            Text(String(localized: "\(view.files.count) files changed")).font(.system(size: 11, weight: .semibold)).tracking(0.55).textCase(.uppercase)
               .foregroundStyle(Theme.muted)
             Spacer()
             FileViewTools(lists: [ScopedFiles(scope: "commit", files: view.files)])

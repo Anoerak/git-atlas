@@ -29,10 +29,10 @@ private let cleanChunk = 100
 
 // The names come from git's own status, but a path that leaves the repository or names git's folder is never touched.
 private func pathProblem(_ path: String) -> String? {
-  if path.isEmpty || path.contains("\0") { return "A file has no usable name" }
+  if path.isEmpty || path.contains("\0") { return String(localized: "A file has no usable name", bundle: .module) }
   let parts = path.split(separator: "/")
   if path.hasPrefix("/") || parts.contains(where: { $0 == ".." || $0.lowercased() == ".git" }) {
-    return "A file outside the repository, or inside git's own folder, is not touched"
+    return String(localized: "A file outside the repository, or inside git's own folder, is not touched", bundle: .module)
   }
   return nil
 }
@@ -64,7 +64,9 @@ private func inTheWay(_ root: String, _ path: String) -> (at: String, folder: Bo
 // Everything is looked at before anything is touched.
 private func refuseToDeleteMore(_ git: GitRunner, restored: [String], added: [String], untracked: [String]) async throws {
   func changed(_ at: String, _ folder: Bool) -> ActionRefused {
-    ActionRefused(message: "Nothing was discarded: \(at) is a \(folder ? "folder" : "file") now. Look at it again before discarding.")
+    ActionRefused(message: folder
+    ? String(localized: "Nothing was discarded: \(at) is a folder now. Look at it again before discarding.", bundle: .module)
+    : String(localized: "Nothing was discarded: \(at) is a file now. Look at it again before discarding.", bundle: .module))
   }
   // "git rm" follows a link that took a folder's place, also out of the repository.
   for path in added {
@@ -81,7 +83,9 @@ private func refuseToDeleteMore(_ git: GitRunner, restored: [String], added: [St
       }
       if submodules?.contains(Substring(path)) == true { continue }
     }
-    throw ActionRefused(message: "Nothing was discarded: restoring \(path) would delete the \(found.folder ? "folder" : "file") now at \(found.at). Move it first.")
+    throw ActionRefused(message: found.folder
+      ? String(localized: "Nothing was discarded: restoring \(path) would delete the folder now at \(found.at). Move it first.", bundle: .module)
+      : String(localized: "Nothing was discarded: restoring \(path) would delete the file now at \(found.at). Move it first.", bundle: .module))
   }
   // "git clean" given a folder's name empties it. A name ending in a slash is a repository of its own, which clean leaves alone.
   for path in untracked where !path.hasSuffix("/") && isFolder(git.cwd, path) == true {

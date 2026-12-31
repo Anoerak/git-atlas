@@ -9,8 +9,8 @@ struct NotesDialogView: View {
 
   var body: some View {
     DialogFrame(
-      title: "Release notes", subtitle: "Copy the result into your changelog or a GitHub release.",
-      note: "Titles come from the pull request merge commits, so a branch name is used when the merge has no title."
+      title: String(localized: "Release notes"), subtitle: String(localized: "Copy the result into your changelog or a GitHub release."),
+      note: String(localized: "Titles come from the pull request merge commits, so a branch name is used when the merge has no title.")
     ) {
       if let dialog {
         VStack(alignment: .leading, spacing: 10) {
@@ -37,9 +37,9 @@ struct NotesDialogView: View {
 
   private func refs(_ dialog: NotesDialog) -> some View {
     HStack(spacing: 10) {
-      RefPicker(title: "From (older)", value: dialog.from, refs: repo.refs) { name in Task { await repo.chooseNotesRef(from: name) } }
+      RefPicker(title: String(localized: "From (older)"), value: dialog.from, refs: repo.refs) { name in Task { await repo.chooseNotesRef(from: name) } }
       Image(systemName: "arrow.right").foregroundStyle(Theme.muted)
-      RefPicker(title: "To", value: dialog.to, refs: repo.refs) { name in Task { await repo.chooseNotesRef(to: name) } }
+      RefPicker(title: String(localized: "To"), value: dialog.to, refs: repo.refs) { name in Task { await repo.chooseNotesRef(to: name) } }
       Spacer(minLength: 0)
     }
   }
@@ -68,7 +68,7 @@ struct NotesDialogView: View {
         Spacer(minLength: 8)
         Text("\(result.lines) lines").font(Theme.small).foregroundStyle(Theme.muted)
       } else {
-        Text(dialog.error ?? "Reading the commits…").font(Theme.small).foregroundStyle(dialog.error == nil ? Theme.secondary : Theme.failing)
+        Text(dialog.error ?? String(localized: "Reading the commits…")).font(Theme.small).foregroundStyle(dialog.error == nil ? Theme.secondary : Theme.failing)
       }
     }
     .frame(minHeight: 32, alignment: .topLeading)

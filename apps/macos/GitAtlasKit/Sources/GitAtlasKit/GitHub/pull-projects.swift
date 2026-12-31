@@ -67,18 +67,18 @@ func mapPullProjects(_ repository: JSON) -> PullProjects? {
 
 public func fetchPullProjects(_ client: GitHubClient, repo: String, number: Int) async throws -> PullProjects {
   let parts = repo.split(separator: "/", omittingEmptySubsequences: false)
-  guard parts.count == 2, parts.allSatisfy({ !$0.isEmpty }), number > 0 else { throw GitHubError.api("That is not a pull request of a repository.") }
+  guard parts.count == 2, parts.allSatisfy({ !$0.isEmpty }), number > 0 else { throw GitHubError.api(String(localized: "That is not a pull request of a repository.", bundle: .module)) }
   let answer = try await client.graphql(pullProjectsDocument, variables: ["owner": .string(String(parts[0])), "name": .string(String(parts[1])), "number": .number(Double(number))])
   // A field GitHub refused comes back as an error beside the rest of the data.
   if let problem = answer.warnings.first { throw GitHubError.api(problem) }
-  guard let found = mapPullProjects(answer.data["repository"]) else { throw GitHubError.api("GitHub did not give this pull request.") }
+  guard let found = mapPullProjects(answer.data["repository"]) else { throw GitHubError.api(String(localized: "GitHub did not give this pull request.", bundle: .module)) }
   return found
 }
 
 // Whether GitHub's sentence is about a token that lacks what projects need, so the app can say what to do.
 public func looksLikeMissingScope(_ message: String) -> Bool {
   let text = message.lowercased()
-  return ["scope", "insufficient", "forbidden", "not accessible"].contains { text.contains($0) }
+  return ["scope", "insufficient", "forbidden", String(localized: "not accessible", bundle: .module)].contains { text.contains($0) }
 }
 
 public enum ProjectChange: Equatable, Sendable {
@@ -98,7 +98,7 @@ private let removeItemMutation = "mutation($project: ID!, $item: ID!) { deletePr
 // Each change is made once and the rest go on after a refusal, which comes back naming the project, so that the person sees what
 // did not happen. A token that is no longer good stops it at once.
 public func changeProjects(_ client: GitHubClient, contentId: String, changes: [ProjectChange]) async throws {
-  if changes.isEmpty { throw GitHubError.api("There is nothing to change.") }
+  if changes.isEmpty { throw GitHubError.api(String(localized: "There is nothing to change.", bundle: .module)) }
   var failed: [String] = []
   for change in changes {
     do {

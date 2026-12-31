@@ -20,14 +20,14 @@ public enum ReactionKind: String, CaseIterable, Sendable {
 
   public var label: String {
     switch self {
-    case .thumbsUp: "Thumbs up"
-    case .thumbsDown: "Thumbs down"
-    case .laugh: "Laugh"
-    case .hooray: "Hooray"
-    case .confused: "Confused"
-    case .heart: "Heart"
-    case .rocket: "Rocket"
-    case .eyes: "Eyes"
+    case .thumbsUp: String(localized: "Thumbs up", bundle: .module)
+    case .thumbsDown: String(localized: "Thumbs down", bundle: .module)
+    case .laugh: String(localized: "Laugh", bundle: .module)
+    case .hooray: String(localized: "Hooray", bundle: .module)
+    case .confused: String(localized: "Confused", bundle: .module)
+    case .heart: String(localized: "Heart", bundle: .module)
+    case .rocket: String(localized: "Rocket", bundle: .module)
+    case .eyes: String(localized: "Eyes", bundle: .module)
     }
   }
 }

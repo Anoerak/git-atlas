@@ -7,16 +7,16 @@ public enum ReflogKind: String, Codable, Sendable {
 public extension ReflogKind {
   var label: String {
     switch self {
-    case .commit: "Commit"
-    case .amend: "Amend"
-    case .merge: "Merge"
-    case .pull: "Pull"
-    case .rebase: "Rebase"
-    case .reset: "Reset"
-    case .cherryPick: "Cherry-pick"
-    case .revert: "Revert"
-    case .checkout: "Checkout"
-    case .other: "Other"
+    case .commit: String(localized: "Commit", bundle: .module)
+    case .amend: String(localized: "Amend", bundle: .module)
+    case .merge: String(localized: "Merge", bundle: .module)
+    case .pull: String(localized: "Pull", bundle: .module)
+    case .rebase: String(localized: "Rebase", bundle: .module)
+    case .reset: String(localized: "Reset", bundle: .module)
+    case .cherryPick: String(localized: "Cherry-pick", bundle: .module)
+    case .revert: String(localized: "Revert", bundle: .module)
+    case .checkout: String(localized: "Checkout", bundle: .module)
+    case .other: String(localized: "Other", bundle: .module)
     }
   }
 }

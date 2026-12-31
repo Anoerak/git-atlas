@@ -25,17 +25,17 @@ struct SearchView: View {
 
   @ViewBuilder private var content: some View {
     if repo.search.trimmingCharacters(in: .whitespaces).isEmpty {
-      message("Search the whole history", state.mode.note)
+      message(String(localized: "Search the whole history"), state.mode.note)
     } else if let result = state.result, let query = state.ran {
       if let error = result.error {
-        message("This search cannot run", error)
+        message(String(localized: "This search cannot run"), error)
       } else if result.hits.isEmpty {
-        message("No commits match", describeSearch(result, loaded: loaded, loading: false))
+        message(String(localized: "No commits match"), describeSearch(result, loaded: loaded, loading: false))
       } else {
         results(result, query)
       }
     } else {
-      message("Searching...", "Looking through the whole history.")
+      message(String(localized: "Searching..."), String(localized: "Looking through the whole history."))
     }
   }
 

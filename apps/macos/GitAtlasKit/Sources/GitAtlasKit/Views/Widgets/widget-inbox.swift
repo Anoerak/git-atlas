@@ -8,17 +8,17 @@ public struct InboxMediumView: View {
 
   public var body: some View {
     if !snapshot.signedIn {
-      WidgetEmpty(symbol: "person.crop.circle.badge.questionmark", title: "Not signed in", detail: "Open Git Atlas to sign in to GitHub.")
+      WidgetEmpty(symbol: "person.crop.circle.badge.questionmark", title: String(localized: "Not signed in", bundle: .module), detail: String(localized: "Open Git Atlas to sign in to GitHub.", bundle: .module))
     } else {
       VStack(alignment: .leading, spacing: 5) {
-        WidgetHeader(symbol: "tray", title: "Inbox", trailing: updatedShort(snapshot, now: now))
+        WidgetHeader(symbol: "tray", title: String(localized: "Inbox", bundle: .module), trailing: updatedShort(snapshot, now: now))
         HStack(spacing: 5) {
-          Text("\(snapshot.inbox.unread) unread").fontWeight(.semibold)
-          if snapshot.inbox.reviewRequested > 0 { Text("·").foregroundStyle(.secondary); Text("\(snapshot.inbox.reviewRequested) review requested") }
-          if snapshot.inbox.ciFailures > 0 { Text("·").foregroundStyle(.secondary); Text("\(snapshot.inbox.ciFailures) CI failure").foregroundStyle(WidgetInk.failing) }
+          Text("\(snapshot.inbox.unread) unread", bundle: .module).fontWeight(.semibold)
+          if snapshot.inbox.reviewRequested > 0 { Text("·").foregroundStyle(.secondary); Text("\(snapshot.inbox.reviewRequested) review requested", bundle: .module) }
+          if snapshot.inbox.ciFailures > 0 { Text("·").foregroundStyle(.secondary); Text("\(snapshot.inbox.ciFailures) CI failures", bundle: .module).foregroundStyle(WidgetInk.failing) }
         }.font(.system(size: 11.5)).lineLimit(1)
         if snapshot.threads.isEmpty {
-          Text("Nothing unread.").font(.system(size: 12)).foregroundStyle(.secondary).padding(.top, 4)
+          Text("Nothing unread.", bundle: .module).font(.system(size: 12)).foregroundStyle(.secondary).padding(.top, 4)
         } else {
           VStack(alignment: .leading, spacing: 5) {
             ForEach(snapshot.threads.prefix(4)) { thread in

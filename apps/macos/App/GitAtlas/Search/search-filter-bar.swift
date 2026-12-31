@@ -20,8 +20,8 @@ struct SearchFilterBar: View {
         if repo.searchState.running { ProgressView().controlSize(.small) }
       }
       HStack(spacing: 8) {
-        filter("Author", value: repo.searchState.author, icon: "person") { await repo.chooseAuthor() } clear: { repo.searchState.author = nil; repo.searchNow() }
-        filter("Any path", value: repo.searchState.path, icon: "folder") { await repo.choosePath() } clear: { repo.searchState.path = nil; repo.searchNow() }
+        filter(String(localized: "Author"), value: repo.searchState.author, icon: "person") { await repo.chooseAuthor() } clear: { repo.searchState.author = nil; repo.searchNow() }
+        filter(String(localized: "Any path"), value: repo.searchState.path, icon: "folder") { await repo.choosePath() } clear: { repo.searchState.path = nil; repo.searchNow() }
         Picker("Date", selection: option(\.range)) {
           ForEach(DateRange.allCases, id: \.self) { Text($0.label).tag($0) }
         }

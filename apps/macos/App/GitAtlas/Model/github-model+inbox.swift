@@ -41,8 +41,8 @@ extension GitHubModel {
   func reasonLabel(_ item: GithubNotification) -> String {
     if item.reason == "state_change", let number = item.number, let state = details["\(item.repo)#\(number)"]?.state {
       switch state {
-      case .merged: return "Merged"
-      case .closed: return "Closed"
+      case .merged: return String(localized: "Merged")
+      case .closed: return String(localized: "Closed")
       case .open: break
       }
     }
@@ -114,6 +114,6 @@ extension GitHubModel {
       inbox = (inbox + failed).sorted(by: newestFirst)
       inboxEtag = nil
     }
-    inboxError = failed.isEmpty ? nil : "GitHub did not accept \(failed.count == 1 ? "one thread" : "\(failed.count) threads"), so \(failed.count == 1 ? "it was" : "they were") put back."
+    inboxError = failed.isEmpty ? nil : (failed.count == 1 ? String(localized: "GitHub did not accept one thread, so it was put back.") : String(localized: "GitHub did not accept \(failed.count) threads, so they were put back."))
   }
 }

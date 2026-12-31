@@ -6,7 +6,7 @@ private func word(_ kind: OperationKind) -> String { kind.rawValue }
 // Refused while a file is still unmerged: continuing then only makes git complain.
 public func continueOperation(_ git: GitRunner, kind: OperationKind) async throws {
   let unmerged = try await git.run(["diff", "--name-only", "--diff-filter=U"]).trimmingCharacters(in: .whitespacesAndNewlines)
-  if !unmerged.isEmpty { throw ActionRefused(message: "Resolve the files in conflict first.") }
+  if !unmerged.isEmpty { throw ActionRefused(message: String(localized: "Resolve the files in conflict first.", bundle: .module)) }
   _ = try await git.run([word(kind), "--continue"], timeout: 0, env: ["GIT_EDITOR": "true", "GIT_SEQUENCE_EDITOR": "true"])
 }
 
@@ -18,9 +18,9 @@ public func abortOperation(_ git: GitRunner, kind: OperationKind) async throws {
 // What the confirmation says under the question "Abort the <operation>?", so the window and the notch ask the same thing.
 public func abortWarning(kind: OperationKind) -> String {
   switch kind {
-  case .rebase: "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
-  case .merge: "The files go back to how they were before the merge, and what you resolved so far is thrown away."
-  case .cherryPick: "Nothing from the cherry-pick is kept, and what you resolved so far is thrown away."
-  case .revert: "Nothing from the revert is kept, and what you resolved so far is thrown away."
+  case .rebase: String(localized: "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away.", bundle: .module)
+  case .merge: String(localized: "The files go back to how they were before the merge, and what you resolved so far is thrown away.", bundle: .module)
+  case .cherryPick: String(localized: "Nothing from the cherry-pick is kept, and what you resolved so far is thrown away.", bundle: .module)
+  case .revert: String(localized: "Nothing from the revert is kept, and what you resolved so far is thrown away.", bundle: .module)
   }
 }
