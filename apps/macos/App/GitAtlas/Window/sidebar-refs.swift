@@ -11,6 +11,9 @@ struct SidebarRefs: View {
   @AppStorage("navTags", store: AppDefaults.store) private var tagsOpen = false
   @AppStorage("navStashes", store: AppDefaults.store) private var stashesOpen = true
   @AppStorage("navHideMerged", store: AppDefaults.store) private var hideMerged = false
+  @AppStorage(StoreKey.flatBranches, store: AppDefaults.store) private var flat = false
+  // The folders the user closed, one "repository|section/folder" a line; the rest are open.
+  @AppStorage("navClosedFolders", store: AppDefaults.store) private var closedFolders = ""
 
   var body: some View {
     if !repo.pins.isEmpty {
@@ -23,7 +26,7 @@ struct SidebarRefs: View {
       let merged = refs.branches.filter(\.merged).count
       let listed = refs.branches.filter { !(hideMerged && $0.merged) }.sorted { $0.current && !$1.current }
       Section(isExpanded: $branchesOpen) {
-        ForEach(listed, id: \.fullName) { RefRow(repo: repo, record: $0, nested: false) }
+        refRows(listed, scope: "branches", depth: 0)
       } header: {
         HStack {
           Text("Branches")
@@ -43,13 +46,13 @@ struct SidebarRefs: View {
               Text(name)
             }
             .font(.system(size: 12.5)).foregroundStyle(Theme.secondary)
-            ForEach(refs.remotes.filter { $0.remote == name }, id: \.fullName) { RefRow(repo: repo, record: $0, nested: true) }
+            refRows(refs.remotes.filter { $0.remote == name }, scope: "remotes/\(name)", depth: 1)
           }
         }
       }
       if !refs.tags.isEmpty {
         Section("Tags", isExpanded: $tagsOpen) {
-          ForEach(refs.tags, id: \.fullName) { RefRow(repo: repo, record: $0, nested: false) }
+          refRows(refs.tags, scope: "tags", depth: 0)
         }
       }
       if !refs.stashes.isEmpty {
@@ -58,6 +61,38 @@ struct SidebarRefs: View {
         }
       }
     }
+  }
+
+  // The refs of one section, as folders of their names cut at the slashes, or as one list.
+  @ViewBuilder private func refRows(_ records: [RefRecord], scope: String, depth: Int) -> some View {
+    if flat {
+      ForEach(records, id: \.fullName) { RefRow(repo: repo, record: $0, label: shortName($0), depth: depth) }
+    } else {
+      let prefix = "\(repo.path)|\(scope)/"
+      let closed = Set(closedFolders.split(separator: "\n").filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) })
+      let names = records.map(shortName)
+      ForEach(refTree(names, closed: closed)) { line in
+        switch line.item {
+        case .folder(let path, let count):
+          let current = zip(records, names).contains { $0.0.current && $0.1.hasPrefix("\(path)/") }
+          FolderRefRow(name: line.label, count: count, open: !closed.contains(path), current: current, depth: depth + line.depth) { toggleFolder(prefix + path) }
+        case .name(let index):
+          RefRow(repo: repo, record: records[index], label: line.label, depth: depth + line.depth)
+        }
+      }
+    }
+  }
+
+  // A remote branch is listed under its remote, so its name starts after it.
+  private func shortName(_ record: RefRecord) -> String {
+    guard record.kind == .remote, let remote = record.remote, record.name.hasPrefix("\(remote)/") else { return record.name }
+    return String(record.name.dropFirst(remote.count + 1))
+  }
+
+  private func toggleFolder(_ key: String) {
+    var keys = Set(closedFolders.split(separator: "\n").map(String.init))
+    if keys.remove(key) == nil { keys.insert(key) }
+    closedFolders = keys.sorted().joined(separator: "\n")
   }
 
   // Leaves the merged branches out of this list; the graph keeps them.
@@ -73,13 +108,9 @@ private struct RefRow: View {
   @Environment(AppModel.self) private var app
   let repo: RepoModel
   let record: RefRecord
-  let nested: Bool
+  let label: String
+  let depth: Int
   @State private var hovering = false
-
-  private var label: String {
-    guard nested, let remote = record.remote, record.name.hasPrefix("\(remote)/") else { return record.name }
-    return String(record.name.dropFirst(remote.count + 1))
-  }
 
   // GITATLAS_BRANCH_CARD=<branch name> raises that branch's card without a hover, to capture it.
   private var forcedCard: Bool {
@@ -127,7 +158,7 @@ private struct RefRow: View {
       }
     }
     .font(.system(size: 12.5, weight: record.current ? .semibold : .regular))
-    .padding(.leading, nested ? 14 : 0)
+    .padding(.leading, CGFloat(depth) * 14)
     .opacity(visible ? 1 : 0.5)
     .contentShape(Rectangle())
     .onHover { hovering = $0 }
@@ -136,6 +167,33 @@ private struct RefRow: View {
     .contextMenu { BadgeMenu(repo: repo, badge: badge) }
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
+  }
+}
+
+// A folder of branch names: a click opens or closes it. The one that holds the checked out branch carries the accent.
+private struct FolderRefRow: View {
+  let name: String
+  let count: Int
+  let open: Bool
+  let current: Bool
+  let depth: Int
+  let toggle: () -> Void
+
+  var body: some View {
+    Button(action: toggle) {
+      HStack(spacing: 6) {
+        Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold)).frame(width: 10)
+        Image(systemName: "folder").foregroundStyle(current ? Theme.accent : Theme.secondary)
+        Text(name).lineLimit(1).truncationMode(.middle)
+        Spacer(minLength: 4)
+        if !open { Text("\(count)").foregroundStyle(Theme.faint) }
+      }
+      .font(.system(size: 12.5, weight: current ? .semibold : .regular))
+      .padding(.leading, CGFloat(depth) * 14)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("Folder \(name), \(count) \(count == 1 ? "name" : "names"), \(open ? "open" : "closed")")
   }
 }
 

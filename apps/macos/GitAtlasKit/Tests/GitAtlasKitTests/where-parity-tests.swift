@@ -38,6 +38,7 @@ private func step(_ step: WhereStep) -> JSON {
   .object(["strong": .string(step.strong), "rest": .string(step.rest), "chip": step.chip.map(JSON.string) ?? .null, "detail": .string(step.detail), "pending": .bool(step.pending)])
 }
 
+@Suite(.callsNode)
 struct WhereParityTests {
   @Test(.enabled(if: WhereDump.available, "node or the extension is not available")) func everyCaseTellsTheSameStoryAsTheExtension() {
     let now = WhereDump.result["now"].int ?? 0

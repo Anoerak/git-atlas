@@ -103,7 +103,7 @@ struct HealthReadTests {
   }
 }
 
-@Suite("Branch health parity", .enabled(if: ExtensionDump.available, "needs node and the extension"))
+@Suite("Branch health parity", .callsNode, .enabled(if: ExtensionDump.available, "needs node and the extension"))
 struct HealthParityTests {
   @Test func protectionMatchesTheExtension() throws {
     let cases: [(String, Bool, Bool, String?)] = [

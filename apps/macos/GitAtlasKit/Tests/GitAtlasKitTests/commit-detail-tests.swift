@@ -38,7 +38,7 @@ struct CommitDetailTests {
 }
 
 // The details equal what the extension shows for the same commits.
-@Suite(.enabled(if: ExtensionDump.available, "needs node and the git-atlas extension next to this project"))
+@Suite(.callsNode, .enabled(if: ExtensionDump.available, "needs node and the git-atlas extension next to this project"))
 struct CommitParityTests {
   @Test func everyCommitOfTheBusyRepositoryIncludingMergesAndRenames() async throws {
     let repo = try await Scenario.busy()
