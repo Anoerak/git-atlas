@@ -96,8 +96,8 @@ without running them.
 | Sign in with the editor's GitHub account | ☑ | n/a | n/a | |
 | Sign in in the browser (device flow) | n/a | ☑ | ☑ | |
 | Inbox: read, done, mute | ☑ | ☑ | ☑ | |
-| Open the inbox on the web from the inbox page | ☐ | ☐ | ☑ | Linux: a button under the list, for the messages the API does not carry; a security alert thread opens the repository's alerts page |
-| Choose what the inbox gathers, shows and counts | ☐ | ☐ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden" |
+| Open the inbox on the web from the inbox page | ☐ | ☑ | ☑ | macOS: a button above the list; Linux: a button under the list. Both are for the messages the API does not carry, and a security alert thread opens the repository's alerts page |
+| Choose what the inbox gathers, shows and counts | ☐ | ☑ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden"; macOS: Settings, Inbox, with the same choices |
 | Alerts for a review request, failing checks, requested changes | ☑ | ☑ | ☑ | |
 | System notifications | ☐ | ☑ | ☑ | VS Code uses its own messages |
 | Quiet time | ☐ | ☑ | ☑ | macOS: only from the Control Center control, Settings is issue 94 |
@@ -121,8 +121,8 @@ without running them.
 | Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated |
 | Choose the language of the window in Settings | ☐ | ☐ | ☑ | Linux: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop |
 | Check for a newer package of the app, fetch it and check it against GitHub's checksum | ☐ | ☐ | ☑ | Linux: from the releases of the repository, off until chosen, once a day; the app shows the install command and does not install |
-| About window with the version, build and system facts, to copy or save | n/a | ☐ | ☑ | Linux: main menu, About Git Atlas; the build facts are the commit (when the package was built from a checkout), the Rust version, the profile and the target, and the system facts are those of a bug report; macOS shows the system's own About panel, not run; VS Code has its Extensions page |
-| Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☐ | ☑ | Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
+| About window with the version, build and system facts, to copy or save | n/a | ☑ | ☑ | Linux: main menu, About Git Atlas; the build facts are the commit (when the package was built from a checkout), the Rust version, the profile and the target, and the system facts are those of a bug report; macOS: the app menu, About Git Atlas; the build facts are the commit (when built from a checkout), the Xcode version, the configuration and the target; VS Code has its Extensions page |
+| Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☑ | ☑ | macOS: the Help menu; Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
 | Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
 | Choose who writes the commit message: Claude, OpenAI, Gemini, Copilot or your own command | ☐ | ☐ | ☑ | VS Code and macOS use Copilot; macOS: issue 91 |

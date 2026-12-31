@@ -39,6 +39,17 @@ final class GitHubModel {
   var inboxError: String?
   var inboxRefreshed: Date?
   var notificationView = NotificationView()
+  // What is asked of GitHub, left out of the list and counted; and whether the page shows what is left out.
+  var inboxScope = AppDefaults.inboxScope {
+    didSet {
+      guard inboxScope != oldValue else { return }
+      AppDefaults.inboxScope = inboxScope
+      guard inboxScope.mode != oldValue.mode else { return }
+      inboxEtag = nil
+      Task { await refreshInbox() }
+    }
+  }
+  var showHiddenThreads = false
   var inboxFilter = ""
   var selectedThread: String?
 

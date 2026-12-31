@@ -9,10 +9,10 @@ public enum NotificationPoll: Sendable, Equatable {
   case updated([GithubNotification], etag: String?, interval: TimeInterval)
 }
 
-// The inbox as github.com shows it: read and unread, without the ones marked as done. `is_done=false` needs `all=true`,
-// otherwise only unread notifications would come back. The first page carries the ETag, so a poll with it costs no rate limit.
-public func pollNotifications(_ client: GitHubClient, etag: String? = nil) async throws -> NotificationPoll {
-  var url: URL? = client.resolve("/notifications?all=true&is_done=false&per_page=\(perPage)")
+// By default the inbox as github.com shows it: read and unread, without the ones marked as done. The first page carries the
+// ETag, so a poll with it costs no rate limit.
+public func pollNotifications(_ client: GitHubClient, etag: String? = nil, mode: InboxMode = .all) async throws -> NotificationPoll {
+  var url: URL? = client.resolve("/notifications?\(mode.query)per_page=\(perPage)")
   var found: [GithubNotification] = []
   var firstEtag: String?
   var interval: TimeInterval = 60
