@@ -3,7 +3,7 @@
 include kit/make/kit.mk
 
 .PHONY: test build vscode-deps vscode-build vscode-test vscode-package vscode-install \
-        macos-project macos-build macos-test macos-install linux-build linux-test linux-install github-labels linux-pkg linux-rpm linux-packages \
+        macos-project macos-build macos-test macos-install macos-release linux-build linux-test linux-install github-labels linux-pkg linux-rpm linux-packages \
         coverage coverage-render coverage-check coverage-test vscode-coverage macos-coverage linux-coverage
 
 # TEAM=<team id> for the macOS targets (the project never stores one). DEVELOPMENT_TEAM in the environment works too.
@@ -104,6 +104,10 @@ macos-test: ## Test the macOS Kit
 macos-install: macos-project ## Build Release, zip it to apps/macos/dist and install in ~/Applications (TEAM=<team id>)
 	$(MACOS_ONLY)
 	@$(FX) step --cd apps/macos "macOS release build and install" -- env $(if $(TEAM),DEVELOPMENT_TEAM=$(TEAM)) tools/build-install.sh
+
+macos-release: ## Build the signed, notarized download into apps/macos/dist (TEAM=<team id>, NOTARY_PROFILE=<name>)
+	$(MACOS_ONLY)
+	@cd apps/macos && env $(if $(TEAM),TEAM=$(TEAM)) tools/build-release.sh $(if $(NOTARY_PROFILE),--profile $(NOTARY_PROFILE))
 
 ##@ Linux app
 

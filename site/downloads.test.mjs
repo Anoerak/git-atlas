@@ -89,6 +89,24 @@ test("macOS has no download and the page says how to build it", () => {
   assert.ok(!html.includes("macos-v0.1.0-beta"))
 })
 
+test("a stable macOS release lists its notarized file, with the checksum and no other file", () => {
+  const assets = [asset("GitAtlas-1.0.0.zip", 6_400_000, "9"), asset("GitAtlas-1.0.0-unnotarized.zip", 6_400_000, "8")]
+  const html = page([...releases(), release("macos-v1.0.0", assets)])
+  assert.ok(html.includes(`https://github.com/${REPO}/releases/download/macos-v1.0.0/GitAtlas-1.0.0.zip`))
+  assert.ok(html.includes("9".repeat(64)))
+  assert.ok(html.includes("notarized by Apple"))
+  assert.ok(html.includes("make macos-install TEAM=&lt;team id&gt;"))
+  assert.ok(!html.includes("unnotarized"))
+  assert.ok(!html.includes("has no download"))
+})
+
+test("a stable macOS release without the file says so and does not call the app a beta", () => {
+  const html = page([release("macos-v1.0.0")])
+  assert.ok(html.includes("This release holds no download."))
+  assert.ok(!html.includes("notarized"))
+  assert.ok(!html.includes("is a beta"))
+})
+
 test("the page loads no script and nothing from another site, and links only to places we name", () => {
   const html = page()
   assert.ok(!/<script/i.test(html))

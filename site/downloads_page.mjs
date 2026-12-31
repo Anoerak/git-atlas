@@ -130,10 +130,27 @@ ${vsix ? pre(`code --install-extension ${vsix.name}`) : ""}
 ${edge(found.vscode.edge, "Newest build from main", "Edge build")}`
 }
 
-function macosSection() {
-  return `<p>The macOS app is a beta and has no download. You build it from source with your own Apple developer team, and the project never stores a team id. It needs macOS 27.3 and Xcode.</p>
-${pre("make macos-install TEAM=<team id>")}
+// A file of this name is attached to a release by hand, and apps/macos/tools/build-release.sh gives it only to a build Apple has notarized.
+function macosSection(found) {
+  const source = `${pre("make macos-install TEAM=<team id>")}
 <p><a href="https://github.com/${REPO}/blob/main/apps/macos/README.md">The macOS README</a> has the details.</p>`
+  const stable = found.macos.stable
+  if (!stable) return `<p>The macOS app is a beta and has no download. You build it from source with your own Apple developer team, and the project never stores a team id. It needs macOS 27.3 and Xcode.</p>
+${source}`
+  const release = stable.release
+  const version = stable.version.join(".")
+  const head = `<p class="meta">Version ${version}, released ${day(release)}. <a href="${esc(releaseUrl(release))}">Release notes</a></p>`
+  const download = files(release).find((f) => f.name === `GitAtlas-${version}.zip`)
+  if (!download) return `${head}
+<p>This release holds no download. Build it from source with your own Apple developer team; the project never stores a team id. It needs macOS 27.3 and Xcode.</p>
+${source}`
+  return `${head}
+<p>For a Mac with Apple silicon and macOS 27.3. The app is signed with a Developer ID and notarized by Apple. Unzip it and move Git Atlas to Applications.</p>
+${table(`Git Atlas for macOS ${version}`, [{ ...download, label: "macOS 27.3, Apple silicon" }])}
+<p class="note">Compare the download with the checksum above: <code>shasum -a 256 &lt;file&gt;</code>.</p>
+<h3>Build it from source</h3>
+<p>With Xcode and your own Apple developer team; the project never stores a team id.</p>
+${source}`
 }
 
 const NAV = (current) => `<nav aria-label="Pages">
@@ -181,7 +198,7 @@ ${vscodeSection(found)}
 
   <section aria-labelledby="macos-title">
     <h2 id="macos-title">macOS</h2>
-${macosSection()}
+${macosSection(found)}
   </section>
 </main>
 
