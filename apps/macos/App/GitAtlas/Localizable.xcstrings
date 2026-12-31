@@ -33,7 +33,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\n\nLes modifications indexées et les sujets des derniers commits lui sont envoyés. Pour une pull request, ce sont les commits et les changements de la branche, son modèle et les noms des labels et des jalons. Un outil utilise sa propre connexion : l'application ne garde aucune clé pour lui. Les fichiers de verrouillage, les fichiers minifiés et ceux qui peuvent contenir des secrets restent exclus."
+            "value" : "\n\nIl reçoit les modifications indexées et les titres des derniers commits. Pour une pull request : les commits et les modifications de la branche, son modèle, et les noms des labels et des jalons. Un outil utilise sa propre connexion : l’app ne conserve aucune clé pour lui. Les fichiers de verrouillage, les fichiers minifiés et ceux susceptibles de contenir des secrets ne sont jamais envoyés."
           }
         },
         "is" : {
@@ -700,7 +700,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· démarré hors de Git Atlas"
+            "value" : "· lancé en dehors de Git Atlas"
           }
         },
         "is" : {
@@ -794,7 +794,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· arrêté à"
+            "value" : "· arrêté sur"
           }
         },
         "is" : {
@@ -888,7 +888,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » n'est pas un propriétaire ni un propriétaire/nom."
+            "value" : "« %@ » n’est ni un propriétaire ni un « propriétaire/nom »."
           }
         },
         "is" : {
@@ -982,7 +982,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Tout ce qui n'est pas terminé » est la boîte telle que GitHub l'affiche. Un changement relance la requête aussitôt."
+            "value" : "« Tout ce qui n’est pas terminé » correspond à la boîte de réception telle que GitHub l’affiche. Un changement actualise aussitôt la liste."
           }
         },
         "is" : {
@@ -1362,7 +1362,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ comparé à %2$@"
+            "value" : "%1$@ par rapport à %2$@"
           }
         },
         "is" : {
@@ -1456,7 +1456,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ comparé à son parent"
+            "value" : "%@ par rapport à son parent"
           }
         },
         "is" : {
@@ -1550,7 +1550,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ comparé à l'arbre de travail"
+            "value" : "%@ par rapport à la copie de travail"
           }
         },
         "is" : {
@@ -1644,7 +1644,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a déjà ce changement : il n'y a rien à ajouter."
+            "value" : "%@ contient déjà cette modification : il n’y a rien à ajouter."
           }
         },
         "is" : {
@@ -1738,7 +1738,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a déjà ce commit."
+            "value" : "%@ contient déjà ce commit."
           }
         },
         "is" : {
@@ -1832,7 +1832,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ et sa branche amont ont chacune de nouveaux commits. Comment les combiner ?"
+            "value" : "%@ et sa branche distante ont toutes deux de nouveaux commits. Comment les réunir ?"
           }
         },
         "is" : {
@@ -1926,7 +1926,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'a aucune autre branche dans laquelle ouvrir une pull request."
+            "value" : "%@ n’a aucune autre branche vers laquelle ouvrir une pull request."
           }
         },
         "is" : {
@@ -2020,7 +2020,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ HEAD est détaché : une entrée peut devenir une branche, mais la branche ne peut pas être restaurée."
+            "value" : "%@ HEAD est détaché : vous pouvez créer une branche à partir d’une entrée, mais pas restaurer la branche."
           }
         },
         "is" : {
@@ -2214,7 +2214,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'est pas dans un dépôt git."
+            "value" : "%@ ne fait partie d’aucun dépôt git."
           }
         },
         "is" : {
@@ -2314,7 +2314,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ n'est pas encore sur %2$@. Poussez-la d'abord, puis ouvrez la pull request."
+            "value" : "%1$@ n’est pas encore sur %2$@. Poussez d’abord la branche, puis ouvrez la pull request."
           }
         },
         "is" : {
@@ -2596,7 +2596,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ n'existe plus sur le dépôt distant"
+            "value" : "%@ n’existe plus sur le dépôt distant"
           }
         },
         "is" : {
@@ -2896,7 +2896,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Restaurer ramène %2$@ à une entrée, et Branche en conserve une comme nouvelle branche."
+            "value" : "%1$@ « Restaurer » ramène %2$@ à l’état choisi ; « Branche » en fait une nouvelle branche."
           }
         },
         "is" : {
@@ -2996,7 +2996,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ depuis qu'elle a quitté %2$@"
+            "value" : "%1$@ depuis qu’elle a divergé de %2$@"
           }
         },
         "is" : {
@@ -3090,7 +3090,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a été réécrite ici : la pousser demande un push forcé, qui est désactivé. Activez « Autoriser le push forcé » dans les Paramètres, puis poussez à nouveau."
+            "value" : "L’historique de %@ a été réécrit ici : il faut un push forcé, or il est désactivé. Activez « Autoriser le push forcé » dans les Réglages, puis poussez à nouveau."
           }
         },
         "is" : {
@@ -3306,7 +3306,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, dossier, fichiers : %lld, replié"
+            "value" : "%@, dossier, fichiers : %lld, replié"
           }
         },
         "is" : {
@@ -3406,7 +3406,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, dossier, fichiers : %lld, déplié"
+            "value" : "%@, dossier, fichiers : %lld, déplié"
           }
         },
         "is" : {
@@ -3617,7 +3617,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ : %@. Cliquez pour les détails."
+            "value" : "%1$@ : %2$@. Cliquez pour en savoir plus."
           }
         },
         "is" : {
@@ -3717,7 +3717,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ : %@. Cliquez pour changer cette vue."
+            "value" : "%1$@ : %2$@. Cliquez pour changer de vue."
           }
         },
         "is" : {
@@ -5443,13 +5443,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld commit depuis qu'elle a quitté %2$@"
+                  "value" : "%1$lld commit depuis la divergence avec %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld commits depuis qu'elle a quitté %2$@"
+                  "value" : "%1$lld commits depuis la divergence avec %2$@"
                 }
               }
             }
@@ -5687,13 +5687,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commit n'est pas encore poussé : la pull request ne le contiendra pas tant que vous ne l'aurez pas poussé."
+                  "value" : "%lld commit n’a pas encore été poussé : il n’apparaîtra dans la pull request qu’après le push."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commits ne sont pas encore poussés : la pull request ne les contiendra pas tant que vous ne les aurez pas poussés."
+                  "value" : "%lld commits n’ont pas encore été poussés : ils n’apparaîtront dans la pull request qu’après le push."
                 }
               }
             }
@@ -5931,13 +5931,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commit entrant"
+                  "value" : "%lld commit à intégrer"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld commits entrants"
+                  "value" : "%lld commits à intégrer"
                 }
               }
             }
@@ -6763,13 +6763,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld fichier change"
+                  "value" : "%lld fichier sera modifié"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld fichiers changent"
+                  "value" : "%lld fichiers seront modifiés"
                 }
               }
             }
@@ -7739,13 +7739,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld attend des modifications"
+                  "value" : "%lld avec des modifications demandées"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld attendent des modifications"
+                  "value" : "%lld avec des modifications demandées"
                 }
               }
             }
@@ -8138,9 +8138,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld lignes"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ligne"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lignes"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -8232,9 +8244,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld autres non listés"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld autre non affiché"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld autres non affichés"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -9424,7 +9448,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld sur %2$lld réussis"
+            "value" : "%1$lld sur %2$lld réussies"
           }
         },
         "is" : {
@@ -9681,13 +9705,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld d'entre elles a des commits que %@ n'a pas"
+                  "value" : "%1$lld d’entre elles contient des commits absents de %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld d'entre elles ont des commits que %@ n'a pas"
+                  "value" : "%1$lld d’entre elles contiennent des commits absents de %2$@"
                 }
               }
             }
@@ -9925,13 +9949,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld des vôtres échoue"
+                  "value" : "%lld des vôtres en échec"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld des vôtres échouent"
+                  "value" : "%lld des vôtres en échec"
                 }
               }
             }
@@ -10402,7 +10426,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld réussies, %2$lld en échec, %3$lld en cours."
+            "value" : "Réussies : %1$lld · en échec : %2$lld · en cours : %3$lld."
           }
         },
         "is" : {
@@ -10588,9 +10612,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld relectures demandées"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld relecture demandée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld relectures demandées"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -10979,13 +11015,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld remisage"
+                  "value" : "%lld stash"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld remisages"
+                  "value" : "%lld stashs"
                 }
               }
             }
@@ -11396,9 +11432,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld non lues"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld non lue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld non lues"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -11829,7 +11877,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "↑↓ se déplacer  ·  ⏎ ouvrir dans la fenêtre  ·  esc fermer"
+            "value" : "↑↓ naviguer  ·  ⏎ ouvrir dans la fenêtre  ·  esc fermer"
           }
         },
         "is" : {
@@ -11923,7 +11971,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "↑↓ se déplacer  ·  ⏎ ouvrir sur GitHub  ·  esc fermer"
+            "value" : "↑↓ naviguer  ·  ⏎ ouvrir sur GitHub  ·  esc fermer"
           }
         },
         "is" : {
@@ -12020,7 +12068,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "↓%lld de retard"
+            "value" : "↓%lld à récupérer"
           }
         },
         "is" : {
@@ -12120,7 +12168,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌘↵ committer  ·  esc fermer"
+            "value" : "⌘↵ commiter  ·  esc fermer"
           }
         },
         "is" : {
@@ -12214,7 +12262,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌘1 À traiter, ⌘2 Non lues, ⌘3 Graphe, ⌘4 Modifications, ⌘5 Comparer, ⌘R actualiser. ⌥⌘F Fetch, ⌥⌘L Pull, ⌥⌘P Push. Les flèches parcourent les listes et les arborescences, Retour ouvre, Gauche et Droite replient un dossier."
+            "value" : "⌘1 À traiter, ⌘2 Non lues, ⌘3 Graphe, ⌘4 Modifications, ⌘5 Comparer, ⌘R actualiser. ⌥⌘F Fetch, ⌥⌘L Pull, ⌥⌘P Push. Les flèches parcourent les listes et les arborescences, Retour ouvre, les flèches gauche et droite replient ou déplient un dossier."
           }
         },
         "is" : {
@@ -13060,7 +13108,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une ligne sous l'encoche au repos ; le texte trop long défile"
+            "value" : "Une ligne sous l’encoche au repos ; le texte trop long défile"
           }
         },
         "is" : {
@@ -13154,7 +13202,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un style apporte son propre mode clair ou sombre. L'encoche et les widgets gardent leurs couleurs."
+            "value" : "Chaque thème impose son mode clair ou sombre. L’encoche et les widgets gardent leurs propres couleurs."
           }
         },
         "is" : {
@@ -13248,7 +13296,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un commit de fusion : il ne liste aucun fichier."
+            "value" : "Commit de fusion : aucun fichier à afficher."
           }
         },
         "is" : {
@@ -13436,7 +13484,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un rebasage est en cours"
+            "value" : "Un rebase est en cours"
           }
         },
         "is" : {
@@ -13909,7 +13957,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner le rebasage"
+            "value" : "Abandonner le rebase"
           }
         },
         "is" : {
@@ -14097,7 +14145,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner le cherry-pick ?"
+            "value" : "Abandonner le cherry-pick ?"
           }
         },
         "is" : {
@@ -14191,7 +14239,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonne le cherry-pick. Demande confirmation."
+            "value" : "Abandonne le cherry-pick, après confirmation."
           }
         },
         "is" : {
@@ -14285,7 +14333,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner la fusion ?"
+            "value" : "Abandonner la fusion ?"
           }
         },
         "is" : {
@@ -14379,7 +14427,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonne la fusion. Demande confirmation."
+            "value" : "Abandonne la fusion, après confirmation."
           }
         },
         "is" : {
@@ -14473,7 +14521,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner le rebasage ?"
+            "value" : "Abandonner le rebase ?"
           }
         },
         "is" : {
@@ -14567,7 +14615,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonne le rebasage. Demande confirmation."
+            "value" : "Abandonne le rebase, après confirmation."
           }
         },
         "is" : {
@@ -14661,7 +14709,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner le revert ?"
+            "value" : "Abandonner le revert ?"
           }
         },
         "is" : {
@@ -14755,7 +14803,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonne le revert. Demande confirmation."
+            "value" : "Abandonne le revert, après confirmation."
           }
         },
         "is" : {
@@ -14849,7 +14897,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandon"
+            "value" : "Abandon en cours"
           }
         },
         "is" : {
@@ -15332,7 +15380,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Action pour %@ : %@"
+            "value" : "Action pour %@ : %@"
           }
         },
         "is" : {
@@ -15620,7 +15668,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ajouter à %1$@ et rester sur %2$@"
+            "value" : "L’ajouter à %1$@ et rester sur %2$@"
           }
         },
         "is" : {
@@ -15808,7 +15856,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter la ligne « (cherry picked from commit …) »"
+            "value" : "Ajouter la mention « (cherry picked from commit …) »"
           }
         },
         "is" : {
@@ -15996,7 +16044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter les fichiers indexés au dernier commit au lieu d'en créer un nouveau"
+            "value" : "Ajouter les fichiers indexés au dernier commit au lieu d’en créer un nouveau"
           }
         },
         "is" : {
@@ -16184,7 +16232,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute la portée project à la prochaine connexion par navigateur, pour lire et modifier les projets d'une pull request. Un jeton créé à la main doit avoir lui-même cette portée."
+            "value" : "Demande le scope « project » à la prochaine connexion par le navigateur, pour consulter et modifier les projets d’une pull request. Un jeton créé à la main doit déjà avoir ce scope."
           }
         },
         "is" : {
@@ -16278,7 +16326,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après un rebase ou un reset, la publication de la branche exige un push forcé. Il refuse si quelqu'un d'autre a poussé depuis votre dernier fetch."
+            "value" : "Après un rebase ou un reset, publier la branche exige un push forcé. Il est refusé si quelqu’un d’autre a poussé depuis votre dernier fetch."
           }
         },
         "is" : {
@@ -16466,7 +16514,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "d'avance"
+            "value" : "d’avance"
           }
         },
         "is" : {
@@ -16842,7 +16890,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les ouvertes"
+            "value" : "Toutes les PR ouvertes"
           }
         },
         "is" : {
@@ -16936,7 +16984,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autoriser le push forcé (avec lease)"
+            "value" : "Autoriser le push forcé (--force-with-lease)"
           }
         },
         "is" : {
@@ -17218,7 +17266,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déjà sur la branche amont, donc la modifier demande un push forcé"
+            "value" : "Déjà sur la branche distante : le modifier exigera un push forcé"
           }
         },
         "is" : {
@@ -17594,7 +17642,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amendement"
+            "value" : "Modification du commit"
           }
         },
         "is" : {
@@ -17686,9 +17734,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "et %lld autres"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autre"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -17780,9 +17840,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "et %lld autres fichiers"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autre fichier"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres fichiers"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -17876,7 +17948,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annotée : conserve un message, un auteur et une date"
+            "value" : "Annoté : conserve un message, un auteur et une date"
           }
         },
         "is" : {
@@ -18158,7 +18230,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Icône de l'app"
+            "value" : "Icône de l’app"
           }
         },
         "is" : {
@@ -18346,7 +18418,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S'applique sans conflit"
+            "value" : "S’applique sans conflit"
           }
         },
         "is" : {
@@ -18534,7 +18606,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliquer le remisage"
+            "value" : "Appliquer le stash"
           }
         },
         "is" : {
@@ -18628,7 +18700,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Application du remisage"
+            "value" : "Application du stash"
           }
         },
         "is" : {
@@ -18816,7 +18888,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demander avant d'envoyer les modifications"
+            "value" : "Demander confirmation avant d’envoyer les modifications"
           }
         },
         "is" : {
@@ -18910,7 +18982,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demander une relecture à : noms d'utilisateur, séparés par des virgules"
+            "value" : "Demander une relecture à : noms d’utilisateur, séparés par des virgules"
           }
         },
         "is" : {
@@ -19004,7 +19076,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demander l'accès aux Projets"
+            "value" : "Demander l’accès aux projets"
           }
         },
         "is" : {
@@ -19098,7 +19170,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demande à GitHub à qui appartient ce jeton…"
+            "value" : "Vérification du jeton auprès de GitHub…"
           }
         },
         "is" : {
@@ -19192,7 +19264,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous est assigné"
+            "value" : "Assignée à vous"
           }
         },
         "is" : {
@@ -19386,7 +19458,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assignés : noms d'utilisateur, séparés par des virgules"
+            "value" : "Assignés : noms d’utilisateur, séparés par des virgules"
           }
         },
         "is" : {
@@ -19668,7 +19740,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Images des auteurs"
+            "value" : "Photos des auteurs"
           }
         },
         "is" : {
@@ -19950,7 +20022,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fusion automatique est activée (%@) : GitHub fusionne quand les règles de la branche sont remplies."
+            "value" : "La fusion automatique est activée (%@) : GitHub fusionnera dès que les règles de la branche seront respectées."
           }
         },
         "is" : {
@@ -20326,7 +20398,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vérifications automatiques ont lieu une fois par jour. GitHub est interrogé sans votre compte, et rien n'est installé pour vous."
+            "value" : "La recherche automatique a lieu une fois par jour. GitHub est interrogé sans votre compte, et rien n’est installé à votre place."
           }
         },
         "is" : {
@@ -20702,7 +20774,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sauvegarde, qui contient le fichier : %@"
+            "value" : "Sauvegarde (qui contient le fichier) : %@"
           }
         },
         "is" : {
@@ -20796,7 +20868,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bannières et heures calmes"
+            "value" : "Bannières et heures de silence"
           }
         },
         "is" : {
@@ -20890,7 +20962,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des bannières pour les mêmes événements que l'encoche. Lesquels s'affichent aussi dans l'encoche se règle sous Encoche, Activités en direct."
+            "value" : "Des bannières pour les mêmes événements que l’encoche. Pour choisir ceux qui s’affichent aussi dans l’encoche : Encoche > Activités en direct."
           }
         },
         "is" : {
@@ -21360,7 +21432,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Santé des branches"
+            "value" : "État des branches"
           }
         },
         "is" : {
@@ -21454,7 +21526,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Santé des branches…"
+            "value" : "État des branches…"
           }
         },
         "is" : {
@@ -21736,7 +21808,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les branches extraites, principales ou de version ne peuvent pas être cochées. Git Atlas demande une fois avant de supprimer."
+            "value" : "La branche en cours d’utilisation, la branche principale et les branches de version ne peuvent pas être cochées. Git Atlas demande confirmation avant de supprimer."
           }
         },
         "is" : {
@@ -21924,7 +21996,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branches qui ne l'ont pas"
+            "value" : "Branches qui ne le contiennent pas"
           }
         },
         "is" : {
@@ -22018,7 +22090,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branches qui l'ont"
+            "value" : "Branches qui le contiennent"
           }
         },
         "is" : {
@@ -22112,7 +22184,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branches : %@"
+            "value" : "Branches : %@"
           }
         },
         "is" : {
@@ -22495,7 +22567,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Peut avancer en fast-forward, rien à résoudre"
+            "value" : "Fast-forward possible, aucun conflit à résoudre"
           }
         },
         "is" : {
@@ -22683,7 +22755,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Délai de la carte : %lld ms"
+            "value" : "Délai d’affichage des fiches : %lld ms"
           }
         },
         "is" : {
@@ -22777,7 +22849,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changer le filtre"
+            "value" : "Modifier le filtre"
           }
         },
         "is" : {
@@ -22965,7 +23037,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change l'icône dans le Dock et le sélecteur d'apps tant que Git Atlas est ouvert."
+            "value" : "Change l’icône dans le Dock et le sélecteur d’apps tant que Git Atlas est ouvert."
           }
         },
         "is" : {
@@ -23059,7 +23131,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifier les mises à jour"
+            "value" : "Rechercher les mises à jour"
           }
         },
         "is" : {
@@ -23153,7 +23225,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechercher des mises à jour…"
+            "value" : "Rechercher les mises à jour…"
           }
         },
         "is" : {
@@ -23247,7 +23319,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifier maintenant"
+            "value" : "Rechercher maintenant"
           }
         },
         "is" : {
@@ -23341,7 +23413,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraire %@ ensuite"
+            "value" : "Basculer ensuite sur %@"
           }
         },
         "is" : {
@@ -23435,7 +23507,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraire %@…"
+            "value" : "Basculer sur %@…"
           }
         },
         "is" : {
@@ -23529,7 +23601,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de fusionner."
+            "value" : "Pour fusionner, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -23623,7 +23695,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de rebaser."
+            "value" : "Pour rebaser, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -23717,7 +23789,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculez sur une branche avant de réinitialiser."
+            "value" : "Pour réinitialiser, basculez d’abord sur une branche."
           }
         },
         "is" : {
@@ -23811,7 +23883,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extrayez d'abord une branche : une pull request s'ouvre depuis une branche."
+            "value" : "Basculez d’abord sur une branche : une pull request s’ouvre depuis une branche."
           }
         },
         "is" : {
@@ -23905,7 +23977,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vérifié à l'instant"
+            "value" : "vérifié à l’instant"
           }
         },
         "is" : {
@@ -24093,7 +24165,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraction de la branche"
+            "value" : "Changement de branche"
           }
         },
         "is" : {
@@ -24187,7 +24259,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérification de ce que ferait le cherry-pick…"
+            "value" : "Simulation du cherry-pick…"
           }
         },
         "is" : {
@@ -24281,7 +24353,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérification de ce que ferait la fusion…"
+            "value" : "Simulation de la fusion…"
           }
         },
         "is" : {
@@ -24375,7 +24447,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérification de ce que ferait le déplacement…"
+            "value" : "Simulation du déplacement…"
           }
         },
         "is" : {
@@ -24563,7 +24635,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basculer (détaché)"
+            "value" : "Basculer (HEAD détaché)"
           }
         },
         "is" : {
@@ -24751,7 +24823,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraire le commit (tête détachée)…"
+            "value" : "Basculer sur ce commit (HEAD détaché)…"
           }
         },
         "is" : {
@@ -24845,7 +24917,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checks"
+            "value" : "Vérifications"
           }
         },
         "is" : {
@@ -24939,7 +25011,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des vérifications sont en cours."
+            "value" : "Vérifications en cours."
           }
         },
         "is" : {
@@ -25415,7 +25487,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliquer par cherry-pick sur une branche…"
+            "value" : "Cherry-pick sur une branche…"
           }
         },
         "is" : {
@@ -25509,7 +25581,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherry-pick vers une branche"
+            "value" : "Cherry-pick sur une branche"
           }
         },
         "is" : {
@@ -26543,7 +26615,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer le filtre"
+            "value" : "Retirer la mise en évidence"
           }
         },
         "is" : {
@@ -26731,7 +26803,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effacer la sélection"
+            "value" : "Tout désélectionner"
           }
         },
         "is" : {
@@ -27013,7 +27085,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez sur un commit pour voir ses fichiers, puis sur un fichier pour lire son diff dans le panneau du bas. Un clic droit ouvre le menu de n'importe quel élément, et laisser le pointeur sur un commit ou une branche affiche sa fiche. Fetch, Pull et Push sont dans la barre d'outils."
+            "value" : "Cliquez sur un commit pour voir ses fichiers, puis sur un fichier pour afficher son diff en bas. Le clic droit ouvre le menu de chaque élément, et survoler un commit ou une branche affiche sa fiche. Fetch, Pull et Push sont dans la barre d’outils."
           }
         },
         "is" : {
@@ -27295,7 +27367,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fermer la pull request #%@ ?"
+            "value" : "Fermer la pull request #%@ ?"
           }
         },
         "is" : {
@@ -27859,7 +27931,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replier tous les dossiers"
+            "value" : "Tout replier"
           }
         },
         "is" : {
@@ -27953,7 +28025,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replier tous les dossiers"
+            "value" : "Tout replier"
           }
         },
         "is" : {
@@ -28141,7 +28213,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replier les commits simples"
+            "value" : "Replier les commits ordinaires"
           }
         },
         "is" : {
@@ -28609,9 +28681,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valider %lld indexés"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Commiter %lld fichier"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Commiter %lld fichiers"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -29081,7 +29165,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message de commit, celui de GitHub par défaut si vide"
+            "value" : "Message du commit (par défaut, celui de GitHub)"
           }
         },
         "is" : {
@@ -29363,7 +29447,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Titre du commit, celui de GitHub par défaut si vide"
+            "value" : "Titre du commit (par défaut, celui de GitHub)"
           }
         },
         "is" : {
@@ -29457,7 +29541,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Committer sur %@"
+            "value" : "Commiter sur %@"
           }
         },
         "is" : {
@@ -29551,7 +29635,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Committer avec le message ci-dessus (⌘↵)"
+            "value" : "Commiter avec le message ci-dessus (⌘↵)"
           }
         },
         "is" : {
@@ -29645,7 +29729,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commits par page : %lld"
+            "value" : "Commits par page : %lld"
           }
         },
         "is" : {
@@ -29745,7 +29829,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commits que %@ n'a pas : %lld. Commits qu'elle a et pas cette branche : %lld."
+            "value" : "Commits absents de %1$@ : %2$lld. Commits qu’elle a et que cette branche n’a pas : %3$lld."
           }
         },
         "is" : {
@@ -30121,7 +30205,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commits qu'aucune branche, étiquette, branche distante ou remisage n'atteint plus, trouvés dans les reflogs. Gardez-en un sur une nouvelle branche : la branche actuelle et vos fichiers restent tels quels."
+            "value" : "Commits retrouvés dans les reflogs, qu’aucune branche, aucun tag ni stash ne référence plus. Récupérez-en un dans une nouvelle branche : votre branche actuelle et vos fichiers ne changent pas."
           }
         },
         "is" : {
@@ -30215,7 +30299,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Validation"
+            "value" : "Commit en cours"
           }
         },
         "is" : {
@@ -31437,7 +31521,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuer le rebasage"
+            "value" : "Continuer le rebase"
           }
         },
         "is" : {
@@ -31625,7 +31709,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poursuite"
+            "value" : "Reprise en cours"
           }
         },
         "is" : {
@@ -32471,7 +32555,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copier les infos"
+            "value" : "Copier les informations"
           }
         },
         "is" : {
@@ -33411,7 +33495,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiez le résultat dans votre journal des modifications ou une version GitHub."
+            "value" : "Copiez le résultat dans votre changelog ou dans une release GitHub."
           }
         },
         "is" : {
@@ -33505,7 +33589,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de vérifier les mises à jour : %@"
+            "value" : "Impossible de rechercher les mises à jour : %@"
           }
         },
         "is" : {
@@ -33599,7 +33683,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de joindre GitHub : %@. Le jeton enregistré est conservé."
+            "value" : "Impossible de joindre GitHub : %@. Le jeton enregistré est conservé."
           }
         },
         "is" : {
@@ -33881,7 +33965,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne compter que ce qui vous concerne"
+            "value" : "Ne compter que ce qui est à traiter"
           }
         },
         "is" : {
@@ -34163,7 +34247,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer comme brouillon"
+            "value" : "Créer en brouillon"
           }
         },
         "is" : {
@@ -34445,7 +34529,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Créer le ticket » le crée avec votre compte github.com, dans le dépôt de Git Atlas."
+            "value" : "« Créer le ticket » l’ouvre avec votre compte github.com, dans le dépôt de Git Atlas."
           }
         },
         "is" : {
@@ -34539,7 +34623,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer une étiquette ici…"
+            "value" : "Créer un tag ici…"
           }
         },
         "is" : {
@@ -34727,7 +34811,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Création de l'étiquette"
+            "value" : "Création du tag"
           }
         },
         "is" : {
@@ -35103,7 +35187,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Titres de date"
+            "value" : "Intertitres par date"
           }
         },
         "is" : {
@@ -35855,7 +35939,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer l'étiquette…"
+            "value" : "Supprimer le tag…"
           }
         },
         "is" : {
@@ -36043,7 +36127,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer ce commentaire ?"
+            "value" : "Supprimer ce commentaire ?"
           }
         },
         "is" : {
@@ -36137,7 +36221,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer une branche distante la supprime sur le dépôt distant pour tout le monde. Git Atlas demande une fois avant de le faire."
+            "value" : "Supprimer une branche distante la retire du dépôt distant pour tout le monde. Git Atlas demande d’abord confirmation."
           }
         },
         "is" : {
@@ -36607,7 +36691,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suppression de l'étiquette"
+            "value" : "Suppression du tag"
           }
         },
         "is" : {
@@ -37077,7 +37161,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout annuler"
+            "value" : "Tout abandonner"
           }
         },
         "is" : {
@@ -37171,7 +37255,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler les modifications"
+            "value" : "Abandonner les modifications"
           }
         },
         "is" : {
@@ -37265,7 +37349,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler les modifications du dossier"
+            "value" : "Abandonner les modifications du dossier"
           }
         },
         "is" : {
@@ -37359,7 +37443,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler les modifications…"
+            "value" : "Abandonner les modifications…"
           }
         },
         "is" : {
@@ -37453,7 +37537,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annulation des modifications"
+            "value" : "Abandon des modifications"
           }
         },
         "is" : {
@@ -37641,7 +37725,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Langue d'affichage"
+            "value" : "Langue d’affichage"
           }
         },
         "is" : {
@@ -37829,7 +37913,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les éléments terminés quittent la liste et ne reviennent que s'il se passe quelque chose de nouveau. Les fils en sourdine restent hors de l'encoche et des notifications."
+            "value" : "Les éléments terminés quittent la liste et n’y reviennent qu’en cas de nouveauté. Les fils mis en sourdine n’apparaissent ni dans l’encoche ni dans les notifications."
           }
         },
         "is" : {
@@ -37923,7 +38007,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminé, ignorer dans la boîte de réception"
+            "value" : "« Terminé » et « Sourdine » dans la boîte de réception"
           }
         },
         "is" : {
@@ -38205,7 +38289,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Téléchargé et vérifié : %@. Décompressez-le et déplacez Git Atlas dans Applications."
+            "value" : "Téléchargé et vérifié : %@. Décompressez-le et glissez Git Atlas dans Applications."
           }
         },
         "is" : {
@@ -38675,7 +38759,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner le remisage…"
+            "value" : "Supprimer le stash…"
           }
         },
         "is" : {
@@ -38769,7 +38853,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suppression du remisage"
+            "value" : "Suppression du stash"
           }
         },
         "is" : {
@@ -39621,7 +39705,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez l'identifiant client d'une application OAuth dans Réglages, Comptes, pour vous connecter avec le navigateur."
+            "value" : "Pour vous connecter avec le navigateur, saisissez l’identifiant client d’une application OAuth dans Réglages > Comptes."
           }
         },
         "is" : {
@@ -39809,7 +39893,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous ses commits sont déjà dans %@"
+            "value" : "Tous les commits sont déjà dans %@"
           }
         },
         "is" : {
@@ -39903,7 +39987,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque commit de chaque branche et étiquette est lu sur ce Mac. Rien n'est envoyé nulle part, et aucune valeur n'est affichée ni conservée."
+            "value" : "Chaque commit de chaque branche et de chaque tag est lu sur ce Mac. Rien n’est envoyé, et aucune valeur n’est affichée ni conservée."
           }
         },
         "is" : {
@@ -39997,7 +40081,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les objets du dépôt ont été lus : cela inclut donc aussi les commits d'une branche supprimée et d'un remisage abandonné."
+            "value" : "Tous les objets du dépôt ont été lus : les commits d’une branche ou d’un stash supprimés apparaissent donc aussi."
           }
         },
         "is" : {
@@ -40091,7 +40175,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout ce qui n'est pas terminé"
+            "value" : "Tout ce qui n’est pas terminé"
           }
         },
         "is" : {
@@ -40185,7 +40269,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplier tous les dossiers"
+            "value" : "Tout déplier"
           }
         },
         "is" : {
@@ -40279,7 +40363,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplier tous les dossiers"
+            "value" : "Tout déplier"
           }
         },
         "is" : {
@@ -40655,7 +40739,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avancer en fast-forward si possible"
+            "value" : "Fast-forward si possible"
           }
         },
         "is" : {
@@ -40843,7 +40927,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récupérer chaque dépôt distant et retirer les branches distantes qui y ont été supprimées"
+            "value" : "Récupérer tous les dépôts distants et retirer les branches qui y ont été supprimées"
           }
         },
         "is" : {
@@ -40937,7 +41021,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré il y a %lld j"
+            "value" : "actualisé il y a %lld j"
           }
         },
         "is" : {
@@ -41031,7 +41115,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré il y a %lld h"
+            "value" : "actualisé il y a %lld h"
           }
         },
         "is" : {
@@ -41125,7 +41209,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré il y a %lld min"
+            "value" : "actualisé il y a %lld min"
           }
         },
         "is" : {
@@ -41219,7 +41303,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "récupéré à l'instant"
+            "value" : "actualisé à l’instant"
           }
         },
         "is" : {
@@ -41313,7 +41397,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fetch en cours"
+            "value" : "Récupération"
           }
         },
         "is" : {
@@ -41978,7 +42062,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouvez les branches terminées et abandonnées, les plus anciennes d'abord, et supprimez-les ensemble."
+            "value" : "Repérez les branches terminées ou abandonnées, des plus anciennes aux plus récentes, et supprimez-les en une fois."
           }
         },
         "is" : {
@@ -42260,7 +42344,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premier parent seulement"
+            "value" : "Premier parent uniquement"
           }
         },
         "is" : {
@@ -42354,7 +42438,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clignote pendant 6 secondes"
+            "value" : "S’affiche 6 secondes"
           }
         },
         "is" : {
@@ -42448,7 +42532,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liste de branches à plat"
+            "value" : "Liste des branches à plat"
           }
         },
         "is" : {
@@ -42542,7 +42626,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se concentrer sur cette branche"
+            "value" : "Mettre cette branche en évidence"
           }
         },
         "is" : {
@@ -42730,7 +42814,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replier les suites de"
+            "value" : "Replier les séries de"
           }
         },
         "is" : {
@@ -42924,7 +43008,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dossier %@, noms : %lld, fermé"
+            "value" : "Dossier %@, noms : %lld, fermé"
           }
         },
         "is" : {
@@ -43024,7 +43108,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dossier %@, noms : %lld, ouvert"
+            "value" : "Dossier %@, noms : %lld, ouvert"
           }
         },
         "is" : {
@@ -43212,7 +43296,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replie en une ligne les suites sans branche, étiquette ni fusion"
+            "value" : "Replie en une ligne les séries de commits sans branche, tag ni fusion"
           }
         },
         "is" : {
@@ -43500,7 +43584,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld trouvés, dont %2$lld nouveaux."
+            "value" : "Trouvés : %1$lld. Nouveaux : %2$lld."
           }
         },
         "is" : {
@@ -43688,7 +43772,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouvé automatiquement"
+            "value" : "Détecté automatiquement"
           }
         },
         "is" : {
@@ -43782,7 +43866,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De (la plus ancienne)"
+            "value" : "De (le plus ancien)"
           }
         },
         "is" : {
@@ -43970,7 +44054,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collecte"
+            "value" : "Contenu"
           }
         },
         "is" : {
@@ -44158,7 +44242,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer"
+            "value" : "Pour commencer"
           }
         },
         "is" : {
@@ -44443,7 +44527,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas ne peut pas voir l'avancement, la barre ne fait donc que défiler. Elle s'arrête en même temps que le push."
+            "value" : "Git Atlas ne peut pas connaître l’avancement : la barre se contente de défiler, jusqu’à la fin du push."
           }
         },
         "is" : {
@@ -44631,7 +44715,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git Atlas lit vos pull requests et vos notifications avec un jeton d'accès personnel. Il est conservé dans votre trousseau et envoyé seulement à l'hôte ci-dessous."
+            "value" : "Git Atlas lit vos pull requests et vos notifications avec un jeton d’accès personnel, conservé dans votre trousseau et envoyé uniquement à l’hôte ci-dessous."
           }
         },
         "is" : {
@@ -44725,7 +44809,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git oublie les entrées du reflog après 30 à 90 jours et supprime les commits inaccessibles lors du nettoyage. Les modifications jamais validées ne peuvent pas être récupérées."
+            "value" : "Git oublie les entrées du reflog au bout de 30 à 90 jours et supprime les commits inaccessibles lors du nettoyage. Les modifications jamais commitées sont irrécupérables."
           }
         },
         "is" : {
@@ -44819,7 +44903,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "git merge-tree, rien n'est modifié"
+            "value" : "git merge-tree, rien n’est modifié"
           }
         },
         "is" : {
@@ -44913,7 +44997,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Git élague le reflog après 90 jours, et après 30 pour les commits qu'aucune branche n'atteint."
+            "value" : "Git purge le reflog après 90 jours (30 pour les commits qu’aucune branche ne référence)."
           }
         },
         "is" : {
@@ -45173,13 +45257,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "GitHub n'a pas accepté %lld fil, il a donc été remis."
+                  "value" : "GitHub n’a pas accepté %lld fil : il est de retour dans la liste."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "GitHub n'a pas accepté %lld fils, ils ont donc été remis."
+                  "value" : "GitHub n’a pas accepté %lld fils : ils sont de retour dans la liste."
                 }
               }
             }
@@ -45348,7 +45432,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas accepté un fil, il a donc été remis."
+            "value" : "GitHub n’a pas accepté un fil : il est de retour dans la liste."
           }
         },
         "is" : {
@@ -45442,7 +45526,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas répondu pour %@."
+            "value" : "GitHub n’a pas répondu pour %@."
           }
         },
         "is" : {
@@ -45630,7 +45714,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas de canal push pour cette app, elle interroge donc GitHub, jamais plus souvent qu'il ne le demande. Les dépôts locaux sont lus quand leurs fichiers changent, pas à intervalles."
+            "value" : "GitHub ne peut pas prévenir cette app : elle l’interroge donc régulièrement, jamais plus souvent qu’il ne le demande. Les dépôts locaux sont relus quand leurs fichiers changent, pas à intervalle fixe."
           }
         },
         "is" : {
@@ -45724,7 +45808,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub n'a pas cette pull request, ou le jeton ne peut pas la voir."
+            "value" : "Cette pull request n’existe pas sur GitHub, ou le jeton n’y a pas accès."
           }
         },
         "is" : {
@@ -46006,7 +46090,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub a répondu : %@"
+            "value" : "GitHub a répondu : %@"
           }
         },
         "is" : {
@@ -46100,7 +46184,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion à GitHub et fréquence des requêtes"
+            "value" : "Connexion à GitHub et fréquence d’actualisation"
           }
         },
         "is" : {
@@ -46197,7 +46281,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donner une nouvelle branche à ce commit"
+            "value" : "Créer une branche à partir de ce commit"
           }
         },
         "is" : {
@@ -46385,7 +46469,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandon"
+            "value" : "Abandon en cours"
           }
         },
         "is" : {
@@ -46573,7 +46657,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aller à la pull request avec des modifications demandées"
+            "value" : "Voir la pull request avec des modifications demandées"
           }
         },
         "is" : {
@@ -46667,7 +46751,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aller aux pull requests à traiter"
+            "value" : "Voir les pull requests à traiter"
           }
         },
         "is" : {
@@ -46761,7 +46845,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aller à l'échec de CI non lu"
+            "value" : "Voir l’échec de CI non lu"
           }
         },
         "is" : {
@@ -46855,7 +46939,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aller à la demande de relecture non lue"
+            "value" : "Voir la demande de relecture non lue"
           }
         },
         "is" : {
@@ -46949,7 +47033,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aller à votre pull request en échec"
+            "value" : "Voir votre pull request en échec"
           }
         },
         "is" : {
@@ -47419,7 +47503,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravatar cherche l'image de chaque auteur avec une empreinte de son adresse e-mail. Pour une adresse noreply de GitHub, GitHub est interrogé avec le numéro de compte qu'elle contient. Désactivé, les initiales s'affichent."
+            "value" : "Gravatar retrouve la photo de chaque auteur à partir d’une empreinte de son adresse e-mail. Pour une adresse noreply de GitHub, c’est GitHub qui est interrogé, avec le numéro de compte qu’elle contient. Désactivé, seules les initiales s’affichent."
           }
         },
         "is" : {
@@ -47513,7 +47597,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grouper par"
+            "value" : "Regrouper par"
           }
         },
         "is" : {
@@ -47607,7 +47691,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hard : abandonner toutes les modifications"
+            "value" : "Hard : abandonner toutes les modifications"
           }
         },
         "is" : {
@@ -47889,7 +47973,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquer %@ du graphe"
+            "value" : "Masquer %@ dans le graphe"
           }
         },
         "is" : {
@@ -47983,7 +48067,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La masquer jusqu'à ce que quelque chose m'attende"
+            "value" : "La masquer tant que rien ne m’attend"
           }
         },
         "is" : {
@@ -48321,7 +48405,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquer la branche du graphe"
+            "value" : "Masquer la branche dans le graphe"
           }
         },
         "is" : {
@@ -48415,7 +48499,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquer cette branche du graphe"
+            "value" : "Masquer cette branche dans le graphe"
           }
         },
         "is" : {
@@ -48509,7 +48593,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masque les commits fusionnés depuis d'autres branches"
+            "value" : "Masque les commits fusionnés depuis d’autres branches"
           }
         },
         "is" : {
@@ -48603,7 +48687,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettre une modification en surbrillance"
+            "value" : "Mettre une modification en évidence"
           }
         },
         "is" : {
@@ -48697,7 +48781,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historique, diffs, push et l'assistant"
+            "value" : "Historique, diffs, push et assistant"
           }
         },
         "is" : {
@@ -48885,7 +48969,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cartes au survol"
+            "value" : "Fiches au survol"
           }
         },
         "is" : {
@@ -49073,7 +49157,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'apparence de l'app et quand elle tourne"
+            "value" : "Apparence de l’app et moment de son lancement"
           }
         },
         "is" : {
@@ -49167,7 +49251,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si l'un d'eux a déjà été poussé, considérez-le comme divulgué : révoquez-le d'abord."
+            "value" : "Si l’un d’eux a déjà été poussé, considérez qu’il a fuité : commencez par le révoquer."
           }
         },
         "is" : {
@@ -49261,7 +49345,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si l'écran principal n'a pas d'encoche"
+            "value" : "Si l’écran principal n’a pas d’encoche"
           }
         },
         "is" : {
@@ -49449,7 +49533,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mise à ignorer"
+            "value" : "Ajout à .gitignore"
           }
         },
         "is" : {
@@ -49825,7 +49909,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boîte : non lus"
+            "value" : "Boîte de réception : non lues"
           }
         },
         "is" : {
@@ -50013,7 +50097,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rebaser %@ sur ce commit en mode interactif…"
+            "value" : "Rebase interactif de %@ sur ce commit…"
           }
         },
         "is" : {
@@ -50295,7 +50379,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle ne peut pas être fusionnée tant qu'elle n'est pas rouverte."
+            "value" : "Elle ne peut pas être fusionnée tant qu’elle n’est pas rouverte."
           }
         },
         "is" : {
@@ -50483,7 +50567,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle est sur l'écran principal. Une encoche matérielle est prolongée, jamais recouverte."
+            "value" : "Elle s’affiche sur l’écran principal. Une encoche matérielle est prolongée, jamais recouverte."
           }
         },
         "is" : {
@@ -50577,7 +50661,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder comme branche"
+            "value" : "Conserver dans une branche"
           }
         },
         "is" : {
@@ -50671,7 +50755,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder l'ancienne branche sous le nom %@"
+            "value" : "Conserver l’ancienne branche sous le nom %@"
           }
         },
         "is" : {
@@ -50765,7 +50849,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder cette entrée comme nouvelle branche"
+            "value" : "Conserver cette entrée dans une nouvelle branche"
           }
         },
         "is" : {
@@ -50859,7 +50943,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gardé"
+            "value" : "Conservé"
           }
         },
         "is" : {
@@ -50953,7 +51037,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gardé sous le nom %@. Il est sous Branches dans la barre latérale."
+            "value" : "Conservé sous le nom %@. Vous le trouverez dans Branches, dans la barre latérale."
           }
         },
         "is" : {
@@ -51141,7 +51225,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les touches pour les menus et l'encoche"
+            "value" : "Raccourcis des menus et de l’encoche"
           }
         },
         "is" : {
@@ -51329,7 +51413,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type d'étiquette"
+            "value" : "Type de tag"
           }
         },
         "is" : {
@@ -51423,7 +51507,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étiquettes"
+            "value" : "Labels"
           }
         },
         "is" : {
@@ -51617,7 +51701,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étiquettes…"
+            "value" : "Labels…"
           }
         },
         "is" : {
@@ -52275,7 +52359,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laisser de côté des dépôts et des organisations"
+            "value" : "Exclure des dépôts et des organisations"
           }
         },
         "is" : {
@@ -52369,7 +52453,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laissées telles quelles, car différentes sur le dépôt distant : %@"
+            "value" : "Laissées telles quelles, car elles diffèrent sur le dépôt distant : %@"
           }
         },
         "is" : {
@@ -52557,7 +52641,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Légère : un simple nom pointant sur le commit"
+            "value" : "Léger : un simple nom qui pointe sur le commit"
           }
         },
         "is" : {
@@ -53403,7 +53487,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Style"
+            "value" : "Thème"
           }
         },
         "is" : {
@@ -53497,7 +53581,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parcours de tout l'historique."
+            "value" : "Parcours de tout l’historique."
           }
         },
         "is" : {
@@ -53685,7 +53769,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherche jusqu'à trois niveaux plus bas les dossiers contenant un .git et les ajoute tous."
+            "value" : "Cherche, jusqu’à trois niveaux de profondeur, les dossiers contenant un .git et les ajoute tous."
           }
         },
         "is" : {
@@ -53873,7 +53957,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perdus et retrouvés…"
+            "value" : "Objets trouvés…"
           }
         },
         "is" : {
@@ -53967,7 +54051,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout marquer terminé"
+            "value" : "Tout marquer comme terminé"
           }
         },
         "is" : {
@@ -54155,7 +54239,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminé"
+            "value" : "Terminer"
           }
         },
         "is" : {
@@ -54628,7 +54712,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Élément de la barre des menus seulement"
+            "value" : "Icône dans la barre des menus uniquement"
           }
         },
         "is" : {
@@ -54922,7 +55006,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test de fusion"
+            "value" : "Simulation de fusion"
           }
         },
         "is" : {
@@ -55016,7 +55100,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "merge en cours"
+            "value" : "fusion en cours"
           }
         },
         "is" : {
@@ -55298,7 +55382,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fusion : garde les deux historiques et ajoute un commit de fusion"
+            "value" : "Fusion : garde les deux historiques et ajoute un commit de fusion"
           }
         },
         "is" : {
@@ -55768,7 +55852,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fusion"
+            "value" : "Fusion en cours"
           }
         },
         "is" : {
@@ -55956,7 +56040,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message (⌘↵ pour valider)"
+            "value" : "Message (⌘↵ pour commiter)"
           }
         },
         "is" : {
@@ -56144,7 +56228,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message pour l'étiquette %@"
+            "value" : "Message du tag %@"
           }
         },
         "is" : {
@@ -56717,7 +56801,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mixed : garder les modifications non indexées"
+            "value" : "Mixed : conserver les modifications, sans les indexer"
           }
         },
         "is" : {
@@ -57475,7 +57559,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorer"
+            "value" : "Mettre en sourdine"
           }
         },
         "is" : {
@@ -57569,7 +57653,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorer le fil sélectionné"
+            "value" : "Mettre le fil sélectionné en sourdine"
           }
         },
         "is" : {
@@ -57945,7 +58029,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom de la nouvelle étiquette"
+            "value" : "Nom du nouveau tag"
           }
         },
         "is" : {
@@ -58133,7 +58217,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nécessitent un push forcé"
+            "value" : "Push forcé nécessaire"
           }
         },
         "is" : {
@@ -58227,7 +58311,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demande votre attention"
+            "value" : "À surveiller"
           }
         },
         "is" : {
@@ -58509,7 +58593,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "jamais récupéré"
+            "value" : "jamais actualisé"
           }
         },
         "is" : {
@@ -59543,7 +59627,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun check"
+            "value" : "Aucune vérification"
           }
         },
         "is" : {
@@ -59919,7 +60003,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aucun commit pour l'instant"
+            "value" : "aucun commit pour l’instant"
           }
         },
         "is" : {
@@ -60107,7 +60191,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sans description"
+            "value" : "Aucune description"
           }
         },
         "is" : {
@@ -60295,7 +60379,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun fichier n'est en conflit."
+            "value" : "Aucun fichier n’est en conflit."
           }
         },
         "is" : {
@@ -60483,7 +60567,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune branche principale trouvée : rien ne peut être dit fusionné. Choisissez une branche de comparaison."
+            "value" : "Aucune branche principale trouvée : impossible de dire ce qui est fusionné. Choisissez une branche de comparaison."
           }
         },
         "is" : {
@@ -60765,7 +60849,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune encoche n'est dessinée sur cet écran"
+            "value" : "Aucune encoche n’est dessinée sur cet écran"
           }
         },
         "is" : {
@@ -61047,7 +61131,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun projet ouvert auquel l'ajouter."
+            "value" : "Aucun projet ouvert auquel l’ajouter."
           }
         },
         "is" : {
@@ -61329,7 +61413,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun dépôt trouvé sous %@."
+            "value" : "Aucun dépôt trouvé dans %@."
           }
         },
         "is" : {
@@ -61517,7 +61601,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun secret n'a été trouvé."
+            "value" : "Aucun secret n’a été trouvé."
           }
         },
         "is" : {
@@ -61799,7 +61883,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas un secret"
+            "value" : "Ce n’est pas un secret"
           }
         },
         "is" : {
@@ -62081,7 +62165,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans aucune étiquette pour l'instant"
+            "value" : "Dans aucun tag pour l’instant"
           }
         },
         "is" : {
@@ -62269,7 +62353,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non connecté. Ouvrez Pull requests ou Boîte et saisissez un jeton."
+            "value" : "Non connecté. Ouvrez Pull requests ou Boîte de réception et saisissez un jeton."
           }
         },
         "is" : {
@@ -62457,7 +62541,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'encoche dessine la sienne. La barre des menus utilise l'activité en direct du système à côté de l'encoche."
+            "value" : "« Encoche » dessine les siennes. « Barre des menus » utilise les activités en direct du système, à côté de l’encoche."
           }
         },
         "is" : {
@@ -62739,7 +62823,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien ici."
+            "value" : "Rien à afficher."
           }
         },
         "is" : {
@@ -62833,7 +62917,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien ne change dans votre dépôt avant d'appuyer sur Fusion."
+            "value" : "Rien ne change dans votre dépôt tant que vous n’avez pas cliqué sur « Fusionner »."
           }
         },
         "is" : {
@@ -62927,7 +63011,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'est perdu de ce que les reflogs retiennent encore. Chercher plus loin lit tous les objets et peut en trouver davantage."
+            "value" : "Rien n’est perdu parmi ce que les reflogs connaissent encore. La recherche approfondie parcourt tous les objets et peut en trouver d’autres."
           }
         },
         "is" : {
@@ -63021,7 +63105,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'est perdu."
+            "value" : "Rien n’est perdu."
           }
         },
         "is" : {
@@ -63209,7 +63293,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à valider. La copie de travail est propre."
+            "value" : "Rien à commiter. La copie de travail est propre."
           }
         },
         "is" : {
@@ -63303,7 +63387,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien de non lu."
+            "value" : "Tout est lu."
           }
         },
         "is" : {
@@ -63491,7 +63575,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "maintenant"
+            "value" : "à l’instant"
           }
         },
         "is" : {
@@ -63585,7 +63669,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Identifiant client de l'application OAuth"
+            "value" : "Identifiant client de l’application OAuth"
           }
         },
         "is" : {
@@ -63679,7 +63763,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus ancien"
+            "value" : "Plus anciens"
           }
         },
         "is" : {
@@ -63961,7 +64045,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une seule liste avec le nom entier de chaque branche, branche distante et étiquette, au lieu de dossiers à chaque barre oblique."
+            "value" : "Une seule liste avec le nom complet de chaque branche, branche distante et tag, au lieu de dossiers à chaque barre oblique."
           }
         },
         "is" : {
@@ -64055,7 +64139,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement les commits de cet auteur"
+            "value" : "Uniquement les commits de cet auteur"
           }
         },
         "is" : {
@@ -64149,7 +64233,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement les commits de cette période"
+            "value" : "Uniquement les commits de cette période"
           }
         },
         "is" : {
@@ -64243,7 +64327,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement les commits correspondant à un %@"
+            "value" : "Uniquement les commits correspondant à un %@"
           }
         },
         "is" : {
@@ -64337,7 +64421,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement les commits qui touchent ce chemin"
+            "value" : "Uniquement les commits qui touchent ce chemin"
           }
         },
         "is" : {
@@ -64431,7 +64515,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement sur %@"
+            "value" : "Uniquement sur %@"
           }
         },
         "is" : {
@@ -64525,7 +64609,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement cet auteur"
+            "value" : "Cet auteur uniquement"
           }
         },
         "is" : {
@@ -64619,7 +64703,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement ce dépôt"
+            "value" : "Ce dépôt uniquement"
           }
         },
         "is" : {
@@ -64713,7 +64797,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement les non lus"
+            "value" : "Non lues uniquement"
           }
         },
         "is" : {
@@ -64807,7 +64891,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement là où vous participez"
+            "value" : "Uniquement là où vous participez"
           }
         },
         "is" : {
@@ -65559,7 +65643,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les checks"
+            "value" : "Ouvrir les vérifications"
           }
         },
         "is" : {
@@ -65747,7 +65831,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Git Atlas à l'ouverture de session"
+            "value" : "Ouvrir Git Atlas à l’ouverture de session"
           }
         },
         "is" : {
@@ -66687,7 +66771,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les Paramètres"
+            "value" : "Ouvrir les Réglages"
           }
         },
         "is" : {
@@ -66875,7 +66959,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir la boîte sur %@"
+            "value" : "Ouvrir la boîte de réception sur %@"
           }
         },
         "is" : {
@@ -66969,7 +67053,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir la page de la version"
+            "value" : "Ouvrir la page de la release"
           }
         },
         "is" : {
@@ -67251,7 +67335,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S'ouvre seule pendant 4 secondes"
+            "value" : "S’ouvre toute seule pendant 4 secondes"
           }
         },
         "is" : {
@@ -67345,7 +67429,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facultatif. Enregistrez une app OAuth sur votre hôte GitHub (Settings, Developer settings, OAuth Apps), cochez Enable Device Flow et collez son client ID ici. La page de connexion propose alors une connexion par navigateur qui passe par l'authentification unique de votre organisation. Un jeton collé à la main continue de fonctionner."
+            "value" : "Facultatif. Enregistrez une OAuth App sur votre instance GitHub (Settings, Developer settings, OAuth Apps), cochez Enable Device Flow et collez ici son Client ID. La page de connexion propose alors de se connecter avec le navigateur, en passant par le SSO de votre organisation. Un jeton collé à la main continue de fonctionner."
           }
         },
         "is" : {
@@ -67533,7 +67617,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les autres clones et forks gardent ce qu’ils ont, et GitHub peut encore montrer d’anciens commits via les pull requests et ses caches. Le support GitHub peut les purger."
+            "value" : "Les autres clones et forks conservent leur copie, et GitHub peut encore afficher d’anciens commits via les pull requests et son cache. Le support GitHub peut les purger."
           }
         },
         "is" : {
@@ -67627,7 +67711,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D'autres, par nom d'utilisateur, séparés par des virgules"
+            "value" : "D’autres personnes (noms d’utilisateur séparés par des virgules)"
           }
         },
         "is" : {
@@ -67815,7 +67899,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "propriétaire/nom pour un dépôt, propriétaire pour tous ceux d'une organisation."
+            "value" : "propriétaire/nom pour un dépôt, propriétaire pour tous ceux d’une organisation."
           }
         },
         "is" : {
@@ -68480,7 +68564,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Participant"
+            "value" : "Participation"
           }
         },
         "is" : {
@@ -68574,7 +68658,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez un jeton classique avec la portée repo"
+            "value" : "Collez un jeton « classic » avec le scope repo"
           }
         },
         "is" : {
@@ -68668,7 +68752,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez d'abord un jeton."
+            "value" : "Collez d’abord un jeton."
           }
         },
         "is" : {
@@ -68762,7 +68846,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chemin de l'outil %@"
+            "value" : "Chemin de l’outil %@"
           }
         },
         "is" : {
@@ -68856,7 +68940,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez une base et une branche, une étiquette ou un commit à lui comparer. Un clic droit sur une branche puis Comparer permet de partir de là."
+            "value" : "Choisissez une base, puis une branche, un tag ou un commit à lui comparer. Vous pouvez aussi faire un clic droit sur une branche, puis « Comparer »."
           }
         },
         "is" : {
@@ -69044,7 +69128,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez n'importe quel dossier d'un dépôt git. Git Atlas suit ses changements au fil de l'eau : il n'y a rien à actualiser."
+            "value" : "Choisissez n’importe quel dossier d’un dépôt git. Git Atlas suit les changements en direct : rien à actualiser."
           }
         },
         "is" : {
@@ -69514,7 +69598,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dépiler le remisage"
+            "value" : "Appliquer et retirer le stash"
           }
         },
         "is" : {
@@ -69608,7 +69692,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Secrets possibles dans ce que vous allez valider"
+            "value" : "Secrets possibles dans ce que vous allez commiter"
           }
         },
         "is" : {
@@ -69796,7 +69880,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aperçu de l'encoche, sans activité"
+            "value" : "Aperçu de l’encoche, sans activité"
           }
         },
         "is" : {
@@ -69890,7 +69974,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aperçu de l'encoche : %@"
+            "value" : "Aperçu de l’encoche : %@"
           }
         },
         "is" : {
@@ -70172,7 +70256,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les projets exigent la portée project sur le jeton. Activez Demander l'accès aux projets dans Réglages, Comptes, puis reconnectez-vous, ou utilisez un nouveau jeton avec cette portée."
+            "value" : "Les projets exigent le scope project sur le jeton. Activez « Demander l’accès aux projets » dans Réglages > Comptes, puis reconnectez-vous, ou utilisez un nouveau jeton avec ce scope."
           }
         },
         "is" : {
@@ -70554,7 +70638,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Publier %@ sur quel dépôt distant ?"
+            "value" : "Publier %@ sur quel dépôt distant ?"
           }
         },
         "is" : {
@@ -71024,7 +71108,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pull request qui l'a fusionné"
+            "value" : "pull request qui l’a fusionné"
           }
         },
         "is" : {
@@ -71306,7 +71390,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pull requests : à traiter"
+            "value" : "Pull requests : à traiter"
           }
         },
         "is" : {
@@ -71400,7 +71484,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pull requests : vous attendent"
+            "value" : "Pull requests : à traiter"
           }
         },
         "is" : {
@@ -71494,7 +71578,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tirer la branche courante depuis sa branche amont"
+            "value" : "Faire un pull de la branche courante"
           }
         },
         "is" : {
@@ -71870,7 +71954,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pousser l'étiquette"
+            "value" : "Pousser le tag"
           }
         },
         "is" : {
@@ -71964,7 +72048,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pousser l'étiquette %@ vers quel dépôt distant ?"
+            "value" : "Vers quel dépôt distant pousser le tag %@ ?"
           }
         },
         "is" : {
@@ -72058,7 +72142,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pousser la branche courante, ou la publier si elle n'a pas de branche amont"
+            "value" : "Pousser la branche courante, ou la publier si elle n’est pas encore sur un dépôt distant"
           }
         },
         "is" : {
@@ -72246,7 +72330,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoi de l'étiquette"
+            "value" : "Push du tag"
           }
         },
         "is" : {
@@ -72340,7 +72424,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remettre la branche à cette entrée"
+            "value" : "Ramener la branche à cette entrée"
           }
         },
         "is" : {
@@ -72434,7 +72518,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "en file"
+            "value" : "en attente"
           }
         },
         "is" : {
@@ -72528,7 +72612,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencieux pendant 1 heure"
+            "value" : "Silence pendant 1 heure"
           }
         },
         "is" : {
@@ -72622,7 +72706,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencieux jusqu'à %@"
+            "value" : "Silence jusqu’à %@"
           }
         },
         "is" : {
@@ -72810,7 +72894,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit tous les objets du dépôt. Cela prend plus de temps et trouve ce que les reflogs ont oublié"
+            "value" : "Parcourt tous les objets du dépôt. C’est plus long, mais on retrouve ce que les reflogs ont oublié"
           }
         },
         "is" : {
@@ -72904,7 +72988,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture seule, déduit de votre historique local."
+            "value" : "Lecture seule, établi à partir de votre historique local."
           }
         },
         "is" : {
@@ -72998,7 +73082,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relire la conversation"
+            "value" : "Recharger la conversation"
           }
         },
         "is" : {
@@ -73092,7 +73176,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lire les 500 commits suivants"
+            "value" : "Charger les 500 commits suivants"
           }
         },
         "is" : {
@@ -73186,7 +73270,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture de la branche…"
+            "value" : "Chargement de la branche…"
           }
         },
         "is" : {
@@ -73280,7 +73364,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture du commit…"
+            "value" : "Chargement du commit…"
           }
         },
         "is" : {
@@ -73374,7 +73458,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture des commits…"
+            "value" : "Chargement des commits…"
           }
         },
         "is" : {
@@ -73468,7 +73552,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture de la conversation…"
+            "value" : "Chargement de la conversation…"
           }
         },
         "is" : {
@@ -73562,7 +73646,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture du diff…"
+            "value" : "Chargement du diff…"
           }
         },
         "is" : {
@@ -73656,7 +73740,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture de l’historique"
+            "value" : "Chargement de l’historique"
           }
         },
         "is" : {
@@ -73750,7 +73834,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture de la pull request…"
+            "value" : "Chargement de la pull request…"
           }
         },
         "is" : {
@@ -73844,7 +73928,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture du dépôt…"
+            "value" : "Chargement du dépôt…"
           }
         },
         "is" : {
@@ -73938,7 +74022,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture de vos notifications…"
+            "value" : "Chargement de vos notifications…"
           }
         },
         "is" : {
@@ -74032,7 +74116,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture de vos pull requests…"
+            "value" : "Chargement de vos pull requests…"
           }
         },
         "is" : {
@@ -74126,7 +74210,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prête pour la relecture"
+            "value" : "Prête à être relue"
           }
         },
         "is" : {
@@ -74220,7 +74304,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raison"
+            "value" : "Motif"
           }
         },
         "is" : {
@@ -74502,7 +74586,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rebase, merge ou cherry-pick arrêté"
+            "value" : "Rebase, fusion ou cherry-pick interrompu"
           }
         },
         "is" : {
@@ -74596,7 +74680,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rebasage : rejoue vos commits par-dessus, en les réécrivant"
+            "value" : "Rebase : rejoue vos commits par-dessus, en les réécrivant"
           }
         },
         "is" : {
@@ -75066,7 +75150,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiser les pull requests et la boîte"
+            "value" : "Actualiser les pull requests et la boîte de réception"
           }
         },
         "is" : {
@@ -75442,7 +75526,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "actualisé à l'instant"
+            "value" : "actualisé à l’instant"
           }
         },
         "is" : {
@@ -75818,7 +75902,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versions"
+            "value" : "Releases"
           }
         },
         "is" : {
@@ -75912,7 +75996,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branche distante, telle qu'elle était au dernier fetch"
+            "value" : "Branche distante, dans son état au dernier fetch"
           }
         },
         "is" : {
@@ -76288,7 +76372,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer un fichier de l’historique"
+            "value" : "Supprimer un fichier de l’historique"
           }
         },
         "is" : {
@@ -76382,7 +76466,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer un fichier de l’historique…"
+            "value" : "Supprimer un fichier de l’historique…"
           }
         },
         "is" : {
@@ -76758,7 +76842,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer ce fichier de tout l’historique"
+            "value" : "Supprimer ce fichier de tout l’historique"
           }
         },
         "is" : {
@@ -76946,7 +77030,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retiré ici. Branches et étiquettes modifiées : %lld"
+            "value" : "Supprimé ici. Branches et tags modifiés : %lld"
           }
         },
         "is" : {
@@ -78356,7 +78440,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réinitialiser %@ ici"
+            "value" : "Réinitialiser %@ sur ce commit"
           }
         },
         "is" : {
@@ -78450,7 +78534,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réinitialiser les couleurs"
+            "value" : "Rétablir les couleurs par défaut"
           }
         },
         "is" : {
@@ -78732,7 +78816,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résolvez d'abord les fichiers en conflit"
+            "value" : "Résolvez d’abord les fichiers en conflit"
           }
         },
         "is" : {
@@ -78826,7 +78910,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laissez le pointeur sur l'encoche, dessinée en haut de l'écran principal s'il n'y en a pas, pour ouvrir Graphe, Modifications, Pull requests et Boîte de réception. Un rebasage arrêté sur un conflit, un push, les vérifications et les demandes de relecture y apparaissent au fil de l'eau. L'encoche et l'icône de la barre des menus peuvent chacune être désactivées dans les Réglages."
+            "value" : "Survolez l’encoche (dessinée en haut de l’écran principal s’il n’en a pas) pour ouvrir Graphe, Modifications, Pull requests et Boîte de réception. Un rebase arrêté sur un conflit, un push, les vérifications et les demandes de relecture s’y affichent en direct. L’encoche et l’icône de la barre des menus peuvent être désactivées dans les Réglages."
           }
         },
         "is" : {
@@ -79866,7 +79950,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revue demandée"
+            "value" : "Relecture demandée"
           }
         },
         "is" : {
@@ -79960,7 +80044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relecture demandée par vous"
+            "value" : "Votre relecture est demandée"
           }
         },
         "is" : {
@@ -80537,7 +80621,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Révoquez ou changez d’abord un secret divulgué : le retirer ne le rend pas de nouveau sûr."
+            "value" : "Commencez par révoquer ou changer tout secret qui a fuité : le supprimer ne le rend pas plus sûr."
           }
         },
         "is" : {
@@ -80819,7 +80903,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activités d'exemple"
+            "value" : "Activités d’exemple"
           }
         },
         "is" : {
@@ -81289,7 +81373,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyser un dossier à la recherche de dépôts"
+            "value" : "Rechercher des dépôts dans un dossier"
           }
         },
         "is" : {
@@ -81383,7 +81467,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyser un dossier à la recherche de dépôts…"
+            "value" : "Rechercher des dépôts dans un dossier…"
           }
         },
         "is" : {
@@ -81477,7 +81561,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chercher plus loin"
+            "value" : "Recherche approfondie"
           }
         },
         "is" : {
@@ -81571,7 +81655,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chercher un fichier"
+            "value" : "Rechercher un fichier"
           }
         },
         "is" : {
@@ -81665,7 +81749,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chercher dans"
+            "value" : "Rechercher dans"
           }
         },
         "is" : {
@@ -81759,7 +81843,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chercher ou filtrer"
+            "value" : "Rechercher ou filtrer"
           }
         },
         "is" : {
@@ -81853,7 +81937,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chercher dans l'historique, ou filtrer la liste"
+            "value" : "Rechercher dans l’historique, ou filtrer la liste"
           }
         },
         "is" : {
@@ -81947,7 +82031,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechercher dans tout l'historique"
+            "value" : "Rechercher dans tout l’historique"
           }
         },
         "is" : {
@@ -82323,7 +82407,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Secrets dans l'historique"
+            "value" : "Secrets dans l’historique"
           }
         },
         "is" : {
@@ -83263,7 +83347,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyer les modifications de cette branche à %@ ?"
+            "value" : "Envoyer les modifications de cette branche à %@ ?"
           }
         },
         "is" : {
@@ -83357,7 +83441,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyer les modifications indexées à %@ ?"
+            "value" : "Envoyer les modifications indexées à %@ ?"
           }
         },
         "is" : {
@@ -83545,7 +83629,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paramètres"
+            "value" : "Réglages"
           }
         },
         "is" : {
@@ -84297,7 +84381,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réafficher"
+            "value" : "Afficher à nouveau"
           }
         },
         "is" : {
@@ -84767,7 +84851,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les détails d'un commit quand le pointeur s'y arrête"
+            "value" : "Afficher les détails d’un commit au survol"
           }
         },
         "is" : {
@@ -84861,7 +84945,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les écartés (%lld)"
+            "value" : "Afficher les ignorés (%lld)"
           }
         },
         "is" : {
@@ -86515,7 +86599,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher l'activité en toutes lettres sous l'encoche"
+            "value" : "Afficher l’activité en texte sous l’encoche"
           }
         },
         "is" : {
@@ -87267,7 +87351,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les fils sur"
+            "value" : "Afficher les fils concernant"
           }
         },
         "is" : {
@@ -87361,7 +87445,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld fichiers affichés sur %2$lld"
+            "value" : "Fichiers affichés : %1$lld sur %2$lld"
           }
         },
         "is" : {
@@ -87925,7 +88009,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez-vous d'abord à GitHub, dans Réglages sous Comptes."
+            "value" : "Connectez-vous d’abord à GitHub, dans Réglages > Comptes."
           }
         },
         "is" : {
@@ -88207,7 +88291,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez-vous avec un jeton (classique, portées repo et read:org). Vous obtenez les pull requests à traiter, leurs vérifications et leur conversation telle que GitHub la montre, ainsi que vos notifications. Le jeton reste dans votre trousseau."
+            "value" : "Connectez-vous avec un jeton « classic » (scopes repo et read:org). Vous obtenez les pull requests à traiter, leurs vérifications et leur conversation telles que GitHub les affiche, ainsi que vos notifications. Le jeton reste dans votre trousseau."
           }
         },
         "is" : {
@@ -88301,7 +88385,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion avec le navigateur"
+            "value" : "Se connecter avec le navigateur"
           }
         },
         "is" : {
@@ -88677,7 +88761,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignoré"
+            "value" : "Ignorée"
           }
         },
         "is" : {
@@ -88771,7 +88855,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soft : garder les modifications indexées"
+            "value" : "Soft : garder les modifications indexées"
           }
         },
         "is" : {
@@ -88865,7 +88949,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certaines organisations demandent que le jeton soit autorisé pour l'authentification unique SAML, leurs pull requests manquent donc."
+            "value" : "Certaines organisations exigent que le jeton soit autorisé pour le SSO SAML : leurs pull requests manquent donc."
           }
         },
         "is" : {
@@ -89239,9 +89323,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexer tous les fichiers de ce groupe (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Indexer le %lld fichier de ce groupe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Indexer les %lld fichiers de ce groupe"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -89429,7 +89525,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indexez au moins un fichier pour committer."
+            "value" : "Indexez au moins un fichier pour commiter."
           }
         },
         "is" : {
@@ -89617,7 +89713,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'indexer ou le désindexer"
+            "value" : "L’indexer ou le désindexer"
           }
         },
         "is" : {
@@ -89711,7 +89807,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indexez d'abord des modifications"
+            "value" : "Indexez d’abord des modifications"
           }
         },
         "is" : {
@@ -89805,7 +89901,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indexé"
+            "value" : "Indexés"
           }
         },
         "is" : {
@@ -90275,7 +90371,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Démarrage et images"
+            "value" : "Démarrage et photos"
           }
         },
         "is" : {
@@ -90367,9 +90463,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remiser %lld fichiers modifiés et les restaurer"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mettre %lld fichier modifié dans un stash, puis le restaurer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mettre %lld fichiers modifiés dans un stash, puis les restaurer"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -90463,7 +90571,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remiser les changements locaux s'il y en a"
+            "value" : "Mettre les modifications locales dans un stash, s’il y en a"
           }
         },
         "is" : {
@@ -90557,7 +90665,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remisages"
+            "value" : "Stashs"
           }
         },
         "is" : {
@@ -90952,7 +91060,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étape %1$lld sur %2$lld, sur %3$@."
+            "value" : "Étape %1$lld sur %2$lld, rebase sur %3$@. "
           }
         },
         "is" : {
@@ -91140,7 +91248,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sujet"
+            "value" : "Titre"
           }
         },
         "is" : {
@@ -91328,7 +91436,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échanger les deux références"
+            "value" : "Inverser les deux références"
           }
         },
         "is" : {
@@ -91422,7 +91530,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échanger les deux côtés"
+            "value" : "Inverser les deux côtés"
           }
         },
         "is" : {
@@ -91610,7 +91718,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Par défaut du système"
+            "value" : "Par défaut (système)"
           }
         },
         "is" : {
@@ -91704,7 +91812,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étiquettes"
+            "value" : "Tags"
           }
         },
         "is" : {
@@ -91798,7 +91906,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "étiquettes le contiennent"
+            "value" : "tags le contiennent"
           }
         },
         "is" : {
@@ -91892,7 +92000,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étiquettes modifiées"
+            "value" : "Tags modifiés"
           }
         },
         "is" : {
@@ -92174,7 +92282,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce commit n'est pas dans le graphe : il est peut-être masqué par le filtre de branches ou plus ancien que les commits chargés."
+            "value" : "Ce commit n’est pas dans le graphe : il est peut-être masqué par le filtre de branches, ou plus ancien que les commits chargés."
           }
         },
         "is" : {
@@ -92268,7 +92376,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sauvegarde contient encore le fichier. Supprimez-la quand vous êtes sûr."
+            "value" : "La sauvegarde contient encore le fichier. Supprimez-la une fois que vous êtes sûr de vous."
           }
         },
         "is" : {
@@ -92550,7 +92658,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche à laquelle les autres sont comparées"
+            "value" : "La branche à laquelle comparer les autres"
           }
         },
         "is" : {
@@ -92738,7 +92846,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le contenu est toujours ici, à : %@"
+            "value" : "Le contenu est encore présent ici : %@"
           }
         },
         "is" : {
@@ -92832,7 +92940,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la branche courante"
+            "value" : "la branche actuelle"
           }
         },
         "is" : {
@@ -92926,7 +93034,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le téléchargement a échoué : %@"
+            "value" : "Le téléchargement a échoué : %@"
           }
         },
         "is" : {
@@ -93020,7 +93128,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier a plus de lignes que le panneau n'en montre. Ouvrez-le dans VS Code pour le reste."
+            "value" : "Le fichier compte plus de lignes que le panneau n’en affiche. Ouvrez-le dans VS Code pour voir la suite."
           }
         },
         "is" : {
@@ -93114,7 +93222,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La première lecture de l'historique, et chaque clic sur « Afficher plus de commits »."
+            "value" : "Au premier chargement de l’historique, puis à chaque clic sur « Afficher plus de commits »."
           }
         },
         "is" : {
@@ -93208,7 +93316,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'historique n'a pas pu être lu."
+            "value" : "Impossible de charger l’historique."
           }
         },
         "is" : {
@@ -93302,7 +93410,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le trousseau a refusé le jeton (état %d)."
+            "value" : "Le trousseau a refusé le jeton (erreur %d)."
           }
         },
         "is" : {
@@ -93396,7 +93504,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La disposition est celle dans laquelle un diff s'ouvre. Le bouton dans l'en-tête d'un diff ne change que cette vue."
+            "value" : "Disposition dans laquelle les diffs s’ouvrent. Le bouton dans l’en-tête d’un diff ne change que celui-ci."
           }
         },
         "is" : {
@@ -93584,7 +93692,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'encoche"
+            "value" : "L’encoche"
           }
         },
         "is" : {
@@ -93678,7 +93786,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'encoche et ses activités en direct"
+            "value" : "L’encoche et ses activités en direct"
           }
         },
         "is" : {
@@ -93772,7 +93880,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notes n'ont pas pu être enregistrées : %@"
+            "value" : "Impossible d’enregistrer les notes : %@"
           }
         },
         "is" : {
@@ -93866,7 +93974,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le nombre de la barre des menus et de l'encoche, et les widgets, ne prennent alors de la boîte que les fils non lus où une relecture vous est demandée, où vous êtes mentionné ou assigné. Les pull requests qui vous attendent comptent comme avant."
+            "value" : "Le compteur de la barre des menus, de l’encoche et des widgets ne retient alors de la boîte de réception que les fils non lus où l’on vous demande une relecture, vous mentionne ou vous assigne. Les pull requests à traiter comptent comme avant."
           }
         },
         "is" : {
@@ -93960,7 +94068,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ancien et le nouveau sur deux colonnes"
+            "value" : "L’ancien et le nouveau côte à côte"
           }
         },
         "is" : {
@@ -94054,7 +94162,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les projets n'ont pas pu être lus."
+            "value" : "Impossible de charger les projets."
           }
         },
         "is" : {
@@ -94148,7 +94256,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La branche distante qu'elle suivait a été supprimée, en général après la fusion d'une pull request"
+            "value" : "La branche distante qu’elle suivait a été supprimée, généralement après la fusion d’une pull request"
           }
         },
         "is" : {
@@ -94242,7 +94350,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dépôt distant a le nouvel historique."
+            "value" : "Le nouvel historique est sur le dépôt distant."
           }
         },
         "is" : {
@@ -94336,7 +94444,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dépôt distant l’a encore. Ne faites pas de pull avant le push forcé : cela ramènerait les anciens commits."
+            "value" : "Le dépôt distant l’a encore. Ne faites pas de pull avant le push forcé : cela ramènerait les anciens commits."
           }
         },
         "is" : {
@@ -94430,7 +94538,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le contenu retiré a disparu de ce dépôt."
+            "value" : "Le contenu supprimé ne se trouve plus dans ce dépôt."
           }
         },
         "is" : {
@@ -94524,7 +94632,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rapport est trop long pour une adresse, il est donc copié : collez-le dans la page."
+            "value" : "Le rapport est trop long pour tenir dans une adresse web : il a été copié, collez-le dans la page."
           }
         },
         "is" : {
@@ -94618,7 +94726,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rapport tel qu'il sera envoyé. Relisez-le et retirez tout ce qui est privé."
+            "value" : "Le rapport tel qu’il sera envoyé. Relisez-le et retirez tout ce qui est privé."
           }
         },
         "is" : {
@@ -94806,7 +94914,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le même contenu se trouve aussi à ces chemins et y reste si vous ne les ajoutez pas :"
+            "value" : "Le même contenu se trouve aussi à ces emplacements, et y restera si vous ne les ajoutez pas :"
           }
         },
         "is" : {
@@ -94900,7 +95008,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le système a refusé une activité en direct : %@"
+            "value" : "Le système a refusé une activité en direct : %@"
           }
         },
         "is" : {
@@ -94994,7 +95102,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le système a refusé : %@"
+            "value" : "Le système a refusé : %@"
           }
         },
         "is" : {
@@ -95182,7 +95290,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le jeton n'a pas la portée repo, les dépôts privés manquent donc"
+            "value" : "Le jeton n’a pas le scope repo : les dépôts privés sont absents"
           }
         },
         "is" : {
@@ -95276,7 +95384,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le jeton n'a pas le droit repo : les dépôts privés manquent."
+            "value" : "Le jeton n’a pas le scope repo : les dépôts privés sont absents."
           }
         },
         "is" : {
@@ -95370,7 +95478,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le jeton doit être autorisé pour l'authentification unique SAML sur GitHub."
+            "value" : "Le jeton doit être autorisé pour le SSO SAML sur GitHub."
           }
         },
         "is" : {
@@ -95464,7 +95572,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Celui de l'outil"
+            "value" : "Par défaut de l’outil"
           }
         },
         "is" : {
@@ -95558,7 +95666,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n'y a pas encore d'historique."
+            "value" : "Il n’y a pas encore d’historique."
           }
         },
         "is" : {
@@ -95652,7 +95760,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n'y a rien à annuler."
+            "value" : "Il n’y a rien à annuler."
           }
         },
         "is" : {
@@ -95840,7 +95948,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ces références garderaient encore les anciens commits : %@"
+            "value" : "Ces références conserveraient encore les anciens commits : %@"
           }
         },
         "is" : {
@@ -95934,7 +96042,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette copie s'exécute depuis %@. Le système n'affiche les activités en direct que pour une app placée dans Applications, aucune n'apparaîtra donc. Ouvrez une copie placée dans ~/Applications (tools/install-app.sh)."
+            "value" : "Cette copie est lancée depuis %@. Le système n’affiche les activités en direct que pour une app située dans Applications : aucune n’apparaîtra. Ouvrez une copie placée dans ~/Applications (tools/install-app.sh)."
           }
         },
         "is" : {
@@ -96028,7 +96136,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce dépôt n'a pas d'étiquettes."
+            "value" : "Ce dépôt n’a aucun label."
           }
         },
         "is" : {
@@ -96122,7 +96230,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce dépôt n'a aucun dépôt distant."
+            "value" : "Aucun dépôt distant n’est configuré."
           }
         },
         "is" : {
@@ -96216,7 +96324,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette recherche ne peut pas s'exécuter"
+            "value" : "Impossible de lancer cette recherche"
           }
         },
         "is" : {
@@ -96310,7 +96418,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette version de git ne peut pas prévisualiser une fusion. Vous pouvez quand même fusionner."
+            "value" : "Cette version de git ne sait pas simuler une fusion. Vous pouvez tout de même fusionner."
           }
         },
         "is" : {
@@ -96592,7 +96700,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temps pendant lequel le pointeur reste sur l'encoche"
+            "value" : "Temps pendant lequel le pointeur reste sur l’encoche"
           }
         },
         "is" : {
@@ -96874,7 +96982,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les titres viennent des commits de fusion des pull requests : le nom de la branche est utilisé quand la fusion n'a pas de titre."
+            "value" : "Les titres viennent des commits de fusion des pull requests ; à défaut de titre, le nom de la branche est utilisé."
           }
         },
         "is" : {
@@ -97250,7 +97358,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd'hui"
+            "value" : "Aujourd’hui"
           }
         },
         "is" : {
@@ -97344,7 +97452,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd'hui, hier, 7 derniers jours, puis par mois"
+            "value" : "Aujourd’hui, hier, les 7 derniers jours, puis par mois"
           }
         },
         "is" : {
@@ -97720,7 +97828,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les jetons sont dans le trousseau. L'app n'en écrit aucun dans un fichier."
+            "value" : "Les jetons sont conservés dans le trousseau. L’app n’en écrit aucun dans un fichier."
           }
         },
         "is" : {
@@ -97908,7 +98016,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'un sous l'autre"
+            "value" : "L’un au-dessus de l’autre"
           }
         },
         "is" : {
@@ -98190,7 +98298,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivez un motif pour laisser ses fils hors de la liste et du compteur. Ils restent à un clic sous Afficher les masqués dans la boîte de réception."
+            "value" : "Désactivez un motif pour retirer ses fils de la liste et du compteur. Ils restent accessibles en un clic via « Afficher les masqués » dans la boîte de réception."
           }
         },
         "is" : {
@@ -98569,7 +98677,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modifications non committées. Cliquez pour les voir dans l'onglet Modifications."
+            "value" : "Modifications non commitées. Cliquez pour les voir dans l’onglet Modifications."
           }
         },
         "is" : {
@@ -98851,7 +98959,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annulation et reflog, santé des branches, objets perdus, réglages"
+            "value" : "Annulation et reflog, état des branches, objets trouvés, réglages"
           }
         },
         "is" : {
@@ -99039,7 +99147,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annulation"
+            "value" : "Annulation en cours"
           }
         },
         "is" : {
@@ -99227,7 +99335,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non lus"
+            "value" : "Non lues"
           }
         },
         "is" : {
@@ -99321,7 +99429,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non lus %lld"
+            "value" : "Non lues %lld"
           }
         },
         "is" : {
@@ -99695,9 +99803,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désindexer tous les fichiers de ce groupe (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Désindexer le %lld fichier de ce groupe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Désindexer les %lld fichiers de ce groupe"
+                }
+              }
+            }
           }
         },
         "is" : {
@@ -99885,7 +100005,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer de l'index et ajouter à .gitignore"
+            "value" : "Désindexer et ajouter à .gitignore"
           }
         },
         "is" : {
@@ -100355,7 +100475,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amont"
+            "value" : "Branche suivie"
           }
         },
         "is" : {
@@ -100449,7 +100569,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser l'original"
+            "value" : "Utiliser l’original"
           }
         },
         "is" : {
@@ -100831,7 +100951,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Options d'affichage"
+            "value" : "Options d’affichage"
           }
         },
         "is" : {
@@ -101583,7 +101703,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que compte le compteur"
+            "value" : "Ce que le compteur prend en compte"
           }
         },
         "is" : {
@@ -101677,7 +101797,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que la boîte collecte, affiche et compte"
+            "value" : "Ce que la boîte de réception récupère, affiche et compte"
           }
         },
         "is" : {
@@ -101771,7 +101891,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quoi récupérer"
+            "value" : "À récupérer"
           }
         },
         "is" : {
@@ -101973,7 +102093,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "étiquettes"
+            "value" : "labels"
           }
         },
         "is" : {
@@ -102168,7 +102288,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où est passé %@ ?"
+            "value" : "Où est passé %@ ?"
           }
         },
         "is" : {
@@ -102356,7 +102476,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où HEAD est passé, le plus récent d'abord."
+            "value" : "Les positions successives de HEAD, de la plus récente à la plus ancienne."
           }
         },
         "is" : {
@@ -102450,7 +102570,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pourquoi l'avez-vous épinglé ?"
+            "value" : "Pourquoi l’avez-vous épinglé ?"
           }
         },
         "is" : {
@@ -102638,7 +102758,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbre de travail"
+            "value" : "Copie de travail"
           }
         },
         "is" : {
@@ -102732,7 +102852,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbre de travail propre"
+            "value" : "Copie de travail propre"
           }
         },
         "is" : {
@@ -102826,7 +102946,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Provoquerait un conflit"
+            "value" : "Créerait un conflit"
           }
         },
         "is" : {
@@ -103014,7 +103134,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écrivez un message de commit."
+            "value" : "Saisissez un message de commit."
           }
         },
         "is" : {
@@ -103108,7 +103228,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écrire un nouveau message"
+            "value" : "Rédiger un nouveau message"
           }
         },
         "is" : {
@@ -103202,7 +103322,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écrire une réponse"
+            "value" : "Rédiger une réponse"
           }
         },
         "is" : {
@@ -103296,7 +103416,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rédiger le message de commit avec l'assistant"
+            "value" : "Rédiger le message de commit avec l’assistant"
           }
         },
         "is" : {
@@ -103484,7 +103604,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écrire le message de commit avec l'assistant"
+            "value" : "Rédiger le message de commit avec l’assistant"
           }
         },
         "is" : {
@@ -103578,7 +103698,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rédiger le titre, la description et les étiquettes avec %@. Remplace ce qui est ici."
+            "value" : "Rédige le titre, la description et les labels avec %@. Remplace le contenu actuel."
           }
         },
         "is" : {
@@ -103672,7 +103792,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décrivez d'abord ce qui se passe : le rapport ne contient pour l'instant que le système."
+            "value" : "Commencez par décrire ce qui se passe : le rapport ne contient pour l’instant que les informations système."
           }
         },
         "is" : {
@@ -103954,7 +104074,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous l'avez ouvert"
+            "value" : "Vous l’avez ouvert"
           }
         },
         "is" : {
@@ -104142,7 +104262,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos dépôts sous forme de graphe, vos pull requests et votre boîte de réception GitHub, dans cette fenêtre, dans l'encoche et dans la barre des menus. Cela prend une minute, et reste dans le menu Aide si vous voulez le revoir."
+            "value" : "Vos dépôts sous forme de graphe, vos pull requests et votre boîte de réception GitHub, dans cette fenêtre, dans l’encoche et dans la barre des menus. La visite prend une minute ; vous la retrouverez dans le menu Aide."
           }
         },
         "is" : {
