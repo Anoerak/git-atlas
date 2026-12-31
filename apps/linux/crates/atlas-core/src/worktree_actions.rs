@@ -1,5 +1,8 @@
 // Port of the stage, unstage and commit actions of worktree-actions.swift.
 
+use std::fs;
+use std::path::Path;
+
 use crate::action_error::ActionError;
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
@@ -62,6 +65,18 @@ fn path_problem(path: &str) -> Option<&'static str> {
     }
 }
 
+// What bringing a file back would delete: a folder at its name, or a file (a link is one) where one of its folders was.
+fn in_the_way<'a>(root: &Path, path: &'a str) -> Option<(&'a str, &'static str)> {
+    for end in path.match_indices('/').map(|(at, _)| at).chain([path.len()]) {
+        // Nothing here, so nothing below it either.
+        let found = fs::symlink_metadata(root.join(&path[..end])).ok()?;
+        if found.is_dir() != (end < path.len()) {
+            return Some((&path[..end], if found.is_dir() { "folder" } else { "file" }));
+        }
+    }
+    None
+}
+
 const CLEAN_CHUNK: usize = 100;
 
 /// Puts the tracked files back as the index has them (what is staged stays staged) and deletes the new ones: the untracked
@@ -70,6 +85,14 @@ pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> 
     let mut names = targets.iter().flat_map(|target| std::iter::once(&target.path).chain(&target.old_path));
     if let Some((name, why)) = names.find_map(|name| path_problem(name).map(|why| (name, why))) {
         return Err(ActionError::refused(format!("{why}: {}", name.escape_debug())));
+    }
+    // `git checkout` would delete what stands in the way of an old name, so all of them are checked before anything is touched.
+    for old in targets.iter().filter_map(|target| target.old_path.as_deref()) {
+        if let Some((at, kind)) = in_the_way(git.cwd(), old) {
+            return Err(ActionError::refused(format!(
+                "Nothing was discarded: restoring {old} would delete the {kind} now at {at}. Move it first."
+            )));
+        }
     }
     let added: Vec<String> = targets.iter().filter(|target| target.added).map(|target| target.path.clone()).collect();
     let tracked: Vec<String> = targets

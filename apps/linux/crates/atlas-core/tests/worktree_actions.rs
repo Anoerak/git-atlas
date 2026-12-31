@@ -1,7 +1,7 @@
 mod support;
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::process::Command;
 
 use atlas_core::status::read_parsed_status;
@@ -313,6 +313,55 @@ fn a_discard_of_an_edit_after_a_staged_rename_keeps_the_rename() {
     assert_eq!(fs::read_to_string(repo.path.join("b.txt")).unwrap(), "one\n");
     assert!(!repo.path.join("a.txt").exists());
     assert_eq!(porcelain(&repo), "R  a.txt -> b.txt\n");
+}
+
+#[test]
+fn a_discard_does_not_delete_a_folder_standing_at_a_renamed_files_old_name() {
+    let repo = base();
+    repo.commit_file("second", "notes.txt", "notes\n");
+    fs::rename(repo.path.join("a.txt"), repo.path.join("b.txt")).unwrap();
+    repo.sh(&["add", "-N", "b.txt"]);
+    repo.write("a.txt/mine.txt", "mine\n");
+    repo.write("notes.txt", "edited\n");
+    assert_eq!(
+        refused(discard(&repo.git(), &changes(&repo))),
+        "Nothing was discarded: restoring a.txt would delete the folder now at a.txt. Move it first."
+    );
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt/mine.txt")).unwrap(), "mine\n");
+    assert_eq!(fs::read_to_string(repo.path.join("notes.txt")).unwrap(), "edited\n", "nothing else is touched");
+    assert_eq!(fs::read_to_string(repo.path.join("b.txt")).unwrap(), "one\n");
+
+    fs::rename(repo.path.join("a.txt"), repo.path.join("moved away")).unwrap();
+    discard(&repo.git(), &changes(&repo)).unwrap();
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "one\n");
+    assert_eq!(fs::read_to_string(repo.path.join("notes.txt")).unwrap(), "notes\n");
+    assert!(!repo.path.join("b.txt").exists());
+}
+
+#[test]
+fn a_discard_does_not_delete_what_stands_where_a_folder_of_the_old_name_was() {
+    for link in [false, true] {
+        let repo = Repo::new();
+        repo.commit_file("base", "dir/sub/in.txt", "in\n");
+        fs::rename(repo.path.join("dir/sub/in.txt"), repo.path.join("moved.txt")).unwrap();
+        fs::remove_dir(repo.path.join("dir/sub")).unwrap();
+        if link {
+            // The folder it points to holds the same name: the link is not followed.
+            repo.write_in(&repo.root, "other/in.txt", "theirs\n");
+            symlink(repo.root.join("other"), repo.path.join("dir/sub")).unwrap();
+        } else {
+            repo.write("dir/sub", "mine\n");
+        }
+        repo.sh(&["add", "-N", "moved.txt"]);
+        assert_eq!(
+            refused(discard(&repo.git(), &changes(&repo))),
+            "Nothing was discarded: restoring dir/sub/in.txt would delete the file now at dir/sub. Move it first.",
+            "link: {link}"
+        );
+        let standing = fs::symlink_metadata(repo.path.join("dir/sub")).unwrap();
+        assert!(!standing.is_dir() && standing.file_type().is_symlink() == link);
+        assert_eq!(fs::read_to_string(repo.path.join("moved.txt")).unwrap(), "in\n");
+    }
 }
 
 #[test]
