@@ -5,7 +5,8 @@ import Observation
 // The watcher keeps it current, so nothing here refreshes on a timer.
 @Observable
 final class RepoModel: Identifiable {
-  static let pageSize = 500
+  // What one read of the history takes, and each "Show more commits" adds.
+  static var pageSize: Int { AppDefaults.commitsPerPage }
 
   let path: String
   let name: String
@@ -40,6 +41,10 @@ final class RepoModel: Identifiable {
   var moveDialog: MoveDialog?
   var pickDialog: PickDialog?
   var mergeDialog: MergeDialog?
+  var openPullDialog: OpenPullDialog?
+  var openingPull = false
+  // The assistant writing the text of that form, stopped when it closes.
+  @ObservationIgnored var pullTextTask: Task<Void, Never>?
   @ObservationIgnored var planSequence = 0
   var selectedHash: String?
   // A commit the graph is asked to scroll to; the side panel sets it.

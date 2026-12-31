@@ -7,7 +7,7 @@ struct ShortcutsPane: View {
     ("Go", [("Pull requests: Needs you", "⌘1"), ("Inbox: Unread", "⌘2"), ("Graph", "⌘3"), ("Changes", "⌘4"), ("Compare", "⌘5"),
             ("Search the history, or filter the list", "⌘F"), ("Next or previous repository", "⇧⌘] ⇧⌘["), ("Refresh pull requests and inbox", "⌘R")]),
     ("Panels", [("Sidebar", "⌃⌘S"), ("Details", "⌥⌘I"), ("Diff", "⌘J"), ("Commit message box", "⇧⌘C")]),
-    ("Git", [("Fetch", "⌥⌘F"), ("Pull", "⌥⌘L"), ("Push", "⌥⌘P"), ("Write the commit message with Copilot", "⇧⌘M"), ("Lost and Found", "⇧⌘D"),
+    ("Git", [("Fetch", "⌥⌘F"), ("Pull", "⌥⌘L"), ("Push", "⌥⌘P"), ("Write the commit message with the assistant", "⇧⌘M"), ("Lost and Found", "⇧⌘D"),
              ("Open a repository", "⌘O"), ("Scan a folder for repositories", "⇧⌘O")]),
     ("Inbox", [("Mark the selected thread done", "D"), ("Mute the selected thread", "M")]),
     ("Open notch", [("Pick a tab", "1 to 4, H L"), ("Next repository", "R"), ("Commit message box", "C"), ("Highlight a change", "↑ ↓"),

@@ -101,6 +101,88 @@ struct DiscardTests {
     #expect(FileManager.default.fileExists(atPath: repo.root + "/outside.txt"))
   }
 
+  // Restoring deletes a folder at the name, with files git has no copy of.
+  @Test func aFolderAtADeletedFilesNameStopsEverything() async throws {
+    let repo = try await FixtureRepo()
+    try await repo.commit("base", file: "a.txt", text: "one\n")
+    try await repo.commit("second", file: "name", text: "original\n")
+    try repo.write("a.txt", "edited\n")
+    try remove(repo, "name")
+    try repo.write("name/new-work.txt", "only copy\n")
+    let message = await refused { try await discard(repo.git, targets: [DiscardTarget(path: "a.txt"), DiscardTarget(path: "name")]) }
+    #expect(message == "Nothing was discarded: restoring name would delete the folder now at name. Move it first.")
+    #expect(text(repo, "name/new-work.txt") == "only copy\n" && text(repo, "a.txt") == "edited\n")
+  }
+
+  @Test func aFileOrALinkWhereAFolderWasStopsEverything() async throws {
+    let repo = try await FixtureRepo()
+    try await repo.commit("base", file: "dir/f.txt", text: "one\n")
+    try remove(repo, "dir")
+    try repo.write("dir", "only copy\n")
+    let expected = "Nothing was discarded: restoring dir/f.txt would delete the file now at dir. Move it first."
+    #expect(await refused { try await discard(repo.git, targets: [DiscardTarget(path: "dir/f.txt")]) } == expected)
+    #expect(text(repo, "dir") == "only copy\n")
+    try remove(repo, "dir")
+    try FileManager.default.createSymbolicLink(atPath: repo.path + "/dir", withDestinationPath: repo.root)
+    #expect(await refused { try await discard(repo.git, targets: [DiscardTarget(path: "dir/f.txt")]) } == expected)
+    #expect((try? FileManager.default.destinationOfSymbolicLink(atPath: repo.path + "/dir")) == repo.root)
+  }
+
+  @Test func aFolderAtTheOldNameOfARenameStopsEverything() async throws {
+    let repo = try await FixtureRepo()
+    try await repo.commit("base", file: "a.txt", text: "one\ntwo\nthree\n")
+    try FileManager.default.moveItem(atPath: repo.path + "/a.txt", toPath: repo.path + "/b.txt")
+    try await repo.sh("add", "-N", "b.txt")
+    try repo.write("a.txt/new-work.txt", "only copy\n")
+    let renamed = targets(try await readStatus(repo.git)).filter { !$0.untracked }
+    #expect(renamed.map(\.oldPath) == ["a.txt"])
+    #expect(await refused { try await discard(repo.git, targets: renamed) }?.contains("the folder now at a.txt") == true)
+    #expect(text(repo, "a.txt/new-work.txt") == "only copy\n" && text(repo, "b.txt") != nil)
+  }
+
+  // "git clean" given a folder's name empties it, so a file that has become a folder since it was listed is left alone.
+  @Test func anUntrackedFileThatBecameAFolderIsNotCleaned() async throws {
+    let repo = try await FixtureRepo()
+    try await repo.commit("base", file: "a.txt", text: "one\n")
+    try repo.write("u/new-work.txt", "only copy\n")
+    let message = await refused { try await discard(repo.git, targets: [DiscardTarget(path: "u", untracked: true)]) }
+    #expect(message == "Nothing was discarded: u is a folder now. Look at it again before discarding.")
+    #expect(text(repo, "u/new-work.txt") == "only copy\n")
+  }
+
+  // "git rm" follows a link that took a folder's place, also out of the repository.
+  @Test func anAddedFileBehindALinkIsNotRemoved() async throws {
+    let outside = try await FixtureRepo()
+    try outside.write("n", "precious\n")
+    let repo = try await FixtureRepo()
+    try await repo.commit("base", file: "a.txt", text: "one\n")
+    try repo.write("dir/n", "new\n")
+    try await repo.sh("add", "-N", "dir/n")
+    let added = targets(try await readStatus(repo.git))
+    #expect(added.map(\.added) == [true])
+    try remove(repo, "dir")
+    try FileManager.default.createSymbolicLink(atPath: repo.path + "/dir", withDestinationPath: outside.path)
+    let message = await refused { try await discard(repo.git, targets: added) }
+    #expect(message == "Nothing was discarded: dir is a file now. Look at it again before discarding.")
+    #expect(FileManager.default.fileExists(atPath: outside.path + "/n"))
+  }
+
+  // A submodule is a folder by nature, and restoring it deletes nothing.
+  @Test func aChangedSubmoduleDoesNotStopTheRest() async throws {
+    let other = try await FixtureRepo()
+    try await other.commit("inside", file: "i.txt", text: "one\n")
+    let repo = try await FixtureRepo()
+    try await repo.commit("base", file: "a.txt", text: "one\n")
+    try await repo.sh("-c", "protocol.file.allow=always", "submodule", "add", "-q", other.path, "sub")
+    try await repo.sh("commit", "-q", "-m", "submodule")
+    try repo.write("sub/i.txt", "changed inside\n")
+    try repo.write("a.txt", "edited\n")
+    let changed = targets(try await readStatus(repo.git))
+    #expect(changed.map(\.path).sorted() == ["a.txt", "sub"])
+    try await discard(repo.git, targets: changed)
+    #expect(text(repo, "a.txt") == "one\n" && text(repo, "sub/i.txt") == "changed inside\n")
+  }
+
   @Test func theQuestionNamesTheFilesAndSaysWhatCannotBeUndone() {
     let one = Confirm.discard([DiscardTarget(path: "src/a.rs")])
     #expect(one == Confirmation(question: "Discard changes to src/a.rs?", action: "Discard", detail: "This cannot be undone."))

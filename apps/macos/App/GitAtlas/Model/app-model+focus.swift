@@ -43,7 +43,7 @@ extension AppModel {
     case .all: place = .inbox(.all)
     case .reviewRequested, .ciFailures:
       let reason = target == .reviewRequested ? "review_requested" : "ci_activity"
-      wanted = github.inbox.filter { $0.unread && $0.reason == reason }.map(\.id)
+      wanted = github.shownInbox.filter { $0.unread && $0.reason == reason }.map(\.id)
       place = .inbox(.unread)
       if let first = wanted.first, !github.threads(.unread).contains(where: { $0.id == first }) {
         github.notificationView = NotificationView()
