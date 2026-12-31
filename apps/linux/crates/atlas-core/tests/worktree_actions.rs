@@ -422,6 +422,38 @@ fn a_discard_does_not_empty_a_folder_that_has_taken_an_untracked_files_place() {
 }
 
 #[test]
+fn a_discard_does_not_delete_through_a_folder_of_an_added_file_that_became_a_link() {
+    let repo = base();
+    repo.write("dir/n.txt", "new\n");
+    repo.sh(&["add", "-N", "dir/n.txt"]);
+    repo.write("a.txt", "edited\n");
+    // The list was read while `dir` was a folder.
+    let listed = changes(&repo);
+    repo.write_in(&repo.root, "other/n.txt", "theirs\n");
+    fs::remove_dir_all(repo.path.join("dir")).unwrap();
+    symlink(repo.root.join("other"), repo.path.join("dir")).unwrap();
+    let result = discard(&repo.git(), &listed);
+    assert_eq!(fs::read_to_string(repo.root.join("other/n.txt")).ok().as_deref(), Some("theirs\n"));
+    assert_eq!(refused(result), "Nothing was discarded: dir is a file now. Look at it again before discarding.");
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "edited\n", "nothing else is touched");
+}
+
+#[test]
+fn a_discard_touches_nothing_when_a_folder_has_taken_an_added_files_place() {
+    let repo = base();
+    repo.write("n", "new\n");
+    repo.sh(&["add", "-N", "n"]);
+    repo.write("a.txt", "edited\n");
+    let listed = changes(&repo);
+    fs::remove_file(repo.path.join("n")).unwrap();
+    repo.write("n/kept.txt", "kept\n");
+    let result = discard(&repo.git(), &listed);
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "edited\n", "nothing else is touched");
+    assert_eq!(refused(result), "Nothing was discarded: n is a folder now. Look at it again before discarding.");
+    assert_eq!(fs::read_to_string(repo.path.join("n/kept.txt")).unwrap(), "kept\n");
+}
+
+#[test]
 fn a_discard_takes_a_repository_of_its_own_which_clean_leaves_alone() {
     let repo = base();
     repo.sh(&["init", "-q", "nested"]);
