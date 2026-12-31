@@ -32,6 +32,12 @@ enum StoreKey {
   static let copilotConfirm = "copilotConfirm"
   static let copilotModel = "copilotModel"
   static let copilotPath = "copilotPath"
+  static let assistProvider = "assistProvider"
+  static let assistCommand = "assistCommand"
+  // A model and a path are kept for each tool. Copilot keeps the names it had when it was the only one.
+  static func assistModel(_ provider: AssistProvider) -> String { provider == .copilot ? copilotModel : "assistModel.\(provider.rawValue)" }
+  static func assistPath(_ provider: AssistProvider) -> String { provider == .copilot ? copilotPath : "assistPath.\(provider.rawValue)" }
+  static let commitsPerPage = "commitsPerPage"
   static let hoverCards = "hoverCards"
   static let hoverDelay = "hoverDelay"
   static let allowForcePush = "allowForcePush"
@@ -106,10 +112,16 @@ extension AppDefaults {
   }
   static var copilotEnabled: Bool { (store.object(forKey: StoreKey.copilotEnabled) as? Bool) ?? true }
   static var copilotConfirm: Bool { (store.object(forKey: StoreKey.copilotConfirm) as? Bool) ?? true }
-  static var copilotModel: String { store.string(forKey: StoreKey.copilotModel) ?? "" }
-  static var copilotPath: String { store.string(forKey: StoreKey.copilotPath) ?? "" }
+  // Who writes commit messages and pull request text. The switches to show the buttons and to ask first are named after Copilot.
+  static var assist: AssistConfig {
+    let provider = AssistProvider(saved: store.string(forKey: StoreKey.assistProvider) ?? "")
+    return AssistConfig(
+      provider: provider, toolPath: store.string(forKey: StoreKey.assistPath(provider)) ?? "",
+      model: store.string(forKey: StoreKey.assistModel(provider)) ?? "", command: store.string(forKey: StoreKey.assistCommand) ?? "")
+  }
   static var allowForcePush: Bool { (store.object(forKey: StoreKey.allowForcePush) as? Bool) ?? false }
   static var notificationsOn: Bool { (store.object(forKey: StoreKey.notificationsOn) as? Bool) ?? true }
+  static var commitsPerPage: Int { min(max((store.object(forKey: StoreKey.commitsPerPage) as? Int) ?? 500, 50), 5000) }
   // Seconds between two reads of the pull requests, and the least between two reads of the inbox (GitHub may ask for longer).
   static var pullsInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.pullsInterval) as? Int) ?? 300) }
   static var inboxInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.inboxInterval) as? Int) ?? 60) }
@@ -136,4 +148,23 @@ extension AppDefaults {
   // Groups are remembered by title, one per line.
   static func collapsed(_ key: String) -> Set<String> { Set((store.string(forKey: key) ?? "").split(separator: "\n").map(String.init)) }
   static func setCollapsed(_ titles: Set<String>, for key: String) { store.set(titles.sorted().joined(separator: "\n"), forKey: key) }
+}
+
+// What the inbox gathers, shows and counts.
+extension AppDefaults {
+  static var inboxScope: InboxScope {
+    get {
+      InboxScope(
+        mode: InboxMode(rawValue: store.string(forKey: "inboxMode") ?? "") ?? .all,
+        hiddenReasons: Set(store.stringArray(forKey: "inboxHiddenReasons") ?? []),
+        hiddenPlaces: (store.stringArray(forKey: "inboxHiddenPlaces") ?? []).compactMap(inboxPlace),
+        countOwn: store.bool(forKey: "inboxCountOwn"))
+    }
+    set {
+      store.set(newValue.mode.rawValue, forKey: "inboxMode")
+      store.set(newValue.hiddenReasons.sorted(), forKey: "inboxHiddenReasons")
+      store.set(newValue.hiddenPlaces, forKey: "inboxHiddenPlaces")
+      store.set(newValue.countOwn, forKey: "inboxCountOwn")
+    }
+  }
 }

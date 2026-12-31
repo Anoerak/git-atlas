@@ -10,20 +10,29 @@ struct InboxSummary {
 }
 
 extension GitHubModel {
-  var unreadCount: Int { inbox.filter(\.unread).count }
+  // The threads the settings do not leave out. Badges and figures follow this list.
+  var shownInbox: [GithubNotification] { inboxScope.shown(inbox) }
+  // What the inbox page lists, with the left out ones when they are asked for.
+  var listedInbox: [GithubNotification] { showHiddenThreads ? inbox : shownInbox }
+  var hiddenThreadCount: Int { inbox.count - shownInbox.count }
+  // The threads the count of what needs the person, and the widgets, are made from.
+  var countedInbox: [GithubNotification] { inboxScope.counted(inbox) }
+
+  var unreadCount: Int { shownInbox.filter(\.unread).count }
 
   var inboxSummary: InboxSummary {
-    let unread = inbox.filter(\.unread)
-    return InboxSummary(unread: unread.count, total: inbox.count, reviewRequested: unread.filter { $0.reason == "review_requested" }.count, ciFailures: unread.filter { $0.reason == "ci_activity" }.count)
+    let shown = shownInbox
+    let unread = shown.filter(\.unread)
+    return InboxSummary(unread: unread.count, total: shown.count, reviewRequested: unread.filter { $0.reason == "review_requested" }.count, ciFailures: unread.filter { $0.reason == "ci_activity" }.count)
   }
 
   // The rows of the chosen tab with the inbox's own filters and search applied, newest first.
-  func threads(_ tab: InboxTab) -> [GithubNotification] {
+  func threads(_ tab: InboxTab, from source: [GithubNotification]? = nil) -> [GithubNotification] {
     var view = notificationView
     view.unreadOnly = tab == .unread
     view.participatingOnly = tab == .participating
     let text = inboxFilter.trimmingCharacters(in: .whitespaces).lowercased()
-    return view.filter(inbox).filter { text.isEmpty || $0.title.lowercased().contains(text) || $0.repo.lowercased().contains(text) }
+    return view.filter(source ?? listedInbox).filter { text.isEmpty || $0.title.lowercased().contains(text) || $0.repo.lowercased().contains(text) }
   }
 
   func thread(id: String?) -> GithubNotification? { inbox.first { $0.id == id } }
@@ -44,7 +53,11 @@ extension GitHubModel {
   func refreshInbox() async {
     guard isSignedIn else { return }
     do {
-      switch try await pollNotifications(client(), etag: inboxEtag) {
+      let mode = inboxScope.mode
+      let answer = try await pollNotifications(client(), etag: inboxEtag, mode: mode)
+      // An answer to what is no longer asked is dropped; the read for the new choice is on its way.
+      guard mode == inboxScope.mode else { return }
+      switch answer {
       case .unchanged(let interval): pollInterval = interval
       case .updated(let items, let etag, let interval):
         inbox = items

@@ -20,6 +20,7 @@ struct NotchOptionsMenu: View {
         .pickerStyle(.inline)
       }
       Toggle("Send notifications", isOn: $notificationsOn)
+      QuietToggle()
       Toggle("Gravatar pictures", isOn: $gravatar)
       Divider()
       Button("Open Repository…") { controller.close(); app.chooseRepository() }

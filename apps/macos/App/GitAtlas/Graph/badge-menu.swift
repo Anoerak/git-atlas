@@ -50,6 +50,7 @@ struct BadgeMenu: View {
     compareItem
     notesItem
     focusItem
+    Button("Open a Pull Request…") { Task { await repo.openPull(from: badge.label, github: app.github) } }
     Divider()
     Button("Rename…") { Task { await repo.renameBranch(badge.label) } }
     Button("Delete Branch…", role: .destructive) { Task { await repo.deleteBranch(badge.label) } }.disabled(isCurrent)
