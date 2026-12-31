@@ -6,6 +6,7 @@ struct InboxView: View {
   @Environment(AppModel.self) private var app
   let tab: InboxTab
   @AppStorage("showThreadDetails", store: AppDefaults.store) private var inspecting = true
+  @State private var searching = false
 
   var body: some View {
     @Bindable var github = app.github
@@ -24,7 +25,9 @@ struct InboxView: View {
         github.pullPanelOpen = true
       }
       .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
-      .searchable(text: $github.inboxFilter, placement: .toolbar, prompt: "Filter")
+      .searchable(text: $github.inboxFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter")
+      // The Find command of the menu bar puts the cursor in the field.
+      .onChange(of: app.findRequest) { searching = true }
       .toolbar {
         ToolbarItem(placement: .primaryAction) { AccountMenu() }
         ToolbarItem(placement: .primaryAction) {

@@ -50,6 +50,11 @@ extension RepoModel {
     selected = try? await readCommit(git, hash: hash)
   }
 
+  func repage() async {
+    limit = RepoModel.pageSize
+    await reload()
+  }
+
   func showMore() async {
     limit += RepoModel.pageSize
     await reload()

@@ -4,6 +4,7 @@ import SwiftUI
 // The same message, amend and commit as the window's commit box: a column of its own, headed like the list beside it.
 struct NotchCommitBox: View {
   @Bindable var repo: RepoModel
+  var wantsFocus: Binding<Bool>
 
   private var stagedCount: Int { repo.status?.staged.count ?? 0 }
   private var blank: Bool { repo.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -32,7 +33,7 @@ struct NotchCommitBox: View {
   }
 
   private var message: some View {
-    CommitMessageField(text: $repo.message, size: 12.5, placeholder: Theme.faint)
+    CommitMessageField(text: $repo.message, size: 12.5, placeholder: Theme.faint, wantsFocus: wantsFocus)
       .padding(.horizontal, 5).padding(.vertical, 6).frame(maxWidth: .infinity, minHeight: 96, maxHeight: 130)
       .background(Theme.ink(0.06), in: RoundedRectangle(cornerRadius: 10))
       .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.ink(0.1)))

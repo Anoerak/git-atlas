@@ -60,6 +60,14 @@ enum Prompts {
   }
 
   // A question with several buttons and a Cancel last; the index of the button, or nil when cancelled.
+  static func tell(_ message: String) {
+    if automatic { return }
+    let alert = NSAlert()
+    alert.messageText = message
+    NSApp.activate()
+    alert.runModal()
+  }
+
   static func ask(_ question: String, detail: String, buttons: [String]) -> Int? {
     if automatic { return Int(answer ?? "") ?? 0 }
     let alert = NSAlert()

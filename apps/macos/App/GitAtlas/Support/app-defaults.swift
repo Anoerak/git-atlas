@@ -32,6 +32,7 @@ enum StoreKey {
   static let copilotConfirm = "copilotConfirm"
   static let copilotModel = "copilotModel"
   static let copilotPath = "copilotPath"
+  static let commitsPerPage = "commitsPerPage"
   static let hoverCards = "hoverCards"
   static let hoverDelay = "hoverDelay"
   static let allowForcePush = "allowForcePush"
@@ -104,11 +105,13 @@ extension AppDefaults {
     }
     set { store.set(try? JSONEncoder().encode(newValue), forKey: StoreKey.graphFilter) }
   }
+  static var copilotEnabled: Bool { (store.object(forKey: StoreKey.copilotEnabled) as? Bool) ?? true }
   static var copilotConfirm: Bool { (store.object(forKey: StoreKey.copilotConfirm) as? Bool) ?? true }
   static var copilotModel: String { store.string(forKey: StoreKey.copilotModel) ?? "" }
   static var copilotPath: String { store.string(forKey: StoreKey.copilotPath) ?? "" }
   static var allowForcePush: Bool { (store.object(forKey: StoreKey.allowForcePush) as? Bool) ?? false }
   static var notificationsOn: Bool { (store.object(forKey: StoreKey.notificationsOn) as? Bool) ?? true }
+  static var commitsPerPage: Int { min(max((store.object(forKey: StoreKey.commitsPerPage) as? Int) ?? 500, 50), 5000) }
   // Seconds between two reads of the pull requests, and the least between two reads of the inbox (GitHub may ask for longer).
   static var pullsInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.pullsInterval) as? Int) ?? 300) }
   static var inboxInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.inboxInterval) as? Int) ?? 60) }
