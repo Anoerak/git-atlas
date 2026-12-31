@@ -71,7 +71,7 @@ struct GitAtlasApp: App {
         Button("Pull") { Task { await app.current?.pull() } }.keyboardShortcut("l", modifiers: [.command, .option]).disabled(app.current == nil)
         Button("Push") { Task { await app.current?.push() } }.keyboardShortcut("p", modifiers: [.command, .option]).disabled(app.current == nil)
         Button("Commit Message") { app.writeCommit() }.keyboardShortcut("c", modifiers: [.command, .shift]).disabled(app.current == nil)
-        Button("Write Commit Message with Copilot") { app.writeCommit(); Task { await app.current?.writeMessage() } }
+        Button("Write Commit Message with the Assistant") { app.writeCommit(); Task { await app.current?.writeMessage() } }
           .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(app.current?.canWriteMessage != true)
         Divider()
         Button("Undo and Reflog…") { Task { await app.current?.openReflog() } }.disabled(app.current == nil)

@@ -124,8 +124,8 @@ without running them.
 | About window with the version, build and system facts, to copy or save | n/a | ☑ | ☑ | Linux: main menu, About Git Atlas; the build facts are the commit (when the package was built from a checkout), the Rust version, the profile and the target, and the system facts are those of a bug report; macOS: the app menu, About Git Atlas; the build facts are the commit (when built from a checkout), the Xcode version, the configuration and the target; VS Code has its Extensions page |
 | Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☑ | ☑ | macOS: the Help menu; Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |
 | Selectable looks and icon variants | n/a | ☐ | ☑ | macOS has light, dark and system |
-| Commit message writer | ☑ | ☑ | ☑ | VS Code and macOS use Copilot; Linux runs your own tool |
-| Choose who writes the commit message: Claude, OpenAI, Gemini, Copilot or your own command | ☐ | ☐ | ☑ | VS Code and macOS use Copilot; macOS: issue 91 |
-| Pull request title, description and label suggestions | ☐ | ☑ | ☑ | macOS: written by Copilot |
+| Commit message writer | ☑ | ☑ | ☑ | VS Code uses Copilot; macOS and Linux run the assistant you pick |
+| Choose who writes the commit message: Claude, OpenAI, Gemini, Copilot or your own command | ☐ | ☑ | ☑ | VS Code uses Copilot |
+| Pull request title, description and label suggestions | ☐ | ☑ | ☑ | |
 | Installable package | ☑ | ☑ | ☑ | VS Code: a `.vsix`, the Visual Studio Marketplace and Open VSX; a zip signed for one Mac; Linux: an Arch package and an RPM for Fedora and Bazzite, built here in containers (aarch64) and not installed on a real machine, built by CI on each merge to main and attached to linux-edge (run on GitHub: the Arch package and the RPM for x86_64, and the RPM for aarch64), an AUR recipe that builds the release tag (not published), no Flatpak |
 | Several accounts or hosts (GitLab, Codeberg and others) | ☐ | ☐ | ☐ | |

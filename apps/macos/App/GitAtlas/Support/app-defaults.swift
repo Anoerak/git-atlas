@@ -32,6 +32,11 @@ enum StoreKey {
   static let copilotConfirm = "copilotConfirm"
   static let copilotModel = "copilotModel"
   static let copilotPath = "copilotPath"
+  static let assistProvider = "assistProvider"
+  static let assistCommand = "assistCommand"
+  // A model and a path are kept for each tool. Copilot keeps the names it had when it was the only one.
+  static func assistModel(_ provider: AssistProvider) -> String { provider == .copilot ? copilotModel : "assistModel.\(provider.rawValue)" }
+  static func assistPath(_ provider: AssistProvider) -> String { provider == .copilot ? copilotPath : "assistPath.\(provider.rawValue)" }
   static let commitsPerPage = "commitsPerPage"
   static let hoverCards = "hoverCards"
   static let hoverDelay = "hoverDelay"
@@ -107,8 +112,13 @@ extension AppDefaults {
   }
   static var copilotEnabled: Bool { (store.object(forKey: StoreKey.copilotEnabled) as? Bool) ?? true }
   static var copilotConfirm: Bool { (store.object(forKey: StoreKey.copilotConfirm) as? Bool) ?? true }
-  static var copilotModel: String { store.string(forKey: StoreKey.copilotModel) ?? "" }
-  static var copilotPath: String { store.string(forKey: StoreKey.copilotPath) ?? "" }
+  // Who writes commit messages and pull request text. The switches to show the buttons and to ask first are named after Copilot.
+  static var assist: AssistConfig {
+    let provider = AssistProvider(saved: store.string(forKey: StoreKey.assistProvider) ?? "")
+    return AssistConfig(
+      provider: provider, toolPath: store.string(forKey: StoreKey.assistPath(provider)) ?? "",
+      model: store.string(forKey: StoreKey.assistModel(provider)) ?? "", command: store.string(forKey: StoreKey.assistCommand) ?? "")
+  }
   static var allowForcePush: Bool { (store.object(forKey: StoreKey.allowForcePush) as? Bool) ?? false }
   static var notificationsOn: Bool { (store.object(forKey: StoreKey.notificationsOn) as? Bool) ?? true }
   static var commitsPerPage: Int { min(max((store.object(forKey: StoreKey.commitsPerPage) as? Int) ?? 500, 50), 5000) }
