@@ -134,8 +134,8 @@ private struct MergeSheet: View {
           ForEach(actions.methods, id: \.self) { Text($0.label).tag($0) }
         }
         if method.hasMessage {
-          TextField("Commit title", text: $title, prompt: Text("GitHub's default when empty"))
-          TextField("Commit message", text: $message, prompt: Text("GitHub's default when empty"), axis: .vertical).lineLimit(3...8)
+          TextField("Commit title", text: $title, prompt: Text("Commit title, GitHub's default when empty"))
+          TextField("Commit message", text: $message, prompt: Text("Commit message, GitHub's default when empty"), axis: .vertical).lineLimit(3...8)
         }
       }
       if let problem = github.writeErrors["\(repo)#\(number)"] { Text(problem).foregroundStyle(Theme.failing).textSelection(.enabled) }

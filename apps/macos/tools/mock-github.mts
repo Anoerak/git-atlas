@@ -35,6 +35,16 @@ let inbox: Record<string, unknown>[] = structuredClone(notifications) as Record<
 // Changes made while the app runs, so what the activity centre announces can be tried: GET /__mock/add-review, /__mock/fail-checks, /__mock/merge?n=409.
 let liveMine = structuredClone(board.mine) as Record<string, unknown>[]
 const addedReview: Record<string, unknown>[] = []
+// Comments, reviews and merges made while the app runs land in this copy, so the panel shows them after it reads again.
+type Page = { nodes: Record<string, unknown>[]; totalCount: number }
+type Talk = Record<string, unknown> & { comments: Page; reviews: Page; reviewThreads: { nodes: { id: string; isResolved: boolean }[] } }
+let talks = structuredClone(conversations) as unknown as Record<string, Talk>
+const HEAD = '0123456789abcdef0123456789abcdef01234567'
+const safeHtml = (text: string): string => `<p>${text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`
+const added = (page: Page, entry: Record<string, unknown>): void => {
+  page.nodes.push({ id: `MOCK_${page.nodes.length + 1}`, url: '', authorAssociation: 'MEMBER', author: { login: ME, avatarUrl: '' }, ...entry })
+  page.totalCount += 1
+}
 const log: { method: string; path: string; note?: string }[] = []
 
 const etagOf = (): string => `W/"${inbox.map((n) => `${n.id}:${n.unread}`).join(',')}"`
@@ -56,6 +66,7 @@ const server = createServer((req, res) => {
       inbox = structuredClone(notifications) as Record<string, unknown>[]
       liveMine = structuredClone(board.mine) as Record<string, unknown>[]
       addedReview.length = 0
+      talks = structuredClone(conversations) as unknown as Record<string, Talk>
       log.length = 0
       return send(res, 200, { ok: true })
     }
@@ -127,11 +138,25 @@ const server = createServer((req, res) => {
         })
         return send(res, 200, { data: { search: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: withPictures } } })
       }
+      // Before the conversation: this query asks for the threads too.
+      if (query.includes('viewerCanEnableAutoMerge')) {
+        const key = `${String(variables.name)}#${String(variables.number)}`
+        entry.note = `actions ${key}`
+        const talk = talks[key]
+        const pullRequest = talk
+          ? {
+              id: `PR_${String(variables.number)}`, state: talk.state, isDraft: talk.isDraft, title: talk.title, body: '', headRefOid: HEAD,
+              viewerDidAuthor: liveMine.some((n) => n.number === variables.number), viewerCanEnableAutoMerge: true, viewerCanDisableAutoMerge: false, autoMergeRequest: null,
+              reviewThreads: { nodes: talk.reviewThreads.nodes.map((t) => ({ id: t.id, viewerCanReply: true, viewerCanResolve: !t.isResolved, viewerCanUnresolve: t.isResolved })) },
+            }
+          : null
+        return send(res, 200, { data: { repository: { mergeCommitAllowed: true, squashMergeAllowed: true, rebaseMergeAllowed: false, autoMergeAllowed: true, viewerPermission: 'WRITE', pullRequest } } })
+      }
       if (query.includes('reviewThreads(first')) {
         const key = `${String(variables.name)}#${String(variables.number)}`
         entry.note = `conversation ${key}`
         const picture = `http://127.0.0.1:${req.socket.localPort ?? 0}/__mock/avatar.png`
-        const found = conversations[key] ? JSON.parse(JSON.stringify(conversations[key]).replaceAll('"avatarUrl":""', `"avatarUrl":"${picture}"`)) : null
+        const found = talks[key] ? JSON.parse(JSON.stringify(talks[key]).replaceAll('"avatarUrl":""', `"avatarUrl":"${picture}"`)) : null
         return send(res, 200, { data: { repository: { pullRequest: found } } })
       }
       if (query.includes('repository(owner:')) {
@@ -140,6 +165,26 @@ const server = createServer((req, res) => {
         return send(res, 200, { data: { repository: { pullRequest: details[key] ? withFiles(key, details[key], variables.after) : null } } })
       }
       return send(res, 200, { errors: [{ message: 'The stand-in server does not know this query' }] })
+    }
+
+    const write = /^\/repos\/[^/]+\/([^/]+)\/(issues|pulls)\/(\d+)\/(comments|reviews|merge)$/.exec(url.pathname)
+    if (write && (req.method === 'POST' || req.method === 'PUT')) {
+      const [, repo, , number, what] = write
+      const talk = talks[`${repo}#${number}`]
+      entry.note = `${what} ${repo}#${number}`
+      if (!talk) return send(res, 404, { message: 'Not Found' })
+      const sent = JSON.parse(raw) as { body?: string; event?: string; sha?: string }
+      const now = new Date().toISOString()
+      if (what === 'comments') added(talk.comments, { bodyHTML: safeHtml(sent.body ?? ''), createdAt: now })
+      if (what === 'reviews') added(talk.reviews, { state: sent.event === 'APPROVE' ? 'APPROVED' : sent.event === 'REQUEST_CHANGES' ? 'CHANGES_REQUESTED' : 'COMMENTED', bodyHTML: safeHtml(sent.body ?? ''), submittedAt: now })
+      if (what === 'merge') {
+        if (sent.sha !== HEAD) return send(res, 409, { message: 'Head branch was modified. Review and try the merge again.' })
+        talk.state = 'MERGED'
+        talk.mergedAt = now
+        liveMine = liveMine.filter((n) => n.number !== Number(number))
+        return send(res, 200, { merged: true })
+      }
+      return send(res, 201, { id: 1 })
     }
 
     if (url.pathname === '/notifications' && req.method === 'GET') {
