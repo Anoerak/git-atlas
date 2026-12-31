@@ -58,6 +58,7 @@ final class NotchController {
     panel.contentView = container
     panel.clicked = { [weak self] in self?.panelClicked() }
     panel.cancelled = { [weak self] in self?.close() }
+    panel.typed = { [weak self] key in self?.pressed(key) ?? false }
     place("start")
     NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.displaysChanged() }
