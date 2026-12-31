@@ -79,6 +79,8 @@ final class Execution: @unchecked Sendable {
       let chunk = handle.availableData
       if chunk.isEmpty {
         handle.readabilityHandler = nil
+        // Letting go of a pipe does not close it. Left open they add up, and past descriptor 10240 nothing can be launched.
+        try? handle.close()
         oneDone()
       } else {
         append(chunk, isError: isError)

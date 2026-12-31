@@ -76,6 +76,7 @@ public struct GitRunner: Sendable {
           var lines = LineSplitter(longest: longest)
           while case let chunk = pipe.fileHandleForReading.availableData, !chunk.isEmpty { lines.take(chunk, body) }
           lines.finish(body)
+          try? pipe.fileHandleForReading.close()
           child.process.waitUntilExit()
           continuation.resume()
         }
