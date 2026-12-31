@@ -19,7 +19,7 @@ public struct GithubNotification: Codable, Sendable, Equatable, Identifiable {
 private func lastSegment(_ url: String?) -> String? { url?.split(separator: "/").last.map(String.init) }
 
 // The subject only carries API URLs, so the page in the browser is rebuilt from the repository's own page.
-private func webURL(repoPage: String, type: String, subjectURL: String?) -> String {
+private func webURL(repoPage: String, type: String, reason: String, subjectURL: String?) -> String {
   let last = lastSegment(subjectURL)
   switch type {
   case "PullRequest": return last.map { "\(repoPage)/pull/\($0)" } ?? repoPage
@@ -28,7 +28,8 @@ private func webURL(repoPage: String, type: String, subjectURL: String?) -> Stri
   case "CheckSuite": return "\(repoPage)/actions"
   case "Release": return "\(repoPage)/releases"
   case "Discussion": return "\(repoPage)/discussions"
-  default: return repoPage
+  // A security alert has no page of its own in the subject, so it goes to the repository's alerts.
+  default: return reason == "security_alert" ? "\(repoPage)/security/dependabot" : repoPage
   }
 }
 
@@ -40,7 +41,7 @@ public func mapNotification(_ node: JSON) -> GithubNotification? {
   return GithubNotification(
     id: id, unread: node["unread"].bool == true, reason: node["reason"].string ?? "", updatedAt: node["updated_at"].string ?? "",
     title: node["subject"]["title"].string ?? "(no title)", subjectType: type, repo: repo,
-    webUrl: webURL(repoPage: repoPage, type: type, subjectURL: subjectURL), number: (number ?? 0) > 0 ? number : nil
+    webUrl: webURL(repoPage: repoPage, type: type, reason: node["reason"].string ?? "", subjectURL: subjectURL), number: (number ?? 0) > 0 ? number : nil
   )
 }
 
