@@ -71,22 +71,7 @@ struct OpenPullDialogView: View {
   @ViewBuilder private func extras(_ dialog: OpenPullDialog) -> some View {
     if !dialog.choices.labels.isEmpty {
       Text("Labels").font(Theme.small).foregroundStyle(Theme.secondary)
-      FlowLayout(spacing: 4) {
-        ForEach(dialog.choices.labels, id: \.name) { label in
-          Toggle(isOn: Binding(
-            get: { dialog.labels.contains(label.name) },
-            set: { on in
-              if on { repo.openPullDialog?.labels.insert(label.name) } else { repo.openPullDialog?.labels.remove(label.name) }
-            })) {
-              // The mark, not only the colour, which a window in the background does not show.
-              HStack(spacing: 3) {
-                if dialog.labels.contains(label.name) { Image(systemName: "checkmark") }
-                Text(label.name)
-              }
-            }
-            .toggleStyle(.button).controlSize(.small).help(label.description)
-        }
-      }
+      LabelChips(labels: dialog.choices.labels, chosen: field(\.labels, []))
     }
     if !dialog.choices.milestones.isEmpty {
       Picker("Milestone", selection: field(\.milestone, nil)) {

@@ -8,11 +8,20 @@ struct PullActionsBar: View {
   let number: Int
   @State private var reviewing: Opened?
   @State private var merging: Opened?
+  @State private var editing: Edit?
+  @State private var closing = false
   @FocusState private var typing: Bool
 
   // What could be done when the sheet was opened: its commit is the one that was looked at.
   private struct Opened: Identifiable {
     let id = UUID()
+    let actions: PullActions
+  }
+
+  private enum Kind { case text, labels, reviewers }
+  private struct Edit: Identifiable {
+    let id = UUID()
+    let kind: Kind
     let actions: PullActions
   }
 
@@ -41,6 +50,7 @@ struct PullActionsBar: View {
         if let actions, actions.canMerge || actions.canDisableAutoMerge || actions.canEnableAutoMerge {
           Button(actions.autoMerge == nil ? "Merge…" : "Auto-merge on…") { merging = Opened(actions: actions) }.disabled(github.writing)
         }
+        if let actions, actions.canUpdate || actions.canEditLabels || actions.canEditReviewers { editMenu(actions) }
         if github.writing { ProgressView().controlSize(.small) }
       }
     }
@@ -50,6 +60,43 @@ struct PullActionsBar: View {
     .onChange(of: thread) { if thread != nil { typing = true } }
     .sheet(item: $reviewing) { ReviewSheet(github: github, repo: repo, number: number, actions: $0.actions) }
     .sheet(item: $merging) { MergeSheet(github: github, repo: repo, number: number, actions: $0.actions) }
+    .sheet(item: $editing) { edit in
+      switch edit.kind {
+      case .text: EditTextSheet(github: github, repo: repo, number: number, actions: edit.actions)
+      case .labels: LabelsSheet(github: github, repo: repo, number: number, actions: edit.actions)
+      case .reviewers: ReviewersSheet(github: github, repo: repo, number: number)
+      }
+    }
+    .confirmationDialog("Close pull request #\(number)?", isPresented: $closing) {
+      Button("Close Pull Request", role: .destructive) { setOpen(false) }
+    } message: {
+      Text("It cannot be merged until it is reopened.")
+    }
+  }
+
+  private func editMenu(_ actions: PullActions) -> some View {
+    Menu("Edit") {
+      if actions.canUpdate { Button("Title and Description…") { editing = Edit(kind: .text, actions: actions) } }
+      if actions.canEditLabels { Button("Labels…") { editing = Edit(kind: .labels, actions: actions) } }
+      if actions.canEditReviewers { Button("Reviewers…") { editing = Edit(kind: .reviewers, actions: actions) } }
+      if actions.canChangeState {
+        Divider()
+        if actions.isOpen {
+          Button(actions.isDraft ? "Ready for Review" : "Convert to Draft") {
+            Task { await github.write(repo: repo, number: number) { try await setDraft($0, nodeId: actions.nodeId, draft: !actions.isDraft) } }
+          }
+          Button("Close Pull Request…") { closing = true }
+        } else {
+          Button("Reopen Pull Request") { setOpen(true) }
+        }
+      }
+    }
+    .fixedSize()
+    .disabled(github.writing)
+  }
+
+  private func setOpen(_ open: Bool) {
+    Task { await github.write(repo: repo, number: number) { try await editPull($0, repo: repo, number: number, edit: PullEdit(open: open)) } }
   }
 
   private func place(of thread: String) -> String {

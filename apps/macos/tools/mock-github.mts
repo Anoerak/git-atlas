@@ -37,7 +37,8 @@ let liveMine = structuredClone(board.mine) as Record<string, unknown>[]
 const addedReview: Record<string, unknown>[] = []
 // Comments, reviews and merges made while the app runs land in this copy, so the panel shows them after it reads again.
 type Page = { nodes: Record<string, unknown>[]; totalCount: number }
-type Talk = Record<string, unknown> & { comments: Page; reviews: Page; reviewThreads: { nodes: { id: string; isResolved: boolean }[] } }
+const repoLabels = [['bug', 'Something is broken'], ['enhancement', 'A new feature'], ['documentation', 'Docs only']].map(([name, description]) => ({ name, color: '0e8a16', description }))
+type Talk = Record<string, unknown> & { labels?: { nodes: { name: string; color: string }[] }; asked?: string[]; title?: string; isDraft?: boolean; state?: string; comments: Page; reviews: Page; reviewThreads: { nodes: { id: string; isResolved: boolean }[] } }
 let talks = structuredClone(conversations) as unknown as Record<string, Talk>
 const HEAD = '0123456789abcdef0123456789abcdef01234567'
 const safeHtml = (text: string): string => `<p>${text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`
@@ -142,7 +143,7 @@ const server = createServer((req, res) => {
         entry.note = `choices ${String(variables.name)}`
         const repository = {
           viewerPermission: 'WRITE', defaultBranchRef: { name: 'main' }, assignableUsers: { nodes: [{ login: ME }] },
-          labels: { nodes: [['bug', 'Something is broken'], ['enhancement', 'A new feature'], ['documentation', 'Docs only']].map(([name, description]) => ({ name, color: '0e8a16', description })) },
+          labels: { nodes: repoLabels },
           milestones: { nodes: [{ number: 3, title: 'v2.8' }] },
         }
         return send(res, 200, { data: { repository } })
@@ -156,10 +157,11 @@ const server = createServer((req, res) => {
           ? {
               id: `PR_${String(variables.number)}`, state: talk.state, isDraft: talk.isDraft, title: talk.title, body: '', headRefOid: HEAD,
               viewerDidAuthor: liveMine.some((n) => n.number === variables.number), viewerCanEnableAutoMerge: true, viewerCanDisableAutoMerge: false, autoMergeRequest: null,
+              viewerCanUpdate: true, labels: { nodes: talk.labels?.nodes ?? [] }, reviewRequests: { nodes: (talk.asked ?? []).map((login) => ({ requestedReviewer: { login } })) },
               reviewThreads: { nodes: talk.reviewThreads.nodes.map((t) => ({ id: t.id, viewerCanReply: true, viewerCanResolve: !t.isResolved, viewerCanUnresolve: t.isResolved })) },
             }
           : null
-        return send(res, 200, { data: { repository: { mergeCommitAllowed: true, squashMergeAllowed: true, rebaseMergeAllowed: false, autoMergeAllowed: true, viewerPermission: 'WRITE', pullRequest } } })
+        return send(res, 200, { data: { repository: { labels: { nodes: repoLabels }, mergeCommitAllowed: true, squashMergeAllowed: true, rebaseMergeAllowed: false, autoMergeAllowed: true, viewerPermission: 'WRITE', pullRequest } } })
       }
       if (query.includes('reviewThreads(first')) {
         const key = `${String(variables.name)}#${String(variables.number)}`
@@ -174,6 +176,31 @@ const server = createServer((req, res) => {
         return send(res, 200, { data: { repository: { pullRequest: details[key] ? withFiles(key, details[key], variables.after) : null } } })
       }
       return send(res, 200, { errors: [{ message: 'The stand-in server does not know this query' }] })
+    }
+
+    const edited = /^\/repos\/[^/]+\/([^/]+)\/(pulls|issues)\/(\d+)(?:\/(requested_reviewers|labels)(?:\/([^/]+))?)?$/.exec(url.pathname)
+    if (edited) {
+      const [, repo, kind, number, what, name] = edited
+      const talk = talks[`${repo}#${number}`]
+      const sent = (raw ? JSON.parse(raw) : {}) as { title?: string; state?: string; reviewers?: string[]; labels?: string[] }
+      if (talk && kind === 'pulls' && !what && req.method === 'PATCH') {
+        entry.note = `edit ${repo}#${number} ${raw}`
+        if (sent.title) talk.title = sent.title
+        if (sent.state) talk.state = sent.state.toUpperCase()
+        return send(res, 200, {})
+      }
+      if (talk && what === 'requested_reviewers') {
+        entry.note = `${req.method === 'DELETE' ? 'unask' : 'ask'} ${repo}#${number} ${raw}`
+        const logins = sent.reviewers ?? []
+        talk.asked = req.method === 'DELETE' ? (talk.asked ?? []).filter((l) => !logins.includes(l)) : [...(talk.asked ?? []), ...logins]
+        return send(res, 201, {})
+      }
+      if (talk && what === 'labels') {
+        entry.note = `${req.method === 'DELETE' ? 'unlabel' : 'label'} ${repo}#${number} ${name ?? raw}`
+        const has = talk.labels?.nodes ?? []
+        talk.labels = { nodes: req.method === 'DELETE' ? has.filter((l) => l.name !== decodeURIComponent(name ?? '')) : [...has, ...(sent.labels ?? []).map((n) => ({ name: n, color: '0e8a16' }))] }
+        return send(res, 200, [])
+      }
     }
 
     const opened = /^\/repos\/([^/]+)\/([^/]+)\/pulls$/.exec(url.pathname)

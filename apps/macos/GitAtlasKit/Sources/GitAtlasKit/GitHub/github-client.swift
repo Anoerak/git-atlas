@@ -93,8 +93,8 @@ public struct GitHubClient: Sendable {
   // MARK: Writes
   // A write is sent once: a repeat after a lost answer could post twice. A refusal carries GitHub's own sentence.
 
-  public func restWrite(_ method: String, _ url: URL, body: JSON) async throws -> JSON {
-    let result = try await send(try await request(url, method: method, accept: "application/vnd.github+json", body: try body.data()))
+  public func restWrite(_ method: String, _ url: URL, body: JSON?) async throws -> JSON {
+    let result = try await send(try await request(url, method: method, accept: "application/vnd.github+json", body: try body?.data()))
     guard (200..<300).contains(result.status) else { throw writeFailure(result) }
     return (try? JSON(data: result.body)) ?? .null
   }

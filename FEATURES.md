@@ -86,7 +86,7 @@ without running them.
 | Comment or reply | ☐ | ☑ | ☑ | macOS: under the conversation, and Reply under a thread |
 | Submit a review (approve, request changes) | ☐ | ☑ | ☑ | |
 | Merge a pull request, or turn on auto-merge | ☐ | ☑ | ☑ | macOS: a sheet that names the branches and the commit |
-| Edit title, description, labels, reviewers, draft and open state | ☐ | ☐ | ☑ | |
+| Edit title, description, labels, reviewers, draft and open state | ☐ | ☑ | ☑ | |
 | Assignees, milestone, reactions, edit a comment, Projects | ☐ | ☐ | ☑ | |
 | Create a pull request | ☐ | ☑ | ☑ | macOS: from a branch already pushed; not to another repository from a fork |
 | Right-click: open on GitHub, copy link, show in graph | ☑ | ☑ | ☑ | |
