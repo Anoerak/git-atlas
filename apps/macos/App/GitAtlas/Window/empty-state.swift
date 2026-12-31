@@ -5,7 +5,8 @@ struct EmptyState: View {
 
   var body: some View {
     VStack(spacing: 12) {
-      Text("Open a repository").font(.system(size: 15, weight: .semibold))
+      Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96).accessibilityHidden(true)
+      Text("Open a repository").font(.system(size: 20, weight: .semibold))
       Text(app.notice ?? "Choose a folder that is inside a git repository.").foregroundStyle(.secondary)
       Button("Open Repository…") { app.chooseRepository() }.buttonStyle(.glassProminent).controlSize(.large)
     }

@@ -35,7 +35,8 @@ struct PullDetailContent<Actions: View>: View {
       }
       .padding(14).frame(maxWidth: .infinity, alignment: .leading)
     }
-    .safeAreaInset(edge: .bottom, spacing: 0) {
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
+    .safeAreaBar(edge: .bottom, spacing: 0) {
       GlassEffectContainer(spacing: 8) {
         HStack(spacing: 8) {
           if let url, let link = URL(string: url) {

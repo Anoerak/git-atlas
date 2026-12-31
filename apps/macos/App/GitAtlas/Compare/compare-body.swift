@@ -51,6 +51,7 @@ struct CompareBody: View {
             .overlay(alignment: .trailing) {
               if conflicts.contains(file.path) { Text("conflict").font(Theme.small).foregroundStyle(Theme.running).padding(.trailing, 60) }
             }
+            .padding(.horizontal, 14)
         }
       }
       .padding(.bottom, 12)

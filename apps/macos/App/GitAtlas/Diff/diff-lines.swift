@@ -53,7 +53,7 @@ struct HunkHeaderRow: View {
       Spacer(minLength: 0)
     }
     .padding(.horizontal, 12).frame(height: 24)
-    .background(Theme.moved.opacity(0.12))
+    .background(Theme.moved.opacity(0.12), ignoresSafeAreaEdges: [])
   }
 }
 
@@ -71,14 +71,14 @@ struct DiffLineRow: View {
     }
     .font(Theme.mono)
     .padding(.vertical, 1)
-    .background(lineBackground)
+    .background(lineBackground, ignoresSafeAreaEdges: [])
     .fixedSize(horizontal: false, vertical: true)
   }
 
   // The number columns run the height of the line, also when a long line wraps.
   private func gutter(_ number: Int?) -> some View {
     Text(number.map(String.init) ?? "").foregroundStyle(Theme.faint).frame(width: 46, alignment: .trailing).padding(.trailing, 6)
-      .frame(maxHeight: .infinity, alignment: .top).background(numberBackground)
+      .frame(maxHeight: .infinity, alignment: .top).background(numberBackground, ignoresSafeAreaEdges: [])
   }
 
   private var lineBackground: Color {

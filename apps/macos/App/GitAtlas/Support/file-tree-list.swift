@@ -136,7 +136,7 @@ struct FolderRow: View {
     }
     .padding(.leading, inset + CGFloat(depth) * Indent.step).padding(.trailing, inset)
     .frame(height: height)
-    .background(selected ? Theme.rowSelected : (hovering ? Theme.hover : .clear))
+    .background(selected ? Theme.rowSelected : (hovering ? Theme.hover : .clear), ignoresSafeAreaEdges: [])
     .contentShape(Rectangle())
     .onHover { hovering = $0 }
     .onTapGesture(perform: toggle)
@@ -170,7 +170,7 @@ struct InspectorFileRow: View {
   var body: some View {
     FileLine(file: file, showFolder: depth == nil)
       .padding(.leading, depth.map { CGFloat($0) * Indent.step + Indent.chevron } ?? 0)
-      .background(isOpen ? Theme.rowSelected : .clear)
+      .background(isOpen ? Theme.rowSelected : .clear, ignoresSafeAreaEdges: [])
       .contentShape(Rectangle())
       .onTapGesture { open?(file) }
       .accessibilityElement(children: .ignore)

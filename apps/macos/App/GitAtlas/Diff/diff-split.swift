@@ -27,13 +27,13 @@ private struct SplitHalf: View {
   var body: some View {
     HStack(alignment: .top, spacing: 0) {
       Text(number.map(String.init) ?? "").foregroundStyle(Theme.faint).frame(width: 40, alignment: .trailing).padding(.trailing, 8)
-        .frame(maxHeight: .infinity, alignment: .top).background(numberBackground)
+        .frame(maxHeight: .infinity, alignment: .top).background(numberBackground, ignoresSafeAreaEdges: [])
       Text(verbatim: shown).foregroundStyle(line?.kind == .note ? Theme.muted : Theme.text).italic(line?.kind == .note)
         .frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
     }
     .padding(.vertical, 1)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(background)
+    .background(background, ignoresSafeAreaEdges: [])
   }
 
   private var shown: String {
