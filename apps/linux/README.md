@@ -42,7 +42,7 @@ Parts of this were read from the code and run against local repositories or a st
 
 - The Changes page lists the files that differ in four groups (conflicts, staged, changes, untracked) as a folder tree or a flat list, and a panel under it shows the diff of the file you open, inline or side by side, and stays on that file as the repository changes.
 - Files are staged and unstaged (a button on a row, "Stage all" on a group, S and U on the list) and committed from a box under the list, with Amend and the message of a hook that refused; a merge, rebase, cherry-pick or revert that stopped shows a note in its place.
-- Changes to a file can be thrown away from its menu (the Menu key), from the arrow on its row, or all of a group at once with "Discard all" on Changes: the question says what is lost. An untracked file, or one added with `git add -N`, is deleted, and a file renamed that way gets its old name back. Nothing is discarded when it would delete more than that: what now stands in the way of a file that comes back, or a folder that took an untracked file's place.
+- Changes to a file can be thrown away from its menu (the Menu key), from the arrow on its row, or all of a group at once with "Discard all" on Changes: the question says what is lost. An untracked file, or one added with `git add -N`, is deleted, and a file renamed that way gets its old name back. Nothing is discarded when it would delete more than that: what now stands in the way of a file that comes back, a folder that took the place of a file to be deleted, or a file behind a link that replaced its folder.
 - Folders in the Changes tree fold, and can be staged, unstaged and discarded as a whole.
 
 ### Branches, stashes and history

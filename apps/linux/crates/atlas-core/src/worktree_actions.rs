@@ -88,14 +88,14 @@ fn is_submodule(git: &Git, path: &str) -> Result<bool, GitError> {
         .any(|(info, name)| name == path && info.starts_with("160000 ")))
 }
 
-// `git checkout` deletes what stands in the way of a name it brings back, and `git clean` given a folder's name empties it.
-// Git has no copy of either.
-fn refuse_to_delete_more(git: &Git, restored: &[String], untracked: &[&str]) -> Result<(), ActionError> {
+// `git checkout` deletes what stands in the way of a name it brings back, `git clean` empties a folder it is given, and
+// `git rm` deletes through a folder that became a link. Git has no copy of any of it.
+fn refuse_to_delete_more(git: &Git, restored: &[String], deleted: &[&str]) -> Result<(), ActionError> {
     // A name ending in a slash is a repository of its own, which clean leaves alone.
-    for name in untracked.iter().filter(|name| !name.ends_with('/')) {
-        if fs::symlink_metadata(git.cwd().join(name)).is_ok_and(|found| found.is_dir()) {
+    for name in deleted.iter().filter(|name| !name.ends_with('/')) {
+        if let Some((at, kind)) = in_the_way(git.cwd(), name) {
             return Err(ActionError::refused(format!(
-                "Nothing was discarded: {name} is a folder now. Look at it again before discarding."
+                "Nothing was discarded: {at} is a {kind} now. Look at it again before discarding."
             )));
         }
     }
@@ -131,7 +131,8 @@ pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> 
     let untracked: Vec<&str> =
         targets.iter().filter(|target| target.untracked).map(|target| target.path.as_str()).collect();
     // Every name is checked before anything is touched.
-    refuse_to_delete_more(git, &tracked, &untracked)?;
+    let deleted: Vec<&str> = added.iter().map(String::as_str).chain(untracked.iter().copied()).collect();
+    refuse_to_delete_more(git, &tracked, &deleted)?;
     // The old names come back first, so that a new file is never deleted when they cannot.
     with_paths(git, &["checkout"], &tracked)?;
     // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.
