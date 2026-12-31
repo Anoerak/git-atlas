@@ -6,6 +6,8 @@ struct GitPane: View {
   @AppStorage(StoreKey.hoverCards, store: AppDefaults.store) private var hoverCards = true
   @AppStorage(StoreKey.hoverDelay, store: AppDefaults.store) private var hoverDelay = 500
   @AppStorage(StoreKey.allowForcePush, store: AppDefaults.store) private var allowForcePush = false
+  @AppStorage(StoreKey.commitsPerPage, store: AppDefaults.store) private var commitsPerPage = 500
+  @Environment(AppModel.self) private var app
 
   var body: some View {
     Form {
@@ -18,6 +20,10 @@ struct GitPane: View {
         Toggle("Show details of a commit when the pointer rests on it", isOn: $hoverCards)
         Stepper("Card delay: \(hoverDelay) ms", value: $hoverDelay, in: 100...2000, step: 100).disabled(!hoverCards)
       }
+      Section("Graph") {
+        Stepper("Commits per page: \(commitsPerPage)", value: $commitsPerPage, in: 50...5000, step: 50)
+        Text("The first read of the history, and each press of \"Show more commits\".").font(.caption).foregroundStyle(.secondary)
+      }
       AssistantSettingsSection()
       Section("Pull and push") {
         Toggle("Allow force push (with lease)", isOn: $allowForcePush)
@@ -25,5 +31,6 @@ struct GitPane: View {
       }
     }
     .formStyle(.grouped)
+    .onChange(of: commitsPerPage) { for repo in app.repos { Task { await repo.repage() } } }
   }
 }

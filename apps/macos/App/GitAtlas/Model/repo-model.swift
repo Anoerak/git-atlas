@@ -5,7 +5,8 @@ import Observation
 // The watcher keeps it current, so nothing here refreshes on a timer.
 @Observable
 final class RepoModel: Identifiable {
-  static let pageSize = 500
+  // What one read of the history takes, and each "Show more commits" adds.
+  static var pageSize: Int { AppDefaults.commitsPerPage }
 
   let path: String
   let name: String
@@ -52,6 +53,7 @@ final class RepoModel: Identifiable {
   var failure: String?
   // The diff panel under the graph or the changes: the file it shows, and what git says about it.
   var diffTarget: DiffTarget?
+  var lastDiff: DiffTarget?
   var diff: FileDiff?
   var diffFailure: String?
   // The commit box.

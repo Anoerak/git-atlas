@@ -37,6 +37,7 @@ enum StoreKey {
   // A model and a path are kept for each tool. Copilot keeps the names it had when it was the only one.
   static func assistModel(_ provider: AssistProvider) -> String { provider == .copilot ? copilotModel : "assistModel.\(provider.rawValue)" }
   static func assistPath(_ provider: AssistProvider) -> String { provider == .copilot ? copilotPath : "assistPath.\(provider.rawValue)" }
+  static let commitsPerPage = "commitsPerPage"
   static let hoverCards = "hoverCards"
   static let hoverDelay = "hoverDelay"
   static let allowForcePush = "allowForcePush"
@@ -109,6 +110,7 @@ extension AppDefaults {
     }
     set { store.set(try? JSONEncoder().encode(newValue), forKey: StoreKey.graphFilter) }
   }
+  static var copilotEnabled: Bool { (store.object(forKey: StoreKey.copilotEnabled) as? Bool) ?? true }
   static var copilotConfirm: Bool { (store.object(forKey: StoreKey.copilotConfirm) as? Bool) ?? true }
   // Who writes commit messages and pull request text. The switches to show the buttons and to ask first are named after Copilot.
   static var assist: AssistConfig {
@@ -119,6 +121,7 @@ extension AppDefaults {
   }
   static var allowForcePush: Bool { (store.object(forKey: StoreKey.allowForcePush) as? Bool) ?? false }
   static var notificationsOn: Bool { (store.object(forKey: StoreKey.notificationsOn) as? Bool) ?? true }
+  static var commitsPerPage: Int { min(max((store.object(forKey: StoreKey.commitsPerPage) as? Int) ?? 500, 50), 5000) }
   // Seconds between two reads of the pull requests, and the least between two reads of the inbox (GitHub may ask for longer).
   static var pullsInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.pullsInterval) as? Int) ?? 300) }
   static var inboxInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.inboxInterval) as? Int) ?? 60) }
