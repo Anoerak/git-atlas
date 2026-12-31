@@ -223,3 +223,54 @@ public func setMilestone(_ client: GitHubClient, repo: String, number: Int, mile
   let url = client.resolve("\(try repoPath(repo, number))/issues/\(number)")
   _ = try await client.restWrite("PATCH", url, body: .object(["milestone": milestone.map { .number(Double($0)) } ?? .null]))
 }
+
+private let readyMutation = "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { id } } }"
+private let draftMutation = "mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { pullRequest { id } } }"
+
+// What of a pull request is changed; nil stays as it is. An empty description is allowed: it clears it.
+public struct PullEdit: Equatable, Sendable {
+  public var title: String?
+  public var body: String?
+  public var open: Bool?
+
+  public init(title: String? = nil, body: String? = nil, open: Bool? = nil) {
+    self.title = title
+    self.body = body
+    self.open = open
+  }
+}
+
+public func editPull(_ client: GitHubClient, repo: String, number: Int, edit: PullEdit) async throws {
+  var body: [String: JSON] = [:]
+  if let title = edit.title { body["title"] = .string(try titleOf(title)) }
+  if let text = edit.body {
+    if text.unicodeScalars.count > maxText { throw refused("The description is longer than \(maxText) characters.") }
+    body["body"] = .string(text)
+  }
+  if let open = edit.open { body["state"] = .string(open ? "open" : "closed") }
+  if body.isEmpty { throw refused("Nothing was changed.") }
+  _ = try await client.restWrite("PATCH", client.resolve("\(try repoPath(repo, number))/pulls/\(number)"), body: .object(body))
+}
+
+public func removeLabel(_ client: GitHubClient, repo: String, number: Int, label: String) async throws {
+  // A label may hold spaces or a slash, so it is escaped as one piece of the address.
+  let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
+  guard case .string(let name) = try namesOf([label], "label")[0], let escaped = name.addingPercentEncoding(withAllowedCharacters: allowed) else {
+    throw refused("A label is not a name GitHub accepts.")
+  }
+  _ = try await client.restWrite("DELETE", client.resolve("\(try repoPath(repo, number))/issues/\(number)/labels/\(escaped)"), body: nil)
+}
+
+public func requestReviewers(_ client: GitHubClient, repo: String, number: Int, logins: [String]) async throws {
+  let url = client.resolve("\(try repoPath(repo, number))/pulls/\(number)/requested_reviewers")
+  _ = try await client.restWrite("POST", url, body: .object(["reviewers": .array(try namesOf(logins, "reviewer"))]))
+}
+
+public func removeReviewers(_ client: GitHubClient, repo: String, number: Int, logins: [String]) async throws {
+  let url = client.resolve("\(try repoPath(repo, number))/pulls/\(number)/requested_reviewers")
+  _ = try await client.restWrite("DELETE", url, body: .object(["reviewers": .array(try namesOf(logins, "reviewer"))]))
+}
+
+public func setDraft(_ client: GitHubClient, nodeId: String, draft: Bool) async throws {
+  try await client.mutate(draft ? draftMutation : readyMutation, field: draft ? "convertPullRequestToDraft" : "markPullRequestReadyForReview", variables: ["id": .string(try idOf(nodeId))])
+}

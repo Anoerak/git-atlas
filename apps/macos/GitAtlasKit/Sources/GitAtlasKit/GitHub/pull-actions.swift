@@ -24,6 +24,18 @@ public struct PullActions: Equatable, Sendable {
   public var autoMerge: MergeMethod?
   public var threads: [String: Thread]
   public var isOwn: Bool
+  // Editing: GitHub lets the author and those with write access change the text and the state; labels need triage rights.
+  public var canUpdate: Bool
+  public var canTriage: Bool
+  public var isMerged: Bool
+  public var labels: [String]
+  public var repoLabels: [RepoChoices.Label]
+  // Logins asked to review and not yet answered. Teams are not listed.
+  public var reviewers: [String]
+
+  public var canEditLabels: Bool { canTriage && !isMerged }
+  public var canEditReviewers: Bool { isOpen && canWrite }
+  public var canChangeState: Bool { canUpdate && !isMerged }
 
   // As far as GitHub's answer says; the branch's rules are GitHub's to refuse.
   public var canMerge: Bool { isOpen && !isDraft && canWrite && !methods.isEmpty && !head.isEmpty }
@@ -35,8 +47,11 @@ let pullActionsDocument = """
 query ($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed autoMergeAllowed viewerPermission
+    labels(first: 100) { nodes { name color description } }
     pullRequest(number: $number) {
-      id state isDraft title body headRefOid viewerDidAuthor viewerCanEnableAutoMerge viewerCanDisableAutoMerge
+      id state isDraft title body headRefOid viewerDidAuthor viewerCanUpdate viewerCanEnableAutoMerge viewerCanDisableAutoMerge
+      labels(first: 50) { nodes { name } }
+      reviewRequests(first: 30) { nodes { requestedReviewer { ... on User { login } } } }
       autoMergeRequest { mergeMethod }
       reviewThreads(first: 30) { nodes { id viewerCanReply viewerCanResolve viewerCanUnresolve } }
     }
@@ -63,7 +78,15 @@ func mapPullActions(_ repository: JSON) -> PullActions? {
     canEnableAutoMerge: flag(node["viewerCanEnableAutoMerge"]) && flag(repository["autoMergeAllowed"]),
     canDisableAutoMerge: flag(node["viewerCanDisableAutoMerge"]),
     autoMerge: node["autoMergeRequest"]["mergeMethod"].string.flatMap { MergeMethod(rawValue: $0.lowercased()) },
-    threads: threads, isOwn: flag(node["viewerDidAuthor"]))
+    threads: threads, isOwn: flag(node["viewerDidAuthor"]),
+    canUpdate: flag(node["viewerCanUpdate"]),
+    canTriage: ["ADMIN", "MAINTAIN", "WRITE", "TRIAGE"].contains(repository["viewerPermission"].string ?? ""),
+    isMerged: node["state"].string == "MERGED",
+    labels: node["labels"]["nodes"].array.compactMap { $0["name"].string },
+    repoLabels: repository["labels"]["nodes"].array.compactMap { label in
+      label["name"].string.map { .init(name: $0, color: label["color"].string ?? "", description: label["description"].string ?? "") }
+    },
+    reviewers: node["reviewRequests"]["nodes"].array.compactMap { $0["requestedReviewer"]["login"].string })
 }
 
 // Nil when this token cannot see the pull request, or when `repo` is not "owner/name".
