@@ -10,6 +10,12 @@ It shows them in the notch, as Live Activities, as widgets and notifications, an
 [More screenshots](../../README.md#screenshots). They come from a Debug build on the sample repositories and the stand-in server, with
 the launch options below.
 
+## Install
+
+Download `GitAtlas-<version>.zip` from the [releases](https://github.com/Anoerak/git-atlas/releases) or the
+[Downloads page](https://anoerak.github.io/git-atlas/downloads.html), unzip it and move Git Atlas to Applications. It needs a Mac with
+Apple silicon and macOS 27.3. To build it yourself, see "Build and run the app" below.
+
 ## Status
 
 Mock-up approved, spike 0 run (open items need Anørak), milestones 1 to 6 built: `GitAtlasKit` reads a repository and its rows

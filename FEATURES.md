@@ -9,8 +9,8 @@ The pull request template asks for it.
 How to read it: ☑ the app has it, ☐ it does not (yet), n/a it does not make sense there (for example a notch in an editor).
 A row says a feature exists, not that it was run on every machine: each app's own README and PLAN.md say what is verified and what is not.
 
-Read on 2026-12-29 from the code and READMEs: VS Code 0.8.0, macOS 0.1.0 beta 10 (`apps/macos/BETA.md`), Linux 0.1.0 at branch
-`anørak/feature/linux/graph-changes-and-settings`. The macOS and VS Code columns come from their READMEs and a read of their sources,
+Read on 2026-12-29 from the code and READMEs: VS Code 0.8.0 and Linux 0.1.0 at branch
+`anørak/feature/linux/graph-changes-and-settings`; the macOS column has since been kept up to version 1.0.0. The macOS and VS Code columns come from their READMEs and a read of their sources,
 without running them.
 
 ## Graph and history

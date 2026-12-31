@@ -38,7 +38,7 @@ Each app has its own README. [FEATURES.md](FEATURES.md) lists every feature with
 | App | Built with | Version | Needs | Status |
 | --- | --- | --- | --- | --- |
 | [**VS Code extension**](apps/vscode/README.md) | TypeScript | 1.0.2 | VS Code 1.106 or newer, git 2.40 or newer for some tools | On the Visual Studio Marketplace and Open VSX, and as a `.vsix` with each release. Its core is the reference for the other apps. |
-| [**macOS app**](apps/macos/README.md) | SwiftUI | 0.1.0 beta 10 | macOS 27.3 | Beta. Built from source with your own developer team. |
+| [**macOS app**](apps/macos/README.md) | SwiftUI | 1.0.0 | macOS 27.3 | A signed and notarized download for Apple silicon, or built from source with your own developer team. |
 | [**Linux app**](apps/linux/README.md) | Rust, GTK 4, libadwaita | 0.1.0 | GTK 4.14, libadwaita 1.8 | Written for Arch and Omarchy first, with packages for Arch, Fedora 45 and Bazzite. The Plasma widget has run on Bazzite. The GNOME one has not run on GNOME Shell yet. |
 | [**Zed extension**](apps/zed/README.md) | Rust, WebAssembly | 0.0.1 | Zed | The base of the project. Nothing is built yet. |
 
@@ -116,7 +116,11 @@ make vscode-install
 
 ### macOS
 
-Needs macOS 27.3, Xcode and the id of your Apple developer team. The project never stores one.
+Needs macOS 27.3 on a Mac with Apple silicon. Download `GitAtlas-<version>.zip` from [Releases](https://github.com/Anoerak/git-atlas/releases)
+or the [Downloads page](https://anoerak.github.io/git-atlas/downloads.html), unzip it and move Git Atlas to Applications. It is signed
+with a Developer ID and notarized by Apple.
+
+To build it from source instead you need Xcode and the id of your Apple developer team. The project never stores one.
 
 ```bash
 make macos-install TEAM=<team id>
@@ -203,7 +207,7 @@ make precommit   # runs the checks your changes affect
 
 ## Releases
 
-Each app is released on its own: `vscode-v1.0.2`, `macos-v0.1.0-beta.10`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
+Each app is released on its own: `vscode-v1.0.2`, `macos-v1.0.0`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
 
 ## Privacy and security
 
