@@ -52,6 +52,9 @@ private let reasonTexts = [
 ]
 private let typeTexts = ["PullRequest": "Pull request", "Issue": "Issue", "CheckSuite": "CI run", "Commit": "Commit", "Release": "Release", "Discussion": "Discussion"]
 
+// Every reason GitHub gives for a thread, for the switches that leave one out.
+public let notificationReasons = reasonTexts.keys.sorted()
+
 public func reasonText(_ reason: String) -> String {
   reasonTexts[reason] ?? (reason.isEmpty ? "notification" : reason.replacingOccurrences(of: "_", with: " "))
 }
