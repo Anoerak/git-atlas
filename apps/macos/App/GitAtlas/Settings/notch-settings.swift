@@ -48,6 +48,7 @@ struct NotificationsPane: View {
     Form {
       Section("Notifications") {
         Toggle("Send notifications", isOn: $notificationsOn)
+        QuietToggle()
         Text("Banners for the same events the notch shows. Which of them also show in the notch is set under Notch, Live Activities.").font(.caption).foregroundStyle(.secondary)
       }
     }
