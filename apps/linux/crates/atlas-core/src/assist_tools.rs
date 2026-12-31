@@ -8,6 +8,9 @@ use crate::text::n_;
 /// the diff, kept to 48 000 characters, plus a list of the files that is not capped, so a very large change can pass it.
 pub const ARGUMENT_LIMIT: usize = 100_000;
 
+/// An older Copilot does not know this flag and refuses the whole run over it, so `assist_run` then runs it once more without.
+pub const COPILOT_TELEMETRY_FLAG: &str = "--disable-client-telemetry";
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Provider {
     /// The `copilot` command line tool (GitHub Copilot).
@@ -116,7 +119,8 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|word| word.to_string()).collect()
 }
 
-/// Flags that keep a Copilot run to text: no questions, no tools that read or write, no telemetry, no custom instructions or servers.
+/// Flags that keep a Copilot run to text: no questions, no tools that read or write, no telemetry where the
+/// tool has the flag for it, no custom instructions or servers.
 pub fn copilot_arguments(prompt: &str, model: &str) -> Vec<String> {
     let mut args = words(&[
         "-p",
@@ -127,7 +131,7 @@ pub fn copilot_arguments(prompt: &str, model: &str) -> Vec<String> {
         "--no-auto-update",
         "--no-color",
         "--disable-builtin-mcps",
-        "--disable-client-telemetry",
+        COPILOT_TELEMETRY_FLAG,
         "--log-level",
         "none",
         "--available-tools=get_context_remaining",
