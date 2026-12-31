@@ -104,6 +104,7 @@ extension AppDefaults {
     }
     set { store.set(try? JSONEncoder().encode(newValue), forKey: StoreKey.graphFilter) }
   }
+  static var copilotEnabled: Bool { (store.object(forKey: StoreKey.copilotEnabled) as? Bool) ?? true }
   static var copilotConfirm: Bool { (store.object(forKey: StoreKey.copilotConfirm) as? Bool) ?? true }
   static var copilotModel: String { store.string(forKey: StoreKey.copilotModel) ?? "" }
   static var copilotPath: String { store.string(forKey: StoreKey.copilotPath) ?? "" }
