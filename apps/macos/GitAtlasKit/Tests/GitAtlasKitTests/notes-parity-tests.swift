@@ -36,6 +36,7 @@ private func block(_ block: NotesBlock) -> JSON {
 
 private func span(_ span: CodeSpan) -> JSON { .object(["text": .string(span.text), "code": .bool(span.code)]) }
 
+@Suite(.callsNode)
 struct NotesParityTests {
   @Test(.enabled(if: NotesDump.available, "node or the extension is not available")) func everyCaseWritesTheSameNotesAsTheExtension() throws {
     let cases = NotesDump.result["cases"].array
