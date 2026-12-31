@@ -35,7 +35,7 @@ struct NotchPreview: View {
         LiveActivityCard(state: live)
           .frame(width: 250)
           .background(Color(hex: 0x1c1c1e), in: .rect(cornerRadius: 14))
-          .environment(\.colorScheme, .dark)
+          .environment(\.colorScheme, .dark).environment(\.look, .standard)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
           .padding(8)
       }
@@ -70,7 +70,7 @@ struct NotchPreview: View {
       .overlay(alignment: .top) { NotchRestContent(pair: pair, needs: Self.needs, layout: layout, notch: geometry) }
       .clipShape(shape)
       .offset(x: (layout.trailing - layout.leading) / 2)
-      .environment(\.colorScheme, .dark)
+      .environment(\.colorScheme, .dark).environment(\.look, .standard)
   }
 
   // The right end of the menu bar: the system's compact Live Activity and Git Atlas' own item.

@@ -34,6 +34,10 @@ The open windows and their repositories come back at the next start. Closing a w
 another window is open; the last one closed keeps them. The menus, the notch and the menu bar item act on the window you were last in,
 and the widgets, activities and counts cover all of them.
 
+Settings, General (and the View menu) has a look for the windows: the system's own, Catppuccin Mocha or Latte, Nord, Dracula or
+Gruvbox. A look brings its own light or dark; the notch and the widgets keep their own colours. The app icon has the same
+choices and a grey one. It changes in the Dock and the app switcher while Git Atlas runs: Finder keeps the shipped icon.
+
 The app, its notices and its widgets are also in 15 other languages, the ones the Linux app has. The language is chosen in Settings, General
 (or follows the system) and applies after a restart; the widgets follow the system. The translations are machine made and not reviewed by
 native speakers. What goes to others stays English: the bug report, the request to the assistant, release notes and git's own messages.

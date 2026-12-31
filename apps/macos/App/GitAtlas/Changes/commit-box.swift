@@ -19,7 +19,7 @@ struct CommitBox: View {
       content
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.bar)
+        .background(Theme.bar)
         .overlay(alignment: .top) { Divider() }
     } else {
       content

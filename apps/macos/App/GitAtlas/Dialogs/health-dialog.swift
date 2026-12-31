@@ -93,7 +93,7 @@ struct HealthDialogView: View {
         Text(String(localized: "\(rows.count) branches in view")).font(Theme.small).foregroundStyle(Theme.muted)
         Spacer()
       }
-      .padding(.horizontal, 20).padding(.vertical, 5).background(.bar)
+      .padding(.horizontal, 20).padding(.vertical, 5).background(Theme.bar)
       ScrollView {
         LazyVStack(spacing: 0) {
           if rows.isEmpty { Text("No branches match.").foregroundStyle(Theme.muted).padding(20) }

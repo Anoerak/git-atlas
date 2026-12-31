@@ -70,7 +70,7 @@ struct InboxTable: View {
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if !items.isEmpty {
         Text("Done items leave the list and come back only when something new happens. Muted threads stay out of the notch and out of notifications.")
-          .font(Theme.small).foregroundStyle(Theme.muted).padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading).background(.bar)
+          .font(Theme.small).foregroundStyle(Theme.muted).padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading).background(Theme.bar)
       }
     }
     .overlay { if items.isEmpty { empty } }

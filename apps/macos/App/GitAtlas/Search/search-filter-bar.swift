@@ -32,7 +32,7 @@ struct SearchFilterBar: View {
         .font(Theme.small).foregroundStyle(Theme.secondary)
     }
     .padding(.horizontal, 12).padding(.vertical, 8)
-    .background(.bar)
+    .background(Theme.bar)
   }
 
   // A change to an option searches again at once.

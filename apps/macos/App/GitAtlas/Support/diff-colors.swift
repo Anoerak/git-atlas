@@ -1,4 +1,5 @@
 import AppKit
+import GitAtlasKit
 import SwiftUI
 
 // The colours of added and removed lines. Each appearance has its own pair, chosen in Settings. A line is that colour at a strength that
@@ -43,6 +44,7 @@ extension Color {
 // Puts the colours chosen for the current appearance into the environment of the diff under it.
 struct DiffColorsProvider: ViewModifier {
   @Environment(\.colorScheme) private var scheme
+  @Environment(\.look) private var look
   @AppStorage(StoreKey.diffAddedLight, store: AppDefaults.store) private var addedLight = DiffColors.addedLight
   @AppStorage(StoreKey.diffRemovedLight, store: AppDefaults.store) private var removedLight = DiffColors.removedLight
   @AppStorage(StoreKey.diffAddedDark, store: AppDefaults.store) private var addedDark = DiffColors.addedDark
@@ -50,6 +52,12 @@ struct DiffColorsProvider: ViewModifier {
 
   func body(content: Content) -> some View {
     let dark = scheme == .dark
-    content.environment(\.diffColors, DiffColors(added: dark ? addedDark : addedLight, removed: dark ? removedDark : removedLight, dark: dark))
+    var added = dark ? addedDark : addedLight
+    var removed = dark ? removedDark : removedLight
+    if let palette = look.palette {
+      if added == (dark ? DiffColors.addedDark : DiffColors.addedLight) { added = Int(palette.hex(.passing)) }
+      if removed == (dark ? DiffColors.removedDark : DiffColors.removedLight) { removed = Int(palette.hex(.failing)) }
+    }
+    return content.environment(\.diffColors, DiffColors(added: added, removed: removed, dark: dark))
   }
 }

@@ -85,7 +85,7 @@ struct CompareBody: View {
     }
     .padding(.horizontal, 14).padding(.vertical, 6)
     .frame(maxWidth: .infinity)
-    .background(.bar)
+    .background(Theme.bar)
   }
 }
 

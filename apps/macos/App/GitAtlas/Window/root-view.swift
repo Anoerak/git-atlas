@@ -3,15 +3,15 @@ import SwiftUI
 // A standard split view, so the system draws the Liquid Glass sidebar, toolbar and inspector.
 struct RootView: View {
   @Environment(AppModel.self) private var app
-  @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
 
   var body: some View {
     NavigationSplitView {
-      Sidebar().navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 300)
+      Sidebar().lookBackground(.surface).navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 300)
     } detail: {
       detail
         .font(Theme.base)
         .foregroundStyle(Theme.text)
+        .lookBackground()
         .navigationTitle(title)
         .toolbar(removing: .title)
         .onGeometryChange(for: ToolbarRoom.self) { ToolbarRoom(width: $0.size.width) } action: { app.toolbarRoom = $0 }
@@ -22,7 +22,7 @@ struct RootView: View {
     .onAppear { showGuideOnFirstRun() }
     .sheet(isPresented: Binding(get: { app.showGuide }, set: { app.showGuide = $0 })) { WelcomeGuide() }
     .frame(minWidth: 1100, idealWidth: 1340, minHeight: 560, idealHeight: 800)
-    .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
+    .modifier(WindowLook())
   }
 
   // Once, on the first run; a debug run with launch options skips it unless GITATLAS_GUIDE is set.

@@ -1,9 +1,12 @@
+import GitAtlasKit
 import ServiceManagement
 import SwiftUI
 
 // How the app looks and whether it starts with the Mac.
 struct GeneralPane: View {
   @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
+  @AppStorage(StoreKey.look, store: AppDefaults.store) private var look = Look.standard.rawValue
+  @AppStorage(StoreKey.appIcon, store: AppDefaults.store) private var icon = AppIconStyle.standard.rawValue
   @AppStorage(StoreKey.gravatar, store: AppDefaults.store) private var gravatar = true
   @AppStorage(StoreKey.showMenuBarItem, store: AppDefaults.store) private var showItem = true
   @AppStorage(StoreKey.hideMenuBarItemUntilNeeded, store: AppDefaults.store) private var hideUntilNeeded = false
@@ -16,6 +19,22 @@ struct GeneralPane: View {
       SettingsHeader(pane: .general)
       Section("Appearance") {
         AppearancePicker(selection: $appearance).frame(maxWidth: .infinity).padding(.vertical, 6)
+          .disabled(look != Look.standard.rawValue).opacity(look == Look.standard.rawValue ? 1 : 0.45)
+      }
+      Section {
+        LookPicker(selection: $look).frame(maxWidth: .infinity).padding(.vertical, 6)
+      } header: {
+        Text("Look")
+      } footer: {
+        Text("A look brings its own light or dark. The notch and the widgets keep their own colours.")
+      }
+      Section {
+        AppIconPicker(selection: $icon).frame(maxWidth: .infinity).padding(.vertical, 6)
+          .onChange(of: icon) { AppIcon.apply() }
+      } header: {
+        Text("App icon")
+      } footer: {
+        Text("Changes the icon in the Dock and the app switcher while Git Atlas runs.")
       }
       Section("Language") {
         Picker("Display language", selection: $language) {
@@ -69,13 +88,52 @@ private struct AppearancePicker: View {
   var body: some View {
     HStack(spacing: 22) {
       ForEach(Appearance.allCases) { option in
-        let chosen = option.rawValue == selection
-        Button { selection = option.rawValue } label: {
-          VStack(spacing: 7) {
-            AppearanceSample(option: option)
-              .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(chosen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.quaternary), lineWidth: chosen ? 3 : 1))
-            Text(option.label).font(.callout).foregroundStyle(chosen ? .primary : .secondary)
+        PickerTile(label: option.label, chosen: option.rawValue == selection) { selection = option.rawValue } sample: {
+          AppearanceSample(option: option)
+        }
+      }
+    }
+  }
+}
+
+private struct LookPicker: View {
+  @Binding var selection: String
+
+  var body: some View {
+    Grid(horizontalSpacing: 22, verticalSpacing: 14) {
+      ForEach(Array(stride(from: 0, to: Look.allCases.count, by: 3)), id: \.self) { start in
+        GridRow {
+          ForEach(Look.allCases[start..<min(start + 3, Look.allCases.count)]) { look in
+            PickerTile(label: look.label, chosen: look.rawValue == selection) { selection = look.rawValue } sample: {
+              if let palette = look.palette {
+                SamplePage(colours: SampleColours(palette))
+              } else {
+                AppearanceSample(option: .system)
+              }
+            }
           }
+        }
+      }
+    }
+  }
+}
+
+private struct AppIconPicker: View {
+  @Binding var selection: String
+
+  var body: some View {
+    HStack(alignment: .top, spacing: 8) {
+      ForEach(AppIconStyle.allCases) { style in
+        let chosen = style.rawValue == selection
+        Button { selection = style.rawValue } label: {
+          VStack(spacing: 4) {
+            Image(nsImage: style.image() ?? AppIcon.shipped).resizable().frame(width: 56, height: 56)
+              .padding(3)
+              .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(chosen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear), lineWidth: 3))
+            Text(style.label).font(.caption).foregroundStyle(chosen ? .primary : .secondary)
+              .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+          }
+          .frame(width: 70)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(chosen ? .isSelected : [])
@@ -84,35 +142,80 @@ private struct AppearancePicker: View {
   }
 }
 
-// A small picture of the graph in one appearance; "Match System" is half of each.
-private struct AppearanceSample: View {
-  let option: Appearance
+// A picture to choose by, with its name under it and a ring round the chosen one.
+private struct PickerTile<Sample: View>: View {
+  let label: String
+  let chosen: Bool
+  let choose: () -> Void
+  @ViewBuilder let sample: Sample
 
   var body: some View {
-    ZStack {
-      page(dark: option == .dark)
-      if option == .system {
-        page(dark: true).mask { HStack(spacing: 0) { Color.clear; Color.black } }
+    Button(action: choose) {
+      VStack(spacing: 7) {
+        sample
+          .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(chosen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.quaternary), lineWidth: chosen ? 3 : 1))
+        Text(label).font(.callout).foregroundStyle(chosen ? .primary : .secondary)
       }
     }
-    .frame(width: 104, height: 66)
-    .clipShape(.rect(cornerRadius: 10))
-    .accessibilityHidden(true)
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(chosen ? .isSelected : [])
+  }
+}
+
+// The colours of the small picture of the graph.
+private struct SampleColours {
+  let side, page, line: Color
+  let dots: [Color]
+
+  init(side: Color, page: Color, line: Color, dots: [Color]) {
+    (self.side, self.page, self.line, self.dots) = (side, page, line, dots)
   }
 
-  private func page(dark: Bool) -> some View {
+  init(_ palette: LookPalette) {
+    self.init(side: Color(hex: palette.hex(.surface)), page: Color(hex: palette.hex(.background)),
+              line: Color(hex: palette.hex(.text), opacity: 0.3), dots: (0..<4).map { Color(hex: palette.hex(.lane($0))) })
+  }
+
+  static func system(dark: Bool) -> SampleColours {
+    SampleColours(side: Color(hex: dark ? 0x262a31 : 0xe6e8ec), page: dark ? Color(hex: 0x15181d) : .white,
+                  line: Color(hex: dark ? 0x565c66 : 0xc4c8d0), dots: [0x0a84ff, 0x30d158, 0xff9f0a, 0xbf5af2].map { Color(hex: $0) })
+  }
+}
+
+private struct SamplePage: View {
+  let colours: SampleColours
+
+  var body: some View {
     HStack(spacing: 0) {
-      (dark ? Color(hex: 0x262a31) : Color(hex: 0xe6e8ec)).frame(width: 28)
+      colours.side.frame(width: 28)
       VStack(alignment: .leading, spacing: 8) {
-        ForEach([(0x0a84ff, 46), (0x30d158, 34), (0xff9f0a, 52), (0xbf5af2, 28)], id: \.0) { color, length in
+        ForEach(Array(zip(colours.dots, [46, 34, 52, 28] as [CGFloat]).enumerated()), id: \.offset) { _, row in
           HStack(spacing: 5) {
-            Circle().fill(Color(hex: UInt32(color))).frame(width: 6, height: 6)
-            Capsule().fill(dark ? Color(hex: 0x565c66) : Color(hex: 0xc4c8d0)).frame(width: CGFloat(length), height: 4)
+            Circle().fill(row.0).frame(width: 6, height: 6)
+            Capsule().fill(colours.line).frame(width: row.1, height: 4)
           }
         }
       }
       .padding(.leading, 8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
-    .background(dark ? Color(hex: 0x15181d) : .white)
+    .background(colours.page)
+    .frame(width: 104, height: 66)
+    .clipShape(.rect(cornerRadius: 10))
+    .accessibilityHidden(true)
+  }
+}
+
+// The system's two appearances; "Match System" is half of each.
+private struct AppearanceSample: View {
+  let option: Appearance
+
+  var body: some View {
+    ZStack {
+      SamplePage(colours: .system(dark: option == .dark))
+      if option == .system {
+        SamplePage(colours: .system(dark: true)).mask { HStack(spacing: 0) { Color.clear; Color.black } }
+      }
+    }
+    .accessibilityHidden(true)
   }
 }

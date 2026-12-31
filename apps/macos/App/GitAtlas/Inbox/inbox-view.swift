@@ -26,7 +26,7 @@ struct InboxView: View {
         pages.openPullFile = nil
         pages.pullPanelOpen = true
       }
-      .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
+      .inspector(isPresented: $inspecting) { inspector(github).lookBackground(.surface).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
       .searchable(text: $pages.inboxFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter")
       // The Find command of the menu bar puts the cursor in the field.
       .onChange(of: app.findRequest) { searching = true }

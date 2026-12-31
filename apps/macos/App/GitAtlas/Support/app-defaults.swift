@@ -16,6 +16,8 @@ enum StoreKey {
   static let collapsedPullGroups = "collapsedPullGroups"
   static let collapsedInboxGroups = "collapsedInboxGroups"
   static let appearance = "appearance"
+  static let look = "look"
+  static let appIcon = "appIcon"
   static let collapsedDirs = "collapsedDirs"
   static let fileView = "fileView"
   static let diffPanelHeight = "diffPanelHeight"
