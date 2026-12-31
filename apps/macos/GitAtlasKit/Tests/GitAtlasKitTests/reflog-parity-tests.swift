@@ -31,6 +31,7 @@ private func variedHistory() async throws -> FixtureRepo {
   return repo
 }
 
+@Suite(.callsNode)
 struct ReflogParityTests {
   @Test(.enabled(if: ReflogDump.available, "node or the extension is not available")) func everyPointOfAVariedHistoryReadsAndPlansLikeTheExtension() async throws {
     let repo = try await variedHistory()
@@ -59,6 +60,7 @@ struct ReflogParityTests {
   }
 }
 
+@Suite(.callsNode)
 struct RemoteURLTests {
   private static let cases = [
     "git@github.com:owner/repo.git", "https://github.com/owner/repo.git", "https://github.com/owner/repo", "https://github.com/owner/repo/",

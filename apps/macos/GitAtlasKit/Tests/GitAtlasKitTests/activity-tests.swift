@@ -24,6 +24,14 @@ private func pull(_ number: Int, checks: ChecksState = .success, counts: CheckCo
     #expect(parseElapsed("x") == nil)
   }
 
+  // The words under the resting notch, composed as the Linux bar does.
+  @Test func theRestingLineIsTheTitleAndTheDetail() throws {
+    var item = try #require(operationActivity(repoName: "harbor", repoPath: "/h", status: status(operation: .merge, conflicted: ["a"])))
+    #expect(item.restLine == "\(item.title) · \(item.subtitle)" && !item.subtitle.isEmpty)
+    item.subtitle = ""
+    #expect(item.restLine == item.title)
+  }
+
   @Test func onlyGitPushCountsAsAPush() {
     let output = """
       101 00:07 /usr/bin/git push origin feature/rate-limiter
