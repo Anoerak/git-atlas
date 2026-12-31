@@ -23,7 +23,7 @@ private nonisolated(unsafe) let movePlans: [[String: Any]] = [
 
 private func call(_ module: String, _ function: String, _ args: [Any]) throws -> Any? { try extensionCall(module, function, args) }
 
-@Suite(.enabled(if: ExtensionDump.available, "needs node and the extension next to this project"))
+@Suite(.callsNode, .enabled(if: ExtensionDump.available, "needs node and the extension next to this project"))
 struct MovePickParityTests {
   @Test func theMoveDialogsWordsMatchTheExtension() throws {
     for raw in movePlans {
