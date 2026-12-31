@@ -29,8 +29,8 @@ without running them.
 | Hide one branch from the graph (the eye) | ☑ | ☑ | ☑ | Linux: the eye on a branch row; the eye on the Branches heading leaves out the merged ones |
 | Drag a branch label onto a commit to move it | ☑ | n/a | n/a | Dropped on macOS and Linux for good; the extension keeps it. "Move Branch Here" in the menu of a commit does the same everywhere |
 | Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | |
-| Branch, remote and tag names as folders in the left panel, cut at their slashes | ☐ | ☐ | ☑ | Linux: a setting turns it back into one list; macOS: issue 92 |
-| Choose how many commits a page of history reads | ☑ | ☐ | ☑ | macOS reads 500 at a time: issue 94 |
+| Branch, remote and tag names as folders in the left panel, cut at their slashes | ☐ | ☑ | ☑ | A setting turns it back into one list |
+| Choose how many commits a page of history reads | ☑ | ☑ | ☑ | macOS reads 500 unless Settings says otherwise |
 
 ## Working changes
 
@@ -100,7 +100,7 @@ without running them.
 | Choose what the inbox gathers, shows and counts | ☐ | ☐ | ☑ | Linux: Settings, Inbox: what is asked of GitHub (everything not done, only unread, only where you take part), a switch for each reason a thread can have, repositories and organizations to leave out, and a narrow count (review requests, mentions, assignments only). A thread left out is not in the list, the badge, the notch or the tray, and stays one click away under "Show hidden" |
 | Alerts for a review request, failing checks, requested changes | ☑ | ☑ | ☑ | |
 | System notifications | ☐ | ☑ | ☑ | VS Code uses its own messages |
-| Quiet time | ☐ | ☑ | ☑ | macOS: only from the Control Center control, Settings is issue 94 |
+| Quiet time | ☐ | ☑ | ☑ | macOS: from Settings, the notch's gear menu or the Control Center control |
 
 ## Beyond the window
 
@@ -116,7 +116,7 @@ without running them.
 | Welcome guide | ☑ | ☑ | ☑ | |
 | Settings window | ☑ | ☑ | ☑ | |
 | Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
-| Keys for the panels, the next repository and the inbox | n/a | ☐ | ☑ | macOS has keys for the views, git actions, lists and file trees: issue 93 |
+| Keys for the panels, the next repository and the inbox | n/a | ☑ | ☑ | macOS lists them in Settings, Shortcuts |
 | More than one window, each with its own repositories | n/a | ☐ | ☑ | macOS: issue 95 |
 | Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated |
 | Choose the language of the window in Settings | ☐ | ☐ | ☑ | Linux: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop |
