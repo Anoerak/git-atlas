@@ -24,7 +24,7 @@ cp "$shell/Icons.js" "$out/icons.js"
 # the same feed.json and the Pages workflow has nothing to commit. The demo takes the time from the feed, so it never looks old.
 ATLAS_SAMPLE_NOW=1798027200 python3 -I "$shell/tests/offscreen/sample_feed.py" > "$out/feed.json"
 cp "$root/apps/vscode/media/icon.png" "$out/icon.png"
-cp -r "$root/docs/images/plasma" "$root/docs/images/omarchy" "$out/images/"
+cp -r "$root/docs/images/plasma" "$root/docs/images/omarchy" "$root/docs/images/macos" "$out/images/"
 node "$here/downloads_build.mjs" "$out/downloads.html"
 # Pages would otherwise run the folder through Jekyll.
 touch "$out/.nojekyll"

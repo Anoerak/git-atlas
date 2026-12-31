@@ -72,13 +72,29 @@ The widget on the panel of KDE Plasma, here on Bazzite, opens the same card:
 
 You can try the card in your browser, with the same made-up data, on the [demo page](https://anoerak.github.io/git-atlas/). It is drawn by the code of the widgets, and nothing leaves the page.
 
+### macOS
+
+| Commit graph | Changes |
+| --- | --- |
+| ![The window of the macOS app on the commit graph, with the details of a commit](docs/images/macos/graph.png) | ![Staged, changed and untracked files in the macOS app](docs/images/macos/changes.png) |
+| **Pull requests** | **Inbox** |
+| ![A pull request with its conversation, checks and files in the macOS app](docs/images/macos/pulls.png) | ![The GitHub notifications in the macOS app](docs/images/macos/inbox.png) |
+
+The notch opens a panel with the same four views:
+
+![The notch panel of the macOS app on the pull requests](docs/images/macos/notch.png)
+
+The widgets, drawn by the app from the same made-up data:
+
+![Widgets for a branch, checks, pull requests, the inbox and the graph](docs/images/macos/widgets.png)
+
 ### VS Code
 
 | Graph in an editor tab | A pull request |
 | --- | --- |
 | ![The commit graph in VS Code](apps/vscode/media/screenshots/graph-editor.png) | ![A pull request page in VS Code](apps/vscode/media/screenshots/pull-request-page.png) |
 
-The extension has more views: [all of its screenshots](apps/vscode/media/screenshots). Screenshots of the macOS app are still to be added.
+The extension has more views: [all of its screenshots](apps/vscode/media/screenshots).
 
 ## Install
 
