@@ -30,7 +30,7 @@ private let filters: [(String, GraphFilter, Int)] = [
 ]
 
 // The rows and the status equal what the VS Code extension computes for the same repository.
-@Suite(.enabled(if: ExtensionDump.available, "needs node and the git-atlas extension next to this project"))
+@Suite(.callsNode, .enabled(if: ExtensionDump.available, "needs node and the git-atlas extension next to this project"))
 struct ExtensionParityTests {
   @Test func theBusyRepositoryUnderEveryFilter() async throws {
     let repo = try await Scenario.busy()
@@ -65,7 +65,7 @@ struct ExtensionParityTests {
 }
 
 // Opt in with GIT_ATLAS_PARITY_REPO=<path>: the same comparison on a repository of your own, read only.
-@Suite(.enabled(if: ExtensionDump.available && ProcessInfo.processInfo.environment["GIT_ATLAS_PARITY_REPO"] != nil, "set GIT_ATLAS_PARITY_REPO to a repository"))
+@Suite(.callsNode, .enabled(if: ExtensionDump.available && ProcessInfo.processInfo.environment["GIT_ATLAS_PARITY_REPO"] != nil, "set GIT_ATLAS_PARITY_REPO to a repository"))
 struct RealRepositoryParityTests {
   @Test func theRowsAndStatusEqualTheExtensions() async throws {
     let path = try #require(ProcessInfo.processInfo.environment["GIT_ATLAS_PARITY_REPO"])

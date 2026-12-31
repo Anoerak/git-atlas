@@ -56,7 +56,7 @@ private final class Output: @unchecked Sendable {
 
 // Runs one prompt through the tool and returns the cleaned message. The tool keeps a session history on disk, so every run gets its own state
 // folder and an empty working folder, both deleted afterwards: nothing of the prompt stays behind and no repository file is in reach.
-public func runCopilot(prompt: String, model: String = "", executable: String, timeout: TimeInterval = 120) async throws -> String {
+public func runCopilot(prompt: String, model: String = "", executable: String, timeout: TimeInterval = 120, drainLimit: TimeInterval = 5) async throws -> String {
   let manager = FileManager.default
   let root = (NSTemporaryDirectory() as NSString).appendingPathComponent("gitatlas-copilot-\(UUID().uuidString)")
   let work = (root as NSString).appendingPathComponent("work")
@@ -76,14 +76,30 @@ public func runCopilot(prompt: String, model: String = "", executable: String, t
   process.standardOutput = outPipe
   process.standardError = errPipe
   let output = Output()
-  outPipe.fileHandleForReading.readabilityHandler = { handle in output.add(handle.availableData, error: false) }
-  errPipe.fileHandleForReading.readabilityHandler = { handle in output.add(handle.availableData, error: true) }
+  // Signalled by each pipe when it reaches its end.
+  let ended = DispatchSemaphore(value: 0)
+  for (pipe, isError) in [(outPipe, false), (errPipe, true)] {
+    pipe.fileHandleForReading.readabilityHandler = { handle in
+      let data = handle.availableData
+      if data.isEmpty {
+        handle.readabilityHandler = nil
+        ended.signal()
+      } else {
+        output.add(data, error: isError)
+      }
+    }
+  }
 
   let status: Int32 = try await withTaskCancellationHandler {
     try await withCheckedThrowingContinuation { continuation in
-      process.terminationHandler = { finished in continuation.resume(returning: finished.terminationStatus) }
+      process.terminationHandler = { finished in
+        // The reply can still be in a pipe when the tool exits. A process it started may hold one open, so the wait has a limit.
+        let limit = DispatchTime.now() + drainLimit
+        for _ in 0..<2 { _ = ended.wait(timeout: limit) }
+        continuation.resume(returning: finished.terminationStatus)
+      }
       do { try process.run() } catch { continuation.resume(throwing: CopilotError.failed("Could not start Copilot: \(error.localizedDescription)")) }
-      DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+      processTimeouts.asyncAfter(deadline: .now() + timeout) {
         if process.isRunning {
           output.markTimedOut()
           process.terminate()
