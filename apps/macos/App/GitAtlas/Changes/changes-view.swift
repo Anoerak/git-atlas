@@ -15,12 +15,16 @@ struct Pick: Equatable {
 
 // Working changes in groups, with the commit card floating over the bottom of the list, or docked under it while the diff panel is open.
 struct ChangesView: View {
+  @Environment(AppModel.self) private var app
   let repo: RepoModel
   @State private var picked: Pick?
 
   var body: some View {
     list.safeAreaInset(edge: .bottom, spacing: 0) { CommitBox(repo: repo, docked: repo.diffTarget != nil) }
-      .toolbar { SyncToolbar(repo: repo) }
+      .toolbar {
+        SyncToolbar(repo: repo, words: app.toolbarRoom.words)
+        ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words) }
+      }
   }
 
   private var list: some View {

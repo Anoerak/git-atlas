@@ -4,6 +4,7 @@ import SwiftUI
 // Fetch, Pull and Push for the open repository. Pull and Push show how far behind or ahead the branch is.
 struct SyncToolbar: ToolbarContent {
   let repo: RepoModel
+  let words: Bool
 
   var body: some ToolbarContent {
     ToolbarItemGroup(placement: .primaryAction) {
@@ -15,13 +16,39 @@ struct SyncToolbar: ToolbarContent {
 
   private func button(_ title: String, symbol: String, count: Int, help: String, action: @escaping () async -> Void) -> some View {
     Button { Task { await action() } } label: {
-      HStack(spacing: 3) {
+      HStack(spacing: 4) {
         Image(systemName: symbol)
+        if words { Text(title) }
         if count > 0 { Text("\(count)").font(.system(size: 11, weight: .semibold)).monospacedDigit() }
       }
     }
     .disabled(repo.running != nil)
     .help(help)
     .accessibilityLabel(count > 0 ? "\(title), \(count)" : title)
+  }
+}
+
+// How much of the top bar fits in the detail column: icons alone, words with a short status line, or everything.
+nonisolated enum ToolbarRoom {
+  case icons, words, all
+
+  init(width: CGFloat) { self = width >= 1380 ? .all : width >= 1150 ? .words : .icons }
+  var words: Bool { self != .icons }
+}
+
+// A name cut in the middle, where the start and the end tell branches apart.
+func middleCut(_ name: String, _ limit: Int) -> String {
+  name.count <= limit ? name : "\(name.prefix((limit - 1) / 2))…\(name.suffix(limit / 2))"
+}
+
+// An icon with its word beside it while the window has room, else the icon alone.
+struct ToolbarWords: LabelStyle {
+  let shown: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 4) {
+      configuration.icon
+      if shown { configuration.title }
+    }
   }
 }

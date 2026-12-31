@@ -4,10 +4,12 @@ import SwiftUI
 // Where you are and how far from the remote, in the middle of the toolbar. Same line in Graph and Changes.
 struct StatusLine: View {
   let repo: RepoModel
+  // The toolbar's buttons have their words, so the line gives them room.
+  var short = false
 
   var body: some View {
     ViewThatFits(in: .horizontal) {
-      line(full: true)
+      if !short { line(full: true) }
       line(full: false)
     }
     .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
@@ -20,7 +22,7 @@ struct StatusLine: View {
       if full { Text(repo.name).fontWeight(.semibold).foregroundStyle(.primary) }
       if let status = repo.status {
         if full { Dot() }
-        Text(branch(status)).fontWeight(.semibold).foregroundStyle(.primary)
+        Text(middleCut(branch(status), 36)).fontWeight(.semibold).foregroundStyle(.primary).help(branch(status))
         if status.ahead > 0 { Text("↑\(status.ahead)").foregroundStyle(Theme.passing) }
         if status.behind > 0 { Text("↓\(status.behind)").foregroundStyle(Theme.running) }
         if let operation = status.operation { Dot(); Text(label(operation)).foregroundStyle(Theme.running) }

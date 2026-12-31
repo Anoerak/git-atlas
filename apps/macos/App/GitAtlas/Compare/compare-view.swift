@@ -3,6 +3,7 @@ import SwiftUI
 
 // Two refs side by side: what each has that the other does not, the files that differ, and what a merge would do.
 struct CompareView: View {
+  @Environment(AppModel.self) private var app
   let repo: RepoModel
 
   private var state: CompareState { repo.compareState }
@@ -13,7 +14,10 @@ struct CompareView: View {
       Divider()
       content
     }
-    .toolbar { SyncToolbar(repo: repo) }
+    .toolbar {
+      SyncToolbar(repo: repo, words: app.toolbarRoom.words)
+      ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words) }
+    }
     .task { if state.data == nil && state.base != nil && state.target != nil { await repo.runCompare() } }
   }
 

@@ -3,6 +3,7 @@ import SwiftUI
 
 // The graph table with the selected commit in the inspector. The branch filter and search live in the toolbar.
 struct GraphView: View {
+  @Environment(AppModel.self) private var app
   @Bindable var repo: RepoModel
   @AppStorage("showCommitDetails", store: AppDefaults.store) private var inspecting = true
 
@@ -24,9 +25,9 @@ struct GraphView: View {
     .onChange(of: repo.searchOpen) { _, open in if !open { repo.endSearch() } }
     .toolbar {
       ToolbarItem(placement: .navigation) { BranchMenu(repo: repo) }
-      SyncToolbar(repo: repo)
-      ToolbarItem(placement: .primaryAction) { ViewOptionsMenu(repo: repo) }
-      ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo) }
+      SyncToolbar(repo: repo, words: app.toolbarRoom.words)
+      ToolbarItem(placement: .primaryAction) { ViewOptionsMenu(repo: repo, words: app.toolbarRoom.words) }
+      ToolbarItem(placement: .primaryAction) { ToolsMenu(repo: repo, words: app.toolbarRoom.words) }
       ToolbarItem(placement: .primaryAction) {
         Button { inspecting.toggle() } label: { Label("Commit details", systemImage: "sidebar.trailing") }.help("Show or hide the commit details")
       }

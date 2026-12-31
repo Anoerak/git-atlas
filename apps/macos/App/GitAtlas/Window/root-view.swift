@@ -15,6 +15,7 @@ struct RootView: View {
         .foregroundStyle(Theme.text)
         .navigationTitle(title)
         .toolbar(removing: .title)
+        .onGeometryChange(for: ToolbarRoom.self) { ToolbarRoom(width: $0.size.width) } action: { app.toolbarRoom = $0 }
         .toolbar {
           ToolbarItem(placement: .principal) { statusLine }
         }
@@ -51,7 +52,7 @@ struct RootView: View {
   @ViewBuilder
   private var statusLine: some View {
     switch app.place {
-    case .git: if let repo = app.current { StatusLine(repo: repo) }
+    case .git: if let repo = app.current { StatusLine(repo: repo, short: app.toolbarRoom == .words) }
     case .pulls: if app.github.isSignedIn { PullsStatusLine(github: app.github) }
     case .inbox: if app.github.isSignedIn { InboxStatusLine(github: app.github) }
     }
