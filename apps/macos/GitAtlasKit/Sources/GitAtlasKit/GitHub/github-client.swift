@@ -169,6 +169,32 @@ public struct GitHubClient: Sendable {
     guard (200..<300).contains(result.status) else { throw failure(result) }
   }
 
+  // MARK: Writes
+  // A write is sent once: a repeat after a lost answer could post twice. A refusal carries GitHub's own sentence.
+
+  public func restWrite(_ method: String, _ url: URL, body: JSON) async throws -> JSON {
+    let result = try await send(try await request(url, method: method, accept: "application/vnd.github+json", body: try body.data()))
+    guard (200..<300).contains(result.status) else { throw writeFailure(result) }
+    return (try? JSON(data: result.body)) ?? .null
+  }
+
+  // GraphQL answers 200 with `errors` when it refuses, so the mutation's own payload is required.
+  public func mutate(_ document: String, field: String, variables: [String: JSON]) async throws {
+    let body = try JSON.object(["query": .string(document), "variables": .object(variables)]).data()
+    let result = try await send(try await request(endpoints.graphql, method: "POST", accept: "application/json", body: body))
+    guard (200..<300).contains(result.status) else { throw writeFailure(result) }
+    let response = try readGraphql(result.body)
+    guard response.data[field].isObject else { throw GitHubError.api(response.warnings.first ?? "GitHub did not do it.") }
+  }
+
+  private func writeFailure(_ result: HTTPResult) -> GitHubError {
+    let plain = failure(result)
+    // A rejected token, a rate limit, single sign-on and an outage keep their own wording.
+    guard case .api = plain, let answer = try? JSON(data: result.body), let message = answer["message"].string else { return plain }
+    let details = answer["errors"].array.compactMap { $0.string ?? $0["message"].string }
+    return .api(([message] + details).joined(separator: ": "))
+  }
+
   private func nextLink(_ header: String?) -> URL? {
     header?.split(separator: ",").compactMap { part -> URL? in
       guard part.contains("rel=\"next\""), let open = part.firstIndex(of: "<"), let close = part.firstIndex(of: ">"), open < close else { return nil }

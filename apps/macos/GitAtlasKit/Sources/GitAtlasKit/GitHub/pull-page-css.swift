@@ -39,6 +39,7 @@ func pullPageCSS(dark: Bool) -> String {
   .empty { color: \(c.muted); font-style: italic; }
   .thread { margin: 0 0 16px 52px; border: 1px solid \(c.line); border-radius: 6px; }
   .thread .path { background: \(c.head); padding: 8px 14px; border-bottom: 1px solid \(c.line); font: 12px ui-monospace, Menlo, monospace; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .thread .acts { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid \(c.line); font-size: 12px; }
   .tag { font: 12px -apple-system, sans-serif; border: 1px solid \(c.line); border-radius: 2em; padding: 0 7px; color: \(c.muted); }
   .hunk { margin: 0; padding: 0; border-bottom: 1px solid \(c.line); overflow: auto; }
   .hunk div { padding: 0 14px; white-space: pre; } .hunk .add { background: \(c.add); } .hunk .del { background: \(c.del); } .hunk .at { color: \(c.muted); background: \(c.head); }

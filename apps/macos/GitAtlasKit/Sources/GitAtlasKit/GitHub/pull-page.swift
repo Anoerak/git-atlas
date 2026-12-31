@@ -24,6 +24,9 @@ public struct PullPageInput {
   public var dark: Bool
   // "3 days ago" for a GitHub timestamp.
   public var ago: (String) -> String
+  // The review threads that can be answered or resolved, and the key their links carry. No key, no links.
+  public var threadActions: [String: PullActions.Thread] = [:]
+  public var actionKey = ""
 
   public init(conversation: PullConversation, checks: [CheckItem], reviewDecision: ReviewState, mergeable: MergeableState, dark: Bool, ago: @escaping (String) -> String) {
     self.conversation = conversation
@@ -44,7 +47,7 @@ public func pullPageHTML(_ input: PullPageInput) -> String {
   body += comment(author: c.author, avatar: c.avatarUrl, when: "commented \(input.ago(c.createdAt))", association: "", html: c.descriptionHTML, empty: "No description provided.")
   var timeline: [(date: String, html: String)] = c.comments.map { ($0.createdAt, comment(author: $0.author, avatar: $0.avatarUrl, when: "commented \(input.ago($0.createdAt))", association: $0.association, html: $0.html, empty: "")) }
   timeline += c.reviews.map { ($0.submittedAt, reviewHTML($0, ago: input.ago)) }
-  timeline += c.threads.map { (($0.comments.first?.createdAt ?? ""), threadHTML($0, ago: input.ago)) }
+  timeline += c.threads.map { (($0.comments.first?.createdAt ?? ""), threadHTML($0, ago: input.ago, links: threadLinks($0.id, input))) }
   body += timeline.sorted { $0.date < $1.date }.map(\.html).joined()
   let hidden = (c.commentCount - c.comments.count) + (c.reviewCount - c.reviews.count) + (c.threadCount - c.threads.count)
   if hidden > 0 { body += "<div class=\"more\">\(hidden) more \(hidden == 1 ? "item is" : "items are") on GitHub.</div>" }
@@ -105,7 +108,14 @@ private func hunkHTML(_ hunk: String) -> String {
   return "<div class=\"hunk\">\(rows.joined())</div>"
 }
 
-private func threadHTML(_ t: ReviewThread, ago: (String) -> String) -> String {
+private func threadLinks(_ id: String, _ input: PullPageInput) -> String {
+  guard !input.actionKey.isEmpty, let may = input.threadActions[id] else { return "" }
+  let offered: [(Bool, ThreadAction, String)] = [(may.canReply, .reply, "Reply"), (may.canResolve, .resolve, "Resolve conversation"), (may.canUnresolve, .unresolve, "Unresolve conversation")]
+  let links = offered.filter(\.0).map { "<a href=\"\(htmlEscape(threadActionURL($0.1, threadId: id, key: input.actionKey)))\">\($0.2)</a>" }
+  return links.isEmpty ? "" : "<div class=\"acts\">" + links.joined() + "</div>"
+}
+
+private func threadHTML(_ t: ReviewThread, ago: (String) -> String, links: String) -> String {
   let place = t.line.map { "\(t.path):\($0)" } ?? t.path
   let tags = (t.isResolved ? "<span class=\"tag\">Resolved</span>" : "") + (t.isOutdated ? "<span class=\"tag\">Outdated</span>" : "")
   var html = "<div class=\"thread\"><div class=\"path\">\(htmlEscape(place))\(tags)</div>"
@@ -113,7 +123,7 @@ private func threadHTML(_ t: ReviewThread, ago: (String) -> String) -> String {
   for c in t.comments {
     html += "<div class=\"reply\">\(avatar(c.avatarUrl))<div class=\"body\"><div class=\"who\"><b>\(htmlEscape(c.author))</b> \(htmlEscape(ago(c.createdAt)))</div><div class=\"md\">\(c.html)</div></div></div>"
   }
-  return html + "</div>"
+  return html + links + "</div>"
 }
 
 private func mergeBox(_ input: PullPageInput) -> String {
