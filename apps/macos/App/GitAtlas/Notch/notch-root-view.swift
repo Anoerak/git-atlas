@@ -40,38 +40,50 @@ struct NotchRootView: View {
           .transition(.opacity)
       }
     } else if drawn.trailing > 0 || drawn.leading > 1 {
-      let pair = app.activity.compact
-      let lined = drawn.height > model.geometry.height
-      VStack(spacing: 0) {
-        HStack(spacing: 0) {
-          Group { if let left = pair.left { ActivityFlank(activity: left, showCount: pair.right != nil) } }.padding(.leading, 14).frame(width: drawn.leading, alignment: .leading)
-          Color.clear.frame(width: model.geometry.width)
-          // Room between the content and the curved edge, which cuts in at the bottom.
-          rightFlank(pair).padding(.trailing, 14).frame(width: drawn.trailing, alignment: .trailing)
-        }
-        .frame(height: lined ? model.geometry.height : drawn.height)
-        if lined, let left = pair.left {
-          NotchRestLine(text: left.restLine).frame(height: drawn.height - model.geometry.height).padding(.horizontal, 18)
-        }
-      }
-      .frame(width: width)
-    }
-  }
-
-  @ViewBuilder private func rightFlank(_ pair: (left: Activity?, right: Activity?)) -> some View {
-    if let right = pair.right {
-      ActivityFlank(activity: right, showCount: true)
-    } else if let left = pair.left {
-      if let count = left.count { FlankCount(activity: left, count: count) }
-    } else if app.github.isSignedIn, app.github.attention.total > 0 {
-      RestBadge(count: app.github.attention.total)
-        .help("\(app.github.attention.total) \(app.github.attention.total == 1 ? "thing needs" : "things need") you")
+      NotchRestContent(pair: app.activity.compact, needs: app.github.isSignedIn ? app.github.attention.total : 0, layout: drawn, notch: model.geometry)
     }
   }
 
   // The open content is laid out for the final size, so it does not reflow while the shape grows.
   private var fullWidth: CGFloat { model.geometry.width + 2 * controller.openLayoutSide }
   private var fullHeight: CGFloat { controller.openLayoutHeight }
+}
+
+// What the resting notch shows: an activity in each flank, or how many things need you, and the words under them. Settings previews
+// it with made-up activities.
+struct NotchRestContent: View {
+  let pair: (left: Activity?, right: Activity?)
+  let needs: Int
+  let layout: NotchLayout
+  let notch: NotchGeometry
+
+  var body: some View {
+    let lined = layout.height > notch.height
+    VStack(spacing: 0) {
+      HStack(spacing: 0) {
+        Group { if let left = pair.left { ActivityFlank(activity: left, showCount: pair.right != nil) } }.padding(.leading, 14).frame(width: layout.leading, alignment: .leading)
+        Color.clear.frame(width: notch.width)
+        // Room between the content and the curved edge, which cuts in at the bottom.
+        rightFlank.padding(.trailing, 14).frame(width: layout.trailing, alignment: .trailing)
+      }
+      .frame(height: lined ? notch.height : layout.height)
+      if lined, let left = pair.left {
+        NotchRestLine(text: left.restLine).frame(height: layout.height - notch.height).padding(.horizontal, 18)
+      }
+    }
+    .frame(width: notch.width + layout.leading + layout.trailing)
+  }
+
+  @ViewBuilder private var rightFlank: some View {
+    if let right = pair.right {
+      ActivityFlank(activity: right, showCount: true)
+    } else if let left = pair.left {
+      if let count = left.count { FlankCount(activity: left, count: count) }
+    } else if needs > 0 {
+      RestBadge(count: needs)
+        .help("\(needs) \(needs == 1 ? "thing needs" : "things need") you")
+    }
+  }
 }
 
 // The rest state when something needs you: a dot and how many.

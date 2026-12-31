@@ -101,14 +101,18 @@ final class NotchController {
   // The activities take the flanks, the urgent one on the left; with none, the right flank says how many things need you.
   private var restLayout: NotchLayout {
     let waiting = app.github.isSignedIn && app.github.attention.total > 0
-    let pair = app.activity.compact
+    return Self.restLayout(app.activity.compact, waiting: waiting, line: AppDefaults.notchLine, notchHeight: model.geometry.height)
+  }
+
+  // The preview in Settings asks for the same sizes.
+  static func restLayout(_ pair: (left: Activity?, right: Activity?), waiting: Bool, line: Bool, notchHeight: CGFloat) -> NotchLayout {
     // With the line of words the flanks are even, so the line sits centred under the notch.
-    if pair.left != nil, AppDefaults.notchLine {
-      return NotchLayout(leading: Self.activityFlank, trailing: Self.activityFlank, height: model.geometry.height + Self.lineHeight)
+    if pair.left != nil, line {
+      return NotchLayout(leading: activityFlank, trailing: activityFlank, height: notchHeight + lineHeight)
     }
     let trailing: CGFloat
-    if pair.right != nil { trailing = Self.activityFlank } else if let left = pair.left { trailing = left.count != nil ? Self.flank : 0 } else { trailing = waiting ? Self.flank : 0 }
-    return NotchLayout(leading: pair.left != nil ? Self.activityFlank : 0, trailing: trailing, height: model.geometry.height)
+    if pair.right != nil { trailing = activityFlank } else if let left = pair.left { trailing = left.count != nil ? flank : 0 } else { trailing = waiting ? flank : 0 }
+    return NotchLayout(leading: pair.left != nil ? activityFlank : 0, trailing: trailing, height: notchHeight)
   }
 
   var openLayoutSide: CGFloat { openLayout.leading }

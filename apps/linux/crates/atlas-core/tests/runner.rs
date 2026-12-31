@@ -111,6 +111,7 @@ fn the_timeout_stops_the_process() {
 }
 
 #[test]
+#[cfg_attr(not(target_os = "linux"), ignore = "reads /proc")]
 fn a_run_is_a_session_of_its_own_so_a_prompt_on_the_terminal_cannot_stop_it() {
     // The shell's pid, and the session of a child of the shell: the same number only if the shell leads its session.
     let out = program("sh").run(&["-c", "echo $$; awk '{print $6}' /proc/self/stat"]).unwrap();
@@ -136,6 +137,7 @@ fn cancelling_stops_the_process() {
 }
 
 #[test]
+#[cfg_attr(not(target_os = "linux"), ignore = "needs setsid")]
 fn a_run_that_dies_of_the_cancel_before_its_output_is_read_to_the_end_is_still_cancelled() {
     // The leader dies at once, as a cancel makes it; a grandchild in a session of its own keeps the pipes open for a second more, so the
     // end of the leader is seen while the output is still open.
