@@ -5,6 +5,11 @@ and PR Overview (pull requests, review state, checks, the GitHub inbox).
 
 It shows them in the notch, as Live Activities, as widgets and notifications, and in a window.
 
+![The window on the commit graph, with made-up data](../../docs/images/macos/graph.png)
+
+[More screenshots](../../README.md#screenshots). They come from a Debug build on the sample repositories and the stand-in server, with
+the launch options below.
+
 ## Status
 
 Mock-up approved, spike 0 run (open items need Anørak), milestones 1 to 6 built: `GitAtlasKit` reads a repository and its rows

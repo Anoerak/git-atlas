@@ -148,6 +148,8 @@ figure { margin: 0; }
 figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
 figcaption { margin-top: 8px; color: var(--dim); font-size: 0.9rem; }
 .wide { max-width: 780px; margin-top: 12px; }
+/* Pictures that have their own corners and clear surroundings. */
+.bare img { border: 0; border-radius: 0; }
 .meta { color: var(--dim); }
 .note { color: var(--dim); }
 h3 { margin: 28px 0 4px; font-size: 1.1rem; }
