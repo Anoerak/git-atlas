@@ -1,3 +1,4 @@
+import AppKit
 import GitAtlasKit
 import SwiftUI
 
@@ -6,6 +7,7 @@ struct InboxView: View {
   @Environment(AppModel.self) private var app
   let tab: InboxTab
   @AppStorage("showThreadDetails", store: AppDefaults.store) private var inspecting = true
+  @State private var searching = false
 
   var body: some View {
     @Bindable var github = app.github
@@ -24,7 +26,9 @@ struct InboxView: View {
         github.pullPanelOpen = true
       }
       .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
-      .searchable(text: $github.inboxFilter, placement: .toolbar, prompt: "Filter")
+      .searchable(text: $github.inboxFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter")
+      // The Find command of the menu bar puts the cursor in the field.
+      .onChange(of: app.findRequest) { searching = true }
       .toolbar {
         ToolbarItem(placement: .primaryAction) { AccountMenu() }
         ToolbarItem(placement: .primaryAction) {
@@ -80,7 +84,15 @@ struct InboxFilterBar: View {
   @Bindable var github: GitHubModel
   @Binding var tab: InboxTab
 
+  // The two buttons keep their words while the row fits, so the filters beside them are not cut.
   var body: some View {
+    ViewThatFits(in: .horizontal) {
+      row(words: true)
+      row(words: false)
+    }
+  }
+
+  private func row(words: Bool) -> some View {
     GlassEffectContainer(spacing: 8) {
       HStack(spacing: 8) {
         Picker("Show", selection: $tab) {
@@ -92,10 +104,24 @@ struct InboxFilterBar: View {
         FilterMenu(title: "Reason", values: Array(Set(github.inbox.map(\.reason))).sorted(), selection: $github.notificationView.reasons, allWord: "Any", name: { $0.isEmpty ? "Other" : reasonText($0).prefix(1).uppercased() + reasonText($0).dropFirst() })
         FilterMenu(title: "Repository", values: Array(Set(github.inbox.map(\.repo))).sorted(), selection: $github.notificationView.repos, name: { $0.split(separator: "/").last.map(String.init) ?? $0 })
         Spacer()
+        // For the messages the API does not carry.
+        Button { if let url = URL(string: "https://\(github.host)/notifications") { NSWorkspace.shared.open(url) } } label: { Label("Open on GitHub", systemImage: "arrow.up.forward.square") }
+          .labelStyle(ButtonWords(shown: words)).buttonStyle(.glass).help("Open the inbox on \(github.host)")
         Button { Task { await github.markDone(github.threads(tab).map(\.id)) } } label: { Label("Mark all done", systemImage: "checkmark") }
-          .buttonStyle(.glass).disabled(github.threads(tab).isEmpty)
+          .labelStyle(ButtonWords(shown: words)).buttonStyle(.glass).help("Mark all done").disabled(github.threads(tab).isEmpty)
       }
       .padding(.horizontal, 12).padding(.vertical, 8)
+    }
+  }
+}
+
+private struct ButtonWords: LabelStyle {
+  let shown: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 4) {
+      configuration.icon
+      if shown { configuration.title }
     }
   }
 }

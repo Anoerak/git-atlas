@@ -11,11 +11,23 @@ struct NotchChangesTab: View {
     HStack(spacing: 0) {
       list.frame(maxWidth: .infinity, maxHeight: .infinity)
       Theme.ink(0.08).frame(width: 1)
-      NotchCommitBox(repo: repo).frame(width: 292).frame(maxHeight: .infinity, alignment: .top)
+      NotchCommitBox(repo: repo, wantsFocus: Binding(get: { controller.model.wantsCommitBox }, set: { controller.model.wantsCommitBox = $0 })).frame(width: 292).frame(maxHeight: .infinity, alignment: .top)
     }
   }
 
+  private var highlighted: String? {
+    guard let rows = repo.status?.rows, controller.model.changeRow != nil, let index = highlightStep(controller.model.changeRow, by: 0, count: rows.count) else { return nil }
+    return rows[index].kind.rowID(rows[index].file)
+  }
+
   private var list: some View {
+    ScrollViewReader { proxy in
+      rows.onChange(of: highlighted) { if let highlighted { proxy.scrollTo(highlighted) } }
+    }
+    .onChange(of: repo.path) { controller.model.changeRow = nil }
+  }
+
+  private var rows: some View {
     ScrollView {
       LazyVStack(spacing: 0) {
         if let status = repo.status {
@@ -43,7 +55,8 @@ struct NotchChangesTab: View {
         }
       }
       ForEach(files, id: \.path) { file in
-        NotchChangeRow(file: file, staged: kind == .staged) { toggle([file], staged: kind == .staged) }
+        NotchChangeRow(file: file, staged: kind == .staged, selected: highlighted == kind.rowID(file)) { toggle([file], staged: kind == .staged) }
+          .id(kind.rowID(file))
           .help(file.path)
           .contextMenu {
             if kind != .conflicted { Button(kind == .staged ? "Unstage" : "Stage") { toggle([file], staged: kind == .staged) } }
@@ -92,6 +105,7 @@ struct NotchColumnHeader<Trailing: View>: View {
 private struct NotchChangeRow: View {
   let file: FileChange
   let staged: Bool
+  let selected: Bool
   let toggle: () -> Void
   @State private var hovering = false
 
@@ -105,8 +119,21 @@ private struct NotchChangeRow: View {
       .buttonStyle(.plain).help(staged ? "Unstage" : "Stage")
     }
     .padding(.horizontal, 12)
-    .background(hovering ? Theme.hover : .clear)
+    .background(selected ? Theme.rowSelected : (hovering ? Theme.hover : .clear))
+    .overlay(alignment: .leading) { if selected { Theme.accent.frame(width: 2) } }
     .contentShape(Rectangle())
     .onHover { hovering = $0 }
   }
+}
+
+extension StatusData {
+  // The files in the order the Changes tab draws them.
+  var rows: [(kind: ChangeGroupKind, file: FileChange)] {
+    conflicted.map { (.conflicted, $0) } + staged.map { (.staged, $0) } + changed.map { (.changed, $0) } + untracked.map { (.untracked, $0) }
+  }
+}
+
+extension ChangeGroupKind {
+  // A file can be in two groups at once.
+  func rowID(_ file: FileChange) -> String { "\(rawValue)|\(file.path)" }
 }
