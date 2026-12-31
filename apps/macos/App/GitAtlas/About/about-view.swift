@@ -15,30 +15,57 @@ enum AppFacts {
   }
 }
 
+// Laid out as About This Mac is: the icon, the name, the facts in two columns, on the window's glass.
 struct AboutView: View {
   private let facts = AppFacts.current
   private static let home = "https://github.com/\(BugReport.repository)"
+  @State private var copied = false
+  @Environment(\.openWindow) private var openWindow
+  @AppStorage(StoreKey.appearance, store: AppDefaults.store) private var appearance = Appearance.system.rawValue
 
   var body: some View {
-    VStack(spacing: 12) {
-      Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96).accessibilityHidden(true)
-      Text("Git Atlas").font(.title.bold())
-      Text(facts.build.isEmpty ? facts.version : "\(facts.version) (build \(facts.build))").foregroundStyle(.secondary)
-      Text(facts.lines).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading).padding(10)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
-      HStack {
-        Button("Copy") { copyText(facts.lines) }
+    VStack(spacing: 0) {
+      Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112).accessibilityHidden(true)
+      Text("Git Atlas").font(.system(size: 28, weight: .bold)).padding(.top, 10)
+      Text(facts.build.isEmpty ? "Version \(facts.version)" : "Version \(facts.version) (\(facts.build))")
+        .font(.system(size: 12)).foregroundStyle(.secondary).textSelection(.enabled).padding(.top, 2)
+      Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
+        ForEach(facts.rows, id: \.label) { row in
+          GridRow {
+            Text(row.label).fontWeight(.semibold).gridColumnAlignment(.trailing)
+            Text(row.value).foregroundStyle(.secondary).textSelection(.enabled).lineLimit(1).fixedSize()
+          }
+        }
+      }
+      .font(.system(size: 12))
+      .padding(.top, 18)
+      HStack(spacing: 8) {
+        Button(copied ? "Copied" : "Copy Info") {
+          copyText(facts.lines)
+          copied = true
+          Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            copied = false
+          }
+        }
         Button("Save…") { save() }
       }
-      HStack(spacing: 16) {
+      .buttonStyle(.glass)
+      .padding(.top, 20)
+      HStack(spacing: 14) {
         Link("GitHub", destination: URL(string: Self.home)!)
         Link("Releases", destination: URL(string: "\(Self.home)/releases")!)
+        Button("Report a Bug…") { openWindow(id: "report") }.buttonStyle(.link)
       }
-      Text("MIT License, © 2026 Anørak").font(.caption).foregroundStyle(.secondary)
+      .font(.system(size: 11))
+      .padding(.top, 20)
+      Text("MIT License · © 2026 Anørak").font(.system(size: 10)).foregroundStyle(.tertiary).padding(.top, 8)
     }
-    .padding(24)
-    .frame(width: 460)
+    .padding(.horizontal, 24)
+    .padding(.bottom, 20)
+    .frame(width: 300)
+    .containerBackground(.thickMaterial, for: .window)
+    .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
   }
 
   private func save() {
