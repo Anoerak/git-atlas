@@ -6,6 +6,7 @@ struct PullsView: View {
   @Environment(AppModel.self) private var app
   let scope: PullsScope
   @AppStorage("showPullDetails", store: AppDefaults.store) private var inspecting = true
+  @State private var searching = false
 
   var body: some View {
     @Bindable var github = app.github
@@ -29,7 +30,9 @@ struct PullsView: View {
         github.pullPanelOpen = true
       }
       .inspector(isPresented: $inspecting) { inspector(github).inspectorColumnWidth(min: 300, ideal: 340, max: 480) }
-      .searchable(text: $github.pullsFilter, placement: .toolbar, prompt: "Filter by title or number")
+      .searchable(text: $github.pullsFilter, isPresented: $searching, placement: .toolbar, prompt: "Filter by title or number")
+      // The Find command of the menu bar puts the cursor in the field.
+      .onChange(of: app.findRequest) { searching = true }
       .toolbar {
         ToolbarItem(placement: .primaryAction) { AccountMenu() }
         ToolbarItem(placement: .primaryAction) {
@@ -67,11 +70,13 @@ struct Note: View {
 struct PullsStatusLine: View {
   @Environment(AppModel.self) private var app
   let github: GitHubModel
+  // The toolbar's buttons need the room, so the line leaves out the last refresh and the host.
+  var short = false
 
   var body: some View {
     let summary = github.summary
     ViewThatFits(in: .horizontal) {
-      line(summary, full: true)
+      if !short { line(summary, full: true) }
       line(summary, full: false)
     }
     .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal, 16)

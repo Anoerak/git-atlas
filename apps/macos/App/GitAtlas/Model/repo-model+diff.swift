@@ -7,7 +7,18 @@ extension RepoModel {
     await loadDiff()
   }
 
+  var hasDiffToToggle: Bool { diffTarget != nil || lastDiff != nil }
+
+  // The diff that was closed last comes back; one whose file has no change left closes again.
+  func toggleDiff() async {
+    if diffTarget != nil { return closeDiff() }
+    guard let lastDiff else { return }
+    await showDiff(lastDiff)
+    await refreshDiff()
+  }
+
   func closeDiff() {
+    lastDiff = diffTarget ?? lastDiff
     diffTarget = nil
     diff = nil
     diffFailure = nil

@@ -4,7 +4,7 @@ import Testing
 
 // The commits that light up for a focused branch equal what the extension's own focus code lights up, on the rows of a real repository
 // with a merge, a branch off an older commit and uncommitted changes.
-@Suite(.enabled(if: ExtensionDump.available, "needs node and the extension in apps/vscode"))
+@Suite(.callsNode, .enabled(if: ExtensionDump.available, "needs node and the extension in apps/vscode"))
 struct BranchFocusTests {
   struct Answer: Decodable {
     struct Base: Decodable { var name: String; var hash: String }

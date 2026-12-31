@@ -58,6 +58,8 @@ struct InboxTable: View {
       }
     }
     .alternatingRowBackgrounds(.disabled)
+    .onKeyPress("d") { finishSelected(mute: false) }
+    .onKeyPress("m") { finishSelected(mute: true) }
     .background(TableReveal(row: displayRow(of: github.selectedThread, flat: flat, sections: sections), key: "\(github.selectedThread ?? "")#\(github.revealTick)"))
     .contextMenu(forSelectionType: String.self) { ids in
       if let item = ids.compactMap({ lookup[$0]?.item }).first { ThreadMenu(github: github, item: item) }
@@ -71,6 +73,12 @@ struct InboxTable: View {
       }
     }
     .overlay { if items.isEmpty { empty } }
+  }
+
+  private func finishSelected(mute: Bool) -> KeyPress.Result {
+    guard let id = github.selectedThread, github.thread(id: id) != nil else { return .ignored }
+    Task { await github.markDone([id], mute: mute) }
+    return .handled
   }
 
   @ViewBuilder private var empty: some View {

@@ -27,10 +27,12 @@ enum StoreKey {
   static let diffRemovedDark = "diffRemovedDark"
   static let gravatar = "gravatar"
   static let githubClientID = "githubClientID"
+  static let flatBranches = "flatBranches"
   static let copilotEnabled = "copilotEnabled"
   static let copilotConfirm = "copilotConfirm"
   static let copilotModel = "copilotModel"
   static let copilotPath = "copilotPath"
+  static let commitsPerPage = "commitsPerPage"
   static let hoverCards = "hoverCards"
   static let hoverDelay = "hoverDelay"
   static let allowForcePush = "allowForcePush"
@@ -49,6 +51,7 @@ enum StoreKey {
   static let notchInboxAll = "notchInboxAll"
   static let hideMenuBarItemUntilNeeded = "hideMenuBarItemUntilNeeded"
   static let activitiesIn = "activitiesIn"
+  static let notchLine = "notchLine"
   static let notificationsOn = "notificationsOn"
   static let pullsInterval = "pullsInterval"
   static let inboxInterval = "inboxInterval"
@@ -102,15 +105,18 @@ extension AppDefaults {
     }
     set { store.set(try? JSONEncoder().encode(newValue), forKey: StoreKey.graphFilter) }
   }
+  static var copilotEnabled: Bool { (store.object(forKey: StoreKey.copilotEnabled) as? Bool) ?? true }
   static var copilotConfirm: Bool { (store.object(forKey: StoreKey.copilotConfirm) as? Bool) ?? true }
   static var copilotModel: String { store.string(forKey: StoreKey.copilotModel) ?? "" }
   static var copilotPath: String { store.string(forKey: StoreKey.copilotPath) ?? "" }
   static var allowForcePush: Bool { (store.object(forKey: StoreKey.allowForcePush) as? Bool) ?? false }
   static var notificationsOn: Bool { (store.object(forKey: StoreKey.notificationsOn) as? Bool) ?? true }
+  static var commitsPerPage: Int { min(max((store.object(forKey: StoreKey.commitsPerPage) as? Int) ?? 500, 50), 5000) }
   // Seconds between two reads of the pull requests, and the least between two reads of the inbox (GitHub may ask for longer).
   static var pullsInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.pullsInterval) as? Int) ?? 300) }
   static var inboxInterval: TimeInterval { TimeInterval((store.object(forKey: StoreKey.inboxInterval) as? Int) ?? 60) }
   static func shows(_ kind: ActivityKind) -> Bool { (store.object(forKey: StoreKey.activity(kind)) as? Bool) ?? true }
+  static var notchLine: Bool { (store.object(forKey: StoreKey.notchLine) as? Bool) ?? true }
   static var hoverDelay: Int { (store.object(forKey: StoreKey.notchHoverDelay) as? Int) ?? 300 }
 }
 
