@@ -25,6 +25,7 @@ private func fitted(_ json: JSON) -> FittedPatches {
 
 private func reason(_ text: String) -> LeftOutReason? { LeftOutReason(rawValue: text) }
 
+@Suite(.callsNode)
 struct CopilotParityTests {
   @Test(.enabled(if: CopilotDump.available, "node or the extension is not available")) func theDiffIsSplitAndFittedLikeTheExtension() {
     let result = CopilotDump.result

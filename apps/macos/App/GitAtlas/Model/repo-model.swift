@@ -49,6 +49,7 @@ final class RepoModel: Identifiable {
   var failure: String?
   // The diff panel under the graph or the changes: the file it shows, and what git says about it.
   var diffTarget: DiffTarget?
+  var lastDiff: DiffTarget?
   var diff: FileDiff?
   var diffFailure: String?
   // The commit box.

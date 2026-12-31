@@ -19,7 +19,12 @@ final class AppModel {
   let activity = ActivityCenter()
   let snapshots = SnapshotWriter()
   var notice: String?
+  var toolbarRoom = ToolbarRoom.all
   var scanNote: String?
+  // Counted up by the menu; the list in front opens its search field.
+  var findRequest = 0
+  // Set by the menu; the commit box that shows takes the keyboard and clears it.
+  var wantsCommitBox = false
   // Set by the window, so a click in the notch or the menu bar can open it again after it was closed.
   @ObservationIgnored var openMainWindow: (() -> Void)?
   var selectedPath: String? {
@@ -82,6 +87,42 @@ final class AppModel {
     selectedPath = top
   }
 
+  func stepRepository(_ step: Int) {
+    guard repos.count > 1 else { return }
+    let index = repos.firstIndex { $0.path == selectedPath } ?? 0
+    selectedPath = repos[(index + step + repos.count) % repos.count].path
+  }
+
+  func find() {
+    if case .git = place {
+      section = .graph
+      current?.searchOpen = true
+    } else {
+      findRequest += 1
+    }
+  }
+
+  func writeCommit() {
+    guard current != nil else { return }
+    place = .git
+    section = .changes
+    wantsCommitBox = true
+  }
+
+  // Where the choice to show the details of the page in front is kept, if it has any.
+  var detailsKey: String? {
+    switch place {
+    case .git: section == .graph && current != nil ? "showCommitDetails" : nil
+    case .pulls: "showPullDetails"
+    case .inbox: "showThreadDetails"
+    }
+  }
+
+  func toggleDetails() {
+    guard let key = detailsKey else { return }
+    AppDefaults.store.set(!(AppDefaults.store.object(forKey: key) as? Bool ?? true), forKey: key)
+  }
+
   // From a pull request to the same repository's graph.
   func show(repoAt path: String) {
     selectedPath = path
@@ -97,7 +138,7 @@ final class AppModel {
   }
 
   // Every repository found under a folder (three levels down) is added; the note under the button says how many were new.
-  func chooseRepositoryFolder() {
+  func chooseRepositoryFolder(announce: Bool = false) {
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
@@ -110,6 +151,8 @@ final class AppModel {
       for folder in found { await open(folder) }
       let added = repos.count - before
       scanNote = found.isEmpty ? "No repository found under \(url.lastPathComponent)." : "Found \(found.count), \(added) new."
+      // The note sits in Settings, which is not in front when the menu asked.
+      if announce, let scanNote { Prompts.tell(scanNote) }
     }
   }
 

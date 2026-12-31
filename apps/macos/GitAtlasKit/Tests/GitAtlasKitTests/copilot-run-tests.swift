@@ -58,6 +58,18 @@ struct CopilotRunTests {
     #expect(Date().timeIntervalSince(started) < 10)
   }
 
+  // The tool can exit before its reply has been read, and a process it started can hold the pipe open after it.
+  @Test func theReplyIsReadToItsEndButNotWaitedForForever() async throws {
+    let (late, lateFolder) = try fake("(sleep 0.5; echo last) &\necho first")
+    let (held, heldFolder) = try fake("sleep 30 &\necho hi")
+    defer { for item in [lateFolder, heldFolder] { try? FileManager.default.removeItem(atPath: item) } }
+    // A limit that a busy machine does not reach, so that only the end of the pipe ends this wait.
+    #expect(try await runCopilot(prompt: "p", executable: late, drainLimit: 60).hasSuffix("last"))
+    let started = Date()
+    #expect(try await runCopilot(prompt: "p", executable: held) == "hi")
+    #expect(Date().timeIntervalSince(started) < 20)
+  }
+
   @Test func theToolIsFoundAtACustomPathOrOnPath() throws {
     let (path, folder) = try fake("echo hi")
     defer { try? FileManager.default.removeItem(atPath: folder) }

@@ -1,4 +1,5 @@
 import AppKit
+import GitAtlasKit
 import SwiftUI
 
 // A borderless panel above the menu bar. Non-activating: hovering or clicking it never takes the keyboard from the app in front.
@@ -27,9 +28,14 @@ final class NotchPanel: NSPanel {
   // Esc closes it, wherever the focus is in it.
   var cancelled: (() -> Void)?
 
+  // A key pressed outside a text box; true when the notch used it.
+  var typed: ((NotchKey) -> Bool)?
+
   override func sendEvent(_ event: NSEvent) {
     if event.type == .leftMouseDown || event.type == .rightMouseDown { clicked?() }
     if event.type == .keyDown, event.keyCode == 53 { cancelled?(); return }
+    if event.type == .keyDown, event.modifierFlags.isDisjoint(with: [.command, .control, .option]), !(firstResponder is NSText),
+       let key = notchKey(event.characters ?? "", keyCode: event.keyCode), typed?(key) == true { return }
     super.sendEvent(event)
   }
 

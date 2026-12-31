@@ -4,6 +4,7 @@ import SwiftUI
 // The graph's view options, as in the extension: what it shows, and how plain commits and dates are drawn.
 struct ViewOptionsMenu: View {
   let repo: RepoModel
+  let words: Bool
   @AppStorage(StoreKey.collapseRuns, store: AppDefaults.store) private var collapseRuns = false
   @AppStorage(StoreKey.runLength, store: AppDefaults.store) private var runLength = 2
   @AppStorage(StoreKey.dateHeadings, store: AppDefaults.store) private var dateHeadings = false
@@ -25,8 +26,9 @@ struct ViewOptionsMenu: View {
         Toggle("Date headings", isOn: $dateHeadings).help("Today, Yesterday, Last 7 days, then by month")
       }
     } label: {
-      Label("View options", systemImage: "slider.horizontal.3")
+      Label("View", systemImage: "slider.horizontal.3").labelStyle(ToolbarWords(shown: words))
     }
+    .accessibilityLabel("View options")
     .help("View options")
   }
 
