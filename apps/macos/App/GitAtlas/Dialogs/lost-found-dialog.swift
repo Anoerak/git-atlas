@@ -9,7 +9,7 @@ struct LostFoundDialogView: View {
   private var dialog: LostDialog { repo.lostDialog ?? LostDialog() }
 
   var body: some View {
-    DialogFrame(title: "Lost and Found", subtitle: subtitle, note: dialog.status ?? "Git forgets reflog entries after 30 to 90 days and removes unreachable commits when it cleans up. Changes that were never committed cannot be recovered.", noteIsError: dialog.failed) {
+    DialogFrame(title: String(localized: "Lost and Found"), subtitle: subtitle, note: dialog.status ?? String(localized: "Git forgets reflog entries after 30 to 90 days and removes unreachable commits when it cleans up. Changes that were never committed cannot be recovered."), noteIsError: dialog.failed) {
       list
     } buttons: {
       if dialog.searching { ProgressView().controlSize(.small) }
@@ -23,8 +23,8 @@ struct LostFoundDialogView: View {
 
   private var subtitle: String {
     dialog.searchedAll
-      ? "Every object of the repository was read, so this also has the commits of a deleted branch and a dropped stash."
-      : "Commits that no branch, tag, remote branch or stash reaches any more, found in the reflogs. Keep one on a new branch: the branch you are on and your files stay as they are."
+      ? String(localized: "Every object of the repository was read, so this also has the commits of a deleted branch and a dropped stash.")
+      : String(localized: "Commits that no branch, tag, remote branch or stash reaches any more, found in the reflogs. Keep one on a new branch: the branch you are on and your files stay as they are.")
   }
 
   @ViewBuilder
@@ -58,7 +58,7 @@ private struct LostRow: View {
   private var open: Bool { repo.lostDialog?.open.contains(hash) == true }
 
   private var facts: String {
-    "\(tip.commit.author) · \(Format.age(tip.commit.time)) · \(tip.commits) \(tip.commits == 1 ? "commit" : "commits") · \(shortHash(hash))"
+    "\(tip.commit.author) · \(Format.age(tip.commit.time)) · \(Format.commits(tip.commits)) · \(shortHash(hash))"
   }
 
   var body: some View {
@@ -68,7 +68,7 @@ private struct LostRow: View {
           HStack(spacing: 8) {
             Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold)).frame(width: 12).foregroundStyle(Theme.muted)
             VStack(alignment: .leading, spacing: 2) {
-              Text(tip.commit.subject.isEmpty ? "No message" : tip.commit.subject).font(Theme.base).lineLimit(1)
+              Text(tip.commit.subject.isEmpty ? String(localized: "No message") : tip.commit.subject).font(Theme.base).lineLimit(1)
               Text(facts).font(Theme.small).foregroundStyle(Theme.muted).lineLimit(1)
             }
             Spacer(minLength: 8)
@@ -98,7 +98,7 @@ private struct LostDetailView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       if let detail {
-        Text(detail.message.isEmpty ? "No message" : detail.message).font(Theme.base).textSelection(.enabled).padding(.bottom, 4)
+        Text(detail.message.isEmpty ? String(localized: "No message") : detail.message).font(Theme.base).textSelection(.enabled).padding(.bottom, 4)
         if detail.merge { Text("A merge commit: it lists no files.").font(Theme.small).foregroundStyle(Theme.muted) }
         ForEach(detail.files, id: \.path) { FileLine(file: $0) }
         if detail.more > 0 { Text("and \(detail.more) more files").font(Theme.small).foregroundStyle(Theme.muted) }

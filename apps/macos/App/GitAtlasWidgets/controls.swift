@@ -11,7 +11,7 @@ struct FetchAllControl: ControlWidget {
       ControlWidgetButton(action: OpenURLIntent(link("fetch-all"))) {
         let count = SharedStore.readSnapshot()?.repos.count ?? 0
         Label("Fetch all", systemImage: "arrow.triangle.2.circlepath")
-        Text(count == 1 ? "1 repository" : "\(count) repositories")
+        Text(String(localized: "\(count) repositories"))
       }
     }
     .displayName("Fetch all")

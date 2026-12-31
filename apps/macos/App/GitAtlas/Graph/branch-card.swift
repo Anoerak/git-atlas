@@ -32,31 +32,31 @@ struct BranchCardView: View {
       }
       Text(kind(card)).font(.system(size: 12)).foregroundStyle(Theme.secondary)
       Divider()
-      row("Last commit") {
+      row(String(localized: "Last commit")) {
         Text(card.subject).font(.system(size: 12.5)).fixedSize(horizontal: false, vertical: true)
         Text("\(card.author) · \(Format.age(card.time)) · \(shortHash(card.hash))").font(.system(size: 11.5)).foregroundStyle(Theme.secondary)
       }
       if let base = card.base, let started = card.startedTime, let ahead = card.baseAhead, ahead > 0 {
-        row("Started") { Text(ahead == 1 ? "\(Format.ago(started)), \(ahead) commit after it left \(base)" : "\(Format.ago(started)), \(ahead) commits after it left \(base)").font(.system(size: 12.5)) }
+        row(String(localized: "Started")) { Text("\(Format.ago(started)), \(String(localized: "\(ahead) commits after it left \(base)"))").font(.system(size: 12.5)) }
       }
-      if let upstream = card.upstream { row("Upstream") { upstreamText(upstream) } }
+      if let upstream = card.upstream { row(String(localized: "Upstream")) { upstreamText(upstream) } }
       if let base = card.base, let ahead = card.baseAhead, let behind = card.baseBehind {
-        row("Against \(base)") { counts(ahead: ahead, behind: behind, tail: "\(base)") }
+        row(String(localized: "Against \(base)")) { counts(ahead: ahead, behind: behind, tail: "\(base)") }
       }
       if let merge = mergeRow(card) { merge }
-      if let local = card.local { row("Working tree") { Text(localText(local)).font(.system(size: 12.5)) } }
-      row("Last 14 days") {
+      if let local = card.local { row(String(localized: "Working tree")) { Text(localText(local)).font(.system(size: 12.5)) } }
+      row(String(localized: "Last 14 days")) {
         Bars(counts: card.activity)
-        Text(card.activityTotal == 0 ? "No commits" : "\(card.activityTotal) \(card.activityTotal == 1 ? "commit" : "commits")").font(.system(size: 11.5)).foregroundStyle(Theme.secondary)
+        Text(card.activityTotal == 0 ? String(localized: "No commits") : Format.commits(card.activityTotal)).font(.system(size: 11.5)).foregroundStyle(Theme.secondary)
       }
     }
     .padding(14)
   }
 
   private func kind(_ card: BranchCard) -> String {
-    if card.isRemote { return "Remote branch, as last fetched" }
-    if let upstream = card.upstream { return "Local branch · tracks \(upstream.name)" }
-    return "Local branch · not pushed"
+    if card.isRemote { return String(localized: "Remote branch, as last fetched") }
+    if let upstream = card.upstream { return String(localized: "Local branch · tracks \(upstream.name)") }
+    return String(localized: "Local branch · not pushed")
   }
 
   private func counts(ahead: Int, behind: Int, tail: String) -> some View {
@@ -71,19 +71,19 @@ struct BranchCardView: View {
 
   private func mergeRow(_ card: BranchCard) -> AnyView? {
     guard let base = card.base, card.merge != .itself, card.merge != .unknown else { return nil }
-    let note = "git merge-tree, nothing is changed"
+    let note = String(localized: "git merge-tree, nothing is changed")
     switch card.merge {
-    case .merged: return AnyView(row("Merge check") { Text("Already merged into \(base)").font(.system(size: 12.5)) })
+    case .merged: return AnyView(row(String(localized: "Merge check")) { Text("Already merged into \(base)").font(.system(size: 12.5)) })
     case .clean:
-      return AnyView(row("Merge check") {
+      return AnyView(row(String(localized: "Merge check")) {
         Text("Merges cleanly into \(base)").font(.system(size: 12.5))
         Text(note).font(.system(size: 11.5)).foregroundStyle(Theme.muted)
       })
     default:
       let first = card.conflicts.first ?? ""
       let count = card.conflicts.count
-      return AnyView(row("Merge check") {
-        Label(count == 1 ? "\(count) conflict in \(first)" : "\(count) conflicts in \(first) and \(count - 1) more", systemImage: "exclamationmark.triangle.fill")
+      return AnyView(row(String(localized: "Merge check")) {
+        Label(count == 1 ? String(localized: "\(count) conflicts in \(first)") : String(localized: "\(count) conflicts in \(first) and \(count - 1) more"), systemImage: "exclamationmark.triangle.fill")
           .font(.system(size: 12.5)).foregroundStyle(Theme.running)
         Text(note).font(.system(size: 11.5)).foregroundStyle(Theme.muted)
       })
@@ -101,10 +101,10 @@ struct BranchCardView: View {
   }
 
   private func localText(_ local: LocalState) -> String {
-    let parts = [local.staged > 0 ? "\(local.staged) staged" : "", local.changed > 0 ? "\(local.changed) changed" : "",
-                 local.untracked > 0 ? "\(local.untracked) untracked" : "", local.stashes > 0 ? "\(local.stashes) \(local.stashes == 1 ? "stash" : "stashes")" : ""]
+    let parts = [local.staged > 0 ? String(localized: "\(local.staged) staged") : "", local.changed > 0 ? String(localized: "\(local.changed) changed") : "",
+                 local.untracked > 0 ? String(localized: "\(local.untracked) untracked") : "", local.stashes > 0 ? String(localized: "\(local.stashes) stashes") : ""]
     let text = parts.filter { !$0.isEmpty }.joined(separator: " · ")
-    return text.isEmpty ? "Clean" : text
+    return text.isEmpty ? String(localized: "Clean") : text
   }
 
   private func row<Content: View>(_ key: String, @ViewBuilder _ content: () -> Content) -> some View {

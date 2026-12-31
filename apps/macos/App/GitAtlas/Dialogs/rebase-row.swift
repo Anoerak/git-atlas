@@ -27,7 +27,7 @@ struct RebaseRowView: View {
         if let note = row.note {
           Text(note).font(Theme.small).lineLimit(1).foregroundStyle(row.warn ? Theme.failing : Theme.secondary)
         } else {
-          Text("\(commit.files) \(commit.files == 1 ? "file" : "files")  +\(commit.additions) −\(commit.deletions)").font(Theme.small).foregroundStyle(Theme.faint)
+          Text("\(Format.files(commit.files))  +\(commit.additions) −\(commit.deletions)").font(Theme.small).foregroundStyle(Theme.faint)
         }
       }
       Spacer(minLength: 8)

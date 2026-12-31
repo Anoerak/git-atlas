@@ -2,10 +2,10 @@ import Foundation
 
 private func name(_ kind: OperationKind) -> String {
   switch kind {
-  case .merge: "Merge"
-  case .rebase: "Rebase"
-  case .cherryPick: "Cherry-pick"
-  case .revert: "Revert"
+  case .merge: String(localized: "Merge", bundle: .module)
+  case .rebase: String(localized: "Rebase", bundle: .module)
+  case .cherryPick: String(localized: "Cherry-pick", bundle: .module)
+  case .revert: String(localized: "Revert", bundle: .module)
   }
 }
 
@@ -14,11 +14,11 @@ public func operationActivity(repoName: String, repoPath: String, status: Status
   guard let kind = status.operation else { return nil }
   let files = status.conflicted.map(\.path)
   let rebase = status.rebase
-  let stopped = rebase?.reason == .failed ? "failed" : rebase?.reason == .edit ? "waiting for an edit" : files.isEmpty ? "ready to continue" : "stopped"
+  let stopped = rebase?.reason == .failed ? String(localized: "operation.failed", defaultValue: "failed", bundle: .module) : rebase?.reason == .edit ? String(localized: "waiting for an edit", bundle: .module) : files.isEmpty ? String(localized: "ready to continue", bundle: .module) : String(localized: "operation.stopped", defaultValue: "stopped", bundle: .module)
   // During a rebase HEAD is detached; the branch being rebased is in git's own state files.
   let branch = status.branch ?? rebase?.branch
   let where_ = [branch, rebase?.onto].compactMap { $0 }
-  let subtitle = kind == .rebase && where_.count == 2 ? "\(where_[0]) onto \(where_[1])" : (branch ?? "detached HEAD")
+  let subtitle = kind == .rebase && where_.count == 2 ? String(localized: "\(where_[0]) onto \(where_[1])", bundle: .module) : (branch ?? String(localized: "detached HEAD", bundle: .module))
   let body = OperationBody(
     kind: kind, step: rebase?.step, total: rebase?.total, branch: branch, onto: rebase?.onto,
     stoppedHash: rebase?.stoppedHash, stoppedSubject: rebase?.stoppedSubject, files: files, reason: rebase?.reason)

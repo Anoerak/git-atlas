@@ -47,7 +47,7 @@ struct NotchChangesTab: View {
 
   @ViewBuilder private func group(_ kind: ChangeGroupKind, _ files: [FileChange]) -> some View {
     if !files.isEmpty {
-      NotchColumnHeader(title: kind.rawValue, count: files.count) {
+      NotchColumnHeader(title: kind.title, count: files.count) {
         if kind != .conflicted {
           Button { toggle(files, staged: kind == .staged) } label: { Label(kind == .staged ? "Unstage all" : "Stage all", systemImage: kind == .staged ? "minus" : "plus") }
             .buttonStyle(.plain).textCase(nil).foregroundStyle(Theme.secondary)

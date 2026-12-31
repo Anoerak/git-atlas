@@ -25,10 +25,10 @@ struct PullDetailContent<Actions: View>: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 10) {
         header
-        if let reason { Row(label: "Reason", text: reason, color: Theme.text) }
-        if let branch { Row(label: "Branch", text: branch, color: Theme.text, mono: true) }
+        if let reason { Row(label: String(localized: "Reason"), text: reason, color: Theme.text) }
+        if let branch { Row(label: String(localized: "Branch"), text: branch, color: Theme.text, mono: true) }
         review
-        if let detail { Row(label: "Changes", text: "\(Format.plural(detail.changedFiles, "file")) +\(detail.additions) −\(detail.deletions)", color: Theme.text) }
+        if let detail { Row(label: String(localized: "Changes"), text: "\(Format.files(detail.changedFiles)) +\(detail.additions) −\(detail.deletions)", color: Theme.text) }
         checks
         files
         if let failure = github.detailErrors["\(repo)#\(number)"] { Text(failure).foregroundStyle(Theme.failing) }
@@ -63,7 +63,7 @@ struct PullDetailContent<Actions: View>: View {
       }
       let author = detail?.author ?? fallback?.author
       let created = detail?.createdAt ?? fallback?.createdAt
-      Text("\(repo.split(separator: "/").last.map(String.init) ?? repo) #\(number)" + (author.map { " by \($0)" } ?? "") + (created.map { ", opened \(Self.ago($0))" } ?? ""))
+      Text("\(repo.split(separator: "/").last.map(String.init) ?? repo) #\(number)" + (author.map { " " + String(localized: "by \($0)") } ?? "") + (created.map { String(localized: ", opened \(Self.ago($0))") } ?? ""))
         .foregroundStyle(Theme.dim)
     }
   }
@@ -81,17 +81,17 @@ struct PullDetailContent<Actions: View>: View {
   @ViewBuilder private var review: some View {
     if let detail {
       switch detail.state {
-      case .merged: Row(label: "State", text: "Merged", color: Theme.merged)
-      case .closed: Row(label: "State", text: "Closed without merging", color: Theme.failing)
+      case .merged: Row(label: String(localized: "State"), text: String(localized: "Merged"), color: Theme.merged)
+      case .closed: Row(label: String(localized: "State"), text: String(localized: "Closed without merging"), color: Theme.failing)
       case .open:
         if !detail.requestedReviewers.isEmpty {
-          Row(label: "Review", text: "Waiting for \(detail.requestedReviewers.joined(separator: ", "))", color: Theme.running)
+          Row(label: String(localized: "Review"), text: String(localized: "Waiting for \(detail.requestedReviewers.joined(separator: ", "))"), color: Theme.running)
         } else {
-          Row(label: "Review", text: detail.isDraft ? "Draft" : reviewText(detail.reviewDecision).prefix(1).uppercased() + reviewText(detail.reviewDecision).dropFirst(), color: detail.reviewDecision == .approved ? Theme.passing : Theme.text)
+          Row(label: String(localized: "Review"), text: detail.isDraft ? String(localized: "Draft") : reviewText(detail.reviewDecision).prefix(1).uppercased() + reviewText(detail.reviewDecision).dropFirst(), color: detail.reviewDecision == .approved ? Theme.passing : Theme.text)
         }
       }
     } else if let fallback {
-      Row(label: "Review", text: prState(fallback).text, color: prState(fallback).tint)
+      Row(label: String(localized: "Review"), text: prState(fallback).text, color: prState(fallback).tint)
     }
   }
 
@@ -133,7 +133,7 @@ struct PullDetailContent<Actions: View>: View {
             CheckStatusIcon(status: check.status).frame(width: 18)
             Text(check.name).lineLimit(1)
             Spacer(minLength: 8)
-            Text(check.status == .queued ? "queued" : (check.duration(now: AppClock.now) ?? "")).foregroundStyle(Theme.faint).font(Theme.small)
+            Text(check.status == .queued ? String(localized: "queued") : (check.duration(now: AppClock.now) ?? "")).foregroundStyle(Theme.faint).font(Theme.small)
           }
           .frame(height: 26)
         }

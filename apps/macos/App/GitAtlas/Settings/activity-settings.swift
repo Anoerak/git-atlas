@@ -25,21 +25,21 @@ struct ActivitiesSection: View {
   @AppStorage(StoreKey.notchLine, store: AppDefaults.store) private var line = true
 
   private static let kinds: [(ActivityKind, String, String?)] = [
-    (.operation, "Rebase, merge or cherry-pick stopped", "Opens by itself for 4 seconds"),
-    (.push, "Push in progress", nil),
-    (.checks, "Checks running on my pull requests", nil),
-    (.merged, "Pull request merged", "Flashes for 6 seconds"),
-    (.reviewRequested, "Review requested", "Flashes for 6 seconds"),
+    (.operation, String(localized: "Rebase, merge or cherry-pick stopped"), String(localized: "Opens by itself for 4 seconds")),
+    (.push, String(localized: "Push in progress"), nil),
+    (.checks, String(localized: "Checks running on my pull requests"), nil),
+    (.merged, String(localized: "Pull request merged"), String(localized: "Flashes for 6 seconds")),
+    (.reviewRequested, String(localized: "Review requested"), String(localized: "Flashes for 6 seconds")),
   ]
 
   var body: some View {
     Section {
       Picker("Show activities in", selection: $activitiesIn) {
-        ForEach(ActivityPlacement.allCases) { Text($0.rawValue).tag($0.rawValue) }
+        ForEach(ActivityPlacement.allCases) { Text($0.title).tag($0.rawValue) }
       }
       .pickerStyle(.segmented)
       if let note = liveNote { Text(note).font(.caption).foregroundStyle(Theme.running) }
-      HintedToggle(title: "Show the activity in words under the notch", hint: "A line under the resting notch; text that does not fit scrolls", isOn: $line)
+      HintedToggle(title: String(localized: "Show the activity in words under the notch"), hint: String(localized: "A line under the resting notch; text that does not fit scrolls"), isOn: $line)
         .disabled(activitiesIn == ActivityPlacement.menuBar.rawValue)
       ForEach(Self.kinds, id: \.0) { kind, title, hint in
         HintedToggle(title: title, hint: hint, isOn: Binding(
@@ -60,8 +60,8 @@ struct ActivitiesSection: View {
     let home = NSHomeDirectory() + "/Applications"
     let installed = folder == "/Applications" || folder == home
     if !installed {
-      return "This copy runs from \(folder.replacingOccurrences(of: NSHomeDirectory(), with: "~")). The system shows Live Activities only for an app in Applications, so none will appear. Open a copy placed in ~/Applications (tools/install-app.sh)."
+      return String(localized: "This copy runs from \(folder.replacingOccurrences(of: NSHomeDirectory(), with: "~")). The system shows Live Activities only for an app in Applications, so none will appear. Open a copy placed in ~/Applications (tools/install-app.sh).")
     }
-    return app.activity.live.failure.map { "The system refused a Live Activity: \($0)" }
+    return app.activity.live.failure.map { String(localized: "The system refused a Live Activity: \($0)") }
   }
 }

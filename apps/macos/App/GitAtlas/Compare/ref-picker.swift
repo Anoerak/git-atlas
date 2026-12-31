@@ -18,7 +18,7 @@ struct RefPicker: View {
     } label: {
       HStack(spacing: 6) {
         Text(title).font(Theme.small).foregroundStyle(Theme.muted)
-        Text(value ?? "Choose…").font(Theme.base.weight(.medium)).foregroundStyle(value == nil ? Theme.muted : Theme.strong).lineLimit(1)
+        Text(value ?? String(localized: "Choose…")).font(Theme.base.weight(.medium)).foregroundStyle(value == nil ? Theme.muted : Theme.strong).lineLimit(1)
       }
     }
     .menuStyle(.button)

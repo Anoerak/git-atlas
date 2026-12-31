@@ -22,7 +22,7 @@ public struct GraphLargeView: View {
           }
         }
         if snapshot.signedIn && !snapshot.pulls.isEmpty {
-          WidgetHeader(symbol: "arrow.triangle.pull", title: "Needs you").padding(.top, 4)
+          WidgetHeader(symbol: "arrow.triangle.pull", title: String(localized: "Needs you", bundle: .module)).padding(.top, 4)
           VStack(alignment: .leading, spacing: 5) {
             ForEach(snapshot.pulls.prefix(3)) { pull in WidgetPullRow(pull: pull, now: now, size: 11.5) }
           }
@@ -30,7 +30,7 @@ public struct GraphLargeView: View {
         Spacer(minLength: 0)
       }
     } else {
-      WidgetEmpty(symbol: "arrow.triangle.branch", title: "No repository", detail: "Open Git Atlas and add one.")
+      WidgetEmpty(symbol: "arrow.triangle.branch", title: String(localized: "No repository", bundle: .module), detail: String(localized: "Open Git Atlas and add one.", bundle: .module))
     }
   }
 
@@ -44,12 +44,12 @@ public struct GraphLargeView: View {
 
   private func status(_ repo: WidgetRepo) -> some View {
     HStack(spacing: 5) {
-      Text(repo.branch ?? "detached").fontWeight(.bold)
+      Text(repo.branch ?? String(localized: "detached", bundle: .module)).fontWeight(.bold)
       Text("·").foregroundStyle(.secondary)
-      Text(repo.changes == 0 ? "clean" : "\(repo.changes) change\(repo.changes == 1 ? "" : "s")").foregroundStyle(.secondary)
+      Text(repo.changes == 0 ? String(localized: "clean", bundle: .module) : String(localized: "\(repo.changes) changes", bundle: .module)).foregroundStyle(.secondary)
       if let number = repo.prNumber {
         Text("·").foregroundStyle(.secondary)
-        Text("#\(number)").fontWeight(.bold)
+        Text(verbatim: "#\(number)").fontWeight(.bold)
         if let progress = checksProgress(repo.prChecks) { Text("\(progress.done)/\(progress.total)").foregroundStyle(WidgetInk.running).monospacedDigit() }
       }
     }.font(.system(size: 11.5)).lineLimit(1)
@@ -66,9 +66,9 @@ public struct GraphLargeView: View {
     HStack(spacing: 4) {
       LaneCell(row: row, geometry: geometry, laneCount: lanes(repo))
       if row.wip != nil {
-        Text("Uncommitted changes").font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)
+        Text("Uncommitted changes", bundle: .module).font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)
         Spacer(minLength: 2)
-        Text("now").font(.system(size: 10.5)).foregroundStyle(.tertiary)
+        Text("now", bundle: .module).font(.system(size: 10.5)).foregroundStyle(.tertiary)
       } else {
         if let badge = row.badges.first, badge.label == repo.branch {
           Text(middleCut(badge.label, limit: 22)).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white).fixedSize().padding(.horizontal, 5).padding(.vertical, 1)

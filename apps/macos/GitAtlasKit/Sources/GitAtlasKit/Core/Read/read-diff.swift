@@ -28,32 +28,32 @@ private func readWorktreeFile(_ git: GitRunner, _ file: FileChange, conflicted: 
   let path = URL(fileURLWithPath: git.cwd).appendingPathComponent(file.path).path
   var folder: ObjCBool = false
   guard FileManager.default.fileExists(atPath: path, isDirectory: &folder) else {
-    diff.note = "The file is not in the working tree"
+    diff.note = String(localized: "The file is not in the working tree", bundle: .module)
     return diff
   }
   if folder.boolValue {
-    diff.note = "A folder"
+    diff.note = String(localized: "A folder", bundle: .module)
     return diff
   }
   let size = ((try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? NSNumber)?.intValue ?? 0
   guard size <= maxWorktreeBytes else {
-    diff.note = "File too large to show"
+    diff.note = String(localized: "File too large to show", bundle: .module)
     return diff
   }
   guard let data = FileManager.default.contents(atPath: path) else {
-    diff.note = "The file cannot be read"
+    diff.note = String(localized: "The file cannot be read", bundle: .module)
     return diff
   }
   if data.prefix(8000).contains(0) {
     diff.binary = true
-    diff.note = "Binary file, not shown"
+    diff.note = String(localized: "Binary file, not shown", bundle: .module)
     return diff
   }
   let text = String(decoding: data, as: UTF8.self)
   var lines = text.split(separator: "\n", omittingEmptySubsequences: false)
   if text.hasSuffix("\n") { lines.removeLast() }
   guard !text.isEmpty else {
-    diff.note = "Empty file"
+    diff.note = String(localized: "Empty file", bundle: .module)
     return diff
   }
   diff.truncated = lines.count > maxDiffLines
@@ -63,7 +63,7 @@ private func readWorktreeFile(_ git: GitRunner, _ file: FileChange, conflicted: 
     return DiffLine(kind: conflicted ? (marker ? .conflict : .context) : .added, oldNumber: nil, newNumber: index + 1, text: String(line))
   }
   if !conflicted { diff.additions = lines.count }
-  let header = conflicted ? "Working tree file, with its conflict markers" : "New file, \(lines.count) lines"
+  let header = conflicted ? String(localized: "Working tree file, with its conflict markers", bundle: .module) : String(localized: "New file, \(lines.count) lines", bundle: .module)
   diff.hunks = [DiffHunk(header: header, section: "", lines: rows)]
   return diff
 }

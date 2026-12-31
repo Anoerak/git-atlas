@@ -6,11 +6,11 @@ public enum PrState: String, Sendable, CaseIterable {
 
   public var text: String {
     switch self {
-    case .draft: "Draft"
-    case .waiting: "Waiting for review"
-    case .changesRequested: "Changes requested"
-    case .approved: "Approved"
-    case .open: "Open"
+    case .draft: String(localized: "Draft", bundle: .module)
+    case .waiting: String(localized: "Waiting for review", bundle: .module)
+    case .changesRequested: String(localized: "Changes requested", bundle: .module)
+    case .approved: String(localized: "Approved", bundle: .module)
+    case .open: String(localized: "state.open", defaultValue: "Open", bundle: .module)
     }
   }
 }
@@ -31,18 +31,18 @@ public func needsAttention(_ pr: PullRequest) -> Bool {
 
 public func checksText(_ checks: ChecksState) -> String {
   switch checks {
-  case .failure: "checks failing"
-  case .pending: "checks running"
-  case .success: "checks passing"
-  case .none: "no checks"
+  case .failure: String(localized: "checks failing", bundle: .module)
+  case .pending: String(localized: "checks running", bundle: .module)
+  case .success: String(localized: "checks passing", bundle: .module)
+  case .none: String(localized: "no checks", bundle: .module)
   }
 }
 
 public func reviewText(_ review: ReviewState) -> String {
   switch review {
-  case .approved: "approved"
-  case .changesRequested: "changes requested"
-  case .required: "review required"
-  case .none: "no review yet"
+  case .approved: String(localized: "approved", bundle: .module)
+  case .changesRequested: String(localized: "changes requested", bundle: .module)
+  case .required: String(localized: "review required", bundle: .module)
+  case .none: String(localized: "no review yet", bundle: .module)
   }
 }

@@ -64,13 +64,13 @@ extension RepoModel {
   }
 
   func chooseAuthor() async {
-    guard let text = await Prompts.askText("Only commits by this author", value: searchState.author ?? "", placeholder: "Name or email", action: "Filter") else { return }
+    guard let text = await Prompts.askText(String(localized: "Only commits by this author"), value: searchState.author ?? "", placeholder: String(localized: "Name or email"), action: String(localized: "Filter")) else { return }
     searchState.author = text.isEmpty ? nil : text
     searchNow()
   }
 
   func choosePath() async {
-    guard let text = await Prompts.askText("Only commits that touch this path", value: searchState.path ?? "", placeholder: "Folder or file, such as src/auth", action: "Filter") else { return }
+    guard let text = await Prompts.askText(String(localized: "Only commits that touch this path"), value: searchState.path ?? "", placeholder: String(localized: "Folder or file, such as src/auth"), action: String(localized: "Filter")) else { return }
     searchState.path = text.isEmpty ? nil : text
     searchNow()
   }

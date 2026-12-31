@@ -24,10 +24,10 @@ struct CompareView: View {
   private var header: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 10) {
-        RefPicker(title: "Base", value: state.base, refs: repo.refs) { name in Task { await repo.openCompare(base: name, target: nil) } }
+        RefPicker(title: String(localized: "Base"), value: state.base, refs: repo.refs) { name in Task { await repo.openCompare(base: name, target: nil) } }
         Button { Task { await repo.swapCompare() } } label: { Image(systemName: "arrow.left.arrow.right") }.accessibilityLabel("Swap the two sides")
           .buttonStyle(.borderless).help("Swap the two refs").disabled(state.base == nil || state.target == nil)
-        RefPicker(title: "Compare", value: state.target, refs: repo.refs) { name in Task { await repo.openCompare(base: nil, target: name) } }
+        RefPicker(title: String(localized: "Compare"), value: state.target, refs: repo.refs) { name in Task { await repo.openCompare(base: nil, target: name) } }
         Spacer(minLength: 8)
         if state.loading { ProgressView().controlSize(.small) }
         Picker("Files", selection: Binding(get: { state.mode }, set: { mode in Task { await repo.openCompare(base: nil, target: nil, mode: mode) } })) {
@@ -43,11 +43,11 @@ struct CompareView: View {
   @ViewBuilder
   private var content: some View {
     if let failure = state.failure {
-      Message(title: "These refs cannot be compared", text: failure)
+      Message(title: String(localized: "These refs cannot be compared"), text: failure)
     } else if let data = state.data {
       CompareBody(repo: repo, data: data, conflicts: state.preview?.conflicts ?? [])
     } else if state.base == nil || state.target == nil {
-      Message(title: "Choose two refs", text: "Pick a base and a branch, tag or commit to compare with it. Right-click a branch and choose Compare to start from there.")
+      Message(title: String(localized: "Choose two refs"), text: String(localized: "Pick a base and a branch, tag or commit to compare with it. Right-click a branch and choose Compare to start from there."))
     } else {
       Color.clear
     }

@@ -42,25 +42,25 @@ enum Format {
 
   // "fetched 2 min ago", from epoch milliseconds.
   static func fetched(_ epochMillis: Double?, now: Date = AppClock.now) -> String {
-    guard let epochMillis else { return "never fetched" }
+    guard let epochMillis else { return String(localized: "never fetched") }
     let seconds = max(0, Int(now.timeIntervalSince1970 - epochMillis / 1000))
     switch seconds {
-    case ..<60: return "fetched just now"
-    case ..<3600: return "fetched \(seconds / 60) min ago"
-    case ..<86400: return "fetched \(seconds / 3600) h ago"
-    default: return "fetched \(seconds / 86400) d ago"
+    case ..<60: return String(localized: "fetched just now")
+    case ..<3600: return String(localized: "fetched \(seconds / 60) min ago")
+    case ..<86400: return String(localized: "fetched \(seconds / 3600) h ago")
+    default: return String(localized: "fetched \(seconds / 86400) d ago")
     }
   }
 
   // "refreshed 2 min ago", from the moment of the last refresh.
   static func refreshed(_ date: Date?, now: Date = AppClock.now) -> String {
-    guard let date else { return "not refreshed yet" }
+    guard let date else { return String(localized: "not refreshed yet") }
     let seconds = max(0, Int(now.timeIntervalSince(date)))
     switch seconds {
-    case ..<60: return "refreshed just now"
-    case ..<3600: return "refreshed \(seconds / 60) min ago"
-    case ..<86400: return "refreshed \(seconds / 3600) h ago"
-    default: return "refreshed \(seconds / 86400) d ago"
+    case ..<60: return String(localized: "refreshed just now")
+    case ..<3600: return String(localized: "refreshed \(seconds / 60) min ago")
+    case ..<86400: return String(localized: "refreshed \(seconds / 3600) h ago")
+    default: return String(localized: "refreshed \(seconds / 86400) d ago")
     }
   }
 
@@ -78,5 +78,9 @@ enum Format {
     return text.isEmpty ? "?" : text
   }
 
-  static func plural(_ count: Int, _ noun: String) -> String { "\(count) \(noun)\(count == 1 ? "" : "s")" }
+  static func files(_ count: Int) -> String { String(localized: "\(count) files") }
+  static func commits(_ count: Int) -> String { String(localized: "\(count) commits") }
+  static func changes(_ count: Int) -> String { String(localized: "\(count) changes") }
+  static func branches(_ count: Int) -> String { String(localized: "\(count) branches") }
+  static func notifications(_ count: Int) -> String { String(localized: "\(count) notifications") }
 }

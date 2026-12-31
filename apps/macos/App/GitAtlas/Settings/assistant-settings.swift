@@ -27,7 +27,7 @@ struct AssistantSettingsSection: View {
     } header: {
       Text("Commit messages and pull request text")
     } footer: {
-      Text(provider.limits + "\n\nThe staged changes and the subjects of the last commits go to it. For a pull request, the commits and changes of the branch, its template and the names of the labels and milestones go. A tool uses its own sign-in: the app keeps no key for it. Lock files, minified files and files that may hold secrets stay out.")
+      Text(provider.limits + String(localized: "\n\nThe staged changes and the subjects of the last commits go to it. For a pull request, the commits and changes of the branch, its template and the names of the labels and milestones go. A tool uses its own sign-in: the app keeps no key for it. Lock files, minified files and files that may hold secrets stay out."))
     }
   }
 

@@ -49,31 +49,30 @@ private func writeRebaseFiles(_ todo: Todo, dir: String) throws -> String {
 private func badPlan(_ run: RebaseRun) -> String? {
   let full = #"^[0-9a-f]{40}([0-9a-f]{24})?$"#
   func isHash(_ text: String) -> Bool { text.range(of: full, options: .regularExpression) != nil }
-  if !isHash(run.onto) || !isHash(run.head) { return "The rebase base is not a commit." }
-  if run.steps.isEmpty { return "There is nothing to rebase." }
-  if run.steps.contains(where: { !isHash($0.hash) }) { return "The plan holds a line git would not understand." }
+  if !isHash(run.onto) || !isHash(run.head) { return String(localized: "The rebase base is not a commit.", bundle: .module) }
+  if run.steps.isEmpty { return String(localized: "There is nothing to rebase.", bundle: .module) }
+  if run.steps.contains(where: { !isHash($0.hash) }) { return String(localized: "The plan holds a line git would not understand.", bundle: .module) }
   return nil
 }
 
-private func plural(_ count: Int) -> String { "\(count) \(count == 1 ? "commit" : "commits")" }
 
 // What to tell after a rebase that ended: the branch is rewritten, so the upstream may now be behind it in git's eyes.
 private func afterwards(_ git: GitRunner, label: String, kept: Int) async -> String {
-  var notes = ["Rebased \(plural(kept)) onto \(label)."]
+  var notes = [String(localized: "Rebased \(commitsText(kept)) onto \(label).", bundle: .module)]
   if let behind = Int((await git.probe(["rev-list", "--count", "HEAD..@{u}"]) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)), behind > 0 {
-    notes.append("Commits that were already on the upstream branch changed, so the branch needs a force push.")
+    notes.append(String(localized: "Commits that were already on the upstream branch changed, so the branch needs a force push.", bundle: .module))
   }
-  if let status = try? await readParsedStatus(git), !status.conflicted.isEmpty { notes.append("Your stashed changes conflict with the result. They are still in the stash.") }
+  if let status = try? await readParsedStatus(git), !status.conflicted.isEmpty { notes.append(String(localized: "Your stashed changes conflict with the result. They are still in the stash.", bundle: .module)) }
   return notes.joined(separator: " ")
 }
 
 // Runs `git rebase -i` with the plan as its todo, so hooks, conflicts and stops behave as in a terminal.
 public func runRebase(_ git: GitRunner, _ run: RebaseRun) async throws -> RebaseOutcome {
   if let invalid = badPlan(run) { throw ActionRefused(message: invalid) }
-  if let operation = await readOperation(git) { throw ActionRefused(message: "A \(operation.rawValue) is in progress. Finish or abort it first.") }
-  let branch = try await requireBranch(git, "rebasing it")
+  if let operation = await readOperation(git) { throw ActionRefused(message: String(localized: "A \(operation.localizedName) is in progress. Finish or abort it first.", bundle: .module)) }
+  let branch = try await requireBranch(git, String(localized: "Check out a branch before rebasing it.", bundle: .module))
   if try await git.run(["rev-parse", "HEAD"]).trimmingCharacters(in: .whitespacesAndNewlines) != run.head {
-    throw ActionRefused(message: "\(branch) changed since the editor opened. Close it and open it again.")
+    throw ActionRefused(message: String(localized: "\(branch) changed since the editor opened. Close it and open it again.", bundle: .module))
   }
 
   let dir = try await rebaseFolder(git)
@@ -96,13 +95,13 @@ public func runRebase(_ git: GitRunner, _ run: RebaseRun) async throws -> Rebase
       await removeRebaseFiles(git)
       throw error
     }
-    if error.isConflict { return RebaseOutcome(message: "Rebase stopped on conflicts. Resolve them in the Changes tab, then continue or abort.", stopped: true) }
-    return RebaseOutcome(message: "The rebase stopped: \(error.message) Fix it in the Changes tab, then continue or abort.", stopped: true)
+    if error.isConflict { return RebaseOutcome(message: String(localized: "Rebase stopped on conflicts. Resolve them in the Changes tab, then continue or abort.", bundle: .module), stopped: true) }
+    return RebaseOutcome(message: String(localized: "The rebase stopped: \(error.message) Fix it in the Changes tab, then continue or abort.", bundle: .module), stopped: true)
   }
   if await readOperation(git) == .rebase {
-    return RebaseOutcome(message: "The rebase stopped to let you edit a commit. Amend it, then continue from the Changes tab.", stopped: true)
+    return RebaseOutcome(message: String(localized: "The rebase stopped to let you edit a commit. Amend it, then continue from the Changes tab.", bundle: .module), stopped: true)
   }
   await removeRebaseFiles(git)
-  let backupNote = backup.map { " The old branch is kept as \($0)." } ?? ""
+  let backupNote = backup.map { String(localized: " The old branch is kept as \($0).", bundle: .module) } ?? ""
   return RebaseOutcome(message: "\(await afterwards(git, label: run.label, kept: kept))\(backupNote)", stopped: false)
 }

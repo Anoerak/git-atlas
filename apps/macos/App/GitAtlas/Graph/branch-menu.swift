@@ -15,9 +15,9 @@ struct BranchMenu: View {
   // Short enough for the toolbar: the eye in the side panel makes "most of them" the usual state.
   private var value: String {
     switch picked.count {
-    case 0: "All"
+    case 0: String(localized: "branches.all", defaultValue: "All")
     case 1: middleCut(picked[0], 20)
-    default: "\(picked.count) of \(total)"
+    default: String(localized: "\(picked.count) of \(total)")
     }
   }
 

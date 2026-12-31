@@ -81,7 +81,7 @@ struct NotchRestContent: View {
       if let count = left.count { FlankCount(activity: left, count: count) }
     } else if needs > 0 {
       RestBadge(count: needs)
-        .help(needs == 1 ? "\(needs) thing needs you" : "\(needs) things need you")
+        .help(String(localized: "\(needs) things need you"))
     }
   }
 }

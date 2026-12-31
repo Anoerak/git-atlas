@@ -6,6 +6,15 @@ enum ChangeGroupKind: String {
   case staged = "Staged"
   case changed = "Changes"
   case untracked = "Untracked"
+
+  var title: String {
+    switch self {
+    case .conflicted: String(localized: "Conflicts")
+    case .staged: String(localized: "Staged")
+    case .changed: String(localized: "Changes")
+    case .untracked: String(localized: "Untracked")
+    }
+  }
 }
 
 struct Pick: Equatable {

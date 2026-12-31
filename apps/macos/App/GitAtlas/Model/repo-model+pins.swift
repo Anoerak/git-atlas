@@ -11,13 +11,13 @@ extension RepoModel {
   func setPinned(_ hash: String, subject: String, pinned: Bool) async {
     guard hash != wipHash else { return }
     if !pinned { return save(hash, subject: subject, note: nil) }
-    guard let note = await Prompts.askText("Note for this pin (optional)", placeholder: "Why did you pin it?", action: "Pin") else { return }
+    guard let note = await Prompts.askText(String(localized: "Note for this pin (optional)"), placeholder: String(localized: "Why did you pin it?"), action: String(localized: "Pin")) else { return }
     save(hash, subject: subject, note: note)
   }
 
   func editPinNote(_ hash: String) async {
     guard let pin = pins.first(where: { $0.hash == hash }),
-      let note = await Prompts.askText("Note for this pin (optional)", value: pin.note, placeholder: "Why did you pin it?", action: "Save")
+      let note = await Prompts.askText(String(localized: "Note for this pin (optional)"), value: pin.note, placeholder: String(localized: "Why did you pin it?"), action: String(localized: "Save"))
     else { return }
     save(hash, subject: pin.subject, note: note)
   }

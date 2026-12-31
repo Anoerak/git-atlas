@@ -65,8 +65,8 @@ public func parseDiff(_ text: String, path: String, oldPath: String? = nil, limi
   }
   close()
 
-  if diff.binary { diff.note = "Binary file, not shown" }
-  else if diff.hunks.isEmpty { diff.note = renamed ? "Renamed, the content is the same" : (modeOnly ? "Only the file mode changed" : "No differences") }
+  if diff.binary { diff.note = String(localized: "Binary file, not shown", bundle: .module) }
+  else if diff.hunks.isEmpty { diff.note = renamed ? String(localized: "Renamed, the content is the same", bundle: .module) : (modeOnly ? String(localized: "Only the file mode changed", bundle: .module) : String(localized: "No differences", bundle: .module)) }
   return diff
 }
 

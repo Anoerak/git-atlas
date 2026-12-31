@@ -25,9 +25,9 @@ struct DiffPanel: View {
     if let failure = repo.diffFailure {
       PanelMessage(text: failure)
     } else if let diff = repo.diff {
-      if diff.hunks.isEmpty { PanelMessage(text: diff.note ?? "No differences") } else { DiffBody(diff: diff, mode: mode) }
+      if diff.hunks.isEmpty { PanelMessage(text: diff.note ?? String(localized: "No differences")) } else { DiffBody(diff: diff, mode: mode) }
     } else {
-      PanelMessage(text: "Reading the diff…")
+      PanelMessage(text: String(localized: "Reading the diff…"))
     }
   }
 }
@@ -72,12 +72,12 @@ private struct DiffHeader: View {
 
   private var origin: String {
     switch target {
-    case .commit(let hash, let parent, _): parent == nil ? "\(shortHash(hash)), first commit" : "\(shortHash(hash)) against its parent"
-    case .staged: "Staged"
-    case .unstaged: "Working tree"
-    case .untracked: "Untracked"
-    case .conflicted: "Conflict"
-    case .compare(let base, let target, let mode, _): mode == .workingTree ? "\(base) against the working tree" : mode == .mergeBase ? "\(target) since it split from \(base)" : "\(target) against \(base)"
+    case .commit(let hash, let parent, _): parent == nil ? String(localized: "\(shortHash(hash)), first commit") : String(localized: "\(shortHash(hash)) against its parent")
+    case .staged: String(localized: "Staged")
+    case .unstaged: String(localized: "Working tree")
+    case .untracked: String(localized: "Untracked")
+    case .conflicted: String(localized: "Conflict")
+    case .compare(let base, let target, let mode, _): mode == .workingTree ? String(localized: "\(base) against the working tree") : mode == .mergeBase ? String(localized: "\(target) since it split from \(base)") : String(localized: "\(target) against \(base)")
     }
   }
 

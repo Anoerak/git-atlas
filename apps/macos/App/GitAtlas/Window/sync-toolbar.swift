@@ -8,9 +8,9 @@ struct SyncToolbar: ToolbarContent {
 
   var body: some ToolbarContent {
     ToolbarItemGroup(placement: .primaryAction) {
-      button("Fetch", symbol: "arrow.triangle.2.circlepath", count: 0, help: "Fetch every remote and drop the remote branches deleted there") { await repo.fetch() }
-      button("Pull", symbol: "arrow.down", count: repo.status?.behind ?? 0, help: "Pull the current branch from its upstream") { await repo.pull() }
-      button("Push", symbol: "arrow.up", count: repo.status?.ahead ?? 0, help: "Push the current branch, or publish it if it has no upstream") { await repo.push() }
+      button(String(localized: "Fetch"), symbol: "arrow.triangle.2.circlepath", count: 0, help: String(localized: "Fetch every remote and drop the remote branches deleted there")) { await repo.fetch() }
+      button(String(localized: "Pull"), symbol: "arrow.down", count: repo.status?.behind ?? 0, help: String(localized: "Pull the current branch from its upstream")) { await repo.pull() }
+      button(String(localized: "Push"), symbol: "arrow.up", count: repo.status?.ahead ?? 0, help: String(localized: "Push the current branch, or publish it if it has no upstream")) { await repo.push() }
     }
   }
 

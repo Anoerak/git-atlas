@@ -1,5 +1,16 @@
 import Foundation
 
+// What an author is to the repository, from GitHub's word for it.
+private func associationText(_ word: String) -> String {
+  switch word {
+  case "owner": String(localized: "Owner", bundle: .module)
+  case "member": String(localized: "Member", bundle: .module)
+  case "collaborator": String(localized: "Collaborator", bundle: .module)
+  case "contributor": String(localized: "Contributor", bundle: .module)
+  default: word.replacingOccurrences(of: "_", with: " ").capitalized
+  }
+}
+
 public struct PullLabel: Sendable, Equatable {
   public var name: String
   // Six hex digits, as GitHub sends it, or empty.
@@ -95,7 +106,7 @@ private func comment(_ node: JSON) -> ConversationComment? {
   let association = (node["authorAssociation"].string ?? "NONE").lowercased()
   return ConversationComment(
     id: id, author: node["author"]["login"].string ?? "ghost", avatarUrl: node["author"]["avatarUrl"].string ?? "",
-    association: ["none", "first_time_contributor", "first_timer", "mannequin"].contains(association) ? "" : association.replacingOccurrences(of: "_", with: " ").capitalized,
+    association: ["none", "first_time_contributor", "first_timer", "mannequin"].contains(association) ? "" : associationText(association),
     createdAt: node["createdAt"].string ?? "", html: node["bodyHTML"].string ?? "", url: node["url"].string ?? "", diffHunk: node["diffHunk"].string ?? "")
 }
 

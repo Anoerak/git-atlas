@@ -28,16 +28,16 @@ extension RepoModel {
   func openPull(from branch: String?, github: GitHubModel) async {
     guard !openingPull, openPullDialog == nil else { return }
     actionFailure = nil
-    guard let branch = branch ?? headName else { return say("Check out a branch first: a pull request is opened from one.") }
-    guard github.isSignedIn else { return say("Sign in to GitHub first, in Settings under Accounts.") }
+    guard let branch = branch ?? headName else { return say(String(localized: "Check out a branch first: a pull request is opened from one.")) }
+    guard github.isSignedIn else { return say(String(localized: "Sign in to GitHub first, in Settings under Accounts.")) }
     openingPull = true
     defer { openingPull = false }
     do {
       let facts = try await readPullStartFacts(git, root: path, branch: branch, host: github.host)
-      guard facts.pushed else { return say("\(branch) is not on \(facts.remote) yet. Push it first, then open the pull request.") }
-      guard let choices = try await fetchRepoChoices(github.client(), repo: facts.repo) else { return say("GitHub did not answer for \(facts.repo).") }
+      guard facts.pushed else { return say(String(localized: "\(branch) is not on \(facts.remote) yet. Push it first, then open the pull request.")) }
+      guard let choices = try await fetchRepoChoices(github.client(), repo: facts.repo) else { return say(String(localized: "GitHub did not answer for \(facts.repo).")) }
       let bases = baseChoices(defaultBranch: choices.defaultBranch, remoteBranches: facts.remoteBranches, head: facts.head)
-      guard let base = bases.first else { return say("\(facts.remote) has no other branch to open a pull request into.") }
+      guard let base = bases.first else { return say(String(localized: "\(facts.remote) has no other branch to open a pull request into.")) }
       let ahead = await commitsAhead(git, remote: facts.remote, base: base, branch: branch)
       openPullDialog = OpenPullDialog(
         branch: branch, facts: facts, choices: choices, bases: bases, base: base,
@@ -80,7 +80,7 @@ extension RepoModel {
       let job = try await preparePullText(git, request: request, config: config)
       try Task.checkCancellation()
       if AppDefaults.copilotConfirm {
-        guard let answer = Prompts.ask("Send the changes of this branch to \(config.provider.noun)?", detail: job.consent, buttons: ["Send", "Send, and do not ask again"]) else { return }
+        guard let answer = Prompts.ask(String(localized: "Send the changes of this branch to \(config.provider.noun)?"), detail: job.consent, buttons: [String(localized: "Send"), String(localized: "Send, and do not ask again")]) else { return }
         if answer == 1 { AppDefaults.store.set(false, forKey: StoreKey.copilotConfirm) }
       }
       let reply = try await runAssistant(prompt: job.prompt, config: config)
@@ -123,9 +123,9 @@ extension RepoModel {
     if dialog.choices.canTriage {
       let labels = dialog.choices.labels.map(\.name).filter(dialog.labels.contains)
       let assignees = typedNames(dialog.assignees)
-      if !labels.isEmpty { await attempt("labels") { try await addLabels(client, repo: repo, number: made.number, labels: labels) } }
-      if !assignees.isEmpty { await attempt("assignees") { try await addAssignees(client, repo: repo, number: made.number, logins: assignees) } }
-      if let milestone = dialog.milestone { await attempt("milestone") { try await setMilestone(client, repo: repo, number: made.number, milestone: milestone) } }
+      if !labels.isEmpty { await attempt(String(localized: "what.labels", defaultValue: "labels")) { try await addLabels(client, repo: repo, number: made.number, labels: labels) } }
+      if !assignees.isEmpty { await attempt(String(localized: "what.assignees", defaultValue: "assignees")) { try await addAssignees(client, repo: repo, number: made.number, logins: assignees) } }
+      if let milestone = dialog.milestone { await attempt(String(localized: "what.milestone", defaultValue: "milestone")) { try await setMilestone(client, repo: repo, number: made.number, milestone: milestone) } }
     }
     openPullDialog?.busy = false
     openPullDialog?.made = made

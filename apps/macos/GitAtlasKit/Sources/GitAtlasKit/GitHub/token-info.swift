@@ -31,7 +31,7 @@ func parseTokenExpiry(_ text: String) -> Date? {
 
 public func checkToken(_ client: GitHubClient) async throws -> TokenInfo {
   let page = try await client.restGet(client.resolve("/user"))
-  guard let login = page.body["login"].string else { throw GitHubError.api("GitHub did not say who the token belongs to") }
+  guard let login = page.body["login"].string else { throw GitHubError.api(String(localized: "GitHub did not say who the token belongs to", bundle: .module)) }
   return TokenInfo(
     login: login, name: page.body["name"].string,
     scopes: (page.headers["x-oauth-scopes"] ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty },

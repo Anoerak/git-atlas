@@ -9,8 +9,8 @@ public enum AssistError: Error, Sendable, Equatable {
   public var message: String {
     switch self {
     case .notInstalled(let text), .failed(let text): text
-    case .timedOut(let who): "\(who) took too long to answer. Try again."
-    case .empty(let who): "\(who) sent no answer. Try again."
+    case .timedOut(let who): String(localized: "\(who) took too long to answer. Try again.", bundle: .module)
+    case .empty(let who): String(localized: "\(who) sent no answer. Try again.", bundle: .module)
     }
   }
 }
@@ -36,7 +36,7 @@ public func splitCommand(_ text: String) throws -> [String] {
   var quote: Character?
   var rest = text.makeIterator()
   func escaped() throws -> Character {
-    guard let next = rest.next() else { throw AssistError.failed("The command ends with a backslash.") }
+    guard let next = rest.next() else { throw AssistError.failed(String(localized: "The command ends with a backslash.", bundle: .module)) }
     return next
   }
   while let character = rest.next() {
@@ -65,7 +65,7 @@ public func splitCommand(_ text: String) throws -> [String] {
       started = true
     }
   }
-  if quote != nil { throw AssistError.failed("The command has a quote that is never closed.") }
+  if quote != nil { throw AssistError.failed(String(localized: "The command has a quote that is never closed.", bundle: .module)) }
   if started { words.append(word) }
   return words
 }
@@ -78,14 +78,14 @@ public func assistantProgram(_ config: AssistConfig, environment: [String: Strin
   if let name = provider.tool {
     let set = config.toolPath.trimmingCharacters(in: .whitespaces)
     guard let found = findTool(name, custom: set, environment: environment) else {
-      let why = set.isEmpty ? "there is no `\(name)` in the usual folders or in PATH. Install it and sign in, or set its path in Settings." : "there is nothing to run at \(set). Check the path in Settings."
-      throw AssistError.notInstalled("\(provider.product) was not found: \(why)")
+      let why = set.isEmpty ? String(localized: "there is no `\(name)` in the usual folders or in PATH. Install it and sign in, or set its path in Settings.", bundle: .module) : String(localized: "there is nothing to run at \(set). Check the path in Settings.", bundle: .module)
+      throw AssistError.notInstalled(String(localized: "\(provider.product) was not found: \(why)", bundle: .module))
     }
     return (found, [])
   }
   let words = try splitCommand(config.command)
-  guard let first = words.first else { throw AssistError.notInstalled("Set the command in Settings first.") }
-  guard let found = findTool(first, custom: first.contains("/") ? first : "", environment: environment) else { throw AssistError.notInstalled("The command \(first) was not found. Check it in Settings.") }
+  guard let first = words.first else { throw AssistError.notInstalled(String(localized: "Set the command in Settings first.", bundle: .module)) }
+  guard let found = findTool(first, custom: first.contains("/") ? first : "", environment: environment) else { throw AssistError.notInstalled(String(localized: "The command \(first) was not found. Check it in Settings.", bundle: .module)) }
   return (found, Array(words.dropFirst()))
 }
 
@@ -129,7 +129,7 @@ public func runAssistant(
   let (program, words) = try assistantProgram(config, environment: environment)
   let call = assistCall(provider, prompt: prompt, model: config.model)
   if let call, call.input == nil, prompt.utf8.count > argumentLimit {
-    throw AssistError.failed("The text is too long to hand to \(provider.product). Stage fewer files, or pick Claude or Other, which read it on their input.")
+    throw AssistError.failed(String(localized: "The text is too long to hand to \(provider.product). Stage fewer files, or pick Claude or Other, which read it on their input.", bundle: .module))
   }
   // A command of the person's own reads the prompt on its input.
   let arguments = call?.arguments ?? words
@@ -164,7 +164,7 @@ public func runAssistant(
       } onCancel: { child.stop() }
       return (code, out, err, child.timedOut)
     } catch {
-      throw AssistError.failed("Could not start \(provider.product): \(error.localizedDescription)")
+      throw AssistError.failed(String(localized: "Could not start \(provider.product): \(error.localizedDescription)", bundle: .module))
     }
   }
 
@@ -174,11 +174,11 @@ public func runAssistant(
   }
   try Task.checkCancellation()
   if timedOut { throw AssistError.timedOut(provider.subject) }
-  if out.utf8.count > replyLimit { throw AssistError.failed("\(provider.product) printed more than can be read.") }
+  if out.utf8.count > replyLimit { throw AssistError.failed(String(localized: "\(provider.product) printed more than can be read.", bundle: .module)) }
   if code != 0 {
     let said = err.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ")
-    let advice = provider == .custom ? "" : " If you are not signed in, \(provider.signIn)."
-    throw AssistError.failed(said.isEmpty ? "\(provider.product) stopped with status \(code).\(advice)" : said)
+    let advice = provider == .custom ? "" : String(localized: " If you are not signed in, \(provider.signIn).", bundle: .module)
+    throw AssistError.failed(said.isEmpty ? String(localized: "\(provider.product) stopped with status \(code).\(advice)", bundle: .module) : said)
   }
   let reply = cleanCommitMessage(out)
   if reply.isEmpty { throw AssistError.empty(provider.subject) }

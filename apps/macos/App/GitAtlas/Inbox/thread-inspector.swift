@@ -9,11 +9,11 @@ struct ThreadInspector: View {
 
   private var sentence: String {
     switch item.reason {
-    case "review_requested": "Review requested from you"
-    case "assign": "Assigned to you"
-    case "mention": "You were mentioned"
-    case "team_mention": "Your team was mentioned"
-    case "author": "You opened it"
+    case "review_requested": String(localized: "Review requested from you")
+    case "assign": String(localized: "Assigned to you")
+    case "mention": String(localized: "You were mentioned")
+    case "team_mention": String(localized: "Your team was mentioned")
+    case "author": String(localized: "You opened it")
     default: github.reasonLabel(item)
     }
   }
@@ -42,9 +42,9 @@ struct ThreadInspector: View {
           Text(item.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.strong).lineSpacing(2)
         }
         Text(item.repo + (item.number.map { " #\($0)" } ?? "")).foregroundStyle(Theme.dim)
-        line("Reason", sentence)
-        line("Type", typeText(item.subjectType))
-        line("Updated", parseTimestamp(item.updatedAt).map { Format.absolute(Int($0.timeIntervalSince1970)) } ?? "")
+        line(String(localized: "Reason"), sentence)
+        line(String(localized: "Type"), typeText(item.subjectType))
+        line(String(localized: "Updated"), parseTimestamp(item.updatedAt).map { Format.absolute(Int($0.timeIntervalSince1970)) } ?? "")
       }
       .padding(14).frame(maxWidth: .infinity, alignment: .leading)
     }

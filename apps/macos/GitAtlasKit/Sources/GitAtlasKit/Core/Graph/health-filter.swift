@@ -3,15 +3,23 @@ import Foundation
 public enum HealthFilter: String, CaseIterable, Sendable {
   case all, merged, gone, stale, unmerged
 
-  public var label: String { rawValue.capitalized }
+  public var label: String {
+    switch self {
+    case .all: String(localized: "health.all", defaultValue: "All", bundle: .module)
+    case .merged: String(localized: "Merged", bundle: .module)
+    case .gone: String(localized: "Gone", bundle: .module)
+    case .stale: String(localized: "Stale", bundle: .module)
+    case .unmerged: String(localized: "Unmerged", bundle: .module)
+    }
+  }
 
   public var tip: String {
     switch self {
-    case .all: "Every branch"
-    case .merged: "Every commit is already in the main branch"
-    case .gone: "The remote branch it tracked was deleted, usually after a pull request was merged"
-    case .stale: "No commit for \(staleDays) days"
-    case .unmerged: "Has commits the main branch does not have"
+    case .all: String(localized: "Every branch", bundle: .module)
+    case .merged: String(localized: "Every commit is already in the main branch", bundle: .module)
+    case .gone: String(localized: "The remote branch it tracked was deleted, usually after a pull request was merged", bundle: .module)
+    case .stale: String(localized: "No commit for \(staleDays) days", bundle: .module)
+    case .unmerged: String(localized: "Has commits the main branch does not have", bundle: .module)
     }
   }
 }

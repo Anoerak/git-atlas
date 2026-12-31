@@ -17,22 +17,22 @@ struct WelcomeGuide: View {
 
   private var steps: [Step] {
     [
-      Step(symbol: "point.3.connected.trianglepath.dotted", title: "Welcome to Git Atlas",
-           text: "Your repositories as a graph, your pull requests and your GitHub inbox, in this window, in the notch and in the menu bar. This takes a minute, and it is in the Help menu if you want it again."),
-      Step(symbol: "folder.badge.plus", title: "Open a repository",
-           text: "Pick any folder inside a git repository. Git Atlas follows its changes as they happen, so there is nothing to refresh.",
-           action: "Open Repository…", run: { app.chooseRepository() }),
-      Step(symbol: "arrow.triangle.branch", title: "Graph, Changes, Compare",
-           text: "Click a commit to see its files, and a file to read its diff in the panel below. Right-click anything for its menu, and rest the pointer on a commit or a branch for its card. Fetch, Pull and Push are in the toolbar.",
-           action: "Show the Graph", run: { go { app.place = .git; app.section = .graph } }),
-      Step(symbol: "arrow.triangle.pull", title: "Pull requests and Inbox",
-           text: "Sign in with a token (classic, scopes repo and read:org). You get the pull requests that need you, their checks and conversation as GitHub shows it, and your notifications. The token stays in your Keychain.",
-           action: "Open Pull Requests", run: { go { app.place = .pulls(.needsYou) } }),
-      Step(symbol: "rectangle.topthird.inset.filled", title: "The notch",
-           text: "Rest the pointer on the notch, drawn at the top of the main display if there is none, to open Graph, Changes, Pull requests and Inbox. A rebase stopped on a conflict, a push, checks and review requests show there as they happen. The notch and the menu bar icon can each be switched off in Settings.",
-           action: "Open Settings", run: { Task { try? await Task.sleep(for: .milliseconds(300)); openSettingsWindow() }; dismiss() }),
-      Step(symbol: "keyboard", title: "Keyboard",
-           text: "⌘1 Needs you, ⌘2 Unread, ⌘3 Graph, ⌘4 Changes, ⌘5 Compare, ⌘R refresh. ⌥⌘F Fetch, ⌥⌘L Pull, ⌥⌘P Push. Arrow keys move through lists and file trees, Return opens, Left and Right fold a folder."),
+      Step(symbol: "point.3.connected.trianglepath.dotted", title: String(localized: "Welcome to Git Atlas"),
+           text: String(localized: "Your repositories as a graph, your pull requests and your GitHub inbox, in this window, in the notch and in the menu bar. This takes a minute, and it is in the Help menu if you want it again.")),
+      Step(symbol: "folder.badge.plus", title: String(localized: "Open a repository"),
+           text: String(localized: "Pick any folder inside a git repository. Git Atlas follows its changes as they happen, so there is nothing to refresh."),
+           action: String(localized: "Open Repository…"), run: { app.chooseRepository() }),
+      Step(symbol: "arrow.triangle.branch", title: String(localized: "Graph, Changes, Compare"),
+           text: String(localized: "Click a commit to see its files, and a file to read its diff in the panel below. Right-click anything for its menu, and rest the pointer on a commit or a branch for its card. Fetch, Pull and Push are in the toolbar."),
+           action: String(localized: "Show the Graph"), run: { go { app.place = .git; app.section = .graph } }),
+      Step(symbol: "arrow.triangle.pull", title: String(localized: "Pull requests and Inbox"),
+           text: String(localized: "Sign in with a token (classic, scopes repo and read:org). You get the pull requests that need you, their checks and conversation as GitHub shows it, and your notifications. The token stays in your Keychain."),
+           action: String(localized: "Open Pull Requests"), run: { go { app.place = .pulls(.needsYou) } }),
+      Step(symbol: "rectangle.topthird.inset.filled", title: String(localized: "The notch"),
+           text: String(localized: "Rest the pointer on the notch, drawn at the top of the main display if there is none, to open Graph, Changes, Pull requests and Inbox. A rebase stopped on a conflict, a push, checks and review requests show there as they happen. The notch and the menu bar icon can each be switched off in Settings."),
+           action: String(localized: "Open Settings"), run: { Task { try? await Task.sleep(for: .milliseconds(300)); openSettingsWindow() }; dismiss() }),
+      Step(symbol: "keyboard", title: String(localized: "Keyboard"),
+           text: String(localized: "⌘1 Needs you, ⌘2 Unread, ⌘3 Graph, ⌘4 Changes, ⌘5 Compare, ⌘R refresh. ⌥⌘F Fetch, ⌥⌘L Pull, ⌥⌘P Push. Arrow keys move through lists and file trees, Return opens, Left and Right fold a folder.")),
     ]
   }
 

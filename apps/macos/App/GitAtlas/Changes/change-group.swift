@@ -42,15 +42,15 @@ struct ChangeGroupView: View {
       Button { open.toggle() } label: {
         HStack(spacing: 6) {
           Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold)).frame(width: 12)
-          Text(kind.rawValue)
+          Text(kind.title)
           CountBadge(count: files.count)
         }
       }.buttonStyle(.plain)
       Spacer()
       FileViewTools(lists: [ScopedFiles(scope: "\(kind)", files: files)])
       // Not offered for untracked files: a discard deletes those, so they are asked for one by one or by folder.
-      if kind == .changed { headerButton("Discard all") { discard(files) } }
-      if kind != .conflicted { headerButton(staged ? "Unstage all" : "Stage all") { toggle(files) } }
+      if kind == .changed { headerButton(String(localized: "Discard all")) { discard(files) } }
+      if kind != .conflicted { headerButton(staged ? String(localized: "Unstage all") : String(localized: "Stage all")) { toggle(files) } }
     }
     .font(.system(size: 11, weight: .semibold)).tracking(0.55).textCase(.uppercase).foregroundStyle(.secondary)
     .padding(.horizontal, 12).frame(height: 28)
@@ -71,9 +71,9 @@ struct ChangeGroupView: View {
   }
 
   private func folderActions(_ items: [FileChange]) -> [FolderAction] {
-    let move = FolderAction(symbol: staged ? "minus" : "plus", help: staged ? "Unstage folder" : "Stage folder") { toggle(items) }
+    let move = FolderAction(symbol: staged ? "minus" : "plus", help: staged ? String(localized: "Unstage folder") : String(localized: "Stage folder")) { toggle(items) }
     guard discardable else { return [move] }
-    return [FolderAction(symbol: "arrow.uturn.backward", help: "Discard changes in folder") { discard(items) }, move]
+    return [FolderAction(symbol: "arrow.uturn.backward", help: String(localized: "Discard changes in folder")) { discard(items) }, move]
   }
 
   private func toggle(_ items: [FileChange]) {
@@ -101,8 +101,8 @@ struct ChangeRow: View {
   var body: some View {
     HStack(spacing: 8) {
       FileLine(file: file, height: 28, showFolder: depth == nil)
-      if let discard { button("arrow.uturn.backward", "Discard changes", action: discard) }
-      button(staged ? "minus" : "plus", staged ? "Unstage" : "Stage", action: toggle)
+      if let discard { button("arrow.uturn.backward", String(localized: "Discard changes"), action: discard) }
+      button(staged ? "minus" : "plus", staged ? String(localized: "Unstage") : String(localized: "Stage"), action: toggle)
     }
     .padding(.leading, Indent.base + (depth.map { CGFloat($0) * Indent.step + Indent.chevron } ?? 0)).padding(.trailing, Indent.base)
     .background(selected ? Theme.rowSelected : (hovering ? Theme.hover : .clear), ignoresSafeAreaEdges: [])

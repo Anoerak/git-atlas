@@ -85,7 +85,9 @@ struct SettingsView: View {
           }
         }
       }
-      .navigationSplitViewColumnWidth(min: 210, ideal: 210, max: 210)
+      // Settings ignores the column width alone; the frame keeps the longest translated name whole.
+      .frame(minWidth: 200)
+      .navigationSplitViewColumnWidth(200)
       .toolbar(removing: .sidebarToggle)
     } detail: {
       content
@@ -100,7 +102,7 @@ struct SettingsView: View {
           }
         }
     }
-    .frame(width: 780)
+    .frame(width: 820)
     .frame(minHeight: 500, idealHeight: 640, maxHeight: .infinity)
     .background(OneLineToolbar())
     #if DEBUG

@@ -77,17 +77,17 @@ struct OperationNote: View {
 
   private var title: String {
     switch operation {
-    case .merge: "A merge is in progress"
-    case .rebase: "A rebase is in progress"
-    case .cherryPick: "A cherry-pick is in progress"
-    case .revert: "A revert is in progress"
+    case .merge: String(localized: "A merge is in progress")
+    case .rebase: String(localized: "A rebase is in progress")
+    case .cherryPick: String(localized: "A cherry-pick is in progress")
+    case .revert: String(localized: "A revert is in progress")
     }
   }
 
   private var detail: String {
     let files = status?.conflicted.count ?? 0
-    var text = files == 0 ? "No file is in conflict." : "\(Format.plural(files, "file")) in conflict. Resolve them in your editor, then stage them."
-    if let rebase = status?.rebase, rebase.total > 0 { text = "Step \(rebase.step) of \(rebase.total), onto \(rebase.onto). " + text }
+    var text = files == 0 ? String(localized: "No file is in conflict.") : String(localized: "\(files) files in conflict. Resolve them in your editor, then stage them.")
+    if let rebase = status?.rebase, rebase.total > 0 { text = String(localized: "Step \(rebase.step) of \(rebase.total), onto \(rebase.onto). ") + text }
     return text
   }
 

@@ -66,7 +66,7 @@ extension RepoModel {
     do {
       let name = try await keepLost(git, hash: commit.hash, subject: commit.subject)
       lostDialog?.kept[commit.hash] = name
-      sayLost("Kept as \(name). It is under Branches in the sidebar.", failed: false)
+      sayLost(String(localized: "Kept as \(name). It is under Branches in the sidebar."), failed: false)
       await reload()
     } catch {
       sayLost(RepoModel.describe(error), failed: true)

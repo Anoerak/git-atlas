@@ -6,9 +6,9 @@ enum DiffMode: String, CaseIterable {
   case inline = "Inline"
   case sideBySide = "Side by side"
 
-  var title: String { self == .inline ? "Top and bottom" : "Side by side" }
+  var title: String { self == .inline ? String(localized: "Top and bottom") : String(localized: "Side by side") }
   var symbol: String { self == .inline ? "rectangle.split.1x2" : "rectangle.split.2x1" }
-  var explanation: String { self == .inline ? "Removed lines above the added ones" : "The old and the new in two columns" }
+  var explanation: String { self == .inline ? String(localized: "Removed lines above the added ones") : String(localized: "The old and the new in two columns") }
 }
 
 // The two layouts as icons, for a diff's header. It changes the one view; the layout a diff opens in is a setting.

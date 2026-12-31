@@ -4,10 +4,10 @@ import SwiftUI
 private struct Flag { let label: String; let tint: Color; let tip: (HealthBranch, String) -> String }
 
 private let flags: [(test: (HealthBranch) -> Bool, flag: Flag)] = [
-  ({ $0.merged }, Flag(label: "Merged", tint: Theme.merged) { _, base in "Every commit is already in \(base)" }),
-  ({ $0.gone }, Flag(label: "Gone", tint: Theme.running) { _, _ in "The remote branch it tracked was deleted, usually after a pull request was merged" }),
-  ({ $0.stale }, Flag(label: "Stale", tint: Theme.muted) { branch, _ in "No commit since \(Format.absolute(branch.time))" }),
-  ({ $0.localOnly }, Flag(label: "Local only", tint: Theme.failing) { _, _ in "Has commits that exist on no remote and in no other branch" }),
+  ({ $0.merged }, Flag(label: String(localized: "Merged"), tint: Theme.merged) { _, base in String(localized: "Every commit is already in \(base)") }),
+  ({ $0.gone }, Flag(label: String(localized: "Gone"), tint: Theme.running) { _, _ in String(localized: "The remote branch it tracked was deleted, usually after a pull request was merged") }),
+  ({ $0.stale }, Flag(label: String(localized: "Stale"), tint: Theme.muted) { branch, _ in String(localized: "No commit since \(Format.absolute(branch.time))") }),
+  ({ $0.localOnly }, Flag(label: String(localized: "Local only"), tint: Theme.failing) { _, _ in String(localized: "Has commits that exist on no remote and in no other branch") }),
 ]
 
 struct HealthRow: View {

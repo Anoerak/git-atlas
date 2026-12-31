@@ -50,10 +50,10 @@ extension RebasePlan {
   // The reason the plan cannot start, or nil.
   public func problem(_ index: CommitIndex) -> String? {
     let all = steps(index)
-    if all.isEmpty { return "There is nothing to rebase." }
+    if all.isEmpty { return String(localized: "There is nothing to rebase.", bundle: .module) }
     let kept = all.filter { $0.action != .drop }
-    guard let first = kept.first else { return "Every commit is dropped, so nothing would be left on the branch." }
-    if melts(first.action) { return "\(index[first.hash]?.subject ?? first.hash) has no commit below it to melt into." }
+    guard let first = kept.first else { return String(localized: "Every commit is dropped, so nothing would be left on the branch.", bundle: .module) }
+    if melts(first.action) { return String(localized: "\(index[first.hash]?.subject ?? first.hash) has no commit below it to melt into.", bundle: .module) }
     return nil
   }
 

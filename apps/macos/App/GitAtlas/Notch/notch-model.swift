@@ -8,6 +8,15 @@ enum NotchTab: String, CaseIterable, Identifiable {
   case pulls = "Pull requests"
   case inbox = "Inbox"
 
+  var title: String {
+    switch self {
+    case .graph: String(localized: "Graph")
+    case .changes: String(localized: "Changes")
+    case .pulls: String(localized: "Pull requests")
+    case .inbox: String(localized: "Inbox")
+    }
+  }
+
   var id: String { rawValue }
 
   // Which view of the app this tab shows, for the rule that skips a notice about what is already in front.

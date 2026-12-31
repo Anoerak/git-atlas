@@ -42,7 +42,6 @@ public struct PullText: Equatable, Sendable {
   public var milestone: String?
 }
 
-private func plural(_ count: Int, _ word: String) -> String { "\(count) \(word)\(count == 1 ? "" : "s")" }
 
 private func cut(_ text: String, _ limit: Int) -> String {
   text.utf16.count <= limit ? text : "\(String(decoding: text.utf16.prefix(limit), as: UTF16.self))..."
@@ -93,33 +92,33 @@ private func buildPrompt(_ request: PullTextRequest, commits: [BranchCommit], mo
 
 private func consentText(_ request: PullTextRequest, commits: Int, shown: Int, chars: Int, leftOut: [LeftOutReason], to recipient: String) -> String {
   var lines = [
-    "Git Atlas sends these to \(recipient) to write the pull request:",
-    "- the changes of \(plural(shown, "file")) between \(request.base) and \(request.branch) (about \(max(1, Int((Double(chars) / 1024).rounded()))) KB)",
-    "- the messages of its \(plural(commits, "commit"))",
+    String(localized: "Git Atlas sends these to \(recipient) to write the pull request:", bundle: .module),
+    "- " + String(localized: "the changes of \(filesText(shown)) between \(request.base) and \(request.branch) (about \(max(1, Int((Double(chars) / 1024).rounded()))) KB)", bundle: .module),
+    "- " + String(localized: "the messages of its \(commits) commits", bundle: .module),
   ]
-  if !request.labels.isEmpty || !request.milestones.isEmpty { lines.append("- the names of the labels and milestones of the repository") }
-  if request.template?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false { lines.append("- the template of the description") }
-  if !leftOut.isEmpty { lines += ["", "\(plural(leftOut.count, "file")) left out: \(leftOutText(leftOut))."] }
-  lines += ["", "Nothing else leaves your computer."]
+  if !request.labels.isEmpty || !request.milestones.isEmpty { lines.append("- " + String(localized: "the names of the labels and milestones of the repository", bundle: .module)) }
+  if request.template?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false { lines.append("- " + String(localized: "the template of the description", bundle: .module)) }
+  if !leftOut.isEmpty { lines += ["", String(localized: "\(filesText(leftOut.count)) left out: \(leftOutText(leftOut)).", bundle: .module)] }
+  lines += ["", String(localized: "Nothing else leaves your computer.", bundle: .module)]
   return lines.joined(separator: "\n")
 }
 
 // Reads the commits and the changes of the branch against remote/base. A refusal says what to do.
 public func preparePullText(_ git: GitRunner, request: PullTextRequest, config: AssistConfig = AssistConfig()) async throws -> PullTextJob {
-  for name in [request.remote, request.base, request.branch] where !isValidRefName(name) { throw PullStartRefused(message: "That is not a branch.") }
+  for name in [request.remote, request.base, request.branch] where !isValidRefName(name) { throw PullStartRefused(message: String(localized: "That is not a branch.", bundle: .module)) }
   let base = "\(request.remote)/\(request.base)"
   let log: String
   do {
     log = try await git.run(["log", "--reverse", "--max-count=\(maxCommits)", "--format=%s%x1f%b%x1e", "\(base)..\(request.branch)", "--"])
   } catch {
-    throw PullStartRefused(message: "\(base) is not known here. Fetch first.")
+    throw PullStartRefused(message: String(localized: "\(base) is not known here. Fetch first.", bundle: .module))
   }
   let commits = log.components(separatedBy: "\u{1e}").compactMap { entry -> BranchCommit? in
     let fields = entry.trimmingCharacters(in: .newlines).components(separatedBy: "\u{1f}")
     guard fields.count >= 2, !fields[0].trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
     return BranchCommit(subject: fields[0].trimmingCharacters(in: .whitespaces), body: fields[1].trimmingCharacters(in: .whitespacesAndNewlines))
   }
-  if commits.isEmpty { throw PullStartRefused(message: "\(request.branch) has no commit that \(base) lacks, so there is nothing to describe.") }
+  if commits.isEmpty { throw PullStartRefused(message: String(localized: "\(request.branch) has no commit that \(base) lacks, so there is nothing to describe.", bundle: .module)) }
   let total = await git.probe(["rev-list", "--count", "\(base)..\(request.branch)", "--"]).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
 
   let range = "\(base)...\(request.branch)"
@@ -134,7 +133,7 @@ public func preparePullText(_ git: GitRunner, request: PullTextRequest, config: 
     patches = splitPatch(try await git.run(["--literal-pathspecs", "diff", "--no-color", "--no-ext-diff", "-M", "-U2", range, "--"] + paths))
   }
   if patches.isEmpty && !files.isEmpty {
-    throw PullStartRefused(message: "Git Atlas does not send \(leftOutText(leftOut)), and that is all this branch changes. Write the pull request yourself.")
+    throw PullStartRefused(message: String(localized: "Git Atlas does not send \(leftOutText(leftOut)), and that is all this branch changes. Write the pull request yourself.", bundle: .module))
   }
   let fitted = fitPatches(patches)
   let more = max(0, total - commits.count)
@@ -146,11 +145,11 @@ public func preparePullText(_ git: GitRunner, request: PullTextRequest, config: 
 // Reads the reply: the object from the first { to the last }, since a reply may come wrapped in a fence or a sentence. Labels and a
 // milestone the repository does not offer are dropped.
 public func parsePullText(_ reply: String, labels: [String], milestones: [String], from provider: AssistProvider = .copilot) throws -> PullText {
-  let unreadable = PullStartRefused(message: "\(provider.subject) did not answer in the form asked for. Try again.")
+  let unreadable = PullStartRefused(message: String(localized: "\(provider.subject) did not answer in the form asked for. Try again.", bundle: .module))
   guard let first = reply.firstIndex(of: "{"), let last = reply.lastIndex(of: "}"), first < last,
         let value = try? JSON(data: Data(reply[first...last].utf8)) else { throw unreadable }
   let title = String((value["title"].string ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(maxPullTitle))
-  if title.isEmpty { throw PullStartRefused(message: "\(provider.subject) sent no title. Try again.") }
+  if title.isEmpty { throw PullStartRefused(message: String(localized: "\(provider.subject) sent no title. Try again.", bundle: .module)) }
   func matching(_ wanted: String, _ offered: [String]) -> String? {
     let wanted = wanted.trimmingCharacters(in: .whitespaces).lowercased()
     return offered.first { $0.lowercased() == wanted }

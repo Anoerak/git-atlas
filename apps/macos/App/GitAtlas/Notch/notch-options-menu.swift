@@ -15,7 +15,7 @@ struct NotchOptionsMenu: View {
       Divider()
       Menu("Show activities in") {
         Picker("Show activities in", selection: $activitiesIn) {
-          ForEach(ActivityPlacement.allCases) { Text($0.rawValue).tag($0.rawValue) }
+          ForEach(ActivityPlacement.allCases) { Text($0.title).tag($0.rawValue) }
         }
         .pickerStyle(.inline)
       }

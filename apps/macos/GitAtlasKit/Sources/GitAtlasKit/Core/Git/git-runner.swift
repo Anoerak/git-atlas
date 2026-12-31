@@ -11,7 +11,7 @@ public struct GitError: Error, Sendable {
     let said = gitMessage(stderr)
     if !said.isEmpty { return said }
     let outSaid = gitMessage(stdout)
-    return outSaid.isEmpty ? "git \(args.first ?? "") failed" : outSaid
+    return outSaid.isEmpty ? String(localized: "git \(args.first ?? "") failed", bundle: .module) : outSaid
   }
 
   // Everything git and its hooks printed, as a terminal would have shown it.

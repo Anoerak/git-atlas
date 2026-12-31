@@ -7,12 +7,15 @@ public enum AgeStyle: Sendable { case column, sentence }
 public func ageText(_ date: Date, now: Date, style: AgeStyle, calendar: Calendar = .current, locale: Locale = .current) -> String {
   let sentence = style == .sentence
   let elapsed = now.timeIntervalSince(date)
-  if elapsed < 60 { return sentence ? "just now" : "now" }
-  if elapsed < 3600 { return "\(Int(elapsed / 60)) min" + (sentence ? " ago" : "") }
+  if elapsed < 60 { return sentence ? String(localized: "just now", bundle: .module) : String(localized: "now", bundle: .module) }
+  if elapsed < 3600 { let minutes = Int(elapsed / 60)
+    return sentence ? String(localized: "\(minutes) min ago", bundle: .module) : String(localized: "\(minutes) min", bundle: .module) }
   let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
-  if days <= 0 { return "\(Int(elapsed / 3600)) h" + (sentence ? " ago" : "") }
-  if days == 1 { return sentence ? "yesterday" : "Yesterday" }
+  let hours = Int(elapsed / 3600)
+  if days <= 0 { return sentence ? String(localized: "\(hours) h ago", bundle: .module) : String(localized: "\(hours) h", bundle: .module) }
+  if days == 1 { return sentence ? String(localized: "yesterday", bundle: .module) : String(localized: "Yesterday", bundle: .module) }
   var format = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated)
   if !calendar.isDate(date, equalTo: now, toGranularity: .year) { format = format.year() }
-  return (sentence ? "on " : "") + date.formatted(format)
+  let day = date.formatted(format)
+  return sentence ? String(localized: "on \(day)", bundle: .module) : day
 }

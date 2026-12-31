@@ -6,6 +6,14 @@ enum RepoSection: String, CaseIterable {
   case graph = "Graph"
   case changes = "Changes"
   case compare = "Compare"
+
+  var title: String {
+    switch self {
+    case .graph: String(localized: "Graph")
+    case .changes: String(localized: "Changes")
+    case .compare: String(localized: "Compare")
+    }
+  }
 }
 
 // The repositories that are open, which one is in front, and which view of it.
@@ -76,7 +84,7 @@ final class AppModel {
   func open(_ url: URL) async {
     let git = GitRunner(cwd: url.path)
     guard let top = await git.probe(["rev-parse", "--show-toplevel"])?.trimmingCharacters(in: .whitespacesAndNewlines), !top.isEmpty else {
-      notice = "\(url.lastPathComponent) is not inside a git repository."
+      notice = String(localized: "\(url.lastPathComponent) is not inside a git repository.")
       return
     }
     notice = nil
@@ -142,15 +150,15 @@ final class AppModel {
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
-    panel.prompt = "Scan"
-    panel.message = "Choose a folder that holds repositories, such as ~/Developer"
+    panel.prompt = String(localized: "Scan")
+    panel.message = String(localized: "Choose a folder that holds repositories, such as ~/Developer")
     guard panel.runModal() == .OK, let url = panel.url else { return }
     let found = findRepositories(under: url)
     let before = repos.count
     Task {
       for folder in found { await open(folder) }
       let added = repos.count - before
-      scanNote = found.isEmpty ? "No repository found under \(url.lastPathComponent)." : "Found \(found.count), \(added) new."
+      scanNote = found.isEmpty ? String(localized: "No repository found under \(url.lastPathComponent).") : String(localized: "Found \(found.count), \(added) new.")
       // The note sits in Settings, which is not in front when the menu asked.
       if announce, let scanNote { Prompts.tell(scanNote) }
     }
@@ -160,8 +168,8 @@ final class AppModel {
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
-    panel.prompt = "Open"
-    panel.message = "Choose a git repository"
+    panel.prompt = String(localized: "Open")
+    panel.message = String(localized: "Choose a git repository")
     guard panel.runModal() == .OK, let url = panel.url else { return }
     Task { await open(url) }
   }

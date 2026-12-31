@@ -11,7 +11,7 @@ struct HealthDialogView: View {
   private var ticked: [HealthBranch] { data.map { tickedBranches($0.branches, dialog.view, selected: dialog.selected) } ?? [] }
 
   var body: some View {
-    DialogFrame(title: "Branch health", subtitle: subtitle, note: dialog.view.kind == .remote ? remoteNote : localNote) {
+    DialogFrame(title: String(localized: "Branch health"), subtitle: subtitle, note: dialog.view.kind == .remote ? remoteNote : localNote) {
       VStack(spacing: 0) {
         controls
         Divider()
@@ -26,13 +26,13 @@ struct HealthDialogView: View {
     .frame(width: 780, height: 580)
   }
 
-  private let localNote = "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes."
-  private let remoteNote = "Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does."
+  private let localNote = String(localized: "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes.")
+  private let remoteNote = String(localized: "Deleting a remote branch removes it on the remote for everyone. Git Atlas asks once before it does.")
 
   private var subtitle: String {
     guard let data else { return "" }
-    return data.base != nil ? "Find finished and abandoned branches, oldest first, and delete them together."
-      : "No main branch was found, so nothing can be called merged. Choose a branch to compare with."
+    return data.base != nil ? String(localized: "Find finished and abandoned branches, oldest first, and delete them together.")
+      : String(localized: "No main branch was found, so nothing can be called merged. Choose a branch to compare with.")
   }
 
   private var deleteHelp: String {
@@ -40,7 +40,7 @@ struct HealthDialogView: View {
     let unmerged = ticked.filter { !$0.merged }.count
     if unmerged == 0 { return String(localized: "Delete the ticked branches") }
     let base = data?.base ?? String(localized: "the main branch")
-    return unmerged == 1 ? String(localized: "\(unmerged) of them has commits that \(base) does not have") : String(localized: "\(unmerged) of them have commits that \(base) does not have")
+    return String(localized: "\(unmerged) of them have commits that \(base) does not have")
   }
 
   private func set(_ edit: (inout HealthDialog) -> Void) {
@@ -90,7 +90,7 @@ struct HealthDialogView: View {
           }
         }))
         .toggleStyle(.checkbox).labelsHidden().disabled(deletable.isEmpty)
-        Text("\(Format.plural(rows.count, "branch").replacingOccurrences(of: "branchs", with: "branches")) in view").font(Theme.small).foregroundStyle(Theme.muted)
+        Text(String(localized: "\(rows.count) branches in view")).font(Theme.small).foregroundStyle(Theme.muted)
         Spacer()
       }
       .padding(.horizontal, 20).padding(.vertical, 5).background(.bar)
@@ -98,7 +98,7 @@ struct HealthDialogView: View {
         LazyVStack(spacing: 0) {
           if rows.isEmpty { Text("No branches match.").foregroundStyle(Theme.muted).padding(20) }
           ForEach(rows) { branch in
-            HealthRow(branch: branch, base: data.base ?? "the main branch", ticked: dialog.selected.contains(branch.fullName)) { on in
+            HealthRow(branch: branch, base: data.base ?? String(localized: "the main branch"), ticked: dialog.selected.contains(branch.fullName)) { on in
               set { if on { $0.selected.insert(branch.fullName) } else { $0.selected.remove(branch.fullName) } }
             }
             Divider().padding(.leading, 20)
@@ -125,7 +125,7 @@ private struct BasePicker: View {
     } label: {
       HStack(spacing: 5) {
         Text("Compared with").foregroundStyle(Theme.muted)
-        Text(base ?? "none").font(Theme.mono).foregroundStyle(Theme.strong)
+        Text(base ?? String(localized: "none")).font(Theme.mono).foregroundStyle(Theme.strong)
       }
       .font(Theme.small)
     }

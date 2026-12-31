@@ -40,24 +40,24 @@ public func mapNotification(_ node: JSON) -> GithubNotification? {
   let number = (type == "PullRequest" || type == "Issue") ? lastSegment(subjectURL).flatMap { Int($0) } : nil
   return GithubNotification(
     id: id, unread: node["unread"].bool == true, reason: node["reason"].string ?? "", updatedAt: node["updated_at"].string ?? "",
-    title: node["subject"]["title"].string ?? "(no title)", subjectType: type, repo: repo,
+    title: node["subject"]["title"].string ?? String(localized: "(no title)", bundle: .module), subjectType: type, repo: repo,
     webUrl: webURL(repoPage: repoPage, type: type, reason: node["reason"].string ?? "", subjectURL: subjectURL), number: (number ?? 0) > 0 ? number : nil
   )
 }
 
 private let reasonTexts = [
-  "approval_requested": "approval requested", "assign": "assigned to you", "author": "you opened it", "ci_activity": "CI activity",
-  "comment": "new comment", "invitation": "invitation", "manual": "you subscribed", "mention": "mentioned you",
-  "review_requested": "review requested", "security_alert": "security alert", "state_change": "state changed",
-  "subscribed": "you are watching", "team_mention": "your team was mentioned",
+  "approval_requested": String(localized: "approval requested", bundle: .module), "assign": String(localized: "assigned to you", bundle: .module), "author": String(localized: "you opened it", bundle: .module), "ci_activity": String(localized: "CI activity", bundle: .module),
+  "comment": String(localized: "new comment", bundle: .module), String(localized: "invitation", bundle: .module): String(localized: "invitation", bundle: .module), "manual": String(localized: "you subscribed", bundle: .module), "mention": String(localized: "mentioned you", bundle: .module),
+  "review_requested": String(localized: "review requested", bundle: .module), "security_alert": String(localized: "security alert", bundle: .module), "state_change": String(localized: "state changed", bundle: .module),
+  "subscribed": String(localized: "you are watching", bundle: .module), "team_mention": String(localized: "your team was mentioned", bundle: .module),
 ]
-private let typeTexts = ["PullRequest": "Pull request", "Issue": "Issue", "CheckSuite": "CI run", "Commit": "Commit", "Release": "Release", "Discussion": "Discussion"]
+private let typeTexts = ["PullRequest": String(localized: "Pull request", bundle: .module), "Issue": String(localized: "Issue", bundle: .module), "CheckSuite": String(localized: "CI run", bundle: .module), "Commit": String(localized: "Commit", bundle: .module), "Release": String(localized: "Release", bundle: .module), "Discussion": String(localized: "Discussion", bundle: .module)]
 
 // Every reason GitHub gives for a thread, for the switches that leave one out.
 public let notificationReasons = reasonTexts.keys.sorted()
 
 public func reasonText(_ reason: String) -> String {
-  reasonTexts[reason] ?? (reason.isEmpty ? "notification" : reason.replacingOccurrences(of: "_", with: " "))
+  reasonTexts[reason] ?? (reason.isEmpty ? String(localized: "notification", bundle: .module) : reason.replacingOccurrences(of: "_", with: " "))
 }
 public func typeText(_ type: String) -> String { typeTexts[type] ?? type }
 

@@ -44,8 +44,8 @@ struct RootView: View {
   private var title: String {
     switch app.place {
     case .git: app.current?.name ?? "Git Atlas"
-    case .pulls: "Pull requests"
-    case .inbox: "Inbox"
+    case .pulls: String(localized: "Pull requests")
+    case .inbox: String(localized: "Inbox")
     }
   }
 

@@ -52,9 +52,9 @@ final class NotificationEngine: NSObject, UNUserNotificationCenterDelegate {
   // MARK: Categories and encoding
 
   private static let categories: [UNNotificationCategory] = [
-    category("conflict", [("editor", "Open in VS Code"), ("graph", "Show in graph")]),
-    category("review", [("open", "Open"), ("web", "Open on GitHub")]),
-    category("checks", [("checks", "Open checks")]),
+    category("conflict", [("editor", String(localized: "Open in VS Code")), ("graph", String(localized: "Show in graph"))]),
+    category("review", [("open", String(localized: "Open")), ("web", String(localized: "Open on GitHub"))]),
+    category("checks", [("checks", String(localized: "Open checks"))]),
     category("plain", []),
   ]
 

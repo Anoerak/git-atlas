@@ -26,6 +26,6 @@ public func leftOutReason(_ path: String) -> LeftOutReason? {
 public func leftOutText(_ reasons: [LeftOutReason]) -> String {
   let secret = reasons.contains(.secret)
   let bulky = reasons.contains { $0 != .secret }
-  if secret && bulky { return "lock files, minified files and files that may hold secrets" }
-  return secret ? "files that may hold secrets" : "lock files and minified files"
+  if secret && bulky { return String(localized: "lock files, minified files and files that may hold secrets", bundle: .module) }
+  return secret ? String(localized: "files that may hold secrets", bundle: .module) : String(localized: "lock files and minified files", bundle: .module)
 }

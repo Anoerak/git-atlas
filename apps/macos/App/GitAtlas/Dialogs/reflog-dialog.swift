@@ -8,11 +8,11 @@ struct ReflogDialogView: View {
   private var data: ReflogData? { repo.reflogDialog?.data }
 
   var body: some View {
-    DialogFrame(title: "Undo and reflog", subtitle: subtitle, note: "Git trims the reflog after 90 days, and after 30 for commits no branch reaches.") {
+    DialogFrame(title: String(localized: "Undo and reflog"), subtitle: subtitle, note: String(localized: "Git trims the reflog after 90 days, and after 30 for commits no branch reaches.")) {
       list
     } buttons: {
       Button("Close") { repo.reflogDialog = nil }.keyboardShortcut(.cancelAction)
-      Button { Task { await repo.undoFromDialog() } } label: { Label(data?.undo?.title ?? "Undo", systemImage: "arrow.uturn.backward") }
+      Button { Task { await repo.undoFromDialog() } } label: { Label(data?.undo?.title ?? String(localized: "Undo"), systemImage: "arrow.uturn.backward") }
         .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
         .disabled(data?.undo == nil).help(data?.undo?.detail ?? data?.undoReason ?? "")
     }
@@ -21,9 +21,9 @@ struct ReflogDialogView: View {
 
   private var subtitle: String {
     guard let data else { return "" }
-    let base = "Where HEAD has been, newest first."
-    guard let branch = data.branch else { return "\(base) HEAD is detached, so an entry can become a branch but the branch cannot be restored." }
-    return "\(base) Restore puts \(branch) back to an entry, and Branch keeps one as a new branch."
+    let base = String(localized: "Where HEAD has been, newest first.")
+    guard let branch = data.branch else { return String(localized: "\(base) HEAD is detached, so an entry can become a branch but the branch cannot be restored.") }
+    return String(localized: "\(base) Restore puts \(branch) back to an entry, and Branch keeps one as a new branch.")
   }
 
   @ViewBuilder
@@ -57,7 +57,7 @@ private struct ReflogRow: View {
     HStack(spacing: 10) {
       Text(entry.kind.label).font(Theme.small.weight(.medium)).foregroundStyle(Theme.secondary)
         .frame(width: 76, alignment: .leading)
-      Text(entry.text.isEmpty ? "No description" : entry.text).font(Theme.base).lineLimit(1).help(entry.subject)
+      Text(entry.text.isEmpty ? String(localized: "No description") : entry.text).font(Theme.base).lineLimit(1).help(entry.subject)
       Spacer(minLength: 8)
       if current {
         Text("now").font(Theme.small).foregroundStyle(Theme.accent).padding(.horizontal, 7).padding(.vertical, 1).background(Theme.accent.opacity(0.14), in: Capsule())

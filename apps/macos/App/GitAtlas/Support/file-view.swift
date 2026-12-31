@@ -29,11 +29,11 @@ struct FileViewTools: View {
 
   var body: some View {
     HStack(spacing: 2) {
-      button("list.bullet", "List view", active: mode == FileViewMode.list.rawValue) { mode = FileViewMode.list.rawValue }
-      button("list.bullet.indent", "Tree view", active: mode == FileViewMode.tree.rawValue) { mode = FileViewMode.tree.rawValue }
+      button("list.bullet", String(localized: "List view"), active: mode == FileViewMode.list.rawValue) { mode = FileViewMode.list.rawValue }
+      button("list.bullet.indent", String(localized: "Tree view"), active: mode == FileViewMode.tree.rawValue) { mode = FileViewMode.tree.rawValue }
       if mode == FileViewMode.tree.rawValue, !keys.isEmpty {
         let all = keys.isSubset(of: FoldedDirs.set(foldedText))
-        button(all ? "rectangle.expand.vertical" : "rectangle.compress.vertical", all ? "Expand all folders" : "Collapse all folders", active: false) { foldAll(!all) }
+        button(all ? "rectangle.expand.vertical" : "rectangle.compress.vertical", all ? String(localized: "Expand all folders") : String(localized: "Collapse all folders"), active: false) { foldAll(!all) }
       }
     }
   }

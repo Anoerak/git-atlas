@@ -71,7 +71,7 @@ public struct GitHubClient: Sendable {
     } catch let error as URLError where error.code == .cancelled {
       throw CancellationError()
     } catch {
-      throw GitHubError.network("Network error: \(error.localizedDescription)")
+      throw GitHubError.network(String(localized: "Network error: \(error.localizedDescription)", bundle: .module))
     }
   }
 
@@ -83,10 +83,10 @@ public struct GitHubClient: Sendable {
       return .saml
     case 403, 429:
       let wait = rateLimitWait(headers: result.headers, now: now())
-      if wait == nil && result.status == 403 { return .api("GitHub denied access (403)") }
+      if wait == nil && result.status == 403 { return .api(String(localized: "GitHub denied access (403)", bundle: .module)) }
       return .rateLimited(retryAt: now().addingTimeInterval(wait ?? secondaryLimitWait))
-    case 500...: return .network("GitHub is unavailable (\(result.status))")
-    default: return .api("GitHub returned \(result.status)")
+    case 500...: return .network(String(localized: "GitHub is unavailable (\(result.status))", bundle: .module))
+    default: return .api(String(localized: "GitHub returned \(result.status)", bundle: .module))
     }
   }
 
@@ -105,7 +105,7 @@ public struct GitHubClient: Sendable {
     let result = try await send(try await request(endpoints.graphql, method: "POST", accept: "application/json", body: body))
     guard (200..<300).contains(result.status) else { throw writeFailure(result) }
     let response = try readGraphql(result.body)
-    guard response.data[field].isObject else { throw GitHubError.api(response.warnings.first ?? "GitHub did not do it.") }
+    guard response.data[field].isObject else { throw GitHubError.api(response.warnings.first ?? String(localized: "GitHub did not do it.", bundle: .module)) }
   }
 
   private func writeFailure(_ result: HTTPResult) -> GitHubError {
@@ -126,7 +126,7 @@ public struct GitHubClient: Sendable {
       case .done(let response): return response
       case .retry(let wait, let error):
         if attempt >= Self.maxAttempts { throw error }
-        onRetry?("\(error.message); retrying in \(Int(wait.rounded())) s")
+        onRetry?(String(localized: "\(error.message); retrying in \(Int(wait.rounded())) s", bundle: .module))
         await sleep(wait)
       }
     }
@@ -151,29 +151,29 @@ public struct GitHubClient: Sendable {
     case 401: throw GitHubError.rejected
     case 403, 429:
       let wait = rateLimitWait(headers: result.headers, now: now())
-      if wait == nil && result.status == 403 { throw GitHubError.api("GitHub denied access (403)") }
+      if wait == nil && result.status == 403 { throw GitHubError.api(String(localized: "GitHub denied access (403)", bundle: .module)) }
       let error = GitHubError.rateLimited(retryAt: now().addingTimeInterval(wait ?? secondaryLimitWait))
       if (wait ?? secondaryLimitWait) > Self.maxWait { throw error }
       return .retry(wait ?? secondaryLimitWait, error)
-    case 500...: return .retry(backoff, .network("GitHub is unavailable (\(result.status))"))
-    default: throw GitHubError.api("GitHub returned \(result.status)")
+    case 500...: return .retry(backoff, .network(String(localized: "GitHub is unavailable (\(result.status))", bundle: .module)))
+    default: throw GitHubError.api(String(localized: "GitHub returned \(result.status)", bundle: .module))
     }
   }
 
   private func readGraphql(_ data: Data) throws -> GraphqlResponse {
-    guard let body = try? JSON(data: data) else { throw GitHubError.api("GitHub returned an unreadable response") }
+    guard let body = try? JSON(data: data) else { throw GitHubError.api(String(localized: "GitHub returned an unreadable response", bundle: .module)) }
     let errors = body["errors"].array.filter(\.isObject)
     if errors.contains(where: { $0["type"].string == "RATE_LIMITED" }) {
       throw GitHubError.rateLimited(retryAt: now().addingTimeInterval(secondaryLimitWait))
     }
-    func message(_ error: JSON) -> String { error["message"].string ?? "Unknown GraphQL error" }
+    func message(_ error: JSON) -> String { error["message"].string ?? String(localized: "Unknown GraphQL error", bundle: .module) }
     func isSaml(_ error: JSON) -> Bool {
       error["extensions"]["saml_failure"].bool == true || message(error).range(of: "\\bSAML\\b", options: [.regularExpression, .caseInsensitive]) != nil
     }
     let saml = errors.contains(where: isSaml)
     guard body["data"].isObject else {
       if saml { throw GitHubError.saml }
-      throw GitHubError.api(errors.first.map(message) ?? "GitHub returned no data")
+      throw GitHubError.api(errors.first.map(message) ?? String(localized: "GitHub returned no data", bundle: .module))
     }
     return GraphqlResponse(data: body["data"], warnings: errors.filter { !isSaml($0) }.map(message), samlBlocked: saml)
   }
@@ -185,7 +185,7 @@ public struct GitHubClient: Sendable {
     let result = try await send(try await request(url, method: "GET", accept: "application/vnd.github+json", body: nil, etag: etag))
     if result.status == 304 { return RestPage(body: .null, headers: result.headers, next: nil, notModified: true) }
     guard (200..<300).contains(result.status) else { throw failure(result) }
-    guard let body = try? JSON(data: result.body) else { throw GitHubError.api("GitHub returned an unreadable response") }
+    guard let body = try? JSON(data: result.body) else { throw GitHubError.api(String(localized: "GitHub returned an unreadable response", bundle: .module)) }
     return RestPage(body: body, headers: result.headers, next: nextLink(result.headers["link"]), notModified: false)
   }
 
@@ -199,7 +199,7 @@ public struct GitHubClient: Sendable {
   public func restCreate(_ url: URL, body: JSON) async throws -> JSON {
     let result = try await send(try await request(url, method: "POST", accept: "application/vnd.github+json", body: try body.data()))
     guard (200..<300).contains(result.status) else { throw failure(result) }
-    guard let answer = try? JSON(data: result.body) else { throw GitHubError.api("GitHub returned an unreadable response") }
+    guard let answer = try? JSON(data: result.body) else { throw GitHubError.api(String(localized: "GitHub returned an unreadable response", bundle: .module)) }
     return answer
   }
 

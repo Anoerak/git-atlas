@@ -17,14 +17,14 @@ struct NotchSpineRow: View {
   var body: some View {
     HStack(spacing: 0) {
       HStack(spacing: 8) {
-        Text(isWip ? "now" : Format.age(row.authorTime)).font(Theme.small).foregroundStyle(Theme.ink(0.5)).lineLimit(1).frame(width: 66, alignment: .leading)
+        Text(isWip ? String(localized: "now") : Format.age(row.authorTime)).font(Theme.small).foregroundStyle(Theme.ink(0.5)).lineLimit(1).frame(width: 66, alignment: .leading)
         Color.clear.frame(maxWidth: .infinity).overlay(alignment: .trailing) { badges }.clipped()
       }
       .padding(.leading, 12).padding(.trailing, 8).frame(width: leftWidth)
       LaneCell(row: row, geometry: geometry, laneCount: laneCount)
       HStack(spacing: 8) {
         CommitAvatar(name: row.authorName, key: row.avatar).opacity(isWip ? 0 : 1)
-        Text(isWip ? "Uncommitted changes" : row.subject).lineLimit(1).foregroundStyle(isWip ? Theme.secondary : Theme.text)
+        Text(isWip ? String(localized: "Uncommitted changes") : row.subject).lineLimit(1).foregroundStyle(isWip ? Theme.secondary : Theme.text)
       }
       .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6).padding(.trailing, 12)
     }

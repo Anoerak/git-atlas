@@ -70,11 +70,11 @@ struct InboxStatusLine: View {
 
   private func line(_ summary: InboxSummary, full: Bool) -> some View {
     HStack(spacing: 8) {
-      StatusSegment(text: "\(summary.unread) unread", color: .primary, bold: true, help: "Show the unread notifications") { app.focus(InboxFocus.unread) }
-      Dot(); StatusSegment(text: Format.plural(summary.total, "notification"), help: "Show all notifications") { app.focus(InboxFocus.all) }
-      if summary.reviewRequested > 0 { Dot(); StatusSegment(text: "\(summary.reviewRequested) review requested", color: Theme.running, help: "Go to the unread review request") { app.focus(InboxFocus.reviewRequested) } }
-      if summary.ciFailures > 0 { Dot(); StatusSegment(text: summary.ciFailures == 1 ? String(localized: "\(summary.ciFailures) CI failure") : String(localized: "\(summary.ciFailures) CI failures"), color: Theme.failing, help: "Go to the unread CI failure") { app.focus(InboxFocus.ciFailures) } }
-      if full, github.inboxRefreshed != nil { Dot(); StatusSegment(text: Format.refreshed(github.inboxRefreshed), help: "Refresh now") { Task { await github.refreshAll() } } }
+      StatusSegment(text: String(localized: "\(summary.unread) unread"), color: .primary, bold: true, help: String(localized: "Show the unread notifications")) { app.focus(InboxFocus.unread) }
+      Dot(); StatusSegment(text: Format.notifications(summary.total), help: String(localized: "Show all notifications")) { app.focus(InboxFocus.all) }
+      if summary.reviewRequested > 0 { Dot(); StatusSegment(text: String(localized: "\(summary.reviewRequested) review requested"), color: Theme.running, help: String(localized: "Go to the unread review request")) { app.focus(InboxFocus.reviewRequested) } }
+      if summary.ciFailures > 0 { Dot(); StatusSegment(text: String(localized: "\(summary.ciFailures) CI failures"), color: Theme.failing, help: String(localized: "Go to the unread CI failure")) { app.focus(InboxFocus.ciFailures) } }
+      if full, github.inboxRefreshed != nil { Dot(); StatusSegment(text: Format.refreshed(github.inboxRefreshed), help: String(localized: "Refresh now")) { Task { await github.refreshAll() } } }
     }
     .fixedSize()
   }
@@ -101,8 +101,8 @@ struct InboxFilterBar: View {
           Text("Participating").tag(InboxTab.participating)
         }
         .pickerStyle(.segmented).labelsHidden().fixedSize()
-        FilterMenu(title: "Reason", values: Array(Set(github.listedInbox.map(\.reason))).sorted(), selection: $github.notificationView.reasons, allWord: "Any", name: { $0.isEmpty ? "Other" : reasonText($0).prefix(1).uppercased() + reasonText($0).dropFirst() })
-        FilterMenu(title: "Repository", values: Array(Set(github.listedInbox.map(\.repo))).sorted(), selection: $github.notificationView.repos, name: { $0.split(separator: "/").last.map(String.init) ?? $0 })
+        FilterMenu(title: String(localized: "Reason"), values: Array(Set(github.listedInbox.map(\.reason))).sorted(), selection: $github.notificationView.reasons, allWord: String(localized: "Any"), name: { $0.isEmpty ? String(localized: "Other") : reasonText($0).prefix(1).uppercased() + reasonText($0).dropFirst() })
+        FilterMenu(title: String(localized: "Repository"), values: Array(Set(github.listedInbox.map(\.repo))).sorted(), selection: $github.notificationView.repos, name: { $0.split(separator: "/").last.map(String.init) ?? $0 })
         // What Settings leaves out stays one click away.
         if github.hiddenThreadCount > 0 || github.showHiddenThreads {
           Toggle("Show hidden (\(github.hiddenThreadCount))", isOn: $github.showHiddenThreads).toggleStyle(.button).buttonStyle(.glass)

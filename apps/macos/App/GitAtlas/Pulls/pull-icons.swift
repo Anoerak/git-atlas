@@ -102,11 +102,11 @@ extension PrState {
   // The short word of the review column.
   var short: String {
     switch self {
-    case .draft: "Draft"
-    case .waiting: "Waiting"
-    case .changesRequested: "Changes"
-    case .approved: "Approved"
-    case .open: "Open"
+    case .draft: String(localized: "Draft")
+    case .waiting: String(localized: "Waiting")
+    case .changesRequested: String(localized: "review.changes.short", defaultValue: "Changes")
+    case .approved: String(localized: "Approved")
+    case .open: String(localized: "state.open", defaultValue: "Open")
     }
   }
 

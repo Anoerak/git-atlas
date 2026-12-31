@@ -50,8 +50,8 @@ struct NotchActivityCard: View {
 
   private var meta: String {
     switch activity.body {
-    case .operation(let op): op.step.flatMap { step in op.total.map { "Step \(step) of \($0)" } } ?? activity.repoName
-    case .push: repoModel?.status.map { $0.ahead > 0 ? "\($0.ahead) \($0.ahead == 1 ? "commit" : "commits")" : activity.repoName } ?? activity.repoName
+    case .operation(let op): op.step.flatMap { step in op.total.map { String(localized: "Step \(step) of \($0)") } } ?? activity.repoName
+    case .push: repoModel?.status.map { $0.ahead > 0 ? Format.commits($0.ahead) : activity.repoName } ?? activity.repoName
     case .checks(let checks): "#\(checks.number) · \(activity.repoName)"
     case .pull(let pull): "#\(pull.number) · \(activity.repoName)"
     }

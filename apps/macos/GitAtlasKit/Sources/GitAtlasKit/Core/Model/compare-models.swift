@@ -7,17 +7,17 @@ public enum CompareMode: String, CaseIterable, Codable, Sendable {
 
   public var label: String {
     switch self {
-    case .tips: "Tips"
-    case .mergeBase: "Since split"
-    case .workingTree: "Working tree"
+    case .tips: String(localized: "Tips", bundle: .module)
+    case .mergeBase: String(localized: "Since split", bundle: .module)
+    case .workingTree: String(localized: "Working tree", bundle: .module)
     }
   }
 
   public var note: String {
     switch self {
-    case .tips: "The files that differ between the two refs as they are now."
-    case .mergeBase: "What the branch changed since it split from the base (git diff base...branch)."
-    case .workingTree: "The base against your working tree, with your uncommitted changes."
+    case .tips: String(localized: "The files that differ between the two refs as they are now.", bundle: .module)
+    case .mergeBase: String(localized: "What the branch changed since it split from the base (git diff base...branch).", bundle: .module)
+    case .workingTree: String(localized: "The base against your working tree, with your uncommitted changes.", bundle: .module)
     }
   }
 }

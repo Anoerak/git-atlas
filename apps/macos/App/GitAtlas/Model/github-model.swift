@@ -123,9 +123,9 @@ final class GitHubModel {
       startLoop()
       Task { await loadAvatar() }
     } catch GitHubError.rejected {
-      signOut(message: "GitHub rejected the saved token. Create a new one and sign in again.")
+      signOut(message: String(localized: "GitHub rejected the saved token. Create a new one and sign in again."))
     } catch {
-      session = .signedOut("Could not reach GitHub: \(describe(error)). The saved token is kept.")
+      session = .signedOut(String(localized: "Could not reach GitHub: \(describe(error)). The saved token is kept."))
     }
   }
 
@@ -133,7 +133,7 @@ final class GitHubModel {
     let host = GitHubEndpoints.normalizeHost(hostText).isEmpty ? GitHubEndpoints.dotCom : GitHubEndpoints.normalizeHost(hostText)
     let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !token.isEmpty else {
-      session = .signedOut("Paste a token first.")
+      session = .signedOut(String(localized: "Paste a token first."))
       return
     }
     session = .checking
@@ -147,7 +147,7 @@ final class GitHubModel {
       startLoop()
       Task { await loadAvatar() }
     } catch let error as KeychainError {
-      session = .signedOut("The Keychain refused the token (status \(error.status)).")
+      session = .signedOut(String(localized: "The Keychain refused the token (status \(error.status))."))
     } catch {
       session = .signedOut(describe(error))
     }
@@ -213,7 +213,7 @@ final class GitHubModel {
   // A rejected token is useless, so it is dropped; other failures are shown and the old data stays.
   func handle(_ error: Error) -> String {
     if error is CancellationError { return "" }
-    if case GitHubError.rejected = error { signOut(message: "GitHub rejected the token. Create a new one and sign in again.") }
+    if case GitHubError.rejected = error { signOut(message: String(localized: "GitHub rejected the token. Create a new one and sign in again.")) }
     return describe(error)
   }
 }

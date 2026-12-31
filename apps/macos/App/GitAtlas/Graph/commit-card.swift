@@ -42,7 +42,7 @@ struct CommitCardView: View {
       HStack(spacing: 6) {
         Text(shortHash(detail.hash)).font(.system(size: 11.5, design: .monospaced))
         Text("·").foregroundStyle(Theme.muted)
-        Text("\(detail.parents.count > 1 ? "parents" : "parent") \(detail.parents.map(shortHash).joined(separator: " · ").nonEmpty ?? "none")")
+        Text(parents(detail.parents))
           .font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Theme.secondary).lineLimit(1)
       }
       Text(Format.absolute(detail.authorTime)).font(.system(size: 11)).foregroundStyle(Theme.muted)
@@ -50,6 +50,11 @@ struct CommitCardView: View {
       refs(card.refs)
     }
     .padding(14)
+  }
+
+  private func parents(_ hashes: [String]) -> String {
+    let list = hashes.map(shortHash).joined(separator: " · ").nonEmpty ?? String(localized: "parent.none", defaultValue: "none")
+    return hashes.count > 1 ? String(localized: "parents \(list)") : String(localized: "parent \(list)")
   }
 
   private func files(_ all: [FileChange]) -> some View {
@@ -82,7 +87,7 @@ struct CommitCardView: View {
     let names = refs.branches.map { ($0, false) } + refs.remotes.map { ($0, true) }
     return VStack(alignment: .leading, spacing: 6) {
       Divider()
-      Text(Format.plural(names.count, "branch").replacingOccurrences(of: "branchs", with: "branches"))
+      Text(Format.branches(names.count))
         .font(.system(size: 11, weight: .semibold)).textCase(.uppercase).foregroundStyle(Theme.muted)
       FlowLayout(spacing: 4) {
         ForEach(Array(names.prefix(8).enumerated()), id: \.offset) { _, entry in
