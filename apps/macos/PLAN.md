@@ -498,6 +498,7 @@ The steps, in his order, each verified before the next and each with his word:
     on every pair of commits via `tools/dump-relations.mts`. App: the drag source records the branch and its tip in the model, and the row
     under the pointer is a `DropDelegate` that shows a chip with the hint (nothing on the branch's own commit or the uncommitted row). Seen live:
     the three hints on the right rows, by a debug option; not seen: a real pointer drag.
+    Removed on 2026-12-31 with the drag itself, which Linux dropped too; "Move Branch Here" in the menu of a commit stays.
   - **GitHub sign-in, built 2026-12-22.** "Authorize token for SSO…" (the link from the `x-github-sso` header, else the token list page) in Settings,
     the account menu and the pull requests note. Browser sign-in by device flow with an OAuth app client ID the person registers (Kit
     `DeviceFlow`, 7 tests; Settings, Accounts, has the field; the sign-in view shows the code). Run live against the stand-in server only. No GitHub

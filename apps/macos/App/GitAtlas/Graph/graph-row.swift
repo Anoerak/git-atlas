@@ -30,7 +30,6 @@ struct GraphRowView: View {
       ForEach(Array(row.badges.enumerated()), id: \.offset) { _, badge in
         BadgeView(badge: badge, laneColor: LanePalette.adaptive[row.lane.color % LanePalette.adaptive.count])
           .contextMenu { BadgeMenu(repo: repo, badge: badge) }
-          .branchDraggable(badge, tip: row.hash, repo: repo)
       }
       Text(isWip ? "Uncommitted changes" : row.subject)
         .lineLimit(1).truncationMode(.tail)

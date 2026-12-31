@@ -6,7 +6,6 @@ struct GraphTable: View {
   let repo: RepoModel
   let graph: GraphData
   private let geometry = LaneGeometry()
-  @State private var dropTarget: String?
 
   @AppStorage(StoreKey.collapseRuns, store: AppDefaults.store) private var collapseRuns = false
   @AppStorage(StoreKey.runLength, store: AppDefaults.store) private var runLength = 2
@@ -18,16 +17,6 @@ struct GraphTable: View {
   private var listRows: [ListRow] {
     buildListRows(rows, view: ViewOptions(collapseRuns: collapseRuns, runLength: runLength, separators: dateHeadings),
                   context: ListContext(now: AppClock.now, selected: repo.selectedHash, headHash: graph.headHash, pinned: Set(repo.pins.map(\.hash)), expanded: repo.expandedRuns))
-  }
-
-  // GITATLAS_DROP=<hash prefix> shows the drag hint on that commit without a drag, to capture it.
-  private var forcedDrop: String? {
-    #if DEBUG
-    guard let prefix = ProcessInfo.processInfo.environment["GITATLAS_DROP"] else { return nil }
-    return graph.rows.first { $0.hash.hasPrefix(prefix) }?.hash
-    #else
-    nil
-    #endif
   }
 
   // GITATLAS_CARD=<hash prefix> raises that commit's card without a hover, to capture it.
@@ -60,11 +49,7 @@ struct GraphTable: View {
               .onTapGesture { if NSEvent.modifierFlags.contains(.option), row.hash != wipHash { repo.selectForCompare(row.hash) } else { choose(row) } }
               .hoverCard(active: row.hash != wipHash, show: row.hash == forcedCard) { CommitCardView(repo: repo, hash: row.hash, avatar: row.avatar) }
               .contextMenu { if row.hash != wipHash { CommitMenu(repo: repo, row: row) } }
-              .background(dropTarget == row.hash ? Theme.accent.opacity(0.16) : repo.pendingCompare == row.hash ? Theme.accent.opacity(0.10) : Color.clear)
-              .overlay(alignment: .trailing) {
-                if dropTarget == row.hash || forcedDrop == row.hash, let hint = repo.branchDragHint(over: row.hash) { DragHintChip(hint: hint) }
-              }
-              .onDrop(of: [.text], delegate: BranchDropDelegate(repo: repo, row: row, target: $dropTarget))
+              .background(repo.pendingCompare == row.hash ? Theme.accent.opacity(0.10) : Color.clear)
           case .run(let id, let rows):
             RunRowView(repo: repo, rows: rows, id: id, laneCount: graph.laneCount, geometry: geometry, focus: repo.focus)
           case .sep(let label, let count, let segments):
