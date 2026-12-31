@@ -30,7 +30,7 @@ private func folder(_ tree: [TreeNode], _ index: Int) -> DirNode? {
 }
 
 // The folder tree equals what the Git Atlas extension's own code builds from the same files.
-@Suite(.enabled(if: FileTreeDump.available, "needs node and the git-atlas extension next to this project"))
+@Suite(.callsNode, .enabled(if: FileTreeDump.available, "needs node and the git-atlas extension next to this project"))
 struct FileTreeParityTests {
   private let dump = FileTreeDump.result
   private var files: [FileChange] { dump["entries"].array.map { change($0.array[0].string ?? "", $0.array[1].int, $0.array[2].int) } }
