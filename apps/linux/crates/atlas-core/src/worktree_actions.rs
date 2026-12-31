@@ -1,5 +1,8 @@
 // Port of the stage, unstage and commit actions of worktree-actions.swift.
 
+use std::fs;
+use std::path::Path;
+
 use crate::action_error::ActionError;
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
@@ -62,6 +65,52 @@ fn path_problem(path: &str) -> Option<&'static str> {
     }
 }
 
+// What bringing a file back would delete: a folder at its name, or a file (a link is one) where one of its folders was.
+fn in_the_way<'a>(root: &Path, path: &'a str) -> Option<(&'a str, &'static str)> {
+    for end in path.match_indices('/').map(|(at, _)| at).chain([path.len()]) {
+        // Nothing here, so nothing below it either.
+        let found = fs::symlink_metadata(root.join(&path[..end])).ok()?;
+        if found.is_dir() != (end < path.len()) {
+            return Some((&path[..end], if found.is_dir() { "folder" } else { "file" }));
+        }
+    }
+    None
+}
+
+// A submodule is a folder by nature, and restoring it deletes nothing: the index holds a commit at its name (mode 160000).
+fn is_submodule(git: &Git, path: &str) -> Result<bool, GitError> {
+    let env = vec![("GIT_LITERAL_PATHSPECS".into(), "1".into())];
+    let entries =
+        git.run_with(&["ls-files", "--stage", "-z", "--", path], RunOptions { env, ..RunOptions::default() })?;
+    Ok(entries
+        .split('\0')
+        .filter_map(|entry| entry.split_once('\t'))
+        .any(|(info, name)| name == path && info.starts_with("160000 ")))
+}
+
+// `git checkout` deletes what stands in the way of a name it brings back, and `git clean` given a folder's name empties it.
+// Git has no copy of either.
+fn refuse_to_delete_more(git: &Git, restored: &[String], untracked: &[&str]) -> Result<(), ActionError> {
+    // A name ending in a slash is a repository of its own, which clean leaves alone.
+    for name in untracked.iter().filter(|name| !name.ends_with('/')) {
+        if fs::symlink_metadata(git.cwd().join(name)).is_ok_and(|found| found.is_dir()) {
+            return Err(ActionError::refused(format!(
+                "Nothing was discarded: {name} is a folder now. Look at it again before discarding."
+            )));
+        }
+    }
+    for name in restored {
+        let Some((at, kind)) = in_the_way(git.cwd(), name) else { continue };
+        if kind == "folder" && is_submodule(git, name)? {
+            continue;
+        }
+        return Err(ActionError::refused(format!(
+            "Nothing was discarded: restoring {name} would delete the {kind} now at {at}. Move it first."
+        )));
+    }
+    Ok(())
+}
+
 const CLEAN_CHUNK: usize = 100;
 
 /// Puts the tracked files back as the index has them (what is staged stays staged) and deletes the new ones: the untracked
@@ -81,6 +130,8 @@ pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> 
         .collect();
     let untracked: Vec<&str> =
         targets.iter().filter(|target| target.untracked).map(|target| target.path.as_str()).collect();
+    // Every name is checked before anything is touched.
+    refuse_to_delete_more(git, &tracked, &untracked)?;
     // The old names come back first, so that a new file is never deleted when they cannot.
     with_paths(git, &["checkout"], &tracked)?;
     // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.
