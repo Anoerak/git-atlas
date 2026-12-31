@@ -2,7 +2,6 @@ import GitAtlasKit
 import SwiftUI
 
 struct GitPane: View {
-  @Environment(AppModel.self) private var app
   @AppStorage(StoreKey.hoverCards, store: AppDefaults.store) private var hoverCards = true
   @AppStorage(StoreKey.hoverDelay, store: AppDefaults.store) private var hoverDelay = 500
   @AppStorage(StoreKey.allowForcePush, store: AppDefaults.store) private var allowForcePush = false
@@ -11,6 +10,7 @@ struct GitPane: View {
   @AppStorage(StoreKey.copilotModel, store: AppDefaults.store) private var copilotModel = ""
   @AppStorage(StoreKey.copilotPath, store: AppDefaults.store) private var copilotPath = ""
   @AppStorage(StoreKey.commitsPerPage, store: AppDefaults.store) private var commitsPerPage = 500
+  @Environment(AppModel.self) private var app
 
   var body: some View {
     Form {
