@@ -28,6 +28,9 @@ final class RepoModel: Identifiable {
   var searchState = SearchState()
   var compareState = CompareState()
   var reflogDialog: ReflogDialog?
+  var lostDialog: LostDialog?
+  // The deeper search of Lost and Found, stopped when its dialog closes.
+  @ObservationIgnored var lostSearch: Task<Void, Never>?
   var pins: [Pin] = []
   var healthDialog: HealthDialog?
   var rebaseDialog: RebaseDialog?
