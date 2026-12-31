@@ -77,6 +77,31 @@ fn in_the_way<'a>(root: &Path, path: &'a str) -> Option<(&'a str, &'static str)>
     None
 }
 
+// A submodule is a folder by nature, and restoring it deletes nothing: the index holds a commit at its name (mode 160000).
+fn is_submodule(git: &Git, path: &str) -> Result<bool, GitError> {
+    let env = vec![("GIT_LITERAL_PATHSPECS".into(), "1".into())];
+    let entries =
+        git.run_with(&["ls-files", "--stage", "-z", "--", path], RunOptions { env, ..RunOptions::default() })?;
+    Ok(entries
+        .split('\0')
+        .filter_map(|entry| entry.split_once('\t'))
+        .any(|(info, name)| name == path && info.starts_with("160000 ")))
+}
+
+// `git checkout` deletes what stands in the way of a name it brings back, and git has no copy of that.
+fn refuse_to_delete_more(git: &Git, restored: &[String]) -> Result<(), ActionError> {
+    for name in restored {
+        let Some((at, kind)) = in_the_way(git.cwd(), name) else { continue };
+        if kind == "folder" && is_submodule(git, name)? {
+            continue;
+        }
+        return Err(ActionError::refused(format!(
+            "Nothing was discarded: restoring {name} would delete the {kind} now at {at}. Move it first."
+        )));
+    }
+    Ok(())
+}
+
 const CLEAN_CHUNK: usize = 100;
 
 /// Puts the tracked files back as the index has them (what is staged stays staged) and deletes the new ones: the untracked
@@ -85,14 +110,6 @@ pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> 
     let mut names = targets.iter().flat_map(|target| std::iter::once(&target.path).chain(&target.old_path));
     if let Some((name, why)) = names.find_map(|name| path_problem(name).map(|why| (name, why))) {
         return Err(ActionError::refused(format!("{why}: {}", name.escape_debug())));
-    }
-    // `git checkout` would delete what stands in the way of an old name, so all of them are checked before anything is touched.
-    for old in targets.iter().filter_map(|target| target.old_path.as_deref()) {
-        if let Some((at, kind)) = in_the_way(git.cwd(), old) {
-            return Err(ActionError::refused(format!(
-                "Nothing was discarded: restoring {old} would delete the {kind} now at {at}. Move it first."
-            )));
-        }
     }
     let added: Vec<String> = targets.iter().filter(|target| target.added).map(|target| target.path.clone()).collect();
     let tracked: Vec<String> = targets
@@ -104,6 +121,8 @@ pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> 
         .collect();
     let untracked: Vec<&str> =
         targets.iter().filter(|target| target.untracked).map(|target| target.path.as_str()).collect();
+    // Every name is checked before anything is touched.
+    refuse_to_delete_more(git, &tracked)?;
     // The old names come back first, so that a new file is never deleted when they cannot.
     with_paths(git, &["checkout"], &tracked)?;
     // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.

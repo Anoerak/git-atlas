@@ -365,6 +365,46 @@ fn a_discard_does_not_delete_what_stands_where_a_folder_of_the_old_name_was() {
 }
 
 #[test]
+fn a_discard_does_not_delete_what_stands_in_the_way_of_a_deleted_file() {
+    let repo = Repo::new();
+    repo.commit_file("base", "a.txt", "one\n");
+    repo.commit_file("second", "dir/in.txt", "in\n");
+    fs::remove_file(repo.path.join("a.txt")).unwrap();
+    repo.write("a.txt/mine.txt", "mine\n");
+    assert_eq!(
+        refused(discard(&repo.git(), &changes(&repo))),
+        "Nothing was discarded: restoring a.txt would delete the folder now at a.txt. Move it first."
+    );
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt/mine.txt")).unwrap(), "mine\n");
+
+    fs::rename(repo.path.join("a.txt"), repo.path.join("moved away")).unwrap();
+    fs::remove_dir_all(repo.path.join("dir")).unwrap();
+    repo.write("dir", "mine\n");
+    assert_eq!(
+        refused(discard(&repo.git(), &changes(&repo))),
+        "Nothing was discarded: restoring dir/in.txt would delete the file now at dir. Move it first."
+    );
+    assert_eq!(fs::read_to_string(repo.path.join("dir")).unwrap(), "mine\n");
+    assert!(!repo.path.join("a.txt").exists(), "nothing else is touched");
+}
+
+#[test]
+fn a_discard_is_not_stopped_by_a_submodule_which_is_a_folder_by_nature() {
+    let library = base();
+    let repo = base();
+    let from = library.path.to_str().unwrap();
+    repo.sh(&["-c", "protocol.file.allow=always", "submodule", "add", "-q", from, "sub"]);
+    repo.sh(&["commit", "-q", "-m", "add sub"]);
+    repo.sh_in(&repo.path.join("sub"), &["commit", "-q", "--allow-empty", "-m", "ahead"]);
+    repo.write("a.txt", "edited\n");
+    let targets = changes(&repo);
+    assert_eq!(targets.len(), 2, "{targets:?}");
+    discard(&repo.git(), &targets).unwrap();
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "one\n");
+    assert!(repo.path.join("sub/a.txt").exists(), "the submodule stays as it is");
+}
+
+#[test]
 fn a_discard_refuses_an_old_name_that_leaves_the_repository() {
     let repo = base();
     fs::rename(repo.path.join("a.txt"), repo.path.join("b.txt")).unwrap();
