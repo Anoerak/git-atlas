@@ -2,6 +2,7 @@
 // A stand-in for the GitHub API that serves the invented board data (github-board.mts) on 127.0.0.1, so the app can be run and checked
 // without a real token or network. It accepts one made-up token, "mock-token", keeps the inbox in memory so marking threads read,
 // done or muted shows, and records which calls were made (no headers, no token) at GET /__mock/log.
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { board, conversations, details, notifications, patches, ME } from './github-board.mts'
@@ -143,6 +144,19 @@ const server = createServer((req, res) => {
     const entry: { method: string; path: string; note?: string } = { method: req.method ?? '', path: url.pathname + url.search }
     log.push(entry)
     // Device flow (no token needed): a code, "not yet" answers, then a token.
+    // A release of the app itself, newer than any, to try the update check. Its file is a stand-in, not an app. Like GitHub for a
+    // public repository, neither address asks for a token.
+    if (url.pathname === '/repos/Anoerak/git-atlas/releases') {
+      const file = Buffer.from('a stand-in for the Git Atlas download\n')
+      const digest = `sha256:${createHash('sha256').update(file).digest('hex')}`
+      const assets = [{ name: 'GitAtlas-9.9.9.zip', size: file.length, digest }]
+      return send(res, 200, [{ tag_name: 'macos-v9.9.9', draft: false, prerelease: false, assets }])
+    }
+    if (url.pathname === '/Anoerak/git-atlas/releases/download/macos-v9.9.9/GitAtlas-9.9.9.zip') {
+      res.writeHead(200, { 'content-type': 'application/zip' })
+      return void res.end('a stand-in for the Git Atlas download\n')
+    }
+
     if (url.pathname === '/login/device/code' && req.method === 'POST') {
       codeAt = Date.now()
       return send(res, 200, { device_code: 'mockdev', user_code: 'WDJB-MJHT', verification_uri: `http://127.0.0.1:${req.socket.localPort ?? 0}/login/device`, expires_in: 900, interval: 1 })

@@ -31232,6 +31232,100 @@
         }
       }
     },
+    "GitHub gave no checksum for this file, so it is not fetched." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub gav ingen kontrolsum for filen, så den hentes ikke."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub nennt keine Prüfsumme für diese Datei, darum wird sie nicht geladen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub no dio una suma de comprobación para este archivo, así que no se descarga."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub ei antanut tiedostolle tarkistussummaa, joten sitä ei haeta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub n'a pas donné de somme de contrôle pour ce fichier, il n'est donc pas téléchargé."
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub gaf enga prófsummu fyrir skrána, svo hún er ekki sótt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub non ha dato una somma di controllo per questo file, quindi non viene scaricato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub がこのファイルのチェックサムを示さないため、取得しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub가 이 파일의 체크섬을 알려 주지 않아 가져오지 않습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub ga ingen kontrollsum for filen, så den lastes ikke ned."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub gaf geen controlesom voor dit bestand, dus het wordt niet opgehaald."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O GitHub não deu uma soma de verificação para este arquivo, então ele não é baixado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub не назвал контрольную сумму этого файла, поэтому он не скачивается."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub gav ingen kontrollsumma för filen, så den hämtas inte."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 没有给出这个文件的校验和，所以不下载。"
+          }
+        }
+      }
+    },
     "GitHub is unavailable (%lld)" : {
       "localizations" : {
         "da" : {
@@ -54870,6 +54964,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取文件"
+          }
+        }
+      }
+    },
+    "The file does not match its checksum, so it was thrown away." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen passer ikke til sin kontrolsum og blev kasseret."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei passt nicht zu ihrer Prüfsumme und wurde verworfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no coincide con su suma de comprobación, así que se descartó."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiedosto ei vastaa tarkistussummaansa, joten se hylättiin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier ne correspond pas à sa somme de contrôle, il a donc été jeté."
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skráin passar ekki við prófsummu sína og var fleygt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file non corrisponde alla sua somma di controllo ed è stato scartato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルがチェックサムと一致しないため、破棄しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일이 체크섬과 맞지 않아 버렸습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen stemmer ikke med kontrollsummen sin og ble forkastet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand komt niet overeen met zijn controlesom en is weggegooid."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo não bate com a sua soma de verificação e foi descartado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не совпал со своей контрольной суммой и был отброшен."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen stämmer inte med sin kontrollsumma och kastades."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件与其校验和不符，已丢弃。"
           }
         }
       }

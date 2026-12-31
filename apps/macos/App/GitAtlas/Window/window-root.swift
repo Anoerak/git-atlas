@@ -18,6 +18,7 @@ struct WindowRoot: View {
           hub.openSaved(besides: model)
         }
         .task { notch.start() }
+        .task { hub.updates.start() }
         #if DEBUG
         .task {
           guard !hub.launchOptionsApplied else { return }

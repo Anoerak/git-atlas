@@ -8,7 +8,11 @@ struct RootView: View {
     NavigationSplitView {
       Sidebar().lookBackground(.surface).navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 300)
     } detail: {
-      detail
+      // Above the page, not inset into it: a table's column headings ignore an inset and end up underneath.
+      VStack(spacing: 0) {
+        UpdateBanner(updates: app.hub.updates)
+        detail
+      }
         .font(Theme.base)
         .foregroundStyle(Theme.text)
         .lookBackground()

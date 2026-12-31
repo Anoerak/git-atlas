@@ -38,6 +38,10 @@ Settings, General (and the View menu) has a look for the windows: the system's o
 Gruvbox. A look brings its own light or dark; the notch and the widgets keep their own colours. The app icon has the same
 choices and a grey one. It changes in the Dock and the app switcher while Git Atlas runs: Finder keeps the shipped icon.
 
+Settings, General, Updates (off until chosen) and the app menu's Check for Updates look for a newer release on GitHub, without
+your token. A download is kept in Downloads only when it has the size and SHA-256 GitHub lists, and is marked as from the web,
+so Gatekeeper checks the app that comes out of it. Installing it is yours: unzip and move it to Applications.
+
 The app, its notices and its widgets are also in 15 other languages, the ones the Linux app has. The language is chosen in Settings, General
 (or follows the system) and applies after a restart; the widgets follow the system. The translations are machine made and not reviewed by
 native speakers. What goes to others stays English: the bug report, the request to the assistant, release notes and git's own messages.
