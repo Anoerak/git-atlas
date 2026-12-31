@@ -18,6 +18,7 @@ final class NotchController {
   private var monitors: [Any] = []
   private var shownMode = AppDefaults.notchMode
   private var shownPlacement = AppDefaults.activitiesIn
+  private var shownLine = AppDefaults.notchLine
 
   static let openSize = CGSize(width: 680, height: 380)
   static let expandedSize = CGSize(width: 800, height: 600)
@@ -25,6 +26,8 @@ final class NotchController {
   static let flank: CGFloat = 64
   // A flank that carries an activity: its symbol and a count.
   static let activityFlank: CGFloat = 76
+  // The height of the line of words under the resting notch.
+  static let lineHeight: CGFloat = 20
   // The pointer has to rest this long outside the panel before it closes, and the displays this long without a change before it moves.
   static let closeDelay: Duration = .milliseconds(400)
   static let settleDelay: Duration = .milliseconds(2500)
@@ -98,6 +101,10 @@ final class NotchController {
   private var restLayout: NotchLayout {
     let waiting = app.github.isSignedIn && app.github.attention.total > 0
     let pair = app.activity.compact
+    // With the line of words the flanks are even, so the line sits centred under the notch.
+    if pair.left != nil, AppDefaults.notchLine {
+      return NotchLayout(leading: Self.activityFlank, trailing: Self.activityFlank, height: model.geometry.height + Self.lineHeight)
+    }
     let trailing: CGFloat
     if pair.right != nil { trailing = Self.activityFlank } else if let left = pair.left { trailing = left.count != nil ? Self.flank : 0 } else { trailing = waiting ? Self.flank : 0 }
     return NotchLayout(leading: pair.left != nil ? Self.activityFlank : 0, trailing: trailing, height: model.geometry.height)
@@ -129,11 +136,12 @@ final class NotchController {
     }
   }
 
-  // Any setting of the app fires this; only the display mode matters here.
+  // Any setting of the app fires this; only the ones that shape the notch matter here.
   private func settingsChanged() {
     let placement = AppDefaults.activitiesIn
-    if placement != shownPlacement {
+    if placement != shownPlacement || AppDefaults.notchLine != shownLine {
       shownPlacement = placement
+      shownLine = AppDefaults.notchLine
       if !model.isOpen { apply(restLayout, animated: true) }
     }
     let mode = AppDefaults.notchMode
