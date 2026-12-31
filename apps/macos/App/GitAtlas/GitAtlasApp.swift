@@ -97,6 +97,8 @@ struct GitAtlasApp: App {
     }
     .menuBarExtraStyle(.window)
     Settings { SettingsView().environment(app) }
+      .windowResizability(.contentSize)
+      .defaultSize(width: 780, height: 640)
     Window("About Git Atlas", id: "about") { AboutView() }
       .windowResizability(.contentSize).defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled).commandsRemoved()
       // No title bar over the icon, and the window can be moved by any part of it.

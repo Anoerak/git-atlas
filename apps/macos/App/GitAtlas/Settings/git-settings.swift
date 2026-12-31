@@ -11,24 +11,34 @@ struct GitPane: View {
 
   var body: some View {
     Form {
-      DiffSettingsSection()
-      Section("Side panel") {
-        Toggle("Flat branch list", isOn: $flatBranches)
-        Text("One list with the whole name of each branch, remote branch and tag, instead of folders at each slash.").font(.caption).foregroundStyle(.secondary)
+      SettingsHeader(pane: .git)
+      Section {
+        Stepper("Commits per page: \(commitsPerPage)", value: $commitsPerPage, in: 50...5000, step: 50)
+      } header: {
+        Text("Graph")
+      } footer: {
+        Text("The first read of the history, and each press of \"Show more commits\".")
       }
       Section("Hover cards") {
         Toggle("Show details of a commit when the pointer rests on it", isOn: $hoverCards)
         Stepper("Card delay: \(hoverDelay) ms", value: $hoverDelay, in: 100...2000, step: 100).disabled(!hoverCards)
       }
-      Section("Graph") {
-        Stepper("Commits per page: \(commitsPerPage)", value: $commitsPerPage, in: 50...5000, step: 50)
-        Text("The first read of the history, and each press of \"Show more commits\".").font(.caption).foregroundStyle(.secondary)
+      Section {
+        Toggle("Flat branch list", isOn: $flatBranches)
+      } header: {
+        Text("Side panel")
+      } footer: {
+        Text("One list with the whole name of each branch, remote branch and tag, instead of folders at each slash.")
       }
-      AssistantSettingsSection()
-      Section("Pull and push") {
+      Section {
         Toggle("Allow force push (with lease)", isOn: $allowForcePush)
-        Text("After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch.").font(.caption).foregroundStyle(.secondary)
+      } header: {
+        Text("Pull and push")
+      } footer: {
+        Text("After a rebase or a reset, publishing the branch needs a force push. It refuses if somebody else pushed since your last fetch.")
       }
+      DiffSettingsSection()
+      AssistantSettingsSection()
     }
     .formStyle(.grouped)
     .onChange(of: commitsPerPage) { for repo in app.repos { Task { await repo.repage() } } }

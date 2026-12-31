@@ -77,8 +77,13 @@ struct Sidebar: View {
     }
     .listStyle(.sidebar)
     .safeAreaInset(edge: .bottom, spacing: 0) {
-      Button { app.chooseRepository() } label: {
-        Label("Open Repository…", systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading)
+      HStack(spacing: 8) {
+        Button { app.chooseRepository() } label: {
+          Label("Open Repository…", systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading)
+        }
+        SettingsLink { Image(systemName: "gearshape") }
+          .help("Settings (⌘,)")
+          .accessibilityLabel("Settings")
       }
       .buttonStyle(.plain).foregroundStyle(.secondary)
       .padding(.horizontal, 16).padding(.vertical, 12)

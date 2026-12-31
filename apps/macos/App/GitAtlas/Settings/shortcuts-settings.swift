@@ -24,10 +24,14 @@ struct ShortcutsPane: View {
 
   var body: some View {
     Form {
+      SettingsHeader(pane: .shortcuts)
       ForEach(Self.groups, id: \.0) { name, rows in
         Section(name) {
           ForEach(rows, id: \.0) { row in
-            LabeledContent(row.0) { Text(Self.keys(row.0, row.1)).monospaced().foregroundStyle(.secondary) }
+            LabeledContent(row.0) {
+              Text(Self.keys(row.0, row.1)).monospaced().foregroundStyle(.secondary)
+                .padding(.horizontal, 8).padding(.vertical, 2).background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 6))
+            }
           }
         }
       }

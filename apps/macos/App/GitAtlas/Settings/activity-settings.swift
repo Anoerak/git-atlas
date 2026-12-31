@@ -33,12 +33,11 @@ struct ActivitiesSection: View {
   ]
 
   var body: some View {
-    Section("Live Activities") {
+    Section {
       Picker("Show activities in", selection: $activitiesIn) {
         ForEach(ActivityPlacement.allCases) { Text($0.rawValue).tag($0.rawValue) }
       }
       .pickerStyle(.segmented)
-      Text("Notch draws its own. Menu bar uses the system's Live Activity beside the notch.").font(.caption).foregroundStyle(.secondary)
       if let note = liveNote { Text(note).font(.caption).foregroundStyle(Theme.running) }
       HintedToggle(title: "Show the activity in words under the notch", hint: "A line under the resting notch; text that does not fit scrolls", isOn: $line)
         .disabled(activitiesIn == ActivityPlacement.menuBar.rawValue)
@@ -47,6 +46,10 @@ struct ActivitiesSection: View {
           get: { AppDefaults.shows(kind) },
           set: { AppDefaults.store.set($0, forKey: StoreKey.activity(kind)) }))
       }
+    } header: {
+      Text("Live Activities")
+    } footer: {
+      Text("Notch draws its own. Menu bar uses the system's Live Activity beside the notch.")
     }
   }
 
