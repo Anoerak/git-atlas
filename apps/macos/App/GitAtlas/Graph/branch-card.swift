@@ -37,7 +37,7 @@ struct BranchCardView: View {
         Text("\(card.author) · \(Format.age(card.time)) · \(shortHash(card.hash))").font(.system(size: 11.5)).foregroundStyle(Theme.secondary)
       }
       if let base = card.base, let started = card.startedTime, let ahead = card.baseAhead, ahead > 0 {
-        row("Started") { Text("\(Format.ago(started)), \(ahead) \(ahead == 1 ? "commit" : "commits") after it left \(base)").font(.system(size: 12.5)) }
+        row("Started") { Text(ahead == 1 ? "\(Format.ago(started)), \(ahead) commit after it left \(base)" : "\(Format.ago(started)), \(ahead) commits after it left \(base)").font(.system(size: 12.5)) }
       }
       if let upstream = card.upstream { row("Upstream") { upstreamText(upstream) } }
       if let base = card.base, let ahead = card.baseAhead, let behind = card.baseBehind {
@@ -81,9 +81,9 @@ struct BranchCardView: View {
       })
     default:
       let first = card.conflicts.first ?? ""
-      let more = card.conflicts.count > 1 ? " and \(card.conflicts.count - 1) more" : ""
+      let count = card.conflicts.count
       return AnyView(row("Merge check") {
-        Label("\(card.conflicts.count) \(card.conflicts.count == 1 ? "conflict" : "conflicts") in \(first)\(more)", systemImage: "exclamationmark.triangle.fill")
+        Label(count == 1 ? "\(count) conflict in \(first)" : "\(count) conflicts in \(first) and \(count - 1) more", systemImage: "exclamationmark.triangle.fill")
           .font(.system(size: 12.5)).foregroundStyle(Theme.running)
         Text(note).font(.system(size: 11.5)).foregroundStyle(Theme.muted)
       })

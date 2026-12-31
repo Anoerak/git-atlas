@@ -31,7 +31,7 @@ struct HealthRow: View {
       Spacer(minLength: 8)
       if let ahead = branch.ahead, let behind = branch.behind {
         Text("↑\(ahead) ↓\(behind)").font(Theme.mono).foregroundStyle(Theme.secondary)
-          .help("\(ahead) commits that \(base) does not have, and \(behind) that it has and this branch does not")
+          .help("Commits that \(base) does not have: \(ahead). Commits it has and this branch does not: \(behind).")
       }
       Text(Format.age(branch.time)).font(Theme.small).foregroundStyle(Theme.muted).frame(width: 78, alignment: .trailing).help(Format.absolute(branch.time))
       Text(branch.author).font(Theme.small).foregroundStyle(Theme.secondary).lineLimit(1).frame(width: 110, alignment: .leading)

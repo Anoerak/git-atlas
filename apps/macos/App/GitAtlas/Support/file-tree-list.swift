@@ -142,7 +142,7 @@ struct FolderRow: View {
     .onTapGesture(perform: toggle)
     .help(dir.path)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("\(dir.name), folder, \(dir.fileIndexes.count) files, \(folded ? "collapsed" : "expanded")")
+    .accessibilityLabel(folded ? "\(dir.name), folder, \(dir.fileIndexes.count) files, collapsed" : "\(dir.name), folder, \(dir.fileIndexes.count) files, expanded")
     .accessibilityAddTraits(.isButton)
     .accessibilityAction(.default, toggle)
     .accessibilityActions { ForEach(actions, id: \.help) { Button($0.help, action: $0.run) } }

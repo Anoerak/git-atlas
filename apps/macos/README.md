@@ -23,6 +23,10 @@ view, Compare, the reflog and branch health sheets, and the app icon. Step D is 
 request as GitHub renders it (description, comments, reviews, review threads, merge state) or the diff of a file picked in the inspector. Diff
 colours and the default layout are settings, and Settings has General (appearance, open at login). [BETA.md](BETA.md) describes the first installable build (0.1.0 beta 1: install, what is in and out, what was not checked). The interactive rebase editor of step E is built (a sheet from the graph menus). Release notes for a branch or tag, "where did this go", GitHub sign-in with an SSO action and a browser sign-in, and commit messages and pull request text written by the assistant you pick (Claude, OpenAI, Gemini, GitHub Copilot or a command of your own) are built too. Move branch here, cherry-pick onto a branch and the merge preview are built too, which completes step E.
 
+The text of the views is also in 15 other languages, the ones the Linux app has, chosen in Settings, General (or by the system) and applied
+after a restart. The translations are machine made. They live in `App/GitAtlas/Localizable.xcstrings`; a choice between two sentences
+is only extracted when each branch is its own `String(localized:)`. Text built in code, the notices and the widgets are still English.
+
 - [PLAN.md](PLAN.md): architecture, milestones, activities, notifications, the decisions still open.
 - [design/research/RESEARCH.md](design/research/RESEARCH.md): what macOS 27.3 allows, what needs a workaround, what is not possible, with sources.
 - [design/mockup](design/mockup): the generator of the 16 mock-up boards (notch states and an extended graph variant, Live Activities, widgets, notifications, the window, settings).

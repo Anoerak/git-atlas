@@ -193,7 +193,7 @@ private struct FolderRefRow: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel("Folder \(name), \(count) \(count == 1 ? "name" : "names"), \(open ? "open" : "closed")")
+    .accessibilityLabel(open ? "Folder \(name), names: \(count), open" : "Folder \(name), names: \(count), closed")
   }
 }
 

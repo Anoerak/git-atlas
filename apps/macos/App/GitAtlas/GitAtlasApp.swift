@@ -23,6 +23,7 @@ struct GitAtlasApp: App {
   private var itemInserted: Bool { showItem && (!hideUntilNeeded || (app.github.isSignedIn && app.github.attention.total > 0)) }
 
   init() {
+    _ = AppLanguage.atLaunch
     let model = AppModel()
     LinkDelegate.open = { [weak model] url in model?.handle(url) }
     _app = State(initialValue: model)
