@@ -124,7 +124,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’ancienne branche est conservée sous le nom %@."
+            "value" : " L’ancienne branche est conservée sous le nom %@."
           }
         },
         "is" : {
@@ -40318,7 +40318,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les nouveaux fichiers sont supprimés."
+            "value" : "Les nouveaux fichiers sont supprimés. "
           }
         },
         "is" : {
@@ -67334,7 +67334,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fichiers non suivis sont supprimés."
+            "value" : "Les fichiers non suivis sont supprimés. "
           }
         },
         "is" : {
