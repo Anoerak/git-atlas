@@ -88,8 +88,17 @@ fn is_submodule(git: &Git, path: &str) -> Result<bool, GitError> {
         .any(|(info, name)| name == path && info.starts_with("160000 ")))
 }
 
-// `git checkout` deletes what stands in the way of a name it brings back, and git has no copy of that.
-fn refuse_to_delete_more(git: &Git, restored: &[String]) -> Result<(), ActionError> {
+// `git checkout` deletes what stands in the way of a name it brings back, and `git clean` given a folder's name empties it.
+// Git has no copy of either.
+fn refuse_to_delete_more(git: &Git, restored: &[String], untracked: &[&str]) -> Result<(), ActionError> {
+    // A name ending in a slash is a repository of its own, which clean leaves alone.
+    for name in untracked.iter().filter(|name| !name.ends_with('/')) {
+        if fs::symlink_metadata(git.cwd().join(name)).is_ok_and(|found| found.is_dir()) {
+            return Err(ActionError::refused(format!(
+                "Nothing was discarded: {name} is a folder now. Look at it again before discarding."
+            )));
+        }
+    }
     for name in restored {
         let Some((at, kind)) = in_the_way(git.cwd(), name) else { continue };
         if kind == "folder" && is_submodule(git, name)? {
@@ -122,7 +131,7 @@ pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> 
     let untracked: Vec<&str> =
         targets.iter().filter(|target| target.untracked).map(|target| target.path.as_str()).collect();
     // Every name is checked before anything is touched.
-    refuse_to_delete_more(git, &tracked)?;
+    refuse_to_delete_more(git, &tracked, &untracked)?;
     // The old names come back first, so that a new file is never deleted when they cannot.
     with_paths(git, &["checkout"], &tracked)?;
     // `git checkout` would empty a file added with `git add -N` and keep it listed, so git removes those.

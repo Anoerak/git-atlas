@@ -405,6 +405,35 @@ fn a_discard_is_not_stopped_by_a_submodule_which_is_a_folder_by_nature() {
 }
 
 #[test]
+fn a_discard_does_not_empty_a_folder_that_has_taken_an_untracked_files_place() {
+    let repo = base();
+    repo.write("n", "new\n");
+    repo.write("a.txt", "edited\n");
+    // The list was read while `n` was a file.
+    let listed = [target("a.txt", false), target("n", true)];
+    fs::remove_file(repo.path.join("n")).unwrap();
+    repo.write("n/kept.txt", "kept\n");
+    assert_eq!(
+        refused(discard(&repo.git(), &listed)),
+        "Nothing was discarded: n is a folder now. Look at it again before discarding."
+    );
+    assert_eq!(fs::read_to_string(repo.path.join("n/kept.txt")).unwrap(), "kept\n");
+    assert_eq!(fs::read_to_string(repo.path.join("a.txt")).unwrap(), "edited\n", "nothing else is touched");
+}
+
+#[test]
+fn a_discard_takes_a_repository_of_its_own_which_clean_leaves_alone() {
+    let repo = base();
+    repo.sh(&["init", "-q", "nested"]);
+    repo.write("nested/k.txt", "kept\n");
+    let untracked = read_parsed_status(&repo.git()).unwrap().untracked;
+    let targets: Vec<DiscardTarget> = untracked.iter().map(|file| DiscardTarget::new(file, true)).collect();
+    assert_eq!(targets[0].path, "nested/");
+    discard(&repo.git(), &targets).unwrap();
+    assert!(repo.path.join("nested/k.txt").exists());
+}
+
+#[test]
 fn a_discard_refuses_an_old_name_that_leaves_the_repository() {
     let repo = base();
     fs::rename(repo.path.join("a.txt"), repo.path.join("b.txt")).unwrap();
