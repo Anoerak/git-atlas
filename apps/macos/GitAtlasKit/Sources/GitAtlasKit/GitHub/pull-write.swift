@@ -87,9 +87,26 @@ private func idOf(_ id: String) throws -> String {
 
 // "owner/name" and a number, checked so that nothing but a name reaches the address.
 private func repoPath(_ repo: String, _ number: Int) throws -> String {
+  guard let root = repoRoot(repo), number > 0 else { throw refused("That is not a pull request of a repository.") }
+  return root
+}
+
+private func repoRoot(_ repo: String) -> String? {
   let parts = repo.split(separator: "/", omittingEmptySubsequences: false)
-  guard parts.count == 2, parts.allSatisfy(nameOK), number > 0 else { throw refused("That is not a pull request of a repository.") }
-  return "/repos/\(parts[0])/\(parts[1])"
+  return parts.count == 2 && parts.allSatisfy(nameOK) ? "/repos/\(parts[0])/\(parts[1])" : nil
+}
+
+// Label and user names go to GitHub as they are typed, within what a name can be.
+private func namesOf(_ names: [String], _ what: String) throws -> [JSON] {
+  var out: [String] = []
+  for name in names.map({ $0.trimmingCharacters(in: .whitespaces) }) {
+    if name.isEmpty || name.unicodeScalars.count > 100 || name.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) {
+      throw refused("A \(what) is not a name GitHub accepts.")
+    }
+    if !out.contains(name) { out.append(name) }
+  }
+  if out.isEmpty { throw refused("No \(what) was given.") }
+  return out.map(JSON.string)
 }
 
 private let replyMutation = "mutation($id: ID!, $body: String!) { addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $id, body: $body}) { comment { id } } }"
@@ -147,4 +164,62 @@ public func setAutoMerge(_ client: GitHubClient, nodeId: String, on request: Mer
     if let message = request.message { variables["body"] = .string(message) }
   }
   try await client.mutate(autoMergeOnMutation, field: "enablePullRequestAutoMerge", variables: variables)
+}
+
+// What a new pull request is made of. The head is a branch of the same repository; a fork is not offered.
+public struct NewPull: Equatable, Sendable {
+  public var title: String
+  public var body: String
+  public var head: String
+  public var base: String
+  public var draft: Bool
+
+  public init(title: String, body: String, head: String, base: String, draft: Bool) {
+    self.title = title
+    self.body = body
+    self.head = head
+    self.base = base
+    self.draft = draft
+  }
+}
+
+public struct CreatedPull: Equatable, Sendable {
+  public var number: Int
+  public var url: String
+}
+
+// A branch name that Git accepts and that cannot be taken for an option or an address.
+public func isValidRefName(_ name: String) -> Bool {
+  !name.isEmpty && name.utf8.count <= 255 && !name.hasPrefix("-") && !name.hasPrefix("/") && !name.hasSuffix("/") && !name.hasSuffix(".")
+    && !name.hasSuffix(".lock") && !name.contains("..") && !name.contains("//") && !name.contains("@{") && name != "@"
+    && !name.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) || " ~^:?*[\\".unicodeScalars.contains($0) }
+}
+
+// The branch has to be on the remote already; GitHub's own sentence says so when it is not.
+public func createPull(_ client: GitHubClient, repo: String, new: NewPull) async throws -> CreatedPull {
+  guard isValidRefName(new.head), isValidRefName(new.base) else { throw refused("A branch name is not one Git accepts.") }
+  if new.head == new.base { throw refused("The branch and the one it goes into are the same.") }
+  if new.body.unicodeScalars.count > maxText { throw refused("The description is longer than \(maxText) characters.") }
+  guard let root = repoRoot(repo) else { throw refused("That is not a repository.") }
+  let body: [String: JSON] = ["title": .string(try titleOf(new.title)), "body": .string(new.body), "head": .string(new.head), "base": .string(new.base), "draft": .bool(new.draft)]
+  let answer = try await client.restWrite("POST", client.resolve("\(root)/pulls"), body: .object(body))
+  guard let number = answer["number"].int, let url = answer["html_url"].string else { throw refused("GitHub did not say which pull request it made. Look on GitHub before trying again.") }
+  return CreatedPull(number: number, url: url)
+}
+
+public func addLabels(_ client: GitHubClient, repo: String, number: Int, labels: [String]) async throws {
+  let url = client.resolve("\(try repoPath(repo, number))/issues/\(number)/labels")
+  _ = try await client.restWrite("POST", url, body: .object(["labels": .array(try namesOf(labels, "label"))]))
+}
+
+public func addAssignees(_ client: GitHubClient, repo: String, number: Int, logins: [String]) async throws {
+  let url = client.resolve("\(try repoPath(repo, number))/issues/\(number)/assignees")
+  _ = try await client.restWrite("POST", url, body: .object(["assignees": .array(try namesOf(logins, "assignee"))]))
+}
+
+// Nil takes the milestone off.
+public func setMilestone(_ client: GitHubClient, repo: String, number: Int, milestone: Int?) async throws {
+  if let milestone, milestone <= 0 { throw refused("That is not a milestone.") }
+  let url = client.resolve("\(try repoPath(repo, number))/issues/\(number)")
+  _ = try await client.restWrite("PATCH", url, body: .object(["milestone": milestone.map { .number(Double($0)) } ?? .null]))
 }

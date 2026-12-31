@@ -77,6 +77,7 @@ struct GitAtlasApp: App {
         Button("Undo and Reflog…") { Task { await app.current?.openReflog() } }.disabled(app.current == nil)
         Button("Branch Health…") { Task { await app.current?.openHealth() } }.disabled(app.current == nil)
         Button("Lost and Found…") { Task { await app.current?.openLost() } }.keyboardShortcut("d", modifiers: [.command, .shift]).disabled(app.current == nil)
+        Button("Open a Pull Request…") { Task { await app.current?.openPull(from: nil, github: app.github) } }.disabled(app.current == nil)
       }
       CommandGroup(after: .sidebar) {
         Button("Show or Hide Details") { app.toggleDetails() }.keyboardShortcut("i", modifiers: [.command, .option]).disabled(app.detailsKey == nil)
