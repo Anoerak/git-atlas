@@ -51,7 +51,7 @@ struct NotchChangesTab: View {
         if kind != .conflicted {
           Button { toggle(files, staged: kind == .staged) } label: { Label(kind == .staged ? "Unstage all" : "Stage all", systemImage: kind == .staged ? "minus" : "plus") }
             .buttonStyle(.plain).textCase(nil).foregroundStyle(Theme.secondary)
-            .help("\(kind == .staged ? "Unstage" : "Stage") all \(files.count) files in this group")
+            .help(kind == .staged ? "Unstage all \(files.count) files in this group" : "Stage all \(files.count) files in this group")
         }
       }
       ForEach(files, id: \.path) { file in

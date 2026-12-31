@@ -23,8 +23,8 @@ struct NotchStatusLine: View {
     let summary = app.github.summary
     return HStack(spacing: 8) {
       Text("\(summary.needYou) need you").fontWeight(.semibold).foregroundStyle(.primary)
-      if summary.failing > 0 { Dot(); Text("\(summary.failing) of yours \(summary.failing == 1 ? "is" : "are") failing").foregroundStyle(Theme.failing) }
-      if summary.changesRequested > 0 { Dot(); Text("\(summary.changesRequested) \(summary.changesRequested == 1 ? "has" : "have") changes requested").foregroundStyle(Theme.running) }
+      if summary.failing > 0 { Dot(); Text(summary.failing == 1 ? "\(summary.failing) of yours is failing" : "\(summary.failing) of yours are failing").foregroundStyle(Theme.failing) }
+      if summary.changesRequested > 0 { Dot(); Text(summary.changesRequested == 1 ? "\(summary.changesRequested) has changes requested" : "\(summary.changesRequested) have changes requested").foregroundStyle(Theme.running) }
       Dot(); Text(Format.refreshed(app.github.pullsRefreshed))
     }
     .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
@@ -36,7 +36,7 @@ struct NotchStatusLine: View {
       Text("\(summary.unread) unread").fontWeight(.semibold).foregroundStyle(.primary)
       Dot(); Text(Format.plural(summary.total, "notification"))
       if summary.reviewRequested > 0 { Dot(); Text("\(summary.reviewRequested) review requested").foregroundStyle(Theme.running) }
-      if summary.ciFailures > 0 { Dot(); Text("\(summary.ciFailures) CI \(summary.ciFailures == 1 ? "failure" : "failures")").foregroundStyle(Theme.failing) }
+      if summary.ciFailures > 0 { Dot(); Text(summary.ciFailures == 1 ? "\(summary.ciFailures) CI failure" : "\(summary.ciFailures) CI failures").foregroundStyle(Theme.failing) }
     }
     .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
   }

@@ -119,8 +119,8 @@ without running them.
 | Shortcuts list | ☐ | ☑ | ☑ | VS Code lists its keys in the README only |
 | Keys for the panels, the next repository and the inbox | n/a | ☑ | ☑ | macOS lists them in Settings, Shortcuts |
 | More than one window, each with its own repositories | n/a | ☐ | ☑ | macOS: issue 95 |
-| Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated |
-| Choose the language of the window in Settings | ☐ | ☐ | ☑ | Linux: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop |
+| Translations | ☐ | ☐ | ☑ | Linux: 15 languages, the window and the three widgets, machine translated. macOS has the same languages for the text of its views only so far: the rest of the window, the notices and the widgets are still English |
+| Choose the language of the window in Settings | ☐ | ☑ | ☑ | Linux and macOS: the system's, English or one of the 15; a restart applies it. The widgets follow the desktop or the system |
 | Check for a newer package of the app, fetch it and check it against GitHub's checksum | ☐ | ☐ | ☑ | Linux: from the releases of the repository, off until chosen, once a day; the app shows the install command and does not install |
 | About window with the version, build and system facts, to copy or save | n/a | ☑ | ☑ | Linux: main menu, About Git Atlas; the build facts are the commit (when the package was built from a checkout), the Rust version, the profile and the target, and the system facts are those of a bug report; macOS: the app menu, About Git Atlas; the build facts are the commit (when built from a checkout), the Xcode version, the configuration and the target; VS Code has its Extensions page |
 | Report a bug from the app: read the text first, then open it on GitHub or create the issue with your account | ☐ | ☑ | ☑ | macOS: the Help menu; Linux: main menu, Report a Bug…; the text holds the version, build, distribution, desktop and toolkit and nothing of your repositories or token; creating needs a github.com sign-in that may write issues |

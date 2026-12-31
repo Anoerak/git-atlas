@@ -14,6 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "App", "GitAtlas.xcodeproj")
 NAME = "GitAtlas"
 BUNDLE_ID = "dev.gitatlas.GitAtlas"
+# The languages of the string catalogs, the same fifteen as the Linux app.
+LANGUAGES = ["da", "de", "es", "fi", "fr", "is", "it", "ja", "ko", "nb", "nl", "pt-BR", "ru", "sv", "zh-Hans"]
 
 
 def uid(name):
@@ -78,6 +80,8 @@ COMMON = {
     "SWIFT_VERSION": "6.0",
     "CLANG_ENABLE_MODULES": "YES",
     "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
+    "SWIFT_EMIT_LOC_STRINGS": "YES",
+    "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
 }
 APP = {
     "PRODUCT_BUNDLE_IDENTIFIER": BUNDLE_ID,
@@ -167,7 +171,7 @@ project = add("project", "PBXProject", {
     "compatibilityVersion": "Xcode 16.0",
     "developmentRegion": "en",
     "hasScannedForEncodings": 0,
-    "knownRegions": ["en", "Base"],
+    "knownRegions": ["en", "Base", *LANGUAGES],
     "mainGroup": main_group,
     "packageReferences": [package],
     "productRefGroup": products,

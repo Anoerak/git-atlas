@@ -9,12 +9,28 @@ struct GeneralPane: View {
   @AppStorage(StoreKey.hideMenuBarItemUntilNeeded, store: AppDefaults.store) private var hideUntilNeeded = false
   @State private var atLogin = SMAppService.mainApp.status == .enabled
   @State private var problem: String?
+  @State private var language = AppLanguage.chosen
 
   var body: some View {
     Form {
       SettingsHeader(pane: .general)
       Section("Appearance") {
         AppearancePicker(selection: $appearance).frame(maxWidth: .infinity).padding(.vertical, 6)
+      }
+      Section("Language") {
+        Picker("Display language", selection: $language) {
+          Text("System default").tag(AppLanguage.system)
+          Divider()
+          ForEach(AppLanguage.choices, id: \.code) { Text(verbatim: $0.name).tag($0.code) }
+        }
+        .onChange(of: language) { AppLanguage.chosen = language }
+        if language != AppLanguage.atLaunch {
+          LabeledContent {
+            Button("Restart") { AppLanguage.restart() }
+          } label: {
+            Text("Restart Git Atlas to use the new language.")
+          }
+        }
       }
       Section("Menu bar") {
         Toggle("Show Git Atlas in the menu bar", isOn: $showItem)
