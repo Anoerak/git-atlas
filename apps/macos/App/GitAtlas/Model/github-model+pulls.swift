@@ -17,7 +17,7 @@ struct PullsSummary {
 private let staleDays = 30
 
 extension GitHubModel {
-  var attention: Attention { summarizeAttention(sections, notifications: inbox) }
+  var attention: Attention { summarizeAttention(sections, notifications: countedInbox) }
 
   var summary: PullsSummary {
     guard let sections else { return PullsSummary() }

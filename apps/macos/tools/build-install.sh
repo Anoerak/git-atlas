@@ -6,6 +6,11 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 out="${TMPDIR:-/tmp}/git-atlas-build"
 args=(-project "$here/App/GitAtlas.xcodeproj" -scheme GitAtlas -configuration Release SYMROOT="$out/sym" OBJROOT="$out/obj" -allowProvisioningUpdates)
 [ -n "${DEVELOPMENT_TEAM:-}" ] && args+=(DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM")
+# The About window and bug reports name the commit of a build made from a checkout.
+if commit="$(git -C "$here" rev-parse --short=12 HEAD 2>/dev/null)"; then
+  [ -n "$(git -C "$here" status --porcelain 2>/dev/null)" ] && commit="$commit-dirty"
+  args+=(GIT_ATLAS_COMMIT="$commit")
+fi
 xcodebuild "${args[@]}" build | tail -3
 version="$(defaults read "$out/sym/Release/GitAtlas.app/Contents/Info" CFBundleShortVersionString)"
 build="$(defaults read "$out/sym/Release/GitAtlas.app/Contents/Info" CFBundleVersion)"
