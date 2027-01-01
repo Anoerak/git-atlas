@@ -131,7 +131,21 @@ makepkg -si</code></pre>
   <section aria-labelledby="macos-title">
     <h2 id="macos-title">macOS</h2>
 <p class="meta">Version 1.0.0, released 2027-01-01. <a href="https://github.com/Anoerak/git-atlas/releases/tag/macos-v1.0.0">Release notes</a></p>
-<p>This release holds no download. Build it from source with your own Apple developer team; the project never stores a team id. It needs macOS 27.3 and Xcode.</p>
+<p>For a Mac with Apple silicon and macOS 27 or later; the system Live Activity needs 27.3. The app is signed with a Developer ID and notarized by Apple. Unzip it and move Git Atlas to Applications.</p>
+<div class="scroll"><table class="files">
+<caption>Git Atlas for macOS 1.0.0</caption>
+<thead><tr><th scope="col">For</th><th scope="col">File and checksum</th><th scope="col">Size</th></tr></thead>
+<tbody>
+<tr>
+  <th scope="row">macOS 27 or later, Apple silicon</th>
+  <td><a href="https://github.com/Anoerak/git-atlas/releases/download/macos-v1.0.0/GitAtlas-1.0.0.zip">GitAtlas-1.0.0.zip</a><span class="sum">SHA-256 <code>c6a7279df57d3b7a427ff0ea213af66486479b5fca641b653cd7d198376eeabd</code></span></td>
+  <td class="num">7.4 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p class="note">Compare the download with the checksum above: <code>shasum -a 256 &lt;file&gt;</code>.</p>
+<h3>Build it from source</h3>
+<p>With Xcode and your own Apple developer team; the project never stores a team id.</p>
 <pre><code>make macos-install TEAM=&lt;team id&gt;</code></pre>
 <p><a href="https://github.com/Anoerak/git-atlas/blob/main/apps/macos/README.md">The macOS README</a> has the details.</p>
   </section>
