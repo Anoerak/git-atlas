@@ -13,6 +13,46 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a GitHub Copilot model?"
+msgstr "要将已暂存的更改发送给 GitHub Copilot 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a Claude model?"
+msgstr "要将已暂存的更改发送给 Claude 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to an OpenAI model?"
+msgstr "要将已暂存的更改发送给 OpenAI 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a Gemini model?"
+msgstr "要将已暂存的更改发送给 Gemini 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to the command you set?"
+msgstr "要将已暂存的更改发送给你设置的命令吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a GitHub Copilot model?"
+msgstr "要将此分支的更改发送给 GitHub Copilot 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a Claude model?"
+msgstr "要将此分支的更改发送给 Claude 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to an OpenAI model?"
+msgstr "要将此分支的更改发送给 OpenAI 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a Gemini model?"
+msgstr "要将此分支的更改发送给 Gemini 模型吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to the command you set?"
+msgstr "要将此分支的更改发送给你设置的命令吗？"
+
 #: crates/atlas-core/src/assist_tools.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Other"
@@ -465,6 +505,86 @@ msgstr "该分支可以快进（fast-forward），因此不会创建合并提交
 #: crates/atlas-core/src/merge_text.rs
 msgid "Both branches have new commits, so a merge commit is created anyway."
 msgstr "两个分支都有新提交，因此仍会创建合并提交。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A merge is in progress"
+msgstr "正在进行合并"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the merge"
+msgstr "继续合并"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort merge"
+msgstr "中止合并"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the merge?"
+msgstr "要中止合并吗？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the merge. Asks first."
+msgstr "中止合并，执行前会先确认。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A rebase is in progress"
+msgstr "正在进行变基"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the rebase"
+msgstr "继续变基"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort rebase"
+msgstr "中止变基"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the rebase?"
+msgstr "要中止变基吗？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the rebase. Asks first."
+msgstr "中止变基，执行前会先确认。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A cherry-pick is in progress"
+msgstr "正在进行 cherry-pick"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the cherry-pick"
+msgstr "继续 cherry-pick"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort cherry-pick"
+msgstr "中止 cherry-pick"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the cherry-pick?"
+msgstr "要中止 cherry-pick 吗？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the cherry-pick. Asks first."
+msgstr "中止 cherry-pick，执行前会先确认。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A revert is in progress"
+msgstr "正在进行还原"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the revert"
+msgstr "继续还原"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort revert"
+msgstr "中止还原"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the revert?"
+msgstr "要中止还原吗？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the revert. Asks first."
+msgstr "中止还原，执行前会先确认。"
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
@@ -1191,6 +1311,67 @@ msgstr "已批准"
 msgid "Waiting"
 msgstr "等待中"
 
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels could not be set: {reason}"
+msgstr "无法设置标签：{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the assignees could not be set: {reason}"
+msgstr "无法设置负责人：{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the milestone could not be set: {reason}"
+msgstr "无法设置里程碑：{reason}"
+"无法读取该提交。\n"
+"{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels and assignees could not be set: {reason}"
+msgstr "无法设置标签和负责人：{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels and milestone could not be set: {reason}"
+msgstr "无法设置标签和里程碑：{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the assignees and milestone could not be set: {reason}"
+msgstr "无法设置负责人和里程碑：{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels, assignees and milestone could not be set: {reason}"
+msgstr "无法设置标签、负责人和里程碑：{reason}"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Create a merge commit"
+msgstr "创建合并提交"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Squash and merge"
+msgstr "压缩合并"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Rebase and merge"
+msgstr "变基并合并"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Create a merge commit"
+msgstr "自动合并已开启：创建合并提交"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Squash and merge"
+msgstr "自动合并已开启：压缩合并"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Rebase and merge"
+msgstr "自动合并已开启：变基并合并"
+
 #: crates/atlas-github/src/scopes.rs
 msgid "Needs you"
 msgstr "需要你处理"
@@ -1514,11 +1695,6 @@ msgid "Write the commit message with the assistant"
 msgstr "用助手撰写提交信息"
 
 #: crates/atlas-gtk/src/commit_box/notes.rs
-#, rust-format
-msgid "A {kind} is in progress"
-msgstr "正在进行 {kind}"
-
-#: crates/atlas-gtk/src/commit_box/notes.rs
 msgid "No file is in conflict."
 msgstr "没有冲突的文件。"
 
@@ -1539,21 +1715,6 @@ msgstr "继续"
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Resolve the files in conflict first"
 msgstr "请先解决冲突的文件"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Continue the {word}"
-msgstr "继续 {word}"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Abort the {word}. Asks first."
-msgstr "中止 {word}，执行前会先确认。"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Abort {kind}"
-msgstr "中止 {kind}"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Stopped at"
@@ -1866,11 +2027,6 @@ msgstr "正在转为草稿"
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Marking it ready"
 msgstr "正在标记为就绪"
-
-#: crates/atlas-gtk/src/conversation/controls.rs
-#, rust-format
-msgid "Auto-merge is on: {method}"
-msgstr "自动合并已开启：{method}"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Turn off auto-merge"
@@ -2958,11 +3114,6 @@ msgid "The assistant could not write the message"
 msgstr "助手无法撰写提交信息"
 
 #: crates/atlas-gtk/src/live/assist.rs
-#, rust-format
-msgid "Send the staged changes to {who}?"
-msgstr "要将已暂存的更改发送给 {who} 吗？"
-
-#: crates/atlas-gtk/src/live/assist.rs
 msgid "The assistant sent no message. Try again."
 msgstr "助手没有返回提交信息。请重试。"
 
@@ -2970,11 +3121,6 @@ msgstr "助手没有返回提交信息。请重试。"
 #: crates/atlas-gtk/src/live/open_pull.rs
 msgid "Reading the branch stopped unexpectedly."
 msgstr "读取分支意外停止。"
-
-#: crates/atlas-gtk/src/live/assist_pull.rs
-#, rust-format
-msgid "Send the changes of this branch to {who}?"
-msgstr "要将此分支的更改发送给 {who} 吗？"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes."
@@ -3030,6 +3176,10 @@ msgstr "无"
 msgid "Compared with {base}"
 msgstr "与 {base} 比较"
 
+#: crates/atlas-gtk/src/live/health.rs
+msgid "the main branch"
+msgstr "主分支"
+
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/looks/builtin.rs
 msgid "Automatic"
 msgstr "自动"
@@ -3052,10 +3202,6 @@ msgstr "请勾选要删除的分支"
 #, rust-format
 msgid "{count} of them have commits that {base} does not have"
 msgstr "其中 {count} 个有 {base} 没有的提交"
-
-#: crates/atlas-gtk/src/live/health.rs
-msgid "the main branch"
-msgstr "主分支"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Delete the ticked branches"
@@ -3716,9 +3862,17 @@ msgid "pull request #{number}"
 msgstr "PR #{number}"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Branches that have it: none"
+msgstr "包含它的分支：无"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
 msgid "Branches that have it: {names}"
 msgstr "包含它的分支：{names}"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Branches that do not: none"
+msgstr "不包含它的分支：无"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
@@ -3851,16 +4005,6 @@ msgstr "该分支在本地被改写过（变基或重置），因此需要覆盖
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Force push"
 msgstr "强制推送"
-
-#: crates/atlas-gtk/src/prompts.rs
-#, rust-format
-msgid "Abort the {word}?"
-msgstr "要中止 {word} 吗？"
-
-#: crates/atlas-gtk/src/prompts.rs
-#, rust-format
-msgid "Abort {word}"
-msgstr "中止 {word}"
 
 #: crates/atlas-gtk/src/pull_cache.rs
 #, rust-format

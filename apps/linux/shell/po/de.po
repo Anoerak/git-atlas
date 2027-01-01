@@ -304,6 +304,54 @@ msgstr "{count} von {total} Checks bestanden"
 msgid "by {author}"
 msgstr "von {author}"
 
+msgid "A merge is in progress"
+msgstr "Ein Merge läuft"
+
+msgid "Abort merge"
+msgstr "Merge abbrechen"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Merge abbrechen. Git Atlas fragt vorher nach."
+
+msgid "Continue the merge"
+msgstr "Merge fortsetzen"
+
+msgid "A rebase is in progress"
+msgstr "Ein Rebase läuft"
+
+msgid "Abort rebase"
+msgstr "Rebase abbrechen"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Rebase abbrechen. Git Atlas fragt vorher nach."
+
+msgid "Continue the rebase"
+msgstr "Rebase fortsetzen"
+
+msgid "A cherry-pick is in progress"
+msgstr "Ein Cherry-Pick läuft"
+
+msgid "Abort cherry-pick"
+msgstr "Cherry-Pick abbrechen"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Cherry-Pick abbrechen. Git Atlas fragt vorher nach."
+
+msgid "Continue the cherry-pick"
+msgstr "Cherry-Pick fortsetzen"
+
+msgid "A revert is in progress"
+msgstr "Ein Revert läuft"
+
+msgid "Abort revert"
+msgstr "Revert abbrechen"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Revert abbrechen. Git Atlas fragt vorher nach."
+
+msgid "Continue the revert"
+msgstr "Revert fortsetzen"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Schritt {step} von {total}, auf {onto}."
 
@@ -323,9 +371,6 @@ msgstr[1] "{count} Dateien im Konflikt."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Lösen Sie sie in Ihrem Editor und stagen Sie sie dann."
-
-msgid "A {kind} is in progress"
-msgstr "Ein {kind} läuft"
 
 msgid "Changes"
 msgstr "Änderungen"
@@ -424,17 +469,8 @@ msgstr "und {count} weitere"
 msgid "Continue"
 msgstr "Fortsetzen"
 
-msgid "Continue the {kind}"
-msgstr "{kind} fortsetzen"
-
 msgid "Resolve the files in conflict first"
 msgstr "Lösen Sie zuerst die Konflikte in den Dateien"
-
-msgid "Abort {kind}"
-msgstr "{kind} abbrechen"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "{kind} abbrechen. Git Atlas fragt vorher nach."
 
 msgid "Settings"
 msgstr "Einstellungen"

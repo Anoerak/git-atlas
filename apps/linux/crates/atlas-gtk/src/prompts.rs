@@ -3,7 +3,7 @@
 
 use adw::prelude::*;
 use atlas_core::operation::OperationKind;
-use atlas_core::operation_actions::abort_warning;
+use atlas_core::operation_actions::{abort_warning, operation_words};
 use atlas_core::remote_actions::CombineHow;
 
 use crate::i18n::{tr, tr_f};
@@ -80,9 +80,9 @@ pub async fn force(ui: &Ui, branch: &str) -> bool {
 
 /// Whether to give up a merge, rebase, cherry-pick or revert that git stopped in. What was resolved so far is lost, so it asks.
 pub async fn abort(ui: &Ui, kind: OperationKind) -> bool {
-    let word = kind.name();
-    let dialog = alert(&tr_f!("Abort the {word}?", word = word), &tr(abort_warning(kind)));
-    dialog.add_response("abort", &tr_f!("Abort {word}", word = word));
+    let words = operation_words(kind);
+    let dialog = alert(&tr(words.ask), &tr(abort_warning(kind)));
+    dialog.add_response("abort", &tr(words.abort));
     dialog.set_response_appearance("abort", adw::ResponseAppearance::Destructive);
     answer(ui, &dialog).await == "abort"
 }

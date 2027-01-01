@@ -13,6 +13,46 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a GitHub Copilot model?"
+msgstr "ステージ済みの変更を GitHub Copilot のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a Claude model?"
+msgstr "ステージ済みの変更を Claude のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to an OpenAI model?"
+msgstr "ステージ済みの変更を OpenAI のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a Gemini model?"
+msgstr "ステージ済みの変更を Gemini のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to the command you set?"
+msgstr "ステージ済みの変更を指定したコマンドに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a GitHub Copilot model?"
+msgstr "このブランチの変更を GitHub Copilot のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a Claude model?"
+msgstr "このブランチの変更を Claude のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to an OpenAI model?"
+msgstr "このブランチの変更を OpenAI のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a Gemini model?"
+msgstr "このブランチの変更を Gemini のモデルに送信しますか？"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to the command you set?"
+msgstr "このブランチの変更を指定したコマンドに送信しますか？"
+
 #: crates/atlas-core/src/assist_tools.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Other"
@@ -465,6 +505,86 @@ msgstr "fast-forward できるため、マージコミットは作成されま�
 #: crates/atlas-core/src/merge_text.rs
 msgid "Both branches have new commits, so a merge commit is created anyway."
 msgstr "両方のブランチに新しいコミットがあるため、マージコミットが作成されます。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A merge is in progress"
+msgstr "マージの途中です"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the merge"
+msgstr "マージを続行"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort merge"
+msgstr "マージを中止"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the merge?"
+msgstr "マージを中止しますか？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the merge. Asks first."
+msgstr "マージを中止します。実行前に確認します。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A rebase is in progress"
+msgstr "リベースの途中です"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the rebase"
+msgstr "リベースを続行"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort rebase"
+msgstr "リベースを中止"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the rebase?"
+msgstr "リベースを中止しますか？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the rebase. Asks first."
+msgstr "リベースを中止します。実行前に確認します。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A cherry-pick is in progress"
+msgstr "チェリーピックの途中です"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the cherry-pick"
+msgstr "チェリーピックを続行"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort cherry-pick"
+msgstr "チェリーピックを中止"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the cherry-pick?"
+msgstr "チェリーピックを中止しますか？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the cherry-pick. Asks first."
+msgstr "チェリーピックを中止します。実行前に確認します。"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A revert is in progress"
+msgstr "リバートの途中です"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the revert"
+msgstr "リバートを続行"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort revert"
+msgstr "リバートを中止"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the revert?"
+msgstr "リバートを中止しますか？"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the revert. Asks first."
+msgstr "リバートを中止します。実行前に確認します。"
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
@@ -1191,6 +1311,67 @@ msgstr "承認済み"
 msgid "Waiting"
 msgstr "待機中"
 
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels could not be set: {reason}"
+msgstr "ラベルを設定できませんでした: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the assignees could not be set: {reason}"
+msgstr "担当者を設定できませんでした: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the milestone could not be set: {reason}"
+msgstr "マイルストーンを設定できませんでした: {reason}"
+"コミットを読み込めませんでした。\n"
+"{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels and assignees could not be set: {reason}"
+msgstr "ラベルと担当者を設定できませんでした: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels and milestone could not be set: {reason}"
+msgstr "ラベルとマイルストーンを設定できませんでした: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the assignees and milestone could not be set: {reason}"
+msgstr "担当者とマイルストーンを設定できませんでした: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels, assignees and milestone could not be set: {reason}"
+msgstr "ラベル、担当者、マイルストーンを設定できませんでした: {reason}"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Create a merge commit"
+msgstr "マージコミットを作成"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Squash and merge"
+msgstr "スカッシュしてマージ"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Rebase and merge"
+msgstr "リベースしてマージ"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Create a merge commit"
+msgstr "自動マージはオンです: マージコミットを作成"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Squash and merge"
+msgstr "自動マージはオンです: スカッシュしてマージ"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Rebase and merge"
+msgstr "自動マージはオンです: リベースしてマージ"
+
 #: crates/atlas-github/src/scopes.rs
 msgid "Needs you"
 msgstr "対応が必要"
@@ -1514,11 +1695,6 @@ msgid "Write the commit message with the assistant"
 msgstr "アシスタントでコミットメッセージを書く"
 
 #: crates/atlas-gtk/src/commit_box/notes.rs
-#, rust-format
-msgid "A {kind} is in progress"
-msgstr "{kind} の途中です"
-
-#: crates/atlas-gtk/src/commit_box/notes.rs
 msgid "No file is in conflict."
 msgstr "コンフリクトしているファイルはありません。"
 
@@ -1539,21 +1715,6 @@ msgstr "続行"
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Resolve the files in conflict first"
 msgstr "先にコンフリクトしているファイルを解決してください"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Continue the {word}"
-msgstr "{word} を続行"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Abort the {word}. Asks first."
-msgstr "{word} を中止します。実行前に確認します。"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Abort {kind}"
-msgstr "{kind} を中止"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Stopped at"
@@ -1866,11 +2027,6 @@ msgstr "ドラフトに変換中"
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Marking it ready"
 msgstr "レビュー可能にしています"
-
-#: crates/atlas-gtk/src/conversation/controls.rs
-#, rust-format
-msgid "Auto-merge is on: {method}"
-msgstr "自動マージはオンです: {method}"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Turn off auto-merge"
@@ -2958,11 +3114,6 @@ msgid "The assistant could not write the message"
 msgstr "アシスタントがメッセージを作成できませんでした"
 
 #: crates/atlas-gtk/src/live/assist.rs
-#, rust-format
-msgid "Send the staged changes to {who}?"
-msgstr "ステージ済みの変更を {who} に送信しますか？"
-
-#: crates/atlas-gtk/src/live/assist.rs
 msgid "The assistant sent no message. Try again."
 msgstr "アシスタントがメッセージを返しませんでした。もう一度お試しください。"
 
@@ -2970,11 +3121,6 @@ msgstr "アシスタントがメッセージを返しませんでした。もう
 #: crates/atlas-gtk/src/live/open_pull.rs
 msgid "Reading the branch stopped unexpectedly."
 msgstr "ブランチの読み込みが予期せず止まりました。"
-
-#: crates/atlas-gtk/src/live/assist_pull.rs
-#, rust-format
-msgid "Send the changes of this branch to {who}?"
-msgstr "このブランチの変更を {who} に送信しますか？"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes."
@@ -3030,6 +3176,10 @@ msgstr "なし"
 msgid "Compared with {base}"
 msgstr "{base} と比較"
 
+#: crates/atlas-gtk/src/live/health.rs
+msgid "the main branch"
+msgstr "メインブランチ"
+
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/looks/builtin.rs
 msgid "Automatic"
 msgstr "自動"
@@ -3052,10 +3202,6 @@ msgstr "削除するブランチをチェックしてください"
 #, rust-format
 msgid "{count} of them have commits that {base} does not have"
 msgstr "そのうち {count} 件には、{base} にないコミットがあります"
-
-#: crates/atlas-gtk/src/live/health.rs
-msgid "the main branch"
-msgstr "メインブランチ"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Delete the ticked branches"
@@ -3716,9 +3862,17 @@ msgid "pull request #{number}"
 msgstr "プルリクエスト #{number}"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Branches that have it: none"
+msgstr "含むブランチ: なし"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
 msgid "Branches that have it: {names}"
 msgstr "含むブランチ: {names}"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Branches that do not: none"
+msgstr "含まないブランチ: なし"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
@@ -3851,16 +4005,6 @@ msgstr "ブランチはここで（リベースまたはリセットにより）
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Force push"
 msgstr "強制プッシュ"
-
-#: crates/atlas-gtk/src/prompts.rs
-#, rust-format
-msgid "Abort the {word}?"
-msgstr "{word} を中止しますか？"
-
-#: crates/atlas-gtk/src/prompts.rs
-#, rust-format
-msgid "Abort {word}"
-msgstr "{word} を中止"
 
 #: crates/atlas-gtk/src/pull_cache.rs
 #, rust-format

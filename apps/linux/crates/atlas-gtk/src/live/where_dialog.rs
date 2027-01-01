@@ -87,9 +87,18 @@ fn show(live: &Rc<Live>, data: WhereData, now: i64) {
     for step in &data.steps {
         form.add(&step_row(step));
     }
-    let names = |names: &[String]| if names.is_empty() { "none".to_string() } else { names.join(", ") };
-    form.add(&note(&tr_f!("Branches that have it: {names}", names = names(&data.have))));
-    form.add(&note(&tr_f!("Branches that do not: {names}", names = names(&data.missing))));
+    let have = if data.have.is_empty() {
+        tr("Branches that have it: none")
+    } else {
+        tr_f!("Branches that have it: {names}", names = data.have.join(", "))
+    };
+    let missing = if data.missing.is_empty() {
+        tr("Branches that do not: none")
+    } else {
+        tr_f!("Branches that do not: {names}", names = data.missing.join(", "))
+    };
+    form.add(&note(&have));
+    form.add(&note(&missing));
     let window = live.ui.window.clone();
     let text = data.text.clone();
     form.on_accept(move |form| {

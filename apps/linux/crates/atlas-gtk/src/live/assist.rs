@@ -11,7 +11,7 @@ use atlas_core::{ActionError, Git};
 use gtk::{gio, glib};
 
 use super::Live;
-use crate::i18n::{tr, tr_f};
+use crate::i18n::tr;
 use crate::window::Ui;
 
 /// The tool the settings name.
@@ -105,9 +105,7 @@ async fn write(live: &Rc<Live>, config: &AssistConfig, amend: bool) -> Result<Op
         Err(error) if error.is_cancelled() => return Ok(None),
         Err(error) => return Err(Said::Short(error.message())),
     };
-    if !agreed(&live.ui, &tr_f!("Send the staged changes to {who}?", who = config.who()), &job.consent).await
-        || live.cancel.is_cancelled()
-    {
+    if !agreed(&live.ui, &tr(config.staged_question()), &job.consent).await || live.cancel.is_cancelled() {
         return Ok(None);
     }
     let (config, cancel, prompt) = (config.clone(), live.cancel.clone(), job.prompt);

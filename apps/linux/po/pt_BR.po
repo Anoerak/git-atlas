@@ -13,6 +13,46 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a GitHub Copilot model?"
+msgstr "Enviar as alterações no stage para um modelo GitHub Copilot?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a Claude model?"
+msgstr "Enviar as alterações no stage para um modelo Claude?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to an OpenAI model?"
+msgstr "Enviar as alterações no stage para um modelo OpenAI?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to a Gemini model?"
+msgstr "Enviar as alterações no stage para um modelo Gemini?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the staged changes to the command you set?"
+msgstr "Enviar as alterações no stage para o comando que você definiu?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a GitHub Copilot model?"
+msgstr "Enviar as alterações deste branch para um modelo GitHub Copilot?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a Claude model?"
+msgstr "Enviar as alterações deste branch para um modelo Claude?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to an OpenAI model?"
+msgstr "Enviar as alterações deste branch para um modelo OpenAI?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to a Gemini model?"
+msgstr "Enviar as alterações deste branch para um modelo Gemini?"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Send the changes of this branch to the command you set?"
+msgstr "Enviar as alterações deste branch para o comando que você definiu?"
+
 #: crates/atlas-core/src/assist_tools.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Other"
@@ -484,6 +524,86 @@ msgstr "O branch pode avançar com fast-forward, então nenhum commit de merge �
 #: crates/atlas-core/src/merge_text.rs
 msgid "Both branches have new commits, so a merge commit is created anyway."
 msgstr "Os dois branches têm commits novos, então um commit de merge é criado mesmo assim."
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A merge is in progress"
+msgstr "Há um merge em andamento"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the merge"
+msgstr "Continuar o merge"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort merge"
+msgstr "Abortar merge"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the merge?"
+msgstr "Abortar o merge?"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the merge. Asks first."
+msgstr "Abortar o merge. Pede confirmação antes."
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A rebase is in progress"
+msgstr "Há um rebase em andamento"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the rebase"
+msgstr "Continuar o rebase"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort rebase"
+msgstr "Abortar rebase"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the rebase?"
+msgstr "Abortar o rebase?"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the rebase. Asks first."
+msgstr "Abortar o rebase. Pede confirmação antes."
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A cherry-pick is in progress"
+msgstr "Há um cherry-pick em andamento"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the cherry-pick"
+msgstr "Continuar o cherry-pick"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort cherry-pick"
+msgstr "Abortar cherry-pick"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the cherry-pick?"
+msgstr "Abortar o cherry-pick?"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the cherry-pick. Asks first."
+msgstr "Abortar o cherry-pick. Pede confirmação antes."
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "A revert is in progress"
+msgstr "Há um revert em andamento"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Continue the revert"
+msgstr "Continuar o revert"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort revert"
+msgstr "Abortar revert"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the revert?"
+msgstr "Abortar o revert?"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Abort the revert. Asks first."
+msgstr "Abortar o revert. Pede confirmação antes."
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "The branch goes back to how it was before the rebase started, and what you resolved so far is thrown away."
@@ -1219,6 +1339,67 @@ msgstr "Aprovado"
 msgid "Waiting"
 msgstr "Aguardando"
 
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels could not be set: {reason}"
+msgstr "não foi possível definir as labels: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the assignees could not be set: {reason}"
+msgstr "não foi possível definir os responsáveis: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the milestone could not be set: {reason}"
+msgstr "não foi possível definir o milestone: {reason}"
+"Não foi possível ler o commit.\n"
+"{reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels and assignees could not be set: {reason}"
+msgstr "não foi possível definir as labels e os responsáveis: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels and milestone could not be set: {reason}"
+msgstr "não foi possível definir as labels e o milestone: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the assignees and milestone could not be set: {reason}"
+msgstr "não foi possível definir os responsáveis e o milestone: {reason}"
+
+#: crates/atlas-github/src/pull_start.rs
+#, rust-format
+msgid "the labels, assignees and milestone could not be set: {reason}"
+msgstr "não foi possível definir as labels, os responsáveis e o milestone: {reason}"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Create a merge commit"
+msgstr "Criar um commit de merge"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Squash and merge"
+msgstr "Squash e mesclar"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Rebase and merge"
+msgstr "Rebase e mesclar"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Create a merge commit"
+msgstr "Merge automático ativado: Criar um commit de merge"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Squash and merge"
+msgstr "Merge automático ativado: Squash e mesclar"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Auto-merge is on: Rebase and merge"
+msgstr "Merge automático ativado: Rebase e mesclar"
+
 #: crates/atlas-github/src/scopes.rs
 msgid "Needs you"
 msgstr "Precisa de você"
@@ -1542,11 +1723,6 @@ msgid "Write the commit message with the assistant"
 msgstr "Escrever a mensagem de commit com o assistente"
 
 #: crates/atlas-gtk/src/commit_box/notes.rs
-#, rust-format
-msgid "A {kind} is in progress"
-msgstr "Há um {kind} em andamento"
-
-#: crates/atlas-gtk/src/commit_box/notes.rs
 msgid "No file is in conflict."
 msgstr "Nenhum arquivo em conflito."
 
@@ -1567,21 +1743,6 @@ msgstr "Continuar"
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Resolve the files in conflict first"
 msgstr "Resolva primeiro os arquivos em conflito"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Continue the {word}"
-msgstr "Continuar o {word}"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Abort the {word}. Asks first."
-msgstr "Abortar o {word}. Pede confirmação antes."
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#, rust-format
-msgid "Abort {kind}"
-msgstr "Abortar {kind}"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Stopped at"
@@ -1894,11 +2055,6 @@ msgstr "Convertendo em rascunho"
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Marking it ready"
 msgstr "Marcando como pronto"
-
-#: crates/atlas-gtk/src/conversation/controls.rs
-#, rust-format
-msgid "Auto-merge is on: {method}"
-msgstr "Merge automático ativado: {method}"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 msgid "Turn off auto-merge"
@@ -2991,11 +3147,6 @@ msgid "The assistant could not write the message"
 msgstr "O assistente não conseguiu escrever a mensagem"
 
 #: crates/atlas-gtk/src/live/assist.rs
-#, rust-format
-msgid "Send the staged changes to {who}?"
-msgstr "Enviar as alterações no stage para {who}?"
-
-#: crates/atlas-gtk/src/live/assist.rs
 msgid "The assistant sent no message. Try again."
 msgstr "O assistente não enviou nenhuma mensagem. Tente de novo."
 
@@ -3003,11 +3154,6 @@ msgstr "O assistente não enviou nenhuma mensagem. Tente de novo."
 #: crates/atlas-gtk/src/live/open_pull.rs
 msgid "Reading the branch stopped unexpectedly."
 msgstr "A leitura do branch parou inesperadamente."
-
-#: crates/atlas-gtk/src/live/assist_pull.rs
-#, rust-format
-msgid "Send the changes of this branch to {who}?"
-msgstr "Enviar as alterações deste branch para {who}?"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Branches that are checked out, main or release branches cannot be ticked. Git Atlas asks once before it deletes."
@@ -3063,6 +3209,10 @@ msgstr "nenhum"
 msgid "Compared with {base}"
 msgstr "Comparado com {base}"
 
+#: crates/atlas-gtk/src/live/health.rs
+msgid "the main branch"
+msgstr "o branch principal"
+
 #: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/looks/builtin.rs
 msgid "Automatic"
 msgstr "Automático"
@@ -3085,10 +3235,6 @@ msgstr "Marque os branches a excluir"
 #, rust-format
 msgid "{count} of them have commits that {base} does not have"
 msgstr "Com commits que {base} não tem: {count}"
-
-#: crates/atlas-gtk/src/live/health.rs
-msgid "the main branch"
-msgstr "o branch principal"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Delete the ticked branches"
@@ -3751,9 +3897,17 @@ msgid "pull request #{number}"
 msgstr "pull request #{number}"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Branches that have it: none"
+msgstr "Branches que o têm: nenhum"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
 msgid "Branches that have it: {names}"
 msgstr "Branches que o têm: {names}"
+
+#: crates/atlas-gtk/src/live/where_dialog.rs
+msgid "Branches that do not: none"
+msgstr "Branches que não o têm: nenhum"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
@@ -3887,16 +4041,6 @@ msgstr "O branch foi reescrito aqui (por um rebase ou um reset), então a cópia
 #: crates/atlas-gtk/src/prompts.rs
 msgid "Force push"
 msgstr "Push forçado"
-
-#: crates/atlas-gtk/src/prompts.rs
-#, rust-format
-msgid "Abort the {word}?"
-msgstr "Abortar o {word}?"
-
-#: crates/atlas-gtk/src/prompts.rs
-#, rust-format
-msgid "Abort {word}"
-msgstr "Abortar {word}"
 
 #: crates/atlas-gtk/src/pull_cache.rs
 #, rust-format
