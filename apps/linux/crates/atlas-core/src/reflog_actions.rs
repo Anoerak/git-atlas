@@ -6,6 +6,8 @@ use crate::action_support::{explain_local_changes, guard_no_operation, require_b
 use crate::commit::short_hash;
 use crate::git::Git;
 use crate::reflog::{UndoMode, UndoPlan};
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 /// Undoes the newest move of HEAD. The reflog is the only record it relies on. Returns a note when the branch it went back to is gone.
 pub fn apply_undo(git: &Git, plan: &UndoPlan) -> Result<Option<String>, ActionError> {
@@ -24,8 +26,11 @@ pub fn apply_undo(git: &Git, plan: &UndoPlan) -> Result<Option<String>, ActionEr
             None => {
                 git.run(&["checkout", "--detach", &plan.hash, "--"])?;
                 if let Some(branch) = &plan.branch {
-                    note =
-                        Some(format!("{branch} no longer exists, so HEAD is detached at {}.", short_hash(&plan.hash)));
+                    note = Some(tlf!(
+                        "{branch} no longer exists, so HEAD is detached at {commit}.",
+                        branch = branch,
+                        commit = short_hash(&plan.hash)
+                    ));
                 }
                 Ok(())
             }
@@ -44,25 +49,30 @@ pub struct RestorePlan {
 
 impl RestorePlan {
     pub fn question(&self) -> String {
-        format!("Put {} back to {}?", self.branch, short_hash(&self.hash))
+        tlf!("Put {branch} back to {commit}?", branch = self.branch, commit = short_hash(&self.hash))
     }
 
     pub fn detail(&self) -> String {
         let moves = match self.leaving {
-            0 => format!("{} moves forward to {}.", self.branch, short_hash(&self.hash)),
-            1 => format!("1 commit leaves {} and stays in the reflog for a while.", self.branch),
-            n => format!("{n} commits leave {} and stay in the reflog for a while.", self.branch),
+            0 => tlf!("{branch} moves forward to {commit}.", branch = self.branch, commit = short_hash(&self.hash)),
+            n => tlnf!(
+                "{count} commit leaves {branch} and stays in the reflog for a while.",
+                "{count} commits leave {branch} and stay in the reflog for a while.",
+                n,
+                branch = self.branch
+            ),
         };
-        format!(
-            "{moves} Files are put back too. Uncommitted changes are kept, and if they would be overwritten git stops and nothing changes."
-        )
+        let files = tl(
+            "Files are put back too. Uncommitted changes are kept, and if they would be overwritten git stops and nothing changes.",
+        );
+        format!("{moves} {files}")
     }
 }
 
 /// What putting the checked-out branch back to a commit the reflog remembers would do, for the question.
 pub fn plan_restore(git: &Git, hash: &str) -> Result<RestorePlan, ActionError> {
     guard_no_operation(git)?;
-    let branch = require_branch(git, "restoring it")?;
+    let branch = require_branch(git, n_("Check out a branch before restoring it."))?;
     let range = format!("{hash}..HEAD");
     let leaving =
         git.probe(&["rev-list", "--count", &range, "--"]).and_then(|text| text.trim().parse().ok()).unwrap_or(0);
@@ -75,5 +85,5 @@ pub fn restore(git: &Git, hash: &str) -> Result<(), ActionError> {
 
 /// The question before an undo.
 pub fn undo_question(plan: &UndoPlan) -> (String, String) {
-    (format!("{}?", plan.title), plan.detail.clone())
+    (tlf!("{action}?", action = plan.title), plan.detail.clone())
 }

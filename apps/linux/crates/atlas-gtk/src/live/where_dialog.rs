@@ -12,7 +12,7 @@ use gtk::{gio, glib};
 use super::Live;
 use super::plan_view::note;
 use crate::conversation::form::Form;
-use crate::i18n::{n_, tr, tr_f};
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 
 pub(super) fn start(live: &Rc<Live>, hash: String) {
     let live = live.clone();
@@ -34,10 +34,6 @@ pub(super) fn start(live: &Rc<Live>, hash: String) {
             }
         }
     });
-}
-
-fn count(number: usize, one: &str) -> String {
-    format!("{number} {one}{}", if number == 1 { "" } else { "s" })
 }
 
 fn step_row(step: &atlas_core::where_story::WhereStep) -> gtk::Box {
@@ -77,9 +73,9 @@ fn show(live: &Rc<Live>, data: WhereData, now: i64) {
     );
     let mut facts = vec![
         format!("{}, {}", short_name(&data.author), relative_time(data.time, now)),
-        count(data.branches, "branch"),
+        tr_nf!("{count} branch", "{count} branches", data.branches),
     ];
-    facts.push(count(data.tags, "tag"));
+    facts.push(tr_nf!("{count} tag", "{count} tags", data.tags));
     if let Some(number) = data.pull_request {
         facts.push(tr_f!("pull request #{number}", number = number));
     }

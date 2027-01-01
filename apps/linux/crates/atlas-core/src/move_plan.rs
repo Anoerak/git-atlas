@@ -3,11 +3,13 @@
 //! rewriting its ref, and the old position stays in the reflog.
 
 use crate::action_error::ActionError;
-use crate::action_support::{current_branch, guard_conflicts, network};
+use crate::action_support::{MOVE_STOPPED, current_branch, guard_conflicts, network};
 use crate::commit::short_hash;
 use crate::git::Git;
 use crate::git_error::GitError;
 use crate::status::read_parsed_status;
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 /// How many commits a plan lists by name; it counts all of them.
 pub const PLAN_LIST: usize = 4;
@@ -99,7 +101,7 @@ fn bad_name(name: &str) -> bool {
 /// What moving `branch` to `to` would do, read without touching anything.
 pub fn read_move_plan(git: &Git, branch: &str, to: &str) -> Result<MovePlan, ActionError> {
     if bad_name(branch) || bad_name(to) {
-        return Err(ActionError::refused("That is not a branch and a commit."));
+        return Err(ActionError::refused(tl("That is not a branch and a commit.")));
     }
     let from = git.run(&["rev-parse", "--verify", &format!("refs/heads/{branch}")])?.trim().to_string();
     let target = git.run(&["rev-parse", "--verify", &format!("{to}^{{commit}}")])?.trim().to_string();
@@ -131,76 +133,91 @@ pub fn is_blocked(plan: &MovePlan) -> bool {
 pub fn move_branch(git: &Git, branch: &str, hash: &str) -> Result<String, ActionError> {
     let plan = read_move_plan(git, branch, hash)?;
     if plan.kind == MoveKind::Same {
-        return Err(ActionError::refused(format!("{branch} is already at {}.", short_hash(&plan.to))));
+        return Err(ActionError::refused(tlf!(
+            "{branch} is already at {commit}.",
+            branch = branch,
+            commit = short_hash(&plan.to)
+        )));
     }
     if is_blocked(&plan) {
-        return Err(ActionError::refused(format!(
-            "{branch} is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+        return Err(ActionError::refused(tlf!(
+            "{branch} is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere.",
+            branch = branch
         )));
     }
     if plan.current {
-        guard_conflicts("Move", || git.run_with(&["merge", "--ff-only", &plan.to, "--"], network()))?;
+        guard_conflicts(MOVE_STOPPED, || git.run_with(&["merge", "--ff-only", &plan.to, "--"], network()))?;
     } else {
         let note = format!("Git Atlas: move {branch} to {}", short_hash(&plan.to));
         git.run(&["update-ref", "-m", &note, &format!("refs/heads/{branch}"), &plan.to, &plan.from])?;
     }
-    Ok(format!("Moved {branch} to {}.", short_hash(&plan.to)))
+    Ok(tlf!("Moved {branch} to {commit}.", branch = branch, commit = short_hash(&plan.to)))
 }
 
-fn commits(count: usize) -> String {
-    format!("{count} {}", if count == 1 { "commit" } else { "commits" })
+fn no_longer_on_it(count: usize) -> String {
+    tlnf!("{count} commit would no longer be on it", "{count} commits would no longer be on it", count)
 }
 
 pub fn move_title(plan: &MovePlan) -> String {
-    format!("Move {} to {}", plan.branch, short_hash(&plan.to))
+    tlf!("Move {branch} to {commit}", branch = plan.branch, commit = short_hash(&plan.to))
 }
 
 /// The line that says whether the move is safe: `ok` is true for a fast-forward.
 pub fn move_headline(plan: &MovePlan) -> (bool, String, String) {
     match plan.kind {
-        MoveKind::Forward => (true, "Fast-forward".into(), "the branch only moves ahead".into()),
-        MoveKind::Back => {
-            (false, "Moves the branch back".into(), format!("{} would no longer be on it", commits(plan.leave_count)))
-        }
-        MoveKind::Diverged => {
-            (false, "Not a fast-forward".into(), format!("{} would no longer be on it", commits(plan.leave_count)))
-        }
-        MoveKind::Same => (false, "The branch is already here".into(), String::new()),
+        MoveKind::Forward => (true, tl("Fast-forward"), tl("the branch only moves ahead")),
+        MoveKind::Back => (false, tl("Moves the branch back"), no_longer_on_it(plan.leave_count)),
+        MoveKind::Diverged => (false, tl("Not a fast-forward"), no_longer_on_it(plan.leave_count)),
+        MoveKind::Same => (false, tl("The branch is already here"), String::new()),
     }
 }
 
 pub fn move_checkout_row(plan: &MovePlan) -> String {
     if !plan.current {
-        "Not checked out here, so your working tree is not touched".into()
+        tl("Not checked out here, so your working tree is not touched")
     } else if plan.kind == MoveKind::Forward {
-        "The branch is checked out, so your files are updated. Uncommitted changes are kept, and git stops if they are in the way.".into()
+        tl(
+            "The branch is checked out, so your files are updated. Uncommitted changes are kept, and git stops if they are in the way.",
+        )
     } else {
-        "The branch is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere.".into()
+        tl(
+            "The branch is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere.",
+        )
     }
 }
 
 pub fn move_upstream_row(plan: &MovePlan) -> Option<String> {
     let upstream = plan.upstream.as_ref()?;
-    let stays = format!("{} stays at {}", upstream.name, short_hash(&upstream.hash));
+    let commit = short_hash(&upstream.hash);
     Some(if plan.kind == MoveKind::Forward && upstream.hash == plan.from {
-        format!("{stays}, the branch will be {} ahead of it", plan.add_count)
+        tlnf!(
+            "{branch} stays at {commit}, the branch will be {count} ahead of it",
+            "{branch} stays at {commit}, the branch will be {count} ahead of it",
+            plan.add_count,
+            branch = upstream.name,
+            commit = commit
+        )
     } else {
-        stays
+        tlf!("{branch} stays at {commit}", branch = upstream.name, commit = commit)
     })
 }
 
 pub fn move_list_heading(plan: &MovePlan) -> String {
     if plan.kind == MoveKind::Forward {
-        format!("{} {} added to the branch", commits(plan.add_count), if plan.add_count == 1 { "is" } else { "are" })
+        tlnf!("{count} commit is added to the branch", "{count} commits are added to the branch", plan.add_count)
     } else {
-        format!("{} would leave the branch, and stay in the reflog for a while", commits(plan.leave_count))
+        tlnf!(
+            "{count} commit would leave the branch, and stay in the reflog for a while",
+            "{count} commits would leave the branch, and stay in the reflog for a while",
+            plan.leave_count
+        )
     }
 }
 
 pub fn move_old_position_note(plan: &MovePlan) -> String {
-    format!("The old position, {}, stays in the branch reflog.", short_hash(&plan.from))
+    tlf!("The old position, {commit}, stays in the branch reflog.", commit = short_hash(&plan.from))
 }
 
 pub fn move_confirm_label(plan: &MovePlan) -> &'static str {
-    if plan.kind == MoveKind::Forward { "Move branch" } else { "Move branch anyway" }
+    if plan.kind == MoveKind::Forward { n_("Move branch") } else { n_("Move branch anyway") }
 }

@@ -2,6 +2,8 @@
 //! without the `project` scope is refused these fields and the page must not go with them, and written with two mutations.
 //! The answer to a read that was refused is not an empty list: it is an error, so that nothing says "no projects" when it could not look.
 
+use atlas_core::text::tl;
+use atlas_core::tlf;
 use serde_json::{Value, json};
 
 use crate::client::Client;
@@ -121,7 +123,7 @@ pub fn fetch_pull_projects(client: &Client, repo: &str, number: i64) -> Result<P
         .filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/'))
         .filter(|_| number > 0)
     else {
-        return Err(refused("That is not a pull request of a repository."));
+        return Err(refused(&tl("That is not a pull request of a repository.")));
     };
     let response = client.graphql(&read_document(), json!({"owner": owner, "name": name, "number": number}))?;
     // A field that GitHub refused comes back as an error beside the rest of the data: that is not a list that happens to be empty.
@@ -129,7 +131,7 @@ pub fn fetch_pull_projects(client: &Client, repo: &str, number: i64) -> Result<P
         return Err(GitHubError::Api(problem.clone()));
     }
     map_pull_projects(&response.data["repository"])
-        .ok_or_else(|| GitHubError::Api(format!("{} did not give this pull request.", service())))
+        .ok_or_else(|| GitHubError::Api(tlf!("{service} did not give this pull request.", service = service())))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -152,7 +154,7 @@ impl Change {
 pub fn change_projects(client: &Client, content_id: &str, changes: &[Change]) -> Result<(), GitHubError> {
     let content = node_ok(content_id)?;
     if changes.is_empty() {
-        return Err(refused("There is nothing to change."));
+        return Err(refused(&tl("There is nothing to change.")));
     }
     let mut failed: Vec<String> = Vec::new();
     for change in changes {
@@ -179,7 +181,8 @@ pub fn change_projects(client: &Client, content_id: &str, changes: &[Change]) ->
                 | GitHubError::RateLimited { .. }
                 | GitHubError::Cancelled),
             ) => return Err(error),
-            Err(error) => failed.push(format!("{}: {}", change.title(), error.message())),
+            // Translators: the name of a project, then why the pull request could not be added to it or removed from it.
+            Err(error) => failed.push(tlf!("{name}: {message}", name = change.title(), message = error.message())),
         }
     }
     if failed.is_empty() { Ok(()) } else { Err(GitHubError::Api(failed.join("; "))) }

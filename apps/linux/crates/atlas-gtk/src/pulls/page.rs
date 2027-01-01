@@ -624,7 +624,7 @@ impl PullsPage {
                 self.say(
                     &tr_f!("Sign in to {service}", service = atlas_github::hosts::service()),
                     text,
-                    Some(("Sign in…", Offer::SignIn)),
+                    Some((&tr("Sign in…"), Offer::SignIn)),
                 );
             }
         }
@@ -669,7 +669,7 @@ impl PullsPage {
         clear(&self.core);
         clear(&self.tail);
         let State::SignedIn(account) = github::session().state() else {
-            self.core.append(&gtk::Label::builder().label("Pull requests").css_classes(["status-name"]).build());
+            self.core.append(&gtk::Label::builder().label(tr("Pull requests")).css_classes(["status-name"]).build());
             return;
         };
         let sections = self.model.sections();

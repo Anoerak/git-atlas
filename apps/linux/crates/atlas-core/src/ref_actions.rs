@@ -4,14 +4,16 @@
 
 use crate::action_error::ActionError;
 use crate::action_support::{
-    explain_local_changes, guard_conflicts, guard_no_operation, network, require_branch, said,
+    CHERRY_PICK_STOPPED, MERGE_STOPPED, REBASE_STOPPED, REVERT_STOPPED, explain_local_changes, guard_conflicts,
+    guard_no_operation, network, require_branch, said,
 };
 use crate::git::Git;
 use crate::move_plan::move_branch;
 use crate::pick_plan::pick_onto;
 use crate::remote_actions::list_remotes;
 use crate::stash_actions::{apply_stash, drop_stash, pop_stash};
-use crate::text::n_;
+use crate::text::{n_, tl};
+use crate::tlf;
 
 /// How a merge goes when the branch could simply move forward: let it, or always make a merge commit (`git merge --no-ff`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -60,7 +62,7 @@ pub fn checkout(git: &Git, target: &str, kind: CheckoutKind) -> Result<(), Actio
     let remote_branch = match kind {
         CheckoutKind::Remote => Some(
             split_remote_ref(git, target)
-                .ok_or_else(|| ActionError::refused(format!("{target} is not a remote branch.")))?
+                .ok_or_else(|| ActionError::refused(tlf!("{target} is not a remote branch.", target = target)))?
                 .1,
         ),
         _ => None,
@@ -86,21 +88,21 @@ pub fn checkout(git: &Git, target: &str, kind: CheckoutKind) -> Result<(), Actio
 pub fn branch_name_error(git: &Git, name: &str) -> Option<String> {
     let name = name.trim();
     if name.is_empty() {
-        return Some("Enter a name.".into());
+        return Some(tl("Enter a name."));
     }
     git.probe(&["check-ref-format", "--branch", name])
         .is_none()
-        .then(|| format!("\"{name}\" is not a valid branch name."))
+        .then(|| tlf!("\"{name}\" is not a valid branch name.", name = name))
 }
 
 pub fn tag_name_error(git: &Git, name: &str) -> Option<String> {
     let name = name.trim();
     if name.is_empty() {
-        return Some("Enter a name.".into());
+        return Some(tl("Enter a name."));
     }
     git.probe(&["check-ref-format", &format!("refs/tags/{name}")])
         .is_none()
-        .then(|| format!("\"{name}\" is not a valid tag name."))
+        .then(|| tlf!("\"{name}\" is not a valid tag name.", name = name))
 }
 
 /// Makes the branch at `from` and switches to it.
@@ -155,8 +157,8 @@ pub fn delete_remote_branch(git: &Git, remote: &str, name: &str) -> Result<(), A
 /// The question before a branch is deleted on its remote: the heading and what it does.
 pub fn delete_remote_question(remote: &str, name: &str) -> (String, String) {
     (
-        format!("Delete {} from {remote}?", branch_on(remote, name)),
-        "This removes the branch on the remote for everyone.".to_string(),
+        tlf!("Delete {branch} from {remote}?", branch = branch_on(remote, name), remote = remote),
+        tl("This removes the branch on the remote for everyone."),
     )
 }
 
@@ -167,10 +169,10 @@ pub fn rename_branch(git: &Git, from: &str, to: &str) -> Result<(), ActionError>
     }
     let to = to.trim();
     if to == from {
-        return Err(ActionError::refused("The branch already has that name."));
+        return Err(ActionError::refused(tl("The branch already has that name.")));
     }
     if git.probe(&["rev-parse", "-q", "--verify", &format!("refs/heads/{to}")]).is_some() {
-        return Err(ActionError::refused(format!("A branch named {to} exists already.")));
+        return Err(ActionError::refused(tlf!("A branch named {name} exists already.", name = to)));
     }
     git.run(&["branch", "-m", from, to])?;
     Ok(())
@@ -179,16 +181,17 @@ pub fn rename_branch(git: &Git, from: &str, to: &str) -> Result<(), ActionError>
 /// What a person renaming `branch` should know first when it follows a remote branch, which keeps its name there; None when it follows none.
 pub fn rename_note(git: &Git, branch: &str) -> Option<String> {
     let upstream = git.probe(&["rev-parse", "--abbrev-ref", &format!("{branch}@{{upstream}}")])?;
-    Some(format!(
-        "{branch} follows {}. Only the local name changes: the branch keeps its name on the remote.",
-        upstream.trim()
+    Some(tlf!(
+        "{branch} follows {upstream}. Only the local name changes: the branch keeps its name on the remote.",
+        branch = branch,
+        upstream = upstream.trim()
     ))
 }
 
 /// Sends one tag to a remote. A tag the remote has under another commit is refused by git, and the tag is not moved.
 pub fn push_tag(git: &Git, remote: &str, name: &str) -> Result<(), ActionError> {
     if git.probe(&["rev-parse", "-q", "--verify", &format!("refs/tags/{name}")]).is_none() {
-        return Err(ActionError::refused(format!("There is no tag named {name}.")));
+        return Err(ActionError::refused(tlf!("There is no tag named {name}.", name = name)));
     }
     git.run_with(&["push", "--", remote, &format!("refs/tags/{name}")], network())?;
     Ok(())
@@ -201,22 +204,22 @@ pub fn delete_tag(git: &Git, name: &str) -> Result<(), ActionError> {
 
 /// Merges `target` into the branch that is checked out.
 pub fn merge(git: &Git, target: &str, mode: MergeMode) -> Result<(), ActionError> {
-    require_branch(git, "merging")?;
+    require_branch(git, n_("Check out a branch before merging."))?;
     guard_no_operation(git)?;
     let no_ff: &[&str] = if mode == MergeMode::NoFastForward { &["--no-ff"] } else { &[] };
     let args: Vec<&str> = [&["merge", "--no-edit"][..], no_ff, &[target, "--"]].concat();
-    guard_conflicts("Merge", || git.run_with(&args, network()))?;
+    guard_conflicts(MERGE_STOPPED, || git.run_with(&args, network()))?;
     Ok(())
 }
 
 /// Replays the branch that is checked out on top of `onto`. Git refuses when files are changed, which is said in words to act on.
 pub fn rebase(git: &Git, onto: &str) -> Result<(), ActionError> {
     guard_no_operation(git)?;
-    require_branch(git, "rebasing")?;
-    match guard_conflicts("Rebase", || git.run_with(&["rebase", onto, "--"], network())) {
-        Err(ActionError::Git(error)) if said(&error, &["cannot rebase"]) => Err(ActionError::refused(
+    require_branch(git, n_("Check out a branch before rebasing."))?;
+    match guard_conflicts(REBASE_STOPPED, || git.run_with(&["rebase", onto, "--"], network())) {
+        Err(ActionError::Git(error)) if said(&error, &["cannot rebase"]) => Err(ActionError::refused(tl(
             "Rebase needs a clean working tree. Commit or stash your local changes, then try again.",
-        )),
+        ))),
         other => other.map(|_| ()),
     }
 }
@@ -229,7 +232,7 @@ pub fn cherry_pick(git: &Git, hash: &str, is_merge: bool) -> Result<(), ActionEr
         args.extend(["-m", "1"]);
     }
     args.push(hash);
-    guard_conflicts("Cherry-pick", || git.run_with(&args, network()))?;
+    guard_conflicts(CHERRY_PICK_STOPPED, || git.run_with(&args, network()))?;
     Ok(())
 }
 
@@ -240,13 +243,13 @@ pub fn revert(git: &Git, hash: &str, is_merge: bool) -> Result<(), ActionError> 
         args.extend(["-m", "1"]);
     }
     args.push(hash);
-    guard_conflicts("Revert", || git.run_with(&args, network()))?;
+    guard_conflicts(REVERT_STOPPED, || git.run_with(&args, network()))?;
     Ok(())
 }
 
 /// Moves the branch that is checked out to `hash`. Hard also puts the files back and drops what is uncommitted.
 pub fn reset(git: &Git, hash: &str, mode: ResetMode) -> Result<(), ActionError> {
-    require_branch(git, "resetting")?;
+    require_branch(git, n_("Check out a branch before resetting."))?;
     guard_no_operation(git)?;
     git.run(&["reset", mode.flag(), hash, "--"])?;
     Ok(())
@@ -381,11 +384,13 @@ impl RefAction {
     pub fn done_note(&self) -> Option<String> {
         match self {
             Self::Rebase { .. } => {
-                Some("Rebased. If the branch was already pushed, publishing it needs a force push.".to_string())
+                Some(tl("Rebased. If the branch was already pushed, publishing it needs a force push."))
             }
-            Self::PushTag { remote, name } => Some(format!("Pushed the tag {name} to {remote}.")),
+            Self::PushTag { remote, name } => {
+                Some(tlf!("Pushed the tag {name} to {remote}.", name = name, remote = remote))
+            }
             Self::DeleteRemoteBranch { remote, name } => {
-                Some(format!("Deleted {} from {remote}.", branch_on(remote, name)))
+                Some(tlf!("Deleted {branch} from {remote}.", branch = branch_on(remote, name), remote = remote))
             }
             _ => None,
         }

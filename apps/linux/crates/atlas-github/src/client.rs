@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use atlas_core::CancelToken;
+use atlas_core::{CancelToken, tlf};
 use serde_json::{Value, json};
 
 use crate::endpoints::Endpoints;
@@ -139,7 +139,7 @@ impl Client {
         }
         self.transport.send(request, &self.cancel).map_err(|error| match error {
             TransportError::Cancelled => GitHubError::Cancelled,
-            TransportError::Failed(text) => GitHubError::Network(format!("Network error: {text}")),
+            TransportError::Failed(text) => GitHubError::Network(tlf!("Network error: {error}", error = text)),
         })
     }
 
@@ -149,11 +149,17 @@ impl Client {
             401 => GitHubError::Rejected,
             403 if result.headers.contains_key("x-github-sso") || mentions_saml(&text) => GitHubError::Saml,
             403 | 429 => match rate_limit_wait(&result.headers, self.now()) {
-                None if result.status == 403 => GitHubError::Api(format!("{} denied access (403)", service())),
+                None if result.status == 403 => {
+                    GitHubError::Api(tlf!("{service} denied access (403)", service = service()))
+                }
                 wait => GitHubError::RateLimited { retry_at: self.after(wait.unwrap_or(SECONDARY_LIMIT_WAIT)) },
             },
-            500.. => GitHubError::Network(format!("{} is unavailable ({})", service(), result.status)),
-            status => GitHubError::Api(format!("{} returned {status}", service())),
+            500.. => GitHubError::Network(tlf!(
+                "{service} is unavailable ({status})",
+                service = service(),
+                status = result.status
+            )),
+            status => GitHubError::Api(tlf!("{service} returned {status}", service = service(), status = status)),
         }
     }
 
@@ -198,7 +204,7 @@ impl Client {
             403 | 429 => {
                 let wait = rate_limit_wait(&result.headers, self.now());
                 if wait.is_none() && result.status == 403 {
-                    return Err(GitHubError::Api(format!("{} denied access (403)", service())));
+                    return Err(GitHubError::Api(tlf!("{service} denied access (403)", service = service())));
                 }
                 let wait = wait.unwrap_or(SECONDARY_LIMIT_WAIT);
                 let error = GitHubError::RateLimited { retry_at: self.after(wait) };
@@ -206,9 +212,13 @@ impl Client {
             }
             500.. => Ok(Attempt::Retry(
                 backoff,
-                GitHubError::Network(format!("{} is unavailable ({})", service(), result.status)),
+                GitHubError::Network(tlf!(
+                    "{service} is unavailable ({status})",
+                    service = service(),
+                    status = result.status
+                )),
             )),
-            status => Err(GitHubError::Api(format!("{} returned {status}", service()))),
+            status => Err(GitHubError::Api(tlf!("{service} returned {status}", service = service(), status = status))),
         }
     }
 
@@ -234,7 +244,7 @@ impl Client {
             return Err(self.failure(&result));
         }
         let Ok(body) = serde_json::from_slice(&result.body) else {
-            return Err(GitHubError::Api(format!("{} returned an unreadable response", service())));
+            return Err(GitHubError::Api(tlf!("{service} returned an unreadable response", service = service())));
         };
         let next = next_link(result.headers.get("link").map(String::as_str));
         Ok(RestPage { body, headers: result.headers, next, not_modified: false })

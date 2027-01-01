@@ -8,6 +8,8 @@ use crate::health_parse::base_name_of;
 use crate::health_read::detect_base;
 use crate::person::short_name;
 use crate::remote_actions::list_remotes;
+use crate::text::tl;
+use crate::{tlf, tlnf};
 
 const INFO_FORMAT: &str = "%H%x1f%an%x1f%at%x1f%s";
 const FIRST_PARENT_LIMIT: usize = 20_000;
@@ -79,24 +81,41 @@ pub struct WhereData {
     pub text: String,
 }
 
-const UNITS: [(i64, i64, &str); 6] = [
-    (3600, 60, "minute"),
-    (86_400, 3600, "hour"),
-    (604_800, 86_400, "day"),
-    (2_592_000, 604_800, "week"),
-    (31_536_000, 2_592_000, "month"),
-    (i64::MAX, 31_536_000, "year"),
+#[derive(Clone, Copy)]
+enum Unit {
+    Minute,
+    Hour,
+    Day,
+    Week,
+    Month,
+    Year,
+}
+
+const UNITS: [(i64, i64, Unit); 6] = [
+    (3600, 60, Unit::Minute),
+    (86_400, 3600, Unit::Hour),
+    (604_800, 86_400, Unit::Day),
+    (2_592_000, 604_800, Unit::Week),
+    (31_536_000, 2_592_000, Unit::Month),
+    (i64::MAX, 31_536_000, Unit::Year),
 ];
 
 /// "3 days ago"; `now` is in epoch seconds.
 pub fn relative_time(epoch: i64, now: i64) -> String {
     let elapsed = (now - epoch).max(0);
     if elapsed < 60 {
-        return "just now".to_string();
+        return tl("just now");
     }
-    let (_, size, name) = UNITS.iter().find(|(limit, _, _)| elapsed < *limit).copied().unwrap_or(UNITS[5]);
+    let (_, size, unit) = UNITS.iter().find(|(limit, _, _)| elapsed < *limit).copied().unwrap_or(UNITS[5]);
     let amount = (elapsed as f64 / size as f64).round() as i64;
-    format!("{amount} {name}{} ago", if amount == 1 { "" } else { "s" })
+    match unit {
+        Unit::Minute => tlnf!("{count} minute ago", "{count} minutes ago", amount),
+        Unit::Hour => tlnf!("{count} hour ago", "{count} hours ago", amount),
+        Unit::Day => tlnf!("{count} day ago", "{count} days ago", amount),
+        Unit::Week => tlnf!("{count} week ago", "{count} weeks ago", amount),
+        Unit::Month => tlnf!("{count} month ago", "{count} months ago", amount),
+        Unit::Year => tlnf!("{count} year ago", "{count} years ago", amount),
+    }
 }
 
 fn lines(text: Option<String>) -> Vec<String> {
@@ -116,7 +135,7 @@ fn info_of(git: &Git, hash: &str) -> Result<WhereCommit, GitError> {
     parse_info(text.trim()).ok_or_else(|| GitError {
         args: vec!["show".into(), hash.into()],
         stdout: String::new(),
-        stderr: format!("Commit {hash} was not found."),
+        stderr: tlf!("Commit {commit} was not found.", commit = hash),
         code: Some(1),
         failure: crate::git_error::Failure::Exited,
     })
@@ -338,48 +357,70 @@ fn step(
 fn release_step(facts: &WhereFacts, now: i64) -> WhereStep {
     if let Some(first) = facts.tags.first() {
         return step(
-            format!("First released in {}", first.name),
+            tlf!("First released in {tag}", tag = first.name),
             "",
             None,
-            format!("Tagged {}", relative_time(first.time, now)),
+            tlf!("Tagged {when}", when = relative_time(first.time, now)),
             false,
         );
     }
     let Some(latest) = &facts.latest_tag else {
-        return step("Not in a release yet", "", None, "This repository has no tags.".into(), true);
+        return step(tl("Not in a release yet"), "", None, tl("This repository has no tags."), true);
     };
-    let cut = format!("The latest tag, {}, was cut {}", latest.name, relative_time(latest.time, now));
+    let when = relative_time(latest.time, now);
     let detail = match (&facts.base, facts.in_base) {
-        (Some(base), true) => format!("{cut}, before this was merged. The next release from {base} will include it."),
-        _ => format!(
-            "{cut}. This commit is not in {} yet, so no release from there has it.",
-            facts.base.as_deref().unwrap_or("the main branch")
+        (Some(base), true) => tlf!(
+            "The latest tag, {tag}, was cut {when}, before this was merged. The next release from {base} will include it.",
+            tag = latest.name,
+            when = when,
+            base = base
+        ),
+        (Some(base), false) => tlf!(
+            "The latest tag, {tag}, was cut {when}. This commit is not in {base} yet, so no release from there has it.",
+            tag = latest.name,
+            when = when,
+            base = base
+        ),
+        (None, _) => tlf!(
+            "The latest tag, {tag}, was cut {when}. This commit is not in the main branch yet, so no release from there has it.",
+            tag = latest.name,
+            when = when
         ),
     };
-    step("Not in a release yet", "", None, detail, true)
+    step(tl("Not in a release yet"), "", None, detail, true)
 }
 
 fn steps(facts: &WhereFacts, now: i64) -> Vec<WhereStep> {
     let mut list = Vec::new();
+    // Translators: "Committed on" and "Written on" are followed by the name of a branch.
+    let on = format!(" {}", tl("on"));
     match (&facts.base, facts.direct) {
-        (Some(base), true) => list.push(step("Committed", " on", Some(base.clone()), info(&facts.commit, now), false)),
+        (Some(base), true) => list.push(step(tl("Committed"), on, Some(base.clone()), info(&facts.commit, now), false)),
         _ => list.push(step(
-            "Written",
-            if facts.written_on.is_some() { " on" } else { "" },
+            tl("Written"),
+            if facts.written_on.is_some() { on } else { String::new() },
             facts.written_on.clone(),
             info(&facts.commit, now),
             false,
         )),
     }
     if let (Some(merge), Some(base)) = (&facts.merge, &facts.base) {
-        let number =
-            pull_request_number(&merge.subject).map(|number| format!(" by pull request #{number}")).unwrap_or_default();
-        list.push(step(format!("Merged into {base}"), number, None, with_subject(merge, now), false));
+        let number = pull_request_number(&merge.subject)
+            .map(|number| format!(" {}", tlf!("by pull request #{number}", number = number)))
+            .unwrap_or_default();
+        list.push(step(tlf!("Merged into {base}", base = base), number, None, with_subject(merge, now), false));
     }
     for reach in &facts.reached {
-        let merged =
-            merged_branch(&reach.via.subject).map(|name| format!(" when {name} was merged in")).unwrap_or_default();
-        list.push(step(format!("Reached {}", reach.branch), merged, None, with_subject(&reach.via, now), false));
+        let merged = merged_branch(&reach.via.subject)
+            .map(|name| format!(" {}", tlf!("when {name} was merged in", name = name)))
+            .unwrap_or_default();
+        list.push(step(
+            tlf!("Reached {branch}", branch = reach.branch),
+            merged,
+            None,
+            with_subject(&reach.via, now),
+            false,
+        ));
     }
     list.push(release_step(facts, now));
     list
@@ -399,17 +440,17 @@ pub fn build_where(facts: &WhereFacts, now: i64) -> WhereData {
         .as_ref()
         .and_then(|merge| pull_request_number(&merge.subject))
         .or_else(|| pull_request_number(&commit.subject));
-    let names = |names: &[String]| if names.is_empty() { "none".to_string() } else { names.join(", ") };
+    let names = |names: &[String]| if names.is_empty() { tl("none") } else { names.join(", ") };
     let mut text = vec![
-        format!("Where did {} go?", short_hash(&commit.hash)),
+        tlf!("Where did {hash} go?", hash = short_hash(&commit.hash)),
         format!("{} ({}, {})", commit.subject, short_name(&commit.author), relative_time(commit.time, now)),
         String::new(),
     ];
     text.extend(list.iter().map(plain));
     text.extend([
         String::new(),
-        format!("Branches that have it: {}", names(&facts.have)),
-        format!("Branches that do not: {}", names(&facts.missing)),
+        tlf!("Branches that have it: {names}", names = names(&facts.have)),
+        tlf!("Branches that do not: {names}", names = names(&facts.missing)),
     ]);
     WhereData {
         hash: commit.hash.clone(),

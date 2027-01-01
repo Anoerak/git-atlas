@@ -1,6 +1,9 @@
 //! Signing in, picking up a saved sign-in at start and signing out: what the macOS app's GitHubModel does with the token and the
 //! host, as plain calls that block. The window runs them on a worker thread.
 
+use atlas_core::text::tl;
+use atlas_core::tlf;
+
 use crate::client::Client;
 use crate::endpoints::{DOT_COM, normalize_host};
 use crate::error::GitHubError;
@@ -40,21 +43,23 @@ pub fn restore(store: &dyn TokenStore, make: MakeClient, host_text: &str) -> Res
     let token = match store.read(&host) {
         Ok(Some(token)) => token,
         Ok(None) => return Restored::SignedOut(None),
-        Err(error) => return Restored::SignedOut(Some(format!("The Secret Service could not be read: {error}"))),
+        Err(error) => {
+            return Restored::SignedOut(Some(tlf!("The Secret Service could not be read: {error}", error = error)));
+        }
     };
     match check_token(&make(&host, token)) {
         Ok(info) => Restored::SignedIn(Account { host, info }),
         Err(GitHubError::Rejected) => {
             let _ = store.delete(&host);
-            Restored::SignedOut(Some(format!(
-                "{} rejected the saved token. Create a new one and sign in again.",
-                service()
+            Restored::SignedOut(Some(tlf!(
+                "{service} rejected the saved token. Create a new one and sign in again.",
+                service = service()
             )))
         }
-        Err(error) => Restored::SignedOut(Some(format!(
-            "Could not reach {}: {}. The saved token is kept.",
-            service(),
-            error.message()
+        Err(error) => Restored::SignedOut(Some(tlf!(
+            "Could not reach {service}: {error}. The saved token is kept.",
+            service = service(),
+            error = error.message()
         ))),
     }
 }
@@ -64,10 +69,10 @@ pub fn sign_in(store: &dyn TokenStore, make: MakeClient, host_text: &str, token:
     let host = host_or_default(host_text);
     let token = token.trim();
     if token.is_empty() {
-        return Err("Paste a token first.".into());
+        return Err(tl("Paste a token first."));
     }
     let info = check_token(&make(&host, token.to_string())).map_err(|error| error.message())?;
-    store.save(&host, token).map_err(|error| format!("The Secret Service refused the token: {error}"))?;
+    store.save(&host, token).map_err(|error| tlf!("The Secret Service refused the token: {error}", error = error))?;
     Ok(Account { host, info })
 }
 

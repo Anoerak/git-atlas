@@ -5,13 +5,15 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::action_error::ActionError;
-use crate::action_support::{guard_no_operation, is_conflict, network, require_branch, said};
+use crate::action_support::{REBASE_STOPPED, guard_no_operation, is_conflict, network, require_branch, said};
 use crate::git::Git;
 use crate::operation::{OperationKind, absolute_git_dir, read_operation};
 use crate::rebase_model::{PlanStep, RebaseAction, RebaseOptions};
 use crate::rebase_source::free_backup_name;
 use crate::rebase_todo::{Todo, build_todo, shell_quote};
 use crate::status::read_parsed_status;
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 const FOLDER: &str = "git-atlas-rebase";
 
@@ -69,50 +71,50 @@ fn is_hash(text: &str) -> bool {
 
 fn bad_plan(run: &RebaseRun) -> Option<&'static str> {
     if !is_hash(&run.onto) || !is_hash(&run.head) {
-        return Some("The rebase base is not a commit.");
+        return Some(n_("The rebase base is not a commit."));
     }
     if run.steps.is_empty() {
-        return Some("There is nothing to rebase.");
+        return Some(n_("There is nothing to rebase."));
     }
-    run.steps.iter().any(|step| !is_hash(&step.hash)).then_some("The plan holds a line git would not understand.")
-}
-
-fn plural(count: usize) -> String {
-    format!("{count} {}", if count == 1 { "commit" } else { "commits" })
+    run.steps.iter().any(|step| !is_hash(&step.hash)).then_some(n_("The plan holds a line git would not understand."))
 }
 
 /// What to tell after a rebase that ended: the branch is rewritten, so the upstream may now be behind it in git's eyes.
 fn afterwards(git: &Git, label: &str, kept: usize) -> String {
-    let mut notes = vec![format!("Rebased {} onto {label}.", plural(kept))];
+    let mut notes = vec![tlnf!(
+        "Rebased {count} commit onto {label}.",
+        "Rebased {count} commits onto {label}.",
+        kept,
+        label = label
+    )];
     let behind: usize =
         git.probe(&["rev-list", "--count", "HEAD..@{u}"]).and_then(|text| text.trim().parse().ok()).unwrap_or(0);
     if behind > 0 {
-        notes.push(
-            "Commits that were already on the upstream branch changed, so the branch needs a force push.".to_string(),
-        );
+        notes.push(tl("Commits that were already on the upstream branch changed, so the branch needs a force push."));
     }
     if read_parsed_status(git).is_ok_and(|status| !status.conflicted.is_empty()) {
-        notes.push("Your stashed changes conflict with the result. They are still in the stash.".to_string());
+        notes.push(tl("Your stashed changes conflict with the result. They are still in the stash."));
     }
     notes.join(" ")
 }
 
 pub fn run_rebase(git: &Git, run: &RebaseRun) -> Result<RebaseOutcome, ActionError> {
     if let Some(invalid) = bad_plan(run) {
-        return Err(ActionError::refused(invalid));
+        return Err(ActionError::refused(tl(invalid)));
     }
     guard_no_operation(git)?;
-    let branch = require_branch(git, "rebasing it")?;
+    let branch = require_branch(git, n_("Check out a branch before rebasing it."))?;
     if git.run(&["rev-parse", "HEAD"])?.trim() != run.head {
-        return Err(ActionError::refused(format!(
-            "{branch} changed since the editor opened. Close it and open it again."
+        return Err(ActionError::refused(tlf!(
+            "{branch} changed since the editor opened. Close it and open it again.",
+            branch = branch
         )));
     }
 
-    let dir = rebase_folder(git).ok_or_else(|| ActionError::refused("This folder is not a git repository."))?;
+    let dir = rebase_folder(git).ok_or_else(|| ActionError::refused(tl("This folder is not a git repository.")))?;
     let todo = build_todo(&run.steps, &dir.to_string_lossy(), &git.binary().to_string_lossy());
     let todo_path = write_rebase_files(&todo, &dir)
-        .map_err(|error| ActionError::refused(format!("The plan could not be written: {error}.")))?;
+        .map_err(|error| ActionError::refused(tlf!("The plan could not be written: {error}.", error = error)))?;
     let backup = if run.options.backup {
         let name = free_backup_name(git, &branch);
         git.run(&["branch", &name, "HEAD"])?;
@@ -135,30 +137,30 @@ pub fn run_rebase(git: &Git, run: &RebaseRun) -> Result<RebaseOutcome, ActionErr
                 let _ = git.run(&["branch", "-d", name]);
             }
             if said(&error, &["cannot rebase"]) {
-                return Err(ActionError::refused(
+                return Err(ActionError::refused(tl(
                     "Rebase needs a clean working tree. Commit or stash your local changes, then try again.",
-                ));
+                )));
             }
             return Err(error.into());
         }
         let message = if is_conflict(&error) {
-            "Rebase stopped on conflicts. Resolve them in the Changes page, then continue or abort.".to_string()
+            tl(REBASE_STOPPED)
         } else {
-            format!(
-                "The rebase stopped: {}. Fix it in the Changes page, then continue or abort.",
-                error.message().trim_end_matches('.')
+            tlf!(
+                "The rebase stopped: {error}. Fix it in the Changes page, then continue or abort.",
+                error = error.message().trim_end_matches('.')
             )
         };
         return Ok(RebaseOutcome { message, stopped: true });
     }
     if read_operation(git) == Some(OperationKind::Rebase) {
         return Ok(RebaseOutcome {
-            message: "The rebase stopped to let you edit a commit. Amend it, then continue from the Changes page."
-                .to_string(),
+            message: tl("The rebase stopped to let you edit a commit. Amend it, then continue from the Changes page."),
             stopped: true,
         });
     }
     remove_rebase_files(git);
-    let note = backup.map(|name| format!(" The old branch is kept as {name}.")).unwrap_or_default();
+    let note =
+        backup.map(|name| format!(" {}", tlf!("The old branch is kept as {name}.", name = name))).unwrap_or_default();
     Ok(RebaseOutcome { message: format!("{}{note}", afterwards(git, &run.label, kept)), stopped: false })
 }

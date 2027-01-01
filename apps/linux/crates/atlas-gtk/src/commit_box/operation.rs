@@ -71,7 +71,7 @@ fn file_row(path: &str) -> gtk::Box {
     }
     row.append(
         &gtk::Label::builder()
-            .label("in conflict")
+            .label(tr("in conflict"))
             .hexpand(true)
             .halign(gtk::Align::End)
             .css_classes(["dim-label"])

@@ -13,6 +13,70 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: crates/atlas-core/src/action_support.rs
+msgid "Pull stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "Pull gestopt door conflicten. Los ze op in de pagina Wijzigingen en ga dan door of breek af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Merge stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "Merge gestopt door conflicten. Los ze op in de pagina Wijzigingen en ga dan door of breek af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Rebase stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "Rebase gestopt door conflicten. Los ze op in de pagina Wijzigingen en ga dan door of breek af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Cherry-pick stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "Cherry-pick gestopt door conflicten. Los ze op in de pagina Wijzigingen en ga dan door of breek af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Revert stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "Revert gestopt door conflicten. Los ze op in de pagina Wijzigingen en ga dan door of breek af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Move stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "Verplaatsen gestopt door conflicten. Los ze op in de pagina Wijzigingen en ga dan door of breek af."
+
+#: crates/atlas-core/src/action_support.rs
+#, rust-format
+msgid "{message}. Commit or stash your local changes, then try again."
+msgstr "{message}. Commit of stash je lokale wijzigingen en probeer het opnieuw."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A merge is in progress. Finish or abort it first."
+msgstr "Er loopt een merge. Rond die eerst af of breek hem af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A rebase is in progress. Finish or abort it first."
+msgstr "Er loopt een rebase. Rond die eerst af of breek hem af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A cherry-pick is in progress. Finish or abort it first."
+msgstr "Er loopt een cherry-pick. Rond die eerst af of breek hem af."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A revert is in progress. Finish or abort it first."
+msgstr "Er loopt een revert. Rond die eerst af of breek hem af."
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "lock files, minified files and files that may hold secrets"
+msgstr "lockbestanden, geminimaliseerde bestanden en bestanden die geheimen kunnen bevatten"
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "files that may hold secrets"
+msgstr "bestanden die geheimen kunnen bevatten"
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "lock files and minified files"
+msgstr "lockbestanden en geminimaliseerde bestanden"
+
+#: crates/atlas-core/src/assist_left_out.rs
+#, rust-format
+msgid "{count} file left out: {what}."
+msgid_plural "{count} files left out: {what}."
+msgstr[0] "{count} bestand weggelaten: {what}."
+msgstr[1] "{count} bestanden weggelaten: {what}."
+
 #: crates/atlas-core/src/assist_run.rs
 msgid "Send the staged changes to a GitHub Copilot model?"
 msgstr "De gestagede wijzigingen naar een GitHub Copilot-model sturen?"
@@ -52,6 +116,176 @@ msgstr "De wijzigingen van deze branch naar een Gemini-model sturen?"
 #: crates/atlas-core/src/assist_run.rs
 msgid "Send the changes of this branch to the command you set?"
 msgstr "De wijzigingen van deze branch naar het commando dat je hebt ingesteld sturen?"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas stuurt dit naar een GitHub Copilot-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om het bericht te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas stuurt dit naar een Claude-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om het bericht te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas stuurt dit naar een OpenAI-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om het bericht te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas stuurt dit naar een Gemini-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om het bericht te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to the command you set ({command}) to write the message:"
+msgstr "Git Atlas stuurt dit naar het commando dat je hebt ingesteld ({command}) om het bericht te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas stuurt dit naar een GitHub Copilot-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om de pull request te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas stuurt dit naar een Claude-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om de pull request te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas stuurt dit naar een OpenAI-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om de pull request te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas stuurt dit naar een Gemini-model (via de opdrachtregeltool {tool}, met je eigen aanmelding) om de pull request te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to the command you set ({command}) to write the pull request:"
+msgstr "Git Atlas stuurt dit naar het commando dat je hebt ingesteld ({command}) om de pull request te schrijven:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} took too long to answer. Try again."
+msgstr "{who} deed te lang over een antwoord. Probeer het opnieuw."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command took too long to answer. Try again."
+msgstr "Het commando deed te lang over een antwoord. Probeer het opnieuw."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} sent no answer. Try again."
+msgstr "{who} stuurde geen antwoord. Probeer het opnieuw."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command sent no answer. Try again."
+msgstr "Het commando stuurde geen antwoord. Probeer het opnieuw."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The window was closed while it ran."
+msgstr "Het venster is gesloten terwijl het werd uitgevoerd."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command ends with a backslash."
+msgstr "Het commando eindigt met een backslash."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command has a quote that is never closed."
+msgstr "Het commando heeft een aanhalingsteken dat nooit wordt gesloten."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} was not found: there is no `{name}` in the usual folders or in PATH. Install it and sign in, or set its path in Settings."
+msgstr "{product} is niet gevonden: er is geen `{name}` in de gebruikelijke mappen of in PATH. Installeer het en log in, of stel het pad in bij Instellingen."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The text is too long to hand to {product} as an argument. Stage fewer files, or pick Claude or Other, which read it on their input."
+msgstr "De tekst is te lang om als argument aan {product} door te geven. Stage minder bestanden, of kies Claude of Anders: die lezen de tekst via de invoer."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Set the command in Settings first."
+msgstr "Stel eerst het commando in bij Instellingen."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The command {program} was not found. Check it in Settings."
+msgstr "Het commando {program} is niet gevonden. Controleer het in Instellingen."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Could not make a folder for the run: {error}."
+msgstr "Kan geen map maken voor de uitvoering: {error}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Could not start the command: {error}."
+msgstr "Het commando kon niet worden gestart: {error}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} printed more than can be read."
+msgstr "{who} gaf meer uitvoer dan gelezen kan worden."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command printed more than can be read."
+msgstr "Het commando gaf meer uitvoer dan gelezen kan worden."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} stopped with status {code}. If you are not signed in, {step}."
+msgstr "{product} stopte met status {code}. Als je niet bent ingelogd, {step}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} stopped with a signal. If you are not signed in, {step}."
+msgstr "{product} is door een signaal gestopt. Als je niet bent ingelogd, {step}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The command stopped with status {code}."
+msgstr "Het commando stopte met status {code}."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command stopped with a signal."
+msgstr "Het commando is door een signaal gestopt."
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "- the changes of {count} staged file (about {size} KB)"
+msgid_plural "- the changes of {count} staged files (about {size} KB)"
+msgstr[0] "- de wijzigingen van {count} gestaged bestand (ongeveer {size} KB)"
+msgstr[1] "- de wijzigingen van {count} gestagede bestanden (ongeveer {size} KB)"
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "- the subjects of your last {count} commit"
+msgid_plural "- the subjects of your last {count} commits"
+msgstr[0] "- het onderwerp van je laatste commit ({count})"
+msgstr[1] "- de onderwerpen van je laatste {count} commits"
+
+#: crates/atlas-core/src/assist_staged.rs
+#: crates/atlas-github/src/assist_pull.rs
+msgid "Nothing else leaves your computer."
+msgstr "Verder verlaat niets je computer."
+
+#: crates/atlas-core/src/assist_staged.rs
+msgid "This commit has no changes to describe."
+msgstr "Deze commit heeft geen wijzigingen om te beschrijven."
+
+#: crates/atlas-core/src/assist_staged.rs
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Nothing is staged. Stage some changes first."
+msgstr "Niets is gestaged. Stage eerst wijzigingen."
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "Git Atlas does not send {what}, and that is all that is staged. Write this message yourself."
+msgstr "Git Atlas stuurt {what} niet, en dat is alles wat gestaged is. Schrijf dit bericht zelf."
 
 #: crates/atlas-core/src/assist_tools.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/inbox/page.rs
@@ -234,6 +468,7 @@ msgstr[1] "{count} commits"
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #: crates/atlas-gtk/src/compare/rows.rs
 #: crates/atlas-gtk/src/live/rebase/rows.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
 #, rust-format
 msgid "{count} file"
 msgid_plural "{count} files"
@@ -269,12 +504,180 @@ msgstr "Wijzigingen"
 msgid "Untracked"
 msgstr "Niet gevolgd"
 
+#: crates/atlas-core/src/focus.rs
+#, rust-format
+msgid "Focused on {label} · {lit} of {count} commits at full strength"
+msgid_plural "Focused on {label} · {lit} of {count} commits at full strength"
+msgstr[0] "Focus op {label} · {lit} van {count} commits op volle sterkte"
+msgstr[1] "Focus op {label} · {lit} van {count} commits op volle sterkte"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} took too long and was stopped"
+msgstr "git {command} duurde te lang en is gestopt"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} was cancelled"
+msgstr "git {command} is geannuleerd"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} printed more than it can hold and was stopped"
+msgstr "git {command} gaf meer uitvoer dan verwerkt kan worden en is gestopt"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} failed"
+msgstr "git {command} is mislukt"
+
+#: crates/atlas-core/src/health_actions.rs
+#: crates/atlas-core/src/worktree_actions.rs
+#: crates/atlas-gtk/src/commit_box/operation.rs
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "and {count} more"
+msgstr "en nog {count}"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Their commits are all in {base}."
+msgstr "Hun commits staan allemaal in {base}."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Their commits are all in the main branch."
+msgstr "Hun commits staan allemaal in de hoofdbranch."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{count} branch has commits that {base} does not have:"
+msgid_plural "{count} branches have commits that {base} does not have:"
+msgstr[0] "{count} branch heeft commits die {base} niet heeft:"
+msgstr[1] "{count} branches hebben commits die {base} niet heeft:"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{count} branch has commits that the main branch does not have:"
+msgid_plural "{count} branches have commits that the main branch does not have:"
+msgstr[0] "{count} branch heeft commits die niet in de hoofdbranch staan:"
+msgstr[1] "{count} branches hebben commits die niet in de hoofdbranch staan:"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "The commits stay in the reflog for a while, and `git branch <name> <hash>` brings a branch back."
+msgstr "De commits blijven een tijdje in de reflog, en `git branch <name> <hash>` haalt een branch terug."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Those commits may be lost, because nothing else points to them."
+msgstr "Die commits kunnen verloren gaan, omdat niets anders ernaar wijst."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "This removes the branches on the remote for everyone."
+msgstr "Dit verwijdert de branches op de remote voor iedereen."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch?"
+msgid_plural "Delete {count} branches?"
+msgstr[0] "{count} branch verwijderen?"
+msgstr[1] "{count} branches verwijderen?"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch from {remote}?"
+msgid_plural "Delete {count} branches from {remote}?"
+msgstr[0] "{count} branch van {remote} verwijderen?"
+msgstr[1] "{count} branches van {remote} verwijderen?"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch from the remotes?"
+msgid_plural "Delete {count} branches from the remotes?"
+msgstr[0] "{count} branch van de remotes verwijderen?"
+msgstr[1] "{count} branches van de remotes verwijderen?"
+
+#: crates/atlas-core/src/health_actions.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Delete anyway"
+msgstr "Toch verwijderen"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "checked out here"
+msgstr "hier uitgecheckt"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "checked out in another worktree"
+msgstr "uitgecheckt in een andere worktree"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "main branch"
+msgstr "hoofdbranch"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "release branch"
+msgstr "releasebranch"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "that remote no longer exists"
+msgstr "die remote bestaat niet meer"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "No branches are selected."
+msgstr "Geen branches geselecteerd."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Nothing was deleted. {reasons}."
+msgstr "Er is niets verwijderd. {reasons}."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "it does not exist any more"
+msgstr "hij bestaat niet meer"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "it has new commits since the list was read"
+msgstr "hij heeft nieuwe commits sinds de lijst is gelezen"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{branch} was at {commit}"
+msgstr "{branch} stond op {commit}"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "To bring one back: {branches}."
+msgstr "Om er een terug te halen: {branches}."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Deleted {count} branch."
+msgid_plural "Deleted {count} branches."
+msgstr[0] "{count} branch verwijderd."
+msgstr[1] "{count} branches verwijderd."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{reasons} and {count} more"
+msgid_plural "{reasons} and {count} more"
+msgstr[0] "{reasons} en nog {count}"
+msgstr[1] "{reasons} en nog {count}"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Deleted {deleted} of {total}. {reasons}."
+msgstr "{deleted} van {total} verwijderd. {reasons}."
+
 #: crates/atlas-core/src/health_model.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "All"
 msgstr "Alle"
 
 #: crates/atlas-core/src/health_model.rs
 #: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-github/src/conversation_view.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
 msgid "Merged"
@@ -304,9 +707,30 @@ msgstr "Alle commits zitten al in de hoofdbranch"
 msgid "The remote branch it tracked was deleted, usually after a pull request was merged"
 msgstr "De gevolgde remote branch is verwijderd, meestal nadat een pull request is gemerged"
 
+#: crates/atlas-core/src/health_model.rs crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "No commit for {days} days"
+msgstr "Al {days} dagen geen commit"
+
 #: crates/atlas-core/src/health_model.rs
 msgid "Has commits the main branch does not have"
 msgstr "Heeft commits die de hoofdbranch niet heeft"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Checked out here"
+msgstr "Hier uitgecheckt"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Checked out in another worktree"
+msgstr "In een andere werkmap uitgecheckt"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Main branch"
+msgstr "Hoofdbranch"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Release branch"
+msgstr "Releasebranch"
 
 #: crates/atlas-core/src/hover_card_text.rs
 msgid "Remote branch, as last fetched"
@@ -383,6 +807,10 @@ msgstr[0] "{count} commit sinds de afsplitsing van {base}"
 msgstr[1] "{count} commits sinds de afsplitsing van {base}"
 
 #: crates/atlas-core/src/hover_card_text.rs
+msgid "git merge-tree, nothing is changed"
+msgstr "git merge-tree, er wordt niets gewijzigd"
+
+#: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
 msgid "Already merged into {base}"
 msgstr "Al gemerged in {base}"
@@ -407,6 +835,7 @@ msgstr[0] "{count} conflict in {first}"
 msgstr[1] "{count} conflicten in {first}"
 
 #: crates/atlas-core/src/hover_card_text.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
 msgid "{count} branch"
 msgid_plural "{count} branches"
@@ -470,7 +899,7 @@ msgid_plural "{count} files change"
 msgstr[0] "{count} bestand verandert"
 msgstr[1] "{count} bestanden veranderen"
 
-#: crates/atlas-core/src/merge_text.rs
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/pick_plan.rs
 #, rust-format
 msgid "{count} file would conflict"
 msgid_plural "{count} files would conflict"
@@ -479,6 +908,7 @@ msgstr[1] "{count} bestanden zouden conflicteren"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
 #: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
+#: crates/atlas-gtk/src/prompts.rs
 msgid "Merge"
 msgstr "Merge"
 
@@ -524,6 +954,112 @@ msgstr "De branch kan fast-forwarden, dus er wordt geen mergecommit gemaakt."
 #: crates/atlas-core/src/merge_text.rs
 msgid "Both branches have new commits, so a merge commit is created anyway."
 msgstr "Beide branches hebben nieuwe commits, dus er wordt toch een mergecommit gemaakt."
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "That is not a branch and a commit."
+msgstr "Dat zijn niet een branch en een commit."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} is already at {commit}."
+msgstr "{branch} staat al op {commit}."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+msgstr "{branch} is uitgecheckt en kan van hieruit alleen vooruit. Gebruik Resetten in het commitmenu om ergens anders heen te gaan."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "Moved {branch} to {commit}."
+msgstr "{branch} verplaatst naar {commit}."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit would no longer be on it"
+msgid_plural "{count} commits would no longer be on it"
+msgstr[0] "{count} commit zou er niet meer op staan"
+msgstr[1] "{count} commits zouden er niet meer op staan"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "Move {branch} to {commit}"
+msgstr "{branch} naar {commit} verplaatsen"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Fast-forward"
+msgstr "Fast-forward"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "the branch only moves ahead"
+msgstr "de branch gaat alleen vooruit"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Moves the branch back"
+msgstr "Zet de branch terug"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Not a fast-forward"
+msgstr "Geen fast-forward"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is already here"
+msgstr "De branch is al hier"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Not checked out here, so your working tree is not touched"
+msgstr "Hier niet uitgecheckt, dus je werkmap blijft onaangeroerd"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is checked out, so your files are updated. Uncommitted changes are kept, and git stops if they are in the way."
+msgstr "De branch is uitgecheckt, dus je bestanden worden bijgewerkt. Niet-gecommitte wijzigingen blijven, en git stopt als ze in de weg zitten."
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+msgstr "De branch is uitgecheckt en kan van hieruit alleen vooruit. Gebruik Resetten in het commitmenu om ergens anders heen te gaan."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} stays at {commit}, the branch will be {count} ahead of it"
+msgid_plural "{branch} stays at {commit}, the branch will be {count} ahead of it"
+msgstr[0] "{branch} blijft op {commit}, de branch loopt er {count} commit op voor"
+msgstr[1] "{branch} blijft op {commit}, de branch loopt er {count} commits op voor"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} stays at {commit}"
+msgstr "{branch} blijft op {commit}"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit is added to the branch"
+msgid_plural "{count} commits are added to the branch"
+msgstr[0] "{count} commit wordt aan de branch toegevoegd"
+msgstr[1] "{count} commits worden aan de branch toegevoegd"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit would leave the branch, and stay in the reflog for a while"
+msgid_plural "{count} commits would leave the branch, and stay in the reflog for a while"
+msgstr[0] "{count} commit zou de branch verlaten en een tijdje in de reflog blijven"
+msgstr[1] "{count} commits zouden de branch verlaten en een tijdje in de reflog blijven"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "The old position, {commit}, stays in the branch reflog."
+msgstr "De oude positie, {commit}, blijft in de reflog van de branch."
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Move branch"
+msgstr "Branch verplaatsen"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Move branch anyway"
+msgstr "Branch toch verplaatsen"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Resolve the files in conflict first."
+msgstr "Los eerst de bestanden met conflicten op."
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "A merge is in progress"
@@ -621,6 +1157,176 @@ msgstr "Van de cherry-pick blijft niets over, en wat je tot nu toe hebt opgelost
 msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
 msgstr "Van de revert blijft niets over, en wat je tot nu toe hebt opgelost, wordt weggegooid."
 
+#: crates/atlas-core/src/parse_diff.rs crates/atlas-core/src/read_diff.rs
+msgid "Binary file, not shown"
+msgstr "Binair bestand, niet getoond"
+
+#: crates/atlas-core/src/parse_diff.rs
+msgid "Renamed, the content is the same"
+msgstr "Hernoemd, de inhoud is gelijk"
+
+#: crates/atlas-core/src/parse_diff.rs
+msgid "Only the file mode changed"
+msgstr "Alleen de bestandsmodus is gewijzigd"
+
+#: crates/atlas-core/src/parse_diff.rs crates/atlas-gtk/src/diff/entries.rs
+msgid "No differences"
+msgstr "Geen verschillen"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "edited here, missing on {target}"
+msgstr "hier bewerkt, ontbreekt op {target}"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "deleted here, changed on {target}"
+msgstr "hier verwijderd, gewijzigd op {target}"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "changed on both sides"
+msgstr "aan beide kanten gewijzigd"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "The file is created by {commit}, which {target} does not have either"
+msgstr "Het bestand wordt gemaakt door {commit}, dat {target} ook niet heeft"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "That is not a commit and a branch."
+msgstr "Dat zijn niet een commit en een branch."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "This version of git cannot build the result without a checkout. Check the branch out and cherry-pick there."
+msgstr "Deze git-versie kan het resultaat niet zonder checkout bouwen. Check de branch uit en cherry-pick daar."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Built on a copy: your working tree and the checked out branch are not touched."
+msgstr "Gebouwd op een kopie: je werkmap en de uitgecheckte branch blijven onaangeroerd."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "The target is the checked-out branch, so git applies it in your working tree."
+msgstr "Het doel is de uitgecheckte branch, dus git past het toe in je werkmap."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Git Atlas does not leave a half-finished cherry-pick behind. To resolve the conflict, check out {target} and cherry-pick there."
+msgstr "Git Atlas laat geen half afgemaakte cherry-pick achter. Om het conflict op te lossen: check {target} uit en cherry-pick daar."
+
+#: crates/atlas-core/src/pick_plan.rs crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} moves from {tip} to a new commit."
+msgstr "{target} gaat van {tip} naar een nieuwe commit."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{remote} stays where it is."
+msgstr "{remote} blijft waar hij is."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Nothing is checked out, so your uncommitted changes are not in the way."
+msgstr "Niets is uitgecheckt, dus je niet-gecommitte wijzigingen zitten niet in de weg."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Nothing is checked out."
+msgstr "Niets is uitgecheckt."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "You will need to commit or stash your {count} uncommitted change first."
+msgid_plural "You will need to commit or stash your {count} uncommitted changes first."
+msgstr[0] "Je moet eerst je {count} niet-gecommitte wijziging committen of stashen."
+msgstr[1] "Je moet eerst je {count} niet-gecommitte wijzigingen committen of stashen."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "The branch is checked out when it is done."
+msgstr "De branch wordt uitgecheckt als het klaar is."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Cherry-pick {commit} onto {branch}"
+msgstr "{commit} cherry-picken op {branch}"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{branch} already has {commit}."
+msgstr "{branch} heeft {commit} al."
+
+#: crates/atlas-core/src/pick_plan.rs crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} already has this change, so there is nothing to add."
+msgstr "{target} heeft deze wijziging al, dus er is niets toe te voegen."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Put {commit} on {branch}."
+msgstr "{commit} op {branch} gezet."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{count} file would conflict. Check out {target} and cherry-pick there."
+msgid_plural "{count} files would conflict. Check out {target} and cherry-pick there."
+msgstr[0] "{count} bestand zou een conflict geven. Check {target} uit en cherry-pick daar."
+msgstr[1] "{count} bestanden zouden een conflict geven. Check {target} uit en cherry-pick daar."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Put {commit} on {branch} as {copy}."
+msgstr "{commit} op {branch} gezet als {copy}."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{done} It could not be checked out: {error}"
+msgstr "{done} Uitchecken is niet gelukt: {error}"
+
+#: crates/atlas-core/src/read_compare.rs
+#, rust-format
+msgid "Not a valid ref: {name}"
+msgstr "Geen geldige ref: {name}"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "This file is read from the host, not from git"
+msgstr "Dit bestand wordt van de host gelezen, niet uit git"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "The file is not in the working tree"
+msgstr "Het bestand staat niet in de werkmap"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Link to a file or folder"
+msgstr "Link naar een bestand of map"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "A folder"
+msgstr "Een map"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Not a regular file"
+msgstr "Geen gewoon bestand"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "File too large to show"
+msgstr "Bestand te groot om te tonen"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "The file cannot be read"
+msgstr "Het bestand kan niet worden gelezen"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Empty file"
+msgstr "Leeg bestand"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Working tree file, with its conflict markers"
+msgstr "Bestand in de werkmap, met zijn conflictmarkeringen"
+
+#: crates/atlas-core/src/read_diff.rs
+#, rust-format
+msgid "New file, {count} line"
+msgid_plural "New file, {count} lines"
+msgstr[0] "Nieuw bestand, {count} regel"
+msgstr[1] "Nieuw bestand, {count} regels"
+
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Keep the commit as it is"
 msgstr "De commit ongewijzigd laten"
@@ -671,6 +1377,19 @@ msgstr "Weggooien"
 msgid "Remove the commit and its changes"
 msgstr "De commit en de wijzigingen verwijderen"
 
+#: crates/atlas-core/src/rebase_groups.rs crates/atlas-core/src/rebase_run.rs
+msgid "There is nothing to rebase."
+msgstr "Er is niets te rebasen."
+
+#: crates/atlas-core/src/rebase_groups.rs
+msgid "Every commit is dropped, so nothing would be left on the branch."
+msgstr "Elke commit wordt gedropt, dus er zou niets op de branch overblijven."
+
+#: crates/atlas-core/src/rebase_groups.rs
+#, rust-format
+msgid "{name} has no commit below it to melt into."
+msgstr "{name} heeft geen commit eronder om in op te gaan."
+
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
 msgid "{list} and {count} more"
@@ -707,6 +1426,103 @@ msgstr "Niet opnieuw toegepast: de branch wordt opnieuw opgebouwd op {onto}, dus
 #, rust-format
 msgid "Not replayed: {onto} already has this change"
 msgstr "Niet opnieuw toegepast: {onto} heeft deze wijziging al"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The rebase base is not a commit."
+msgstr "De basis van de rebase is geen commit."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The plan holds a line git would not understand."
+msgstr "Het plan bevat een regel die git niet zou begrijpen."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "Rebased {count} commit onto {label}."
+msgid_plural "Rebased {count} commits onto {label}."
+msgstr[0] "{count} commit met een rebase op {label} gezet."
+msgstr[1] "{count} commits met een rebase op {label} gezet."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "Commits that were already on the upstream branch changed, so the branch needs a force push."
+msgstr "Commits die al op de upstream-branch stonden zijn gewijzigd, dus de branch heeft een force-push nodig."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "Your stashed changes conflict with the result. They are still in the stash."
+msgstr "Je gestashte wijzigingen botsen met het resultaat. Ze staan nog in de stash."
+
+#: crates/atlas-core/src/rebase_run.rs crates/atlas-core/src/rebase_source.rs
+msgid "Check out a branch before rebasing it."
+msgstr "Check een branch uit voordat je die rebaset."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "{branch} changed since the editor opened. Close it and open it again."
+msgstr "{branch} is gewijzigd sinds de editor werd geopend. Sluit hem en open hem opnieuw."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "This folder is not a git repository."
+msgstr "Deze map is geen git-repository."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The plan could not be written: {error}."
+msgstr "Het plan kon niet worden geschreven: {error}."
+
+#: crates/atlas-core/src/rebase_run.rs crates/atlas-core/src/ref_actions.rs
+msgid "Rebase needs a clean working tree. Commit or stash your local changes, then try again."
+msgstr "Een rebase heeft een schone werkmap nodig. Commit of stash je lokale wijzigingen en probeer het opnieuw."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The rebase stopped: {error}. Fix it in the Changes page, then continue or abort."
+msgstr "De rebase is gestopt: {error}. Los het op in de pagina Wijzigingen en ga dan door of breek af."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The rebase stopped to let you edit a commit. Amend it, then continue from the Changes page."
+msgstr "De rebase is gestopt zodat je een commit kunt aanpassen. Doe een amend en ga daarna door vanuit de pagina Wijzigingen."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The old branch is kept as {name}."
+msgstr "De oude branch blijft bewaard als {name}."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A merge is in progress. Finish or abort it before starting a rebase."
+msgstr "Er loopt een merge. Rond die af of breek hem af voordat je een rebase start."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A rebase is in progress. Finish or abort it before starting a rebase."
+msgstr "Er loopt een rebase. Rond die af of breek hem af voordat je een rebase start."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A cherry-pick is in progress. Finish or abort it before starting a rebase."
+msgstr "Er loopt een cherry-pick. Rond die af of breek hem af voordat je een rebase start."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A revert is in progress. Finish or abort it before starting a rebase."
+msgstr "Er loopt een revert. Rond die af of breek hem af voordat je een rebase start."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{onto} is not a commit of this repository."
+msgstr "{onto} is geen commit van deze repository."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{branch} is already at {onto}, so there is nothing to rebase."
+msgstr "{branch} staat al op {onto}, dus er is niets te rebasen."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{count} commit sits above {onto}. Choose a base closer to the branch: the editor handles up to {limit}."
+msgid_plural "{count} commits sit above {onto}. Choose a base closer to the branch: the editor handles up to {limit}."
+msgstr[0] "Er staat {count} commit boven {onto}. Kies een basis dichter bij de branch: de editor verwerkt er maximaal {limit}."
+msgstr[1] "Er staan {count} commits boven {onto}. Kies een basis dichter bij de branch: de editor verwerkt er maximaal {limit}."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{branch} has no commit that {onto} lacks, so there is nothing to rebase."
+msgstr "{branch} heeft geen commit die {onto} mist, dus er is niets te rebasen."
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
@@ -778,6 +1594,65 @@ msgid "{count} is already on {remote}"
 msgid_plural "{count} are already on {remote}"
 msgstr[0] "{count} staat al op {remote}"
 msgstr[1] "{count} staan al op {remote}"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "{target} is not a remote branch."
+msgstr "{target} is geen remote branch."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Enter a name."
+msgstr "Voer een naam in."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "\"{name}\" is not a valid branch name."
+msgstr "‘{name}’ is geen geldige branchnaam."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "\"{name}\" is not a valid tag name."
+msgstr "‘{name}’ is geen geldige tagnaam."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Delete {branch} from {remote}?"
+msgstr "{branch} van {remote} verwijderen?"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "This removes the branch on the remote for everyone."
+msgstr "Dit verwijdert de branch op de remote voor iedereen."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "The branch already has that name."
+msgstr "De branch heeft die naam al."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "A branch named {name} exists already."
+msgstr "Er bestaat al een branch met de naam {name}."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "{branch} follows {upstream}. Only the local name changes: the branch keeps its name on the remote."
+msgstr "{branch} volgt {upstream}. Alleen de lokale naam verandert: op de remote houdt de branch zijn naam."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "There is no tag named {name}."
+msgstr "Er is geen tag met de naam {name}."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before merging."
+msgstr "Check een branch uit voordat je merget."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before rebasing."
+msgstr "Check een branch uit voordat je rebaset."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before resetting."
+msgstr "Check een branch uit voordat je reset."
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Checking out"
@@ -879,6 +1754,7 @@ msgstr "Tag pushen"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-gtk/src/prompts.rs
 msgid "Rebase"
 msgstr "Rebase"
 
@@ -912,6 +1788,20 @@ msgstr "Stash toepassen en verwijderen"
 msgid "Stash drop"
 msgstr "Stash weggooien"
 
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Rebased. If the branch was already pushed, publishing it needs a force push."
+msgstr "Rebase klaar. Als de branch al was gepusht, is er een force push nodig om hem te publiceren."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Pushed the tag {name} to {remote}."
+msgstr "Tag {name} naar {remote} gepusht."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Deleted {branch} from {remote}."
+msgstr "{branch} van {remote} verwijderd."
+
 #: crates/atlas-core/src/reflog.rs crates/atlas-github/src/notification.rs
 #: crates/atlas-gtk/src/commit_box/mod.rs
 #: crates/atlas-gtk/src/details/message.rs
@@ -926,6 +1816,246 @@ msgstr "Amend"
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pull"
 msgstr "Pull"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo merge"
+msgstr "Merge ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the merge. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "De branch gaat terug naar {commit}, waar hij vóór de merge stond. De bestanden worden ook teruggezet en niet-gecommitte wijzigingen blijven behouden. De ongedaan gemaakte commits blijven een tijdje in de reflog."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo pull"
+msgstr "Pull ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the pull. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "De branch gaat terug naar {commit}, waar hij vóór de pull stond. De bestanden worden ook teruggezet en niet-gecommitte wijzigingen blijven behouden. De ongedaan gemaakte commits blijven een tijdje in de reflog."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo reset"
+msgstr "Reset ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the reset. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "De branch gaat terug naar {commit}, waar hij vóór de reset stond. De bestanden worden ook teruggezet en niet-gecommitte wijzigingen blijven behouden. De ongedaan gemaakte commits blijven een tijdje in de reflog."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo cherry-pick"
+msgstr "Cherry-pick ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the cherry-pick. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "De branch gaat terug naar {commit}, waar hij vóór de cherry-pick stond. De bestanden worden ook teruggezet en niet-gecommitte wijzigingen blijven behouden. De ongedaan gemaakte commits blijven een tijdje in de reflog."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo revert"
+msgstr "Revert ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the revert. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "De branch gaat terug naar {commit}, waar hij vóór de revert stond. De bestanden worden ook teruggezet en niet-gecommitte wijzigingen blijven behouden. De ongedaan gemaakte commits blijven een tijdje in de reflog."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo rebase"
+msgstr "Rebase ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the rebase. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "De branch gaat terug naar {commit}, waar hij vóór de rebase stond. De bestanden worden ook teruggezet en niet-gecommitte wijzigingen blijven behouden. De ongedaan gemaakte commits blijven een tijdje in de reflog."
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "Git Atlas cannot undo \"{entry}\"."
+msgstr "Git Atlas kan ‘{entry}’ niet ongedaan maken."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo checkout"
+msgstr "Checkout ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "Switch back to {place}. Your commits do not change."
+msgstr "Terugschakelen naar {place}. Je commits veranderen niet."
+
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "There is no history yet."
+msgstr "Er is nog geen geschiedenis."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "This is the first entry of the history, so there is nothing before it."
+msgstr "Dit is de eerste vermelding van de geschiedenis, er is niets eerder."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "A rebase is in progress. Continue or abort it from the Changes page."
+msgstr "Er loopt een rebase. Ga ermee door of breek hem af vanuit de pagina Wijzigingen."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The start of that rebase is no longer in the reflog."
+msgstr "Het begin van die rebase staat niet meer in de reflog."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The last action did not move anything."
+msgstr "De laatste actie heeft niets verplaatst."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo commit"
+msgstr "Commit ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The commit \"{subject}\" is removed from the branch. Its changes stay staged, so nothing is lost."
+msgstr "De commit ‘{subject}’ wordt van de branch verwijderd. De wijzigingen blijven gestaged, dus er gaat niets verloren."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo amend"
+msgstr "Amend ongedaan maken"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The commit goes back to how it was before the amend. The amended changes stay staged, so nothing is lost."
+msgstr "De commit wordt weer zoals vóór de amend. De toegevoegde wijzigingen blijven gestaged, dus er gaat niets verloren."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{branch} no longer exists, so HEAD is detached at {commit}."
+msgstr "{branch} bestaat niet meer, dus HEAD is losgekoppeld op {commit}."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "Put {branch} back to {commit}?"
+msgstr "{branch} terugzetten op {commit}?"
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{branch} moves forward to {commit}."
+msgstr "{branch} schuift door naar {commit}."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{count} commit leaves {branch} and stays in the reflog for a while."
+msgid_plural "{count} commits leave {branch} and stay in the reflog for a while."
+msgstr[0] "{count} commit verlaat {branch} en blijft een tijdje in de reflog."
+msgstr[1] "{count} commits verlaten {branch} en blijven een tijdje in de reflog."
+
+#: crates/atlas-core/src/reflog_actions.rs
+msgid "Files are put back too. Uncommitted changes are kept, and if they would be overwritten git stops and nothing changes."
+msgstr "De bestanden worden ook teruggezet. Niet-gecommitte wijzigingen blijven behouden; als ze overschreven zouden worden, stopt git en verandert er niets."
+
+#: crates/atlas-core/src/reflog_actions.rs
+msgid "Check out a branch before restoring it."
+msgstr "Check een branch uit voordat je die herstelt."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{action}?"
+msgstr "{action}?"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} commit in the range."
+msgid_plural "{count} commits in the range."
+msgstr[0] "{count} commit in het bereik."
+msgstr[1] "{count} commits in het bereik."
+
+#: crates/atlas-core/src/release_notes.rs
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} wijziging"
+msgstr[1] "{count} wijzigingen"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} author"
+msgid_plural "{count} authors"
+msgstr[0] "{count} auteur"
+msgstr[1] "{count} auteurs"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} pull request"
+msgid_plural "{count} pull requests"
+msgstr[0] "{count} pull request"
+msgstr[1] "{count} pull requests"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{changes} in {pulls} by {authors}."
+msgstr "{changes} in {pulls} door {authors}."
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "The {count} merge commit becomes a heading."
+msgid_plural "The {count} merge commits become headings."
+msgstr[0] "De {count} mergecommit wordt een kop."
+msgstr[1] "De {count} mergecommits worden koppen."
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{changes} by {authors}."
+msgstr "{changes} door {authors}."
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "Only the newest {count} commit is included."
+msgid_plural "Only the newest {count} commits are included."
+msgstr[0] "Alleen de nieuwste commit ({count}) is opgenomen."
+msgstr[1] "Alleen de nieuwste {count} commits zijn opgenomen."
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "Check out a branch before pulling."
+msgstr "Check een branch uit voordat je pullt."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{branch} has no upstream branch, so there is nothing to pull. Push it first to publish it."
+msgstr "{branch} heeft geen upstream-branch, dus er is niets te pullen. Push eerst om te publiceren."
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "Check out a branch before pushing."
+msgstr "Check een branch uit voordat je pusht."
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "The remote has commits you do not have. Pull first, then push again."
+msgstr "De remote heeft commits die je niet hebt. Pull eerst en push dan opnieuw."
+
+#: crates/atlas-core/src/remote_actions.rs crates/atlas-core/src/remote_url.rs
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "This repository has no remote."
+msgstr "Deze repository heeft geen remote."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{remote} is not a remote of this repository."
+msgstr "{remote} is geen remote van deze repository."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{branch} has no upstream branch to force push to."
+msgstr "{branch} heeft geen upstream-branch om naar te force-pushen."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "Somebody else pushed to {remote} since your last fetch, so the force push was refused. Fetch, look at what changed, then push again."
+msgstr "Iemand anders heeft sinds je laatste fetch naar {remote} gepusht, dus de force-push is geweigerd. Fetch, bekijk wat er veranderde en push opnieuw."
+
+#: crates/atlas-core/src/remote_url.rs
+#, rust-format
+msgid "Cannot build a web address from the URL of remote {name}."
+msgstr "Van de URL van remote {name} kan geen webadres worden gemaakt."
+
+#: crates/atlas-core/src/revision.rs crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Commit {commit} was not found."
+msgstr "Commit {commit} is niet gevonden."
 
 #: crates/atlas-core/src/search_model.rs
 #: crates/atlas-gtk/src/live/rebase/message.rs
@@ -1029,6 +2159,238 @@ msgstr "{commits} of meer in {scanned}. Klik op een resultaat, of druk op Enter,
 msgid "{commits} in {scanned}. Press a result, or Return, to show its commit in the graph."
 msgstr "{commits} in {scanned}. Klik op een resultaat, of druk op Enter, om de commit in de graph te tonen."
 
+#: crates/atlas-core/src/stash_actions.rs
+msgid "That stash is not in the list any more: it was applied or dropped meanwhile."
+msgstr "Die stash staat niet meer in de lijst: hij is intussen toegepast of weggegooid."
+
+#: crates/atlas-core/src/stash_actions.rs
+msgid "Applying the stash stopped on conflicts. Resolve them in the Changes page; the stash is still in the list."
+msgstr "Het toepassen van de stash is gestopt door conflicten. Los ze op in de pagina Wijzigingen; de stash staat nog in de lijst."
+
+#: crates/atlas-core/src/where_story.rs
+msgid "just now"
+msgstr "zojuist"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "{count} minuut geleden"
+msgstr[1] "{count} minuten geleden"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "{count} uur geleden"
+msgstr[1] "{count} uur geleden"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count} dag geleden"
+msgstr[1] "{count} dagen geleden"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} week ago"
+msgid_plural "{count} weeks ago"
+msgstr[0] "{count} week geleden"
+msgstr[1] "{count} weken geleden"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} month ago"
+msgid_plural "{count} months ago"
+msgstr[0] "{count} maand geleden"
+msgstr[1] "{count} maanden geleden"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} year ago"
+msgid_plural "{count} years ago"
+msgstr[0] "{count} jaar geleden"
+msgstr[1] "{count} jaar geleden"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "First released in {tag}"
+msgstr "Voor het eerst uitgebracht in {tag}"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Tagged {when}"
+msgstr "Getagd {when}"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Not in a release yet"
+msgstr "Nog in geen release"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "This repository has no tags."
+msgstr "Deze repository heeft geen tags."
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}, before this was merged. The next release from {base} will include it."
+msgstr "De nieuwste tag, {tag}, is {when} gemaakt, voordat dit werd gemerged. De volgende release van {base} bevat het."
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}. This commit is not in {base} yet, so no release from there has it."
+msgstr "De nieuwste tag, {tag}, is {when} gemaakt. Deze commit zit nog niet in {base}, dus geen release van daaruit bevat hem."
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}. This commit is not in the main branch yet, so no release from there has it."
+msgstr "De nieuwste tag, {tag}, is {when} gemaakt. Deze commit zit nog niet in de hoofdbranch, dus geen release van daaruit bevat hem."
+
+#. Translators: "Committed on" and "Written on" are followed by the name of a branch.
+#: crates/atlas-core/src/where_story.rs
+msgid "on"
+msgstr "op"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Committed"
+msgstr "Gecommit"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Written"
+msgstr "Geschreven"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "by pull request #{number}"
+msgstr "door pull request #{number}"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Merged into {base}"
+msgstr "Gemerged in {base}"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "when {name} was merged in"
+msgstr "toen {name} erin werd gemerged"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Reached {branch}"
+msgstr "{branch} bereikt"
+
+#: crates/atlas-core/src/where_story.rs crates/atlas-gtk/src/live/health.rs
+msgid "none"
+msgstr "geen"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Where did {hash} go?"
+msgstr "Waar is {hash} gebleven?"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that have it: {names}"
+msgstr "Branches met deze commit: {names}"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that do not: {names}"
+msgstr "Branches zonder deze commit: {names}"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "A file has no usable name"
+msgstr "Een bestand heeft geen bruikbare naam"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "A file outside the repository, or inside git's own folder, is not touched"
+msgstr "Een bestand buiten de repository, of in de map van git, wordt niet aangeraakt"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: {path} is a folder now. Look at it again before discarding."
+msgstr "Er is niets weggegooid: {path} is nu een map. Kijk nog eens voordat je weggooit."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: {path} is a file now. Look at it again before discarding."
+msgstr "Er is niets weggegooid: {path} is nu een bestand. Kijk nog eens voordat je weggooit."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: restoring {name} would delete the folder now at {path}. Move it first."
+msgstr "Er is niets weggegooid: {name} herstellen zou de map verwijderen die nu op {path} staat. Verplaats die eerst."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: restoring {name} would delete the file now at {path}. Move it first."
+msgstr "Er is niets weggegooid: {name} herstellen zou het bestand verwijderen dat nu op {path} staat. Verplaats het eerst."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Discard changes to {path}?"
+msgstr "Wijzigingen in {path} weggooien?"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Discard changes to {count} file?"
+msgid_plural "Discard changes to {count} files?"
+msgstr[0] "Wijzigingen in {count} bestand weggooien?"
+msgstr[1] "Wijzigingen in {count} bestanden weggooien?"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "New files are deleted. This cannot be undone."
+msgstr "Nieuwe bestanden worden verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Untracked files are deleted. This cannot be undone."
+msgstr "Niet-gevolgde bestanden worden verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "This cannot be undone."
+msgstr "Dit kan niet ongedaan worden gemaakt."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "{path} (untracked)"
+msgstr "{path} (niet gevolgd)"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "{path} (new)"
+msgstr "{path} (nieuw)"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Enter a commit message."
+msgstr "Voer een commitbericht in."
+
+#: crates/atlas-github/src/account.rs crates/atlas-gtk/src/github/session.rs
+#, rust-format
+msgid "The Secret Service could not be read: {error}"
+msgstr "De Secret Service kon niet worden gelezen: {error}"
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "{service} rejected the saved token. Create a new one and sign in again."
+msgstr "{service} heeft het bewaarde token geweigerd. Maak een nieuw token en log opnieuw in."
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "Could not reach {service}: {error}. The saved token is kept."
+msgstr "Kan {service} niet bereiken: {error}. Het bewaarde token blijft behouden."
+
+#: crates/atlas-github/src/account.rs
+msgid "Paste a token first."
+msgstr "Plak eerst een token."
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "The Secret Service refused the token: {error}"
+msgstr "De Secret Service heeft het token geweigerd: {error}"
+
 #: crates/atlas-github/src/activity_build.rs
 msgid "Rebase failed"
 msgstr "Rebase mislukt"
@@ -1095,6 +2457,7 @@ msgid "Checks passed"
 msgstr "Checks geslaagd"
 
 #: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
 #, rust-format
 msgid "#{number} into {base}"
 msgstr "#{number} in {base}"
@@ -1134,6 +2497,318 @@ msgstr "van {remote}"
 #, rust-format
 msgid "to {remote}"
 msgstr "naar {remote}"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "- the changes of {count} file between {base} and {branch} (about {size} KB)"
+msgid_plural "- the changes of {count} files between {base} and {branch} (about {size} KB)"
+msgstr[0] "- de wijzigingen van {count} bestand tussen {base} en {branch} (ongeveer {size} KB)"
+msgstr[1] "- de wijzigingen van {count} bestanden tussen {base} en {branch} (ongeveer {size} KB)"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "- the messages of its {count} commit"
+msgid_plural "- the messages of its {count} commits"
+msgstr[0] "- het bericht van de commit ({count})"
+msgstr[1] "- de berichten van de {count} commits"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "- the names of the labels and milestones of the repository"
+msgstr "- de namen van de labels en mijlpalen van de repository"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "- the template of the description"
+msgstr "- het sjabloon van de beschrijving"
+
+#: crates/atlas-github/src/assist_pull.rs
+#: crates/atlas-github/src/pull_start_read.rs
+msgid "That is not a branch."
+msgstr "Dat is geen branch."
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "{base} is not known here ({error}). Fetch first."
+msgstr "{base} is hier niet bekend ({error}). Doe eerst een fetch."
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "{branch} has no commit that {base} lacks, so there is nothing to describe."
+msgstr "{branch} heeft geen commit die {base} mist, dus er is niets te beschrijven."
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "Git Atlas does not send {what}, and that is all this branch changes. Write the pull request yourself."
+msgstr "Git Atlas stuurt {what} niet, en dat is alles wat deze branch wijzigt. Schrijf de pull request zelf."
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "The assistant did not answer in the form asked for. Try again."
+msgstr "De assistent antwoordde niet in de gevraagde vorm. Probeer het opnieuw."
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "The assistant sent no title. Try again."
+msgstr "De assistent stuurde geen titel. Probeer het opnieuw."
+
+#: crates/atlas-github/src/bug_report.rs crates/atlas-github/src/pull_write.rs
+msgid "That is not a repository."
+msgstr "Dat is geen repository."
+
+#: crates/atlas-github/src/bug_report.rs
+#, rust-format
+msgid "{service} did not say which issue it made."
+msgstr "{service} heeft niet gezegd welke issue is aangemaakt."
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "Network error: {error}"
+msgstr "Netwerkfout: {error}"
+
+#: crates/atlas-github/src/client.rs
+#, rust-format
+msgid "{service} denied access (403)"
+msgstr "{service} heeft de toegang geweigerd (403)"
+
+#: crates/atlas-github/src/client.rs
+#, rust-format
+msgid "{service} is unavailable ({status})"
+msgstr "{service} is niet beschikbaar ({status})"
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/device_flow.rs
+#: crates/atlas-github/src/fetch_pull_file_patches.rs
+#, rust-format
+msgid "{service} returned {status}"
+msgstr "{service} antwoordde met {status}"
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/graphql.rs
+#, rust-format
+msgid "{service} returned an unreadable response"
+msgstr "{service} gaf een onleesbaar antwoord"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{count} more item is on {service}."
+msgid_plural "{count} more items are on {service}."
+msgstr[0] "Er staat nog {count} item op {service}."
+msgstr[1] "Er staan nog {count} items op {service}."
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Draft"
+msgstr "Concept"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Closed"
+msgstr "Gesloten"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open"
+msgstr "Openen"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{author} merged {count} commit into {base} from {branch}"
+msgid_plural "{author} merged {count} commits into {base} from {branch}"
+msgstr[0] "{author} heeft {count} commit van {branch} in {base} gemerged"
+msgstr[1] "{author} heeft {count} commits van {branch} in {base} gemerged"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{author} wants to merge {count} commit into {base} from {branch}"
+msgid_plural "{author} wants to merge {count} commits into {base} from {branch}"
+msgstr[0] "{author} wil {count} commit van {branch} in {base} mergen"
+msgstr[1] "{author} wil {count} commits van {branch} in {base} mergen"
+
+#. Translators: this and the four after it come right after the name of a reviewer, on the same line.
+#: crates/atlas-github/src/conversation_view.rs
+msgid "approved these changes"
+msgstr "keurde deze wijzigingen goed"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "requested changes"
+msgstr "vroeg om wijzigingen"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "had a review dismissed"
+msgstr "had een review die is afgewezen"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "has a pending review"
+msgstr "heeft een openstaande review"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "reviewed"
+msgstr "reviewde"
+
+#. Translators: under "Merged": who merged it, then when, such as "by mira 3 days ago".
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "by {who} {when}"
+msgstr "door {who} {when}"
+
+#. Translators: under "Merged": who merged it.
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "by {who}"
+msgstr "door {who}"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Closed without merging"
+msgstr "Gesloten zonder merge"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Changes approved"
+msgstr "Wijzigingen goedgekeurd"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Changes requested"
+msgstr "Wijzigingen gevraagd"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Reviewers asked for changes before it can merge."
+msgstr "Reviewers vroegen om wijzigingen voordat er gemerged kan worden."
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "A review is needed before it can merge."
+msgstr "Er is een review nodig voordat er gemerged kan worden."
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Review required"
+msgstr "Review vereist"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{failed} of {count} checks failed"
+msgid_plural "{failed} of {count} checks failed"
+msgstr[0] "{failed} van {count} controles mislukt"
+msgstr[1] "{failed} van {count} controles mislukt"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{pending} of {count} checks still running"
+msgid_plural "{pending} of {count} checks still running"
+msgstr[0] "{pending} van {count} controles lopen nog"
+msgstr[1] "{pending} van {count} controles lopen nog"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "All checks have passed"
+msgstr "Alle controles zijn geslaagd"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{count} successful check"
+msgid_plural "{count} successful checks"
+msgstr[0] "{count} geslaagde controle"
+msgstr[1] "{count} geslaagde controles"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This pull request is still a draft"
+msgstr "Deze pull request is nog een concept"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch has conflicts that must be resolved"
+msgstr "Deze branch heeft conflicten die moeten worden opgelost"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch is out of date with the base branch"
+msgstr "Deze branch loopt achter op de basisbranch"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Merging is blocked"
+msgstr "Mergen is geblokkeerd"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Required reviews or checks are missing."
+msgstr "Vereiste reviews of controles ontbreken."
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch has no conflicts with the base branch"
+msgstr "Deze branch heeft geen conflicten met de basisbranch"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "Assigned to {names}"
+msgstr "Toegewezen aan {names}"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "Milestone {name}"
+msgstr "Mijlpaal {name}"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on {service}."
+msgstr "Device Flow staat niet aan voor deze OAuth-app. Vink Enable Device Flow aan in de instellingen van de app op {service}."
+
+#: crates/atlas-github/src/device_flow.rs
+msgid "The code expired before it was approved. Start again."
+msgstr "De code verliep voordat hij was goedgekeurd. Begin opnieuw."
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "The sign-in was cancelled on {service}."
+msgstr "Het inloggen is geannuleerd op {service}."
+
+#: crates/atlas-github/src/device_flow.rs
+msgid "The sign-in was cancelled."
+msgstr "Het inloggen is geannuleerd."
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "{service} did not return a sign-in code"
+msgstr "{service} gaf geen inlogcode terug"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "{service} returned no token"
+msgstr "{service} gaf geen token terug"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "Not signed in to {service}"
+msgstr "Niet ingelogd bij {service}"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} rejected the sign-in token"
+msgstr "{service} heeft het inlogtoken geweigerd"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} refused the token because of SAML single sign-on"
+msgstr "{service} heeft het token geweigerd vanwege SAML single sign-on"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} rate limit reached"
+msgstr "Aanvraaglimiet van {service} bereikt"
+
+#: crates/atlas-github/src/error.rs
+msgid "The request was cancelled"
+msgstr "De aanvraag is geannuleerd"
+
+#: crates/atlas-github/src/fetch_pull_requests.rs
+msgid "Unexpected response: missing search result"
+msgstr "Onverwacht antwoord: zoekresultaat ontbreekt"
+
+#: crates/atlas-github/src/graphql.rs
+msgid "Unknown GraphQL error"
+msgstr "Onbekende GraphQL-fout"
+
+#: crates/atlas-github/src/graphql.rs
+#, rust-format
+msgid "{service} returned no data"
+msgstr "{service} gaf geen gegevens terug"
+
+#: crates/atlas-github/src/html_body/build.rs
+msgid "Details"
+msgstr "Details"
 
 #: crates/atlas-github/src/notice_plan.rs
 msgid "Merge stopped on a conflict"
@@ -1189,12 +2864,6 @@ msgid "{author} requested your review"
 msgstr "{author} vroeg om jouw review"
 
 #: crates/atlas-github/src/notice_plan.rs
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
-msgid "Open"
-msgstr "Openen"
-
-#: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "{failed} of {total} failed."
 msgstr "{failed} van {total} mislukt."
@@ -1232,6 +2901,10 @@ msgstr[1] "{count} commits gepusht"
 #: crates/atlas-github/src/notice_plan.rs
 msgid "Push finished"
 msgstr "Push klaar"
+
+#: crates/atlas-github/src/notification.rs
+msgid "(no title)"
+msgstr "(geen titel)"
 
 #: crates/atlas-github/src/notification.rs
 msgid "approval requested"
@@ -1318,18 +2991,54 @@ msgstr "Deze week"
 msgid "Older"
 msgstr "Ouder"
 
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Draft"
-msgstr "Concept"
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Owner"
+msgstr "Eigenaar"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Member"
+msgstr "Lid"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Collaborator"
+msgstr "Medewerker"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Contributor"
+msgstr "Bijdrager"
+
+#: crates/atlas-github/src/pull_file_patch.rs
+msgid "This file has no line changes, or it is binary."
+msgstr "Dit bestand heeft geen gewijzigde regels, of is binair."
+
+#: crates/atlas-github/src/pull_file_patch.rs
+#, rust-format
+msgid "{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it."
+msgstr "{service} stuurt de diff van dit bestand niet, omdat het te groot is. Open de pull request op {service} om die te zien."
+
+#: crates/atlas-github/src/pull_projects.rs
+#: crates/atlas-github/src/pull_write.rs
+msgid "That is not a pull request of a repository."
+msgstr "Dat is geen pull request van een repository."
+
+#: crates/atlas-github/src/pull_projects.rs
+#, rust-format
+msgid "{service} did not give this pull request."
+msgstr "{service} gaf deze pull request niet terug."
+
+#: crates/atlas-github/src/pull_projects.rs
+msgid "There is nothing to change."
+msgstr "Er is niets te wijzigen."
+
+#. Translators: the name of a project, then why the pull request could not be added to it or removed from it.
+#: crates/atlas-github/src/pull_projects.rs
+#, rust-format
+msgid "{name}: {message}"
+msgstr "{name}: {message}"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Waiting for review"
 msgstr "Wacht op review"
-
-#: crates/atlas-github/src/pull_request_state.rs
-msgid "Changes requested"
-msgstr "Wijzigingen gevraagd"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Approved"
@@ -1338,6 +3047,10 @@ msgstr "Goedgekeurd"
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Waiting"
 msgstr "Wachten"
+
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "No review yet"
+msgstr "Nog geen review"
 
 #: crates/atlas-github/src/pull_start.rs
 #, rust-format
@@ -1352,8 +3065,8 @@ msgstr "de assignees konden niet worden ingesteld: {reason}"
 #: crates/atlas-github/src/pull_start.rs
 #, rust-format
 msgid "the milestone could not be set: {reason}"
-msgstr "de mijlpaal kon niet worden ingesteld: {reason}"
-"De commit kon niet worden gelezen.\n"
+msgstr ""
+"de mijlpaal kon niet worden ingesteld: {reason}De commit kon niet worden gelezen.\n"
 "{reason}"
 
 #: crates/atlas-github/src/pull_start.rs
@@ -1375,6 +3088,11 @@ msgstr "de assignees en de mijlpaal konden niet worden ingesteld: {reason}"
 #, rust-format
 msgid "the labels, assignees and milestone could not be set: {reason}"
 msgstr "de labels, de assignees en de mijlpaal konden niet worden ingesteld: {reason}"
+
+#: crates/atlas-github/src/pull_start_read.rs
+#, rust-format
+msgid "This repository has no remote on {host}."
+msgstr "Deze repository heeft geen remote op {host}."
 
 #: crates/atlas-github/src/pull_write.rs
 msgid "Create a merge commit"
@@ -1400,6 +3118,172 @@ msgstr "Auto-merge staat aan: Squashen en mergen"
 msgid "Auto-merge is on: Rebase and merge"
 msgstr "Auto-merge staat aan: Rebasen en mergen"
 
+#: crates/atlas-github/src/pull_write.rs
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Comment"
+msgstr "Reageren"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Approve"
+msgstr "Goedkeuren"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Request changes"
+msgstr "Om wijzigingen vragen"
+
+#: crates/atlas-github/src/pull_write.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "The comment is empty."
+msgstr "De opmerking is leeg."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The review is empty."
+msgstr "De review is leeg."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The reply is empty."
+msgstr "Het antwoord is leeg."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The report is empty."
+msgstr "De melding is leeg."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The comment is longer than {max} characters."
+msgstr "De opmerking is langer dan {max} tekens."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The review is longer than {max} characters."
+msgstr "De review is langer dan {max} tekens."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The reply is longer than {max} characters."
+msgstr "Het antwoord is langer dan {max} tekens."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The report is longer than {max} characters."
+msgstr "De melding is langer dan {max} tekens."
+
+#: crates/atlas-github/src/pull_write.rs crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "The title is empty."
+msgstr "De titel is leeg."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The title is longer than {max} characters or has more than one line."
+msgstr "De titel is langer dan {max} tekens of heeft meer dan één regel."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "A label is not a name {service} accepts."
+msgstr "{service} accepteert die labelnaam niet."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "A reviewer is not a name {service} accepts."
+msgstr "{service} accepteert die reviewernaam niet."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "An assignee is not a name {service} accepts."
+msgstr "{service} accepteert die assignee-naam niet."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No label was given."
+msgstr "Er is geen label opgegeven."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No reviewer was given."
+msgstr "Er is geen reviewer opgegeven."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No assignee was given."
+msgstr "Er is geen assignee opgegeven."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not give an id for this."
+msgstr "{service} gaf hiervoor geen id."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The description is longer than {max} characters."
+msgstr "De beschrijving is langer dan {max} tekens."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Nothing was changed."
+msgstr "Er is niets gewijzigd."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The message is longer than {max} characters."
+msgstr "Het bericht is langer dan {max} tekens."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not merge the pull request"
+msgstr "{service} heeft de pull request niet gemerged"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not do it"
+msgstr "{service} heeft dit niet uitgevoerd"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Thumbs up"
+msgstr "Duim omhoog"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Thumbs down"
+msgstr "Duim omlaag"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Laugh"
+msgstr "Lachen"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Hooray"
+msgstr "Hoera"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Confused"
+msgstr "Verward"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Heart"
+msgstr "Hart"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Rocket"
+msgstr "Raket"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Eyes"
+msgstr "Ogen"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "That is not a milestone."
+msgstr "Dat is geen mijlpaal."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "A branch name is not one Git accepts."
+msgstr "Git accepteert die branchnaam niet."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The branch and the one it goes into are the same."
+msgstr "De branch en de doelbranch zijn dezelfde."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not say which pull request it made."
+msgstr "{service} gaf niet door welke pull request is aangemaakt."
+
 #: crates/atlas-github/src/scopes.rs
 msgid "Needs you"
 msgstr "Wacht op jou"
@@ -1416,6 +3300,49 @@ msgstr "Concepten"
 msgid "All open"
 msgstr "Alle open"
 
+#: crates/atlas-github/src/token_info.rs
+#, rust-format
+msgid "{service} did not say who the token belongs to"
+msgstr "{service} heeft niet gezegd van wie het token is"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} said nothing changed, with nothing to compare"
+msgstr "{service} meldde dat er niets is veranderd, terwijl er niets is om mee te vergelijken"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} sent the file to an address that was not accepted"
+msgstr "{service} verwees het bestand naar een adres dat niet wordt geaccepteerd"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} did not say where the file is"
+msgstr "{service} heeft niet gezegd waar het bestand staat"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} sent the file itself instead of its address"
+msgstr "{service} stuurde het bestand zelf in plaats van het adres"
+
+#: crates/atlas-github/src/updates.rs
+msgid "The file is larger than the package should be"
+msgstr "Het bestand is groter dan het pakket zou moeten zijn"
+
+#: crates/atlas-github/src/updates.rs
+msgid "The file moved again; open the release page instead"
+msgstr "Het bestand is weer verplaatst; open in plaats daarvan de releasepagina"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "The download answered {status}"
+msgstr "De download antwoordde met {status}"
+
+#: crates/atlas-gtk/src/about.rs
+#, rust-format
+msgid "{version} (build {build})"
+msgstr "{version} (build {build})"
+
 #: crates/atlas-gtk/src/about.rs
 msgid "Releases"
 msgstr "Releases"
@@ -1425,7 +3352,7 @@ msgctxt "age"
 msgid "just now"
 msgstr "zojuist"
 
-#: crates/atlas-gtk/src/age.rs
+#: crates/atlas-gtk/src/age.rs crates/atlas-gtk/src/live/reflog_dialog.rs
 msgctxt "age"
 msgid "now"
 msgstr "nu"
@@ -1480,6 +3407,14 @@ msgctxt "date format"
 msgid "%a, %-d %b %Y, %H:%M"
 msgstr "%a %-d %b %Y, %H:%M"
 
+#: crates/atlas-gtk/src/autostart.rs
+msgid "the path of the program is not plain text"
+msgstr "het pad van het programma is geen platte tekst"
+
+#: crates/atlas-gtk/src/autostart.rs
+msgid "Starts Git Atlas without a window"
+msgstr "Start Git Atlas zonder venster"
+
 #: crates/atlas-gtk/src/bug_report/mod.rs
 #: crates/atlas-gtk/src/conversation/writes.rs
 #: crates/atlas-gtk/src/live/open_pull.rs
@@ -1491,11 +3426,6 @@ msgstr "Log eerst in bij {service}."
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "The report stopped unexpectedly."
 msgstr "Het versturen van het rapport is onverwacht gestopt."
-
-#: crates/atlas-gtk/src/bug_report/mod.rs
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-msgid "The title is empty."
-msgstr "De titel is leeg."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "Write what happens first: the report holds only the system so far."
@@ -1737,6 +3667,10 @@ msgid "Step {step} of {total}, onto {onto}. {text}"
 msgstr "Stap {step} van {total}, op {onto}. {text}"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "in conflict"
+msgstr "in conflict"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Continue"
 msgstr "Doorgaan"
 
@@ -1747,12 +3681,6 @@ msgstr "Los eerst de conflicten op"
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Stopped at"
 msgstr "Gestopt bij"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#: crates/atlas-gtk/src/hover/commit_card.rs
-#, rust-format
-msgid "and {count} more"
-msgstr "en nog {count}"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "Choose a ref"
@@ -1791,11 +3719,11 @@ msgid "These refs cannot be compared"
 msgstr "Deze refs kunnen niet worden vergeleken"
 
 #: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
-#: crates/atlas-gtk/src/pulls/table.rs
+#: crates/atlas-gtk/src/pulls/table.rs crates/atlas-gtk/src/search/mod.rs
 msgid "Show in Graph"
 msgstr "Tonen in de graph"
 
-#: crates/atlas-gtk/src/compare/mod.rs
+#: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/search/mod.rs
 msgid "Copy Hash"
 msgstr "Hash kopiëren"
 
@@ -1835,6 +3763,7 @@ msgstr "Toepassen"
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 #: crates/atlas-gtk/src/conversation/controls.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Assignees"
 msgstr "Assignees"
 
@@ -1878,17 +3807,19 @@ msgid "Taking the reaction back"
 msgstr "De reactie wordt ingetrokken"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
+#, rust-format
+msgid "{reaction}: you and {count} others. Press to take yours back."
+msgid_plural "{reaction}: you and {count} others. Press to take yours back."
+msgstr[0] "{reaction}: jij en {count} ander. Druk om die van jou in te trekken."
+msgstr[1] "{reaction}: jij en {count} anderen. Druk om die van jou in te trekken."
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Add a reaction"
 msgstr "Een reactie toevoegen"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Change the comment"
 msgstr "De opmerking wijzigen"
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
-#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
-msgid "Delete"
-msgstr "Verwijderen"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Delete the comment"
@@ -1910,10 +3841,6 @@ msgid "Comment (markdown)"
 msgstr "Opmerking (markdown)"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
-msgid "The comment is empty."
-msgstr "De opmerking is leeg."
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Saving the comment"
 msgstr "De opmerking wordt opgeslagen"
 
@@ -1932,10 +3859,6 @@ msgstr "De opmerking wordt verwijderd"
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Add a comment"
 msgstr "Een opmerking toevoegen"
-
-#: crates/atlas-gtk/src/conversation/compose.rs
-msgid "Comment"
-msgstr "Reageren"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Send the comment (Ctrl+Enter)"
@@ -2006,6 +3929,7 @@ msgstr "Mensen toewijzen of de toewijzing opheffen"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 #: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Milestone"
 msgstr "Mijlpaal"
 
@@ -2144,6 +4068,11 @@ msgstr "Pull request #{number}"
 msgid "{service} does not list this file in the pull request."
 msgstr "{service} vermeldt dit bestand niet in de pull request."
 
+#: crates/atlas-gtk/src/conversation/header.rs
+msgctxt "state"
+msgid "Open"
+msgstr "Open"
+
 #: crates/atlas-gtk/src/conversation/items.rs
 #: crates/atlas-gtk/src/conversation/page.rs
 #, rust-format
@@ -2171,6 +4100,15 @@ msgstr "De labels filteren"
 msgid "Changing the labels"
 msgstr "De labels worden gewijzigd"
 
+#: crates/atlas-gtk/src/conversation/markup.rs
+#, rust-format
+msgid "[image: {alt}]"
+msgstr "[afbeelding: {alt}]"
+
+#: crates/atlas-gtk/src/conversation/markup.rs
+msgid "[image]"
+msgstr "[afbeelding]"
+
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Turn on auto-merge"
 msgstr "Auto-merge aanzetten"
@@ -2188,8 +4126,17 @@ msgid "Auto-merge"
 msgstr "Auto-merge"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
+#, rust-format
+msgid "#{number} into {base} when its checks and reviews allow it"
+msgstr "#{number} in {base} zodra de checks en reviews het toelaten"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "The requirements of the branch are not met. As an administrator you may merge anyway."
 msgstr "Niet aan de eisen van de branch voldaan. Als beheerder mag je toch mergen."
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "How"
+msgstr "Methode"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 #, rust-format
@@ -2336,6 +4283,14 @@ msgstr "Er wordt om een review gevraagd"
 msgid "The read stopped unexpectedly."
 msgstr "Het lezen stopte onverwacht."
 
+#: crates/atlas-gtk/src/conversation/writes.rs
+msgid "Wait for the last change to finish."
+msgstr "Wacht tot de laatste wijziging klaar is."
+
+#: crates/atlas-gtk/src/conversation/writes.rs
+msgid "The change stopped unexpectedly."
+msgstr "De wijziging is onverwacht gestopt."
+
 #: crates/atlas-gtk/src/details/message.rs
 msgid "Parent"
 msgstr "Parent"
@@ -2363,10 +4318,6 @@ msgid ""
 msgstr ""
 "De commit kon niet worden gelezen.\n"
 "{reason}"
-
-#: crates/atlas-gtk/src/diff/entries.rs
-msgid "No differences"
-msgstr "Geen verschillen"
 
 #: crates/atlas-gtk/src/diff/header.rs
 msgid "Conflict"
@@ -2530,6 +4481,18 @@ msgid "Open on {service}"
 msgstr "Openen op {service}"
 
 #: crates/atlas-gtk/src/github/secret.rs
+msgid "libsecret could not make its schema"
+msgstr "libsecret kon zijn schema niet maken"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The host holds a character that cannot be stored"
+msgstr "De host bevat een teken dat niet kan worden opgeslagen"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The token holds a character that cannot be stored"
+msgstr "Het token bevat een teken dat niet kan worden opgeslagen"
+
+#: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service could not be read"
 msgstr "De Secret Service kon niet worden gelezen"
 
@@ -2538,17 +4501,17 @@ msgid "The saved token is not readable text"
 msgstr "Het opgeslagen token is geen leesbare tekst"
 
 #: crates/atlas-gtk/src/github/secret.rs
+#, rust-format
+msgid "Git Atlas token for {host}"
+msgstr "Git Atlas-token voor {host}"
+
+#: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service refused the token"
 msgstr "De Secret Service weigerde het token"
 
 #: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service could not remove the token"
 msgstr "De Secret Service kon het token niet verwijderen"
-
-#: crates/atlas-gtk/src/github/session.rs
-#, rust-format
-msgid "The Secret Service could not be read: {error}"
-msgstr "De Secret Service kon niet worden gelezen: {error}"
 
 #: crates/atlas-gtk/src/github/session.rs
 msgid "Looking for the saved sign-in failed unexpectedly."
@@ -2854,6 +4817,17 @@ msgid "Could not read this branch."
 msgstr "Deze branch kon niet worden gelezen."
 
 #: crates/atlas-gtk/src/hover/commit_card.rs
+msgid "parent none"
+msgstr "geen ouder"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "parent {ids}"
+msgid_plural "parents {ids}"
+msgstr[0] "ouder {ids}"
+msgstr[1] "ouders {ids}"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
 msgid "Reading the commit…"
 msgstr "De commit wordt geladen…"
 
@@ -2975,6 +4949,18 @@ msgstr "Dempen"
 msgid "Stop being told about it, and take it out. M does the same."
 msgstr "Geen meldingen meer hierover en uit de inbox halen. M doet hetzelfde."
 
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_All"
+msgstr "_Alle"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_Participating"
+msgstr "_Betrokken"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_Unread"
+msgstr "_Ongelezen"
+
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 msgid "Reason"
@@ -3013,6 +4999,11 @@ msgstr "Threads die klaar zijn, komen pas terug als er iets nieuws in gebeurt. E
 #, rust-format
 msgid "Show hidden ({count})"
 msgstr "Verborgen tonen ({count})"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "_Unread {count}"
+msgstr "_Ongelezen {count}"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Reading your notifications"
@@ -3184,13 +5175,20 @@ msgid "The branch the others are compared with"
 msgstr "De branch waarmee de andere worden vergeleken"
 
 #: crates/atlas-gtk/src/live/health.rs
-#, rust-format
-msgid "No commit for {days} days"
-msgstr "Al {days} dagen geen commit"
+msgid "Tick every branch in view that can be deleted"
+msgstr "Alle getoonde branches aanvinken die verwijderd kunnen worden"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Select all branches in view"
+msgstr "Alle getoonde branches selecteren"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "The list could not be read."
 msgstr "De lijst kon niet worden gelezen."
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Reading the branches…"
+msgstr "Branches lezen…"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Find finished and abandoned branches, oldest first, and delete them together."
@@ -3201,13 +5199,13 @@ msgid "No main branch was found, so nothing can be called merged. Choose a branc
 msgstr "Er is geen hoofdbranch gevonden, dus niets kan als gemerged gelden. Kies een branch om mee te vergelijken."
 
 #: crates/atlas-gtk/src/live/health.rs
-msgid "none"
-msgstr "geen"
-
-#: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "Compared with {base}"
 msgstr "Vergeleken met {base}"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "No branches match."
+msgstr "Geen branches gevonden."
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "the main branch"
@@ -3258,6 +5256,14 @@ msgstr "Alle commits zitten al in {base}"
 #, rust-format
 msgid "No commit since {date}"
 msgstr "Geen commit sinds {date}"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+msgid "Local only"
+msgstr "Alleen lokaal"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+msgid "Has commits that exist on no remote and in no other branch"
+msgstr "Heeft commits die op geen remote en in geen andere branch staan"
 
 #: crates/atlas-gtk/src/live/health_row.rs
 #, rust-format
@@ -3362,6 +5368,14 @@ msgstr "Fast-forward waar mogelijk"
 #: crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Always create a merge commit"
 msgstr "Altijd een mergecommit maken"
+
+#: crates/atlas-gtk/src/live/mod.rs
+msgid "some folders are not watched"
+msgstr "sommige mappen worden niet in de gaten gehouden"
+
+#: crates/atlas-gtk/src/live/mod.rs
+msgid "changes are not followed"
+msgstr "wijzigingen worden niet gevolgd"
 
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
@@ -3479,6 +5493,10 @@ msgid "Into"
 msgstr "In"
 
 #: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "user names, separated by commas or spaces"
+msgstr "gebruikersnamen, gescheiden door komma's of spaties"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 #, rust-format
 msgid "Opened #{number}, but {note}"
 msgstr "#{number} geopend, maar {note}"
@@ -3496,16 +5514,6 @@ msgstr "De cherry-pick kon niet worden gepland"
 #, rust-format
 msgid "{target} already has this commit."
 msgstr "{target} heeft deze commit al."
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
-#, rust-format
-msgid "{target} already has this change, so there is nothing to add."
-msgstr "{target} heeft deze wijziging al, dus er is niets toe te voegen."
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
-#, rust-format
-msgid "{target} moves from {tip} to a new commit."
-msgstr "{target} gaat van {tip} naar een nieuwe commit."
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
 msgid "It is a merge commit: its changes are taken against its first parent."
@@ -3616,6 +5624,7 @@ msgid "Undo"
 msgstr "Ongedaan maken"
 
 #: crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "Restore"
 msgstr "Herstellen"
 
@@ -3635,6 +5644,23 @@ msgstr "Waar HEAD is geweest, het nieuwste eerst. Met Herstellen zet je {branch}
 #: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "No description"
 msgstr "Geen beschrijving"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Put the branch back to this entry"
+msgstr "De branch terugzetten op deze regel"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Branch"
+msgstr "Branch"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Keep this entry as a new branch"
+msgstr "Deze regel als nieuwe branch bewaren"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Undo and reflog"
+msgstr "Ongedaan maken en reflog"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Discard"
@@ -3775,10 +5801,6 @@ msgid "New name"
 msgstr "Nieuwe naam"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "This repository has no remote."
-msgstr "Deze repository heeft geen remote."
-
-#: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Push the tag {name}?"
 msgstr "De tag {name} pushen?"
@@ -3888,8 +5910,10 @@ msgstr "Kopiëren"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
-msgid "Where did {hash} go?"
-msgstr "Waar is {hash} gebleven?"
+msgid "{count} tag"
+msgid_plural "{count} tags"
+msgstr[0] "{count} tag"
+msgstr[1] "{count} tags"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
@@ -3901,18 +5925,8 @@ msgid "Branches that have it: none"
 msgstr "Branches met deze commit: geen"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
-#, rust-format
-msgid "Branches that have it: {names}"
-msgstr "Branches met deze commit: {names}"
-
-#: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "Branches that do not: none"
 msgstr "Branches zonder deze commit: geen"
-
-#: crates/atlas-gtk/src/live/where_dialog.rs
-#, rust-format
-msgid "Branches that do not: {names}"
-msgstr "Branches zonder deze commit: {names}"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "The Omarchy theme when there is one, else the system's light or dark"
@@ -4060,10 +6074,6 @@ msgstr "Het lezen van de pull request is onverwacht mislukt."
 msgid "State"
 msgstr "Status"
 
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Closed without merging"
-msgstr "Gesloten zonder merge"
-
 #: crates/atlas-gtk/src/pull_detail/rows.rs crates/atlas-gtk/src/pulls/table.rs
 msgid "Review"
 msgstr "Review"
@@ -4111,10 +6121,6 @@ msgstr "{name} #{number} door {who}"
 #, rust-format
 msgid "{name} #{number}, opened {when}"
 msgstr "{name} #{number}, geopend {when}"
-
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Branch"
-msgstr "Branch"
 
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
@@ -4256,6 +6262,16 @@ msgstr "Voeg een token toe om de pull requests te zien die van jou zijn of op jo
 #, rust-format
 msgid "Sign in to {service}"
 msgstr "Inloggen bij {service}"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Sign in…"
+msgstr "Inloggen…"
+
+#: crates/atlas-gtk/src/pulls/page.rs crates/atlas-gtk/src/sidebar/mod.rs
+#: crates/atlas-gtk/src/tray/view.rs crates/atlas-gtk/src/window.rs
+msgid "Pull requests"
+msgstr "Pull requests"
 
 #: crates/atlas-gtk/src/pulls/status.rs
 msgid "not refreshed yet"
@@ -4408,10 +6424,6 @@ msgstr "Niet opgeslagen ({message}). Dit geldt tot je afsluit."
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Not signed in"
 msgstr "Niet ingelogd"
-
-#: crates/atlas-gtk/src/settings/panes/accounts.rs
-msgid "Sign in…"
-msgstr "Inloggen…"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Checking the saved token"
@@ -5223,11 +7235,6 @@ msgstr "Het hoofdmenu openen"
 msgid "Quit"
 msgstr "Afsluiten"
 
-#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
-#: crates/atlas-gtk/src/window.rs
-msgid "Pull requests"
-msgstr "Pull requests"
-
 #: crates/atlas-gtk/src/sidebar/mod.rs
 msgid "Search"
 msgstr "Zoeken"
@@ -5371,13 +7378,6 @@ msgid "no changes"
 msgstr "geen wijzigingen"
 
 #: crates/atlas-gtk/src/status_line/plan.rs
-#, rust-format
-msgid "{count} change"
-msgid_plural "{count} changes"
-msgstr[0] "{count} wijziging"
-msgstr[1] "{count} wijzigingen"
-
-#: crates/atlas-gtk/src/status_line/plan.rs
 msgid "never fetched"
 msgstr "nooit gefetcht"
 
@@ -5422,6 +7422,18 @@ msgstr "Het stille uur beëindigen"
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Quit Git Atlas"
 msgstr "Git Atlas afsluiten"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "review asked"
+msgstr "review gevraagd"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "checks failing"
+msgstr "controles mislukt"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "changes requested"
+msgstr "wijzigingen gevraagd"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format

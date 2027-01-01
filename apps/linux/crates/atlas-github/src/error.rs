@@ -1,5 +1,8 @@
 use std::fmt;
 
+use atlas_core::text::tl;
+use atlas_core::tlf;
+
 use crate::hosts::service;
 use crate::transport::Headers;
 
@@ -24,12 +27,12 @@ pub enum GitHubError {
 impl GitHubError {
     pub fn message(&self) -> String {
         match self {
-            Self::NotSignedIn => format!("Not signed in to {}", service()),
-            Self::Rejected => format!("{} rejected the sign-in token", service()),
-            Self::Saml => format!("{} refused the token because of SAML single sign-on", service()),
-            Self::RateLimited { .. } => format!("{} rate limit reached", service()),
+            Self::NotSignedIn => tlf!("Not signed in to {service}", service = service()),
+            Self::Rejected => tlf!("{service} rejected the sign-in token", service = service()),
+            Self::Saml => tlf!("{service} refused the token because of SAML single sign-on", service = service()),
+            Self::RateLimited { .. } => tlf!("{service} rate limit reached", service = service()),
             Self::Network(text) | Self::Api(text) => text.clone(),
-            Self::Cancelled => "The request was cancelled".into(),
+            Self::Cancelled => tl("The request was cancelled"),
         }
     }
 }

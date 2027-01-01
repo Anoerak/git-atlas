@@ -3,13 +3,15 @@
 //! is the branch that is checked out, a normal cherry-pick does the work. Port of the Pick folder of the macOS Kit.
 
 use crate::action_error::ActionError;
-use crate::action_support::{current_branch, guard_conflicts, guard_no_operation, network};
+use crate::action_support::{CHERRY_PICK_STOPPED, current_branch, guard_conflicts, guard_no_operation, network};
 use crate::commit::short_hash;
 use crate::diff_files::{empty_tree, read_diff_files};
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
 use crate::read_compare::parse_conflicts;
 use crate::status::{ChangeStatus, read_parsed_status};
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 /// What `git merge-tree` exits with when it does not know `--merge-base`, which git older than 2.40 does not.
 const NO_MERGE_BASE: i32 = 129;
@@ -108,14 +110,19 @@ pub(crate) fn try_pick(git: &Git, parent: &str, target: &str, hash: &str) -> Tri
     }
 }
 
+// The reason that names a file the target does not have yet, which `creator_note` then explains.
+fn missing_on(target: &str) -> String {
+    tlf!("edited here, missing on {target}", target = target)
+}
+
 fn reason_for(git: &Git, path: &str, target: &str, deleted_here: bool) -> String {
     if deleted_here {
-        return format!("deleted here, changed on {target}");
+        return tlf!("deleted here, changed on {target}", target = target);
     }
     if git.probe(&["cat-file", "-e", &format!("{target}:{path}")]).is_none() {
-        format!("edited here, missing on {target}")
+        missing_on(target)
     } else {
-        "changed on both sides".to_string()
+        tl("changed on both sides")
     }
 }
 
@@ -125,7 +132,11 @@ fn creator_note(git: &Git, hash: &str, target: &str, path: &str) -> Option<Strin
     if creator.is_empty() || creator == hash || is_ancestor(git, &creator, target) {
         return None;
     }
-    Some(format!("The file is created by {}, which {target} does not have either", short_hash(&creator)))
+    Some(tlf!(
+        "The file is created by {commit}, which {target} does not have either",
+        commit = short_hash(&creator),
+        target = target
+    ))
 }
 
 fn bad_name(name: &str) -> bool {
@@ -135,7 +146,7 @@ fn bad_name(name: &str) -> bool {
 /// What putting `hash` on the local branch `target` would do, worked out on a copy.
 pub fn read_pick_plan(git: &Git, hash: &str, target: &str) -> Result<PickPlan, ActionError> {
     if bad_name(hash) || bad_name(target) {
-        return Err(ActionError::refused("That is not a commit and a branch."));
+        return Err(ActionError::refused(tl("That is not a commit and a branch.")));
     }
     let message = git.run(&["show", "-s", "--format=%B", hash, "--"])?;
     let subject = git.run(&["show", "-s", "--format=%s", hash, "--"])?.trim().to_string();
@@ -165,9 +176,10 @@ pub fn read_pick_plan(git: &Git, hash: &str, target: &str) -> Result<PickPlan, A
         })
         .collect();
     files.sort_by_key(|file| file.conflict.is_none());
+    let missing = missing_on(target);
     let note = files
         .iter()
-        .find(|file| file.conflict.as_deref().is_some_and(|reason| reason.starts_with("edited here, missing")))
+        .find(|file| file.conflict.as_deref() == Some(missing.as_str()))
         .and_then(|file| creator_note(git, hash, target, &file.path));
     let state = read_parsed_status(git)?;
     Ok(PickPlan {
@@ -209,59 +221,69 @@ fn author_env(git: &Git, hash: &str) -> Result<Vec<(String, String)>, GitError> 
 }
 
 pub fn conflict_heading(count: usize) -> String {
-    format!("{count} {} conflict", if count == 1 { "file would" } else { "files would" })
+    tlnf!("{count} file would conflict", "{count} files would conflict", count)
 }
 
 pub const NO_MERGE_TREE_NOTE: &str =
-    "This version of git cannot build the result without a checkout. Check the branch out and cherry-pick there.";
-pub const PICK_SAFE_NOTE: &str = "Built on a copy: your working tree and the checked out branch are not touched.";
-pub const PICK_CURRENT_NOTE: &str = "The target is the checked-out branch, so git applies it in your working tree.";
+    n_("This version of git cannot build the result without a checkout. Check the branch out and cherry-pick there.");
+pub const PICK_SAFE_NOTE: &str = n_("Built on a copy: your working tree and the checked out branch are not touched.");
+pub const PICK_CURRENT_NOTE: &str = n_("The target is the checked-out branch, so git applies it in your working tree.");
 
 pub fn conflict_explain(target: &str) -> String {
-    format!(
-        "Git Atlas does not leave a half-finished cherry-pick behind. To resolve the conflict, check out {target} and cherry-pick there."
+    tlf!(
+        "Git Atlas does not leave a half-finished cherry-pick behind. To resolve the conflict, check out {target} and cherry-pick there.",
+        target = target
     )
 }
 
 pub fn advance_text(plan: &PickPlan, remote: Option<&str>) -> String {
-    let moves = format!("{} moves from {} to a new commit.", plan.target, short_hash(&plan.target_tip));
+    let moves =
+        tlf!("{target} moves from {tip} to a new commit.", target = plan.target, tip = short_hash(&plan.target_tip));
     match remote {
-        Some(remote) => format!("{moves} {remote} stays where it is."),
+        Some(remote) => format!("{moves} {}", tlf!("{remote} stays where it is.", remote = remote)),
         None => moves,
     }
 }
 
-pub fn stay_hint(uncommitted: usize) -> &'static str {
+pub fn stay_hint(uncommitted: usize) -> String {
     if uncommitted > 0 {
-        "Nothing is checked out, so your uncommitted changes are not in the way."
+        tl("Nothing is checked out, so your uncommitted changes are not in the way.")
     } else {
-        "Nothing is checked out."
+        tl("Nothing is checked out.")
     }
 }
 
 pub fn checkout_hint(uncommitted: usize) -> String {
     if uncommitted > 0 {
-        format!(
-            "You will need to commit or stash your {uncommitted} uncommitted {} first.",
-            if uncommitted == 1 { "change" } else { "changes" }
+        tlnf!(
+            "You will need to commit or stash your {count} uncommitted change first.",
+            "You will need to commit or stash your {count} uncommitted changes first.",
+            uncommitted
         )
     } else {
-        "The branch is checked out when it is done.".to_string()
+        tl("The branch is checked out when it is done.")
     }
 }
 
 pub fn pick_title(plan: &PickPlan) -> String {
-    format!("Cherry-pick {} onto {}", short_hash(&plan.hash), plan.target)
+    tlf!("Cherry-pick {commit} onto {branch}", commit = short_hash(&plan.hash), branch = plan.target)
 }
 
 /// Puts a commit on another branch without checking it out. The dialog has shown the plan and asked; this refuses what cannot be done.
 pub fn pick_onto(git: &Git, hash: &str, target: &str, record: bool, checkout: bool) -> Result<String, ActionError> {
     let plan = read_pick_plan(git, hash, target)?;
     if plan.already_has {
-        return Err(ActionError::refused(format!("{target} already has {}.", short_hash(hash))));
+        return Err(ActionError::refused(tlf!(
+            "{branch} already has {commit}.",
+            branch = target,
+            commit = short_hash(hash)
+        )));
     }
     if plan.empty && !plan.current {
-        return Err(ActionError::refused(format!("{target} already has this change, so there is nothing to add.")));
+        return Err(ActionError::refused(tlf!(
+            "{target} already has this change, so there is nothing to add.",
+            target = target
+        )));
     }
     if plan.current {
         guard_no_operation(git)?;
@@ -273,19 +295,21 @@ pub fn pick_onto(git: &Git, hash: &str, target: &str, record: bool, checkout: bo
             args.extend(["-m", "1"]);
         }
         args.push(hash);
-        guard_conflicts("Cherry-pick", || git.run_with(&args, network()))?;
-        return Ok(format!("Put {} on {target}.", short_hash(hash)));
+        guard_conflicts(CHERRY_PICK_STOPPED, || git.run_with(&args, network()))?;
+        return Ok(tlf!("Put {commit} on {branch}.", commit = short_hash(hash), branch = target));
     }
     if !plan.supported {
-        return Err(ActionError::refused(NO_MERGE_TREE_NOTE));
+        return Err(ActionError::refused(tl(NO_MERGE_TREE_NOTE)));
     }
     if let Some(error) = &plan.error {
         return Err(ActionError::refused(error.clone()));
     }
     if !plan.conflicts.is_empty() {
-        return Err(ActionError::refused(format!(
-            "{}. Check out {target} and cherry-pick there.",
-            conflict_heading(plan.conflicts.len())
+        return Err(ActionError::refused(tlnf!(
+            "{count} file would conflict. Check out {target} and cherry-pick there.",
+            "{count} files would conflict. Check out {target} and cherry-pick there.",
+            plan.conflicts.len(),
+            target = target
         )));
     }
     let (parent, _) = parent_info(git, hash)?;
@@ -306,12 +330,17 @@ pub fn pick_onto(git: &Git, hash: &str, target: &str, record: bool, checkout: bo
         &created,
         &plan.target_tip,
     ])?;
-    let done = format!("Put {} on {target} as {}.", short_hash(hash), short_hash(&created));
+    let done = tlf!(
+        "Put {commit} on {branch} as {copy}.",
+        commit = short_hash(hash),
+        branch = target,
+        copy = short_hash(&created)
+    );
     if !checkout {
         return Ok(done);
     }
     match git.run(&["checkout", target, "--"]) {
         Ok(_) => Ok(done),
-        Err(error) => Ok(format!("{done} It could not be checked out: {}", error.message())),
+        Err(error) => Ok(tlf!("{done} It could not be checked out: {error}", done = done, error = error.message())),
     }
 }

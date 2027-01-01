@@ -5,7 +5,7 @@ use gtk::prelude::*;
 
 use super::form::{Form, caption, text_area, text_of};
 use super::writes::Writes;
-use crate::i18n::n_;
+use crate::i18n::{n_, tr};
 
 pub fn open(writes: &Writes) {
     let form = Form::new(n_("Review changes"), n_("Submit review"), false, 560);
@@ -15,7 +15,7 @@ pub fn open(writes: &Writes) {
     let mut first: Option<gtk::CheckButton> = None;
     let mut choices: Vec<(ReviewEvent, gtk::CheckButton)> = Vec::new();
     for event in ReviewEvent::ALL {
-        let button = gtk::CheckButton::builder().label(event.label()).build();
+        let button = gtk::CheckButton::builder().label(tr(event.label())).build();
         match &first {
             Some(group) => button.set_group(Some(group)),
             None => {

@@ -31,8 +31,8 @@ pub async fn combine(ui: &Ui, branch: &str) -> Option<CombineHow> {
             branch = branch
         ),
     );
-    dialog.add_response("merge", "Merge");
-    dialog.add_response("rebase", "Rebase");
+    dialog.add_response("merge", &tr("Merge"));
+    dialog.add_response("rebase", &tr("Rebase"));
     dialog.set_default_response(Some("merge"));
     match answer(ui, &dialog).await.as_str() {
         "merge" => Some(CombineHow::Merge),

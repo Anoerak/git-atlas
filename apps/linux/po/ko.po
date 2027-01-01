@@ -13,6 +13,69 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: crates/atlas-core/src/action_support.rs
+msgid "Pull stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "충돌로 풀이 멈췄습니다. ‘변경 사항’ 페이지에서 해결한 다음 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Merge stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "충돌로 병합이 멈췄습니다. ‘변경 사항’ 페이지에서 해결한 다음 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Rebase stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "충돌로 리베이스가 멈췄습니다. ‘변경 사항’ 페이지에서 해결한 다음 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Cherry-pick stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "충돌로 체리픽이 멈췄습니다. ‘변경 사항’ 페이지에서 해결한 다음 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Revert stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "충돌로 리버트가 멈췄습니다. ‘변경 사항’ 페이지에서 해결한 다음 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Move stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "충돌로 이동이 멈췄습니다. ‘변경 사항’ 페이지에서 해결한 다음 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+#, rust-format
+msgid "{message}. Commit or stash your local changes, then try again."
+msgstr "{message}. 로컬 변경 사항을 커밋하거나 스태시한 다음 다시 시도하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A merge is in progress. Finish or abort it first."
+msgstr "병합이 진행 중입니다. 먼저 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A rebase is in progress. Finish or abort it first."
+msgstr "리베이스가 진행 중입니다. 먼저 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A cherry-pick is in progress. Finish or abort it first."
+msgstr "체리픽이 진행 중입니다. 먼저 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A revert is in progress. Finish or abort it first."
+msgstr "리버트가 진행 중입니다. 먼저 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "lock files, minified files and files that may hold secrets"
+msgstr "잠금 파일, 압축된 파일, 비밀 정보가 있을 수 있는 파일"
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "files that may hold secrets"
+msgstr "비밀 정보가 있을 수 있는 파일"
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "lock files and minified files"
+msgstr "잠금 파일과 압축된 파일"
+
+#: crates/atlas-core/src/assist_left_out.rs
+#, rust-format
+msgid "{count} file left out: {what}."
+msgid_plural "{count} files left out: {what}."
+msgstr[0] "파일 {count}개 제외: {what}."
+
 #: crates/atlas-core/src/assist_run.rs
 msgid "Send the staged changes to a GitHub Copilot model?"
 msgstr "스테이징한 변경 사항을 GitHub Copilot 모델에 보낼까요?"
@@ -52,6 +115,174 @@ msgstr "이 브랜치의 변경 사항을 Gemini 모델에 보낼까요?"
 #: crates/atlas-core/src/assist_run.rs
 msgid "Send the changes of this branch to the command you set?"
 msgstr "이 브랜치의 변경 사항을 지정한 명령에 보낼까요?"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas는 메시지를 작성하기 위해 다음을 GitHub Copilot 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas는 메시지를 작성하기 위해 다음을 Claude 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas는 메시지를 작성하기 위해 다음을 OpenAI 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas는 메시지를 작성하기 위해 다음을 Gemini 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to the command you set ({command}) to write the message:"
+msgstr "Git Atlas는 메시지를 작성하기 위해 다음을 지정한 명령({command})에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas는 풀 리퀘스트를 작성하기 위해 다음을 GitHub Copilot 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas는 풀 리퀘스트를 작성하기 위해 다음을 Claude 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas는 풀 리퀘스트를 작성하기 위해 다음을 OpenAI 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas는 풀 리퀘스트를 작성하기 위해 다음을 Gemini 모델(명령줄 도구 {tool} 사용, 본인 로그인 계정)에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to the command you set ({command}) to write the pull request:"
+msgstr "Git Atlas는 풀 리퀘스트를 작성하기 위해 다음을 지정한 명령({command})에 보냅니다:"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} took too long to answer. Try again."
+msgstr "{who}의 응답 시간이 초과되었습니다. 다시 시도하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command took too long to answer. Try again."
+msgstr "명령의 응답 시간이 초과되었습니다. 다시 시도하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} sent no answer. Try again."
+msgstr "{who}에서 응답이 없습니다. 다시 시도하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command sent no answer. Try again."
+msgstr "명령에서 응답이 없습니다. 다시 시도하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The window was closed while it ran."
+msgstr "실행 중에 창이 닫혔습니다."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command ends with a backslash."
+msgstr "명령이 백슬래시로 끝납니다."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command has a quote that is never closed."
+msgstr "명령에 닫히지 않은 따옴표가 있습니다."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} was not found: there is no `{name}` in the usual folders or in PATH. Install it and sign in, or set its path in Settings."
+msgstr "{product}을(를) 찾을 수 없습니다: 일반적인 폴더와 PATH에 `{name}`이(가) 없습니다. 설치하고 로그인하거나 설정에서 경로를 지정하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The text is too long to hand to {product} as an argument. Stage fewer files, or pick Claude or Other, which read it on their input."
+msgstr "텍스트가 너무 길어 {product}에 인수로 넘길 수 없습니다. 스테이징하는 파일을 줄이거나, 입력으로 읽는 Claude 또는 '기타'를 선택하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Set the command in Settings first."
+msgstr "먼저 설정에서 명령을 지정하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The command {program} was not found. Check it in Settings."
+msgstr "{program} 명령을 찾을 수 없습니다. 설정에서 확인하세요."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Could not make a folder for the run: {error}."
+msgstr "실행에 쓸 폴더를 만들지 못했습니다: {error}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Could not start the command: {error}."
+msgstr "명령을 시작하지 못했습니다: {error}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} printed more than can be read."
+msgstr "{who}의 출력이 너무 커서 읽을 수 없습니다."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command printed more than can be read."
+msgstr "명령의 출력이 읽을 수 있는 양을 넘었습니다."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} stopped with status {code}. If you are not signed in, {step}."
+msgstr "{product}이(가) 종료 코드 {code}(으)로 중단되었습니다. 로그인하지 않았다면 {step}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} stopped with a signal. If you are not signed in, {step}."
+msgstr "{product}이(가) 시그널을 받아 중단되었습니다. 로그인하지 않았다면 {step}."
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The command stopped with status {code}."
+msgstr "명령이 종료 코드 {code}(으)로 중단되었습니다."
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command stopped with a signal."
+msgstr "명령이 시그널을 받아 중단되었습니다."
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "- the changes of {count} staged file (about {size} KB)"
+msgid_plural "- the changes of {count} staged files (about {size} KB)"
+msgstr[0] "- 스테이징한 파일 {count}개의 변경 사항(약 {size}KB)"
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "- the subjects of your last {count} commit"
+msgid_plural "- the subjects of your last {count} commits"
+msgstr[0] "- 최근 커밋 {count}개의 제목"
+
+#: crates/atlas-core/src/assist_staged.rs
+#: crates/atlas-github/src/assist_pull.rs
+msgid "Nothing else leaves your computer."
+msgstr "그 밖의 것은 컴퓨터를 벗어나지 않습니다."
+
+#: crates/atlas-core/src/assist_staged.rs
+msgid "This commit has no changes to describe."
+msgstr "이 커밋에는 설명할 변경이 없습니다."
+
+#: crates/atlas-core/src/assist_staged.rs
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Nothing is staged. Stage some changes first."
+msgstr "스테이지된 것이 없습니다. 먼저 변경을 스테이지하세요."
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "Git Atlas does not send {what}, and that is all that is staged. Write this message yourself."
+msgstr "Git Atlas는 {what}을(를) 보내지 않는데, 스테이지된 것은 그것뿐입니다. 메시지를 직접 작성하세요."
 
 #: crates/atlas-core/src/assist_tools.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/inbox/page.rs
@@ -232,6 +463,7 @@ msgstr[0] "커밋 {count}개"
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #: crates/atlas-gtk/src/compare/rows.rs
 #: crates/atlas-gtk/src/live/rebase/rows.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
 #, rust-format
 msgid "{count} file"
 msgid_plural "{count} files"
@@ -266,12 +498,172 @@ msgstr "변경 사항"
 msgid "Untracked"
 msgstr "추적 안 됨"
 
+#: crates/atlas-core/src/focus.rs
+#, rust-format
+msgid "Focused on {label} · {lit} of {count} commits at full strength"
+msgid_plural "Focused on {label} · {lit} of {count} commits at full strength"
+msgstr[0] "{label}에 포커스 · 커밋 {count}개 중 {lit}개 강조"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} took too long and was stopped"
+msgstr "git {command}이(가) 너무 오래 걸려 중지되었습니다"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} was cancelled"
+msgstr "git {command}이(가) 취소되었습니다"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} printed more than it can hold and was stopped"
+msgstr "git {command}의 출력이 처리할 수 있는 양을 넘어 중지되었습니다"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} failed"
+msgstr "git {command} 실패"
+
+#: crates/atlas-core/src/health_actions.rs
+#: crates/atlas-core/src/worktree_actions.rs
+#: crates/atlas-gtk/src/commit_box/operation.rs
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "and {count} more"
+msgstr "외 {count}개"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Their commits are all in {base}."
+msgstr "해당 커밋은 모두 {base}에 있습니다."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Their commits are all in the main branch."
+msgstr "해당 커밋은 모두 메인 브랜치에 있습니다."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{count} branch has commits that {base} does not have:"
+msgid_plural "{count} branches have commits that {base} does not have:"
+msgstr[0] "{base}에 없는 커밋이 있는 브랜치 {count}개:"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{count} branch has commits that the main branch does not have:"
+msgid_plural "{count} branches have commits that the main branch does not have:"
+msgstr[0] "브랜치 {count}개에 메인 브랜치에 없는 커밋이 있습니다:"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "The commits stay in the reflog for a while, and `git branch <name> <hash>` brings a branch back."
+msgstr "커밋은 한동안 reflog에 남으며 `git branch <name> <hash>`로 브랜치를 되살릴 수 있습니다."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Those commits may be lost, because nothing else points to them."
+msgstr "다른 것이 가리키지 않아 그 커밋들을 잃을 수 있습니다."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "This removes the branches on the remote for everyone."
+msgstr "원격의 브랜치들이 모두에게서 삭제됩니다."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch?"
+msgid_plural "Delete {count} branches?"
+msgstr[0] "브랜치 {count}개를 삭제할까요?"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch from {remote}?"
+msgid_plural "Delete {count} branches from {remote}?"
+msgstr[0] "{remote}에서 브랜치 {count}개를 삭제할까요?"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch from the remotes?"
+msgid_plural "Delete {count} branches from the remotes?"
+msgstr[0] "원격에서 브랜치 {count}개를 삭제할까요?"
+
+#: crates/atlas-core/src/health_actions.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Delete"
+msgstr "삭제"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Delete anyway"
+msgstr "그래도 삭제"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "checked out here"
+msgstr "현재 체크아웃됨"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "checked out in another worktree"
+msgstr "다른 worktree에서 체크아웃됨"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "main branch"
+msgstr "메인 브랜치"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "release branch"
+msgstr "릴리스 브랜치"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "that remote no longer exists"
+msgstr "그 원격은 더는 없습니다"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "No branches are selected."
+msgstr "선택한 브랜치가 없습니다."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Nothing was deleted. {reasons}."
+msgstr "삭제된 것이 없습니다. {reasons}."
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "it does not exist any more"
+msgstr "더는 없습니다"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "it has new commits since the list was read"
+msgstr "목록을 읽은 뒤 새 커밋이 생겼습니다"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{branch} was at {commit}"
+msgstr "{branch}은(는) {commit}에 있었습니다"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "To bring one back: {branches}."
+msgstr "되살리려면: {branches}."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Deleted {count} branch."
+msgid_plural "Deleted {count} branches."
+msgstr[0] "브랜치 {count}개를 삭제했습니다."
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{reasons} and {count} more"
+msgid_plural "{reasons} and {count} more"
+msgstr[0] "{reasons} 외 {count}개"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Deleted {deleted} of {total}. {reasons}."
+msgstr "{total}개 중 {deleted}개를 삭제했습니다. {reasons}."
+
 #: crates/atlas-core/src/health_model.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "All"
 msgstr "전체"
 
 #: crates/atlas-core/src/health_model.rs
 #: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-github/src/conversation_view.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
 msgid "Merged"
@@ -301,9 +693,30 @@ msgstr "모든 커밋이 이미 메인 브랜치에 있습니다"
 msgid "The remote branch it tracked was deleted, usually after a pull request was merged"
 msgstr "추적하던 원격 브랜치가 삭제되었습니다. 보통 풀 리퀘스트가 병합된 뒤에 일어납니다"
 
+#: crates/atlas-core/src/health_model.rs crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "No commit for {days} days"
+msgstr "{days}일 동안 커밋 없음"
+
 #: crates/atlas-core/src/health_model.rs
 msgid "Has commits the main branch does not have"
 msgstr "메인 브랜치에 없는 커밋이 있습니다"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Checked out here"
+msgstr "여기서 체크아웃됨"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Checked out in another worktree"
+msgstr "다른 작업 트리에서 체크아웃됨"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Main branch"
+msgstr "메인 브랜치"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Release branch"
+msgstr "릴리스 브랜치"
 
 #: crates/atlas-core/src/hover_card_text.rs
 msgid "Remote branch, as last fetched"
@@ -375,6 +788,10 @@ msgid_plural "{count} commits after it left {base}"
 msgstr[0] "{base}에서 갈라진 뒤 커밋 {count}개"
 
 #: crates/atlas-core/src/hover_card_text.rs
+msgid "git merge-tree, nothing is changed"
+msgstr "git merge-tree, 아무것도 바뀌지 않습니다"
+
+#: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
 msgid "Already merged into {base}"
 msgstr "이미 {base}에 병합됨"
@@ -397,6 +814,7 @@ msgid_plural "{count} conflicts in {first}"
 msgstr[0] "{first}에서 충돌 {count}건"
 
 #: crates/atlas-core/src/hover_card_text.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
 msgid "{count} branch"
 msgid_plural "{count} branches"
@@ -457,7 +875,7 @@ msgid "{count} file changes"
 msgid_plural "{count} files change"
 msgstr[0] "파일 {count}개가 변경됩니다"
 
-#: crates/atlas-core/src/merge_text.rs
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/pick_plan.rs
 #, rust-format
 msgid "{count} file would conflict"
 msgid_plural "{count} files would conflict"
@@ -465,6 +883,7 @@ msgstr[0] "파일 {count}개에서 충돌 예상"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
 #: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
+#: crates/atlas-gtk/src/prompts.rs
 msgid "Merge"
 msgstr "병합"
 
@@ -505,6 +924,108 @@ msgstr "브랜치를 fast-forward할 수 있으므로 병합 커밋은 만들어
 #: crates/atlas-core/src/merge_text.rs
 msgid "Both branches have new commits, so a merge commit is created anyway."
 msgstr "두 브랜치 모두 새 커밋이 있으므로 병합 커밋이 만들어집니다."
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "That is not a branch and a commit."
+msgstr "브랜치와 커밋의 조합이 아닙니다."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} is already at {commit}."
+msgstr "{branch}은(는) 이미 {commit}에 있습니다."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+msgstr "{branch}은(는) 체크아웃되어 있어 여기서는 앞으로만 갈 수 있습니다. 다른 곳으로 가려면 커밋 메뉴의 '리셋'을 사용하세요."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "Moved {branch} to {commit}."
+msgstr "{branch}을(를) {commit}(으)로 옮겼습니다."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit would no longer be on it"
+msgid_plural "{count} commits would no longer be on it"
+msgstr[0] "커밋 {count}개가 더 이상 브랜치에 없게 됩니다"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "Move {branch} to {commit}"
+msgstr "{branch}을(를) {commit}(으)로 이동"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Fast-forward"
+msgstr "빨리 감기"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "the branch only moves ahead"
+msgstr "브랜치는 앞으로만 이동합니다"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Moves the branch back"
+msgstr "브랜치를 뒤로 옮깁니다"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Not a fast-forward"
+msgstr "fast-forward가 아닙니다"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is already here"
+msgstr "브랜치가 이미 여기에 있습니다"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Not checked out here, so your working tree is not touched"
+msgstr "여기서 체크아웃되어 있지 않아 작업 트리는 그대로입니다"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is checked out, so your files are updated. Uncommitted changes are kept, and git stops if they are in the way."
+msgstr "브랜치가 체크아웃되어 있어 파일이 갱신됩니다. 커밋하지 않은 변경은 유지되며, 방해가 되면 git이 멈춥니다."
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+msgstr "브랜치가 체크아웃되어 있어 여기서는 앞으로만 갈 수 있습니다. 다른 곳으로 가려면 커밋 메뉴의 '리셋'을 사용하세요."
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} stays at {commit}, the branch will be {count} ahead of it"
+msgid_plural "{branch} stays at {commit}, the branch will be {count} ahead of it"
+msgstr[0] "{branch}은(는) {commit}에 그대로 있고, 브랜치가 {count}개 앞서게 됩니다"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} stays at {commit}"
+msgstr "{branch}은(는) {commit}에 그대로 있습니다"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit is added to the branch"
+msgid_plural "{count} commits are added to the branch"
+msgstr[0] "브랜치에 커밋 {count}개가 추가됩니다"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit would leave the branch, and stay in the reflog for a while"
+msgid_plural "{count} commits would leave the branch, and stay in the reflog for a while"
+msgstr[0] "커밋 {count}개가 브랜치에서 빠지며 한동안 reflog에 남습니다"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "The old position, {commit}, stays in the branch reflog."
+msgstr "이전 위치 {commit}은(는) 브랜치의 reflog에 남습니다."
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Move branch"
+msgstr "브랜치 이동"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Move branch anyway"
+msgstr "그래도 브랜치 이동"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Resolve the files in conflict first."
+msgstr "먼저 충돌 파일을 해결하세요."
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "A merge is in progress"
@@ -602,6 +1123,173 @@ msgstr "체리픽한 내용은 남지 않으며, 지금까지 해결한 내용�
 msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
 msgstr "리버트한 내용은 남지 않으며, 지금까지 해결한 내용은 버려집니다."
 
+#: crates/atlas-core/src/parse_diff.rs crates/atlas-core/src/read_diff.rs
+msgid "Binary file, not shown"
+msgstr "바이너리 파일, 표시하지 않음"
+
+#: crates/atlas-core/src/parse_diff.rs
+msgid "Renamed, the content is the same"
+msgstr "이름만 바뀌었고 내용은 같습니다"
+
+#: crates/atlas-core/src/parse_diff.rs
+msgid "Only the file mode changed"
+msgstr "파일 모드만 바뀌었습니다"
+
+#: crates/atlas-core/src/parse_diff.rs crates/atlas-gtk/src/diff/entries.rs
+msgid "No differences"
+msgstr "차이 없음"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "edited here, missing on {target}"
+msgstr "여기서 편집, {target}에는 없음"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "deleted here, changed on {target}"
+msgstr "여기서 삭제, {target}에서 수정"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "changed on both sides"
+msgstr "양쪽에서 수정"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "The file is created by {commit}, which {target} does not have either"
+msgstr "파일은 {commit}에서 만들어지는데 {target}에도 그 커밋이 없습니다"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "That is not a commit and a branch."
+msgstr "커밋과 브랜치의 조합이 아닙니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "This version of git cannot build the result without a checkout. Check the branch out and cherry-pick there."
+msgstr "이 git 버전은 체크아웃 없이 결과를 만들 수 없습니다. 브랜치를 체크아웃하고 거기서 체리픽하세요."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Built on a copy: your working tree and the checked out branch are not touched."
+msgstr "사본에서 만듭니다. 작업 트리와 체크아웃한 브랜치는 그대로입니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "The target is the checked-out branch, so git applies it in your working tree."
+msgstr "대상이 체크아웃한 브랜치이므로 git이 작업 트리에 적용합니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Git Atlas does not leave a half-finished cherry-pick behind. To resolve the conflict, check out {target} and cherry-pick there."
+msgstr "Git Atlas는 체리픽을 중간 상태로 남기지 않습니다. 충돌을 해결하려면 {target}을(를) 체크아웃하고 거기서 체리픽하세요."
+
+#: crates/atlas-core/src/pick_plan.rs crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} moves from {tip} to a new commit."
+msgstr "{target}이(가) {tip}에서 새 커밋으로 이동합니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{remote} stays where it is."
+msgstr "{remote}은(는) 그대로 있습니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Nothing is checked out, so your uncommitted changes are not in the way."
+msgstr "체크아웃한 것이 없어 커밋하지 않은 변경은 방해되지 않습니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Nothing is checked out."
+msgstr "체크아웃된 것이 없습니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "You will need to commit or stash your {count} uncommitted change first."
+msgid_plural "You will need to commit or stash your {count} uncommitted changes first."
+msgstr[0] "먼저 커밋하지 않은 변경 {count}개를 커밋하거나 스태시해야 합니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "The branch is checked out when it is done."
+msgstr "끝나면 브랜치가 체크아웃됩니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Cherry-pick {commit} onto {branch}"
+msgstr "{commit}을(를) {branch}에 체리픽"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{branch} already has {commit}."
+msgstr "{branch}에는 이미 {commit}이(가) 있습니다."
+
+#: crates/atlas-core/src/pick_plan.rs crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} already has this change, so there is nothing to add."
+msgstr "{target}에는 이미 이 변경 사항이 있어 추가할 것이 없습니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Put {commit} on {branch}."
+msgstr "{commit}을(를) {branch}에 적용했습니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{count} file would conflict. Check out {target} and cherry-pick there."
+msgid_plural "{count} files would conflict. Check out {target} and cherry-pick there."
+msgstr[0] "파일 {count}개에서 충돌이 납니다. {target}을(를) 체크아웃한 다음 거기서 체리픽하세요."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Put {commit} on {branch} as {copy}."
+msgstr "{commit}을(를) {copy}(으)로 {branch}에 적용했습니다."
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{done} It could not be checked out: {error}"
+msgstr "{done} 체크아웃하지 못했습니다: {error}"
+
+#: crates/atlas-core/src/read_compare.rs
+#, rust-format
+msgid "Not a valid ref: {name}"
+msgstr "올바른 ref가 아닙니다: {name}"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "This file is read from the host, not from git"
+msgstr "이 파일은 git이 아니라 호스트에서 읽어 옵니다"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "The file is not in the working tree"
+msgstr "파일이 작업 트리에 없습니다"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Link to a file or folder"
+msgstr "파일 또는 폴더 링크"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "A folder"
+msgstr "폴더"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Not a regular file"
+msgstr "일반 파일이 아닙니다"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "File too large to show"
+msgstr "파일이 너무 커서 표시할 수 없습니다"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "The file cannot be read"
+msgstr "파일을 읽을 수 없습니다"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Empty file"
+msgstr "빈 파일"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Working tree file, with its conflict markers"
+msgstr "충돌 표시가 있는 작업 트리 파일"
+
+#: crates/atlas-core/src/read_diff.rs
+#, rust-format
+msgid "New file, {count} line"
+msgid_plural "New file, {count} lines"
+msgstr[0] "새 파일, {count}줄"
+
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Keep the commit as it is"
 msgstr "커밋을 그대로 유지"
@@ -652,6 +1340,19 @@ msgstr "버리기"
 msgid "Remove the commit and its changes"
 msgstr "커밋과 그 변경 사항 제거"
 
+#: crates/atlas-core/src/rebase_groups.rs crates/atlas-core/src/rebase_run.rs
+msgid "There is nothing to rebase."
+msgstr "리베이스할 것이 없습니다."
+
+#: crates/atlas-core/src/rebase_groups.rs
+msgid "Every commit is dropped, so nothing would be left on the branch."
+msgstr "모든 커밋을 삭제하면 브랜치에 아무것도 남지 않습니다."
+
+#: crates/atlas-core/src/rebase_groups.rs
+#, rust-format
+msgid "{name} has no commit below it to melt into."
+msgstr "{name} 아래에는 합칠 커밋이 없습니다."
+
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
 msgid "{list} and {count} more"
@@ -687,6 +1388,101 @@ msgstr "다시 적용하지 않음: 브랜치가 {onto} 위에 다시 만들어�
 #, rust-format
 msgid "Not replayed: {onto} already has this change"
 msgstr "다시 적용하지 않음: {onto}에 이미 이 변경 사항이 있음"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The rebase base is not a commit."
+msgstr "리베이스 기준이 커밋이 아닙니다."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The plan holds a line git would not understand."
+msgstr "계획에 git이 이해하지 못할 줄이 있습니다."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "Rebased {count} commit onto {label}."
+msgid_plural "Rebased {count} commits onto {label}."
+msgstr[0] "커밋 {count}개를 {label}에 리베이스했습니다."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "Commits that were already on the upstream branch changed, so the branch needs a force push."
+msgstr "업스트림 브랜치에 있던 커밋이 바뀌어 강제 푸시가 필요합니다."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "Your stashed changes conflict with the result. They are still in the stash."
+msgstr "스태시한 변경이 결과와 충돌합니다. 변경은 스태시에 남아 있습니다."
+
+#: crates/atlas-core/src/rebase_run.rs crates/atlas-core/src/rebase_source.rs
+msgid "Check out a branch before rebasing it."
+msgstr "리베이스하기 전에 브랜치를 체크아웃하세요."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "{branch} changed since the editor opened. Close it and open it again."
+msgstr "편집기를 연 뒤에 {branch}이(가) 바뀌었습니다. 닫았다가 다시 여세요."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "This folder is not a git repository."
+msgstr "이 폴더는 git 저장소가 아닙니다."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The plan could not be written: {error}."
+msgstr "계획을 쓰지 못했습니다: {error}."
+
+#: crates/atlas-core/src/rebase_run.rs crates/atlas-core/src/ref_actions.rs
+msgid "Rebase needs a clean working tree. Commit or stash your local changes, then try again."
+msgstr "리베이스하려면 작업 트리가 깨끗해야 합니다. 로컬 변경 사항을 커밋하거나 스태시한 다음 다시 시도하세요."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The rebase stopped: {error}. Fix it in the Changes page, then continue or abort."
+msgstr "리베이스가 멈췄습니다: {error}. ‘변경 사항’ 페이지에서 고친 다음 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The rebase stopped to let you edit a commit. Amend it, then continue from the Changes page."
+msgstr "커밋을 수정할 수 있도록 리베이스가 멈췄습니다. amend한 다음 ‘변경 사항’ 페이지에서 계속하세요."
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The old branch is kept as {name}."
+msgstr "이전 브랜치는 {name}(으)로 남습니다."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A merge is in progress. Finish or abort it before starting a rebase."
+msgstr "병합이 진행 중입니다. 리베이스를 시작하기 전에 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A rebase is in progress. Finish or abort it before starting a rebase."
+msgstr "리베이스가 진행 중입니다. 리베이스를 시작하기 전에 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A cherry-pick is in progress. Finish or abort it before starting a rebase."
+msgstr "체리픽이 진행 중입니다. 리베이스를 시작하기 전에 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A revert is in progress. Finish or abort it before starting a rebase."
+msgstr "리버트가 진행 중입니다. 리베이스를 시작하기 전에 끝내거나 중단하세요."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{onto} is not a commit of this repository."
+msgstr "{onto}은(는) 이 저장소의 커밋이 아닙니다."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{branch} is already at {onto}, so there is nothing to rebase."
+msgstr "{branch}은(는) 이미 {onto} 위에 있어 리베이스할 것이 없습니다."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{count} commit sits above {onto}. Choose a base closer to the branch: the editor handles up to {limit}."
+msgid_plural "{count} commits sit above {onto}. Choose a base closer to the branch: the editor handles up to {limit}."
+msgstr[0] "{onto} 위에 커밋 {count}개가 있습니다. 브랜치에 더 가까운 기준을 고르세요. 편집기는 최대 {limit}개까지 다룹니다."
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{branch} has no commit that {onto} lacks, so there is nothing to rebase."
+msgstr "{branch}에는 {onto}에 없는 커밋이 없어 리베이스할 것이 없습니다."
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
@@ -755,6 +1551,65 @@ msgstr "예상되는 충돌 없음"
 msgid "{count} is already on {remote}"
 msgid_plural "{count} are already on {remote}"
 msgstr[0] "{count}개는 이미 {remote}에 있음"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "{target} is not a remote branch."
+msgstr "{target}은(는) 원격 브랜치가 아닙니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Enter a name."
+msgstr "이름을 입력하세요."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "\"{name}\" is not a valid branch name."
+msgstr "'{name}'은(는) 올바른 브랜치 이름이 아닙니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "\"{name}\" is not a valid tag name."
+msgstr "'{name}'은(는) 올바른 태그 이름이 아닙니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Delete {branch} from {remote}?"
+msgstr "{remote}에서 {branch}을(를) 삭제할까요?"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "This removes the branch on the remote for everyone."
+msgstr "원격의 브랜치가 모두에게서 삭제됩니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "The branch already has that name."
+msgstr "브랜치 이름이 이미 그렇습니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "A branch named {name} exists already."
+msgstr "{name} 브랜치가 이미 있습니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "{branch} follows {upstream}. Only the local name changes: the branch keeps its name on the remote."
+msgstr "{branch}은(는) {upstream}을(를) 추적합니다. 로컬 이름만 바뀌며 원격의 브랜치 이름은 그대로입니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "There is no tag named {name}."
+msgstr "{name} 태그가 없습니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before merging."
+msgstr "병합하기 전에 브랜치를 체크아웃하세요."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before rebasing."
+msgstr "리베이스하기 전에 브랜치를 체크아웃하세요."
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before resetting."
+msgstr "리셋하기 전에 브랜치를 체크아웃하세요."
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Checking out"
@@ -856,6 +1711,7 @@ msgstr "태그 푸시"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-gtk/src/prompts.rs
 msgid "Rebase"
 msgstr "리베이스"
 
@@ -889,6 +1745,20 @@ msgstr "스태시 팝"
 msgid "Stash drop"
 msgstr "스태시 버리기"
 
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Rebased. If the branch was already pushed, publishing it needs a force push."
+msgstr "리베이스했습니다. 브랜치를 이미 푸시했다면 게시하려면 강제 푸시가 필요합니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Pushed the tag {name} to {remote}."
+msgstr "태그 {name}을(를) {remote}에 푸시했습니다."
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Deleted {branch} from {remote}."
+msgstr "{remote}에서 {branch}을(를) 삭제했습니다."
+
 #: crates/atlas-core/src/reflog.rs crates/atlas-github/src/notification.rs
 #: crates/atlas-gtk/src/commit_box/mod.rs
 #: crates/atlas-gtk/src/details/message.rs
@@ -903,6 +1773,239 @@ msgstr "수정"
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pull"
 msgstr "풀"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo merge"
+msgstr "병합 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the merge. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "브랜치가 병합 전의 위치인 {commit}(으)로 돌아갑니다. 파일도 함께 되돌리며 커밋하지 않은 변경 사항은 유지됩니다. 취소한 커밋은 한동안 reflog에 남습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo pull"
+msgstr "풀 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the pull. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "브랜치가 풀 전의 위치인 {commit}(으)로 돌아갑니다. 파일도 함께 되돌리며 커밋하지 않은 변경 사항은 유지됩니다. 취소한 커밋은 한동안 reflog에 남습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo reset"
+msgstr "리셋 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the reset. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "브랜치가 리셋 전의 위치인 {commit}(으)로 돌아갑니다. 파일도 함께 되돌리며 커밋하지 않은 변경 사항은 유지됩니다. 취소한 커밋은 한동안 reflog에 남습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo cherry-pick"
+msgstr "체리픽 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the cherry-pick. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "브랜치가 체리픽 전의 위치인 {commit}(으)로 돌아갑니다. 파일도 함께 되돌리며 커밋하지 않은 변경 사항은 유지됩니다. 취소한 커밋은 한동안 reflog에 남습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo revert"
+msgstr "리버트 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the revert. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "브랜치가 리버트 전의 위치인 {commit}(으)로 돌아갑니다. 파일도 함께 되돌리며 커밋하지 않은 변경 사항은 유지됩니다. 취소한 커밋은 한동안 reflog에 남습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo rebase"
+msgstr "리베이스 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the rebase. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "브랜치가 리베이스 전의 위치인 {commit}(으)로 돌아갑니다. 파일도 함께 되돌리며 커밋하지 않은 변경 사항은 유지됩니다. 취소한 커밋은 한동안 reflog에 남습니다."
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "Git Atlas cannot undo \"{entry}\"."
+msgstr "Git Atlas는 '{entry}'을(를) 실행 취소할 수 없습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo checkout"
+msgstr "체크아웃 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "Switch back to {place}. Your commits do not change."
+msgstr "{place}(으)로 다시 전환합니다. 커밋은 바뀌지 않습니다."
+
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "There is no history yet."
+msgstr "아직 기록이 없습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "This is the first entry of the history, so there is nothing before it."
+msgstr "기록의 첫 항목이라 그 앞은 없습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "A rebase is in progress. Continue or abort it from the Changes page."
+msgstr "리베이스가 진행 중입니다. ‘변경 사항’ 페이지에서 계속하거나 중단하세요."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The start of that rebase is no longer in the reflog."
+msgstr "그 리베이스의 시작점이 더는 reflog에 없습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The last action did not move anything."
+msgstr "마지막 작업은 아무것도 옮기지 않았습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo commit"
+msgstr "커밋 취소"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The commit \"{subject}\" is removed from the branch. Its changes stay staged, so nothing is lost."
+msgstr "커밋 '{subject}'이(가) 브랜치에서 제거됩니다. 변경 사항은 스테이지에 남아 아무것도 잃지 않습니다."
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo amend"
+msgstr "amend 취소"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The commit goes back to how it was before the amend. The amended changes stay staged, so nothing is lost."
+msgstr "커밋이 amend 전 상태로 돌아갑니다. 추가한 변경은 스테이지에 남아 아무것도 잃지 않습니다."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{branch} no longer exists, so HEAD is detached at {commit}."
+msgstr "{branch}이(가) 더는 없어 HEAD가 {commit}에서 분리되었습니다."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "Put {branch} back to {commit}?"
+msgstr "{branch}을(를) {commit}(으)로 되돌릴까요?"
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{branch} moves forward to {commit}."
+msgstr "{branch}이(가) {commit}(으)로 앞으로 이동합니다."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{count} commit leaves {branch} and stays in the reflog for a while."
+msgid_plural "{count} commits leave {branch} and stay in the reflog for a while."
+msgstr[0] "커밋 {count}개가 {branch}에서 빠져 한동안 reflog에 남습니다."
+
+#: crates/atlas-core/src/reflog_actions.rs
+msgid "Files are put back too. Uncommitted changes are kept, and if they would be overwritten git stops and nothing changes."
+msgstr "파일도 함께 되돌립니다. 커밋하지 않은 변경 사항은 유지되며, 덮어쓰게 되는 경우에는 git이 멈추고 아무것도 바뀌지 않습니다."
+
+#: crates/atlas-core/src/reflog_actions.rs
+msgid "Check out a branch before restoring it."
+msgstr "복원하기 전에 브랜치를 체크아웃하세요."
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{action}?"
+msgstr "{action}하시겠습니까?"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} commit in the range."
+msgid_plural "{count} commits in the range."
+msgstr[0] "범위 안의 커밋 {count}개."
+
+#: crates/atlas-core/src/release_notes.rs
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "변경 {count}개"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} author"
+msgid_plural "{count} authors"
+msgstr[0] "작성자 {count}명"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} pull request"
+msgid_plural "{count} pull requests"
+msgstr[0] "풀 리퀘스트 {count}개"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{changes} in {pulls} by {authors}."
+msgstr "{pulls}의 {changes}, {authors}."
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "The {count} merge commit becomes a heading."
+msgid_plural "The {count} merge commits become headings."
+msgstr[0] "병합 커밋 {count}개는 제목이 됩니다."
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{changes} by {authors}."
+msgstr "{authors}의 {changes}."
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "Only the newest {count} commit is included."
+msgid_plural "Only the newest {count} commits are included."
+msgstr[0] "최신 커밋 {count}개만 포함됩니다."
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "Check out a branch before pulling."
+msgstr "풀하기 전에 브랜치를 체크아웃하세요."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{branch} has no upstream branch, so there is nothing to pull. Push it first to publish it."
+msgstr "{branch}에는 업스트림 브랜치가 없어 풀할 것이 없습니다. 먼저 푸시해 게시하세요."
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "Check out a branch before pushing."
+msgstr "푸시하기 전에 브랜치를 체크아웃하세요."
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "The remote has commits you do not have. Pull first, then push again."
+msgstr "원격에 내게 없는 커밋이 있습니다. 먼저 풀한 다음 다시 푸시하세요."
+
+#: crates/atlas-core/src/remote_actions.rs crates/atlas-core/src/remote_url.rs
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "This repository has no remote."
+msgstr "이 저장소에는 원격이 없습니다."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{remote} is not a remote of this repository."
+msgstr "{remote}은(는) 이 저장소의 원격이 아닙니다."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{branch} has no upstream branch to force push to."
+msgstr "{branch}에는 강제 푸시할 업스트림 브랜치가 없습니다."
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "Somebody else pushed to {remote} since your last fetch, so the force push was refused. Fetch, look at what changed, then push again."
+msgstr "마지막 페치 이후 다른 사람이 {remote}에 푸시해 강제 푸시가 거부되었습니다. 페치해서 바뀐 내용을 확인한 뒤 다시 푸시하세요."
+
+#: crates/atlas-core/src/remote_url.rs
+#, rust-format
+msgid "Cannot build a web address from the URL of remote {name}."
+msgstr "원격 {name}의 URL로는 웹 주소를 만들 수 없습니다."
+
+#: crates/atlas-core/src/revision.rs crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Commit {commit} was not found."
+msgstr "커밋 {commit}을(를) 찾을 수 없습니다."
 
 #: crates/atlas-core/src/search_model.rs
 #: crates/atlas-gtk/src/live/rebase/message.rs
@@ -1004,6 +2107,231 @@ msgstr "{scanned} 중 {commits} 이상. 결과를 누르거나 Return을 눌러 
 msgid "{commits} in {scanned}. Press a result, or Return, to show its commit in the graph."
 msgstr "{scanned} 중 {commits}. 결과를 누르거나 Return을 눌러 그래프에서 해당 커밋을 보세요."
 
+#: crates/atlas-core/src/stash_actions.rs
+msgid "That stash is not in the list any more: it was applied or dropped meanwhile."
+msgstr "그 스태시는 목록에 더 이상 없습니다. 그사이에 적용되었거나 삭제되었습니다."
+
+#: crates/atlas-core/src/stash_actions.rs
+msgid "Applying the stash stopped on conflicts. Resolve them in the Changes page; the stash is still in the list."
+msgstr "충돌로 스태시 적용이 멈췄습니다. ‘변경 사항’ 페이지에서 해결하세요. 스태시는 목록에 남아 있습니다."
+
+#: crates/atlas-core/src/where_story.rs
+msgid "just now"
+msgstr "방금"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "{count}분 전"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "{count}시간 전"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count}일 전"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} week ago"
+msgid_plural "{count} weeks ago"
+msgstr[0] "{count}주 전"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} month ago"
+msgid_plural "{count} months ago"
+msgstr[0] "{count}개월 전"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} year ago"
+msgid_plural "{count} years ago"
+msgstr[0] "{count}년 전"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "First released in {tag}"
+msgstr "{tag}에 처음 출시됨"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Tagged {when}"
+msgstr "태그 {when}"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Not in a release yet"
+msgstr "아직 어떤 릴리스에도 없음"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "This repository has no tags."
+msgstr "이 저장소에는 태그가 없습니다."
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}, before this was merged. The next release from {base} will include it."
+msgstr "최신 태그 {tag}은(는) {when}에 만들어졌으며, 이것이 병합되기 전입니다. {base}의 다음 릴리스에 포함됩니다."
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}. This commit is not in {base} yet, so no release from there has it."
+msgstr "최신 태그 {tag}은(는) {when}에 만들어졌습니다. 이 커밋은 아직 {base}에 없으므로 거기서 나온 릴리스에는 들어 있지 않습니다."
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}. This commit is not in the main branch yet, so no release from there has it."
+msgstr "최신 태그 {tag}은(는) {when}에 만들어졌습니다. 이 커밋은 아직 메인 브랜치에 없으므로 거기서 나온 릴리스에는 들어 있지 않습니다."
+
+#. Translators: "Committed on" and "Written on" are followed by the name of a branch.
+#: crates/atlas-core/src/where_story.rs
+msgid "on"
+msgstr "→"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Committed"
+msgstr "커밋됨"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Written"
+msgstr "작성됨"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "by pull request #{number}"
+msgstr "풀 리퀘스트 #{number}"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Merged into {base}"
+msgstr "{base}에 병합됨"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "when {name} was merged in"
+msgstr "{name}이(가) 병합되었을 때"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Reached {branch}"
+msgstr "{branch} 도달"
+
+#: crates/atlas-core/src/where_story.rs crates/atlas-gtk/src/live/health.rs
+msgid "none"
+msgstr "없음"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Where did {hash} go?"
+msgstr "{hash}은(는) 어디로 갔나요?"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that have it: {names}"
+msgstr "포함하는 브랜치: {names}"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that do not: {names}"
+msgstr "포함하지 않는 브랜치: {names}"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "A file has no usable name"
+msgstr "쓸 수 있는 이름이 없는 파일이 있습니다"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "A file outside the repository, or inside git's own folder, is not touched"
+msgstr "저장소 밖이나 git 폴더 안의 파일은 건드리지 않습니다"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: {path} is a folder now. Look at it again before discarding."
+msgstr "아무것도 버리지 않았습니다: {path}은(는) 이제 폴더입니다. 버리기 전에 다시 확인하세요."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: {path} is a file now. Look at it again before discarding."
+msgstr "아무것도 버리지 않았습니다: {path}은(는) 이제 파일입니다. 버리기 전에 다시 확인하세요."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: restoring {name} would delete the folder now at {path}. Move it first."
+msgstr "아무것도 버리지 않았습니다: {name}을(를) 복원하면 지금 {path}에 있는 폴더가 삭제됩니다. 먼저 옮기세요."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: restoring {name} would delete the file now at {path}. Move it first."
+msgstr "아무것도 버리지 않았습니다: {name}을(를) 복원하면 지금 {path}에 있는 파일이 삭제됩니다. 먼저 옮기세요."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Discard changes to {path}?"
+msgstr "{path}의 변경 사항을 버릴까요?"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Discard changes to {count} file?"
+msgid_plural "Discard changes to {count} files?"
+msgstr[0] "파일 {count}개의 변경 사항을 버릴까요?"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "New files are deleted. This cannot be undone."
+msgstr "새 파일은 삭제됩니다. 되돌릴 수 없습니다."
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Untracked files are deleted. This cannot be undone."
+msgstr "추적되지 않는 파일은 삭제됩니다. 되돌릴 수 없습니다."
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "This cannot be undone."
+msgstr "이 작업은 되돌릴 수 없습니다."
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "{path} (untracked)"
+msgstr "{path}(추적되지 않음)"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "{path} (new)"
+msgstr "{path}(새 파일)"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Enter a commit message."
+msgstr "커밋 메시지를 입력하세요."
+
+#: crates/atlas-github/src/account.rs crates/atlas-gtk/src/github/session.rs
+#, rust-format
+msgid "The Secret Service could not be read: {error}"
+msgstr "Secret Service를 읽지 못했습니다: {error}"
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "{service} rejected the saved token. Create a new one and sign in again."
+msgstr "{service}이(가) 저장된 토큰을 거부했습니다. 새 토큰을 만들고 다시 로그인하세요."
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "Could not reach {service}: {error}. The saved token is kept."
+msgstr "{service}에 연결할 수 없습니다: {error}. 저장된 토큰은 그대로 둡니다."
+
+#: crates/atlas-github/src/account.rs
+msgid "Paste a token first."
+msgstr "먼저 토큰을 붙여 넣으세요."
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "The Secret Service refused the token: {error}"
+msgstr "Secret Service가 토큰을 거부했습니다: {error}"
+
 #: crates/atlas-github/src/activity_build.rs
 msgid "Rebase failed"
 msgstr "리베이스 실패"
@@ -1070,6 +2398,7 @@ msgid "Checks passed"
 msgstr "검사 통과"
 
 #: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
 #, rust-format
 msgid "#{number} into {base}"
 msgstr "#{number} → {base}"
@@ -1109,6 +2438,310 @@ msgstr "{remote}에서"
 #, rust-format
 msgid "to {remote}"
 msgstr "{remote}(으)로"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "- the changes of {count} file between {base} and {branch} (about {size} KB)"
+msgid_plural "- the changes of {count} files between {base} and {branch} (about {size} KB)"
+msgstr[0] "- {base}와(과) {branch} 사이의 파일 {count}개 변경 사항(약 {size}KB)"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "- the messages of its {count} commit"
+msgid_plural "- the messages of its {count} commits"
+msgstr[0] "- 커밋 {count}개의 메시지"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "- the names of the labels and milestones of the repository"
+msgstr "- 저장소의 레이블과 마일스톤 이름"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "- the template of the description"
+msgstr "- 설명 템플릿"
+
+#: crates/atlas-github/src/assist_pull.rs
+#: crates/atlas-github/src/pull_start_read.rs
+msgid "That is not a branch."
+msgstr "브랜치가 아닙니다."
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "{base} is not known here ({error}). Fetch first."
+msgstr "여기에는 {base}이(가) 없습니다({error}). 먼저 페치하세요."
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "{branch} has no commit that {base} lacks, so there is nothing to describe."
+msgstr "{branch}에는 {base}에 없는 커밋이 없어 설명할 내용이 없습니다."
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "Git Atlas does not send {what}, and that is all this branch changes. Write the pull request yourself."
+msgstr "Git Atlas는 {what}을(를) 보내지 않는데, 이 브랜치의 변경은 그것뿐입니다. 풀 리퀘스트를 직접 작성하세요."
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "The assistant did not answer in the form asked for. Try again."
+msgstr "어시스턴트가 요청한 형식으로 답하지 않았습니다. 다시 시도하세요."
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "The assistant sent no title. Try again."
+msgstr "어시스턴트가 제목을 보내지 않았습니다. 다시 시도하세요."
+
+#: crates/atlas-github/src/bug_report.rs crates/atlas-github/src/pull_write.rs
+msgid "That is not a repository."
+msgstr "저장소가 아닙니다."
+
+#: crates/atlas-github/src/bug_report.rs
+#, rust-format
+msgid "{service} did not say which issue it made."
+msgstr "{service}이(가) 어떤 이슈를 만들었는지 알려 주지 않았습니다."
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "Network error: {error}"
+msgstr "네트워크 오류: {error}"
+
+#: crates/atlas-github/src/client.rs
+#, rust-format
+msgid "{service} denied access (403)"
+msgstr "{service}이(가) 액세스를 거부했습니다(403)"
+
+#: crates/atlas-github/src/client.rs
+#, rust-format
+msgid "{service} is unavailable ({status})"
+msgstr "{service}을(를) 사용할 수 없습니다({status})"
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/device_flow.rs
+#: crates/atlas-github/src/fetch_pull_file_patches.rs
+#, rust-format
+msgid "{service} returned {status}"
+msgstr "{service}이(가) {status}을(를) 반환했습니다"
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/graphql.rs
+#, rust-format
+msgid "{service} returned an unreadable response"
+msgstr "{service}이(가) 읽을 수 없는 응답을 반환했습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{count} more item is on {service}."
+msgid_plural "{count} more items are on {service}."
+msgstr[0] "{service}에 {count}개가 더 있습니다."
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Draft"
+msgstr "초안"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Closed"
+msgstr "닫힘"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open"
+msgstr "열기"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{author} merged {count} commit into {base} from {branch}"
+msgid_plural "{author} merged {count} commits into {base} from {branch}"
+msgstr[0] "{author} 님이 {branch}의 커밋 {count}개를 {base}에 병합했습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{author} wants to merge {count} commit into {base} from {branch}"
+msgid_plural "{author} wants to merge {count} commits into {base} from {branch}"
+msgstr[0] "{author} 님이 {branch}의 커밋 {count}개를 {base}에 병합하려고 합니다"
+
+#. Translators: this and the four after it come right after the name of a reviewer, on the same line.
+#: crates/atlas-github/src/conversation_view.rs
+msgid "approved these changes"
+msgstr "님이 이 변경을 승인했습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "requested changes"
+msgstr "님이 변경을 요청했습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "had a review dismissed"
+msgstr "님의 리뷰가 기각되었습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "has a pending review"
+msgstr "님의 리뷰가 대기 중입니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "reviewed"
+msgstr "님이 리뷰했습니다"
+
+#. Translators: under "Merged": who merged it, then when, such as "by mira 3 days ago".
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "by {who} {when}"
+msgstr "{who}, {when}"
+
+#. Translators: under "Merged": who merged it.
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "by {who}"
+msgstr "{who} 작성"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Closed without merging"
+msgstr "병합 없이 닫힘"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Changes approved"
+msgstr "변경 사항을 승인함"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Changes requested"
+msgstr "변경 요청됨"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Reviewers asked for changes before it can merge."
+msgstr "병합하기 전에 리뷰어가 변경을 요청했습니다."
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "A review is needed before it can merge."
+msgstr "병합하려면 리뷰가 필요합니다."
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Review required"
+msgstr "리뷰 필요"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{failed} of {count} checks failed"
+msgid_plural "{failed} of {count} checks failed"
+msgstr[0] "검사 {count}개 중 {failed}개 실패"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{pending} of {count} checks still running"
+msgid_plural "{pending} of {count} checks still running"
+msgstr[0] "검사 {count}개 중 {pending}개 실행 중"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "All checks have passed"
+msgstr "모든 검사를 통과했습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{count} successful check"
+msgid_plural "{count} successful checks"
+msgstr[0] "통과한 검사 {count}개"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This pull request is still a draft"
+msgstr "이 풀 리퀘스트는 아직 초안입니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch has conflicts that must be resolved"
+msgstr "이 브랜치에는 해결해야 할 충돌이 있습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch is out of date with the base branch"
+msgstr "이 브랜치는 기준 브랜치보다 뒤처져 있습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Merging is blocked"
+msgstr "병합이 차단되었습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Required reviews or checks are missing."
+msgstr "필수 리뷰나 검사가 없습니다."
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch has no conflicts with the base branch"
+msgstr "이 브랜치는 기준 브랜치와 충돌하지 않습니다"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "Assigned to {names}"
+msgstr "담당자: {names}"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "Milestone {name}"
+msgstr "마일스톤 {name}"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on {service}."
+msgstr "이 OAuth 앱에는 디바이스 플로가 켜져 있지 않습니다. {service}의 앱 설정에서 Enable Device Flow를 선택하세요."
+
+#: crates/atlas-github/src/device_flow.rs
+msgid "The code expired before it was approved. Start again."
+msgstr "승인되기 전에 코드가 만료되었습니다. 다시 시작하세요."
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "The sign-in was cancelled on {service}."
+msgstr "{service}에서 로그인이 취소되었습니다."
+
+#: crates/atlas-github/src/device_flow.rs
+msgid "The sign-in was cancelled."
+msgstr "로그인이 취소되었습니다."
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "{service} did not return a sign-in code"
+msgstr "{service}이(가) 로그인 코드를 반환하지 않았습니다"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "{service} returned no token"
+msgstr "{service}이(가) 토큰을 반환하지 않았습니다"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "Not signed in to {service}"
+msgstr "{service}에 로그인하지 않았습니다"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} rejected the sign-in token"
+msgstr "{service}이(가) 로그인 토큰을 거부했습니다"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} refused the token because of SAML single sign-on"
+msgstr "SAML 싱글 사인온 때문에 {service}이(가) 토큰을 거부했습니다"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} rate limit reached"
+msgstr "{service} 요청 한도에 도달했습니다"
+
+#: crates/atlas-github/src/error.rs
+msgid "The request was cancelled"
+msgstr "요청이 취소되었습니다"
+
+#: crates/atlas-github/src/fetch_pull_requests.rs
+msgid "Unexpected response: missing search result"
+msgstr "예상치 못한 응답: 검색 결과 없음"
+
+#: crates/atlas-github/src/graphql.rs
+msgid "Unknown GraphQL error"
+msgstr "알 수 없는 GraphQL 오류"
+
+#: crates/atlas-github/src/graphql.rs
+#, rust-format
+msgid "{service} returned no data"
+msgstr "{service}이(가) 데이터를 반환하지 않았습니다"
+
+#: crates/atlas-github/src/html_body/build.rs
+msgid "Details"
+msgstr "세부 정보"
 
 #: crates/atlas-github/src/notice_plan.rs
 msgid "Merge stopped on a conflict"
@@ -1162,12 +2795,6 @@ msgid "{author} requested your review"
 msgstr "{author} 님이 리뷰를 요청했습니다"
 
 #: crates/atlas-github/src/notice_plan.rs
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
-msgid "Open"
-msgstr "열기"
-
-#: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "{failed} of {total} failed."
 msgstr "{total}개 중 {failed}개 실패."
@@ -1204,6 +2831,10 @@ msgstr[0] "커밋 {count}개를 푸시했습니다"
 #: crates/atlas-github/src/notice_plan.rs
 msgid "Push finished"
 msgstr "푸시 완료"
+
+#: crates/atlas-github/src/notification.rs
+msgid "(no title)"
+msgstr "(제목 없음)"
 
 #: crates/atlas-github/src/notification.rs
 msgid "approval requested"
@@ -1290,18 +2921,54 @@ msgstr "이번 주"
 msgid "Older"
 msgstr "이전"
 
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Draft"
-msgstr "초안"
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Owner"
+msgstr "소유자"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Member"
+msgstr "멤버"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Collaborator"
+msgstr "협력자"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Contributor"
+msgstr "기여자"
+
+#: crates/atlas-github/src/pull_file_patch.rs
+msgid "This file has no line changes, or it is binary."
+msgstr "이 파일에는 바뀐 줄이 없거나 바이너리입니다."
+
+#: crates/atlas-github/src/pull_file_patch.rs
+#, rust-format
+msgid "{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it."
+msgstr "파일이 너무 커서 {service}이(가) 이 파일의 diff를 보내지 않습니다. {service}에서 풀 리퀘스트를 열어 확인하세요."
+
+#: crates/atlas-github/src/pull_projects.rs
+#: crates/atlas-github/src/pull_write.rs
+msgid "That is not a pull request of a repository."
+msgstr "저장소의 풀 리퀘스트가 아닙니다."
+
+#: crates/atlas-github/src/pull_projects.rs
+#, rust-format
+msgid "{service} did not give this pull request."
+msgstr "{service}이(가) 이 풀 리퀘스트를 반환하지 않았습니다."
+
+#: crates/atlas-github/src/pull_projects.rs
+msgid "There is nothing to change."
+msgstr "바꿀 것이 없습니다."
+
+#. Translators: the name of a project, then why the pull request could not be added to it or removed from it.
+#: crates/atlas-github/src/pull_projects.rs
+#, rust-format
+msgid "{name}: {message}"
+msgstr "{name}: {message}"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Waiting for review"
 msgstr "리뷰 대기 중"
-
-#: crates/atlas-github/src/pull_request_state.rs
-msgid "Changes requested"
-msgstr "변경 요청됨"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Approved"
@@ -1310,6 +2977,10 @@ msgstr "승인됨"
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Waiting"
 msgstr "대기 중"
+
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "No review yet"
+msgstr "아직 리뷰 없음"
 
 #: crates/atlas-github/src/pull_start.rs
 #, rust-format
@@ -1324,8 +2995,8 @@ msgstr "담당자를 설정하지 못했습니다: {reason}"
 #: crates/atlas-github/src/pull_start.rs
 #, rust-format
 msgid "the milestone could not be set: {reason}"
-msgstr "마일스톤을 설정하지 못했습니다: {reason}"
-"커밋을 불러올 수 없습니다.\n"
+msgstr ""
+"마일스톤을 설정하지 못했습니다: {reason}커밋을 불러올 수 없습니다.\n"
 "{reason}"
 
 #: crates/atlas-github/src/pull_start.rs
@@ -1347,6 +3018,11 @@ msgstr "담당자와 마일스톤을 설정하지 못했습니다: {reason}"
 #, rust-format
 msgid "the labels, assignees and milestone could not be set: {reason}"
 msgstr "라벨, 담당자, 마일스톤을 설정하지 못했습니다: {reason}"
+
+#: crates/atlas-github/src/pull_start_read.rs
+#, rust-format
+msgid "This repository has no remote on {host}."
+msgstr "이 저장소에는 {host}의 원격이 없습니다."
 
 #: crates/atlas-github/src/pull_write.rs
 msgid "Create a merge commit"
@@ -1372,6 +3048,172 @@ msgstr "자동 병합 켜짐: 스쿼시 후 병합"
 msgid "Auto-merge is on: Rebase and merge"
 msgstr "자동 병합 켜짐: 리베이스 후 병합"
 
+#: crates/atlas-github/src/pull_write.rs
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Comment"
+msgstr "댓글"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Approve"
+msgstr "승인"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Request changes"
+msgstr "변경 요청"
+
+#: crates/atlas-github/src/pull_write.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "The comment is empty."
+msgstr "댓글이 비어 있습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The review is empty."
+msgstr "리뷰가 비어 있습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The reply is empty."
+msgstr "답글이 비어 있습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The report is empty."
+msgstr "보고 내용이 비어 있습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The comment is longer than {max} characters."
+msgstr "댓글이 {max}자를 넘습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The review is longer than {max} characters."
+msgstr "리뷰가 {max}자를 넘습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The reply is longer than {max} characters."
+msgstr "답글이 {max}자를 넘습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The report is longer than {max} characters."
+msgstr "보고 내용이 {max}자를 넘습니다."
+
+#: crates/atlas-github/src/pull_write.rs crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "The title is empty."
+msgstr "제목이 비어 있습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The title is longer than {max} characters or has more than one line."
+msgstr "제목이 {max}자를 넘거나 두 줄 이상입니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "A label is not a name {service} accepts."
+msgstr "{service}에서 사용할 수 없는 라벨 이름입니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "A reviewer is not a name {service} accepts."
+msgstr "{service}에서 사용할 수 없는 리뷰어 이름입니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "An assignee is not a name {service} accepts."
+msgstr "{service}에서 사용할 수 없는 담당자 이름입니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No label was given."
+msgstr "라벨이 지정되지 않았습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No reviewer was given."
+msgstr "리뷰어가 지정되지 않았습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No assignee was given."
+msgstr "담당자가 지정되지 않았습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not give an id for this."
+msgstr "{service}에서 ID를 받지 못했습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The description is longer than {max} characters."
+msgstr "설명이 {max}자를 넘습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Nothing was changed."
+msgstr "변경된 것이 없습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The message is longer than {max} characters."
+msgstr "메시지가 {max}자를 넘습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not merge the pull request"
+msgstr "{service}에서 풀 리퀘스트를 병합하지 않았습니다"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not do it"
+msgstr "{service}에서 처리되지 않았습니다"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Thumbs up"
+msgstr "좋아요"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Thumbs down"
+msgstr "싫어요"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Laugh"
+msgstr "웃음"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Hooray"
+msgstr "축하"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Confused"
+msgstr "혼란"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Heart"
+msgstr "하트"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Rocket"
+msgstr "로켓"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Eyes"
+msgstr "눈"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "That is not a milestone."
+msgstr "마일스톤이 아닙니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "A branch name is not one Git accepts."
+msgstr "Git에서 사용할 수 없는 브랜치 이름입니다."
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The branch and the one it goes into are the same."
+msgstr "브랜치와 대상 브랜치가 같습니다."
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not say which pull request it made."
+msgstr "{service}가 어떤 풀 리퀘스트를 만들었는지 알려 주지 않았습니다."
+
 #: crates/atlas-github/src/scopes.rs
 msgid "Needs you"
 msgstr "확인 필요"
@@ -1388,6 +3230,49 @@ msgstr "초안"
 msgid "All open"
 msgstr "열린 항목 전체"
 
+#: crates/atlas-github/src/token_info.rs
+#, rust-format
+msgid "{service} did not say who the token belongs to"
+msgstr "{service}이(가) 토큰의 소유자를 알려 주지 않았습니다"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} said nothing changed, with nothing to compare"
+msgstr "비교할 것이 없는데 {service}이(가) 바뀐 것이 없다고 응답했습니다"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} sent the file to an address that was not accepted"
+msgstr "{service}이(가) 허용되지 않는 주소로 파일을 보냈습니다"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} did not say where the file is"
+msgstr "{service}이(가) 파일 위치를 알려 주지 않았습니다"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} sent the file itself instead of its address"
+msgstr "{service}이(가) 주소 대신 파일 자체를 보냈습니다"
+
+#: crates/atlas-github/src/updates.rs
+msgid "The file is larger than the package should be"
+msgstr "파일이 패키지 예상 크기보다 큽니다"
+
+#: crates/atlas-github/src/updates.rs
+msgid "The file moved again; open the release page instead"
+msgstr "파일이 다시 옮겨졌습니다. 대신 릴리스 페이지를 여세요"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "The download answered {status}"
+msgstr "다운로드 응답: {status}"
+
+#: crates/atlas-gtk/src/about.rs
+#, rust-format
+msgid "{version} (build {build})"
+msgstr "{version}(빌드 {build})"
+
 #: crates/atlas-gtk/src/about.rs
 msgid "Releases"
 msgstr "릴리스"
@@ -1397,7 +3282,7 @@ msgctxt "age"
 msgid "just now"
 msgstr "방금"
 
-#: crates/atlas-gtk/src/age.rs
+#: crates/atlas-gtk/src/age.rs crates/atlas-gtk/src/live/reflog_dialog.rs
 msgctxt "age"
 msgid "now"
 msgstr "지금"
@@ -1452,6 +3337,14 @@ msgctxt "date format"
 msgid "%a, %-d %b %Y, %H:%M"
 msgstr "%Y년 %b %-d일 (%a) %H:%M"
 
+#: crates/atlas-gtk/src/autostart.rs
+msgid "the path of the program is not plain text"
+msgstr "프로그램 경로가 일반 텍스트가 아닙니다"
+
+#: crates/atlas-gtk/src/autostart.rs
+msgid "Starts Git Atlas without a window"
+msgstr "창 없이 Git Atlas를 시작합니다"
+
 #: crates/atlas-gtk/src/bug_report/mod.rs
 #: crates/atlas-gtk/src/conversation/writes.rs
 #: crates/atlas-gtk/src/live/open_pull.rs
@@ -1463,11 +3356,6 @@ msgstr "먼저 {service}에 로그인하세요."
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "The report stopped unexpectedly."
 msgstr "보고서 전송이 예기치 않게 중단되었습니다."
-
-#: crates/atlas-gtk/src/bug_report/mod.rs
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-msgid "The title is empty."
-msgstr "제목이 비어 있습니다."
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "Write what happens first: the report holds only the system so far."
@@ -1709,6 +3597,10 @@ msgid "Step {step} of {total}, onto {onto}. {text}"
 msgstr "{total}단계 중 {step}단계, {onto} 위로. {text}"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "in conflict"
+msgstr "충돌 중"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Continue"
 msgstr "계속"
 
@@ -1719,12 +3611,6 @@ msgstr "충돌 파일을 먼저 해결하세요"
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Stopped at"
 msgstr "멈춘 위치:"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#: crates/atlas-gtk/src/hover/commit_card.rs
-#, rust-format
-msgid "and {count} more"
-msgstr "외 {count}개"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "Choose a ref"
@@ -1763,11 +3649,11 @@ msgid "These refs cannot be compared"
 msgstr "이 참조들은 비교할 수 없습니다"
 
 #: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
-#: crates/atlas-gtk/src/pulls/table.rs
+#: crates/atlas-gtk/src/pulls/table.rs crates/atlas-gtk/src/search/mod.rs
 msgid "Show in Graph"
 msgstr "그래프에서 보기"
 
-#: crates/atlas-gtk/src/compare/mod.rs
+#: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/search/mod.rs
 msgid "Copy Hash"
 msgstr "해시 복사"
 
@@ -1807,6 +3693,7 @@ msgstr "적용"
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 #: crates/atlas-gtk/src/conversation/controls.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Assignees"
 msgstr "담당자"
 
@@ -1850,17 +3737,18 @@ msgid "Taking the reaction back"
 msgstr "반응 취소 중"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
+#, rust-format
+msgid "{reaction}: you and {count} others. Press to take yours back."
+msgid_plural "{reaction}: you and {count} others. Press to take yours back."
+msgstr[0] "{reaction}: 나 외 {count}명. 누르면 내 반응을 취소합니다."
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Add a reaction"
 msgstr "반응 추가"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Change the comment"
 msgstr "댓글 수정"
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
-#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
-msgid "Delete"
-msgstr "삭제"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Delete the comment"
@@ -1882,10 +3770,6 @@ msgid "Comment (markdown)"
 msgstr "댓글 (마크다운)"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
-msgid "The comment is empty."
-msgstr "댓글이 비어 있습니다."
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Saving the comment"
 msgstr "댓글 저장 중"
 
@@ -1904,10 +3788,6 @@ msgstr "댓글 삭제 중"
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Add a comment"
 msgstr "댓글 추가"
-
-#: crates/atlas-gtk/src/conversation/compose.rs
-msgid "Comment"
-msgstr "댓글"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Send the comment (Ctrl+Enter)"
@@ -1978,6 +3858,7 @@ msgstr "담당자 지정 또는 해제"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 #: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Milestone"
 msgstr "마일스톤"
 
@@ -2116,6 +3997,11 @@ msgstr "풀 리퀘스트 #{number}"
 msgid "{service} does not list this file in the pull request."
 msgstr "{service}의 풀 리퀘스트 파일 목록에 이 파일이 없습니다."
 
+#: crates/atlas-gtk/src/conversation/header.rs
+msgctxt "state"
+msgid "Open"
+msgstr "열림"
+
 #: crates/atlas-gtk/src/conversation/items.rs
 #: crates/atlas-gtk/src/conversation/page.rs
 #, rust-format
@@ -2143,6 +4029,15 @@ msgstr "라벨 필터"
 msgid "Changing the labels"
 msgstr "라벨 변경 중"
 
+#: crates/atlas-gtk/src/conversation/markup.rs
+#, rust-format
+msgid "[image: {alt}]"
+msgstr "[이미지: {alt}]"
+
+#: crates/atlas-gtk/src/conversation/markup.rs
+msgid "[image]"
+msgstr "[이미지]"
+
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Turn on auto-merge"
 msgstr "자동 병합 켜기"
@@ -2160,8 +4055,17 @@ msgid "Auto-merge"
 msgstr "자동 병합"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
+#, rust-format
+msgid "#{number} into {base} when its checks and reviews allow it"
+msgstr "검사와 리뷰가 허용하면 #{number} → {base}"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "The requirements of the branch are not met. As an administrator you may merge anyway."
 msgstr "브랜치의 요구 사항이 충족되지 않았습니다. 관리자라면 그래도 병합할 수 있습니다."
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "How"
+msgstr "방법"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 #, rust-format
@@ -2308,6 +4212,14 @@ msgstr "리뷰 요청 중"
 msgid "The read stopped unexpectedly."
 msgstr "불러오기가 예기치 않게 중단되었습니다."
 
+#: crates/atlas-gtk/src/conversation/writes.rs
+msgid "Wait for the last change to finish."
+msgstr "이전 변경이 끝날 때까지 기다리세요."
+
+#: crates/atlas-gtk/src/conversation/writes.rs
+msgid "The change stopped unexpectedly."
+msgstr "변경이 예기치 않게 중단되었습니다."
+
 #: crates/atlas-gtk/src/details/message.rs
 msgid "Parent"
 msgstr "부모"
@@ -2334,10 +4246,6 @@ msgid ""
 msgstr ""
 "커밋을 불러올 수 없습니다.\n"
 "{reason}"
-
-#: crates/atlas-gtk/src/diff/entries.rs
-msgid "No differences"
-msgstr "차이 없음"
 
 #: crates/atlas-gtk/src/diff/header.rs
 msgid "Conflict"
@@ -2501,6 +4409,18 @@ msgid "Open on {service}"
 msgstr "{service}에서 열기"
 
 #: crates/atlas-gtk/src/github/secret.rs
+msgid "libsecret could not make its schema"
+msgstr "libsecret이 스키마를 만들지 못했습니다"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The host holds a character that cannot be stored"
+msgstr "호스트에 저장할 수 없는 문자가 있습니다"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The token holds a character that cannot be stored"
+msgstr "토큰에 저장할 수 없는 문자가 있습니다"
+
+#: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service could not be read"
 msgstr "Secret Service를 읽지 못했습니다"
 
@@ -2509,17 +4429,17 @@ msgid "The saved token is not readable text"
 msgstr "저장된 토큰이 읽을 수 있는 텍스트가 아닙니다"
 
 #: crates/atlas-gtk/src/github/secret.rs
+#, rust-format
+msgid "Git Atlas token for {host}"
+msgstr "{host}의 Git Atlas 토큰"
+
+#: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service refused the token"
 msgstr "Secret Service가 토큰을 거부했습니다"
 
 #: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service could not remove the token"
 msgstr "Secret Service가 토큰을 제거하지 못했습니다"
-
-#: crates/atlas-gtk/src/github/session.rs
-#, rust-format
-msgid "The Secret Service could not be read: {error}"
-msgstr "Secret Service를 읽지 못했습니다: {error}"
 
 #: crates/atlas-gtk/src/github/session.rs
 msgid "Looking for the saved sign-in failed unexpectedly."
@@ -2824,6 +4744,16 @@ msgid "Could not read this branch."
 msgstr "이 브랜치를 불러오지 못했습니다."
 
 #: crates/atlas-gtk/src/hover/commit_card.rs
+msgid "parent none"
+msgstr "부모 없음"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "parent {ids}"
+msgid_plural "parents {ids}"
+msgstr[0] "부모 {ids}"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
 msgid "Reading the commit…"
 msgstr "커밋 불러오는 중…"
 
@@ -2944,6 +4874,18 @@ msgstr "알림 끄기"
 msgid "Stop being told about it, and take it out. M does the same."
 msgstr "더 이상 알림을 받지 않고 받은 편지함에서 뺍니다. M 키로도 됩니다."
 
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_All"
+msgstr "전체(_A)"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_Participating"
+msgstr "참여 중(_P)"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_Unread"
+msgstr "읽지 않음(_U)"
+
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 msgid "Reason"
@@ -2982,6 +4924,11 @@ msgstr "완료한 스레드는 새 소식이 있을 때만 다시 나타납니�
 #, rust-format
 msgid "Show hidden ({count})"
 msgstr "숨긴 항목 표시 ({count})"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "_Unread {count}"
+msgstr "읽지 않음(_U) {count}"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Reading your notifications"
@@ -3151,13 +5098,20 @@ msgid "The branch the others are compared with"
 msgstr "다른 브랜치와 비교할 때 기준이 되는 브랜치"
 
 #: crates/atlas-gtk/src/live/health.rs
-#, rust-format
-msgid "No commit for {days} days"
-msgstr "{days}일 동안 커밋 없음"
+msgid "Tick every branch in view that can be deleted"
+msgstr "표시된 브랜치 중 삭제할 수 있는 것을 모두 체크"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Select all branches in view"
+msgstr "표시된 브랜치 모두 선택"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "The list could not be read."
 msgstr "목록을 불러오지 못했습니다."
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Reading the branches…"
+msgstr "브랜치를 불러오는 중…"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Find finished and abandoned branches, oldest first, and delete them together."
@@ -3168,13 +5122,13 @@ msgid "No main branch was found, so nothing can be called merged. Choose a branc
 msgstr "메인 브랜치를 찾지 못해 병합 여부를 판단할 수 없습니다. 비교할 브랜치를 선택하세요."
 
 #: crates/atlas-gtk/src/live/health.rs
-msgid "none"
-msgstr "없음"
-
-#: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "Compared with {base}"
 msgstr "{base}와(과) 비교"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "No branches match."
+msgstr "일치하는 브랜치가 없습니다."
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "the main branch"
@@ -3225,6 +5179,14 @@ msgstr "모든 커밋이 이미 {base}에 있습니다"
 #, rust-format
 msgid "No commit since {date}"
 msgstr "{date} 이후 커밋 없음"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+msgid "Local only"
+msgstr "로컬에만 있음"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+msgid "Has commits that exist on no remote and in no other branch"
+msgstr "어떤 원격에도, 다른 브랜치에도 없는 커밋이 있습니다"
 
 #: crates/atlas-gtk/src/live/health_row.rs
 #, rust-format
@@ -3329,6 +5291,14 @@ msgstr "가능하면 fast-forward"
 #: crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Always create a merge commit"
 msgstr "항상 병합 커밋 만들기"
+
+#: crates/atlas-gtk/src/live/mod.rs
+msgid "some folders are not watched"
+msgstr "일부 폴더는 감시하지 않습니다"
+
+#: crates/atlas-gtk/src/live/mod.rs
+msgid "changes are not followed"
+msgstr "변경 사항을 추적하지 않습니다"
 
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
@@ -3446,6 +5416,10 @@ msgid "Into"
 msgstr "대상"
 
 #: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "user names, separated by commas or spaces"
+msgstr "사용자 이름(쉼표나 공백으로 구분)"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 #, rust-format
 msgid "Opened #{number}, but {note}"
 msgstr "#{number}을(를) 열었지만 {note}"
@@ -3463,16 +5437,6 @@ msgstr "체리픽을 계획하지 못했습니다"
 #, rust-format
 msgid "{target} already has this commit."
 msgstr "{target}에는 이미 이 커밋이 있습니다."
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
-#, rust-format
-msgid "{target} already has this change, so there is nothing to add."
-msgstr "{target}에는 이미 이 변경 사항이 있어 추가할 것이 없습니다."
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
-#, rust-format
-msgid "{target} moves from {tip} to a new commit."
-msgstr "{target}이(가) {tip}에서 새 커밋으로 이동합니다."
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
 msgid "It is a merge commit: its changes are taken against its first parent."
@@ -3582,6 +5546,7 @@ msgid "Undo"
 msgstr "실행 취소"
 
 #: crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "Restore"
 msgstr "복원"
 
@@ -3601,6 +5566,23 @@ msgstr "HEAD가 지나온 곳을 최신순으로 보여줍니다. ‘복원’�
 #: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "No description"
 msgstr "설명 없음"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Put the branch back to this entry"
+msgstr "브랜치를 이 항목으로 되돌리기"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Branch"
+msgstr "브랜치"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Keep this entry as a new branch"
+msgstr "이 항목을 새 브랜치로 보관"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Undo and reflog"
+msgstr "실행 취소와 reflog"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Discard"
@@ -3740,10 +5722,6 @@ msgid "New name"
 msgstr "새 이름"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "This repository has no remote."
-msgstr "이 저장소에는 원격이 없습니다."
-
-#: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Push the tag {name}?"
 msgstr "태그 {name}을(를) 푸시할까요?"
@@ -3853,8 +5831,9 @@ msgstr "복사"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
-msgid "Where did {hash} go?"
-msgstr "{hash}은(는) 어디로 갔나요?"
+msgid "{count} tag"
+msgid_plural "{count} tags"
+msgstr[0] "태그 {count}개"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
@@ -3866,18 +5845,8 @@ msgid "Branches that have it: none"
 msgstr "포함하는 브랜치: 없음"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
-#, rust-format
-msgid "Branches that have it: {names}"
-msgstr "포함하는 브랜치: {names}"
-
-#: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "Branches that do not: none"
 msgstr "포함하지 않는 브랜치: 없음"
-
-#: crates/atlas-gtk/src/live/where_dialog.rs
-#, rust-format
-msgid "Branches that do not: {names}"
-msgstr "포함하지 않는 브랜치: {names}"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "The Omarchy theme when there is one, else the system's light or dark"
@@ -4024,10 +5993,6 @@ msgstr "예기치 않은 오류로 풀 리퀘스트를 불러오지 못했습니
 msgid "State"
 msgstr "상태"
 
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Closed without merging"
-msgstr "병합 없이 닫힘"
-
 #: crates/atlas-gtk/src/pull_detail/rows.rs crates/atlas-gtk/src/pulls/table.rs
 msgid "Review"
 msgstr "리뷰"
@@ -4075,10 +6040,6 @@ msgstr "{name} #{number}, {who} 작성"
 #, rust-format
 msgid "{name} #{number}, opened {when}"
 msgstr "{name} #{number}, {when}에 열림"
-
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Branch"
-msgstr "브랜치"
 
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
@@ -4220,6 +6181,16 @@ msgstr "토큰을 추가하면 내 풀 리퀘스트와 내 리뷰를 기다리�
 #, rust-format
 msgid "Sign in to {service}"
 msgstr "{service}에 로그인"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Sign in…"
+msgstr "로그인…"
+
+#: crates/atlas-gtk/src/pulls/page.rs crates/atlas-gtk/src/sidebar/mod.rs
+#: crates/atlas-gtk/src/tray/view.rs crates/atlas-gtk/src/window.rs
+msgid "Pull requests"
+msgstr "풀 리퀘스트"
 
 #: crates/atlas-gtk/src/pulls/status.rs
 msgid "not refreshed yet"
@@ -4368,10 +6339,6 @@ msgstr "저장되지 않았습니다({message}). 종료할 때까지만 유지�
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Not signed in"
 msgstr "로그인하지 않음"
-
-#: crates/atlas-gtk/src/settings/panes/accounts.rs
-msgid "Sign in…"
-msgstr "로그인…"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Checking the saved token"
@@ -5182,11 +7149,6 @@ msgstr "메인 메뉴 열기"
 msgid "Quit"
 msgstr "종료"
 
-#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
-#: crates/atlas-gtk/src/window.rs
-msgid "Pull requests"
-msgstr "풀 리퀘스트"
-
 #: crates/atlas-gtk/src/sidebar/mod.rs
 msgid "Search"
 msgstr "검색"
@@ -5328,12 +7290,6 @@ msgid "no changes"
 msgstr "변경 없음"
 
 #: crates/atlas-gtk/src/status_line/plan.rs
-#, rust-format
-msgid "{count} change"
-msgid_plural "{count} changes"
-msgstr[0] "변경 {count}개"
-
-#: crates/atlas-gtk/src/status_line/plan.rs
 msgid "never fetched"
 msgstr "페치한 적 없음"
 
@@ -5377,6 +7333,18 @@ msgstr "방해 금지 해제"
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Quit Git Atlas"
 msgstr "Git Atlas 종료"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "review asked"
+msgstr "리뷰 요청됨"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "checks failing"
+msgstr "검사 실패"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "changes requested"
+msgstr "변경 요청됨"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format

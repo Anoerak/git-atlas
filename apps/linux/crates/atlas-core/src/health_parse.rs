@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::health_model::{HealthBranch, HealthKind, STALE_DAYS};
 use crate::refs::{FIELD, split_remote};
+use crate::text::n_;
 
 const HEADS: &str = "refs/heads/";
 const REMOTES: &str = "refs/remotes/";
@@ -52,6 +53,12 @@ pub fn is_main_name(name: &str, base_name: Option<&str>) -> bool {
 }
 
 /// Branches that Git Atlas will not delete from the health list. `name` is the branch name without its remote.
+// Why a branch cannot be deleted from here, as its row says it; the window translates each where it shows it.
+pub(crate) const CHECKED_OUT_HERE: &str = n_("Checked out here");
+pub(crate) const CHECKED_OUT_ELSEWHERE: &str = n_("Checked out in another worktree");
+pub(crate) const MAIN_BRANCH: &str = n_("Main branch");
+pub(crate) const RELEASE_BRANCH: &str = n_("Release branch");
+
 pub fn protected_reason(
     name: &str,
     current: bool,
@@ -59,13 +66,13 @@ pub fn protected_reason(
     base_name: Option<&str>,
 ) -> Option<&'static str> {
     if current {
-        Some("Checked out here")
+        Some(CHECKED_OUT_HERE)
     } else if other_worktree {
-        Some("Checked out in another worktree")
+        Some(CHECKED_OUT_ELSEWHERE)
     } else if is_main_name(name, base_name) {
-        Some("Main branch")
+        Some(MAIN_BRANCH)
     } else if name.starts_with("release/") {
-        Some("Release branch")
+        Some(RELEASE_BRANCH)
     } else {
         None
     }

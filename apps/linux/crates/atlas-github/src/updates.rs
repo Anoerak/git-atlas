@@ -4,6 +4,8 @@
 
 use std::cmp::Ordering;
 
+use atlas_core::text::tl;
+use atlas_core::tlf;
 use serde_json::Value;
 
 use crate::client::Client;
@@ -272,7 +274,9 @@ pub fn refresh_releases(client: &Client, kept: Option<&Releases>) -> Result<Rele
     let fresh = fetch_releases(client, kept.and_then(|kept| kept.etag.as_deref()))?;
     match (fresh.not_modified, kept) {
         (true, Some(kept)) => Ok(kept.clone()),
-        (true, None) => Err(GitHubError::Api(format!("{} said nothing changed, with nothing to compare", service()))),
+        (true, None) => {
+            Err(GitHubError::Api(tlf!("{service} said nothing changed, with nothing to compare", service = service())))
+        }
         (false, _) => Ok(fresh),
     }
 }
@@ -298,7 +302,7 @@ fn checked_address(api_base: &str, address: &str) -> Result<String, GitHubError>
     if scheme_ok && clean {
         Ok(address.to_string())
     } else {
-        Err(GitHubError::Api(format!("{} sent the file to an address that was not accepted", service())))
+        Err(GitHubError::Api(tlf!("{service} sent the file to an address that was not accepted", service = service())))
     }
 }
 
@@ -312,9 +316,12 @@ impl Client {
         match result.status {
             301 | 302 | 303 | 307 | 308 => match result.headers.get("location") {
                 Some(address) => checked_address(&self.resolve(""), address),
-                None => Err(GitHubError::Api(format!("{} did not say where the file is", service()))),
+                None => Err(GitHubError::Api(tlf!("{service} did not say where the file is", service = service()))),
             },
-            200..=299 => Err(GitHubError::Api(format!("{} sent the file itself instead of its address", service()))),
+            200..=299 => Err(GitHubError::Api(tlf!(
+                "{service} sent the file itself instead of its address",
+                service = service()
+            ))),
             _ => Err(self.failure(&result)),
         }
     }
@@ -336,11 +343,11 @@ impl Client {
         let result = self.send(&request)?;
         match result.status {
             200 if result.body.len() as u64 <= max => Ok(result.body),
-            200 => Err(GitHubError::Api("The file is larger than the package should be".into())),
+            200 => Err(GitHubError::Api(tl("The file is larger than the package should be"))),
             301 | 302 | 303 | 307 | 308 => {
-                Err(GitHubError::Api("The file moved again; open the release page instead".into()))
+                Err(GitHubError::Api(tl("The file moved again; open the release page instead")))
             }
-            status => Err(GitHubError::Api(format!("The download answered {status}"))),
+            status => Err(GitHubError::Api(tlf!("The download answered {status}", status = status))),
         }
     }
 }

@@ -1,7 +1,7 @@
 //! What the tray icon says, from the feed: its status, its tooltip and the labels of its menu. The words are the widget's, so the two
 //! agree. Nothing here touches a bus, so it is tested without one.
 
-use crate::i18n::{tr, tr_f, tr_nf};
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 use atlas_github::feed::{Feed, Pull, Thread};
 use atlas_github::pull_request::{ChecksState, ReviewState};
 
@@ -56,11 +56,11 @@ fn clip(text: &str, max: usize) -> String {
 /// Why a pull request is in the menu, in the words of the widget; none when it is not: one of mine that nothing waits on.
 fn why(pull: &Pull) -> Option<&'static str> {
     if pull.section == "review" {
-        Some("review asked")
+        Some(n_("review asked"))
     } else if pull.checks == ChecksState::Failure {
-        Some("checks failing")
+        Some(n_("checks failing"))
     } else if pull.review == ReviewState::ChangesRequested {
-        Some("changes requested")
+        Some(n_("changes requested"))
     } else {
         None
     }
@@ -70,7 +70,7 @@ fn pull_items(feed: &Feed) -> Vec<PullItem> {
     feed.pulls
         .iter()
         .filter_map(|pull| {
-            let why = why(pull)?;
+            let why = tr(why(pull)?);
             Some(PullItem {
                 label: format!("#{} {} ({why})", pull.number, clip(&pull.title, MAX_TITLE)),
                 url: pull.url.clone(),

@@ -10,6 +10,7 @@ use crate::git_error::GitError;
 use crate::parse_log_body::{BODY_FORMAT, parse_log_with_body};
 use crate::person::short_name;
 use crate::search_model::CommitWithBody;
+use crate::{tlf, tlnf};
 
 pub const NOTES_LIMIT: usize = 2000;
 const OTHER_TITLE: &str = "Other changes";
@@ -251,39 +252,36 @@ pub fn build_release_notes(data: &NotesData, options: &NotesOptions) -> NotesRes
     }
 }
 
-fn plural(count: usize, one: &str, many: Option<&str>) -> String {
-    format!(
-        "{count} {}",
-        if count == 1 { one.to_string() } else { many.map_or_else(|| format!("{one}s"), str::to_string) }
-    )
-}
-
 /// The sentences under the options of the release notes dialog.
 pub fn describe_notes(summary: &NotesSummary, group: NotesGroup, truncated: bool) -> Vec<String> {
-    let lead = format!("{} in the range.", plural(summary.commits, "commit", None));
-    let by = format!("by {}", plural(summary.authors, "author", None));
+    let lead = tlnf!("{count} commit in the range.", "{count} commits in the range.", summary.commits);
+    // Each count has its own plural forms, so a sentence with three of them is put together from three translated parts.
+    let changes = tlnf!("{count} change", "{count} changes", summary.changes);
+    let authors = tlnf!("{count} author", "{count} authors", summary.authors);
     let mut lines = if group == NotesGroup::PullRequest {
-        let second = format!(
-            "{} in {} {by}.",
-            plural(summary.changes, "change", None),
-            plural(summary.pull_requests, "pull request", None)
-        );
+        let pulls = tlnf!("{count} pull request", "{count} pull requests", summary.pull_requests);
+        let second = tlf!("{changes} in {pulls} by {authors}.", changes = changes, pulls = pulls, authors = authors);
         let heads = summary.pull_requests;
         let note = if heads == 0 {
             String::new()
         } else {
-            format!(
-                " The {} {}.",
-                plural(heads, "merge commit", None),
-                if heads == 1 { "becomes a heading" } else { "become headings" }
-            )
+            let heading = tlnf!(
+                "The {count} merge commit becomes a heading.",
+                "The {count} merge commits become headings.",
+                heads
+            );
+            format!(" {heading}")
         };
         vec![lead, format!("{second}{note}")]
     } else {
-        vec![lead, format!("{} {by}.", plural(summary.changes, "change", None))]
+        vec![lead, tlf!("{changes} by {authors}.", changes = changes, authors = authors)]
     };
     if truncated {
-        lines.push(format!("Only the newest {NOTES_LIMIT} commits are included."));
+        lines.push(tlnf!(
+            "Only the newest {count} commit is included.",
+            "Only the newest {count} commits are included.",
+            NOTES_LIMIT
+        ));
     }
     lines
 }

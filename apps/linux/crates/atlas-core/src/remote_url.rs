@@ -2,6 +2,8 @@
 
 use crate::action_error::ActionError;
 use crate::git::Git;
+use crate::text::tl;
+use crate::tlf;
 
 // `scheme://[user@]host[:port]/path`, for the schemes git speaks to a web host or over ssh.
 fn from_scheme(url: &str) -> Option<(String, String)> {
@@ -62,10 +64,11 @@ pub fn remote_commit_page(git: &Git, hash: &str) -> Result<String, ActionError> 
     } else {
         remotes.first().cloned()
     }
-    .ok_or_else(|| ActionError::refused("This repository has no remote."))?;
+    .ok_or_else(|| ActionError::refused(tl("This repository has no remote.")))?;
     let url = git.probe(&["remote", "get-url", &name]).unwrap_or_default();
-    commit_url(&url, hash)
-        .ok_or_else(|| ActionError::refused(format!("Cannot build a web address from the URL of remote {name}.")))
+    commit_url(&url, hash).ok_or_else(|| {
+        ActionError::refused(tlf!("Cannot build a web address from the URL of remote {name}.", name = name))
+    })
 }
 
 #[cfg(test)]

@@ -1,6 +1,7 @@
 //! What the conversation panel shows for one pull request: the description, the comments, the reviews and their threads.
 //! Port of pull-conversation.swift. The `html` fields are GitHub's own `bodyHTML`, already cleaned by GitHub.
 
+use atlas_core::text::n_;
 use serde_json::Value;
 
 use crate::json::Lenient;
@@ -120,10 +121,10 @@ fn person(node: &Value) -> String {
 fn comment(node: &Value) -> Option<ConversationComment> {
     let id = node["id"].text()?;
     let association = match node["authorAssociation"].text() {
-        Some("OWNER") => "Owner",
-        Some("MEMBER") => "Member",
-        Some("COLLABORATOR") => "Collaborator",
-        Some("CONTRIBUTOR") => "Contributor",
+        Some("OWNER") => n_("Owner"),
+        Some("MEMBER") => n_("Member"),
+        Some("COLLABORATOR") => n_("Collaborator"),
+        Some("CONTRIBUTOR") => n_("Contributor"),
         _ => "",
     };
     Some(ConversationComment {

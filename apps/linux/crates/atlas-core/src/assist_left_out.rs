@@ -1,6 +1,9 @@
 //! Which staged files never go to an assistant: lock files, minified files and files that may hold secrets. The same rules as the
 //! extension and the macOS app.
 
+use crate::text::{n_, tl};
+use crate::tlnf;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LeftOutReason {
     Lock,
@@ -80,14 +83,25 @@ pub fn left_out_reason(path: &str) -> Option<LeftOutReason> {
     None
 }
 
+/// What is left out, in English: `tl` words it for the person.
 pub fn left_out_text(reasons: &[LeftOutReason]) -> &'static str {
     let secret = reasons.contains(&LeftOutReason::Secret);
     let bulky = reasons.iter().any(|reason| *reason != LeftOutReason::Secret);
     match (secret, bulky) {
-        (true, true) => "lock files, minified files and files that may hold secrets",
-        (true, false) => "files that may hold secrets",
-        _ => "lock files and minified files",
+        (true, true) => n_("lock files, minified files and files that may hold secrets"),
+        (true, false) => n_("files that may hold secrets"),
+        _ => n_("lock files and minified files"),
     }
+}
+
+/// The line of the question before a request that says what stays out of it, one reason to each file left out.
+pub fn left_out_line(reasons: &[LeftOutReason]) -> String {
+    tlnf!(
+        "{count} file left out: {what}.",
+        "{count} files left out: {what}.",
+        reasons.len(),
+        what = tl(left_out_text(reasons))
+    )
 }
 
 #[cfg(test)]

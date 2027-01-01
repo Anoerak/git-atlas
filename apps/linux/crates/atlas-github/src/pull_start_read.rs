@@ -6,7 +6,8 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
-use atlas_core::Git;
+use atlas_core::text::tl;
+use atlas_core::{Git, tlf};
 
 use crate::pull_start::{MAX_TEMPLATE, TEMPLATE_PATHS, head_on_remote, target_remote};
 
@@ -59,13 +60,13 @@ fn read_template(root: &Path) -> Option<String> {
 /// `branch` is a local branch; `host` is where the signed-in account lives.
 pub fn read_start_facts(git: &Git, root: &Path, branch: &str, host: &str) -> Result<StartFacts, String> {
     if branch.is_empty() || branch.starts_with('-') {
-        return Err("That is not a branch.".into());
+        return Err(tl("That is not a branch."));
     }
     let tracked_remote = probed(git, &["config", "--get", &format!("branch.{branch}.remote")]);
     let upstream =
         probed(git, &["rev-parse", "--abbrev-ref", "--symbolic-full-name", &format!("{branch}@{{upstream}}")]);
     let (remote, found) = target_remote(&remotes(git), tracked_remote.as_deref(), host)
-        .ok_or_else(|| format!("This repository has no remote on {host}."))?;
+        .ok_or_else(|| tlf!("This repository has no remote on {host}.", host = host))?;
     let head = head_on_remote(branch, upstream.as_deref(), &remote);
     let prefix = format!("refs/remotes/{remote}/");
     let listing = git.probe(&["for-each-ref", "--format=%(refname)", &prefix]).unwrap_or_default();

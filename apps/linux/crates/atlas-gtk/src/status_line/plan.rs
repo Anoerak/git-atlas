@@ -95,7 +95,7 @@ pub fn repository(name: &str, status: &ParsedStatus, commits: Option<usize>, not
         notes.push(item(Role::Plain, tr_nf!("latest {count} commit", "latest {count} commits", count)));
     }
     if let Some(note) = note {
-        notes.push(item(Role::Caution, note));
+        notes.push(item(Role::Caution, tr(note)));
     }
     Plan {
         lead: if name.is_empty() { Vec::new() } else { vec![item(Role::Name, name)] },

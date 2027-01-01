@@ -1,6 +1,7 @@
 //! What may be handed to git as a commit: only hexadecimal digits, so that nothing from a list or a file can pass for an option.
 
 use crate::git_error::{Failure, GitError};
+use crate::tlf;
 
 pub fn is_revision(text: &str) -> bool {
     !text.is_empty() && text.len() <= 64 && text.bytes().all(|byte| byte.is_ascii_hexdigit())
@@ -11,7 +12,7 @@ pub fn refused(verb: &str, text: &str) -> GitError {
     GitError {
         args: vec![verb.to_string()],
         stdout: String::new(),
-        stderr: format!("fatal: Commit {text} was not found."),
+        stderr: format!("fatal: {}", tlf!("Commit {commit} was not found.", commit = text)),
         code: Some(1),
         failure: Failure::Exited,
     }

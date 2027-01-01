@@ -1,6 +1,7 @@
 mod support;
 
 use atlas_core::ActionError;
+use atlas_core::assist_run::AssistConfig;
 use atlas_core::assist_staged::prepare_commit_message;
 use support::Repo;
 
@@ -20,7 +21,8 @@ fn staged_changes_become_a_prompt_with_lock_and_secret_files_named_but_not_shown
     repo.write(".env", "TOKEN=abc123\n");
     repo.write("new.rs", "fn main() {}\n");
     repo.sh(&["add", "-A"]);
-    let job = prepare_commit_message(&repo.git(), false, "a GitHub Copilot model").unwrap();
+    let sending = AssistConfig::default().staged_sending();
+    let job = prepare_commit_message(&repo.git(), false, &sending).unwrap();
     assert!(job.prompt.contains("Branch: main") && job.prompt.contains("- Start the project"), "{}", job.prompt);
     assert!(job.prompt.contains("M a.txt") && job.prompt.contains("A new.rs"), "{}", job.prompt);
     assert!(
@@ -34,7 +36,9 @@ fn staged_changes_become_a_prompt_with_lock_and_secret_files_named_but_not_shown
         "a secret and a lock file never reach the prompt"
     );
     assert!(
-        job.consent.starts_with("Git Atlas sends these to a GitHub Copilot model to write the message:"),
+        job.consent.starts_with(
+            "Git Atlas sends these to a GitHub Copilot model (through the copilot command line tool, with your own sign-in) to write the message:\n"
+        ),
         "{}",
         job.consent
     );

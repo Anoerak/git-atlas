@@ -6,7 +6,7 @@ use gtk::prelude::*;
 
 use super::form::{Form, caption, text_area, text_of};
 use super::writes::Writes;
-use crate::i18n::{n_, tr};
+use crate::i18n::{n_, tr, tr_nf};
 
 fn small(label: &str, tip: &str) -> gtk::Button {
     gtk::Button::builder().label(tr(label)).tooltip_text(tr(tip)).css_classes(["flat", "convo-action"]).build()
@@ -26,9 +26,14 @@ fn reactions(writes: &Writes, subject: &str, shown: &[Reaction], can_react: bool
     let line = gtk::Box::builder().spacing(4).build();
     for reaction in shown {
         let tip = if reaction.mine {
-            format!("{}: you and {} others. Press to take yours back.", reaction.kind.label(), reaction.count - 1)
+            tr_nf!(
+                "{reaction}: you and {count} others. Press to take yours back.",
+                "{reaction}: you and {count} others. Press to take yours back.",
+                reaction.count - 1,
+                reaction = tr(reaction.kind.label())
+            )
         } else {
-            reaction.kind.label().to_string()
+            tr(reaction.kind.label())
         };
         let chip = gtk::Button::builder()
             .label(format!("{} {}", reaction.kind.emoji(), reaction.count))
@@ -51,7 +56,7 @@ fn reactions(writes: &Writes, subject: &str, shown: &[Reaction], can_react: bool
         for kind in ReactionKind::ALL {
             let mine = shown.iter().any(|reaction| reaction.kind == kind && reaction.mine);
             let button =
-                gtk::Button::builder().label(kind.emoji()).tooltip_text(kind.label()).css_classes(["flat"]).build();
+                gtk::Button::builder().label(kind.emoji()).tooltip_text(tr(kind.label())).css_classes(["flat"]).build();
             let (writes_in, subject_in, closing) = (writes.clone(), subject.to_string(), popover.clone());
             button.connect_clicked(move |_| {
                 closing.popdown();

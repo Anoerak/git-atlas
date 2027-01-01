@@ -1,5 +1,8 @@
 //! The order and the wording of the conversation page. Port of pull-page.swift (the HTML there is the window's job here).
 
+use atlas_core::text::{n_, tl};
+use atlas_core::{tlf, tlnf};
+
 use crate::hosts::service;
 use crate::html_body::{Body, parse_body};
 use crate::pull_conversation::{ConversationComment, PullConversation, PullReview, ReviewThread, ReviewVerdict};
@@ -63,8 +66,9 @@ pub fn hidden_note(conversation: &PullConversation) -> Option<String> {
     let hidden = (conversation.comment_count - conversation.comments.len() as i64).max(0)
         + (conversation.review_count - conversation.reviews.len() as i64).max(0)
         + (conversation.thread_count - conversation.threads.len() as i64).max(0);
-    (hidden > 0)
-        .then(|| format!("{hidden} more {} on {}.", if hidden == 1 { "item is" } else { "items are" }, service()))
+    (hidden > 0).then(|| {
+        tlnf!("{count} more item is on {service}.", "{count} more items are on {service}.", hidden, service = service())
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,10 +82,10 @@ pub enum StateMark {
 impl StateMark {
     pub fn text(self) -> &'static str {
         match self {
-            Self::Draft => "Draft",
-            Self::Merged => "Merged",
-            Self::Closed => "Closed",
-            Self::Open => "Open",
+            Self::Draft => n_("Draft"),
+            Self::Merged => n_("Merged"),
+            Self::Closed => n_("Closed"),
+            Self::Open => n_("Open"),
         }
     }
 }
@@ -95,12 +99,11 @@ pub fn state_mark(conversation: &PullConversation) -> StateMark {
     }
 }
 
-/// "wants to merge 3 commits into main from feature/x", split so the window can set the branch names in monospace.
+/// "{author} wants to merge 3 commits into {base} from {branch}": the names are left for the window to put in and style.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Headline {
     pub author: String,
-    pub verb: &'static str,
-    pub commits: String,
+    pub sentence: String,
     pub base: String,
     pub branch: String,
 }
@@ -109,8 +112,19 @@ pub fn headline(conversation: &PullConversation) -> Headline {
     let count = conversation.commit_count;
     Headline {
         author: conversation.author.clone(),
-        verb: if conversation.lifecycle == Lifecycle::Merged { "merged" } else { "wants to merge" },
-        commits: format!("{count} {}", if count == 1 { "commit" } else { "commits" }),
+        sentence: if conversation.lifecycle == Lifecycle::Merged {
+            tlnf!(
+                "{author} merged {count} commit into {base} from {branch}",
+                "{author} merged {count} commits into {base} from {branch}",
+                count
+            )
+        } else {
+            tlnf!(
+                "{author} wants to merge {count} commit into {base} from {branch}",
+                "{author} wants to merge {count} commits into {base} from {branch}",
+                count
+            )
+        },
         base: conversation.base.clone(),
         branch: conversation.branch.clone(),
     }
@@ -119,11 +133,12 @@ pub fn headline(conversation: &PullConversation) -> Headline {
 /// What a reviewer did, as the line says it after their name.
 pub fn review_said(verdict: ReviewVerdict) -> &'static str {
     match verdict {
-        ReviewVerdict::Approved => "approved these changes",
-        ReviewVerdict::ChangesRequested => "requested changes",
-        ReviewVerdict::Dismissed => "had a review dismissed",
-        ReviewVerdict::Pending => "has a pending review",
-        ReviewVerdict::Commented => "reviewed",
+        // Translators: this and the four after it come right after the name of a reviewer, on the same line.
+        ReviewVerdict::Approved => n_("approved these changes"),
+        ReviewVerdict::ChangesRequested => n_("requested changes"),
+        ReviewVerdict::Dismissed => n_("had a review dismissed"),
+        ReviewVerdict::Pending => n_("has a pending review"),
+        ReviewVerdict::Commented => n_("reviewed"),
     }
 }
 
@@ -191,15 +206,20 @@ pub fn merge_rows(
 ) -> Vec<MergeRow> {
     match conversation.lifecycle {
         Lifecycle::Merged => {
-            let by = conversation.merged_by.as_deref().map(|who| format!("by {who}"));
             let when = conversation.merged_at.as_deref().map(ago);
-            let sub = [by, when].into_iter().flatten().collect::<Vec<_>>().join(" ");
-            return vec![row(MergeTone::Ok, "Merged", &sub)];
+            let sub = match (conversation.merged_by.as_deref(), when) {
+                // Translators: under "Merged": who merged it, then when, such as "by mira 3 days ago".
+                (Some(who), Some(when)) => tlf!("by {who} {when}", who = who, when = when),
+                // Translators: under "Merged": who merged it.
+                (Some(who), None) => tlf!("by {who}", who = who),
+                (None, when) => when.unwrap_or_default(),
+            };
+            return vec![row(MergeTone::Ok, &tl("Merged"), &sub)];
         }
         Lifecycle::Closed => {
             return vec![row(
                 MergeTone::Bad,
-                "Closed without merging",
+                &tl("Closed without merging"),
                 &conversation.closed_at.as_deref().map(ago).unwrap_or_default(),
             )];
         }
@@ -207,12 +227,14 @@ pub fn merge_rows(
     }
     let mut rows = Vec::new();
     match review {
-        ReviewState::Approved => rows.push(row(MergeTone::Ok, "Changes approved", "")),
-        ReviewState::ChangesRequested => {
-            rows.push(row(MergeTone::Bad, "Changes requested", "Reviewers asked for changes before it can merge."))
-        }
+        ReviewState::Approved => rows.push(row(MergeTone::Ok, &tl("Changes approved"), "")),
+        ReviewState::ChangesRequested => rows.push(row(
+            MergeTone::Bad,
+            &tl("Changes requested"),
+            &tl("Reviewers asked for changes before it can merge."),
+        )),
         ReviewState::Required => {
-            rows.push(row(MergeTone::Wait, "Review required", "A review is needed before it can merge."))
+            rows.push(row(MergeTone::Wait, &tl("Review required"), &tl("A review is needed before it can merge.")))
         }
         ReviewState::None => {}
     }
@@ -222,28 +244,36 @@ pub fn merge_rows(
         let pending =
             checks.iter().filter(|check| matches!(check.status, CheckStatus::Running | CheckStatus::Queued)).count();
         rows.push(if failed > 0 {
-            row(MergeTone::Bad, &format!("{failed} of {total} checks failed"), "")
+            let title =
+                tlnf!("{failed} of {count} checks failed", "{failed} of {count} checks failed", total, failed = failed);
+            row(MergeTone::Bad, &title, "")
         } else if pending > 0 {
-            row(MergeTone::Wait, &format!("{pending} of {total} checks still running"), "")
+            let title = tlnf!(
+                "{pending} of {count} checks still running",
+                "{pending} of {count} checks still running",
+                total,
+                pending = pending
+            );
+            row(MergeTone::Wait, &title, "")
         } else {
             row(
                 MergeTone::Ok,
-                "All checks have passed",
-                &format!("{total} successful {}", if total == 1 { "check" } else { "checks" }),
+                &tl("All checks have passed"),
+                &tlnf!("{count} successful check", "{count} successful checks", total),
             )
         });
     }
     let status = conversation.merge_status.as_str();
     if conversation.is_draft {
-        rows.push(row(MergeTone::None, "This pull request is still a draft", ""));
+        rows.push(row(MergeTone::None, &tl("This pull request is still a draft"), ""));
     } else if status == "DIRTY" || mergeable == MergeableState::Conflicting {
-        rows.push(row(MergeTone::Bad, "This branch has conflicts that must be resolved", ""));
+        rows.push(row(MergeTone::Bad, &tl("This branch has conflicts that must be resolved"), ""));
     } else if status == "BEHIND" {
-        rows.push(row(MergeTone::Wait, "This branch is out of date with the base branch", ""));
+        rows.push(row(MergeTone::Wait, &tl("This branch is out of date with the base branch"), ""));
     } else if status == "BLOCKED" {
-        rows.push(row(MergeTone::Wait, "Merging is blocked", "Required reviews or checks are missing."));
+        rows.push(row(MergeTone::Wait, &tl("Merging is blocked"), &tl("Required reviews or checks are missing.")));
     } else if status == "CLEAN" || mergeable == MergeableState::Mergeable {
-        rows.push(row(MergeTone::Ok, "This branch has no conflicts with the base branch", ""));
+        rows.push(row(MergeTone::Ok, &tl("This branch has no conflicts with the base branch"), ""));
     }
     rows
 }
@@ -252,10 +282,10 @@ pub fn merge_rows(
 pub fn assigned_line(conversation: &PullConversation) -> Option<String> {
     let mut parts: Vec<String> = Vec::new();
     if !conversation.assignees.is_empty() {
-        parts.push(format!("Assigned to {}", conversation.assignees.join(", ")));
+        parts.push(tlf!("Assigned to {names}", names = conversation.assignees.join(", ")));
     }
     if let Some(milestone) = &conversation.milestone {
-        parts.push(format!("Milestone {milestone}"));
+        parts.push(tlf!("Milestone {name}", name = milestone));
     }
     (!parts.is_empty()).then(|| parts.join("  \u{b7}  "))
 }
@@ -323,11 +353,11 @@ mod tests {
         assert_eq!(state_mark(&conversation(json!({"state": "CLOSED"}))), StateMark::Closed);
         let open = headline(&conversation(json!({})));
         assert_eq!(
-            (open.verb, open.commits.as_str(), open.base.as_str(), open.branch.as_str()),
-            ("wants to merge", "3 commits", "main", "feature/x")
+            (open.sentence.as_str(), open.base.as_str(), open.branch.as_str()),
+            ("{author} wants to merge 3 commits into {base} from {branch}", "main", "feature/x")
         );
         let merged = headline(&conversation(json!({"state": "MERGED", "commits": {"totalCount": 1}})));
-        assert_eq!((merged.verb, merged.commits.as_str()), ("merged", "1 commit"));
+        assert_eq!(merged.sentence, "{author} merged 1 commit into {base} from {branch}");
     }
 
     #[test]

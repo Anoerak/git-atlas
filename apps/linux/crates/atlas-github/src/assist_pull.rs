@@ -2,10 +2,11 @@
 //! template of the repository, and the labels and milestones it offers. The reply is one JSON object that is read back into a title, a
 //! description and the labels and the milestone that are among those offered.
 
-use atlas_core::Git;
-use atlas_core::assist_left_out::{LeftOutReason, left_out_reason, left_out_text};
+use atlas_core::assist_left_out::{LeftOutReason, left_out_line, left_out_reason, left_out_text};
 use atlas_core::assist_prompt::{PATCH_BUDGET, PATCH_PER_FILE, fit_patches, split_patch};
 use atlas_core::diff_files::read_diff_files;
+use atlas_core::text::tl;
+use atlas_core::{Git, tlf, tlnf};
 use serde_json::Value;
 
 /// The most commits whose messages are sent, and the length of each message and of all of them.
@@ -23,8 +24,8 @@ pub struct PullTextRequest<'a> {
     /// (name, description) of each label the repository offers; empty when the person cannot set labels.
     pub labels: &'a [(String, String)],
     pub milestones: &'a [String],
-    /// Who gets the text, as the question before it is sent names them.
-    pub to: &'a str,
+    /// The first line of the question before it is sent: who gets the text.
+    pub sending: &'a str,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,10 +41,6 @@ pub struct PullDraft {
     /// Only names the repository offers, spelled as it does.
     pub labels: Vec<String>,
     pub milestone: Option<String>,
-}
-
-fn plural(count: usize, word: &str) -> String {
-    format!("{count} {word}{}", if count == 1 { "" } else { "s" })
 }
 
 fn plain_name(name: &str) -> bool {
@@ -150,28 +147,27 @@ fn consent_text(
 ) -> String {
     let kilobytes = ((chars as f64 / 1024.0).round() as usize).max(1);
     let mut lines = vec![
-        format!("Git Atlas sends these to {} to write the pull request:", request.to),
-        format!(
-            "- the changes of {} between {} and {} (about {kilobytes} KB)",
-            plural(shown, "file"),
-            request.base,
-            request.branch
+        request.sending.to_string(),
+        tlnf!(
+            "- the changes of {count} file between {base} and {branch} (about {size} KB)",
+            "- the changes of {count} files between {base} and {branch} (about {size} KB)",
+            shown,
+            base = request.base,
+            branch = request.branch,
+            size = kilobytes
         ),
-        format!("- the messages of its {}", plural(commits, "commit")),
+        tlnf!("- the messages of its {count} commit", "- the messages of its {count} commits", commits),
     ];
     if !request.labels.is_empty() || !request.milestones.is_empty() {
-        lines.push("- the names of the labels and milestones of the repository".to_string());
+        lines.push(tl("- the names of the labels and milestones of the repository"));
     }
     if request.template.is_some_and(|text| !text.trim().is_empty()) {
-        lines.push("- the template of the description".to_string());
+        lines.push(tl("- the template of the description"));
     }
     if !left_out.is_empty() {
-        lines.extend([
-            String::new(),
-            format!("{} left out: {}.", plural(left_out.len(), "file"), left_out_text(left_out)),
-        ]);
+        lines.extend([String::new(), left_out_line(left_out)]);
     }
-    lines.extend([String::new(), "Nothing else leaves your computer.".to_string()]);
+    lines.extend([String::new(), tl("Nothing else leaves your computer.")]);
     lines.join("\n")
 }
 
@@ -179,14 +175,18 @@ fn consent_text(
 pub fn prepare_pull_text(git: &Git, request: &PullTextRequest) -> Result<PullTextJob, String> {
     for name in [request.remote, request.base, request.branch] {
         if !plain_name(name) {
-            return Err("That is not a branch.".into());
+            return Err(tl("That is not a branch."));
         }
     }
     let base = format!("{}/{}", request.remote, request.base);
     let (commits, total) = read_commits(git, &format!("{base}..{}", request.branch))
-        .map_err(|text| format!("{base} is not known here ({text}). Fetch first."))?;
+        .map_err(|text| tlf!("{base} is not known here ({error}). Fetch first.", base = base, error = text))?;
     if commits.is_empty() {
-        return Err(format!("{} has no commit that {base} lacks, so there is nothing to describe.", request.branch));
+        return Err(tlf!(
+            "{branch} has no commit that {base} lacks, so there is nothing to describe.",
+            branch = request.branch,
+            base = base
+        ));
     }
     let range = format!("{base}...{}", request.branch);
     let files = read_diff_files(git, &[range.as_str()]).map_err(|error| error.message())?;
@@ -219,9 +219,9 @@ pub fn prepare_pull_text(git: &Git, request: &PullTextRequest) -> Result<PullTex
         split_patch(&git.run(&args).map_err(|error| error.message())?)
     };
     if patches.is_empty() && !files.is_empty() {
-        return Err(format!(
-            "Git Atlas does not send {}, and that is all this branch changes. Write the pull request yourself.",
-            left_out_text(&left_out)
+        return Err(tlf!(
+            "Git Atlas does not send {what}, and that is all this branch changes. Write the pull request yourself.",
+            what = tl(left_out_text(&left_out))
         ));
     }
     let fitted = fit_patches(&patches, PATCH_BUDGET, PATCH_PER_FILE);
@@ -241,10 +241,10 @@ fn matching(wanted: &str, offered: &[String]) -> Option<String> {
 /// milestone that the repository does not offer are dropped.
 pub fn parse_pull_text(reply: &str, labels: &[String], milestones: &[String]) -> Result<PullDraft, String> {
     let (Some(first), Some(last)) = (reply.find('{'), reply.rfind('}')) else {
-        return Err("The assistant did not answer in the form asked for. Try again.".into());
+        return Err(tl("The assistant did not answer in the form asked for. Try again."));
     };
     let value: Value = serde_json::from_str(&reply[first..=last])
-        .map_err(|_| "The assistant did not answer in the form asked for. Try again.".to_string())?;
+        .map_err(|_| tl("The assistant did not answer in the form asked for. Try again."))?;
     let text = |key: &str| value.get(key).and_then(Value::as_str).map(|text| text.replace("\r\n", "\n"));
     let title: String = text("title")
         .unwrap_or_default()
@@ -255,7 +255,7 @@ pub fn parse_pull_text(reply: &str, labels: &[String], milestones: &[String]) ->
         .take(MAX_TITLE)
         .collect();
     if title.is_empty() {
-        return Err("The assistant sent no title. Try again.".into());
+        return Err(tl("The assistant sent no title. Try again."));
     }
     let mut picked: Vec<String> = Vec::new();
     for name in value.get("labels").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
@@ -324,7 +324,7 @@ mod tests {
             template: Some("## Why"),
             labels: &[("bug".into(), String::new())],
             milestones: &[],
-            to: "a GitHub Copilot model",
+            sending: "Git Atlas sends these to a GitHub Copilot model to write the pull request:",
         };
         let text = consent_text(&request, 3, 2, 3000, &[LeftOutReason::Lock]);
         assert_eq!(

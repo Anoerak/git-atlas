@@ -6,9 +6,11 @@ use crate::action_error::ActionError;
 use crate::action_support::require_branch;
 use crate::avatar_key::avatar_key;
 use crate::git::Git;
-use crate::operation::read_operation;
+use crate::operation::{OperationKind, read_operation};
 use crate::rebase_model::{MAX_REBASE_COMMITS, RebaseCommit, RebaseKind, RebaseOptions};
 use crate::status::read_parsed_status;
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RebaseSource {
@@ -118,14 +120,18 @@ fn trimmed(text: Option<String>) -> String {
 pub fn read_rebase_source(git: &Git, onto: &str, defaults: RebaseOptions) -> Result<RebaseSource, ActionError> {
     // A stopped rebase leaves HEAD detached, so the operation has to be named before the missing branch is.
     if let Some(operation) = read_operation(git) {
-        return Err(ActionError::refused(format!(
-            "A {} is in progress. Finish or abort it before starting a rebase.",
-            operation.name()
-        )));
+        return Err(ActionError::refused(tl(match operation {
+            OperationKind::Merge => n_("A merge is in progress. Finish or abort it before starting a rebase."),
+            OperationKind::Rebase => n_("A rebase is in progress. Finish or abort it before starting a rebase."),
+            OperationKind::CherryPick => {
+                n_("A cherry-pick is in progress. Finish or abort it before starting a rebase.")
+            }
+            OperationKind::Revert => n_("A revert is in progress. Finish or abort it before starting a rebase."),
+        })));
     }
-    let branch = require_branch(git, "rebasing it")?;
+    let branch = require_branch(git, n_("Check out a branch before rebasing it."))?;
     let head_hash = trimmed(git.probe(&["rev-parse", "--verify", "-q", "HEAD"]));
-    let not_a_commit = || ActionError::refused(format!("{onto} is not a commit of this repository."));
+    let not_a_commit = || ActionError::refused(tlf!("{onto} is not a commit of this repository.", onto = onto));
     if onto.is_empty() || onto.starts_with('-') {
         return Err(not_a_commit());
     }
@@ -134,14 +140,22 @@ pub fn read_rebase_source(git: &Git, onto: &str, defaults: RebaseOptions) -> Res
         return Err(not_a_commit());
     }
     if onto_hash == head_hash {
-        return Err(ActionError::refused(format!("{branch} is already at {onto}, so there is nothing to rebase.")));
+        return Err(ActionError::refused(tlf!(
+            "{branch} is already at {onto}, so there is nothing to rebase.",
+            branch = branch,
+            onto = onto
+        )));
     }
 
     let range = format!("{onto_hash}...{head_hash}");
     let count: usize = trimmed(git.probe(&["rev-list", "--count", "--right-only", &range])).parse().unwrap_or(0);
     if count > MAX_REBASE_COMMITS {
-        return Err(ActionError::refused(format!(
-            "{count} commits sit above {onto}. Choose a base closer to the branch: the editor handles up to {MAX_REBASE_COMMITS}."
+        return Err(ActionError::refused(tlnf!(
+            "{count} commit sits above {onto}. Choose a base closer to the branch: the editor handles up to {limit}.",
+            "{count} commits sit above {onto}. Choose a base closer to the branch: the editor handles up to {limit}.",
+            count,
+            onto = onto,
+            limit = MAX_REBASE_COMMITS
         )));
     }
 
@@ -153,8 +167,10 @@ pub fn read_rebase_source(git: &Git, onto: &str, defaults: RebaseOptions) -> Res
     let log = git.run(&[&["log"][..], &flags, &[range.as_str(), &format_arg, "--"]].concat())?;
     let rows = parse_rows(&log);
     if !rows.iter().any(|row| kind_of(row) == RebaseKind::Pick) {
-        return Err(ActionError::refused(format!(
-            "{branch} has no commit that {onto} lacks, so there is nothing to rebase."
+        return Err(ActionError::refused(tlf!(
+            "{branch} has no commit that {onto} lacks, so there is nothing to rebase.",
+            branch = branch,
+            onto = onto
         )));
     }
     let numstat =

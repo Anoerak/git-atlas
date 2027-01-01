@@ -3,7 +3,7 @@
 
 use crate::action_error::ActionError;
 use crate::action_support::current_branch;
-use crate::assist_left_out::{LeftOutReason, left_out_reason, left_out_text};
+use crate::assist_left_out::{LeftOutReason, left_out_line, left_out_reason, left_out_text};
 use crate::assist_prompt::{
     FittedPatches, PATCH_BUDGET, PATCH_PER_FILE, PromptInput, RECENT_SUBJECTS, build_commit_prompt, fit_patches,
     split_patch,
@@ -11,6 +11,8 @@ use crate::assist_prompt::{
 use crate::diff_files::{empty_tree, read_diff_files};
 use crate::git::Git;
 use crate::status::FileChange;
+use crate::text::tl;
+use crate::{tlf, tlnf};
 
 /// The most paths one diff is asked for.
 const MAX_PATHS: usize = 300;
@@ -29,26 +31,24 @@ pub struct CommitMessageJob {
     pub consent: String,
 }
 
-fn plural(count: usize, word: &str) -> String {
-    format!("{count} {word}{}", if count == 1 { "" } else { "s" })
-}
-
 /// `to` is who gets it, as the sentence names them.
-pub fn consent_text(to: &str, shown: usize, chars: usize, recent: usize, left_out: &[LeftOutFile]) -> String {
+pub fn consent_text(sending: &str, shown: usize, chars: usize, recent: usize, left_out: &[LeftOutFile]) -> String {
     let kilobytes = ((chars as f64 / 1024.0).round() as usize).max(1);
     let mut lines = vec![
-        format!("Git Atlas sends these to {to} to write the message:"),
-        format!("- the changes of {} (about {kilobytes} KB)", plural(shown, "staged file")),
-        format!("- the subjects of your last {}", plural(recent, "commit")),
+        sending.to_string(),
+        tlnf!(
+            "- the changes of {count} staged file (about {size} KB)",
+            "- the changes of {count} staged files (about {size} KB)",
+            shown,
+            size = kilobytes
+        ),
+        tlnf!("- the subjects of your last {count} commit", "- the subjects of your last {count} commits", recent),
     ];
     if !left_out.is_empty() {
         let reasons: Vec<LeftOutReason> = left_out.iter().map(|file| file.reason).collect();
-        lines.extend([
-            String::new(),
-            format!("{} left out: {}.", plural(left_out.len(), "file"), left_out_text(&reasons)),
-        ]);
+        lines.extend([String::new(), left_out_line(&reasons)]);
     }
-    lines.extend([String::new(), "Nothing else leaves your computer.".to_string()]);
+    lines.extend([String::new(), tl("Nothing else leaves your computer.")]);
     lines.join("\n")
 }
 
@@ -70,17 +70,17 @@ fn status_letter(file: &FileChange) -> String {
     format!("{:?}", file.status)
 }
 
-/// Reads the staged changes and builds what is sent. Lock files and files that may hold secrets stay out. `to` names who gets it, for the
-/// text shown before it is sent.
-pub fn prepare_commit_message(git: &Git, amend: bool, to: &str) -> Result<CommitMessageJob, ActionError> {
+/// Reads the staged changes and builds what is sent. Lock files and files that may hold secrets stay out. `sending` says who gets it: the
+/// first line of the text shown before it is sent.
+pub fn prepare_commit_message(git: &Git, amend: bool, sending: &str) -> Result<CommitMessageJob, ActionError> {
     let base = diff_base(git, amend)?;
     let base_args: Vec<&str> = base.iter().map(String::as_str).collect();
     let files = read_diff_files(git, &base_args)?;
     if files.is_empty() {
         return Err(ActionError::refused(if amend {
-            "This commit has no changes to describe."
+            tl("This commit has no changes to describe.")
         } else {
-            "Nothing is staged. Stage some changes first."
+            tl("Nothing is staged. Stage some changes first.")
         }));
     }
     let mut left_out: Vec<LeftOutFile> = Vec::new();
@@ -104,9 +104,9 @@ pub fn prepare_commit_message(git: &Git, amend: bool, to: &str) -> Result<Commit
         split_patch(&git.run(&args)?)
     };
     if patches.is_empty() {
-        return Err(ActionError::refused(format!(
-            "Git Atlas does not send {}, and that is all that is staged. Write this message yourself.",
-            left_out_text(&reasons)
+        return Err(ActionError::refused(tlf!(
+            "Git Atlas does not send {what}, and that is all that is staged. Write this message yourself.",
+            what = tl(left_out_text(&reasons))
         )));
     }
     let fitted: FittedPatches = fit_patches(&patches, PATCH_BUDGET, PATCH_PER_FILE);
@@ -129,7 +129,7 @@ pub fn prepare_commit_message(git: &Git, amend: bool, to: &str) -> Result<Commit
         patches: &fitted,
         amending: amending.as_deref(),
     });
-    let consent = consent_text(to, fitted.shown, fitted.text.encode_utf16().count(), recent.len(), &left_out);
+    let consent = consent_text(sending, fitted.shown, fitted.text.encode_utf16().count(), recent.len(), &left_out);
     Ok(CommitMessageJob { prompt, consent })
 }
 
@@ -140,7 +140,8 @@ mod tests {
     #[test]
     fn the_consent_text_says_what_is_sent_and_what_is_left_out() {
         let left = vec![LeftOutFile { path: "Cargo.lock".into(), status: "M".into(), reason: LeftOutReason::Lock }];
-        let text = consent_text("a GitHub Copilot model", 3, 2048, 1, &left);
+        let sending = "Git Atlas sends these to a GitHub Copilot model to write the message:";
+        let text = consent_text(sending, 3, 2048, 1, &left);
         assert_eq!(
             text,
             "Git Atlas sends these to a GitHub Copilot model to write the message:\n- the changes of 3 staged files (about 2 KB)\n- the subjects of your last 1 commit\n\n1 file left out: lock files and minified files.\n\nNothing else leaves your computer."

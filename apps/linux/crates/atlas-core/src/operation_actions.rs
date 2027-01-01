@@ -4,14 +4,14 @@ use crate::action_error::ActionError;
 use crate::git::{Git, RunOptions};
 use crate::operation::{OperationKind, read_operation};
 use crate::rebase_run::remove_rebase_files;
-use crate::text::n_;
+use crate::text::{n_, tl};
 
 /// Continues a stopped operation. The editor is turned off, so a rebase or a merge keeps its message and never waits for one.
 /// Refused while a file is still unmerged: continuing then only makes git complain.
 pub fn continue_operation(git: &Git, kind: OperationKind) -> Result<(), ActionError> {
     let unmerged = git.run(&["diff", "--name-only", "--diff-filter=U"])?;
     if !unmerged.trim().is_empty() {
-        return Err(ActionError::refused("Resolve the files in conflict first."));
+        return Err(ActionError::refused(tl("Resolve the files in conflict first.")));
     }
     let options = RunOptions {
         timeout: None,

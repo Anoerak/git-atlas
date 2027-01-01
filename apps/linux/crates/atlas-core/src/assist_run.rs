@@ -14,7 +14,8 @@ use crate::assist_tools::{ARGUMENT_LIMIT, COPILOT_TELEMETRY_FLAG, call};
 use crate::cancel::CancelToken;
 use crate::git_error::Failure;
 use crate::process::execute;
-use crate::text::n_;
+use crate::text::{n_, tl};
+use crate::tlf;
 
 pub const TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -29,17 +30,6 @@ pub struct AssistConfig {
 }
 
 impl AssistConfig {
-    /// Who gets the text, in a few words.
-    fn who(&self) -> &'static str {
-        match self.provider {
-            Provider::Copilot => "a GitHub Copilot model",
-            Provider::Claude => "a Claude model",
-            Provider::OpenAi => "an OpenAI model",
-            Provider::Gemini => "a Gemini model",
-            Provider::Custom => "the command you set",
-        }
-    }
-
     /// The heading of the question before the staged changes are sent. A whole sentence for each: who gets them does not slot into
     /// every language.
     pub fn staged_question(&self) -> &'static str {
@@ -63,21 +53,57 @@ impl AssistConfig {
         }
     }
 
-    /// Who gets the text, in full, for the body of that question.
-    pub fn destination(&self) -> String {
-        match self.provider.tool() {
-            Some(tool) => format!("{} (through the {tool} command line tool, with your own sign-in)", self.who()),
-            None => format!("the command you set ({})", self.command.trim()),
+    /// The first line of that question's body: who gets the text, in full. Whole sentences too.
+    pub fn staged_sending(&self) -> String {
+        let tool = self.provider.tool().unwrap_or_default();
+        match self.provider {
+            Provider::Copilot => tlf!(
+                "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the message:",
+                tool = tool
+            ),
+            Provider::Claude => tlf!(
+                "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the message:",
+                tool = tool
+            ),
+            Provider::OpenAi => tlf!(
+                "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the message:",
+                tool = tool
+            ),
+            Provider::Gemini => tlf!(
+                "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the message:",
+                tool = tool
+            ),
+            Provider::Custom => tlf!(
+                "Git Atlas sends these to the command you set ({command}) to write the message:",
+                command = self.command.trim()
+            ),
         }
     }
 
-    pub fn noun(&self) -> &'static str {
+    /// The same for the changes of a branch.
+    pub fn branch_sending(&self) -> String {
+        let tool = self.provider.tool().unwrap_or_default();
         match self.provider {
-            Provider::Copilot => "Copilot",
-            Provider::Claude => "Claude",
-            Provider::OpenAi => "OpenAI",
-            Provider::Gemini => "Gemini",
-            Provider::Custom => "The command",
+            Provider::Copilot => tlf!(
+                "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the pull request:",
+                tool = tool
+            ),
+            Provider::Claude => tlf!(
+                "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the pull request:",
+                tool = tool
+            ),
+            Provider::OpenAi => tlf!(
+                "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the pull request:",
+                tool = tool
+            ),
+            Provider::Gemini => tlf!(
+                "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the pull request:",
+                tool = tool
+            ),
+            Provider::Custom => tlf!(
+                "Git Atlas sends these to the command you set ({command}) to write the pull request:",
+                command = self.command.trim()
+            ),
         }
     }
 }
@@ -86,18 +112,35 @@ impl AssistConfig {
 pub enum AssistError {
     NotInstalled(String),
     Failed(String),
-    TimedOut(&'static str),
-    Empty(&'static str),
+    TimedOut(Provider),
+    Empty(Provider),
     Cancelled,
+}
+
+/// The name of a service, which no language translates. A command of the person's own has none: its sentences are apart.
+fn service(provider: Provider) -> Option<&'static str> {
+    match provider {
+        Provider::Copilot => Some("Copilot"),
+        Provider::Claude => Some("Claude"),
+        Provider::OpenAi => Some("OpenAI"),
+        Provider::Gemini => Some("Gemini"),
+        Provider::Custom => None,
+    }
 }
 
 impl AssistError {
     pub fn message(&self) -> String {
         match self {
             Self::NotInstalled(text) | Self::Failed(text) => text.clone(),
-            Self::TimedOut(who) => format!("{who} took too long to answer. Try again."),
-            Self::Empty(who) => format!("{who} sent no answer. Try again."),
-            Self::Cancelled => "The window was closed while it ran.".to_string(),
+            Self::TimedOut(provider) => match service(*provider) {
+                Some(who) => tlf!("{who} took too long to answer. Try again.", who = who),
+                None => tl("The command took too long to answer. Try again."),
+            },
+            Self::Empty(provider) => match service(*provider) {
+                Some(who) => tlf!("{who} sent no answer. Try again.", who = who),
+                None => tl("The command sent no answer. Try again."),
+            },
+            Self::Cancelled => tl("The window was closed while it ran."),
         }
     }
 }
@@ -142,7 +185,7 @@ pub fn split_command(text: &str) -> Result<Vec<String>, String> {
                     word.push('\\');
                     word.push(next);
                 }
-                None => return Err("The command ends with a backslash.".into()),
+                None => return Err(tl("The command ends with a backslash.")),
             },
             (Some(_), c) => word.push(c),
             (None, '\'' | '"') => {
@@ -154,7 +197,7 @@ pub fn split_command(text: &str) -> Result<Vec<String>, String> {
                     word.push(next);
                     started = true;
                 }
-                None => return Err("The command ends with a backslash.".into()),
+                None => return Err(tl("The command ends with a backslash.")),
             },
             (None, c) if c.is_whitespace() => {
                 if started || !word.is_empty() {
@@ -169,7 +212,7 @@ pub fn split_command(text: &str) -> Result<Vec<String>, String> {
         }
     }
     if quote.is_some() {
-        return Err("The command has a quote that is never closed.".into());
+        return Err(tl("The command has a quote that is never closed."));
     }
     if started || !word.is_empty() {
         words.push(word);
@@ -224,15 +267,16 @@ pub(crate) fn run_assistant_for(
     let (program, mut arguments, input) = match (call(provider, prompt, &config.model), provider.tool()) {
         (Some(call), Some(name)) => {
             let tool = find_tool(name, &config.tool_path).ok_or_else(|| {
-                AssistError::NotInstalled(format!(
-                    "{} was not found: there is no `{name}` in the usual folders or in PATH. Install it and sign in, or set its path in Settings.",
-                    provider.product()
+                AssistError::NotInstalled(tlf!(
+                    "{product} was not found: there is no `{name}` in the usual folders or in PATH. Install it and sign in, or set its path in Settings.",
+                    product = provider.product(),
+                    name = name
                 ))
             })?;
             if call.input.is_none() && prompt.len() > ARGUMENT_LIMIT {
-                return Err(AssistError::Failed(format!(
-                    "The text is too long to hand to {} as an argument. Stage fewer files, or pick Claude or Other, which read it on their input.",
-                    provider.product()
+                return Err(AssistError::Failed(tlf!(
+                    "The text is too long to hand to {product} as an argument. Stage fewer files, or pick Claude or Other, which read it on their input.",
+                    product = provider.product()
                 )));
             }
             (tool, call.arguments, call.input)
@@ -240,7 +284,7 @@ pub(crate) fn run_assistant_for(
         _ => {
             let words = split_command(&config.command).map_err(AssistError::Failed)?;
             let Some((program, rest)) = words.split_first() else {
-                return Err(AssistError::NotInstalled("Set the command in Settings first.".into()));
+                return Err(AssistError::NotInstalled(tl("Set the command in Settings first.")));
             };
             let found = if program.contains('/') {
                 Some(PathBuf::from(program)).filter(|path| executable(path))
@@ -248,18 +292,21 @@ pub(crate) fn run_assistant_for(
                 find_tool(program, "")
             };
             let found = found.ok_or_else(|| {
-                AssistError::NotInstalled(format!("The command {program} was not found. Check it in Settings."))
+                AssistError::NotInstalled(tlf!(
+                    "The command {program} was not found. Check it in Settings.",
+                    program = program
+                ))
             })?;
             (found, rest.to_vec(), Some(prompt.as_bytes().to_vec()))
         }
     };
     let scratch = Scratch::new()
-        .map_err(|error| AssistError::Failed(format!("Could not make a folder for the run: {error}.")))?;
+        .map_err(|error| AssistError::Failed(tlf!("Could not make a folder for the run: {error}.", error = error)))?;
     let run = |arguments: &[String], input: Option<Vec<u8>>| {
         let mut command = Command::new(&program);
         command.args(arguments).current_dir(scratch.0.join("work")).env("NO_COLOR", "1");
         execute(command, input, Some(timeout), cancel)
-            .map_err(|error| AssistError::Failed(format!("Could not start the command: {error}.")))
+            .map_err(|error| AssistError::Failed(tlf!("Could not start the command: {error}.", error = error)))
     };
     let mut finished = run(&arguments, input.clone())?;
     // The refusal comes while the arguments are read, before anything is sent, so the run can be repeated.
@@ -270,33 +317,41 @@ pub(crate) fn run_assistant_for(
         arguments.retain(|argument| argument != COPILOT_TELEMETRY_FLAG);
         finished = run(&arguments, input)?;
     }
-    let who = config.noun();
     match finished.stop {
-        Some(Failure::TimedOut) => return Err(AssistError::TimedOut(who)),
+        Some(Failure::TimedOut) => return Err(AssistError::TimedOut(provider)),
         Some(Failure::Cancelled) => return Err(AssistError::Cancelled),
         Some(Failure::TooMuchOutput) => {
-            return Err(AssistError::Failed(format!("{who} printed more than can be read.")));
+            return Err(AssistError::Failed(match service(provider) {
+                Some(who) => tlf!("{who} printed more than can be read.", who = who),
+                None => tl("The command printed more than can be read."),
+            }));
         }
         _ => {}
     }
     if finished.code != Some(0) {
         let text = said(&finished.stderr);
-        let status = finished.code.map_or_else(|| "a signal".to_string(), |code| format!("status {code}"));
-        return Err(AssistError::Failed(if text.is_empty() {
-            match provider.tool() {
-                Some(_) => format!(
-                    "{} stopped with {status}. If you are not signed in, {}.",
-                    provider.product(),
-                    provider.sign_in()
-                ),
-                None => format!("The command stopped with {status}."),
-            }
-        } else {
-            text
-        }));
+        return Err(AssistError::Failed(if text.is_empty() { stopped(provider, finished.code) } else { text }));
     }
     let reply = String::from_utf8_lossy(&finished.stdout).trim().to_string();
-    if reply.is_empty() { Err(AssistError::Empty(who)) } else { Ok(reply) }
+    if reply.is_empty() { Err(AssistError::Empty(provider)) } else { Ok(reply) }
+}
+
+/// What is said of a run that failed and printed no reason. No exit status means a signal stopped it.
+fn stopped(provider: Provider, code: Option<i32>) -> String {
+    let (product, step) = (provider.product(), tl(provider.sign_in()));
+    match (provider.tool(), code) {
+        (Some(_), Some(code)) => tlf!(
+            "{product} stopped with status {code}. If you are not signed in, {step}.",
+            product = product,
+            code = code,
+            step = step
+        ),
+        (Some(_), None) => {
+            tlf!("{product} stopped with a signal. If you are not signed in, {step}.", product = product, step = step)
+        }
+        (None, Some(code)) => tlf!("The command stopped with status {code}.", code = code),
+        (None, None) => tl("The command stopped with a signal."),
+    }
 }
 
 #[cfg(test)]
@@ -463,15 +518,16 @@ mod tests {
             command: silent.display().to_string(),
             ..AssistConfig::default()
         };
-        assert_eq!(run_assistant(&config, "x", None), Err(AssistError::Empty("The command")));
+        assert_eq!(run_assistant(&config, "x", None), Err(AssistError::Empty(Provider::Custom)));
         let slow = script(&dir, "slow", "sleep 30");
         let config =
             AssistConfig { provider: Provider::Custom, command: slow.display().to_string(), ..AssistConfig::default() };
         assert_eq!(
             run_assistant_for(&config, "x", Duration::from_millis(300), None),
-            Err(AssistError::TimedOut("The command"))
+            Err(AssistError::TimedOut(Provider::Custom))
         );
-        assert_eq!(AssistError::TimedOut("Copilot").message(), "Copilot took too long to answer. Try again.");
+        assert_eq!(AssistError::TimedOut(Provider::Copilot).message(), "Copilot took too long to answer. Try again.");
+        assert_eq!(AssistError::Empty(Provider::Custom).message(), "The command sent no answer. Try again.");
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -510,20 +566,27 @@ mod tests {
     }
 
     #[test]
-    fn the_destination_names_who_gets_the_text() {
+    fn the_first_line_of_the_question_names_who_gets_the_text() {
         let config = |provider| AssistConfig { provider, command: " ask --x ".into(), ..AssistConfig::default() };
-        assert_eq!(
-            AssistConfig::default().destination(),
-            "a GitHub Copilot model (through the copilot command line tool, with your own sign-in)"
-        );
-        assert_eq!(
-            config(Provider::Claude).destination(),
-            "a Claude model (through the claude command line tool, with your own sign-in)"
-        );
-        assert_eq!(config(Provider::OpenAi).who(), "an OpenAI model");
-        assert_eq!(config(Provider::Gemini).who(), "a Gemini model");
-        assert_eq!(config(Provider::Custom).who(), "the command you set");
-        assert_eq!(config(Provider::Custom).destination(), "the command you set (ask --x)");
+        for (provider, who) in [
+            (
+                Provider::Copilot,
+                "a GitHub Copilot model (through the copilot command line tool, with your own sign-in)",
+            ),
+            (Provider::Claude, "a Claude model (through the claude command line tool, with your own sign-in)"),
+            (Provider::OpenAi, "an OpenAI model (through the codex command line tool, with your own sign-in)"),
+            (Provider::Gemini, "a Gemini model (through the gemini command line tool, with your own sign-in)"),
+            (Provider::Custom, "the command you set (ask --x)"),
+        ] {
+            assert_eq!(
+                config(provider).staged_sending(),
+                format!("Git Atlas sends these to {who} to write the message:")
+            );
+            assert_eq!(
+                config(provider).branch_sending(),
+                format!("Git Atlas sends these to {who} to write the pull request:")
+            );
+        }
     }
 
     #[test]

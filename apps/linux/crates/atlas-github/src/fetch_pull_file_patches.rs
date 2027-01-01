@@ -1,5 +1,7 @@
 //! Reads the files of one pull request with their patches. Done when a file is opened and not with the inspector: the patches are the heavy part.
 
+use atlas_core::tlf;
+
 use crate::client::Client;
 use crate::error::GitHubError;
 use crate::hosts::service;
@@ -7,7 +9,7 @@ use crate::pull_file_patch::{MAX_PATCH_PAGES, PullFilePatch, map_pull_file_patch
 
 /// What `Client` says for a missing page of the REST API.
 fn not_found() -> String {
-    format!("{} returned 404", service())
+    tlf!("{service} returned {status}", service = service(), status = 404)
 }
 
 /// `None` when GitHub has no such pull request or this token cannot see it, or when `repo` is not `owner/name`. A page that fails after
