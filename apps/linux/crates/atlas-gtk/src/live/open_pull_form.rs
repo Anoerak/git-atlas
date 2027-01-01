@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use atlas_github::pull_start::{default_body, default_title, partial_note, typed_names};
+use atlas_github::pull_start::{Extra, default_body, default_title, partial_note, typed_names};
 use atlas_github::pull_start_read::StartFacts;
 use atlas_github::pull_write::{CreatedPull, NewPull, add_assignees, add_labels, create_pull, set_milestone};
 use atlas_github::repo_choices::RepoChoices;
@@ -42,20 +42,20 @@ struct Opened {
 
 fn job(client: &Client, repo: &str, new: &NewPull, extras: &Extras) -> Result<Opened, GitHubError> {
     let made = create_pull(client, repo, new)?;
-    let mut refused: Vec<(&str, String)> = Vec::new();
-    let mut attempt = |what: &'static str, result: Result<(), GitHubError>| {
+    let mut refused: Vec<(Extra, String)> = Vec::new();
+    let mut attempt = |what: Extra, result: Result<(), GitHubError>| {
         if let Err(error) = result {
             refused.push((what, error.message()));
         }
     };
     if !extras.labels.is_empty() {
-        attempt("labels", add_labels(client, repo, made.number, &extras.labels));
+        attempt(Extra::Labels, add_labels(client, repo, made.number, &extras.labels));
     }
     if !extras.assignees.is_empty() {
-        attempt("assignees", add_assignees(client, repo, made.number, &extras.assignees));
+        attempt(Extra::Assignees, add_assignees(client, repo, made.number, &extras.assignees));
     }
     if let Some(milestone) = extras.milestone {
-        attempt("milestone", set_milestone(client, repo, made.number, Some(milestone)));
+        attempt(Extra::Milestone, set_milestone(client, repo, made.number, Some(milestone)));
     }
     Ok(Opened { made, note: partial_note(&refused) })
 }

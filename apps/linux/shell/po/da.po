@@ -304,6 +304,54 @@ msgstr "{count} af {total} checks bestod"
 msgid "by {author}"
 msgstr "af {author}"
 
+msgid "A merge is in progress"
+msgstr "En fletning er i gang"
+
+msgid "Abort merge"
+msgstr "Afbryd fletningen"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Afbryd fletningen. Git Atlas spørger først."
+
+msgid "Continue the merge"
+msgstr "Fortsæt fletningen"
+
+msgid "A rebase is in progress"
+msgstr "En rebase er i gang"
+
+msgid "Abort rebase"
+msgstr "Afbryd rebasen"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Afbryd rebasen. Git Atlas spørger først."
+
+msgid "Continue the rebase"
+msgstr "Fortsæt rebasen"
+
+msgid "A cherry-pick is in progress"
+msgstr "En cherry-pick er i gang"
+
+msgid "Abort cherry-pick"
+msgstr "Afbryd cherry-picken"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Afbryd cherry-picken. Git Atlas spørger først."
+
+msgid "Continue the cherry-pick"
+msgstr "Fortsæt cherry-picken"
+
+msgid "A revert is in progress"
+msgstr "En revert er i gang"
+
+msgid "Abort revert"
+msgstr "Afbryd reverten"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Afbryd reverten. Git Atlas spørger først."
+
+msgid "Continue the revert"
+msgstr "Fortsæt reverten"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Trin {step} af {total}, oven på {onto}."
 
@@ -323,9 +371,6 @@ msgstr[1] "{count} filer i konflikt."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Løs konflikterne i din editor, og stage derefter filerne."
-
-msgid "A {kind} is in progress"
-msgstr "En {kind} er i gang"
 
 msgid "Changes"
 msgstr "Ændringer"
@@ -424,17 +469,8 @@ msgstr "og {count} til"
 msgid "Continue"
 msgstr "Fortsæt"
 
-msgid "Continue the {kind}"
-msgstr "Fortsæt {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "Løs først konflikterne i filerne"
-
-msgid "Abort {kind}"
-msgstr "Afbryd {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Afbryd {kind}. Git Atlas spørger først."
 
 msgid "Settings"
 msgstr "Indstillinger"

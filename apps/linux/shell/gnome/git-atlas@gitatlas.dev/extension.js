@@ -457,7 +457,7 @@ class GitAtlasIndicator extends PanelMenu.Button {
         actions.add_child(grow(new St.Widget()));
         actions.add_child(chip(Model.tr('Continue'), () => run(Model.continueArgs(view.repoPath)),
             {tint: TINT.success, strong: true, enabled: view.canContinue}));
-        actions.add_child(chip(Model.tr('Abort {kind}', {kind: view.kind}), () => this._go(Model.abortArgs(view.repoPath)),
+        actions.add_child(chip(view.abortLabel, () => this._go(Model.abortArgs(view.repoPath)),
             {tint: TINT.alert, strong: true}));
         box.add_child(actions);
         return box;

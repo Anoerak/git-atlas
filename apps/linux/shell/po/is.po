@@ -304,6 +304,54 @@ msgstr "{count} af {total} athugunum stóðust"
 msgid "by {author}"
 msgstr "eftir {author}"
 
+msgid "A merge is in progress"
+msgstr "Sameining er í gangi"
+
+msgid "Abort merge"
+msgstr "Hætta við sameiningu"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Hætta við sameininguna. Git Atlas spyr fyrst."
+
+msgid "Continue the merge"
+msgstr "Halda sameiningu áfram"
+
+msgid "A rebase is in progress"
+msgstr "Rebase er í gangi"
+
+msgid "Abort rebase"
+msgstr "Hætta við rebase"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Hætta við rebase. Git Atlas spyr fyrst."
+
+msgid "Continue the rebase"
+msgstr "Halda rebase áfram"
+
+msgid "A cherry-pick is in progress"
+msgstr "Cherry-pick er í gangi"
+
+msgid "Abort cherry-pick"
+msgstr "Hætta við cherry-pick"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Hætta við cherry-pick. Git Atlas spyr fyrst."
+
+msgid "Continue the cherry-pick"
+msgstr "Halda cherry-pick áfram"
+
+msgid "A revert is in progress"
+msgstr "Revert er í gangi"
+
+msgid "Abort revert"
+msgstr "Hætta við revert"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Hætta við revert. Git Atlas spyr fyrst."
+
+msgid "Continue the revert"
+msgstr "Halda revert áfram"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Skref {step} af {total}, ofan á {onto}."
 
@@ -323,9 +371,6 @@ msgstr[1] "{count} skrár í árekstri."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Leystu þær í ritlinum þínum og settu þær svo í stage."
-
-msgid "A {kind} is in progress"
-msgstr "{kind} er í gangi"
 
 msgid "Changes"
 msgstr "Breytingar"
@@ -424,17 +469,8 @@ msgstr "og {count} í viðbót"
 msgid "Continue"
 msgstr "Halda áfram"
 
-msgid "Continue the {kind}"
-msgstr "Halda áfram með {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "Leystu fyrst skrárnar sem eru í árekstri"
-
-msgid "Abort {kind}"
-msgstr "Hætta við {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Hætta við {kind}. Git Atlas spyr fyrst."
 
 msgid "Settings"
 msgstr "Stillingar"

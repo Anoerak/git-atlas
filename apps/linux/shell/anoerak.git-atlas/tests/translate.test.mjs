@@ -67,7 +67,7 @@ test("every sentence of the card goes through the translator, whole, with its pl
     for (const seconds of [3, 75, 3725]) note(M.elapsedText(NOW - seconds * 1000, NOW))
     for (const seconds of [10, 600, 7200, 200000]) note(M.ago(seconds))
     const operation = M.operationView(feed, feed.repos[0])
-    note(operation.title, operation.detail)
+    note(operation.title, operation.continueTip, operation.abortLabel, operation.abortTip, operation.detail)
     note(M.groupedFiles(feed.repos[0]).map((group) => group.label))
     for (const menu of [M.pullMenu(feed.pulls[0]), M.threadMenu(feed.threads[0]), M.commitMenu(feed.repos[0].commits[0] || { hash: "h", subject: "s" }, feed.repos[0]), M.fileMenu(files[1], feed.repos[0]), M.fileMenu(files[2], feed.repos[0])]) {
       note(menu.filter((entry) => !entry.separator).map((entry) => entry.label))

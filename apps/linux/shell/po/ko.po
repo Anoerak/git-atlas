@@ -300,6 +300,54 @@ msgstr "검사 {total}개 중 {count}개 통과"
 msgid "by {author}"
 msgstr "{author} 작성"
 
+msgid "A merge is in progress"
+msgstr "병합이 진행 중입니다"
+
+msgid "Abort merge"
+msgstr "병합 중단"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "병합 중단. 실행 전에 Git Atlas가 확인합니다."
+
+msgid "Continue the merge"
+msgstr "병합 계속"
+
+msgid "A rebase is in progress"
+msgstr "리베이스가 진행 중입니다"
+
+msgid "Abort rebase"
+msgstr "리베이스 중단"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "리베이스 중단. 실행 전에 Git Atlas가 확인합니다."
+
+msgid "Continue the rebase"
+msgstr "리베이스 계속"
+
+msgid "A cherry-pick is in progress"
+msgstr "체리픽이 진행 중입니다"
+
+msgid "Abort cherry-pick"
+msgstr "체리픽 중단"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "체리픽 중단. 실행 전에 Git Atlas가 확인합니다."
+
+msgid "Continue the cherry-pick"
+msgstr "체리픽 계속"
+
+msgid "A revert is in progress"
+msgstr "리버트가 진행 중입니다"
+
+msgid "Abort revert"
+msgstr "리버트 중단"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "리버트 중단. 실행 전에 Git Atlas가 확인합니다."
+
+msgid "Continue the revert"
+msgstr "리버트 계속"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "{total}단계 중 {step}단계, {onto} 위로."
 
@@ -318,9 +366,6 @@ msgstr[0] "충돌 파일 {count}개."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "편집기에서 해결한 다음 스테이징하세요."
-
-msgid "A {kind} is in progress"
-msgstr "{kind}이(가) 진행 중입니다"
 
 msgid "Changes"
 msgstr "변경 사항"
@@ -417,17 +462,8 @@ msgstr "외 {count}개"
 msgid "Continue"
 msgstr "계속"
 
-msgid "Continue the {kind}"
-msgstr "{kind} 계속"
-
 msgid "Resolve the files in conflict first"
 msgstr "충돌 파일을 먼저 해결하세요"
-
-msgid "Abort {kind}"
-msgstr "{kind} 중단"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "{kind} 중단. 실행 전에 Git Atlas가 확인합니다."
 
 msgid "Settings"
 msgstr "설정"

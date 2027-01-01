@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use atlas_core::commit::short_hash;
 use atlas_core::operation::OperationKind;
+use atlas_core::operation_actions::operation_words;
 use atlas_core::status::ParsedStatus;
 use gtk::prelude::*;
 
@@ -153,13 +154,14 @@ impl OperationPanel {
         let waiting = inner.conflicted.get() > 0;
         inner.proceed.set_sensitive(!waiting && !inner.busy.get());
         inner.abort.set_sensitive(!inner.busy.get());
-        let word = inner.kind.get().map_or("operation", OperationKind::name);
-        inner.proceed.set_tooltip_text(Some(&if waiting {
-            tr("Resolve the files in conflict first")
+        let words = inner.kind.get().map(operation_words);
+        let proceed = if waiting {
+            Some(tr("Resolve the files in conflict first"))
         } else {
-            tr_f!("Continue the {word}", word = word)
-        }));
-        inner.abort.set_tooltip_text(Some(&tr_f!("Abort the {word}. Asks first.", word = word)));
+            words.as_ref().map(|words| tr(words.proceed))
+        };
+        inner.proceed.set_tooltip_text(proceed.as_deref());
+        inner.abort.set_tooltip_text(words.map(|words| tr(words.hint)).as_deref());
     }
 
     pub fn set(&self, kind: OperationKind, status: &ParsedStatus) {
@@ -168,7 +170,7 @@ impl OperationPanel {
         inner.conflicted.set(status.conflicted.len());
         inner.title.set_label(&operation_title(kind));
         inner.detail.set_label(&operation_detail(status.conflicted.len(), status.rebase.as_ref()));
-        inner.abort.set_label(&tr_f!("Abort {kind}", kind = kind.name()));
+        inner.abort.set_label(&tr(operation_words(kind).abort));
 
         clear(&inner.steps);
         let rebase = status.rebase.as_ref().filter(|rebase| rebase.total > 1 && rebase.total <= MAX_SEGMENTS);

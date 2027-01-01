@@ -11,7 +11,7 @@ use gtk::{gio, glib, prelude::*};
 use super::Live;
 use super::assist::{agreed, config};
 use crate::conversation::form::Form;
-use crate::i18n::{tr, tr_f};
+use crate::i18n::tr;
 
 /// What the form offers, and the fields the suggestion goes into.
 pub(super) struct Target {
@@ -91,10 +91,7 @@ async fn ask(
     })
     .await
     .unwrap_or_else(|_| Err(tr("Reading the branch stopped unexpectedly.")))?;
-    if live.cancel.is_cancelled()
-        || !agreed(&live.ui, &tr_f!("Send the changes of this branch to {who}?", who = config.who()), &prepared.consent)
-            .await
-    {
+    if live.cancel.is_cancelled() || !agreed(&live.ui, &tr(config.branch_question()), &prepared.consent).await {
         return Ok(None);
     }
     let (config, cancel, prompt) = (config.clone(), live.cancel.clone(), prepared.prompt);

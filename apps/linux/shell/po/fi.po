@@ -304,6 +304,54 @@ msgstr "{count} / {total} tarkistusta onnistui"
 msgid "by {author}"
 msgstr "tekijä {author}"
 
+msgid "A merge is in progress"
+msgstr "Yhdistäminen on kesken"
+
+msgid "Abort merge"
+msgstr "Keskeytä yhdistäminen"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Keskeytä yhdistäminen. Git Atlas kysyy ensin."
+
+msgid "Continue the merge"
+msgstr "Jatka yhdistämistä"
+
+msgid "A rebase is in progress"
+msgstr "Rebase on kesken"
+
+msgid "Abort rebase"
+msgstr "Keskeytä rebase"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Keskeytä rebase. Git Atlas kysyy ensin."
+
+msgid "Continue the rebase"
+msgstr "Jatka rebasea"
+
+msgid "A cherry-pick is in progress"
+msgstr "Cherry-pick on kesken"
+
+msgid "Abort cherry-pick"
+msgstr "Keskeytä cherry-pick"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Keskeytä cherry-pick. Git Atlas kysyy ensin."
+
+msgid "Continue the cherry-pick"
+msgstr "Jatka cherry-pickiä"
+
+msgid "A revert is in progress"
+msgstr "Revert on kesken"
+
+msgid "Abort revert"
+msgstr "Keskeytä revert"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Keskeytä revert. Git Atlas kysyy ensin."
+
+msgid "Continue the revert"
+msgstr "Jatka revertiä"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Vaihe {step}/{total}, kohteen {onto} päälle."
 
@@ -323,9 +371,6 @@ msgstr[1] "{count} tiedostoa ristiriidassa."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Ratkaise ne editorissasi ja stageta ne sitten."
-
-msgid "A {kind} is in progress"
-msgstr "Kesken: {kind}"
 
 msgid "Changes"
 msgstr "Muutokset"
@@ -424,17 +469,8 @@ msgstr "ja {count} muuta"
 msgid "Continue"
 msgstr "Jatka"
 
-msgid "Continue the {kind}"
-msgstr "Jatka: {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "Ratkaise ensin ristiriitaiset tiedostot"
-
-msgid "Abort {kind}"
-msgstr "Keskeytä: {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Keskeytä: {kind}. Git Atlas kysyy ensin."
 
 msgid "Settings"
 msgstr "Asetukset"

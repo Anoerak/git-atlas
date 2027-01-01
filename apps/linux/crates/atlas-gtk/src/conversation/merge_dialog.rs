@@ -51,7 +51,8 @@ pub fn open(
         );
     }
     let methods: Vec<MergeMethod> = actions.methods.clone();
-    let names = gtk::StringList::new(&methods.iter().map(|method| method.label()).collect::<Vec<_>>());
+    let labels: Vec<String> = methods.iter().map(|method| tr(method.label())).collect();
+    let names = gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>());
     let choice = gtk::DropDown::builder().model(&names).selected(0).build();
     form.add(&caption("How"));
     form.add(&choice);

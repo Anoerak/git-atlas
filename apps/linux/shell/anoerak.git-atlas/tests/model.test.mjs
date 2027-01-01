@@ -457,6 +457,22 @@ test("a long rebase is one bar, and a bad body is cut or ignored", () => {
   assert.ok(!view.detail.includes("onto"))
 })
 
+test("each operation has its own whole sentences, and a word git does not use shows no block", () => {
+  const viewOf = (operation) => {
+    const feed = stoppedFeed(stoppedRepo({ operation }))
+    return M.operationView(feed, feed.repos[0])
+  }
+  for (const kind of ["merge", "rebase", "cherry-pick", "revert"]) {
+    const view = viewOf(kind)
+    assert.equal(view.kind, kind)
+    assert.equal(view.title, "A " + kind + " is in progress")
+    assert.equal(view.continueTip, "Continue the " + kind)
+    assert.equal(view.abortLabel, "Abort " + kind)
+    assert.equal(view.abortTip, "Abort the " + kind + ". Git Atlas asks first.")
+  }
+  for (const other of ["bisect", "constructor", "__proto__"]) assert.equal(viewOf(other), null, other)
+})
+
 test("Continue and Abort ask the app by action with the folder as plain data", () => {
   same(M.continueArgs("/work/har bor"), ["gapplication", "action", "dev.gitatlas.GitAtlas", "continue-operation", '"/work/har bor"'])
   assert.equal(M.abortArgs('/w/"x"')[3], "abort-operation")
