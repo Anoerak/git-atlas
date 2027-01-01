@@ -28,14 +28,14 @@ container elsewhere), `make linux-rpm` builds the RPM into `packaging/fedora/out
 
 `aur/PKGBUILD` is the recipe for the AUR. Where `arch/PKGBUILD` builds the checkout it sits in, this one downloads the archive that GitHub
 makes of the release tag (`linux-v<version>`) and builds that. No binary is hosted for it, and it works on x86_64 and aarch64 alike, which
-is the way onto an Arch Linux ARM machine such as an Omarchy Mac. It stands alone because the AUR wants a recipe that does; `aur/check.sh`
+was the way onto an Arch Linux ARM machine such as an Omarchy Mac before the releases held a package for it. It stands alone because the AUR wants a recipe that does; `aur/check.sh`
 fails when its package lists or its version drift from `arch/PKGBUILD` and `Cargo.toml`, and the job "Workflows and scripts" runs it.
 Stable versions only: a `pkgver` cannot hold the `-rc.1` of a pre-release, and the tag has to exist before the recipe can build it. The
 tag `linux-v0.1.0` is from 2026-12-24, before `tools/install-files.sh` and the recipes existed, so this recipe cannot build it; the first
 release it can build is `linux-v1.0.0`. The recipe keeps `SKIP` in place of the checksum of the tag's archive, which is written in when the
 package is sent to the AUR. Once it is there, on Omarchy: `omarchy pkg aur add git-atlas`, and `git-atlas-install-widget` for the bar widget. A program built this way has no build
 number, so the update check tells it only of a newer version, never of a newer build of the same one. Nothing has been published to the
-AUR yet. Until it is, the recipe builds a release by hand on any Arch machine, and it is the way onto aarch64, where the releases up to `linux-v1.1.0` hold no Arch package (CI builds one from the next release on). For the release tag `linux-v1.1.0`:
+AUR yet. Until it is, the recipe builds a release by hand on any Arch machine. It is the way onto aarch64 for the releases up to `linux-v1.1.0`, which hold no Arch package for it; from the next release on the job `linux-arm` (below) attaches one, a part of it that has not run on a tag yet. For the release tag `linux-v1.1.0`:
 
 ```bash
 mkdir git-atlas-build && cd git-atlas-build
@@ -207,3 +207,15 @@ jobs, `linux-arm` among them. That job starts only when the Linux leg has passed
 outputs works. `linux-edge` then held `git-atlas-0.1.0-1.46-x86_64.pkg.tar.zst`, `git-atlas-0.1.0-1.46.fc45.x86_64.rpm` and
 `git-atlas-0.1.0-1.46.fc45.aarch64.rpm` (2.6 MB), all with the build number 46. Not run: opening or installing the aarch64 RPM, and a
 release made by a run that publishes (the part of `linux-arm` that attaches the RPM to a tag has not been used).
+
+On the same machine, 2027-01-01, with the download the author approved (the root file system of Arch Linux ARM, 829 MB): `build-pkg.sh` ran in
+rootless podman. `alarm-root.sh` downloaded the file and its signature, `verify-signature.sh` accepted the signature against the build
+system key, and the file was imported as an image. The first run stopped in pacman on Landlock, which rootless podman does not allow
+(`switching to sandbox user 'alpm' failed`); with `--disable-sandbox-filesystem` the second run built the aarch64 package, version
+1.1.0-1.120 by `pacman -Qip`, with 6 dependencies and 241 entries. Its program is an aarch64 ELF whose 13 libraries all resolve on this
+machine. The package was not installed and the program was not started.
+
+Read from GitHub the same day: the Release run for the merge that added the aarch64 Arch package (12:10 UTC, commit d1973f1) ended
+green in all four jobs. In `linux-arm` the steps "Build the Arch package" (about three minutes) and "Attach the Arch package" passed,
+and `linux-edge` now holds `git-atlas-1.1.0-1.120-aarch64.pkg.tar.zst` (3,758,114 bytes) beside the other three files. Not run: opening
+or installing that file, and the part of `linux-arm` that attaches the files to a tag (no release has been published since).

@@ -131,20 +131,20 @@ make macos-install TEAM=<team id>
 A package from [Releases](https://github.com/Anoerak/git-atlas/releases) (`linux-edge` holds the newest `main`); the [Downloads page](https://anoerak.github.io/git-atlas/downloads.html) lists the newest of each app with its checksums:
 
 ```bash
-sudo pacman -U git-atlas-<version>-x86_64.pkg.tar.zst         # Arch and Omarchy, x86_64
+sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst         # Arch and Omarchy, x86_64 or aarch64
 sudo dnf install ./git-atlas-<version>.fc45.<arch>.rpm        # Fedora 45
 rpm-ostree install ./git-atlas-<version>.fc45.<arch>.rpm      # Bazzite, then reboot
 ```
 
-The Arch package is built for x86_64 only. On aarch64 (Arch Linux ARM, Omarchy on a Mac) build one from the recipe of a release tag, here 1.0.0:
+`<arch>` is `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac). Compare the checksum of the file with the one the release page shows next to it (`sha256sum <file>`) before you install it. The releases up to `linux-v1.1.0` hold the Arch package for x86_64 only; on aarch64 take a later release, or build one from the recipe of a release tag, here 1.1.0:
 
 ```bash
 mkdir git-atlas-build && cd git-atlas-build
-curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.0.0/apps/linux/packaging/aur/PKGBUILD
+curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.1.0/apps/linux/packaging/aur/PKGBUILD
 makepkg -si
 ```
 
-`-s` installs the build dependencies and `-i` the package, both with sudo. [apps/linux/packaging/README.md](apps/linux/packaging/README.md) says what the recipe does.
+`-s` installs the build dependencies and `-i` the package, both with sudo. [apps/linux/packaging/README.md](apps/linux/packaging/README.md) says what the recipe does, and that makepkg checks nothing about the archive it downloads.
 
 The packages are not signed yet; [SECURITY.md](SECURITY.md) says what that means. To build from source and install for your user, without root:
 
