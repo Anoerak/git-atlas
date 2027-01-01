@@ -1,6 +1,6 @@
 # Git Atlas for macOS
 
-A native macOS 27.3 app that joins two VS Code extensions: Git Atlas (the git graph, branches, working changes)
+A native macOS 27 app that joins two VS Code extensions: Git Atlas (the git graph, branches, working changes)
 and PR Overview (pull requests, review state, checks, the GitHub inbox).
 
 It shows them in the notch, as Live Activities, as widgets and notifications, and in a window.
@@ -9,6 +9,12 @@ It shows them in the notch, as Live Activities, as widgets and notifications, an
 
 [More screenshots](../../README.md#screenshots). They come from a Debug build on the sample repositories and the stand-in server, with
 the launch options below.
+
+## Install
+
+Download `GitAtlas-<version>.zip` from the [releases](https://github.com/Anoerak/git-atlas/releases) or the
+[Downloads page](https://anoerak.github.io/git-atlas/downloads.html), unzip it and move Git Atlas to Applications. It needs a Mac with
+Apple silicon and macOS 27 or later; the system Live Activity needs 27.3. To build it yourself, see "Build and run the app" below.
 
 ## Status
 
