@@ -36,18 +36,15 @@ Item {
   }
   property string tab: "Changes"
   property bool amend: false
-  readonly property color accent: Kirigami.Theme.highlightColor
-  readonly property var lanes: [accent, "#7aa2f7", Kirigami.Theme.positiveTextColor, Kirigami.Theme.neutralTextColor, "#c099ff", "#7dcfff"]
-  // The tones of Tones.qml of the Omarchy widget, from the Plasma theme.
-  readonly property color fg: Kirigami.Theme.textColor
-  readonly property color dim: Qt.darker(fg, 1.45)
-  readonly property color line: Qt.rgba(fg.r, fg.g, fg.b, 0.16)
-  readonly property color wash: Qt.rgba(fg.r, fg.g, fg.b, 0.06)
-  readonly property color lift: Qt.rgba(fg.r, fg.g, fg.b, 0.10)
-  function tint(name) {
-    return name === "alert" ? Kirigami.Theme.negativeTextColor : name === "running" ? Kirigami.Theme.neutralTextColor
-      : name === "success" ? Kirigami.Theme.positiveTextColor : accent
-  }
+  Tones { id: pal }
+  readonly property color accent: pal.accent
+  readonly property var lanes: pal.lanes
+  readonly property color fg: pal.text
+  readonly property color dim: pal.dim
+  readonly property color line: pal.line
+  readonly property color wash: pal.wash
+  readonly property color lift: pal.lift
+  function tint(name) { return pal.tint(name) }
   // The lines of the graph run in a gutter of as many columns as the newest commits use, six at most (as GraphList.qml of the Omarchy widget).
   function px(n) { return Math.round(n * Kirigami.Units.gridUnit / 18) }
   readonly property real lane: px(11)
@@ -151,6 +148,14 @@ Item {
     else event.accepted = false
   }
 
+  // The dialog behind is translucent and blurred, so without a ground of its own nothing says what the text sits on.
+  Rectangle {
+    objectName: "ground"
+    anchors.fill: parent
+    radius: card.px(10)
+    color: pal.ground
+  }
+
   ColumnLayout {
     anchors.fill: parent
     anchors.margins: Kirigami.Units.smallSpacing
@@ -177,7 +182,7 @@ Item {
         visible: header.several && repoChip.implicitWidth + header.spacing + implicitWidth + header.spacing + menuChip.width <= card.width - 2 * Kirigami.Units.smallSpacing
         textFormat: Text.PlainText
         text: card.feed ? Model.tr("{count} repositories \u00b7 r switches", { count: card.feed.repos.length }) : ""
-        color: Qt.darker(card.fg, 2.1)
+        color: pal.faint
         font.pixelSize: card.px(12)
       }
       Item { Layout.fillWidth: true }
@@ -202,7 +207,7 @@ Item {
     QQC.Label {
       Layout.fillWidth: true
       elide: Text.ElideRight
-      color: Kirigami.Theme.disabledTextColor
+      color: pal.faint
       textFormat: Text.PlainText
       text: card.away ? Model.tr("Git Atlas is not running") : Model.statusLine(card.tab, card.feed, card.repo, host.now)
     }
@@ -219,7 +224,7 @@ Item {
         radius: card.px(8)
         color: card.wash
         border.width: 1
-        border.color: modelData.tint === "alert" ? Qt.rgba(tone.r, tone.g, tone.b, 0.5) : card.line
+        border.color: modelData.tint === "alert" ? tone : pal.edge
 
         Row {
           anchors.verticalCenter: parent.verticalCenter
@@ -316,7 +321,7 @@ Item {
                 anchors.centerIn: parent
                 textFormat: Text.PlainText
                 text: tabItem.badge > 99 ? "99+" : String(tabItem.badge)
-                color: Kirigami.Theme.backgroundColor
+                color: pal.ground
                 font.bold: true
                 font.pixelSize: Math.round(parent.height * 0.7)
               }
@@ -421,7 +426,7 @@ Item {
                 ctx.beginPath()
                 ctx.arc(node, mid, commit.modelData.merge ? 3.5 : 4, 0, Math.PI * 2)
                 if (commit.modelData.merge) {
-                  ctx.fillStyle = Kirigami.Theme.backgroundColor; ctx.fill()
+                  ctx.fillStyle = pal.ground; ctx.fill()
                   ctx.lineWidth = 2; ctx.strokeStyle = tone(commit.modelData.color); ctx.stroke()
                 } else {
                   ctx.fillStyle = tone(commit.modelData.color); ctx.fill()
@@ -443,7 +448,7 @@ Item {
             }
             QQC.Label { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: commit.modelData.subject; Tip { text: commit.tips.subject } }
             QQC.Label {
-              color: Kirigami.Theme.disabledTextColor
+              color: pal.faint
               textFormat: Text.PlainText
               text: commit.modelData.author + (commit.modelData.time > 0 ? " \u00b7 " + Model.ago((host.now - commit.modelData.time * 1000) / 1000) : "")
               Tip { text: commit.tips.meta }
@@ -500,7 +505,7 @@ Item {
                 visible: row.header
                 textFormat: Text.PlainText
                 text: row.header ? String(row.modelData.count) : ""
-                color: Qt.darker(card.fg, 2.1)
+                color: pal.faint
                 font.pixelSize: card.px(12)
               }
               Item { visible: row.header; Layout.fillWidth: true }
@@ -716,7 +721,7 @@ Item {
       Layout.fillWidth: true
       elide: Text.ElideRight
       textFormat: Text.PlainText
-      color: Qt.darker(card.fg, 2.1)
+      color: pal.faint
       font.pixelSize: card.px(12)
       text: card.away ? Model.tr("Esc close") : card.keys[card.tab]
     }

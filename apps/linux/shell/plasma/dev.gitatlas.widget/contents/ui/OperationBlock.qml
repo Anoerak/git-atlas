@@ -64,7 +64,7 @@ Rectangle {
           width: (segments.width - segments.spacing * (root.view.segments.length - 1)) / root.view.segments.length
           height: Math.round(4 * root.unit)
           radius: height / 2
-          color: modelData === "done" ? pal.ok : modelData === "now" ? pal.running : modelData === "stuck" ? pal.alert : pal.line
+          color: modelData === "done" ? pal.ok : modelData === "now" ? pal.running : modelData === "stuck" ? pal.alert : pal.edge
         }
       }
     }

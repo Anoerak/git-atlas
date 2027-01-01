@@ -23,6 +23,7 @@ function load(path) {
 }
 const Model = load(join(shell, "anoerak.git-atlas", "Model.js"))
 const Shell = load(join(shell, "plasma", "dev.gitatlas.widget", "contents", "code", "shell_line.js"))
+const Contrast = load(join(shell, "plasma", "dev.gitatlas.widget", "contents", "code", "contrast.js"))
 
 execFileSync("bash", [join(shell, "build.sh"), "plasma", join(work, "plasma")])
 execFileSync("bash", [join(shell, "build.sh"), "gnome", join(work, "gnome")])
@@ -64,6 +65,53 @@ test("the extension is valid module code and uses only what the model exports", 
   const used = [...source.matchAll(/\bModel\.(\w+)/g)].map((match) => match[1])
   assert.ok(used.length > 10)
   for (const name of used) assert.ok(exported.has(name), `Model.${name} is not exported`)
+})
+
+// The colours of Breeze, and two that are hard to read as they come: a pale light theme and a dim dark one.
+const THEMES = {
+  "Breeze Light": [0xeff0f1, 0x232629, 0x3daee9, 0xda4453, 0xf67400, 0x27ae60],
+  "Breeze Dark": [0x202326, 0xfcfcfc, 0x3daee9, 0xda4453, 0xf67400, 0x27ae60],
+  "the stand-ins": [0x222222, 0xeeeeee, 0x3daee9, 0xda4453, 0xf67400, 0x27ae60],
+  "pale light": [0xffffff, 0x999999, 0xbbddff, 0xffaaaa, 0xffdd88, 0xaaeebb],
+  "dim dark": [0x000000, 0x555555, 0x112244, 0x441111, 0x443300, 0x113311],
+}
+
+test("every tone of the Plasma widget reads on the ground it paints, in a light and in a dark theme", () => {
+  for (const [name, values] of Object.entries(THEMES)) {
+    const [ground, text, accent, alert, running, ok] = values.map(Contrast.hex)
+    const tones = Contrast.tones({ ground, text, accent, alert, running, ok })
+    const over = (colour, share, base = tones.ground) => Contrast.mix(base, colour, share)
+    const surfaces = [tones.ground, over(tones.text, Contrast.WASH), over(tones.text, Contrast.LIFT)]
+    const atLeast = (what, colour, least, grounds = surfaces) => {
+      for (const surface of grounds) {
+        const found = Contrast.contrast(colour, surface)
+        assert.ok(found >= least, `${name}: ${what} is ${found.toFixed(2)} to 1, under ${least}`)
+      }
+    }
+    for (const tone of ["text", "dim", "faint", "accent", "alert", "running", "ok"]) atLeast(tone, tones[tone], 4.5)
+    atLeast("edge", tones.edge, 3)
+    tones.lanes.forEach((lane, index) => atLeast(`lane ${index}`, lane, 3))
+    for (const tone of ["accent", "alert", "running", "ok"]) {
+      atLeast(`${tone} on its badge`, tones[tone], 4.5, [over(tones[tone], Contrast.BADGE)])
+      atLeast(`text on a ${tone} chip`, tones.text, 4.5, [over(tones[tone], Contrast.CHIP)])
+    }
+  }
+})
+
+test("on a dark theme the muted tones of the Plasma widget stay muted, and dim stands between faint and the text", () => {
+  const [ground, text, accent, alert, running, ok] = THEMES["Breeze Dark"].map(Contrast.hex)
+  const tones = Contrast.tones({ ground, text, accent, alert, running, ok })
+  assert.ok(tones.faint.r < tones.dim.r && tones.dim.r < tones.text.r, "faint, dim, text")
+  assert.deepEqual(tones.ground, ground, "the theme's own ground")
+  assert.deepEqual(tones.text, text, "a text that already reads is left alone")
+})
+
+test("no file of the Plasma widget takes a colour round the tones", () => {
+  const ui = join(work, "plasma", "contents", "ui")
+  for (const file of ["Chip.qml", "CompactRepresentation.qml", "FullRepresentation.qml", "OperationBlock.qml", "ActivityBlock.qml"]) {
+    const source = readFileSync(join(ui, file), "utf8")
+    assert.ok(!/Qt\.darker|disabledTextColor|Kirigami\.Theme\./.test(source), file)
+  }
 })
 
 test("the plasmoid uses only what the model exports", () => {

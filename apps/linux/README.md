@@ -327,6 +327,8 @@ the one of the desktop it runs on (Omarchy, KDE, GNOME), unless it is given `--n
 - **Plasma 6** (`shell/plasma/dev.gitatlas.widget`, Bazzite and Fedora KDE). A panel icon with the count, the text of the activity
   going on beside it (a panel on the side keeps the icon), and a popup with the same four tabs and the same actions, with the menu of a
   row on a right click or the Menu key. `shell/plasma/install.sh` uses `kpackagetool6`; adding it to a panel is Add Widgets in Plasma.
+  The popup and the panel pill have an opaque ground from the theme, since the panel and its dialog are translucent, and every tone
+  is moved from the theme's colour only as far as WCAG 2.1 asks on that ground (`contents/code/contrast.js`).
 - **GNOME Shell** (`shell/gnome/git-atlas@gitatlas.dev`, Bazzite and Fedora Workstation, GNOME 45 to 50). An icon with the count in the top
   bar, the text of the activity going on beside it, and a menu with the same four tabs, where a right click on a row shows its entries.
   `shell/gnome/install.sh` copies it into `~/.local/share/gnome-shell/extensions`; GNOME finds a
