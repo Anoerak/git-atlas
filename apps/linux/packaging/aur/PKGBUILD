@@ -2,7 +2,7 @@
 # The recipe for the AUR: it builds the tagged release from source, so it works on x86_64 and aarch64 alike. ../arch/PKGBUILD builds the
 # checkout it sits in, for CI and for makepkg by hand; check.sh compares the two.
 pkgname=git-atlas
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc='Git client with a commit graph, pull requests and an inbox'
 arch=(x86_64 aarch64)

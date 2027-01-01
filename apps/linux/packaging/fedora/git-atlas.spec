@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           git-atlas
-Version:        1.1.0
+Version:        1.2.0
 Release:        1%{?build_number:.%{build_number}}%{?dist}
 Summary:        Git client with a commit graph, pull requests and an inbox
 
@@ -88,6 +88,12 @@ appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/%{app_id}.metain
 %{_datadir}/gnome-shell/extensions/git-atlas@gitatlas.dev/
 
 %changelog
+* Fri Jan 01 2027 Anørak - 1.2.0-1
+- The Arch package for aarch64 is built with each release.
+- GitHub pictures for commits made with a noreply address.
+- Discard deletes only the files it was asked about.
+- The translations read naturally, and each sentence is translated as a whole.
+
 * Wed Dec 30 2026 Anørak - 1.1.0-1
 - An About window with the build facts.
 - The feed of the shell widgets is read within a size limit.
