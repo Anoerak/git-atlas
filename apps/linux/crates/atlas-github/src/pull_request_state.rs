@@ -35,7 +35,8 @@ impl PrState {
             Self::Waiting => n_("Waiting for review"),
             Self::ChangesRequested => n_("Changes requested"),
             Self::Approved => n_("Approved"),
-            Self::Open => n_("Open"),
+            // No `n_`: the window translates this one with the "state" context, apart from the "Open" buttons.
+            Self::Open => "Open",
         }
     }
 
@@ -46,7 +47,7 @@ impl PrState {
             Self::Waiting => n_("Waiting"),
             Self::ChangesRequested => n_("Changes"),
             Self::Approved => n_("Approved"),
-            Self::Open => n_("Open"),
+            Self::Open => "Open",
         }
     }
 }
