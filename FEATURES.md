@@ -111,7 +111,7 @@ without running them.
 | Notch panel with tabs | n/a | ☑ | ☑ | Linux: a widget in the Omarchy bar, not a hardware notch |
 | Live activities (rebase, push, checks, merge, review request) | n/a | ☑ | ☑ | |
 | The current activity in words at rest, without opening anything | n/a | ☑ | ☑ | A line that scrolls when it does not fit: in the bar on Linux, under the notch on macOS, where Settings can switch it off |
-| Desktop widgets | n/a | ☑ | ☑ | Linux: Plasma and GNOME packages, not run on those desktops |
+| Desktop widgets | n/a | ☑ | ☑ | Linux: a Plasma widget, which has run on Plasma 6 on Bazzite, and a GNOME extension, which has not run on GNOME Shell |
 | gitatlas:// links | ☐ | ☑ | ☑ | |
 | Open at login; keep running in the background | n/a | ☑ | ☑ | |
 | Welcome guide | ☑ | ☑ | ☑ | |
