@@ -2,7 +2,8 @@
 //! a review, a merge, draft or ready, auto-merge and the threads of a review, and the opening of a new one. Each call is made once (a repeat after a lost answer could post twice), and a refusal
 //! comes back as GitHub's own sentence. The text a person typed goes in the JSON body as data and nowhere else.
 
-use atlas_core::text::n_;
+use atlas_core::text::{n_, tl};
+use atlas_core::tlf;
 use serde_json::{Value, json};
 
 use crate::client::Client;
@@ -87,9 +88,9 @@ impl ReviewEvent {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Comment => "Comment",
-            Self::Approve => "Approve",
-            Self::RequestChanges => "Request changes",
+            Self::Comment => n_("Comment"),
+            Self::Approve => n_("Approve"),
+            Self::RequestChanges => n_("Request changes"),
         }
     }
 
@@ -143,15 +144,44 @@ pub(crate) fn repo_root(repo: &str) -> Option<String> {
 
 /// The same for a pull request, which also has a number.
 fn repo_path(repo: &str, number: i64) -> Result<String, GitHubError> {
-    repo_root(repo).filter(|_| number > 0).ok_or_else(|| refused("That is not a pull request of a repository."))
+    repo_root(repo).filter(|_| number > 0).ok_or_else(|| refused(&tl("That is not a pull request of a repository.")))
 }
 
-pub(crate) fn text_of(text: &str, what: &str) -> Result<String, GitHubError> {
+/// What a written text is, for the sentence that refuses it.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Written {
+    Comment,
+    Review,
+    Reply,
+    Report,
+}
+
+impl Written {
+    fn empty(self) -> String {
+        match self {
+            Self::Comment => tl("The comment is empty."),
+            Self::Review => tl("The review is empty."),
+            Self::Reply => tl("The reply is empty."),
+            Self::Report => tl("The report is empty."),
+        }
+    }
+
+    fn too_long(self) -> String {
+        match self {
+            Self::Comment => tlf!("The comment is longer than {max} characters.", max = MAX_TEXT),
+            Self::Review => tlf!("The review is longer than {max} characters.", max = MAX_TEXT),
+            Self::Reply => tlf!("The reply is longer than {max} characters.", max = MAX_TEXT),
+            Self::Report => tlf!("The report is longer than {max} characters.", max = MAX_TEXT),
+        }
+    }
+}
+
+pub(crate) fn text_of(text: &str, what: Written) -> Result<String, GitHubError> {
     if text.trim().is_empty() {
-        return Err(GitHubError::Api(format!("The {what} is empty.")));
+        return Err(GitHubError::Api(what.empty()));
     }
     if text.chars().count() > MAX_TEXT {
-        return Err(GitHubError::Api(format!("The {what} is longer than {MAX_TEXT} characters.")));
+        return Err(GitHubError::Api(what.too_long()));
     }
     Ok(text.to_string())
 }
@@ -159,29 +189,57 @@ pub(crate) fn text_of(text: &str, what: &str) -> Result<String, GitHubError> {
 pub(crate) fn title_of(text: &str) -> Result<String, GitHubError> {
     let title = text.trim();
     if title.is_empty() {
-        return Err(refused("The title is empty."));
+        return Err(refused(&tl("The title is empty.")));
     }
     if title.chars().count() > MAX_TITLE || title.chars().any(char::is_control) {
-        return Err(GitHubError::Api(format!(
-            "The title is longer than {MAX_TITLE} characters or has more than one line."
+        return Err(GitHubError::Api(tlf!(
+            "The title is longer than {max} characters or has more than one line.",
+            max = MAX_TITLE
         )));
     }
     Ok(title.to_string())
 }
 
+/// What a list of names holds, for the sentence that refuses it.
+#[derive(Debug, Clone, Copy)]
+enum Named {
+    Label,
+    Reviewer,
+    Assignee,
+}
+
+impl Named {
+    fn refused(self) -> String {
+        let service = service();
+        match self {
+            Self::Label => tlf!("A label is not a name {service} accepts.", service = service),
+            Self::Reviewer => tlf!("A reviewer is not a name {service} accepts.", service = service),
+            Self::Assignee => tlf!("An assignee is not a name {service} accepts.", service = service),
+        }
+    }
+
+    fn missing(self) -> String {
+        match self {
+            Self::Label => tl("No label was given."),
+            Self::Reviewer => tl("No reviewer was given."),
+            Self::Assignee => tl("No assignee was given."),
+        }
+    }
+}
+
 /// Names as typed: trimmed, and with the `@` of a mention taken off a person's name, since GitHub wants the login.
-fn names_of(names: &[String], what: &str, mention: bool) -> Result<Vec<String>, GitHubError> {
+fn names_of(names: &[String], what: Named, mention: bool) -> Result<Vec<String>, GitHubError> {
     let mut out: Vec<String> = Vec::new();
     for name in names.iter().map(|name| if mention { name.trim().trim_start_matches('@') } else { name.trim() }) {
         if name.is_empty() || name.chars().count() > 100 || name.chars().any(char::is_control) {
-            return Err(GitHubError::Api(format!("A {what} is not a name {} accepts.", service())));
+            return Err(GitHubError::Api(what.refused()));
         }
         if !out.iter().any(|known| known == name) {
             out.push(name.to_string());
         }
     }
     if out.is_empty() {
-        return Err(GitHubError::Api(format!("No {what} was given.")));
+        return Err(GitHubError::Api(what.missing()));
     }
     Ok(out)
 }
@@ -193,13 +251,13 @@ pub(crate) fn node_ok(id: &str) -> Result<&str, GitHubError> {
     {
         Ok(id)
     } else {
-        Err(refused(&format!("{} did not give an id for this.", service())))
+        Err(refused(&tlf!("{service} did not give an id for this.", service = service())))
     }
 }
 
 pub fn add_comment(client: &Client, repo: &str, number: i64, text: &str) -> Result<(), GitHubError> {
     let url = client.resolve(&format!("{}/issues/{number}/comments", repo_path(repo, number)?));
-    client.rest_write("POST", &url, Some(&json!({"body": text_of(text, "comment")?}))).map(|_| ())
+    client.rest_write("POST", &url, Some(&json!({"body": text_of(text, Written::Comment)?}))).map(|_| ())
 }
 
 pub fn edit_pull(client: &Client, repo: &str, number: i64, edit: &PullEdit) -> Result<(), GitHubError> {
@@ -210,7 +268,7 @@ pub fn edit_pull(client: &Client, repo: &str, number: i64, edit: &PullEdit) -> R
     if let Some(text) = &edit.body {
         // An empty description is allowed: it clears it.
         if text.chars().count() > MAX_TEXT {
-            return Err(GitHubError::Api(format!("The description is longer than {MAX_TEXT} characters.")));
+            return Err(GitHubError::Api(tlf!("The description is longer than {max} characters.", max = MAX_TEXT)));
         }
         body.insert("body".into(), json!(text));
     }
@@ -218,7 +276,7 @@ pub fn edit_pull(client: &Client, repo: &str, number: i64, edit: &PullEdit) -> R
         body.insert("state".into(), json!(if state == PullState::Open { "open" } else { "closed" }));
     }
     if body.is_empty() {
-        return Err(refused("Nothing was changed."));
+        return Err(refused(&tl("Nothing was changed.")));
     }
     let url = client.resolve(&format!("{}/pulls/{number}", repo_path(repo, number)?));
     client.rest_write("PATCH", &url, Some(&Value::Object(body))).map(|_| ())
@@ -226,23 +284,23 @@ pub fn edit_pull(client: &Client, repo: &str, number: i64, edit: &PullEdit) -> R
 
 pub fn add_labels(client: &Client, repo: &str, number: i64, labels: &[String]) -> Result<(), GitHubError> {
     let url = client.resolve(&format!("{}/issues/{number}/labels", repo_path(repo, number)?));
-    client.rest_write("POST", &url, Some(&json!({"labels": names_of(labels, "label", false)?}))).map(|_| ())
+    client.rest_write("POST", &url, Some(&json!({"labels": names_of(labels, Named::Label, false)?}))).map(|_| ())
 }
 
 pub fn remove_label(client: &Client, repo: &str, number: i64, label: &str) -> Result<(), GitHubError> {
-    let label = names_of(&[label.to_string()], "label", false)?.remove(0);
+    let label = names_of(&[label.to_string()], Named::Label, false)?.remove(0);
     let url = client.resolve(&format!("{}/issues/{number}/labels/{}", repo_path(repo, number)?, escaped(&label)));
     client.rest_write("DELETE", &url, None).map(|_| ())
 }
 
 pub fn request_reviewers(client: &Client, repo: &str, number: i64, logins: &[String]) -> Result<(), GitHubError> {
     let url = client.resolve(&format!("{}/pulls/{number}/requested_reviewers", repo_path(repo, number)?));
-    client.rest_write("POST", &url, Some(&json!({"reviewers": names_of(logins, "reviewer", true)?}))).map(|_| ())
+    client.rest_write("POST", &url, Some(&json!({"reviewers": names_of(logins, Named::Reviewer, true)?}))).map(|_| ())
 }
 
 pub fn remove_reviewers(client: &Client, repo: &str, number: i64, logins: &[String]) -> Result<(), GitHubError> {
     let url = client.resolve(&format!("{}/pulls/{number}/requested_reviewers", repo_path(repo, number)?));
-    client.rest_write("DELETE", &url, Some(&json!({"reviewers": names_of(logins, "reviewer", true)?}))).map(|_| ())
+    client.rest_write("DELETE", &url, Some(&json!({"reviewers": names_of(logins, Named::Reviewer, true)?}))).map(|_| ())
 }
 
 pub fn submit_review(
@@ -254,7 +312,7 @@ pub fn submit_review(
 ) -> Result<(), GitHubError> {
     let mut body = json!({"event": event.rest()});
     if event.needs_text() || !text.trim().is_empty() {
-        body["body"] = json!(text_of(text, "review")?);
+        body["body"] = json!(text_of(text, Written::Review)?);
     }
     let url = client.resolve(&format!("{}/pulls/{number}/reviews", repo_path(repo, number)?));
     client.rest_write("POST", &url, Some(&body)).map(|_| ())
@@ -268,7 +326,7 @@ pub fn merge_pull(client: &Client, repo: &str, number: i64, request: &MergeReque
         }
         if let Some(message) = &request.message {
             if message.chars().count() > MAX_TEXT {
-                return Err(GitHubError::Api(format!("The message is longer than {MAX_TEXT} characters.")));
+                return Err(GitHubError::Api(tlf!("The message is longer than {max} characters.", max = MAX_TEXT)));
             }
             body["commit_message"] = json!(message);
         }
@@ -283,7 +341,7 @@ pub fn merge_pull(client: &Client, repo: &str, number: i64, request: &MergeReque
         return Err(GitHubError::Api(
             answer["message"]
                 .as_str()
-                .map_or_else(|| format!("{} did not merge the pull request", service()), str::to_string),
+                .map_or_else(|| tlf!("{service} did not merge the pull request", service = service()), str::to_string),
         ));
     }
     Ok(())
@@ -306,7 +364,9 @@ pub(crate) fn mutate(client: &Client, document: &str, name: &str, variables: Val
     if response.data[name].is_object() {
         return Ok(());
     }
-    Err(GitHubError::Api(response.warnings.first().cloned().unwrap_or_else(|| format!("{} did not do it", service()))))
+    Err(GitHubError::Api(
+        response.warnings.first().cloned().unwrap_or_else(|| tlf!("{service} did not do it", service = service())),
+    ))
 }
 
 pub fn set_draft(client: &Client, node_id: &str, draft: bool) -> Result<(), GitHubError> {
@@ -351,7 +411,7 @@ pub fn reply_in_thread(client: &Client, thread_id: &str, text: &str) -> Result<(
         client,
         REPLY,
         "addPullRequestReviewThreadReply",
-        json!({"id": node_ok(thread_id)?, "body": text_of(text, "reply")?}),
+        json!({"id": node_ok(thread_id)?, "body": text_of(text, Written::Reply)?}),
     )
 }
 
@@ -412,14 +472,14 @@ impl ReactionKind {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::ThumbsUp => "Thumbs up",
-            Self::ThumbsDown => "Thumbs down",
-            Self::Laugh => "Laugh",
-            Self::Hooray => "Hooray",
-            Self::Confused => "Confused",
-            Self::Heart => "Heart",
-            Self::Rocket => "Rocket",
-            Self::Eyes => "Eyes",
+            Self::ThumbsUp => n_("Thumbs up"),
+            Self::ThumbsDown => n_("Thumbs down"),
+            Self::Laugh => n_("Laugh"),
+            Self::Hooray => n_("Hooray"),
+            Self::Confused => n_("Confused"),
+            Self::Heart => n_("Heart"),
+            Self::Rocket => n_("Rocket"),
+            Self::Eyes => n_("Eyes"),
         }
     }
 }
@@ -445,7 +505,7 @@ pub fn edit_comment(client: &Client, id: &str, kind: CommentKind, text: &str) ->
         CommentKind::Issue => (EDIT_ISSUE, "updateIssueComment"),
         CommentKind::Review => (EDIT_REVIEW, "updatePullRequestReviewComment"),
     };
-    mutate(client, document, name, json!({"id": node_ok(id)?, "body": text_of(text, "comment")?}))
+    mutate(client, document, name, json!({"id": node_ok(id)?, "body": text_of(text, Written::Comment)?}))
 }
 
 pub fn delete_comment(client: &Client, id: &str, kind: CommentKind) -> Result<(), GitHubError> {
@@ -464,18 +524,18 @@ pub fn set_reaction(client: &Client, subject_id: &str, kind: ReactionKind, on: b
 
 pub fn add_assignees(client: &Client, repo: &str, number: i64, logins: &[String]) -> Result<(), GitHubError> {
     let url = client.resolve(&format!("{}/issues/{number}/assignees", repo_path(repo, number)?));
-    client.rest_write("POST", &url, Some(&json!({"assignees": names_of(logins, "assignee", true)?}))).map(|_| ())
+    client.rest_write("POST", &url, Some(&json!({"assignees": names_of(logins, Named::Assignee, true)?}))).map(|_| ())
 }
 
 pub fn remove_assignees(client: &Client, repo: &str, number: i64, logins: &[String]) -> Result<(), GitHubError> {
     let url = client.resolve(&format!("{}/issues/{number}/assignees", repo_path(repo, number)?));
-    client.rest_write("DELETE", &url, Some(&json!({"assignees": names_of(logins, "assignee", true)?}))).map(|_| ())
+    client.rest_write("DELETE", &url, Some(&json!({"assignees": names_of(logins, Named::Assignee, true)?}))).map(|_| ())
 }
 
 /// `None` takes the milestone off.
 pub fn set_milestone(client: &Client, repo: &str, number: i64, milestone: Option<i64>) -> Result<(), GitHubError> {
     if milestone.is_some_and(|milestone| milestone <= 0) {
-        return Err(refused("That is not a milestone."));
+        return Err(refused(&tl("That is not a milestone.")));
     }
     let url = client.resolve(&format!("{}/issues/{number}", repo_path(repo, number)?));
     client.rest_write("PATCH", &url, Some(&json!({"milestone": milestone}))).map(|_| ())
@@ -515,15 +575,15 @@ pub fn ref_ok(name: &str) -> bool {
 /// Opens a pull request. The branch has to be on the remote already; GitHub's own sentence says so when it is not.
 pub fn create_pull(client: &Client, repo: &str, new: &NewPull) -> Result<CreatedPull, GitHubError> {
     if !ref_ok(&new.head) || !ref_ok(&new.base) {
-        return Err(refused("A branch name is not one Git accepts."));
+        return Err(refused(&tl("A branch name is not one Git accepts.")));
     }
     if new.head == new.base {
-        return Err(refused("The branch and the one it goes into are the same."));
+        return Err(refused(&tl("The branch and the one it goes into are the same.")));
     }
     if new.body.chars().count() > MAX_TEXT {
-        return Err(GitHubError::Api(format!("The description is longer than {MAX_TEXT} characters.")));
+        return Err(GitHubError::Api(tlf!("The description is longer than {max} characters.", max = MAX_TEXT)));
     }
-    let root = repo_root(repo).ok_or_else(|| refused("That is not a repository."))?;
+    let root = repo_root(repo).ok_or_else(|| refused(&tl("That is not a repository.")))?;
     let url = client.resolve(&format!("{root}/pulls"));
     let body = json!({"title": title_of(&new.title)?, "body": new.body, "head": new.head, "base": new.base, "draft": new.draft});
     let answer = client.rest_write("POST", &url, Some(&body))?;
@@ -535,6 +595,6 @@ pub fn create_pull(client: &Client, repo: &str, new: &NewPull) -> Result<Created
             url: url.to_string(),
             node_id: answer["node_id"].as_str().unwrap_or_default().to_string(),
         }),
-        _ => Err(GitHubError::Api(format!("{} did not say which pull request it made.", service()))),
+        _ => Err(GitHubError::Api(tlf!("{service} did not say which pull request it made.", service = service()))),
     }
 }

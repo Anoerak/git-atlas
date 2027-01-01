@@ -4,21 +4,19 @@ use crate::action_support::current_branch;
 use crate::commit::short_hash;
 use crate::git::Git;
 use crate::health_model::DeleteItem;
-use crate::health_parse::{base_name_of, protected_reason};
+use crate::health_parse::{CHECKED_OUT_ELSEWHERE, CHECKED_OUT_HERE, MAIN_BRANCH, base_name_of, protected_reason};
 use crate::ref_actions::delete_remote_branch;
 use crate::remote_actions::list_remotes;
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 const LISTED: usize = 8;
 const MAX_REPORTED: usize = 3;
 
-fn branches_text(count: usize) -> String {
-    format!("{count} {}", if count == 1 { "branch" } else { "branches" })
-}
-
 fn bullets(names: &[&str]) -> Vec<String> {
     let mut lines: Vec<String> = names.iter().take(LISTED).map(|name| format!("- {name}")).collect();
     if names.len() > LISTED {
-        lines.push(format!("- and {} more", names.len() - LISTED));
+        lines.push(format!("- {}", tlf!("and {count} more", count = names.len() - LISTED)));
     }
     lines
 }
@@ -40,38 +38,54 @@ pub fn delete_question(items: &[DeleteItem], base: Option<&str>) -> DeleteQuesti
         }
     }
     let unmerged: Vec<&DeleteItem> = items.iter().filter(|item| item.unmerged).collect();
-    let from = match remotes.as_slice() {
-        [] => String::new(),
-        [only] => format!(" from {only}"),
-        _ => " from the remotes".to_string(),
-    };
     let names: Vec<&str> = items.iter().map(|item| item.name.as_str()).collect();
     let mut lines = bullets(&names);
     lines.push(String::new());
     if unmerged.is_empty() {
         lines.push(match base {
-            Some(base) => format!("Their commits are all in {base}."),
-            None => "Their commits are all in the main branch.".into(),
+            Some(base) => tlf!("Their commits are all in {base}.", base = base),
+            None => tl("Their commits are all in the main branch."),
         });
     } else {
-        let (verb, base) = (if unmerged.len() == 1 { "has" } else { "have" }, base.unwrap_or("the main branch"));
-        lines.push(format!("{} {verb} commits that {base} does not have:", branches_text(unmerged.len())));
+        lines.push(match base {
+            Some(base) => tlnf!(
+                "{count} branch has commits that {base} does not have:",
+                "{count} branches have commits that {base} does not have:",
+                unmerged.len(),
+                base = base
+            ),
+            None => tlnf!(
+                "{count} branch has commits that the main branch does not have:",
+                "{count} branches have commits that the main branch does not have:",
+                unmerged.len()
+            ),
+        });
         lines.extend(bullets(&unmerged.iter().map(|item| item.name.as_str()).collect::<Vec<_>>()));
         lines.push(String::new());
         lines.push(if remotes.is_empty() {
-            "The commits stay in the reflog for a while, and `git branch <name> <hash>` brings a branch back.".into()
+            tl("The commits stay in the reflog for a while, and `git branch <name> <hash>` brings a branch back.")
         } else {
-            "Those commits may be lost, because nothing else points to them.".into()
+            tl("Those commits may be lost, because nothing else points to them.")
         });
     }
     if !remotes.is_empty() {
         lines.push(String::new());
-        lines.push("This removes the branches on the remote for everyone.".into());
+        lines.push(tl("This removes the branches on the remote for everyone."));
     }
+    let heading = match remotes.as_slice() {
+        [] => tlnf!("Delete {count} branch?", "Delete {count} branches?", items.len()),
+        [only] => tlnf!(
+            "Delete {count} branch from {remote}?",
+            "Delete {count} branches from {remote}?",
+            items.len(),
+            remote = only
+        ),
+        _ => tlnf!("Delete {count} branch from the remotes?", "Delete {count} branches from the remotes?", items.len()),
+    };
     DeleteQuestion {
-        heading: format!("Delete {}{from}?", branches_text(items.len())),
+        heading,
         detail: lines.join("\n"),
-        verb: if unmerged.is_empty() { "Delete" } else { "Delete anyway" },
+        verb: if unmerged.is_empty() { n_("Delete") } else { n_("Delete anyway") },
     }
 }
 
@@ -100,11 +114,17 @@ fn refusal(
         None => &item.name,
     };
     if let Some(reason) = protected_reason(branch, item.remote.is_none() && Some(branch) == current, false, base_name) {
-        return Some(reason.to_lowercase());
+        // The row's reasons, as they read after a branch name and a colon.
+        return Some(tl(match reason {
+            CHECKED_OUT_HERE => n_("checked out here"),
+            CHECKED_OUT_ELSEWHERE => n_("checked out in another worktree"),
+            MAIN_BRANCH => n_("main branch"),
+            _ => n_("release branch"),
+        }));
     }
     match &item.remote {
         Some(remote) if !remote_names.is_empty() && !remote_names.contains(remote) => {
-            Some("that remote no longer exists".into())
+            Some(tl("that remote no longer exists"))
         }
         _ => None,
     }
@@ -113,7 +133,7 @@ fn refusal(
 /// Why nothing can be deleted, or none when every ticked branch may go; checked before the question is asked.
 pub fn deletion_blocked(git: &Git, items: &[DeleteItem], base: Option<&str>) -> Option<String> {
     if items.is_empty() {
-        return Some("No branches are selected.".into());
+        return Some(tl("No branches are selected."));
     }
     let (now, names) = (current_branch(git), list_remotes(git));
     let base_name = base_name_of(base, &names);
@@ -124,7 +144,8 @@ pub fn deletion_blocked(git: &Git, items: &[DeleteItem], base: Option<&str>) -> 
         })
         .collect();
     (!blocked.is_empty()).then(|| {
-        format!("Nothing was deleted. {}.", blocked.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; "))
+        let reasons = blocked.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; ");
+        tlf!("Nothing was deleted. {reasons}.", reasons = reasons)
     })
 }
 
@@ -137,8 +158,8 @@ fn unchanged(git: &Git, item: &DeleteItem) -> Option<&'static str> {
         .map(|text| text.trim().to_string())
         .filter(|at| !at.is_empty())
     {
-        None => Some("it does not exist any more"),
-        Some(at) if at != item.hash => Some("it has new commits since the list was read"),
+        None => Some(n_("it does not exist any more")),
+        Some(at) if at != item.hash => Some(n_("it has new commits since the list was read")),
         Some(_) => None,
     }
 }
@@ -151,7 +172,7 @@ pub fn delete_branches(git: &Git, items: &[DeleteItem]) -> BulkDeletion {
         items.iter().filter(|item| item.remote.is_none()).chain(items.iter().filter(|item| item.remote.is_some()));
     for item in ordered {
         if let Some(changed) = unchanged(git, item) {
-            skipped.push(format!("{}: {changed}", item.name));
+            skipped.push(format!("{}: {}", item.name, tl(changed)));
             continue;
         }
         let result = match &item.remote {
@@ -172,23 +193,32 @@ pub fn delete_branches(git: &Git, items: &[DeleteItem]) -> BulkDeletion {
         .iter()
         .filter(|item| item.unmerged && item.remote.is_none())
         .take(MAX_REPORTED)
-        .map(|item| format!("{} was at {}", item.name, short_hash(&item.hash)))
+        .map(|item| tlf!("{branch} was at {commit}", branch = item.name, commit = short_hash(&item.hash)))
         .collect();
-    let recover = if lost.is_empty() { String::new() } else { format!(" To bring one back: {}.", lost.join(", ")) };
-    let message = if skipped.is_empty() {
-        format!("Deleted {}.{recover}", branches_text(deleted.len()))
+    let recover = if lost.is_empty() {
+        String::new()
     } else {
-        let more = if skipped.len() > MAX_REPORTED {
-            format!(" and {} more", skipped.len() - MAX_REPORTED)
-        } else {
-            String::new()
-        };
-        format!(
-            "Deleted {} of {}. {}{more}.{recover}",
-            deleted.len(),
-            items.len(),
-            skipped.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; ")
-        )
+        format!(" {}", tlf!("To bring one back: {branches}.", branches = lost.join(", ")))
+    };
+    let message = if skipped.is_empty() {
+        format!("{}{recover}", tlnf!("Deleted {count} branch.", "Deleted {count} branches.", deleted.len()))
+    } else {
+        let mut reasons = skipped.iter().take(MAX_REPORTED).cloned().collect::<Vec<_>>().join("; ");
+        if skipped.len() > MAX_REPORTED {
+            reasons = tlnf!(
+                "{reasons} and {count} more",
+                "{reasons} and {count} more",
+                skipped.len() - MAX_REPORTED,
+                reasons = reasons
+            );
+        }
+        let done = tlf!(
+            "Deleted {deleted} of {total}. {reasons}.",
+            deleted = deleted.len(),
+            total = items.len(),
+            reasons = reasons
+        );
+        format!("{done}{recover}")
     };
     BulkDeletion { deleted, skipped, message }
 }

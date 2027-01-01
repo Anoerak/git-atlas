@@ -11,6 +11,7 @@ use gtk::prelude::*;
 
 use super::body_view::text_label;
 use super::markup::escape;
+use crate::i18n::{fill, tr, trc};
 
 thread_local! {
     static COLORS: RefCell<HashSet<String>> = RefCell::default();
@@ -52,13 +53,11 @@ pub fn build(conversation: &PullConversation, web_base: &str) -> gtk::Widget {
         StateMark::Closed => "convo-state-closed",
         StateMark::Open => "convo-state-open",
     };
+    // "Open" is also a button, which is another word in most languages.
+    let state = if mark == StateMark::Open { trc("state", "Open") } else { tr(mark.text()) };
     let title = gtk::Box::builder().spacing(8).build();
     title.append(
-        &gtk::Label::builder()
-            .label(mark.text())
-            .valign(gtk::Align::Center)
-            .css_classes(["convo-state", class])
-            .build(),
+        &gtk::Label::builder().label(state).valign(gtk::Align::Center).css_classes(["convo-state", class]).build(),
     );
     title.append(&text_label(&[Inline::Text(conversation.title.clone())], web_base, true, &["convo-title"]));
     title.append(
@@ -70,13 +69,13 @@ pub fn build(conversation: &PullConversation, web_base: &str) -> gtk::Widget {
     );
     top.append(&title);
     let said = headline(conversation);
-    let meta = format!(
-        "<b>{}</b> {} {} into <tt>{}</tt> from <tt>{}</tt>",
-        escape(&said.author),
-        said.verb,
-        escape(&said.commits),
-        escape(&said.base),
-        escape(&said.branch)
+    let meta = fill(
+        escape(&said.sentence),
+        &[
+            ("author", format!("<b>{}</b>", escape(&said.author))),
+            ("base", format!("<tt>{}</tt>", escape(&said.base))),
+            ("branch", format!("<tt>{}</tt>", escape(&said.branch))),
+        ],
     );
     top.append(
         &gtk::Label::builder().use_markup(true).xalign(0.0).wrap(true).label(meta).css_classes(["convo-meta"]).build(),

@@ -84,9 +84,9 @@ pub fn checks_text(checks: ChecksState) -> &'static str {
 
 pub fn review_text(review: ReviewState) -> &'static str {
     match review {
-        ReviewState::Approved => "approved",
-        ReviewState::ChangesRequested => "changes requested",
-        ReviewState::Required => "review required",
-        ReviewState::None => "no review yet",
+        ReviewState::Approved => n_("Approved"),
+        ReviewState::ChangesRequested => n_("Changes requested"),
+        ReviewState::Required => n_("Review required"),
+        ReviewState::None => n_("No review yet"),
     }
 }

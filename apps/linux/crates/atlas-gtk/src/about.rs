@@ -5,7 +5,7 @@ use adw::prelude::*;
 use atlas_github::bug_report::System;
 
 use crate::bug_report::system;
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_f};
 
 /// The repository, which is also the home of the program.
 const HOME: &str = env!("CARGO_PKG_HOMEPAGE");
@@ -13,7 +13,7 @@ const HOME: &str = env!("CARGO_PKG_HOMEPAGE");
 /// "1.0.0", or "1.0.0 (build 102)" for a package.
 fn version_text(system: &System) -> String {
     match system.build {
-        Some(build) => format!("{} (build {build})", system.version),
+        Some(build) => tr_f!("{version} (build {build})", version = system.version, build = build),
         None => system.version.clone(),
     }
 }

@@ -464,8 +464,8 @@ impl SearchPage {
         let (page, hash, weak) = (self.clone(), hit.hash.clone(), parent.downgrade());
         let copied = hit.hash.clone();
         vec![vec![
-            Item::new("Show in Graph", move || page.show_in_graph(&hash)).into(),
-            Item::new("Copy Hash", move || {
+            Item::new(tr("Show in Graph"), move || page.show_in_graph(&hash)).into(),
+            Item::new(tr("Copy Hash"), move || {
                 if let Some(parent) = weak.upgrade() {
                     menu::copy(&parent, &copied);
                 }

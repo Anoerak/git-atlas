@@ -5,7 +5,7 @@ use gtk::glib;
 use gtk::prelude::*;
 
 use crate::age::{absolute_text, age_text};
-use crate::i18n::{tr, tr_f};
+use crate::i18n::{n_, tr, tr_f};
 use crate::icons;
 
 fn dim(text: &str, width: i32) -> gtk::Label {
@@ -68,7 +68,7 @@ pub(super) fn build(
     if let Some(reason) = branch.protected_reason {
         let why = gtk::Box::builder().spacing(5).css_classes(["dim-label"]).build();
         why.append(&gtk::Image::from_icon_name("changes-prevent-symbolic"));
-        why.append(&gtk::Label::new(Some(reason)));
+        why.append(&gtk::Label::new(Some(&tr(reason))));
         why.set_tooltip_text(Some(&tr("Git Atlas does not delete this branch from here")));
         line.append(&why);
     } else {
@@ -91,8 +91,8 @@ pub(super) fn build(
         }
         if branch.local_only {
             line.append(&tag(
-                "Local only",
-                "Has commits that exist on no remote and in no other branch",
+                n_("Local only"),
+                n_("Has commits that exist on no remote and in no other branch"),
                 "tone-failing",
             ));
         }

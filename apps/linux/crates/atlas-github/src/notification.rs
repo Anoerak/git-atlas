@@ -1,6 +1,6 @@
 //! A GitHub notification thread as the inbox shows it, how it is read from GitHub's answer, and the words and the order it is shown in.
 
-use atlas_core::text::n_;
+use atlas_core::text::{n_, tl};
 use std::cmp::Ordering;
 
 use serde_json::{Map, Value, json};
@@ -87,7 +87,7 @@ pub fn map_notification(node: &Value) -> Option<Notification> {
         unread: node["unread"].flag() == Some(true),
         reason: reason.to_string(),
         updated_at: node["updated_at"].text().unwrap_or("").to_string(),
-        title: subject["title"].text().unwrap_or("(no title)").to_string(),
+        title: subject["title"].text().map_or_else(|| tl("(no title)"), str::to_string),
         subject_type: kind.to_string(),
         repo: repo.to_string(),
         web_url: web_url(repo_page, kind, reason, subject_url),

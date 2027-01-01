@@ -2,7 +2,7 @@
 
 use crate::hover_cards::{BranchCard, BranchTrack, ContainingRefs, LocalState, MergeCheck};
 use crate::status::FileChange;
-use crate::text::tl;
+use crate::text::{n_, tl};
 use crate::{tlf, tlnf};
 
 /// The files a commit card lists, the biggest changes first.
@@ -63,7 +63,7 @@ pub struct MergeRow {
     pub note: Option<&'static str>,
 }
 
-const MERGE_NOTE: &str = "git merge-tree, nothing is changed";
+const MERGE_NOTE: &str = n_("git merge-tree, nothing is changed");
 
 pub fn merge_row(card: &BranchCard) -> Option<MergeRow> {
     let base = card.base.as_deref()?;

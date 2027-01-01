@@ -2,6 +2,7 @@ use std::collections::HashSet;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+use atlas_core::text::tl;
 use serde_json::json;
 
 use crate::client::Client;
@@ -45,7 +46,7 @@ fn search_all_pages(client: &Client, query: &str) -> Result<Pages, GitHubError> 
         found.saml_blocked |= response.saml_blocked;
         let search = &response.data["search"];
         if !search.is_object() {
-            return Err(GitHubError::Api("Unexpected response: missing search result".into()));
+            return Err(GitHubError::Api(tl("Unexpected response: missing search result")));
         }
         found.prs.extend(search["nodes"].items().iter().filter_map(map_search_node));
         let next =

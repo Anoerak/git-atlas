@@ -55,7 +55,7 @@ fn request<'a>(labels: &'a [(String, String)], milestones: &'a [String]) -> Pull
         template: Some("## Why\n\n## Testing\n"),
         labels,
         milestones,
-        to: "a GitHub Copilot model",
+        sending: "Git Atlas sends these to a GitHub Copilot model to write the pull request:",
     }
 }
 

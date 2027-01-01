@@ -1,3 +1,5 @@
+use atlas_core::tlf;
+
 use crate::client::Client;
 use crate::error::GitHubError;
 use crate::hosts::service;
@@ -60,7 +62,7 @@ pub fn parse_token_expiry(text: &str) -> Option<i64> {
 pub fn check_token(client: &Client) -> Result<TokenInfo, GitHubError> {
     let page = client.rest_get(&client.resolve("/user"), None)?;
     let Some(login) = page.body["login"].text() else {
-        return Err(GitHubError::Api(format!("{} did not say who the token belongs to", service())));
+        return Err(GitHubError::Api(tlf!("{service} did not say who the token belongs to", service = service())));
     };
     let header = |name: &str| page.headers.get(name).map(String::as_str);
     Ok(TokenInfo {

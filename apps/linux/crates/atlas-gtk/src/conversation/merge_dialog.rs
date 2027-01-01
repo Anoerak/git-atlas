@@ -35,9 +35,13 @@ pub fn open(
     };
     let form = Form::new(if auto { n_("Auto-merge") } else { n_("Merge pull request") }, verb, without_waiting, 560);
     let what = if auto {
-        format!("#{} into {} when its checks and reviews allow it", conversation.number, conversation.base)
+        tr_f!(
+            "#{number} into {base} when its checks and reviews allow it",
+            number = conversation.number,
+            base = conversation.base
+        )
     } else {
-        format!("#{} into {}", conversation.number, conversation.base)
+        tr_f!("#{number} into {base}", number = conversation.number, base = conversation.base)
     };
     form.add(&gtk::Label::builder().label(what).xalign(0.0).wrap(true).css_classes(["convo-who"]).build());
     if without_waiting {
@@ -54,7 +58,7 @@ pub fn open(
     let labels: Vec<String> = methods.iter().map(|method| tr(method.label())).collect();
     let names = gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>());
     let choice = gtk::DropDown::builder().model(&names).selected(0).build();
-    form.add(&caption("How"));
+    form.add(&caption(n_("How")));
     form.add(&choice);
     let title = gtk::Entry::builder()
         .placeholder_text(tr_f!(

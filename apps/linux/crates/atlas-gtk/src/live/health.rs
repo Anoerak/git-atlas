@@ -141,8 +141,8 @@ impl Dialog {
         }
         filters[0].1.set_active(true);
 
-        let all = gtk::CheckButton::builder().tooltip_text("Tick every branch in view that can be deleted").build();
-        all.update_property(&[gtk::accessible::Property::Label("Select all branches in view")]);
+        let all = gtk::CheckButton::builder().tooltip_text(tr("Tick every branch in view that can be deleted")).build();
+        all.update_property(&[gtk::accessible::Property::Label(&tr("Select all branches in view"))]);
         let shown = gtk::Label::builder().xalign(0.0).css_classes(["dim-label", "caption"]).build();
         let bar =
             gtk::Box::builder().spacing(10).margin_start(14).margin_end(14).margin_top(4).margin_bottom(4).build();
@@ -316,7 +316,7 @@ impl Dialog {
             if let Some(text) = &state.failure {
                 self.list.append(&message(text, true));
             } else {
-                self.list.append(&message("Reading the branches…", false));
+                self.list.append(&message(&tr("Reading the branches…"), false));
             }
             return;
         };
@@ -343,7 +343,7 @@ impl Dialog {
         self.fill_bases(data);
         let rows = visible_branches(&data.branches, &state.view);
         if rows.is_empty() {
-            self.list.append(&message("No branches match.", false));
+            self.list.append(&message(&tr("No branches match."), false));
         }
         let (now, zone) = (glib::real_time() / 1_000_000, glib::TimeZone::local());
         let base = data.base.clone().unwrap_or_else(|| tr("the main branch"));
@@ -495,7 +495,7 @@ impl Dialog {
             }
             let question = delete_question(&items, base.as_deref());
             // The question is asked over the dialog, which stays: the list reads again when the run is over.
-            if confirm(&this.live.ui, &question.heading, &question.detail, question.verb, true).await
+            if confirm(&this.live.ui, &question.heading, &question.detail, &tr(question.verb), true).await
                 && !this.live.cancel.is_cancelled()
             {
                 this.state.borrow_mut().selected.clear();

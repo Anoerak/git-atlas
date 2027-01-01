@@ -5,6 +5,8 @@ use std::collections::HashMap;
 
 use crate::rebase_model::{CommitIndex, PlanStep, RebaseAction, message_of};
 use crate::rebase_plan::RebasePlan;
+use crate::text::tl;
+use crate::tlf;
 
 /// A commit of the result with the commits melted into it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -70,14 +72,14 @@ impl RebasePlan {
     pub fn problem(&self, index: &CommitIndex) -> Option<String> {
         let steps = self.steps(index);
         if steps.is_empty() {
-            return Some("There is nothing to rebase.".to_string());
+            return Some(tl("There is nothing to rebase."));
         }
         let Some(first) = steps.iter().find(|step| step.action != RebaseAction::Drop) else {
-            return Some("Every commit is dropped, so nothing would be left on the branch.".to_string());
+            return Some(tl("Every commit is dropped, so nothing would be left on the branch."));
         };
         first.action.melts().then(|| {
             let name = index.get(&first.hash).map_or(first.hash.as_str(), |commit| commit.subject.as_str());
-            format!("{name} has no commit below it to melt into.")
+            tlf!("{name} has no commit below it to melt into.", name = name)
         })
     }
 

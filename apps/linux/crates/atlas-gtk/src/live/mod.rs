@@ -46,7 +46,7 @@ use atlas_core::{CancelToken, Failure, Git, GraphFilter, RepoWatcher, Snapshot, 
 use atlas_github::feed_build::RepoInput;
 use gtk::{gio, glib};
 
-use crate::i18n::tr;
+use crate::i18n::{n_, tr};
 use crate::window::{RepoView, Ui};
 use crate::{feed, settings};
 
@@ -406,15 +406,15 @@ pub fn start(ui: &Ui, view: &RepoView, name: String, root: PathBuf, cancel: Canc
         .await;
         let note = match started {
             Ok(Ok(watcher)) => {
-                let note = watcher.incomplete().then_some("some folders are not watched");
+                let note = watcher.incomplete().then_some(n_("some folders are not watched"));
                 live.watcher.replace(Some(watcher));
                 note
             }
             Ok(Err(error)) => {
                 eprintln!("git-atlas: not watching {}: {error}", live.root.display());
-                Some("changes are not followed")
+                Some(n_("changes are not followed"))
             }
-            Err(_) => Some("changes are not followed"),
+            Err(_) => Some(n_("changes are not followed")),
         };
         live.note.set(note);
         // What changed between the first read and the watch being in place is caught by one more read.

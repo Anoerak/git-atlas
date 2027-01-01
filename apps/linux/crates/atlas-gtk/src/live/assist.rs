@@ -93,10 +93,9 @@ enum Said {
 }
 
 async fn write(live: &Rc<Live>, config: &AssistConfig, amend: bool) -> Result<Option<String>, Said> {
-    let (root, cancel, destination) = (live.root.clone(), live.cancel.clone(), config.destination());
+    let (root, cancel, sending) = (live.root.clone(), live.cancel.clone(), config.staged_sending());
     let prepared =
-        gio::spawn_blocking(move || prepare_commit_message(&Git::new(root).with_cancel(cancel), amend, &destination))
-            .await;
+        gio::spawn_blocking(move || prepare_commit_message(&Git::new(root).with_cancel(cancel), amend, &sending)).await;
     if live.cancel.is_cancelled() {
         return Ok(None);
     }

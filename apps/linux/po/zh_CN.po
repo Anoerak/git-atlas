@@ -13,6 +13,69 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: crates/atlas-core/src/action_support.rs
+msgid "Pull stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "拉取因冲突而停止。请在“更改”页面解决冲突，然后继续或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Merge stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "合并因冲突而停止。请在“更改”页面解决冲突，然后继续或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Rebase stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "变基因冲突而停止。请在“更改”页面解决冲突，然后继续或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Cherry-pick stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "cherry-pick 因冲突而停止。请在“更改”页面解决冲突，然后继续或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Revert stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "还原因冲突而停止。请在“更改”页面解决冲突，然后继续或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "Move stopped on conflicts. Resolve them in the Changes page, then continue or abort."
+msgstr "移动因冲突而停止。请在“更改”页面解决冲突，然后继续或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+#, rust-format
+msgid "{message}. Commit or stash your local changes, then try again."
+msgstr "{message}。请提交或 stash 本地更改，然后重试。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A merge is in progress. Finish or abort it first."
+msgstr "正在进行合并。请先完成或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A rebase is in progress. Finish or abort it first."
+msgstr "正在进行变基。请先完成或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A cherry-pick is in progress. Finish or abort it first."
+msgstr "正在进行 cherry-pick。请先完成或中止。"
+
+#: crates/atlas-core/src/action_support.rs
+msgid "A revert is in progress. Finish or abort it first."
+msgstr "正在进行还原。请先完成或中止。"
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "lock files, minified files and files that may hold secrets"
+msgstr "锁定文件、压缩文件和可能包含机密的文件"
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "files that may hold secrets"
+msgstr "可能包含机密的文件"
+
+#: crates/atlas-core/src/assist_left_out.rs
+msgid "lock files and minified files"
+msgstr "锁定文件和压缩文件"
+
+#: crates/atlas-core/src/assist_left_out.rs
+#, rust-format
+msgid "{count} file left out: {what}."
+msgid_plural "{count} files left out: {what}."
+msgstr[0] "有 {count} 个文件未包含：{what}。"
+
 #: crates/atlas-core/src/assist_run.rs
 msgid "Send the staged changes to a GitHub Copilot model?"
 msgstr "要将已暂存的更改发送给 GitHub Copilot 模型吗？"
@@ -52,6 +115,174 @@ msgstr "要将此分支的更改发送给 Gemini 模型吗？"
 #: crates/atlas-core/src/assist_run.rs
 msgid "Send the changes of this branch to the command you set?"
 msgstr "要将此分支的更改发送给你设置的命令吗？"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas 会将以下内容发送给 GitHub Copilot 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写说明："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas 会将以下内容发送给 Claude 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写说明："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas 会将以下内容发送给 OpenAI 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写说明："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the message:"
+msgstr "Git Atlas 会将以下内容发送给 Gemini 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写说明："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to the command you set ({command}) to write the message:"
+msgstr "Git Atlas 会将以下内容发送给 你设置的命令（{command}） 以撰写说明："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a GitHub Copilot model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas 会将以下内容发送给 GitHub Copilot 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写拉取请求："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Claude model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas 会将以下内容发送给 Claude 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写拉取请求："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to an OpenAI model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas 会将以下内容发送给 OpenAI 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写拉取请求："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to a Gemini model (through the {tool} command line tool, with your own sign-in) to write the pull request:"
+msgstr "Git Atlas 会将以下内容发送给 Gemini 模型（通过命令行工具 {tool}，使用你自己的登录账号） 以撰写拉取请求："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Git Atlas sends these to the command you set ({command}) to write the pull request:"
+msgstr "Git Atlas 会将以下内容发送给 你设置的命令（{command}） 以撰写拉取请求："
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} took too long to answer. Try again."
+msgstr "{who} 响应超时。请重试。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command took too long to answer. Try again."
+msgstr "命令响应超时。请重试。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} sent no answer. Try again."
+msgstr "{who} 没有返回答复。请重试。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command sent no answer. Try again."
+msgstr "命令没有返回答复。请重试。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The window was closed while it ran."
+msgstr "运行过程中窗口被关闭了。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command ends with a backslash."
+msgstr "命令以反斜杠结尾。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command has a quote that is never closed."
+msgstr "命令中有未闭合的引号。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} was not found: there is no `{name}` in the usual folders or in PATH. Install it and sign in, or set its path in Settings."
+msgstr "未找到 {product}：常用文件夹和 PATH 中都没有 `{name}`。请安装并登录，或在“设置”中指定路径。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The text is too long to hand to {product} as an argument. Stage fewer files, or pick Claude or Other, which read it on their input."
+msgstr "文本太长，无法作为参数传给 {product}。请少暂存一些文件，或选择 Claude 或“其他”，它们通过输入读取。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "Set the command in Settings first."
+msgstr "请先在“设置”中指定命令。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The command {program} was not found. Check it in Settings."
+msgstr "未找到命令 {program}。请在“设置”中检查。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Could not make a folder for the run: {error}."
+msgstr "无法为本次运行创建文件夹：{error}。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "Could not start the command: {error}."
+msgstr "无法启动命令：{error}。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{who} printed more than can be read."
+msgstr "{who} 输出的内容超出了可读取的上限。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command printed more than can be read."
+msgstr "命令的输出过多，无法读取。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} stopped with status {code}. If you are not signed in, {step}."
+msgstr "{product} 异常退出（状态 {code}）。如果尚未登录，{step}。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "{product} stopped with a signal. If you are not signed in, {step}."
+msgstr "{product} 被信号终止。如果尚未登录，{step}。"
+
+#: crates/atlas-core/src/assist_run.rs
+#, rust-format
+msgid "The command stopped with status {code}."
+msgstr "命令异常退出（状态 {code}）。"
+
+#: crates/atlas-core/src/assist_run.rs
+msgid "The command stopped with a signal."
+msgstr "命令被信号终止。"
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "- the changes of {count} staged file (about {size} KB)"
+msgid_plural "- the changes of {count} staged files (about {size} KB)"
+msgstr[0] "- {count} 个已暂存文件的更改（约 {size} KB）"
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "- the subjects of your last {count} commit"
+msgid_plural "- the subjects of your last {count} commits"
+msgstr[0] "- 你最近 {count} 个提交的标题"
+
+#: crates/atlas-core/src/assist_staged.rs
+#: crates/atlas-github/src/assist_pull.rs
+msgid "Nothing else leaves your computer."
+msgstr "除此之外没有任何内容离开你的电脑。"
+
+#: crates/atlas-core/src/assist_staged.rs
+msgid "This commit has no changes to describe."
+msgstr "此提交没有可描述的更改。"
+
+#: crates/atlas-core/src/assist_staged.rs
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Nothing is staged. Stage some changes first."
+msgstr "没有暂存任何内容。请先暂存更改。"
+
+#: crates/atlas-core/src/assist_staged.rs
+#, rust-format
+msgid "Git Atlas does not send {what}, and that is all that is staged. Write this message yourself."
+msgstr "Git Atlas 不发送{what}，而暂存的只有这些。请自己填写说明。"
 
 #: crates/atlas-core/src/assist_tools.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/inbox/page.rs
@@ -232,6 +463,7 @@ msgstr[0] "{count} 个提交"
 #: crates/atlas-gtk/src/commit_box/notes.rs
 #: crates/atlas-gtk/src/compare/rows.rs
 #: crates/atlas-gtk/src/live/rebase/rows.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
 #, rust-format
 msgid "{count} file"
 msgid_plural "{count} files"
@@ -266,12 +498,172 @@ msgstr "更改"
 msgid "Untracked"
 msgstr "未跟踪"
 
+#: crates/atlas-core/src/focus.rs
+#, rust-format
+msgid "Focused on {label} · {lit} of {count} commits at full strength"
+msgid_plural "Focused on {label} · {lit} of {count} commits at full strength"
+msgstr[0] "聚焦 {label} · {count} 个提交中 {lit} 个高亮显示"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} took too long and was stopped"
+msgstr "git {command} 耗时过长，已停止"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} was cancelled"
+msgstr "git {command} 已取消"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} printed more than it can hold and was stopped"
+msgstr "git {command} 的输出超出可处理的大小，已停止"
+
+#: crates/atlas-core/src/git_error.rs
+#, rust-format
+msgid "git {command} failed"
+msgstr "git {command} 失败"
+
+#: crates/atlas-core/src/health_actions.rs
+#: crates/atlas-core/src/worktree_actions.rs
+#: crates/atlas-gtk/src/commit_box/operation.rs
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "and {count} more"
+msgstr "另有 {count} 个"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Their commits are all in {base}."
+msgstr "它们的提交都在 {base} 中。"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Their commits are all in the main branch."
+msgstr "它们的提交都在主分支中。"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{count} branch has commits that {base} does not have:"
+msgid_plural "{count} branches have commits that {base} does not have:"
+msgstr[0] "{count} 个分支包含 {base} 没有的提交："
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{count} branch has commits that the main branch does not have:"
+msgid_plural "{count} branches have commits that the main branch does not have:"
+msgstr[0] "有 {count} 个分支包含主分支没有的提交："
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "The commits stay in the reflog for a while, and `git branch <name> <hash>` brings a branch back."
+msgstr "这些提交会在 reflog 中保留一段时间，`git branch <name> <hash>` 可找回分支。"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Those commits may be lost, because nothing else points to them."
+msgstr "这些提交可能丢失，因为没有其他引用指向它们。"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "This removes the branches on the remote for everyone."
+msgstr "这会为所有人从远程仓库删除这些分支。"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch?"
+msgid_plural "Delete {count} branches?"
+msgstr[0] "删除 {count} 个分支吗？"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch from {remote}?"
+msgid_plural "Delete {count} branches from {remote}?"
+msgstr[0] "从 {remote} 删除 {count} 个分支吗？"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Delete {count} branch from the remotes?"
+msgid_plural "Delete {count} branches from the remotes?"
+msgstr[0] "从远程仓库删除 {count} 个分支吗？"
+
+#: crates/atlas-core/src/health_actions.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
+msgid "Delete"
+msgstr "删除"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "Delete anyway"
+msgstr "仍要删除"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "checked out here"
+msgstr "当前已检出"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "checked out in another worktree"
+msgstr "已在另一个 worktree 中检出"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "main branch"
+msgstr "主分支"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "release branch"
+msgstr "发布分支"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "that remote no longer exists"
+msgstr "该远程仓库已不存在"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "No branches are selected."
+msgstr "未选择分支。"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Nothing was deleted. {reasons}."
+msgstr "未删除任何内容。{reasons}。"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "it does not exist any more"
+msgstr "它已不存在"
+
+#: crates/atlas-core/src/health_actions.rs
+msgid "it has new commits since the list was read"
+msgstr "读取列表后它有了新提交"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{branch} was at {commit}"
+msgstr "{branch} 原来位于 {commit}"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "To bring one back: {branches}."
+msgstr "要找回某个分支：{branches}。"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Deleted {count} branch."
+msgid_plural "Deleted {count} branches."
+msgstr[0] "已删除 {count} 个分支。"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "{reasons} and {count} more"
+msgid_plural "{reasons} and {count} more"
+msgstr[0] "{reasons}，另有 {count} 个"
+
+#: crates/atlas-core/src/health_actions.rs
+#, rust-format
+msgid "Deleted {deleted} of {total}. {reasons}."
+msgstr "已删除 {deleted} 个（共 {total} 个）。{reasons}。"
+
 #: crates/atlas-core/src/health_model.rs crates/atlas-gtk/src/shortcuts.rs
 msgid "All"
 msgstr "全部"
 
 #: crates/atlas-core/src/health_model.rs
 #: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-github/src/conversation_view.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #: crates/atlas-gtk/src/settings/panes/notch_sample.rs
 msgid "Merged"
@@ -301,9 +693,30 @@ msgstr "所有提交都已在主分支中"
 msgid "The remote branch it tracked was deleted, usually after a pull request was merged"
 msgstr "它跟踪的远程分支已被删除，通常是在 PR 合并之后"
 
+#: crates/atlas-core/src/health_model.rs crates/atlas-gtk/src/live/health.rs
+#, rust-format
+msgid "No commit for {days} days"
+msgstr "已有 {days} 天没有提交"
+
 #: crates/atlas-core/src/health_model.rs
 msgid "Has commits the main branch does not have"
 msgstr "有主分支没有的提交"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Checked out here"
+msgstr "在此检出"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Checked out in another worktree"
+msgstr "在另一个工作树中检出"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Main branch"
+msgstr "主分支"
+
+#: crates/atlas-core/src/health_parse.rs
+msgid "Release branch"
+msgstr "发布分支"
 
 #: crates/atlas-core/src/hover_card_text.rs
 msgid "Remote branch, as last fetched"
@@ -375,6 +788,10 @@ msgid_plural "{count} commits after it left {base}"
 msgstr[0] "与 {base} 分叉后的 {count} 个提交"
 
 #: crates/atlas-core/src/hover_card_text.rs
+msgid "git merge-tree, nothing is changed"
+msgstr "git merge-tree，不会做任何更改"
+
+#: crates/atlas-core/src/hover_card_text.rs
 #, rust-format
 msgid "Already merged into {base}"
 msgstr "已合并到 {base}"
@@ -397,6 +814,7 @@ msgid_plural "{count} conflicts in {first}"
 msgstr[0] "{first} 中有 {count} 处冲突"
 
 #: crates/atlas-core/src/hover_card_text.rs crates/atlas-gtk/src/live/health.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
 msgid "{count} branch"
 msgid_plural "{count} branches"
@@ -457,7 +875,7 @@ msgid "{count} file changes"
 msgid_plural "{count} files change"
 msgstr[0] "将改动 {count} 个文件"
 
-#: crates/atlas-core/src/merge_text.rs
+#: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/pick_plan.rs
 #, rust-format
 msgid "{count} file would conflict"
 msgid_plural "{count} files would conflict"
@@ -465,6 +883,7 @@ msgstr[0] "有 {count} 个文件会冲突"
 
 #: crates/atlas-core/src/merge_text.rs crates/atlas-core/src/ref_actions.rs
 #: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/merge_dialog.rs
+#: crates/atlas-gtk/src/prompts.rs
 msgid "Merge"
 msgstr "合并"
 
@@ -505,6 +924,108 @@ msgstr "该分支可以快进（fast-forward），因此不会创建合并提交
 #: crates/atlas-core/src/merge_text.rs
 msgid "Both branches have new commits, so a merge commit is created anyway."
 msgstr "两个分支都有新提交，因此仍会创建合并提交。"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "That is not a branch and a commit."
+msgstr "这不是一个分支和一个提交。"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} is already at {commit}."
+msgstr "{branch} 已在 {commit}。"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+msgstr "{branch} 已检出，因此从这里只能向前移动。要移到别处，请使用提交菜单中的“重置”。"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "Moved {branch} to {commit}."
+msgstr "已将 {branch} 移到 {commit}。"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit would no longer be on it"
+msgid_plural "{count} commits would no longer be on it"
+msgstr[0] "有 {count} 个提交将不再位于该分支上"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "Move {branch} to {commit}"
+msgstr "将 {branch} 移到 {commit}"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Fast-forward"
+msgstr "快进"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "the branch only moves ahead"
+msgstr "分支只向前移动"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Moves the branch back"
+msgstr "将分支向后移动"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Not a fast-forward"
+msgstr "不是快进"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is already here"
+msgstr "分支已在此处"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Not checked out here, so your working tree is not touched"
+msgstr "未在此检出，工作区不受影响"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is checked out, so your files are updated. Uncommitted changes are kept, and git stops if they are in the way."
+msgstr "分支已检出，因此你的文件会更新。未提交的更改会保留；如果造成妨碍，git 会停止。"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "The branch is checked out, so it can only move forward from here. Use Reset in the commit menu to go elsewhere."
+msgstr "分支已检出，因此从这里只能向前移动。要移到别处，请使用提交菜单中的“重置”。"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} stays at {commit}, the branch will be {count} ahead of it"
+msgid_plural "{branch} stays at {commit}, the branch will be {count} ahead of it"
+msgstr[0] "{branch} 保持在 {commit}，分支将比它领先 {count} 个提交"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{branch} stays at {commit}"
+msgstr "{branch} 保持在 {commit}"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit is added to the branch"
+msgid_plural "{count} commits are added to the branch"
+msgstr[0] "{count} 个提交将添加到分支"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "{count} commit would leave the branch, and stay in the reflog for a while"
+msgid_plural "{count} commits would leave the branch, and stay in the reflog for a while"
+msgstr[0] "有 {count} 个提交会离开分支，并在 reflog 中保留一段时间"
+
+#: crates/atlas-core/src/move_plan.rs
+#, rust-format
+msgid "The old position, {commit}, stays in the branch reflog."
+msgstr "原位置 {commit} 保留在分支的 reflog 中。"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Move branch"
+msgstr "移动分支"
+
+#: crates/atlas-core/src/move_plan.rs
+msgid "Move branch anyway"
+msgstr "仍要移动分支"
+
+#: crates/atlas-core/src/operation_actions.rs
+msgid "Resolve the files in conflict first."
+msgstr "请先解决冲突的文件。"
 
 #: crates/atlas-core/src/operation_actions.rs
 msgid "A merge is in progress"
@@ -602,6 +1123,173 @@ msgstr "cherry-pick 的内容一概不保留，已经解决的冲突也会丢弃
 msgid "Nothing from the revert is kept, and what you resolved so far is thrown away."
 msgstr "还原的内容一概不保留，已经解决的冲突也会丢弃。"
 
+#: crates/atlas-core/src/parse_diff.rs crates/atlas-core/src/read_diff.rs
+msgid "Binary file, not shown"
+msgstr "二进制文件，不显示"
+
+#: crates/atlas-core/src/parse_diff.rs
+msgid "Renamed, the content is the same"
+msgstr "仅重命名，内容相同"
+
+#: crates/atlas-core/src/parse_diff.rs
+msgid "Only the file mode changed"
+msgstr "仅文件模式发生变化"
+
+#: crates/atlas-core/src/parse_diff.rs crates/atlas-gtk/src/diff/entries.rs
+msgid "No differences"
+msgstr "没有差异"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "edited here, missing on {target}"
+msgstr "此处编辑，{target} 上没有"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "deleted here, changed on {target}"
+msgstr "此处删除，{target} 上修改"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "changed on both sides"
+msgstr "双方都修改"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "The file is created by {commit}, which {target} does not have either"
+msgstr "该文件由 {commit} 创建，而 {target} 也没有该提交"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "That is not a commit and a branch."
+msgstr "这不是一个提交和一个分支。"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "This version of git cannot build the result without a checkout. Check the branch out and cherry-pick there."
+msgstr "此 git 版本无法在不检出的情况下生成结果。请检出分支并在那里挑拣。"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Built on a copy: your working tree and the checked out branch are not touched."
+msgstr "在副本上构建：你的工作区和已检出的分支不受影响。"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "The target is the checked-out branch, so git applies it in your working tree."
+msgstr "目标是已检出的分支，因此 git 会应用到你的工作区。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Git Atlas does not leave a half-finished cherry-pick behind. To resolve the conflict, check out {target} and cherry-pick there."
+msgstr "Git Atlas 不会留下做了一半的挑拣。要解决冲突，请检出 {target} 并在那里挑拣。"
+
+#: crates/atlas-core/src/pick_plan.rs crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} moves from {tip} to a new commit."
+msgstr "{target} 从 {tip} 移到一个新提交。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{remote} stays where it is."
+msgstr "{remote} 保持原位。"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Nothing is checked out, so your uncommitted changes are not in the way."
+msgstr "没有检出任何内容，未提交的更改不会造成妨碍。"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "Nothing is checked out."
+msgstr "没有检出任何内容。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "You will need to commit or stash your {count} uncommitted change first."
+msgid_plural "You will need to commit or stash your {count} uncommitted changes first."
+msgstr[0] "需要先提交或储藏你的 {count} 项未提交更改。"
+
+#: crates/atlas-core/src/pick_plan.rs
+msgid "The branch is checked out when it is done."
+msgstr "完成后会检出该分支。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Cherry-pick {commit} onto {branch}"
+msgstr "将 {commit} 挑拣到 {branch}"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{branch} already has {commit}."
+msgstr "{branch} 已包含 {commit}。"
+
+#: crates/atlas-core/src/pick_plan.rs crates/atlas-gtk/src/live/pick_dialog.rs
+#, rust-format
+msgid "{target} already has this change, so there is nothing to add."
+msgstr "{target} 已包含此更改，无需添加。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Put {commit} on {branch}."
+msgstr "已将 {commit} 应用到 {branch}。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{count} file would conflict. Check out {target} and cherry-pick there."
+msgid_plural "{count} files would conflict. Check out {target} and cherry-pick there."
+msgstr[0] "有 {count} 个文件会冲突。请检出 {target}，在那里执行 cherry-pick。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "Put {commit} on {branch} as {copy}."
+msgstr "已将 {commit} 作为 {copy} 应用到 {branch}。"
+
+#: crates/atlas-core/src/pick_plan.rs
+#, rust-format
+msgid "{done} It could not be checked out: {error}"
+msgstr "{done}无法检出：{error}"
+
+#: crates/atlas-core/src/read_compare.rs
+#, rust-format
+msgid "Not a valid ref: {name}"
+msgstr "无效的 ref：{name}"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "This file is read from the host, not from git"
+msgstr "此文件是从主机读取的，而不是从 git 读取"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "The file is not in the working tree"
+msgstr "文件不在工作区中"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Link to a file or folder"
+msgstr "指向文件或文件夹的链接"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "A folder"
+msgstr "文件夹"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Not a regular file"
+msgstr "不是常规文件"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "File too large to show"
+msgstr "文件过大，无法显示"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "The file cannot be read"
+msgstr "无法读取文件"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Empty file"
+msgstr "空文件"
+
+#: crates/atlas-core/src/read_diff.rs
+msgid "Working tree file, with its conflict markers"
+msgstr "工作区文件，含冲突标记"
+
+#: crates/atlas-core/src/read_diff.rs
+#, rust-format
+msgid "New file, {count} line"
+msgid_plural "New file, {count} lines"
+msgstr[0] "新文件，{count} 行"
+
 #: crates/atlas-core/src/rebase_actions.rs
 msgid "Keep the commit as it is"
 msgstr "保持提交不变"
@@ -652,6 +1340,19 @@ msgstr "丢弃"
 msgid "Remove the commit and its changes"
 msgstr "移除该提交及其更改"
 
+#: crates/atlas-core/src/rebase_groups.rs crates/atlas-core/src/rebase_run.rs
+msgid "There is nothing to rebase."
+msgstr "没有可变基的内容。"
+
+#: crates/atlas-core/src/rebase_groups.rs
+msgid "Every commit is dropped, so nothing would be left on the branch."
+msgstr "所有提交都被丢弃，分支上将什么都不剩。"
+
+#: crates/atlas-core/src/rebase_groups.rs
+#, rust-format
+msgid "{name} has no commit below it to melt into."
+msgstr "{name} 下面没有可并入的提交。"
+
 #: crates/atlas-core/src/rebase_rows.rs
 #, rust-format
 msgid "{list} and {count} more"
@@ -687,6 +1388,101 @@ msgstr "不会重新应用：分支将基于 {onto} 重建，因此不需要这�
 #, rust-format
 msgid "Not replayed: {onto} already has this change"
 msgstr "不会重新应用：{onto} 已包含此更改"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The rebase base is not a commit."
+msgstr "变基基准不是提交。"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The plan holds a line git would not understand."
+msgstr "计划中有一行 git 无法理解。"
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "Rebased {count} commit onto {label}."
+msgid_plural "Rebased {count} commits onto {label}."
+msgstr[0] "已将 {count} 个提交变基到 {label}。"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "Commits that were already on the upstream branch changed, so the branch needs a force push."
+msgstr "上游分支上原有的提交已改变，因此需要强制推送。"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "Your stashed changes conflict with the result. They are still in the stash."
+msgstr "储藏的更改与结果冲突。它们仍在储藏中。"
+
+#: crates/atlas-core/src/rebase_run.rs crates/atlas-core/src/rebase_source.rs
+msgid "Check out a branch before rebasing it."
+msgstr "变基前请先检出一个分支。"
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "{branch} changed since the editor opened. Close it and open it again."
+msgstr "编辑器打开之后 {branch} 已发生变化。请关闭后重新打开。"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "This folder is not a git repository."
+msgstr "此文件夹不是 git 仓库。"
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The plan could not be written: {error}."
+msgstr "无法写入变基计划：{error}。"
+
+#: crates/atlas-core/src/rebase_run.rs crates/atlas-core/src/ref_actions.rs
+msgid "Rebase needs a clean working tree. Commit or stash your local changes, then try again."
+msgstr "变基需要干净的工作区。请提交或 stash 本地更改，然后重试。"
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The rebase stopped: {error}. Fix it in the Changes page, then continue or abort."
+msgstr "变基已停止：{error}。请在“更改”页面修复，然后继续或中止。"
+
+#: crates/atlas-core/src/rebase_run.rs
+msgid "The rebase stopped to let you edit a commit. Amend it, then continue from the Changes page."
+msgstr "变基已停止，供你编辑一个提交。请 amend 后在“更改”页面继续。"
+
+#: crates/atlas-core/src/rebase_run.rs
+#, rust-format
+msgid "The old branch is kept as {name}."
+msgstr "旧分支保留为 {name}。"
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A merge is in progress. Finish or abort it before starting a rebase."
+msgstr "正在进行合并。请完成或中止后再开始变基。"
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A rebase is in progress. Finish or abort it before starting a rebase."
+msgstr "正在进行变基。请完成或中止后再开始变基。"
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A cherry-pick is in progress. Finish or abort it before starting a rebase."
+msgstr "正在进行 cherry-pick。请完成或中止后再开始变基。"
+
+#: crates/atlas-core/src/rebase_source.rs
+msgid "A revert is in progress. Finish or abort it before starting a rebase."
+msgstr "正在进行还原。请完成或中止后再开始变基。"
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{onto} is not a commit of this repository."
+msgstr "{onto} 不是此仓库的提交。"
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{branch} is already at {onto}, so there is nothing to rebase."
+msgstr "{branch} 已在 {onto} 之上，没有可变基的内容。"
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{count} commit sits above {onto}. Choose a base closer to the branch: the editor handles up to {limit}."
+msgid_plural "{count} commits sit above {onto}. Choose a base closer to the branch: the editor handles up to {limit}."
+msgstr[0] "{onto} 之上有 {count} 个提交。请选择更靠近分支的基准：编辑器最多处理 {limit} 个。"
+
+#: crates/atlas-core/src/rebase_source.rs
+#, rust-format
+msgid "{branch} has no commit that {onto} lacks, so there is nothing to rebase."
+msgstr "{branch} 没有 {onto} 缺少的提交，因此没有可变基的内容。"
 
 #: crates/atlas-core/src/rebase_text.rs
 #, rust-format
@@ -755,6 +1551,65 @@ msgstr "预计没有冲突"
 msgid "{count} is already on {remote}"
 msgid_plural "{count} are already on {remote}"
 msgstr[0] "{count} 个已在 {remote} 上"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "{target} is not a remote branch."
+msgstr "{target} 不是远程分支。"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Enter a name."
+msgstr "请输入名称。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "\"{name}\" is not a valid branch name."
+msgstr "“{name}”不是有效的分支名称。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "\"{name}\" is not a valid tag name."
+msgstr "“{name}”不是有效的标签名称。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Delete {branch} from {remote}?"
+msgstr "从 {remote} 删除 {branch} 吗？"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "This removes the branch on the remote for everyone."
+msgstr "这会为所有人从远程仓库删除该分支。"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "The branch already has that name."
+msgstr "分支已经是这个名称。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "A branch named {name} exists already."
+msgstr "已存在名为 {name} 的分支。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "{branch} follows {upstream}. Only the local name changes: the branch keeps its name on the remote."
+msgstr "{branch} 跟踪 {upstream}。只更改本地名称：远程上的分支名称保持不变。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "There is no tag named {name}."
+msgstr "没有名为 {name} 的 tag。"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before merging."
+msgstr "合并前请先检出一个分支。"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before rebasing."
+msgstr "变基前请先检出一个分支。"
+
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Check out a branch before resetting."
+msgstr "重置前请先检出一个分支。"
 
 #: crates/atlas-core/src/ref_actions.rs
 msgid "Checking out"
@@ -856,6 +1711,7 @@ msgstr "推送 tag"
 
 #: crates/atlas-core/src/ref_actions.rs crates/atlas-core/src/reflog.rs
 #: crates/atlas-gtk/src/live/actions.rs crates/atlas-gtk/src/live/refs.rs
+#: crates/atlas-gtk/src/prompts.rs
 msgid "Rebase"
 msgstr "变基"
 
@@ -889,6 +1745,20 @@ msgstr "弹出 stash"
 msgid "Stash drop"
 msgstr "丢弃 stash"
 
+#: crates/atlas-core/src/ref_actions.rs
+msgid "Rebased. If the branch was already pushed, publishing it needs a force push."
+msgstr "变基完成。如果分支已经推送过，发布时需要强制推送。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Pushed the tag {name} to {remote}."
+msgstr "已将 tag {name} 推送到 {remote}。"
+
+#: crates/atlas-core/src/ref_actions.rs
+#, rust-format
+msgid "Deleted {branch} from {remote}."
+msgstr "已从 {remote} 删除 {branch}。"
+
 #: crates/atlas-core/src/reflog.rs crates/atlas-github/src/notification.rs
 #: crates/atlas-gtk/src/commit_box/mod.rs
 #: crates/atlas-gtk/src/details/message.rs
@@ -903,6 +1773,239 @@ msgstr "修订"
 #: crates/atlas-gtk/src/shortcuts.rs
 msgid "Pull"
 msgstr "拉取"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo merge"
+msgstr "撤销合并"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the merge. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "分支回到合并之前所在的 {commit}。文件也一并恢复，未提交的更改会保留。撤销的提交会在 reflog 中保留一段时间。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo pull"
+msgstr "撤销拉取"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the pull. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "分支回到拉取之前所在的 {commit}。文件也一并恢复，未提交的更改会保留。撤销的提交会在 reflog 中保留一段时间。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo reset"
+msgstr "撤销重置"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the reset. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "分支回到重置之前所在的 {commit}。文件也一并恢复，未提交的更改会保留。撤销的提交会在 reflog 中保留一段时间。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo cherry-pick"
+msgstr "撤销挑拣"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the cherry-pick. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "分支回到 cherry-pick 之前所在的 {commit}。文件也一并恢复，未提交的更改会保留。撤销的提交会在 reflog 中保留一段时间。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo revert"
+msgstr "撤销还原"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the revert. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "分支回到还原之前所在的 {commit}。文件也一并恢复，未提交的更改会保留。撤销的提交会在 reflog 中保留一段时间。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo rebase"
+msgstr "撤销变基"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The branch goes back to {commit}, where it was before the rebase. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while."
+msgstr "分支回到变基之前所在的 {commit}。文件也一并恢复，未提交的更改会保留。撤销的提交会在 reflog 中保留一段时间。"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "Git Atlas cannot undo \"{entry}\"."
+msgstr "Git Atlas 无法撤销“{entry}”。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo checkout"
+msgstr "撤销检出"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "Switch back to {place}. Your commits do not change."
+msgstr "切换回 {place}。你的提交不会改变。"
+
+#: crates/atlas-core/src/reflog.rs crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "There is no history yet."
+msgstr "还没有历史记录。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "This is the first entry of the history, so there is nothing before it."
+msgstr "这是历史中的第一条，之前没有内容。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "A rebase is in progress. Continue or abort it from the Changes page."
+msgstr "正在进行变基。请在“更改”页面继续或中止。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The start of that rebase is no longer in the reflog."
+msgstr "该变基的起点已不在 reflog 中。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The last action did not move anything."
+msgstr "上一个操作没有移动任何内容。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo commit"
+msgstr "撤销提交"
+
+#: crates/atlas-core/src/reflog.rs
+#, rust-format
+msgid "The commit \"{subject}\" is removed from the branch. Its changes stay staged, so nothing is lost."
+msgstr "提交“{subject}”将从分支中移除。其更改仍保持暂存，不会丢失任何内容。"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "Undo amend"
+msgstr "撤销修补"
+
+#: crates/atlas-core/src/reflog.rs
+msgid "The commit goes back to how it was before the amend. The amended changes stay staged, so nothing is lost."
+msgstr "提交将恢复到修补前的样子。追加的更改仍保持暂存，不会丢失任何内容。"
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{branch} no longer exists, so HEAD is detached at {commit}."
+msgstr "{branch} 已不存在，因此 HEAD 分离在 {commit}。"
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "Put {branch} back to {commit}?"
+msgstr "将 {branch} 退回到 {commit} 吗？"
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{branch} moves forward to {commit}."
+msgstr "{branch} 向前移到 {commit}。"
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{count} commit leaves {branch} and stays in the reflog for a while."
+msgid_plural "{count} commits leave {branch} and stay in the reflog for a while."
+msgstr[0] "{count} 个提交将离开 {branch}，并在 reflog 中保留一段时间。"
+
+#: crates/atlas-core/src/reflog_actions.rs
+msgid "Files are put back too. Uncommitted changes are kept, and if they would be overwritten git stops and nothing changes."
+msgstr "文件也一并恢复。未提交的更改会保留；如果它们会被覆盖，git 会停止，什么都不改变。"
+
+#: crates/atlas-core/src/reflog_actions.rs
+msgid "Check out a branch before restoring it."
+msgstr "恢复前请先检出一个分支。"
+
+#: crates/atlas-core/src/reflog_actions.rs
+#, rust-format
+msgid "{action}?"
+msgstr "要{action}吗？"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} commit in the range."
+msgid_plural "{count} commits in the range."
+msgstr[0] "范围内有 {count} 个提交。"
+
+#: crates/atlas-core/src/release_notes.rs
+#: crates/atlas-gtk/src/status_line/plan.rs
+#, rust-format
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} 项更改"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} author"
+msgid_plural "{count} authors"
+msgstr[0] "{count} 位作者"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{count} pull request"
+msgid_plural "{count} pull requests"
+msgstr[0] "{count} 个拉取请求"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{changes} in {pulls} by {authors}."
+msgstr "{pulls} 中的 {changes}，作者 {authors}。"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "The {count} merge commit becomes a heading."
+msgid_plural "The {count} merge commits become headings."
+msgstr[0] "{count} 个合并提交将成为标题。"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "{changes} by {authors}."
+msgstr "{changes}，作者 {authors}。"
+
+#: crates/atlas-core/src/release_notes.rs
+#, rust-format
+msgid "Only the newest {count} commit is included."
+msgid_plural "Only the newest {count} commits are included."
+msgstr[0] "仅包含最新的 {count} 个提交。"
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "Check out a branch before pulling."
+msgstr "拉取前请先检出一个分支。"
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{branch} has no upstream branch, so there is nothing to pull. Push it first to publish it."
+msgstr "{branch} 没有上游分支，因此没有可拉取的内容。请先推送以发布它。"
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "Check out a branch before pushing."
+msgstr "推送前请先检出一个分支。"
+
+#: crates/atlas-core/src/remote_actions.rs
+msgid "The remote has commits you do not have. Pull first, then push again."
+msgstr "远程仓库有你没有的提交。请先拉取，再推送。"
+
+#: crates/atlas-core/src/remote_actions.rs crates/atlas-core/src/remote_url.rs
+#: crates/atlas-gtk/src/live/refs.rs
+msgid "This repository has no remote."
+msgstr "此仓库没有远程仓库。"
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{remote} is not a remote of this repository."
+msgstr "{remote} 不是此仓库的远程。"
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "{branch} has no upstream branch to force push to."
+msgstr "{branch} 没有可强制推送到的上游分支。"
+
+#: crates/atlas-core/src/remote_actions.rs
+#, rust-format
+msgid "Somebody else pushed to {remote} since your last fetch, so the force push was refused. Fetch, look at what changed, then push again."
+msgstr "在你上次提取之后，其他人向 {remote} 推送过，因此强制推送被拒绝。请提取、查看变化后再次推送。"
+
+#: crates/atlas-core/src/remote_url.rs
+#, rust-format
+msgid "Cannot build a web address from the URL of remote {name}."
+msgstr "无法根据远程仓库 {name} 的 URL 生成网页地址。"
+
+#: crates/atlas-core/src/revision.rs crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Commit {commit} was not found."
+msgstr "未找到提交 {commit}。"
 
 #: crates/atlas-core/src/search_model.rs
 #: crates/atlas-gtk/src/live/rebase/message.rs
@@ -1004,6 +2107,231 @@ msgstr "{scanned} 中至少有 {commits}。点击某个结果或按 Return，即
 msgid "{commits} in {scanned}. Press a result, or Return, to show its commit in the graph."
 msgstr "{scanned} 中有 {commits}。点击某个结果或按 Return，即可在提交图中显示对应提交。"
 
+#: crates/atlas-core/src/stash_actions.rs
+msgid "That stash is not in the list any more: it was applied or dropped meanwhile."
+msgstr "该 stash 已不在列表中：它在此期间已被应用或丢弃。"
+
+#: crates/atlas-core/src/stash_actions.rs
+msgid "Applying the stash stopped on conflicts. Resolve them in the Changes page; the stash is still in the list."
+msgstr "应用 stash 时因冲突而停止。请在“更改”页面解决冲突；该 stash 仍在列表中。"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "just now"
+msgstr "刚刚"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "{count} 分钟前"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "{count} 小时前"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count} 天前"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} week ago"
+msgid_plural "{count} weeks ago"
+msgstr[0] "{count} 周前"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} month ago"
+msgid_plural "{count} months ago"
+msgstr[0] "{count} 个月前"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "{count} year ago"
+msgid_plural "{count} years ago"
+msgstr[0] "{count} 年前"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "First released in {tag}"
+msgstr "首次发布于 {tag}"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Tagged {when}"
+msgstr "打了标签 {when}"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Not in a release yet"
+msgstr "尚未包含在任何版本中"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "This repository has no tags."
+msgstr "此仓库没有标签。"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}, before this was merged. The next release from {base} will include it."
+msgstr "最新的 tag {tag} 创建于{when}，早于此次合并。{base} 的下一个发布版本会包含它。"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}. This commit is not in {base} yet, so no release from there has it."
+msgstr "最新的 tag {tag} 创建于{when}。此提交尚未进入 {base}，因此从那里发布的版本都不包含它。"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "The latest tag, {tag}, was cut {when}. This commit is not in the main branch yet, so no release from there has it."
+msgstr "最新的 tag {tag} 创建于{when}。此提交尚未进入主分支，因此从那里发布的版本都不包含它。"
+
+#. Translators: "Committed on" and "Written on" are followed by the name of a branch.
+#: crates/atlas-core/src/where_story.rs
+msgid "on"
+msgstr "于"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Committed"
+msgstr "已提交"
+
+#: crates/atlas-core/src/where_story.rs
+msgid "Written"
+msgstr "已写入"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "by pull request #{number}"
+msgstr "拉取请求 #{number}"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Merged into {base}"
+msgstr "已合并到 {base}"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "when {name} was merged in"
+msgstr "当 {name} 合并进来时"
+
+#: crates/atlas-core/src/where_story.rs
+#, rust-format
+msgid "Reached {branch}"
+msgstr "已到达 {branch}"
+
+#: crates/atlas-core/src/where_story.rs crates/atlas-gtk/src/live/health.rs
+msgid "none"
+msgstr "无"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Where did {hash} go?"
+msgstr "{hash} 去了哪里？"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that have it: {names}"
+msgstr "包含它的分支：{names}"
+
+#: crates/atlas-core/src/where_story.rs
+#: crates/atlas-gtk/src/live/where_dialog.rs
+#, rust-format
+msgid "Branches that do not: {names}"
+msgstr "不包含它的分支：{names}"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "A file has no usable name"
+msgstr "某个文件没有可用的名称"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "A file outside the repository, or inside git's own folder, is not touched"
+msgstr "不会改动仓库之外或 git 文件夹内的文件"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: {path} is a folder now. Look at it again before discarding."
+msgstr "未丢弃任何内容：{path} 现在是一个文件夹。丢弃前请再看一下。"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: {path} is a file now. Look at it again before discarding."
+msgstr "未丢弃任何内容：{path} 现在是一个文件。丢弃前请再看一下。"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: restoring {name} would delete the folder now at {path}. Move it first."
+msgstr "未丢弃任何内容：恢复 {name} 会删除现在位于 {path} 的文件夹。请先移走它。"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Nothing was discarded: restoring {name} would delete the file now at {path}. Move it first."
+msgstr "未丢弃任何内容：恢复 {name} 会删除现在位于 {path} 的文件。请先移走它。"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Discard changes to {path}?"
+msgstr "丢弃对 {path} 的更改吗？"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "Discard changes to {count} file?"
+msgid_plural "Discard changes to {count} files?"
+msgstr[0] "丢弃 {count} 个文件中的更改吗？"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "New files are deleted. This cannot be undone."
+msgstr "新文件会被删除。此操作无法撤销。"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Untracked files are deleted. This cannot be undone."
+msgstr "未跟踪的文件会被删除。此操作无法撤销。"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "This cannot be undone."
+msgstr "此操作无法撤销。"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "{path} (untracked)"
+msgstr "{path}（未跟踪）"
+
+#: crates/atlas-core/src/worktree_actions.rs
+#, rust-format
+msgid "{path} (new)"
+msgstr "{path}（新文件）"
+
+#: crates/atlas-core/src/worktree_actions.rs
+msgid "Enter a commit message."
+msgstr "请输入提交说明。"
+
+#: crates/atlas-github/src/account.rs crates/atlas-gtk/src/github/session.rs
+#, rust-format
+msgid "The Secret Service could not be read: {error}"
+msgstr "无法读取 Secret Service：{error}"
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "{service} rejected the saved token. Create a new one and sign in again."
+msgstr "{service} 拒绝了已保存的令牌。请创建新令牌并重新登录。"
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "Could not reach {service}: {error}. The saved token is kept."
+msgstr "无法连接 {service}：{error}。已保存的令牌予以保留。"
+
+#: crates/atlas-github/src/account.rs
+msgid "Paste a token first."
+msgstr "请先粘贴令牌。"
+
+#: crates/atlas-github/src/account.rs
+#, rust-format
+msgid "The Secret Service refused the token: {error}"
+msgstr "Secret Service 拒绝了令牌：{error}"
+
 #: crates/atlas-github/src/activity_build.rs
 msgid "Rebase failed"
 msgstr "变基失败"
@@ -1070,6 +2398,7 @@ msgid "Checks passed"
 msgstr "检查通过"
 
 #: crates/atlas-github/src/activity_build.rs
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
 #, rust-format
 msgid "#{number} into {base}"
 msgstr "#{number} 合并到 {base}"
@@ -1109,6 +2438,310 @@ msgstr "来自 {remote}"
 #, rust-format
 msgid "to {remote}"
 msgstr "到 {remote}"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "- the changes of {count} file between {base} and {branch} (about {size} KB)"
+msgid_plural "- the changes of {count} files between {base} and {branch} (about {size} KB)"
+msgstr[0] "- {base} 与 {branch} 之间 {count} 个文件的更改（约 {size} KB）"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "- the messages of its {count} commit"
+msgid_plural "- the messages of its {count} commits"
+msgstr[0] "- 其 {count} 个提交的提交信息"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "- the names of the labels and milestones of the repository"
+msgstr "- 仓库的标签和里程碑名称"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "- the template of the description"
+msgstr "- 描述模板"
+
+#: crates/atlas-github/src/assist_pull.rs
+#: crates/atlas-github/src/pull_start_read.rs
+msgid "That is not a branch."
+msgstr "这不是分支。"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "{base} is not known here ({error}). Fetch first."
+msgstr "本地没有 {base}（{error}）。请先提取。"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "{branch} has no commit that {base} lacks, so there is nothing to describe."
+msgstr "{branch} 没有 {base} 缺少的提交，因此没有可描述的内容。"
+
+#: crates/atlas-github/src/assist_pull.rs
+#, rust-format
+msgid "Git Atlas does not send {what}, and that is all this branch changes. Write the pull request yourself."
+msgstr "Git Atlas 不发送{what}，而此分支改动的只有这些。请自己填写拉取请求。"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "The assistant did not answer in the form asked for. Try again."
+msgstr "助手未按要求的格式回答。请重试。"
+
+#: crates/atlas-github/src/assist_pull.rs
+msgid "The assistant sent no title. Try again."
+msgstr "助手没有返回标题。请重试。"
+
+#: crates/atlas-github/src/bug_report.rs crates/atlas-github/src/pull_write.rs
+msgid "That is not a repository."
+msgstr "这不是仓库。"
+
+#: crates/atlas-github/src/bug_report.rs
+#, rust-format
+msgid "{service} did not say which issue it made."
+msgstr "{service} 没有说明创建了哪个 issue。"
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "Network error: {error}"
+msgstr "网络错误：{error}"
+
+#: crates/atlas-github/src/client.rs
+#, rust-format
+msgid "{service} denied access (403)"
+msgstr "{service} 拒绝访问（403）"
+
+#: crates/atlas-github/src/client.rs
+#, rust-format
+msgid "{service} is unavailable ({status})"
+msgstr "{service} 不可用（{status}）"
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/device_flow.rs
+#: crates/atlas-github/src/fetch_pull_file_patches.rs
+#, rust-format
+msgid "{service} returned {status}"
+msgstr "{service} 返回了 {status}"
+
+#: crates/atlas-github/src/client.rs crates/atlas-github/src/graphql.rs
+#, rust-format
+msgid "{service} returned an unreadable response"
+msgstr "{service} 返回了无法读取的响应"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{count} more item is on {service}."
+msgid_plural "{count} more items are on {service}."
+msgstr[0] "{service} 上还有 {count} 项。"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Draft"
+msgstr "草稿"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Closed"
+msgstr "已关闭"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-github/src/pull_request_state.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open"
+msgstr "打开"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{author} merged {count} commit into {base} from {branch}"
+msgid_plural "{author} merged {count} commits into {base} from {branch}"
+msgstr[0] "{author} 已将 {branch} 的 {count} 个提交合并到 {base}"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{author} wants to merge {count} commit into {base} from {branch}"
+msgid_plural "{author} wants to merge {count} commits into {base} from {branch}"
+msgstr[0] "{author} 请求将 {branch} 的 {count} 个提交合并到 {base}"
+
+#. Translators: this and the four after it come right after the name of a reviewer, on the same line.
+#: crates/atlas-github/src/conversation_view.rs
+msgid "approved these changes"
+msgstr "批准了这些更改"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "requested changes"
+msgstr "要求更改"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "had a review dismissed"
+msgstr "的审查被驳回"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "has a pending review"
+msgstr "有待提交的审查"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "reviewed"
+msgstr "进行了审查"
+
+#. Translators: under "Merged": who merged it, then when, such as "by mira 3 days ago".
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "by {who} {when}"
+msgstr "{who}，{when}"
+
+#. Translators: under "Merged": who merged it.
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "by {who}"
+msgstr "作者 {who}"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Closed without merging"
+msgstr "未合并即关闭"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Changes approved"
+msgstr "已批准更改"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Changes requested"
+msgstr "被要求修改"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Reviewers asked for changes before it can merge."
+msgstr "合并前审查者要求更改。"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "A review is needed before it can merge."
+msgstr "合并前需要审查。"
+
+#: crates/atlas-github/src/conversation_view.rs
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "Review required"
+msgstr "需要审查"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{failed} of {count} checks failed"
+msgid_plural "{failed} of {count} checks failed"
+msgstr[0] "{count} 项检查中有 {failed} 项失败"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{pending} of {count} checks still running"
+msgid_plural "{pending} of {count} checks still running"
+msgstr[0] "{count} 项检查中有 {pending} 项仍在运行"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "All checks have passed"
+msgstr "所有检查均已通过"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "{count} successful check"
+msgid_plural "{count} successful checks"
+msgstr[0] "{count} 项检查通过"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This pull request is still a draft"
+msgstr "此拉取请求仍是草稿"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch has conflicts that must be resolved"
+msgstr "此分支有需要解决的冲突"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch is out of date with the base branch"
+msgstr "此分支落后于基准分支"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Merging is blocked"
+msgstr "合并被阻止"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "Required reviews or checks are missing."
+msgstr "缺少必需的审查或检查。"
+
+#: crates/atlas-github/src/conversation_view.rs
+msgid "This branch has no conflicts with the base branch"
+msgstr "此分支与基准分支没有冲突"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "Assigned to {names}"
+msgstr "已分配给 {names}"
+
+#: crates/atlas-github/src/conversation_view.rs
+#, rust-format
+msgid "Milestone {name}"
+msgstr "里程碑 {name}"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on {service}."
+msgstr "此 OAuth 应用未启用设备流。请在 {service} 上的应用设置中勾选 Enable Device Flow。"
+
+#: crates/atlas-github/src/device_flow.rs
+msgid "The code expired before it was approved. Start again."
+msgstr "代码在批准前已过期。请重新开始。"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "The sign-in was cancelled on {service}."
+msgstr "登录已在 {service} 上取消。"
+
+#: crates/atlas-github/src/device_flow.rs
+msgid "The sign-in was cancelled."
+msgstr "登录已取消。"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "{service} did not return a sign-in code"
+msgstr "{service} 没有返回登录代码"
+
+#: crates/atlas-github/src/device_flow.rs
+#, rust-format
+msgid "{service} returned no token"
+msgstr "{service} 没有返回令牌"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "Not signed in to {service}"
+msgstr "尚未登录 {service}"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} rejected the sign-in token"
+msgstr "{service} 拒绝了登录令牌"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} refused the token because of SAML single sign-on"
+msgstr "由于 SAML 单点登录，{service} 拒绝了令牌"
+
+#: crates/atlas-github/src/error.rs
+#, rust-format
+msgid "{service} rate limit reached"
+msgstr "已达到 {service} 的请求频率限制"
+
+#: crates/atlas-github/src/error.rs
+msgid "The request was cancelled"
+msgstr "请求已取消"
+
+#: crates/atlas-github/src/fetch_pull_requests.rs
+msgid "Unexpected response: missing search result"
+msgstr "意外的响应：缺少搜索结果"
+
+#: crates/atlas-github/src/graphql.rs
+msgid "Unknown GraphQL error"
+msgstr "未知的 GraphQL 错误"
+
+#: crates/atlas-github/src/graphql.rs
+#, rust-format
+msgid "{service} returned no data"
+msgstr "{service} 没有返回数据"
+
+#: crates/atlas-github/src/html_body/build.rs
+msgid "Details"
+msgstr "详情"
 
 #: crates/atlas-github/src/notice_plan.rs
 msgid "Merge stopped on a conflict"
@@ -1162,12 +2795,6 @@ msgid "{author} requested your review"
 msgstr "{author} 请求你审查"
 
 #: crates/atlas-github/src/notice_plan.rs
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
-msgid "Open"
-msgstr "打开"
-
-#: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "{failed} of {total} failed."
 msgstr "{total} 项中有 {failed} 项失败。"
@@ -1204,6 +2831,10 @@ msgstr[0] "已推送 {count} 个提交"
 #: crates/atlas-github/src/notice_plan.rs
 msgid "Push finished"
 msgstr "推送完成"
+
+#: crates/atlas-github/src/notification.rs
+msgid "(no title)"
+msgstr "（无标题）"
 
 #: crates/atlas-github/src/notification.rs
 msgid "approval requested"
@@ -1290,18 +2921,54 @@ msgstr "本周"
 msgid "Older"
 msgstr "更早"
 
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Draft"
-msgstr "草稿"
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Owner"
+msgstr "所有者"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Member"
+msgstr "成员"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Collaborator"
+msgstr "协作者"
+
+#: crates/atlas-github/src/pull_conversation.rs
+msgid "Contributor"
+msgstr "贡献者"
+
+#: crates/atlas-github/src/pull_file_patch.rs
+msgid "This file has no line changes, or it is binary."
+msgstr "此文件没有改动的行，或是二进制文件。"
+
+#: crates/atlas-github/src/pull_file_patch.rs
+#, rust-format
+msgid "{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it."
+msgstr "此文件过大，{service} 不发送它的差异。请在 {service} 上打开 PR 查看。"
+
+#: crates/atlas-github/src/pull_projects.rs
+#: crates/atlas-github/src/pull_write.rs
+msgid "That is not a pull request of a repository."
+msgstr "这不是仓库的拉取请求。"
+
+#: crates/atlas-github/src/pull_projects.rs
+#, rust-format
+msgid "{service} did not give this pull request."
+msgstr "{service} 没有返回此 PR。"
+
+#: crates/atlas-github/src/pull_projects.rs
+msgid "There is nothing to change."
+msgstr "没有需要更改的内容。"
+
+#. Translators: the name of a project, then why the pull request could not be added to it or removed from it.
+#: crates/atlas-github/src/pull_projects.rs
+#, rust-format
+msgid "{name}: {message}"
+msgstr "{name}：{message}"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Waiting for review"
 msgstr "等待审查"
-
-#: crates/atlas-github/src/pull_request_state.rs
-msgid "Changes requested"
-msgstr "被要求修改"
 
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Approved"
@@ -1310,6 +2977,10 @@ msgstr "已批准"
 #: crates/atlas-github/src/pull_request_state.rs
 msgid "Waiting"
 msgstr "等待中"
+
+#: crates/atlas-github/src/pull_request_state.rs
+msgid "No review yet"
+msgstr "尚无审查"
 
 #: crates/atlas-github/src/pull_start.rs
 #, rust-format
@@ -1324,8 +2995,8 @@ msgstr "无法设置负责人：{reason}"
 #: crates/atlas-github/src/pull_start.rs
 #, rust-format
 msgid "the milestone could not be set: {reason}"
-msgstr "无法设置里程碑：{reason}"
-"无法读取该提交。\n"
+msgstr ""
+"无法设置里程碑：{reason}无法读取该提交。\n"
 "{reason}"
 
 #: crates/atlas-github/src/pull_start.rs
@@ -1347,6 +3018,11 @@ msgstr "无法设置负责人和里程碑：{reason}"
 #, rust-format
 msgid "the labels, assignees and milestone could not be set: {reason}"
 msgstr "无法设置标签、负责人和里程碑：{reason}"
+
+#: crates/atlas-github/src/pull_start_read.rs
+#, rust-format
+msgid "This repository has no remote on {host}."
+msgstr "此仓库没有位于 {host} 的远程仓库。"
 
 #: crates/atlas-github/src/pull_write.rs
 msgid "Create a merge commit"
@@ -1372,6 +3048,172 @@ msgstr "自动合并已开启：压缩合并"
 msgid "Auto-merge is on: Rebase and merge"
 msgstr "自动合并已开启：变基并合并"
 
+#: crates/atlas-github/src/pull_write.rs
+#: crates/atlas-gtk/src/conversation/compose.rs
+msgid "Comment"
+msgstr "评论"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Approve"
+msgstr "批准"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Request changes"
+msgstr "要求修改"
+
+#: crates/atlas-github/src/pull_write.rs
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
+msgid "The comment is empty."
+msgstr "评论为空。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The review is empty."
+msgstr "审查内容为空。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The reply is empty."
+msgstr "回复为空。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The report is empty."
+msgstr "报告内容为空。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The comment is longer than {max} characters."
+msgstr "评论超过了 {max} 个字符。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The review is longer than {max} characters."
+msgstr "审查内容超过了 {max} 个字符。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The reply is longer than {max} characters."
+msgstr "回复超过了 {max} 个字符。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The report is longer than {max} characters."
+msgstr "报告内容超过了 {max} 个字符。"
+
+#: crates/atlas-github/src/pull_write.rs crates/atlas-gtk/src/bug_report/mod.rs
+#: crates/atlas-gtk/src/conversation/edit_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "The title is empty."
+msgstr "标题为空。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The title is longer than {max} characters or has more than one line."
+msgstr "标题超过 {max} 个字符或不止一行。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "A label is not a name {service} accepts."
+msgstr "{service} 不接受该标签名称。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "A reviewer is not a name {service} accepts."
+msgstr "{service} 不接受该审查者名称。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "An assignee is not a name {service} accepts."
+msgstr "{service} 不接受该负责人名称。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No label was given."
+msgstr "未指定标签。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No reviewer was given."
+msgstr "未指定审查者。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "No assignee was given."
+msgstr "未指定负责人。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not give an id for this."
+msgstr "{service} 未返回其 ID。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The description is longer than {max} characters."
+msgstr "描述超过 {max} 个字符。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Nothing was changed."
+msgstr "未做任何更改。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "The message is longer than {max} characters."
+msgstr "信息超过 {max} 个字符。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not merge the pull request"
+msgstr "{service} 未合并该拉取请求"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not do it"
+msgstr "{service} 未执行该操作"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Thumbs up"
+msgstr "赞"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Thumbs down"
+msgstr "踩"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Laugh"
+msgstr "大笑"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Hooray"
+msgstr "欢呼"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Confused"
+msgstr "困惑"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Heart"
+msgstr "爱心"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Rocket"
+msgstr "火箭"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "Eyes"
+msgstr "关注"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "That is not a milestone."
+msgstr "这不是里程碑。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "A branch name is not one Git accepts."
+msgstr "Git 不接受该分支名称。"
+
+#: crates/atlas-github/src/pull_write.rs
+msgid "The branch and the one it goes into are the same."
+msgstr "源分支与目标分支相同。"
+
+#: crates/atlas-github/src/pull_write.rs
+#, rust-format
+msgid "{service} did not say which pull request it made."
+msgstr "{service} 未返回所创建的拉取请求。"
+
 #: crates/atlas-github/src/scopes.rs
 msgid "Needs you"
 msgstr "需要你处理"
@@ -1388,6 +3230,49 @@ msgstr "草稿"
 msgid "All open"
 msgstr "全部未关闭"
 
+#: crates/atlas-github/src/token_info.rs
+#, rust-format
+msgid "{service} did not say who the token belongs to"
+msgstr "{service} 没有说明令牌属于谁"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} said nothing changed, with nothing to compare"
+msgstr "{service} 称没有任何变化，但并没有可供比较的内容"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} sent the file to an address that was not accepted"
+msgstr "{service} 将文件指向了不被接受的地址"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} did not say where the file is"
+msgstr "{service} 没有说明文件在哪里"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "{service} sent the file itself instead of its address"
+msgstr "{service} 直接发送了文件本身，而不是它的地址"
+
+#: crates/atlas-github/src/updates.rs
+msgid "The file is larger than the package should be"
+msgstr "文件比安装包应有的大小更大"
+
+#: crates/atlas-github/src/updates.rs
+msgid "The file moved again; open the release page instead"
+msgstr "文件又被移动了；请改为打开发布页面"
+
+#: crates/atlas-github/src/updates.rs
+#, rust-format
+msgid "The download answered {status}"
+msgstr "下载返回了 {status}"
+
+#: crates/atlas-gtk/src/about.rs
+#, rust-format
+msgid "{version} (build {build})"
+msgstr "{version}（构建版本 {build}）"
+
 #: crates/atlas-gtk/src/about.rs
 msgid "Releases"
 msgstr "版本发布"
@@ -1397,7 +3282,7 @@ msgctxt "age"
 msgid "just now"
 msgstr "刚刚"
 
-#: crates/atlas-gtk/src/age.rs
+#: crates/atlas-gtk/src/age.rs crates/atlas-gtk/src/live/reflog_dialog.rs
 msgctxt "age"
 msgid "now"
 msgstr "现在"
@@ -1452,6 +3337,14 @@ msgctxt "date format"
 msgid "%a, %-d %b %Y, %H:%M"
 msgstr "%Y年%b%-d日 %a %H:%M"
 
+#: crates/atlas-gtk/src/autostart.rs
+msgid "the path of the program is not plain text"
+msgstr "程序路径不是纯文本"
+
+#: crates/atlas-gtk/src/autostart.rs
+msgid "Starts Git Atlas without a window"
+msgstr "启动 Git Atlas 但不打开窗口"
+
 #: crates/atlas-gtk/src/bug_report/mod.rs
 #: crates/atlas-gtk/src/conversation/writes.rs
 #: crates/atlas-gtk/src/live/open_pull.rs
@@ -1463,11 +3356,6 @@ msgstr "请先登录 {service}。"
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "The report stopped unexpectedly."
 msgstr "报告的发送意外中断。"
-
-#: crates/atlas-gtk/src/bug_report/mod.rs
-#: crates/atlas-gtk/src/conversation/edit_dialog.rs
-msgid "The title is empty."
-msgstr "标题为空。"
 
 #: crates/atlas-gtk/src/bug_report/mod.rs
 msgid "Write what happens first: the report holds only the system so far."
@@ -1709,6 +3597,10 @@ msgid "Step {step} of {total}, onto {onto}. {text}"
 msgstr "第 {step} 步（共 {total} 步），变基到 {onto}。{text}"
 
 #: crates/atlas-gtk/src/commit_box/operation.rs
+msgid "in conflict"
+msgstr "存在冲突"
+
+#: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Continue"
 msgstr "继续"
 
@@ -1719,12 +3611,6 @@ msgstr "请先解决冲突的文件"
 #: crates/atlas-gtk/src/commit_box/operation.rs
 msgid "Stopped at"
 msgstr "停在"
-
-#: crates/atlas-gtk/src/commit_box/operation.rs
-#: crates/atlas-gtk/src/hover/commit_card.rs
-#, rust-format
-msgid "and {count} more"
-msgstr "另有 {count} 个"
 
 #: crates/atlas-gtk/src/compare/header.rs
 msgid "Choose a ref"
@@ -1763,11 +3649,11 @@ msgid "These refs cannot be compared"
 msgstr "这些引用无法比较"
 
 #: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/pull_detail/mod.rs
-#: crates/atlas-gtk/src/pulls/table.rs
+#: crates/atlas-gtk/src/pulls/table.rs crates/atlas-gtk/src/search/mod.rs
 msgid "Show in Graph"
 msgstr "在提交图中显示"
 
-#: crates/atlas-gtk/src/compare/mod.rs
+#: crates/atlas-gtk/src/compare/mod.rs crates/atlas-gtk/src/search/mod.rs
 msgid "Copy Hash"
 msgstr "复制哈希"
 
@@ -1807,6 +3693,7 @@ msgstr "应用"
 
 #: crates/atlas-gtk/src/conversation/assignees_dialog.rs
 #: crates/atlas-gtk/src/conversation/controls.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Assignees"
 msgstr "负责人"
 
@@ -1850,17 +3737,18 @@ msgid "Taking the reaction back"
 msgstr "正在撤回回应"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
+#, rust-format
+msgid "{reaction}: you and {count} others. Press to take yours back."
+msgid_plural "{reaction}: you and {count} others. Press to take yours back."
+msgstr[0] "{reaction}：你和另外 {count} 人。按下可取消你的回应。"
+
+#: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Add a reaction"
 msgstr "添加回应"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Change the comment"
 msgstr "修改评论"
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
-#: crates/atlas-gtk/src/live/health.rs crates/atlas-gtk/src/live/refs.rs
-msgid "Delete"
-msgstr "删除"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Delete the comment"
@@ -1882,10 +3770,6 @@ msgid "Comment (markdown)"
 msgstr "评论（Markdown）"
 
 #: crates/atlas-gtk/src/conversation/comment_controls.rs
-msgid "The comment is empty."
-msgstr "评论为空。"
-
-#: crates/atlas-gtk/src/conversation/comment_controls.rs
 msgid "Saving the comment"
 msgstr "正在保存评论"
 
@@ -1904,10 +3788,6 @@ msgstr "正在删除评论"
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Add a comment"
 msgstr "添加评论"
-
-#: crates/atlas-gtk/src/conversation/compose.rs
-msgid "Comment"
-msgstr "评论"
 
 #: crates/atlas-gtk/src/conversation/compose.rs
 msgid "Send the comment (Ctrl+Enter)"
@@ -1978,6 +3858,7 @@ msgstr "分配或取消分配负责人"
 
 #: crates/atlas-gtk/src/conversation/controls.rs
 #: crates/atlas-gtk/src/conversation/milestone_dialog.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 msgid "Milestone"
 msgstr "里程碑"
 
@@ -2116,6 +3997,11 @@ msgstr "PR #{number}"
 msgid "{service} does not list this file in the pull request."
 msgstr "{service} 的 PR 文件列表中没有此文件。"
 
+#: crates/atlas-gtk/src/conversation/header.rs
+msgctxt "state"
+msgid "Open"
+msgstr "开启"
+
 #: crates/atlas-gtk/src/conversation/items.rs
 #: crates/atlas-gtk/src/conversation/page.rs
 #, rust-format
@@ -2143,6 +4029,15 @@ msgstr "筛选标签"
 msgid "Changing the labels"
 msgstr "正在更改标签"
 
+#: crates/atlas-gtk/src/conversation/markup.rs
+#, rust-format
+msgid "[image: {alt}]"
+msgstr "[图片：{alt}]"
+
+#: crates/atlas-gtk/src/conversation/markup.rs
+msgid "[image]"
+msgstr "[图片]"
+
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "Turn on auto-merge"
 msgstr "开启自动合并"
@@ -2160,8 +4055,17 @@ msgid "Auto-merge"
 msgstr "自动合并"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
+#, rust-format
+msgid "#{number} into {base} when its checks and reviews allow it"
+msgstr "检查和审查通过后，将 #{number} 合并到 {base}"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
 msgid "The requirements of the branch are not met. As an administrator you may merge anyway."
 msgstr "未满足分支的要求。作为管理员，你仍然可以合并。"
+
+#: crates/atlas-gtk/src/conversation/merge_dialog.rs
+msgid "How"
+msgstr "方式"
 
 #: crates/atlas-gtk/src/conversation/merge_dialog.rs
 #, rust-format
@@ -2308,6 +4212,14 @@ msgstr "正在请求审查"
 msgid "The read stopped unexpectedly."
 msgstr "读取意外停止。"
 
+#: crates/atlas-gtk/src/conversation/writes.rs
+msgid "Wait for the last change to finish."
+msgstr "请等待上一个更改完成。"
+
+#: crates/atlas-gtk/src/conversation/writes.rs
+msgid "The change stopped unexpectedly."
+msgstr "更改意外停止。"
+
 #: crates/atlas-gtk/src/details/message.rs
 msgid "Parent"
 msgstr "父提交"
@@ -2334,10 +4246,6 @@ msgid ""
 msgstr ""
 "无法读取该提交。\n"
 "{reason}"
-
-#: crates/atlas-gtk/src/diff/entries.rs
-msgid "No differences"
-msgstr "没有差异"
 
 #: crates/atlas-gtk/src/diff/header.rs
 msgid "Conflict"
@@ -2501,6 +4409,18 @@ msgid "Open on {service}"
 msgstr "在 {service} 上打开"
 
 #: crates/atlas-gtk/src/github/secret.rs
+msgid "libsecret could not make its schema"
+msgstr "libsecret 无法创建其 schema"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The host holds a character that cannot be stored"
+msgstr "主机名包含无法保存的字符"
+
+#: crates/atlas-gtk/src/github/secret.rs
+msgid "The token holds a character that cannot be stored"
+msgstr "令牌包含无法保存的字符"
+
+#: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service could not be read"
 msgstr "无法读取 Secret Service"
 
@@ -2509,17 +4429,17 @@ msgid "The saved token is not readable text"
 msgstr "保存的令牌不是可读文本"
 
 #: crates/atlas-gtk/src/github/secret.rs
+#, rust-format
+msgid "Git Atlas token for {host}"
+msgstr "{host} 的 Git Atlas 令牌"
+
+#: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service refused the token"
 msgstr "Secret Service 拒绝了令牌"
 
 #: crates/atlas-gtk/src/github/secret.rs
 msgid "The Secret Service could not remove the token"
 msgstr "Secret Service 无法移除令牌"
-
-#: crates/atlas-gtk/src/github/session.rs
-#, rust-format
-msgid "The Secret Service could not be read: {error}"
-msgstr "无法读取 Secret Service：{error}"
 
 #: crates/atlas-gtk/src/github/session.rs
 msgid "Looking for the saved sign-in failed unexpectedly."
@@ -2824,6 +4744,16 @@ msgid "Could not read this branch."
 msgstr "无法读取此分支。"
 
 #: crates/atlas-gtk/src/hover/commit_card.rs
+msgid "parent none"
+msgstr "无父提交"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
+#, rust-format
+msgid "parent {ids}"
+msgid_plural "parents {ids}"
+msgstr[0] "父提交 {ids}"
+
+#: crates/atlas-gtk/src/hover/commit_card.rs
 msgid "Reading the commit…"
 msgstr "正在读取提交…"
 
@@ -2944,6 +4874,18 @@ msgstr "静音"
 msgid "Stop being told about it, and take it out. M does the same."
 msgstr "不再收到关于它的通知，并将其移除。按 M 效果相同。"
 
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_All"
+msgstr "全部(_A)"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_Participating"
+msgstr "参与中(_P)"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+msgid "_Unread"
+msgstr "未读(_U)"
+
 #: crates/atlas-gtk/src/inbox/page.rs crates/atlas-gtk/src/inbox/table.rs
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 msgid "Reason"
@@ -2982,6 +4924,11 @@ msgstr "已完成的会话只有在有新动态时才会回来。已静音的会
 #, rust-format
 msgid "Show hidden ({count})"
 msgstr "显示已隐藏 ({count})"
+
+#: crates/atlas-gtk/src/inbox/page.rs
+#, rust-format
+msgid "_Unread {count}"
+msgstr "未读(_U) {count}"
 
 #: crates/atlas-gtk/src/inbox/page.rs
 msgid "Reading your notifications"
@@ -3151,13 +5098,20 @@ msgid "The branch the others are compared with"
 msgstr "用作比较基准的分支"
 
 #: crates/atlas-gtk/src/live/health.rs
-#, rust-format
-msgid "No commit for {days} days"
-msgstr "已有 {days} 天没有提交"
+msgid "Tick every branch in view that can be deleted"
+msgstr "勾选当前列表中所有可以删除的分支"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Select all branches in view"
+msgstr "选择当前列表中的所有分支"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "The list could not be read."
 msgstr "无法读取列表。"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "Reading the branches…"
+msgstr "正在读取分支…"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "Find finished and abandoned branches, oldest first, and delete them together."
@@ -3168,13 +5122,13 @@ msgid "No main branch was found, so nothing can be called merged. Choose a branc
 msgstr "没有找到主分支，所以无法判断哪些已合并。请选择一个用于比较的分支。"
 
 #: crates/atlas-gtk/src/live/health.rs
-msgid "none"
-msgstr "无"
-
-#: crates/atlas-gtk/src/live/health.rs
 #, rust-format
 msgid "Compared with {base}"
 msgstr "与 {base} 比较"
+
+#: crates/atlas-gtk/src/live/health.rs
+msgid "No branches match."
+msgstr "没有匹配的分支。"
 
 #: crates/atlas-gtk/src/live/health.rs
 msgid "the main branch"
@@ -3225,6 +5179,14 @@ msgstr "所有提交都已在 {base} 中"
 #, rust-format
 msgid "No commit since {date}"
 msgstr "自 {date} 起没有提交"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+msgid "Local only"
+msgstr "仅本地"
+
+#: crates/atlas-gtk/src/live/health_row.rs
+msgid "Has commits that exist on no remote and in no other branch"
+msgstr "包含任何远程仓库和其他分支都没有的提交"
 
 #: crates/atlas-gtk/src/live/health_row.rs
 #, rust-format
@@ -3329,6 +5291,14 @@ msgstr "尽可能快进（fast-forward）"
 #: crates/atlas-gtk/src/live/merge_dialog.rs
 msgid "Always create a merge commit"
 msgstr "始终创建合并提交"
+
+#: crates/atlas-gtk/src/live/mod.rs
+msgid "some folders are not watched"
+msgstr "部分文件夹未被监视"
+
+#: crates/atlas-gtk/src/live/mod.rs
+msgid "changes are not followed"
+msgstr "不会跟踪更改"
 
 #: crates/atlas-gtk/src/live/mod.rs
 msgid "That commit is not among the commits loaded."
@@ -3446,6 +5416,10 @@ msgid "Into"
 msgstr "目标"
 
 #: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "user names, separated by commas or spaces"
+msgstr "用户名，用逗号或空格分隔"
+
+#: crates/atlas-gtk/src/live/open_pull_form.rs
 #, rust-format
 msgid "Opened #{number}, but {note}"
 msgstr "已创建 #{number}，但{note}"
@@ -3463,16 +5437,6 @@ msgstr "无法规划 cherry-pick"
 #, rust-format
 msgid "{target} already has this commit."
 msgstr "{target} 已包含这个提交。"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
-#, rust-format
-msgid "{target} already has this change, so there is nothing to add."
-msgstr "{target} 已包含此更改，无需添加。"
-
-#: crates/atlas-gtk/src/live/pick_dialog.rs
-#, rust-format
-msgid "{target} moves from {tip} to a new commit."
-msgstr "{target} 从 {tip} 移到一个新提交。"
 
 #: crates/atlas-gtk/src/live/pick_dialog.rs
 msgid "It is a merge commit: its changes are taken against its first parent."
@@ -3582,6 +5546,7 @@ msgid "Undo"
 msgstr "撤销"
 
 #: crates/atlas-gtk/src/live/reflog.rs
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "Restore"
 msgstr "恢复"
 
@@ -3601,6 +5566,23 @@ msgstr "HEAD 到过的位置，最新的在前。“恢复”会让 {branch} 回
 #: crates/atlas-gtk/src/live/reflog_dialog.rs
 msgid "No description"
 msgstr "没有描述"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Put the branch back to this entry"
+msgstr "将分支恢复到此条目"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+#: crates/atlas-gtk/src/pull_detail/rows.rs
+msgid "Branch"
+msgstr "分支"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Keep this entry as a new branch"
+msgstr "将此条目保留为新分支"
+
+#: crates/atlas-gtk/src/live/reflog_dialog.rs
+msgid "Undo and reflog"
+msgstr "撤销和 reflog"
 
 #: crates/atlas-gtk/src/live/refs.rs
 msgid "Discard"
@@ -3740,10 +5722,6 @@ msgid "New name"
 msgstr "新名称"
 
 #: crates/atlas-gtk/src/live/refs.rs
-msgid "This repository has no remote."
-msgstr "此仓库没有远程仓库。"
-
-#: crates/atlas-gtk/src/live/refs.rs
 #, rust-format
 msgid "Push the tag {name}?"
 msgstr "要推送 tag {name} 吗？"
@@ -3853,8 +5831,9 @@ msgstr "复制"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
-msgid "Where did {hash} go?"
-msgstr "{hash} 去了哪里？"
+msgid "{count} tag"
+msgid_plural "{count} tags"
+msgstr[0] "{count} 个 tag"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
 #, rust-format
@@ -3866,18 +5845,8 @@ msgid "Branches that have it: none"
 msgstr "包含它的分支：无"
 
 #: crates/atlas-gtk/src/live/where_dialog.rs
-#, rust-format
-msgid "Branches that have it: {names}"
-msgstr "包含它的分支：{names}"
-
-#: crates/atlas-gtk/src/live/where_dialog.rs
 msgid "Branches that do not: none"
 msgstr "不包含它的分支：无"
-
-#: crates/atlas-gtk/src/live/where_dialog.rs
-#, rust-format
-msgid "Branches that do not: {names}"
-msgstr "不包含它的分支：{names}"
 
 #: crates/atlas-gtk/src/looks/builtin.rs
 msgid "The Omarchy theme when there is one, else the system's light or dark"
@@ -4024,10 +5993,6 @@ msgstr "读取 PR 时意外失败。"
 msgid "State"
 msgstr "状态"
 
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Closed without merging"
-msgstr "未合并即关闭"
-
 #: crates/atlas-gtk/src/pull_detail/rows.rs crates/atlas-gtk/src/pulls/table.rs
 msgid "Review"
 msgstr "审查"
@@ -4075,10 +6040,6 @@ msgstr "{name} #{number}，作者 {who}"
 #, rust-format
 msgid "{name} #{number}, opened {when}"
 msgstr "{name} #{number}，{when}打开"
-
-#: crates/atlas-gtk/src/pull_detail/rows.rs
-msgid "Branch"
-msgstr "分支"
 
 #: crates/atlas-gtk/src/pull_detail/rows.rs
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
@@ -4220,6 +6181,16 @@ msgstr "添加令牌，即可查看你的 PR 和等你审查的 PR。"
 #, rust-format
 msgid "Sign in to {service}"
 msgstr "登录 {service}"
+
+#: crates/atlas-gtk/src/pulls/page.rs
+#: crates/atlas-gtk/src/settings/panes/accounts.rs
+msgid "Sign in…"
+msgstr "登录…"
+
+#: crates/atlas-gtk/src/pulls/page.rs crates/atlas-gtk/src/sidebar/mod.rs
+#: crates/atlas-gtk/src/tray/view.rs crates/atlas-gtk/src/window.rs
+msgid "Pull requests"
+msgstr "PR"
 
 #: crates/atlas-gtk/src/pulls/status.rs
 msgid "not refreshed yet"
@@ -4368,10 +6339,6 @@ msgstr "未保存（{message}）。在退出之前有效。"
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Not signed in"
 msgstr "未登录"
-
-#: crates/atlas-gtk/src/settings/panes/accounts.rs
-msgid "Sign in…"
-msgstr "登录…"
 
 #: crates/atlas-gtk/src/settings/panes/accounts.rs
 msgid "Checking the saved token"
@@ -5182,11 +7149,6 @@ msgstr "打开主菜单"
 msgid "Quit"
 msgstr "退出"
 
-#: crates/atlas-gtk/src/sidebar/mod.rs crates/atlas-gtk/src/tray/view.rs
-#: crates/atlas-gtk/src/window.rs
-msgid "Pull requests"
-msgstr "PR"
-
 #: crates/atlas-gtk/src/sidebar/mod.rs
 msgid "Search"
 msgstr "搜索"
@@ -5328,12 +7290,6 @@ msgid "no changes"
 msgstr "没有更改"
 
 #: crates/atlas-gtk/src/status_line/plan.rs
-#, rust-format
-msgid "{count} change"
-msgid_plural "{count} changes"
-msgstr[0] "{count} 项更改"
-
-#: crates/atlas-gtk/src/status_line/plan.rs
 msgid "never fetched"
 msgstr "从未提取"
 
@@ -5377,6 +7333,18 @@ msgstr "结束免打扰时段"
 #: crates/atlas-gtk/src/tray/menu.rs
 msgid "Quit Git Atlas"
 msgstr "退出 Git Atlas"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "review asked"
+msgstr "请求审查"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "checks failing"
+msgstr "检查失败"
+
+#: crates/atlas-gtk/src/tray/view.rs
+msgid "changes requested"
+msgstr "要求更改"
 
 #: crates/atlas-gtk/src/tray/view.rs
 #, rust-format

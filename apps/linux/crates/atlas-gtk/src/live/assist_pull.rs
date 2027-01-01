@@ -69,7 +69,7 @@ async fn ask(
     target: &Target,
 ) -> Result<Option<PullDraft>, String> {
     let base = target.bases.get(target.base.selected() as usize).cloned().unwrap_or_default();
-    let (root, cancel, destination) = (live.root.clone(), live.cancel.clone(), config.destination());
+    let (root, cancel, sending) = (live.root.clone(), live.cancel.clone(), config.branch_sending());
     let (branch, remote, template, labels, milestones) = (
         target.branch.clone(),
         target.remote.clone(),
@@ -85,7 +85,7 @@ async fn ask(
             template: template.as_deref(),
             labels: &labels,
             milestones: &milestones,
-            to: &destination,
+            sending: &sending,
         };
         prepare_pull_text(&Git::new(root).with_cancel(cancel), &request)
     })

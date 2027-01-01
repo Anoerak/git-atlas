@@ -14,7 +14,7 @@ use gtk::{gio, glib};
 use super::parts::{column, line, note, section, separator, short};
 use crate::age::{absolute_text, age_text};
 use crate::avatars::Avatar;
-use crate::i18n::{tr, tr_f};
+use crate::i18n::{tr, tr_f, tr_nf};
 use crate::icons;
 
 const WIDTH: i32 = 360;
@@ -61,17 +61,15 @@ fn message(card: &CommitCard) -> gtk::Box {
 fn hashes(card: &CommitCard) -> gtk::Box {
     let detail = &card.view.detail;
     let parents = if detail.parents.is_empty() {
-        "none".to_string()
+        tr("parent none")
     } else {
-        detail.parents.iter().map(|parent| short_hash(parent)).collect::<Vec<_>>().join(" \u{b7} ")
+        let ids = detail.parents.iter().map(|parent| short_hash(parent)).collect::<Vec<_>>().join(" \u{b7} ");
+        tr_nf!("parent {ids}", "parents {ids}", detail.parents.len(), ids = ids)
     };
     let row = gtk::Box::builder().spacing(6).build();
     row.append(&line(short_hash(&detail.hash), &["monospace"]));
     row.append(&line("\u{b7}", &["dim-label"]));
-    row.append(&short(
-        &format!("{} {parents}", if detail.parents.len() > 1 { "parents" } else { "parent" }),
-        &["monospace", "dim-label"],
-    ));
+    row.append(&short(&parents, &["monospace", "dim-label"]));
     row
 }
 

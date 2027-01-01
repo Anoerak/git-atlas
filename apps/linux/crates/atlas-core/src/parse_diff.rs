@@ -1,6 +1,7 @@
 // Port of parse-diff.swift: one file's `git diff` output as hunks. Combined diffs (`@@@`, a conflicted file) have no hunks here.
 
 use crate::diff_model::{DiffHunk, DiffLine, DiffLineKind, FileDiff};
+use crate::text::{n_, tl};
 
 pub const MAX_DIFF_LINES: usize = 5000;
 
@@ -98,16 +99,16 @@ pub fn parse_diff(text: &str, path: &str, old_path: Option<&str>, limit: usize) 
     diff.hunks.extend(hunk.take());
 
     if diff.binary {
-        diff.note = Some("Binary file, not shown".into());
+        diff.note = Some(tl("Binary file, not shown"));
     } else if diff.hunks.is_empty() {
         let why = if renamed {
-            "Renamed, the content is the same"
+            n_("Renamed, the content is the same")
         } else if mode_only {
-            "Only the file mode changed"
+            n_("Only the file mode changed")
         } else {
-            "No differences"
+            n_("No differences")
         };
-        diff.note = Some(why.into());
+        diff.note = Some(tl(why));
     }
     diff
 }

@@ -7,6 +7,8 @@ use crate::action_error::ActionError;
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
 use crate::status::{ChangeStatus, FileChange};
+use crate::text::{n_, tl};
+use crate::{tlf, tlnf};
 
 // The paths go to git on stdin, separated by NUL, so that a long list cannot exceed the limit on arguments and a name is never
 // taken for an option. GIT_LITERAL_PATHSPECS makes `*` and `[` plain characters: the file named `*.rs` is one file.
@@ -57,21 +59,22 @@ impl DiscardTarget {
 // The names come from git's own status, but a path that leaves the repository or names git's folder is never touched.
 fn path_problem(path: &str) -> Option<&'static str> {
     if path.is_empty() || path.contains('\0') {
-        Some("A file has no usable name")
+        Some(n_("A file has no usable name"))
     } else if path.starts_with('/') || path.split('/').any(|part| part == ".." || part == ".git") {
-        Some("A file outside the repository, or inside git's own folder, is not touched")
+        Some(n_("A file outside the repository, or inside git's own folder, is not touched"))
     } else {
         None
     }
 }
 
-// What bringing a file back would delete: a folder at its name, or a file (a link is one) where one of its folders was.
-fn in_the_way<'a>(root: &Path, path: &'a str) -> Option<(&'a str, &'static str)> {
+// What bringing a file back would delete: a folder at its name, or a file (a link is one) where one of its folders was. The flag is
+// true for a folder.
+fn in_the_way<'a>(root: &Path, path: &'a str) -> Option<(&'a str, bool)> {
     for end in path.match_indices('/').map(|(at, _)| at).chain([path.len()]) {
         // Nothing here, so nothing below it either.
         let found = fs::symlink_metadata(root.join(&path[..end])).ok()?;
         if found.is_dir() != (end < path.len()) {
-            return Some((&path[..end], if found.is_dir() { "folder" } else { "file" }));
+            return Some((&path[..end], found.is_dir()));
         }
     }
     None
@@ -93,20 +96,32 @@ fn is_submodule(git: &Git, path: &str) -> Result<bool, GitError> {
 fn refuse_to_delete_more(git: &Git, restored: &[String], deleted: &[&str]) -> Result<(), ActionError> {
     // A name ending in a slash is a repository of its own, which clean leaves alone.
     for name in deleted.iter().filter(|name| !name.ends_with('/')) {
-        if let Some((at, kind)) = in_the_way(git.cwd(), name) {
-            return Err(ActionError::refused(format!(
-                "Nothing was discarded: {at} is a {kind} now. Look at it again before discarding."
-            )));
+        if let Some((at, folder)) = in_the_way(git.cwd(), name) {
+            return Err(ActionError::refused(if folder {
+                tlf!("Nothing was discarded: {path} is a folder now. Look at it again before discarding.", path = at)
+            } else {
+                tlf!("Nothing was discarded: {path} is a file now. Look at it again before discarding.", path = at)
+            }));
         }
     }
     for name in restored {
-        let Some((at, kind)) = in_the_way(git.cwd(), name) else { continue };
-        if kind == "folder" && is_submodule(git, name)? {
+        let Some((at, folder)) = in_the_way(git.cwd(), name) else { continue };
+        if folder && is_submodule(git, name)? {
             continue;
         }
-        return Err(ActionError::refused(format!(
-            "Nothing was discarded: restoring {name} would delete the {kind} now at {at}. Move it first."
-        )));
+        return Err(ActionError::refused(if folder {
+            tlf!(
+                "Nothing was discarded: restoring {name} would delete the folder now at {path}. Move it first.",
+                name = name,
+                path = at
+            )
+        } else {
+            tlf!(
+                "Nothing was discarded: restoring {name} would delete the file now at {path}. Move it first.",
+                name = name,
+                path = at
+            )
+        }));
     }
     Ok(())
 }
@@ -118,7 +133,7 @@ const CLEAN_CHUNK: usize = 100;
 pub fn discard(git: &Git, targets: &[DiscardTarget]) -> Result<(), ActionError> {
     let mut names = targets.iter().flat_map(|target| std::iter::once(&target.path).chain(&target.old_path));
     if let Some((name, why)) = names.find_map(|name| path_problem(name).map(|why| (name, why))) {
-        return Err(ActionError::refused(format!("{why}: {}", name.escape_debug())));
+        return Err(ActionError::refused(format!("{}: {}", tl(why), name.escape_debug())));
     }
     let added: Vec<String> = targets.iter().filter(|target| target.added).map(|target| target.path.clone()).collect();
     let tracked: Vec<String> = targets
@@ -153,30 +168,30 @@ const NAMED: usize = 8;
 /// What is asked before a discard: the heading, and the body that names the files (up to eight) and says what cannot be undone.
 pub fn discard_question(targets: &[DiscardTarget]) -> (String, String) {
     let heading = match targets {
-        [only] => format!("Discard changes to {}?", only.path),
-        _ => format!("Discard changes to {} files?", targets.len()),
+        [only] => tlf!("Discard changes to {path}?", path = only.path),
+        _ => tlnf!("Discard changes to {count} file?", "Discard changes to {count} files?", targets.len()),
     };
     let detail = if targets.iter().any(|target| target.added) {
-        "New files are deleted. This cannot be undone."
+        tl("New files are deleted. This cannot be undone.")
     } else if targets.iter().any(|target| target.untracked) {
-        "Untracked files are deleted. This cannot be undone."
+        tl("Untracked files are deleted. This cannot be undone.")
     } else {
-        "This cannot be undone."
+        tl("This cannot be undone.")
     };
     if targets.len() < 2 {
-        return (heading, detail.to_string());
+        return (heading, detail);
     }
     let mut names: Vec<String> = targets
         .iter()
         .take(NAMED)
         .map(|target| match (target.untracked, target.added) {
-            (true, _) => format!("{} (untracked)", target.path),
-            (_, true) => format!("{} (new)", target.path),
+            (true, _) => tlf!("{path} (untracked)", path = target.path),
+            (_, true) => tlf!("{path} (new)", path = target.path),
             _ => target.path.clone(),
         })
         .collect();
     if targets.len() > NAMED {
-        names.push(format!("and {} more", targets.len() - NAMED));
+        names.push(tlf!("and {count} more", count = targets.len() - NAMED));
     }
     (heading, format!("{}\n\n{detail}", names.join("\n")))
 }
@@ -185,10 +200,10 @@ pub fn discard_question(targets: &[DiscardTarget]) -> (String, String) {
 pub fn commit(git: &Git, message: &str, amend: bool) -> Result<(), ActionError> {
     let text = message.trim();
     if text.is_empty() && !amend {
-        return Err(ActionError::refused("Enter a commit message."));
+        return Err(ActionError::refused(tl("Enter a commit message.")));
     }
     if !amend && !has_staged(git)? {
-        return Err(ActionError::refused("Nothing is staged. Stage some changes first."));
+        return Err(ActionError::refused(tl("Nothing is staged. Stage some changes first.")));
     }
     let mut args = vec!["commit"];
     if amend {

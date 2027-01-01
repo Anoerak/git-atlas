@@ -90,7 +90,7 @@ pub fn review(ctx: &Ctx, review: &PullReview, body: &Body) -> gtk::Widget {
         _ => ("", "convo-dim"),
     };
     let boxed = frame(extra);
-    let head = line(&review.author, review_said(review.verdict), tone);
+    let head = line(&review.author, &tr(review_said(review.verdict)), tone);
     let when = ctx.ago(&review.submitted_at);
     if !when.is_empty() {
         head.append(&label(&when, &["convo-dim"]));

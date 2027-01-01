@@ -4,9 +4,11 @@
 
 use crate::action_error::ActionError;
 pub use crate::action_support::current_branch;
-use crate::action_support::{guard_conflicts, network, require_branch, said};
+use crate::action_support::{PULL_STOPPED, guard_conflicts, network, require_branch, said};
 use crate::git::{Git, RunOptions};
 use crate::git_error::GitError;
+use crate::text::{n_, tl};
+use crate::tlf;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PullOutcome {
@@ -62,13 +64,14 @@ pub fn fetch_all(git: &Git) -> Result<(), ActionError> {
 }
 
 pub fn pull(git: &Git) -> Result<PullOutcome, ActionError> {
-    let branch = require_branch(git, "pulling")?;
+    let branch = require_branch(git, n_("Check out a branch before pulling."))?;
     if upstream_of(git).is_none() {
-        return Err(ActionError::refused(format!(
-            "{branch} has no upstream branch, so there is nothing to pull. Push it first to publish it."
+        return Err(ActionError::refused(tlf!(
+            "{branch} has no upstream branch, so there is nothing to pull. Push it first to publish it.",
+            branch = branch
         )));
     }
-    match guard_conflicts("Pull", || git.run_with(&["pull"], network())) {
+    match guard_conflicts(PULL_STOPPED, || git.run_with(&["pull"], network())) {
         Ok(_) => Ok(PullOutcome::Done),
         Err(ActionError::Git(error)) if said(&error, &["divergent branches", "reconcile"]) => Ok(PullOutcome::Diverged),
         Err(error) => Err(error),
@@ -81,7 +84,7 @@ pub fn combine_with_upstream(git: &Git, how: CombineHow) -> Result<(), ActionErr
         CombineHow::Merge => &["merge", "--no-edit", "@{u}", "--"],
         CombineHow::Rebase => &["rebase", "@{u}", "--"],
     };
-    guard_conflicts("Pull", || git.run_with(args, network()))?;
+    guard_conflicts(PULL_STOPPED, || git.run_with(args, network()))?;
     Ok(())
 }
 
@@ -103,7 +106,7 @@ fn rewritten_since_push(git: &Git, branch: &str) -> bool {
 }
 
 pub fn push(git: &Git) -> Result<PushOutcome, ActionError> {
-    let branch = require_branch(git, "pushing")?;
+    let branch = require_branch(git, n_("Check out a branch before pushing."))?;
     if upstream_of(git).is_some() {
         return match git.run_with(&["push"], network()) {
             Ok(_) => Ok(PushOutcome::Done),
@@ -111,7 +114,9 @@ pub fn push(git: &Git) -> Result<PushOutcome, ActionError> {
                 if rewritten_since_push(git, &branch) {
                     Ok(PushOutcome::Rewritten)
                 } else {
-                    Err(ActionError::refused("The remote has commits you do not have. Pull first, then push again."))
+                    Err(ActionError::refused(tl(
+                        "The remote has commits you do not have. Pull first, then push again.",
+                    )))
                 }
             }
             Err(error) => Err(error.into()),
@@ -119,7 +124,7 @@ pub fn push(git: &Git) -> Result<PushOutcome, ActionError> {
     }
     let remotes = list_remotes(git);
     match remotes.as_slice() {
-        [] => Err(ActionError::refused("This repository has no remote.")),
+        [] => Err(ActionError::refused(tl("This repository has no remote."))),
         [only] => publish(git, only).map(|()| PushOutcome::Done),
         _ => Ok(PushOutcome::NeedsRemote(remotes)),
     }
@@ -127,9 +132,9 @@ pub fn push(git: &Git) -> Result<PushOutcome, ActionError> {
 
 /// Pushes the branch checked out to `remote` and makes it its upstream. `remote` must be one the repository has.
 pub fn publish(git: &Git, remote: &str) -> Result<(), ActionError> {
-    let branch = require_branch(git, "pushing")?;
+    let branch = require_branch(git, n_("Check out a branch before pushing."))?;
     if !list_remotes(git).iter().any(|known| known == remote) {
-        return Err(ActionError::refused(format!("{remote} is not a remote of this repository.")));
+        return Err(ActionError::refused(tlf!("{remote} is not a remote of this repository.", remote = remote)));
     }
     git.run_with(&["push", "--set-upstream", "--", remote, &branch], network())?;
     Ok(())
@@ -137,7 +142,7 @@ pub fn publish(git: &Git, remote: &str) -> Result<(), ActionError> {
 
 /// Refuses if somebody else pushed since the last fetch.
 pub fn force_push_with_lease(git: &Git) -> Result<(), ActionError> {
-    let branch = require_branch(git, "pushing")?;
+    let branch = require_branch(git, n_("Check out a branch before pushing."))?;
     let config = |key: &str| {
         git.probe(&["config", "--get", &format!("branch.{branch}.{key}")])
             .map(|text| text.trim().to_string())
@@ -145,13 +150,14 @@ pub fn force_push_with_lease(git: &Git) -> Result<(), ActionError> {
     };
     let (remote, merge) = (config("remote"), config("merge"));
     if remote.is_empty() || merge.is_empty() {
-        return Err(ActionError::refused(format!("{branch} has no upstream branch to force push to.")));
+        return Err(ActionError::refused(tlf!("{branch} has no upstream branch to force push to.", branch = branch)));
     }
     let refspec = format!("{branch}:{merge}");
     git.run_with(&["push", "--force-with-lease", "--", &remote, &refspec], network()).map(drop).map_err(|error| {
         if said(&error, &["stale info"]) || rejected(&error) {
-            ActionError::refused(format!(
-                "Somebody else pushed to {remote} since your last fetch, so the force push was refused. Fetch, look at what changed, then push again."
+            ActionError::refused(tlf!(
+                "Somebody else pushed to {remote} since your last fetch, so the force push was refused. Fetch, look at what changed, then push again.",
+                remote = remote
             ))
         } else {
             error.into()

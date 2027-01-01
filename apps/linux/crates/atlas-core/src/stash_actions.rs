@@ -5,6 +5,7 @@ use crate::action_error::ActionError;
 use crate::action_support::{explain_local_changes, is_conflict};
 use crate::git::{Git, RunOptions};
 use crate::stash::{STASH_FORMAT, parse_stashes};
+use crate::text::tl;
 
 fn english() -> RunOptions {
     RunOptions { english: true, ..RunOptions::default() }
@@ -15,16 +16,16 @@ pub fn reference_of(git: &Git, hash: &str) -> Result<String, ActionError> {
     let format = format!("--format={STASH_FORMAT}");
     let listed = git.run(&["stash", "list", &format])?;
     parse_stashes(&listed).into_iter().find(|stash| stash.hash == hash).map(|stash| stash.reference).ok_or_else(|| {
-        ActionError::refused("That stash is not in the list any more: it was applied or dropped meanwhile.")
+        ActionError::refused(tl("That stash is not in the list any more: it was applied or dropped meanwhile."))
     })
 }
 
 fn restore(git: &Git, verb: &str, hash: &str) -> Result<(), ActionError> {
     let reference = reference_of(git, hash)?;
     match explain_local_changes(|| git.run_with(&["stash", verb, &reference], english()).map(drop)) {
-        Err(ActionError::Git(error)) if is_conflict(&error) => Err(ActionError::refused(
+        Err(ActionError::Git(error)) if is_conflict(&error) => Err(ActionError::refused(tl(
             "Applying the stash stopped on conflicts. Resolve them in the Changes page; the stash is still in the list.",
-        )),
+        ))),
         other => other,
     }
 }

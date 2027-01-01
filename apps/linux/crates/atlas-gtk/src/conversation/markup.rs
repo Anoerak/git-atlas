@@ -3,6 +3,8 @@
 use atlas_github::html_body::{Inline, safe_href};
 use gtk::glib;
 
+use crate::i18n::{tr, tr_f};
+
 /// Text made safe for markup. Control characters other than a new line and a tab are dropped: Pango refuses them, even as references.
 pub fn escape(text: &str) -> String {
     let clean: String = text.chars().filter(|ch| !ch.is_control() || matches!(ch, '\n' | '\t')).collect();
@@ -40,7 +42,7 @@ fn push(out: &mut String, inlines: &[Inline], web_base: &str, in_link: bool) {
                 None => push(out, children, web_base, in_link),
             },
             Inline::Image { src, alt } => {
-                let text = if alt.is_empty() { "[image]".to_string() } else { format!("[image: {alt}]") };
+                let text = if alt.is_empty() { tr("[image]") } else { tr_f!("[image: {alt}]", alt = alt) };
                 match safe_href(src, web_base).filter(|_| !in_link) {
                     Some(url) => out.push_str(&format!("<a href=\"{}\">{}</a>", escape(&url), escape(&text))),
                     None => out.push_str(&escape(&text)),
@@ -80,7 +82,7 @@ pub fn plain(inlines: &[Inline]) -> String {
             | Inline::Strike(children)
             | Inline::Link { children, .. } => out.push_str(&plain(children)),
             Inline::Image { alt, .. } => {
-                out.push_str(&if alt.is_empty() { "[image]".to_string() } else { format!("[image: {alt}]") })
+                out.push_str(&if alt.is_empty() { tr("[image]") } else { tr_f!("[image: {alt}]", alt = alt) })
             }
             Inline::LineBreak => out.push('\n'),
         }

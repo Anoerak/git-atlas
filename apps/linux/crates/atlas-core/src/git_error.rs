@@ -1,6 +1,7 @@
 use std::fmt;
 
 use crate::git_message::{clean_output, git_message};
+use crate::tlf;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Failure {
@@ -30,9 +31,11 @@ impl GitError {
     /// The line that says what went wrong: a hook's report or git's own error.
     pub fn message(&self) -> String {
         match self.failure {
-            Failure::TimedOut => format!("git {} took too long and was stopped", self.verb()),
-            Failure::Cancelled => format!("git {} was cancelled", self.verb()),
-            Failure::TooMuchOutput => format!("git {} printed more than it can hold and was stopped", self.verb()),
+            Failure::TimedOut => tlf!("git {command} took too long and was stopped", command = self.verb()),
+            Failure::Cancelled => tlf!("git {command} was cancelled", command = self.verb()),
+            Failure::TooMuchOutput => {
+                tlf!("git {command} printed more than it can hold and was stopped", command = self.verb())
+            }
             Failure::Spawn => self.stderr.trim().to_string(),
             Failure::Exited => {
                 let said = git_message(&self.stderr);
@@ -40,7 +43,7 @@ impl GitError {
                     return said;
                 }
                 let out_said = git_message(&self.stdout);
-                if out_said.is_empty() { format!("git {} failed", self.verb()) } else { out_said }
+                if out_said.is_empty() { tlf!("git {command} failed", command = self.verb()) } else { out_said }
             }
         }
     }

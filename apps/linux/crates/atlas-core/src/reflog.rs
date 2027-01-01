@@ -3,7 +3,8 @@
 
 use crate::git::Git;
 use crate::refs::FIELD;
-use crate::text::n_;
+use crate::text::{n_, tl};
+use crate::tlf;
 
 pub const REFLOG_FORMAT: &str = "--format=%H%x1f%gd%x1f%gs";
 pub const REFLOG_LIMIT: usize = 200;
@@ -291,36 +292,66 @@ fn none(reason: impl Into<String>) -> Result<UndoPlan, String> {
     Err(reason.into())
 }
 
-fn keep_title(kind: ReflogKind) -> &'static str {
+// The title and the detail of an undo that puts the branch back and keeps the files: a sentence of each kind, so that no word is put
+// into another. Only a merge, a pull, a reset, a cherry-pick, a revert or a finished rebase comes here.
+fn keep_texts(kind: ReflogKind, hash: &str) -> (String, String) {
+    let commit = crate::commit::short_hash(hash);
     match kind {
-        ReflogKind::Merge => "Undo merge",
-        ReflogKind::Pull => "Undo pull",
-        ReflogKind::Reset => "Undo reset",
-        ReflogKind::CherryPick => "Undo cherry-pick",
-        ReflogKind::Revert => "Undo revert",
-        ReflogKind::Rebase => "Undo rebase",
-        _ => "Undo",
+        ReflogKind::Merge => (
+            tl("Undo merge"),
+            tlf!(
+                "The branch goes back to {commit}, where it was before the merge. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while.",
+                commit = commit
+            ),
+        ),
+        ReflogKind::Pull => (
+            tl("Undo pull"),
+            tlf!(
+                "The branch goes back to {commit}, where it was before the pull. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while.",
+                commit = commit
+            ),
+        ),
+        ReflogKind::Reset => (
+            tl("Undo reset"),
+            tlf!(
+                "The branch goes back to {commit}, where it was before the reset. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while.",
+                commit = commit
+            ),
+        ),
+        ReflogKind::CherryPick => (
+            tl("Undo cherry-pick"),
+            tlf!(
+                "The branch goes back to {commit}, where it was before the cherry-pick. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while.",
+                commit = commit
+            ),
+        ),
+        ReflogKind::Revert => (
+            tl("Undo revert"),
+            tlf!(
+                "The branch goes back to {commit}, where it was before the revert. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while.",
+                commit = commit
+            ),
+        ),
+        _ => (
+            tl("Undo rebase"),
+            tlf!(
+                "The branch goes back to {commit}, where it was before the rebase. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while.",
+                commit = commit
+            ),
+        ),
     }
-}
-
-fn keep_detail(title: &str, hash: &str) -> String {
-    let what = title.replacen("Undo ", "", 1);
-    format!(
-        "The branch goes back to {}, where it was before the {what}. Files are put back too, and uncommitted changes are kept. The undone commits stay in the reflog for a while.",
-        crate::commit::short_hash(hash)
-    )
 }
 
 fn plan_checkout(entry: &ReflogEntry, before: &ReflogEntry) -> Result<UndoPlan, String> {
     let Some((from, _)) = checkout_move(&entry.subject) else {
-        return none(format!("Git Atlas cannot undo \"{}\".", entry.subject));
+        return none(tlf!("Git Atlas cannot undo \"{entry}\".", entry = entry.subject));
     };
     let detached = is_full_hash(from);
     let place = if detached { crate::commit::short_hash(from) } else { from };
     Ok(UndoPlan {
         mode: UndoMode::Checkout,
-        title: "Undo checkout".into(),
-        detail: format!("Switch back to {place}. Your commits do not change."),
+        title: tl("Undo checkout"),
+        detail: tlf!("Switch back to {place}. Your commits do not change.", place = place),
         hash: before.hash.clone(),
         branch: (!detached).then(|| from.to_string()),
     })
@@ -334,56 +365,52 @@ fn before_rebase(entries: &[ReflogEntry]) -> Option<&ReflogEntry> {
 
 /// Works out what undoing the newest reflog entry means, from the reflog alone.
 pub fn plan_undo(entries: &[ReflogEntry]) -> Result<UndoPlan, String> {
-    let Some(last) = entries.first() else { return none("There is no history yet.") };
+    let Some(last) = entries.first() else { return none(tl("There is no history yet.")) };
     if entries.len() < 2 {
-        return none("This is the first entry of the history, so there is nothing before it.");
+        return none(tl("This is the first entry of the history, so there is nothing before it."));
     }
     let previous = &entries[1];
     if last.kind == ReflogKind::Checkout {
         return plan_checkout(last, previous);
     }
     if last.kind == ReflogKind::Other {
-        return none(format!("Git Atlas cannot undo \"{}\".", last.subject));
+        return none(tlf!("Git Atlas cannot undo \"{entry}\".", entry = last.subject));
     }
     let mut target = previous;
     if last.kind == ReflogKind::Rebase {
         let step = rebase_step(&last.subject);
         if step != Some("finish") && step != Some("abort") {
-            return none("A rebase is in progress. Continue or abort it from the Changes page.");
+            return none(tl("A rebase is in progress. Continue or abort it from the Changes page."));
         }
         let Some(origin) = before_rebase(entries) else {
-            return none("The start of that rebase is no longer in the reflog.");
+            return none(tl("The start of that rebase is no longer in the reflog."));
         };
         target = origin;
     }
     if target.hash == last.hash {
-        return none("The last action did not move anything.");
+        return none(tl("The last action did not move anything."));
     }
-    let plan = |mode, title: &str, detail: String| UndoPlan {
-        mode,
-        title: title.into(),
-        detail,
-        hash: target.hash.clone(),
-        branch: None,
-    };
+    let plan =
+        |mode, title: String, detail: String| UndoPlan { mode, title, detail, hash: target.hash.clone(), branch: None };
     match last.kind {
         ReflogKind::Commit => Ok(plan(
             UndoMode::Soft,
-            "Undo commit",
-            format!(
-                "The commit \"{}\" is removed from the branch. Its changes stay staged, so nothing is lost.",
-                entry_text(ReflogKind::Commit, &last.subject)
+            tl("Undo commit"),
+            tlf!(
+                "The commit \"{subject}\" is removed from the branch. Its changes stay staged, so nothing is lost.",
+                subject = entry_text(ReflogKind::Commit, &last.subject)
             ),
         )),
         ReflogKind::Amend => Ok(plan(
             UndoMode::Soft,
-            "Undo amend",
-            "The commit goes back to how it was before the amend. The amended changes stay staged, so nothing is lost."
-                .into(),
+            tl("Undo amend"),
+            tl(
+                "The commit goes back to how it was before the amend. The amended changes stay staged, so nothing is lost.",
+            ),
         )),
         kind => {
-            let title = keep_title(kind);
-            Ok(plan(UndoMode::Keep, title, keep_detail(title, &target.hash)))
+            let (title, detail) = keep_texts(kind, &target.hash);
+            Ok(plan(UndoMode::Keep, title, detail))
         }
     }
 }

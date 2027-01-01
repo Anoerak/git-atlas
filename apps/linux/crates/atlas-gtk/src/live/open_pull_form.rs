@@ -118,7 +118,7 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
 
     let mut label_buttons: Vec<gtk::ToggleButton> = Vec::new();
     let mut milestone_choice: Option<(gtk::DropDown, Vec<i64>)> = None;
-    let assignees = gtk::Entry::builder().placeholder_text("user names, separated by commas or spaces").build();
+    let assignees = gtk::Entry::builder().placeholder_text(tr("user names, separated by commas or spaces")).build();
     if choices.can_triage() {
         if !choices.labels.is_empty() {
             form.add(&caption(n_("Labels")));
@@ -159,12 +159,12 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
                 .collect();
             let picker = gtk::DropDown::from_strings(&titles);
             let milestone_line = gtk::Box::builder().spacing(12).build();
-            milestone_line.append(&gtk::Label::builder().label("Milestone").css_classes(["convo-dim"]).build());
+            milestone_line.append(&gtk::Label::builder().label(tr("Milestone")).css_classes(["convo-dim"]).build());
             milestone_line.append(&picker);
             form.add(&milestone_line);
             milestone_choice = Some((picker, choices.milestones.iter().map(|milestone| milestone.number).collect()));
         }
-        form.add(&caption("Assignees"));
+        form.add(&caption(n_("Assignees")));
         form.add(&assignees);
     }
 
@@ -206,7 +206,7 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
     form.on_accept(move |form| {
         let new_title = title.text().trim().to_string();
         if new_title.is_empty() {
-            return form.fail("The title is empty.");
+            return form.fail(n_("The title is empty."));
         }
         let chosen_base = bases.get(base.selected() as usize).cloned().unwrap_or_default();
         let new = NewPull {
@@ -239,7 +239,7 @@ pub(super) fn open(live: &Rc<Live>, setup: Setup) {
                         Some(note) => tr_f!("Opened #{number}, but {note}", number = number, note = note),
                         None => tr_f!("Opened #{number}", number = number),
                     };
-                    live.ui.toast_with_link(&text, "Open", &opened.made.url);
+                    live.ui.toast_with_link(&text, &tr("Open"), &opened.made.url);
                 }
                 crate::pulls::shared().refresh();
             }

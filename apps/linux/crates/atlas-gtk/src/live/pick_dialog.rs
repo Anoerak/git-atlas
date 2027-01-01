@@ -54,7 +54,7 @@ fn problem(plan: &PickPlan) -> Option<String> {
         return None;
     }
     if !plan.supported {
-        return Some(NO_MERGE_TREE_NOTE.to_string());
+        return Some(tr(NO_MERGE_TREE_NOTE));
     }
     plan.error.clone()
 }
@@ -111,7 +111,7 @@ fn show(live: &Rc<Live>, plan: PickPlan) {
     if usable {
         form.add(&record);
         if plan.current {
-            form.add(&note(PICK_CURRENT_NOTE));
+            form.add(&note(&tr(PICK_CURRENT_NOTE)));
         } else {
             form.add(&checkout);
             form.add(&hint);
@@ -120,7 +120,7 @@ fn show(live: &Rc<Live>, plan: PickPlan) {
             hint.set_label(&stays);
             let hint = hint.clone();
             checkout.connect_toggled(move |button| hint.set_label(if button.is_active() { &goes } else { &stays }));
-            form.add(&note(PICK_SAFE_NOTE));
+            form.add(&note(&tr(PICK_SAFE_NOTE)));
         }
     }
     form.allow(usable);

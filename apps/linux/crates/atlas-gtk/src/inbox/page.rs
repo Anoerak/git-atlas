@@ -100,8 +100,8 @@ impl InboxPage {
         let slot: Slot = Rc::default();
         let model = model::shared();
         // The underlined letters are the keys: Alt+U, Alt+A and Alt+P, so that the tabs can be reached from the list.
-        let tabs = [(Tab::Unread, "_Unread"), (Tab::All, "_All"), (Tab::Participating, "_Participating")]
-            .map(|(tab, title)| (tab, gtk::ToggleButton::builder().label(title).use_underline(true).build()));
+        let tabs = [(Tab::Unread, n_("_Unread")), (Tab::All, n_("_All")), (Tab::Participating, n_("_Participating"))]
+            .map(|(tab, title)| (tab, gtk::ToggleButton::builder().label(tr(title)).use_underline(true).build()));
         tabs[1].1.set_group(Some(&tabs[0].1));
         tabs[2].1.set_group(Some(&tabs[0].1));
         tabs[0].1.set_active(true);
@@ -490,7 +490,7 @@ impl InboxPage {
             self.offer_menus(&items);
         }
         let unread = items.iter().filter(|item| item.unread).count();
-        self.tabs[0].1.set_label(&format!("_Unread {unread}"));
+        self.tabs[0].1.set_label(&tr_f!("_Unread {count}", count = unread));
         let shown = self.threads();
         let filtering = self.view.borrow().is_filtering() || !self.text.borrow().trim().is_empty();
         self.clear.set_visible(filtering);

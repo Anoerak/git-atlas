@@ -7,7 +7,7 @@ use atlas_core::reflog::{ReflogData, ReflogEntry};
 use gtk::glib;
 
 use crate::age::{absolute_text, age_text};
-use crate::i18n::{n_, tr, tr_f};
+use crate::i18n::{n_, tr, tr_f, trc};
 use crate::window::Ui;
 
 pub(super) enum Choice {
@@ -60,12 +60,18 @@ fn row(
         .build();
     line.append(&label);
     if current {
-        line.append(&gtk::Label::builder().label("now").css_classes(["reflog-now"]).valign(gtk::Align::Center).build());
+        line.append(
+            &gtk::Label::builder()
+                .label(trc("age", "now"))
+                .css_classes(["reflog-now"])
+                .valign(gtk::Align::Center)
+                .build(),
+        );
     } else {
         let button = |text: &str, tip: &str, choice: Choice| {
             let button = gtk::Button::builder()
-                .label(text)
-                .tooltip_text(tip)
+                .label(tr(text))
+                .tooltip_text(tr(tip))
                 .valign(gtk::Align::Center)
                 .css_classes(["flat"])
                 .build();
@@ -80,9 +86,13 @@ fn row(
             button
         };
         if entry.restorable {
-            line.append(&button("Restore", "Put the branch back to this entry", Choice::Restore(entry.hash.clone())));
+            line.append(&button(
+                n_("Restore"),
+                n_("Put the branch back to this entry"),
+                Choice::Restore(entry.hash.clone()),
+            ));
         }
-        line.append(&button("Branch", "Keep this entry as a new branch", Choice::Branch(entry.hash.clone())));
+        line.append(&button(n_("Branch"), n_("Keep this entry as a new branch"), Choice::Branch(entry.hash.clone())));
     }
     line.append(&dim(atlas_core::commit::short_hash(&entry.hash), &["monospace"]));
     let age = dim(&age_text(entry.time, now, zone, false), &[]);
@@ -94,7 +104,7 @@ fn row(
 }
 
 pub(super) fn show(ui: &Ui, data: &ReflogData, choose: Rc<dyn Fn(Choice)>) {
-    let dialog = adw::Dialog::builder().title("Undo and reflog").content_width(660).content_height(520).build();
+    let dialog = adw::Dialog::builder().title(tr("Undo and reflog")).content_width(660).content_height(520).build();
     let close = gtk::Button::with_label(&tr("Close"));
     let undo = gtk::Button::builder()
         .label(data.undo.as_ref().map_or_else(|| tr("Undo"), |plan| plan.title.clone()))
@@ -109,7 +119,7 @@ pub(super) fn show(ui: &Ui, data: &ReflogData, choose: Rc<dyn Fn(Choice)>) {
     header.pack_end(&undo);
     let list = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
     if data.entries.is_empty() {
-        let empty = dim("There is no history yet.", &[]);
+        let empty = dim(&tr("There is no history yet."), &[]);
         empty.set_margin_top(20);
         empty.set_margin_start(14);
         list.append(&empty);

@@ -90,7 +90,7 @@ impl Writes {
     ) {
         let doing = &tr(doing);
         if self.busy.get() {
-            return done(Err("Wait for the last change to finish.".into()));
+            return done(Err(tr("Wait for the last change to finish.")));
         }
         let Some(link) = github::session().link() else {
             let text = tr_f!("Sign in to {service} first.", service = atlas_github::hosts::service());
@@ -103,7 +103,7 @@ impl Writes {
         glib::spawn_future_local(async move {
             let result = gio::spawn_blocking(move || link.client().and_then(|client| job(&client, &repo, number)))
                 .await
-                .unwrap_or_else(|_| Err(GitHubError::Api("The change stopped unexpectedly.".into())));
+                .unwrap_or_else(|_| Err(GitHubError::Api(tr("The change stopped unexpectedly."))));
             this.busy.set(false);
             match result {
                 Ok(()) => {

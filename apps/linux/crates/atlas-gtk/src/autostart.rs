@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 
 use gtk::glib;
 
+use crate::i18n::tr;
+
 const FILE: &str = "dev.gitatlas.GitAtlas.desktop";
 const GROUP: &str = "Desktop Entry";
 
@@ -55,11 +57,14 @@ fn without_deleted(path: PathBuf) -> PathBuf {
 }
 
 fn entry(exe: &Path) -> Result<String, String> {
-    let exe = exe.to_str().filter(|text| !text.contains('\n')).ok_or("the path of the program is not plain text")?;
+    let exe = exe
+        .to_str()
+        .filter(|text| !text.contains('\n'))
+        .ok_or_else(|| tr("the path of the program is not plain text"))?;
     let keys = glib::KeyFile::new();
     keys.set_string(GROUP, "Type", "Application");
     keys.set_string(GROUP, "Name", "Git Atlas");
-    keys.set_string(GROUP, "Comment", "Starts Git Atlas without a window");
+    keys.set_string(GROUP, "Comment", &tr("Starts Git Atlas without a window"));
     keys.set_string(GROUP, "Exec", &format!("{} --background", exec_arg(exe)));
     // A program that was removed leaves an entry that the session skips.
     keys.set_string(GROUP, "TryExec", exe);

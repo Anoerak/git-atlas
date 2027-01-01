@@ -9,7 +9,7 @@ use atlas_github::pull_request_state::{PrState, pr_state, review_text};
 
 use super::model::Known;
 use crate::details::files::{Line, lines};
-use crate::i18n::{n_, tr, tr_f};
+use crate::i18n::{n_, tr, tr_f, tr_nf};
 use crate::settings::FileView;
 
 /// The colour of a text: one of the tones the theme gives the pull request columns.
@@ -61,15 +61,6 @@ pub enum Row {
     File(Line),
 }
 
-fn plural(count: usize, noun: &str) -> String {
-    format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
-}
-
-fn capitalised(text: &str) -> String {
-    let mut chars = text.chars();
-    chars.next().map(|first| first.to_uppercase().chain(chars).collect()).unwrap_or_default()
-}
-
 fn mark(detail: Option<&PullRequestDetail>, fallback: Option<&PullRequest>) -> Mark {
     match (detail, fallback) {
         (Some(detail), _) => match detail.lifecycle {
@@ -94,8 +85,7 @@ fn review_fact(detail: Option<&PullRequestDetail>, fallback: Option<&PullRequest
                 Tone::Waiting,
             ),
             Lifecycle::Open => {
-                let text =
-                    if detail.is_draft { tr("Draft").to_string() } else { capitalised(review_text(detail.review)) };
+                let text = if detail.is_draft { tr("Draft") } else { tr(review_text(detail.review)) };
                 fact(
                     n_("Review"),
                     text,
@@ -194,7 +184,7 @@ pub fn plan(
     if let Some(detail) = detail {
         let text = format!(
             "{} +{} \u{2212}{}",
-            plural(detail.changed_files as usize, "file"),
+            tr_nf!("{count} file", "{count} files", detail.changed_files),
             detail.additions,
             detail.deletions
         );

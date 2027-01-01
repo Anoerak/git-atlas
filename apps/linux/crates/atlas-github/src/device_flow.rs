@@ -5,7 +5,8 @@
 use std::fmt;
 use std::time::Duration;
 
-use atlas_core::CancelToken;
+use atlas_core::text::tl;
+use atlas_core::{CancelToken, tlf};
 use serde_json::Value;
 
 use crate::endpoints::Endpoints;
@@ -48,14 +49,15 @@ pub enum DeviceFlowError {
 impl DeviceFlowError {
     pub fn message(&self) -> String {
         match self {
-            Self::NotEnabled => format!(
-                "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on {}.",
-                service()
+            // Translators: "Enable Device Flow" is the name of a checkbox on GitHub, which is in English.
+            Self::NotEnabled => tlf!(
+                "Device flow is not enabled for this OAuth app. Tick Enable Device Flow in the app's settings on {service}.",
+                service = service()
             ),
-            Self::Expired => "The code expired before it was approved. Start again.".into(),
-            Self::Denied => format!("The sign-in was cancelled on {}.", service()),
+            Self::Expired => tl("The code expired before it was approved. Start again."),
+            Self::Denied => tlf!("The sign-in was cancelled on {service}.", service = service()),
             Self::Failed(text) => text.clone(),
-            Self::Cancelled => "The sign-in was cancelled.".into(),
+            Self::Cancelled => tl("The sign-in was cancelled."),
         }
     }
 }
@@ -95,7 +97,7 @@ impl DeviceFlow<'_> {
         let (Some(device_code), Some(user_code), Some(verification_url)) =
             (text("device_code"), text("user_code"), text("verification_uri"))
         else {
-            return Err(DeviceFlowError::Failed(format!("{} did not return a sign-in code", service())));
+            return Err(DeviceFlowError::Failed(tlf!("{service} did not return a sign-in code", service = service())));
         };
         let seconds = |key: &str, otherwise: u64| {
             body[key].int().filter(|seconds| *seconds > 0).map_or(otherwise, |seconds| seconds as u64)
@@ -146,7 +148,7 @@ impl DeviceFlow<'_> {
                 _ => {}
             }
             check(&body)?;
-            return Err(DeviceFlowError::Failed(format!("{} returned no token", service())));
+            return Err(DeviceFlowError::Failed(tlf!("{service} returned no token", service = service())));
         }
         Err(DeviceFlowError::Expired)
     }
@@ -169,11 +171,17 @@ impl DeviceFlow<'_> {
         let response = match self.transport.send(&request, cancel) {
             Ok(response) => response,
             Err(TransportError::Cancelled) => return Err(DeviceFlowError::Cancelled),
-            Err(TransportError::Failed(text)) => return Err(DeviceFlowError::Failed(format!("Network error: {text}"))),
+            Err(TransportError::Failed(text)) => {
+                return Err(DeviceFlowError::Failed(tlf!("Network error: {error}", error = text)));
+            }
         };
         match serde_json::from_slice::<Value>(&response.body) {
             Ok(body) if body.is_object() => Ok(body),
-            _ => Err(DeviceFlowError::Failed(format!("{} returned {}", service(), response.status))),
+            _ => Err(DeviceFlowError::Failed(tlf!(
+                "{service} returned {status}",
+                service = service(),
+                status = response.status
+            ))),
         }
     }
 }

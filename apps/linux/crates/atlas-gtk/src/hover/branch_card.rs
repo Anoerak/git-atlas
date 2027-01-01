@@ -112,7 +112,7 @@ fn content(card: &BranchCard) -> gtk::Box {
                 .collect::<Vec<_>>(),
         ));
         if let Some(note) = merge.note {
-            part.append(&line(note, &["dim-label", "caption"]));
+            part.append(&line(&tr(note), &["dim-label", "caption"]));
         }
         body.append(&part);
     }

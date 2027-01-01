@@ -1,5 +1,7 @@
 //! The parsed tree as blocks. Block content is gathered into paragraphs; anything inside an inline run is flattened to inline runs.
 
+use atlas_core::text::tl;
+
 use super::dom::{Id, Kind, Tree};
 use super::model::{Align, Block, Cell, Inline, Item, Table};
 use super::text::tidy;
@@ -299,8 +301,7 @@ fn details(tree: &Tree, id: Id, depth: usize) -> Block {
             node(tree, child, depth + 1, &mut flow, None);
         }
     }
-    let summary =
-        summary.filter(|inlines| !inlines.is_empty()).unwrap_or_else(|| vec![Inline::Text("Details".to_string())]);
+    let summary = summary.filter(|inlines| !inlines.is_empty()).unwrap_or_else(|| vec![Inline::Text(tl("Details"))]);
     Block::Details { summary, open: tree.attr(id, "open").is_some(), blocks: flow.finish() }
 }
 

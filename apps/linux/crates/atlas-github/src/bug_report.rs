@@ -1,13 +1,15 @@
 //! A bug report from the app: the facts about the system that go with it, the issue it makes on the repository, and the address of the
 //! page that opens the same report in the browser. Nothing of the person's repositories, paths, names or token is in it.
 
+use atlas_core::text::tl;
+use atlas_core::tlf;
 use serde_json::json;
 
 use crate::client::Client;
 use crate::error::GitHubError;
 use crate::fetch_notifications::escaped;
 use crate::hosts::service;
-use crate::pull_write::{refused, repo_root, text_of, title_of};
+use crate::pull_write::{Written, refused, repo_root, text_of, title_of};
 use crate::updates::REPO;
 
 /// The longest address the issue page is opened with. GitHub refuses a long one, and a browser should not be handed a whole log.
@@ -124,14 +126,14 @@ pub struct CreatedIssue {
 
 /// Makes the issue on the repository of Git Atlas with the signed in account. Made once: a repeat after a lost answer would make two.
 pub fn create_issue(client: &Client, title: &str, body: &str) -> Result<CreatedIssue, GitHubError> {
-    let root = repo_root(REPO).ok_or_else(|| refused("That is not a repository."))?;
-    let payload = json!({"title": title_of(title)?, "body": text_of(body, "report")?, "labels": ["bug"]});
+    let root = repo_root(REPO).ok_or_else(|| refused(&tl("That is not a repository.")))?;
+    let payload = json!({"title": title_of(title)?, "body": text_of(body, Written::Report)?, "labels": ["bug"]});
     let answer = client.rest_write("POST", &client.resolve(&format!("{root}/issues")), Some(&payload))?;
     let number = answer["number"].as_i64().filter(|number| *number > 0);
     let url = answer["html_url"].as_str().filter(|url| url.starts_with("https://") || url.starts_with("http://"));
     match (number, url) {
         (Some(number), Some(url)) => Ok(CreatedIssue { number, url: url.to_string() }),
-        _ => Err(GitHubError::Api(format!("{} did not say which issue it made.", service()))),
+        _ => Err(GitHubError::Api(tlf!("{service} did not say which issue it made.", service = service()))),
     }
 }
 

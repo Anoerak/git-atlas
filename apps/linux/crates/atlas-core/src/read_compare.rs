@@ -8,6 +8,7 @@ use crate::git::Git;
 use crate::git_error::{Failure, GitError};
 use crate::parse_log::{LOG_FORMAT, parse_log};
 use crate::status::FileChange;
+use crate::tlf;
 
 const LIST_LIMIT: usize = 200;
 const INCOMING_LIST: usize = 5;
@@ -18,7 +19,7 @@ fn refused(name: &str) -> GitError {
     GitError {
         args: vec!["compare".into()],
         stdout: String::new(),
-        stderr: format!("fatal: Not a valid ref: {name}"),
+        stderr: format!("fatal: {}", tlf!("Not a valid ref: {name}", name = name)),
         code: Some(1),
         failure: Failure::Exited,
     }

@@ -6,7 +6,7 @@ use std::ffi::{CStr, CString, c_char, c_int};
 use std::ptr;
 use std::sync::OnceLock;
 
-use crate::i18n::tr;
+use crate::i18n::{n_, tr, tr_f};
 use atlas_github::{TokenStore, TokenStoreError};
 use gtk::gio::ffi::GCancellable;
 use gtk::glib;
@@ -79,11 +79,14 @@ fn schema() -> Result<*const SecretSchema, TokenStoreError> {
     });
     made.as_ref()
         .map(|schema| schema.0 as *const SecretSchema)
-        .ok_or_else(|| TokenStoreError("libsecret could not make its schema".into()))
+        .ok_or_else(|| TokenStoreError(tr("libsecret could not make its schema")))
 }
 
-fn c_text(text: &str, what: &str) -> Result<CString, TokenStoreError> {
-    CString::new(text).map_err(|_| TokenStoreError(format!("The {what} holds a character that cannot be stored")))
+const BAD_HOST: &str = n_("The host holds a character that cannot be stored");
+const BAD_TOKEN: &str = n_("The token holds a character that cannot be stored");
+
+fn c_text(text: &str, refusal: &str) -> Result<CString, TokenStoreError> {
+    CString::new(text).map_err(|_| TokenStoreError(tr(refusal)))
 }
 
 // Takes over the error libsecret filled in, if it did.
@@ -140,7 +143,7 @@ impl TokenStore for SecretStore {
 
 impl SecretStore {
     fn read_once(&self, host: &str) -> Result<Option<String>, TokenStoreError> {
-        let (schema, host) = (schema()?, c_text(host, "host")?);
+        let (schema, host) = (schema()?, c_text(host, BAD_HOST)?);
         let mut error = ptr::null_mut();
         let found = unsafe {
             secret_password_lookup_sync(
@@ -166,8 +169,8 @@ impl SecretStore {
     }
 
     fn save_once(&self, host: &str, token: &str) -> Result<(), TokenStoreError> {
-        let (schema, host_text, token_text) = (schema()?, c_text(host, "host")?, c_text(token, "token")?);
-        let label = c_text(&format!("Git Atlas token for {host}"), "host")?;
+        let (schema, host_text, token_text) = (schema()?, c_text(host, BAD_HOST)?, c_text(token, BAD_TOKEN)?);
+        let label = c_text(&tr_f!("Git Atlas token for {host}", host = host), BAD_HOST)?;
         let mut error = ptr::null_mut();
         let stored = unsafe {
             secret_password_store_sync(
@@ -188,7 +191,7 @@ impl SecretStore {
     }
 
     fn delete_once(&self, host: &str) -> Result<(), TokenStoreError> {
-        let (schema, host) = (schema()?, c_text(host, "host")?);
+        let (schema, host) = (schema()?, c_text(host, BAD_HOST)?);
         let mut error = ptr::null_mut();
         // False with no error is nothing to remove, which is what was asked for.
         unsafe {

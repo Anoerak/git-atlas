@@ -11,6 +11,8 @@ use crate::git_error::GitError;
 use crate::parse_diff::{MAX_DIFF_LINES, parse_diff};
 use crate::revision::{is_revision, refused};
 use crate::status::FileChange;
+use crate::text::{n_, tl};
+use crate::tlnf;
 
 const MAX_WORKTREE_BYTES: u64 = 2 * 1024 * 1024;
 
@@ -75,7 +77,7 @@ pub fn read_diff(git: &Git, target: &DiffTarget) -> Result<FileDiff, GitError> {
         Some(text) => Ok(parse_diff(&text, &file.path, file.old_path.as_deref(), MAX_DIFF_LINES)),
         // The host sends the patch of a remote file; git here has nothing to read for it.
         None if matches!(target, DiffTarget::Remote { .. }) => {
-            Ok(note(&file.path, "This file is read from the host, not from git"))
+            Ok(note(&file.path, n_("This file is read from the host, not from git")))
         }
         None => Ok(read_worktree_file(git, file, matches!(target, DiffTarget::Conflicted(_)))),
     }
@@ -83,7 +85,7 @@ pub fn read_diff(git: &Git, target: &DiffTarget) -> Result<FileDiff, GitError> {
 
 fn note(path: &str, text: &str) -> FileDiff {
     let mut diff = FileDiff::new(path, None);
-    diff.note = Some(text.into());
+    diff.note = Some(tl(text));
     diff
 }
 
@@ -98,32 +100,34 @@ fn is_conflict_marker(line: &str) -> bool {
 /// where it points, as git does, and a pipe or a device is not opened at all, since reading one can block for ever.
 fn read_worktree_file(git: &Git, file: &FileChange, conflicted: bool) -> FileDiff {
     let path = git.cwd().join(&file.path);
-    let Ok(link) = fs::symlink_metadata(&path) else { return note(&file.path, "The file is not in the working tree") };
+    let Ok(link) = fs::symlink_metadata(&path) else {
+        return note(&file.path, n_("The file is not in the working tree"));
+    };
     if link.file_type().is_symlink() {
         let target = fs::read_link(&path).map(|to| to.to_string_lossy().into_owned()).unwrap_or_default();
-        return one_line_file(&file.path, &target, "Link to a file or folder");
+        return one_line_file(&file.path, &target, &tl("Link to a file or folder"));
     }
     if link.is_dir() {
-        return note(&file.path, "A folder");
+        return note(&file.path, n_("A folder"));
     }
     if !link.is_file() {
-        return note(&file.path, "Not a regular file");
+        return note(&file.path, n_("Not a regular file"));
     }
     if link.len() > MAX_WORKTREE_BYTES {
-        return note(&file.path, "File too large to show");
+        return note(&file.path, n_("File too large to show"));
     }
     let mut data = Vec::new();
     if fs::File::open(&path).and_then(|opened| opened.take(MAX_WORKTREE_BYTES + 1).read_to_end(&mut data)).is_err() {
-        return note(&file.path, "The file cannot be read");
+        return note(&file.path, n_("The file cannot be read"));
     }
     if data.iter().take(8000).any(|byte| *byte == 0) {
-        let mut diff = note(&file.path, "Binary file, not shown");
+        let mut diff = note(&file.path, n_("Binary file, not shown"));
         diff.binary = true;
         return diff;
     }
     let text = String::from_utf8_lossy(&data);
     if text.is_empty() {
-        return note(&file.path, "Empty file");
+        return note(&file.path, n_("Empty file"));
     }
     let mut lines: Vec<&str> = text.split('\n').collect();
     if text.ends_with('\n') {
@@ -145,9 +149,9 @@ fn read_worktree_file(git: &Git, file: &FileChange, conflicted: bool) -> FileDif
         diff.additions = lines.len() as u32;
     }
     let header = if conflicted {
-        "Working tree file, with its conflict markers".to_string()
+        tl("Working tree file, with its conflict markers")
     } else {
-        format!("New file, {} {}", lines.len(), if lines.len() == 1 { "line" } else { "lines" })
+        tlnf!("New file, {count} line", "New file, {count} lines", lines.len())
     };
     diff.hunks = vec![DiffHunk { header, section: String::new(), lines: rows }];
     diff

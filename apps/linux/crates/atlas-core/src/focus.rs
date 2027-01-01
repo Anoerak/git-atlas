@@ -8,6 +8,7 @@ use crate::graph_model::{GraphRow, WIP_HASH};
 use crate::lane_layout::lane_key;
 use crate::read_refs::RefsData;
 use crate::refs::{RefKind, RefRecord};
+use crate::tlnf;
 
 pub const BASE_NAMES: [&str; 4] = ["main", "master", "develop", "trunk"];
 
@@ -91,7 +92,13 @@ impl BranchFocus {
 }
 
 pub fn focus_bar_text(label: &str, lit: usize, total: usize) -> String {
-    format!("Focused on {label} \u{b7} {lit} of {total} commits at full strength")
+    tlnf!(
+        "Focused on {label} \u{b7} {lit} of {count} commits at full strength",
+        "Focused on {label} \u{b7} {lit} of {count} commits at full strength",
+        total,
+        label = label,
+        lit = lit
+    )
 }
 
 /// The commits of the branch a badge names, found from the tip the badge sits on; None for a tag or a stash, or when nothing is loaded.

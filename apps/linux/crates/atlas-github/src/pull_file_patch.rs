@@ -3,6 +3,8 @@
 use atlas_core::diff_model::FileDiff;
 use atlas_core::parse_diff::{MAX_DIFF_LINES, parse_diff};
 use atlas_core::status::{ChangeStatus, FileChange};
+use atlas_core::text::tl;
+use atlas_core::tlf;
 use serde_json::Value;
 
 use crate::hosts::service;
@@ -70,11 +72,11 @@ impl PullFilePatch {
             empty.additions = self.additions;
             empty.deletions = self.deletions;
             empty.note = Some(if self.additions + self.deletions == 0 {
-                "This file has no line changes, or it is binary.".to_string()
+                tl("This file has no line changes, or it is binary.")
             } else {
-                let service = service();
-                format!(
-                    "{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it."
+                tlf!(
+                    "{service} does not send the diff of this file, because it is too large. Open the pull request on {service} to see it.",
+                    service = service()
                 )
             });
             return empty;
