@@ -21,7 +21,7 @@ msgid "Show the next repository (r)"
 msgstr "Sýna næstu hirslu (r)"
 
 msgid "{count} repositories · r switches"
-msgstr "{count} hirslur · r skiptir"
+msgstr "Hirslur: {count} · r skiptir"
 
 msgid "Git Atlas is not running"
 msgstr "Git Atlas er ekki í gangi"
@@ -36,7 +36,7 @@ msgid "No repository is open in Git Atlas"
 msgstr "Engin hirsla er opin í Git Atlas"
 
 msgid "Nothing changed"
-msgstr "Engu hefur verið breytt"
+msgstr "Engar breytingar"
 
 msgid "Stage all"
 msgstr "Setja allt í stage"
@@ -96,7 +96,7 @@ msgid "Done"
 msgstr "Lokið"
 
 msgid "Mark this thread as done (d)"
-msgstr "Merkja þennan þráð sem kláraðan (d)"
+msgstr "Merkja þennan þráð sem lokið (d)"
 
 msgid "Mute"
 msgstr "Þagga"
@@ -114,31 +114,31 @@ msgid "Changed"
 msgstr "Breytt"
 
 msgid "Untracked"
-msgstr "Ekki fylgst með"
+msgstr "Óraktar"
 
 msgid "Nothing needs you"
-msgstr "Ekkert þarfnast þín"
+msgstr "Ekkert bíður þín"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
-msgstr[0] "{count} review óskað"
-msgstr[1] "{count} review óskað"
+msgstr[0] "{count} beiðni um yfirferð"
+msgstr[1] "{count} beiðnir um yfirferð"
 
 msgid "{count} pull request failing"
 msgid_plural "{count} pull requests failing"
-msgstr[0] "{count} pull request bilar"
-msgstr[1] "{count} pull request bila"
+msgstr[0] "{count} pull request stenst ekki"
+msgstr[1] "{count} pull request standast ekki"
 
 msgid "{count} with changes requested"
-msgstr "{count} með óskaðar breytingar"
+msgstr "{count} með beiðni um breytingar"
 
 msgid "{count} unread"
-msgstr "{count} ólesin"
+msgstr "Ólesið: {count}"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} atriði þarfnast þín"
-msgstr[1] "{count} atriði þarfnast þín"
+msgstr[0] "{count} atriði bíður þín"
+msgstr[1] "{count} atriði bíða þín"
 
 msgid "just now"
 msgstr "rétt í þessu"
@@ -168,25 +168,25 @@ msgid "Approved"
 msgstr "Samþykkt"
 
 msgid "Changes requested"
-msgstr "Breytinga óskað"
+msgstr "Beðið um breytingar"
 
 msgid "Review required"
-msgstr "Review krafist"
+msgstr "Yfirferðar krafist"
 
 msgid "You were asked to review it"
-msgstr "Þú varst beðin(n) um að fara yfir það"
+msgstr "Beðið var um yfirferð frá þér"
 
 msgid "You were mentioned"
-msgstr "Þú varst nefnd(ur)"
+msgstr "Minnst var á þig"
 
 msgid "Your team was mentioned"
-msgstr "Teymið þitt var nefnt"
+msgstr "Minnst var á teymið þitt"
 
 msgid "A check run finished"
 msgstr "Athugunarkeyrslu lauk"
 
 msgid "It was assigned to you"
-msgstr "Það var úthlutað til þín"
+msgstr "Því var úthlutað til þín"
 
 msgid "Someone commented"
 msgstr "Einhver gerði athugasemd"
@@ -225,7 +225,7 @@ msgid "Release"
 msgstr "Útgáfa"
 
 msgid "Check suite"
-msgstr "Athugunarsvíta"
+msgstr "Safn athugana"
 
 msgid "Updated {when}"
 msgstr "Uppfært {when}"
@@ -252,7 +252,7 @@ msgid "Read"
 msgstr "Lesið"
 
 msgid "Unread"
-msgstr "Ólesin"
+msgstr "Ólesið"
 
 msgid "{kind} in {repo}"
 msgstr "{kind} í {repo}"
@@ -343,18 +343,18 @@ msgid "Sign in to GitHub in Git Atlas to see pull requests"
 msgstr "Skráðu þig inn á GitHub í Git Atlas til að sjá pull request"
 
 msgid "{count} of yours failing"
-msgstr "{count} af þínum mistakast"
+msgstr "Þín sem standast ekki: {count}"
 
 msgid "{count} waiting for your review"
-msgstr "{count} bíða eftir review frá þér"
+msgstr "Bíða eftir yfirferð þinni: {count}"
 
 msgid "Sign in to GitHub in Git Atlas to see notifications"
 msgstr "Skráðu þig inn á GitHub í Git Atlas til að sjá tilkynningar"
 
 msgid "{count} review request"
 msgid_plural "{count} review requests"
-msgstr[0] "{count} review-beiðni"
-msgstr[1] "{count} review-beiðnir"
+msgstr[0] "{count} beiðni um yfirferð"
+msgstr[1] "{count} beiðnir um yfirferð"
 
 msgid "no commits yet"
 msgstr "engin commit enn"
@@ -410,7 +410,7 @@ msgid "Copy Commit Hash"
 msgstr "Afrita commit-hash"
 
 msgid "Copy Subject"
-msgstr "Afrita fyrirsögn"
+msgstr "Afrita titil"
 
 msgid "Copy Path"
 msgstr "Afrita slóð"
@@ -440,7 +440,7 @@ msgid "Settings"
 msgstr "Stillingar"
 
 msgid "Open Repository…"
-msgstr "Opna geymslu…"
+msgstr "Opna hirslu…"
 
 msgid "Open Git Atlas"
 msgstr "Opna Git Atlas"
@@ -452,7 +452,7 @@ msgid "My pull requests"
 msgstr "Mín pull request"
 
 msgid "Waiting for my review"
-msgstr "Bíða eftir mínu review"
+msgstr "Bíða eftir minni yfirferð"
 
 msgid "No pull requests need you"
-msgstr "Ekkert pull request þarfnast þín"
+msgstr "Ekkert pull request bíður þín"

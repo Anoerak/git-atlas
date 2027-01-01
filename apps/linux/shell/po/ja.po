@@ -18,7 +18,7 @@ msgid "Options"
 msgstr "オプション"
 
 msgid "Show the next repository (r)"
-msgstr "次のリポジトリを表示 (r)"
+msgstr "次のリポジトリを表示（r）"
 
 msgid "{count} repositories · r switches"
 msgstr "{count} 個のリポジトリ · r で切り替え"
@@ -96,16 +96,16 @@ msgid "Done"
 msgstr "完了"
 
 msgid "Mark this thread as done (d)"
-msgstr "このスレッドを完了にする (d)"
+msgstr "このスレッドを完了にする（d）"
 
 msgid "Mute"
 msgstr "ミュート"
 
 msgid "Mute this thread (m)"
-msgstr "このスレッドをミュートする (m)"
+msgstr "このスレッドをミュートする（m）"
 
 msgid "Conflicted"
-msgstr "競合中"
+msgstr "コンフリクト中"
 
 msgid "Staged"
 msgstr "ステージ済み"
@@ -165,7 +165,7 @@ msgid "Approved"
 msgstr "承認済み"
 
 msgid "Changes requested"
-msgstr "変更の依頼あり"
+msgstr "修正依頼あり"
 
 msgid "Review required"
 msgstr "レビューが必要です"
@@ -174,31 +174,31 @@ msgid "You were asked to review it"
 msgstr "レビューを依頼されました"
 
 msgid "You were mentioned"
-msgstr "あなたがメンションされました"
+msgstr "メンションされました"
 
 msgid "Your team was mentioned"
-msgstr "あなたのチームがメンションされました"
+msgstr "チームがメンションされました"
 
 msgid "A check run finished"
 msgstr "チェックの実行が完了しました"
 
 msgid "It was assigned to you"
-msgstr "あなたに割り当てられました"
+msgstr "担当に指定されました"
 
 msgid "Someone commented"
 msgstr "誰かがコメントしました"
 
 msgid "You opened it"
-msgstr "あなたが作成"
+msgstr "自分が作成"
 
 msgid "Its state changed"
 msgstr "状態が変わりました"
 
 msgid "You are watching it"
-msgstr "あなたがウォッチしています"
+msgstr "ウォッチしています"
 
 msgid "You subscribed to it"
-msgstr "あなたが購読しています"
+msgstr "サブスクライブしています"
 
 msgid "You were invited"
 msgstr "招待されました"
@@ -225,10 +225,10 @@ msgid "Check suite"
 msgstr "チェックスイート"
 
 msgid "Updated {when}"
-msgstr "{when}に更新"
+msgstr "更新: {when}"
 
 msgid "updated {when}"
-msgstr "{when}に更新"
+msgstr "更新: {when}"
 
 msgid "Pull request #{number}"
 msgstr "プルリクエスト #{number}"
@@ -261,20 +261,20 @@ msgid "A push is running"
 msgstr "プッシュを実行中です"
 
 msgid "Git stopped half way and waits for you to finish it"
-msgstr "Git が途中で止まり、あなたの操作を待っています"
+msgstr "Git が途中で停止し、操作の完了を待っています"
 
 msgid "A pull request was merged"
 msgstr "プルリクエストがマージされました"
 
 msgid "Checks on one of your pull requests"
-msgstr "あなたのプルリクエストのチェック"
+msgstr "自分のプルリクエストのチェック"
 
 msgid "Someone asked you to review a pull request"
 msgstr "プルリクエストのレビューを依頼されました"
 
 msgid "{count} file in conflict"
 msgid_plural "{count} files in conflict"
-msgstr[0] "競合しているファイル {count} 件"
+msgstr[0] "コンフリクトしているファイル {count} 件"
 
 msgid "In {repo}"
 msgstr "{repo} 内"
@@ -301,26 +301,26 @@ msgid "by {author}"
 msgstr "{author} による"
 
 msgid "Step {step} of {total}, onto {onto}."
-msgstr "ステップ {step}/{total}、{onto} の上"
+msgstr "{onto} へ: ステップ {step}/{total}。"
 
 msgid "Step {step} of {total}."
 msgstr "ステップ {step}/{total}"
 
 msgid "No file is in conflict."
-msgstr "競合しているファイルはありません。"
+msgstr "コンフリクトしているファイルはありません。"
 
 msgid "{count} or more files in conflict."
-msgstr "競合しているファイルが {count} 件以上あります。"
+msgstr "{count} 個以上のファイルがコンフリクトしています。"
 
 msgid "{count} file in conflict."
 msgid_plural "{count} files in conflict."
-msgstr[0] "競合しているファイル {count} 件。"
+msgstr[0] "コンフリクトしているファイル {count} 件。"
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "エディターで解決してから、ステージしてください。"
 
 msgid "A {kind} is in progress"
-msgstr "{kind} が進行中です"
+msgstr "{kind} の途中です"
 
 msgid "Changes"
 msgstr "変更"
@@ -332,16 +332,16 @@ msgid "Inbox"
 msgstr "受信トレイ"
 
 msgid "Pulls"
-msgstr "プル"
+msgstr "PR"
 
 msgid "Sign in to GitHub in Git Atlas to see pull requests"
 msgstr "プルリクエストを見るには、Git Atlas で GitHub にサインインしてください"
 
 msgid "{count} of yours failing"
-msgstr "あなたの {count} 件が失敗中"
+msgstr "自分の {count} 件が失敗中"
 
 msgid "{count} waiting for your review"
-msgstr "あなたのレビュー待ち {count} 件"
+msgstr "レビュー待ち {count} 件"
 
 msgid "Sign in to GitHub in Git Atlas to see notifications"
 msgstr "通知を見るには、Git Atlas で GitHub にサインインしてください"
@@ -354,7 +354,7 @@ msgid "no commits yet"
 msgstr "まだコミットがありません"
 
 msgid "detached HEAD"
-msgstr "HEAD が切り離されています"
+msgstr "detached HEAD"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -364,13 +364,13 @@ msgid "{count} staged"
 msgstr "ステージ済み {count} 件"
 
 msgid "{count} ahead"
-msgstr "{count} 先行"
+msgstr "{count} 件先行"
 
 msgid "{count} behind"
-msgstr "{count} 遅れ"
+msgstr "{count} 件遅れ"
 
 msgid "fetched {when}"
-msgstr "{when}にフェッチ"
+msgstr "フェッチ: {when}"
 
 msgid "No repository is open."
 msgstr "開いているリポジトリはありません。"
@@ -409,7 +409,7 @@ msgid "Copy Path"
 msgstr "パスをコピー"
 
 msgid "Stopped at"
-msgstr "停止位置："
+msgstr "停止位置:"
 
 msgid "and {count} more"
 msgstr "ほか {count} 件"
@@ -421,13 +421,13 @@ msgid "Continue the {kind}"
 msgstr "{kind} を続行"
 
 msgid "Resolve the files in conflict first"
-msgstr "先に競合しているファイルを解決してください"
+msgstr "先にコンフリクトしているファイルを解決してください"
 
 msgid "Abort {kind}"
 msgstr "{kind} を中止"
 
 msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "{kind} を中止。先に Git Atlas が確認します。"
+msgstr "{kind} を中止。実行前に Git Atlas が確認します。"
 
 msgid "Settings"
 msgstr "設定"

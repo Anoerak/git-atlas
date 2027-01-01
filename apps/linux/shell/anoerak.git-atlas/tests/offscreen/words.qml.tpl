@@ -50,14 +50,14 @@ ShellRoot {
         root.second.destroy()
       } else if (root.step === 3) {
         root.check("the shell speaks French", Commons.I18n.language, "fr")
-        root.check("the tabs are in French", root.labels(), ["Graphe", "Modifications", "Pulls", "Bo\u00eete de r\u00e9ception"])
+        root.check("the tabs are in French", root.labels(), ["Graphe", "Modifications", "PR", "Bo\u00eete de r\u00e9ception"])
         root.check("the stopped operation is told in French", root.card.operation.title, "Un rebase est en cours")
         root.check("a text of the logic, with its place filled", Model.tooltip(root.parsed, { mode: "rest" }).indexOf("{") < 0, true)
         Quickshell.execDetached(["sh", "-c", "printf ja > \"$OMARCHY_LANGUAGE_FILE\""])
       } else if (root.step === 5) {
         root.check("the shell now speaks Japanese", Commons.I18n.language, "ja")
-        root.check("the tabs follow, in the card that was already there", root.labels(), ["\u30b0\u30e9\u30d5", "\u5909\u66f4", "\u30d7\u30eb", "\u53d7\u4fe1\u30c8\u30ec\u30a4"])
-        root.check("so does the stopped operation", root.card.operation.title, "rebase \u304c\u9032\u884c\u4e2d\u3067\u3059")
+        root.check("the tabs follow, in the card that was already there", root.labels(), ["\u30b0\u30e9\u30d5", "\u5909\u66f4", "PR", "\u53d7\u4fe1\u30c8\u30ec\u30a4"])
+        root.check("so does the stopped operation", root.card.operation.title, "rebase \u306e\u9014\u4e2d\u3067\u3059")
         root.check("and it is no longer the French", root.card.operation.title !== "Un rebase est en cours", true)
       } else if (root.step === 6) {
         console.log("PREVIEW_DONE failed=" + root.failed)
