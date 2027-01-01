@@ -6,7 +6,8 @@ launcher like any app; Fedora and Bazzite second. [PLAN.md](PLAN.md) has the dec
 [design/research/LINUX.md](design/research/LINUX.md) what Omarchy ships and what is still unverified, and [FEATURES.md](../../FEATURES.md)
 what each app does.
 
-**Status: version 1.2.0.** Run on Omarchy (Arch Linux ARM, aarch64) by its author. CI builds the Arch package and the Fedora 45 RPM for x86_64 and aarch64 after a merge; the
+**Status: version 1.2.0.** Run on Omarchy (Arch Linux ARM, aarch64) by its author. CI builds the Arch package and the Fedora 45 RPM for x86_64 and aarch64 after a merge; an RPM built locally
+runs on a Bazzite 45 machine (x86_64); the
 Plasma widget has run on Plasma 6 on Bazzite and the GNOME extension has only run against stand-ins. For each part, [PLAN.md](PLAN.md) lists what is not verified and what was only read or
 compiled.
 
