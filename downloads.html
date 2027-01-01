@@ -59,7 +59,7 @@ rpm-ostree install ./git-atlas-1.1.0-1.66.fc45.x86_64.rpm    # Bazzite, then reb
 sudo dnf install ./git-atlas-1.1.0-1.66.fc45.aarch64.rpm</code></pre>
 <p class="note">The packages are not signed yet, and <a href="https://github.com/Anoerak/git-atlas/blob/main/SECURITY.md">SECURITY.md</a> says what that means. Compare a download with the checksum above: <code>sha256sum &lt;file&gt;</code>.</p>
 <h3>Arch Linux ARM and Omarchy on aarch64</h3>
-<p>The releases hold no Arch package for aarch64. Build one from the recipe of the release tag instead; it needs the base development tools and asks for sudo to install the build dependencies and the package.</p>
+<p>This release holds no Arch package for aarch64. Build one from the recipe of the release tag instead; it needs the base development tools and asks for sudo to install the build dependencies and the package.</p>
 <pre><code>mkdir git-atlas-build &amp;&amp; cd git-atlas-build
 curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.1.0/apps/linux/packaging/aur/PKGBUILD
 makepkg -si</code></pre>
