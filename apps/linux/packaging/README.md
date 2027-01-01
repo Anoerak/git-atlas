@@ -219,3 +219,7 @@ Read from GitHub the same day: the Release run for the merge that added the aarc
 green in all four jobs. In `linux-arm` the steps "Build the Arch package" (about three minutes) and "Attach the Arch package" passed,
 and `linux-edge` now holds `git-atlas-1.1.0-1.120-aarch64.pkg.tar.zst` (3,758,114 bytes) beside the other three files. Not run: opening
 or installing that file, and the part of `linux-arm` that attaches the files to a tag (no release has been published since).
+
+Reported by the author, 2027-01-01: an RPM built locally is installed and running on a Bazzite 45 machine (x86_64). The version of the
+package and the way it was built and installed were not given. Not reported: an RPM file from a release on any machine, the aarch64 RPM
+on a real machine, and Fedora Workstation.
