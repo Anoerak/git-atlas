@@ -304,6 +304,54 @@ msgstr "{count} de {total} checks passaram"
 msgid "by {author}"
 msgstr "por {author}"
 
+msgid "A merge is in progress"
+msgstr "Há um merge em andamento"
+
+msgid "Abort merge"
+msgstr "Abortar merge"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Abortar o merge. O Git Atlas pede confirmação antes."
+
+msgid "Continue the merge"
+msgstr "Continuar o merge"
+
+msgid "A rebase is in progress"
+msgstr "Há um rebase em andamento"
+
+msgid "Abort rebase"
+msgstr "Abortar rebase"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Abortar o rebase. O Git Atlas pede confirmação antes."
+
+msgid "Continue the rebase"
+msgstr "Continuar o rebase"
+
+msgid "A cherry-pick is in progress"
+msgstr "Há um cherry-pick em andamento"
+
+msgid "Abort cherry-pick"
+msgstr "Abortar cherry-pick"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Abortar o cherry-pick. O Git Atlas pede confirmação antes."
+
+msgid "Continue the cherry-pick"
+msgstr "Continuar o cherry-pick"
+
+msgid "A revert is in progress"
+msgstr "Há um revert em andamento"
+
+msgid "Abort revert"
+msgstr "Abortar revert"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Abortar o revert. O Git Atlas pede confirmação antes."
+
+msgid "Continue the revert"
+msgstr "Continuar o revert"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Etapa {step} de {total}, sobre {onto}."
 
@@ -323,9 +371,6 @@ msgstr[1] "{count} arquivos em conflito."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Resolva no seu editor e depois coloque no stage."
-
-msgid "A {kind} is in progress"
-msgstr "Há um {kind} em andamento"
 
 msgid "Changes"
 msgstr "Alterações"
@@ -424,17 +469,8 @@ msgstr "e mais {count}"
 msgid "Continue"
 msgstr "Continuar"
 
-msgid "Continue the {kind}"
-msgstr "Continuar o {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "Resolva primeiro os arquivos em conflito"
-
-msgid "Abort {kind}"
-msgstr "Abortar {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Abortar o {kind}. O Git Atlas pede confirmação antes."
 
 msgid "Settings"
 msgstr "Configurações"

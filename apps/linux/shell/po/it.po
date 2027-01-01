@@ -304,6 +304,54 @@ msgstr "{count} check su {total} superati"
 msgid "by {author}"
 msgstr "di {author}"
 
+msgid "A merge is in progress"
+msgstr "È in corso un merge"
+
+msgid "Abort merge"
+msgstr "Annulla merge"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Annulla il merge. Git Atlas chiede conferma."
+
+msgid "Continue the merge"
+msgstr "Continua il merge"
+
+msgid "A rebase is in progress"
+msgstr "È in corso un rebase"
+
+msgid "Abort rebase"
+msgstr "Annulla rebase"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Annulla il rebase. Git Atlas chiede conferma."
+
+msgid "Continue the rebase"
+msgstr "Continua il rebase"
+
+msgid "A cherry-pick is in progress"
+msgstr "È in corso un cherry-pick"
+
+msgid "Abort cherry-pick"
+msgstr "Annulla cherry-pick"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Annulla il cherry-pick. Git Atlas chiede conferma."
+
+msgid "Continue the cherry-pick"
+msgstr "Continua il cherry-pick"
+
+msgid "A revert is in progress"
+msgstr "È in corso un revert"
+
+msgid "Abort revert"
+msgstr "Annulla revert"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Annulla il revert. Git Atlas chiede conferma."
+
+msgid "Continue the revert"
+msgstr "Continua il revert"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Passo {step} di {total}, su {onto}."
 
@@ -323,9 +371,6 @@ msgstr[1] "{count} file in conflitto."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Risolvili nell'editor, poi mettili in stage."
-
-msgid "A {kind} is in progress"
-msgstr "È in corso un {kind}"
 
 msgid "Changes"
 msgstr "Modifiche"
@@ -424,17 +469,8 @@ msgstr "e altri {count}"
 msgid "Continue"
 msgstr "Continua"
 
-msgid "Continue the {kind}"
-msgstr "Continua il {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "Risolvi prima i file in conflitto"
-
-msgid "Abort {kind}"
-msgstr "Annulla {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Annulla il {kind}. Git Atlas chiede conferma."
 
 msgid "Settings"
 msgstr "Impostazioni"

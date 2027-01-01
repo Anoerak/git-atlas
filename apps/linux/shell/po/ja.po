@@ -300,6 +300,54 @@ msgstr "{total} 件中 {count} 件のチェックが成功"
 msgid "by {author}"
 msgstr "{author} による"
 
+msgid "A merge is in progress"
+msgstr "マージの途中です"
+
+msgid "Abort merge"
+msgstr "マージを中止"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "マージを中止。実行前に Git Atlas が確認します。"
+
+msgid "Continue the merge"
+msgstr "マージを続行"
+
+msgid "A rebase is in progress"
+msgstr "リベースの途中です"
+
+msgid "Abort rebase"
+msgstr "リベースを中止"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "リベースを中止。実行前に Git Atlas が確認します。"
+
+msgid "Continue the rebase"
+msgstr "リベースを続行"
+
+msgid "A cherry-pick is in progress"
+msgstr "チェリーピックの途中です"
+
+msgid "Abort cherry-pick"
+msgstr "チェリーピックを中止"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "チェリーピックを中止。実行前に Git Atlas が確認します。"
+
+msgid "Continue the cherry-pick"
+msgstr "チェリーピックを続行"
+
+msgid "A revert is in progress"
+msgstr "リバートの途中です"
+
+msgid "Abort revert"
+msgstr "リバートを中止"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "リバートを中止。実行前に Git Atlas が確認します。"
+
+msgid "Continue the revert"
+msgstr "リバートを続行"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "{onto} へ: ステップ {step}/{total}。"
 
@@ -318,9 +366,6 @@ msgstr[0] "コンフリクトしているファイル {count} 件。"
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "エディターで解決してから、ステージしてください。"
-
-msgid "A {kind} is in progress"
-msgstr "{kind} の途中です"
 
 msgid "Changes"
 msgstr "変更"
@@ -417,17 +462,8 @@ msgstr "ほか {count} 件"
 msgid "Continue"
 msgstr "続行"
 
-msgid "Continue the {kind}"
-msgstr "{kind} を続行"
-
 msgid "Resolve the files in conflict first"
 msgstr "先にコンフリクトしているファイルを解決してください"
-
-msgid "Abort {kind}"
-msgstr "{kind} を中止"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "{kind} を中止。実行前に Git Atlas が確認します。"
 
 msgid "Settings"
 msgstr "設定"

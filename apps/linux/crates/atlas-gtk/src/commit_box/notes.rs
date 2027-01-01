@@ -2,11 +2,12 @@
 
 use crate::i18n::{tr, tr_f, tr_nf};
 use atlas_core::operation::OperationKind;
+use atlas_core::operation_actions::operation_words;
 use atlas_core::rebase_progress::RebaseProgress;
 use gtk::prelude::*;
 
 pub fn operation_title(kind: OperationKind) -> String {
-    tr_f!("A {kind} is in progress", kind = kind.name())
+    tr(operation_words(kind).title)
 }
 
 fn files(count: usize) -> String {

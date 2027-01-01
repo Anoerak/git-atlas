@@ -2,6 +2,7 @@
 //! remote knows it, the bases to offer and what the title and the description start as.
 
 use crate::repo_names::{RemoteRef, parse_remote_url};
+use atlas_core::tlf;
 
 /// The places a template of the description may be, in the order GitHub looks.
 pub const TEMPLATE_PATHS: [&str; 4] = [
@@ -93,26 +94,38 @@ pub fn typed_names(text: &str) -> Vec<String> {
     out
 }
 
-/// What is said when the pull request was made but some of what was asked after it was refused. `refused` holds the name of each
-/// (such as "labels") and the sentence it was refused with. One sentence that fits all is said once.
-pub fn partial_note(refused: &[(&str, String)]) -> Option<String> {
-    let (first, rest) = refused.split_first()?;
-    let names = |items: &[&str]| match items {
-        [only] => only.to_string(),
-        [init @ .., last] => format!("{} and {last}", init.join(", ")),
-        [] => String::new(),
-    };
-    if rest.iter().all(|(_, message)| *message == first.1) {
-        let all: Vec<&str> = refused.iter().map(|(name, _)| *name).collect();
-        return Some(format!("the {} could not be set: {}", names(&all), first.1));
+/// What is asked of a pull request after it is made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Extra {
+    Labels,
+    Assignees,
+    Milestone,
+}
+
+// A whole sentence for each set of them: their names do not slot into every language.
+fn not_set(extras: &[Extra], reason: &str) -> String {
+    let has = |extra| extras.contains(&extra);
+    match (has(Extra::Labels), has(Extra::Assignees), has(Extra::Milestone)) {
+        (true, false, false) => tlf!("the labels could not be set: {reason}", reason = reason),
+        (false, true, false) => tlf!("the assignees could not be set: {reason}", reason = reason),
+        (false, false, true) => tlf!("the milestone could not be set: {reason}", reason = reason),
+        (true, true, false) => tlf!("the labels and assignees could not be set: {reason}", reason = reason),
+        (true, false, true) => tlf!("the labels and milestone could not be set: {reason}", reason = reason),
+        (false, true, true) => tlf!("the assignees and milestone could not be set: {reason}", reason = reason),
+        (true, true, true) => tlf!("the labels, assignees and milestone could not be set: {reason}", reason = reason),
+        (false, false, false) => String::new(),
     }
-    Some(
-        refused
-            .iter()
-            .map(|(name, message)| format!("the {name} could not be set: {message}"))
-            .collect::<Vec<_>>()
-            .join("; "),
-    )
+}
+
+/// What is said when the pull request was made but some of what was asked after it was refused. `refused` holds each with the
+/// sentence it was refused with. One sentence that fits all is said once.
+pub fn partial_note(refused: &[(Extra, String)]) -> Option<String> {
+    let (first, rest) = refused.split_first()?;
+    if rest.iter().all(|(_, message)| *message == first.1) {
+        let all: Vec<Extra> = refused.iter().map(|(extra, _)| *extra).collect();
+        return Some(not_set(&all, &first.1));
+    }
+    Some(refused.iter().map(|(extra, message)| not_set(&[*extra], message)).collect::<Vec<_>>().join("; "))
 }
 
 #[cfg(test)]
@@ -123,12 +136,12 @@ mod tests {
     fn what_was_refused_after_the_pull_request_is_said_in_one_breath() {
         assert_eq!(partial_note(&[]), None);
         assert_eq!(
-            partial_note(&[("labels", "Not Found (404)".into())]).as_deref(),
+            partial_note(&[(Extra::Labels, "Not Found (404)".into())]).as_deref(),
             Some("the labels could not be set: Not Found (404)")
         );
-        let same = [("labels", "No.".to_string()), ("assignees", "No.".to_string()), ("milestone", "No.".to_string())];
+        let same = [Extra::Labels, Extra::Assignees, Extra::Milestone].map(|extra| (extra, "No.".to_string()));
         assert_eq!(partial_note(&same).as_deref(), Some("the labels, assignees and milestone could not be set: No."));
-        let two = [("labels", "A".to_string()), ("milestone", "B".to_string())];
+        let two = [(Extra::Labels, "A".to_string()), (Extra::Milestone, "B".to_string())];
         assert_eq!(
             partial_note(&two).as_deref(),
             Some("the labels could not be set: A; the milestone could not be set: B")

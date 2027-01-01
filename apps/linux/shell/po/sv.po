@@ -304,6 +304,54 @@ msgstr "{count} av {total} kontroller godkändes"
 msgid "by {author}"
 msgstr "av {author}"
 
+msgid "A merge is in progress"
+msgstr "En merge pågår"
+
+msgid "Abort merge"
+msgstr "Avbryt mergen"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Avbryt mergen. Git Atlas frågar först."
+
+msgid "Continue the merge"
+msgstr "Fortsätt mergen"
+
+msgid "A rebase is in progress"
+msgstr "En rebase pågår"
+
+msgid "Abort rebase"
+msgstr "Avbryt rebasen"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Avbryt rebasen. Git Atlas frågar först."
+
+msgid "Continue the rebase"
+msgstr "Fortsätt rebasen"
+
+msgid "A cherry-pick is in progress"
+msgstr "En cherry-pick pågår"
+
+msgid "Abort cherry-pick"
+msgstr "Avbryt cherry-picken"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Avbryt cherry-picken. Git Atlas frågar först."
+
+msgid "Continue the cherry-pick"
+msgstr "Fortsätt cherry-picken"
+
+msgid "A revert is in progress"
+msgstr "En revert pågår"
+
+msgid "Abort revert"
+msgstr "Avbryt reverten"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Avbryt reverten. Git Atlas frågar först."
+
+msgid "Continue the revert"
+msgstr "Fortsätt reverten"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Steg {step} av {total}, ovanpå {onto}."
 
@@ -323,9 +371,6 @@ msgstr[1] "{count} filer i konflikt."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Lös dem i din editor och staga dem sedan."
-
-msgid "A {kind} is in progress"
-msgstr "En {kind} pågår"
 
 msgid "Changes"
 msgstr "Ändringar"
@@ -424,17 +469,8 @@ msgstr "och {count} till"
 msgid "Continue"
 msgstr "Fortsätt"
 
-msgid "Continue the {kind}"
-msgstr "Fortsätt {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "Lös filerna i konflikt först"
-
-msgid "Abort {kind}"
-msgstr "Avbryt {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Avbryt {kind}. Git Atlas frågar först."
 
 msgid "Settings"
 msgstr "Inställningar"

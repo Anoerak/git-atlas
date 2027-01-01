@@ -346,7 +346,7 @@ impl Dialog {
             self.list.append(&message("No branches match.", false));
         }
         let (now, zone) = (glib::real_time() / 1_000_000, glib::TimeZone::local());
-        let base = data.base.clone().unwrap_or_else(|| "the main branch".to_string());
+        let base = data.base.clone().unwrap_or_else(|| tr("the main branch"));
         for branch in rows {
             let this = Rc::downgrade(self);
             let name = branch.full_name.clone();

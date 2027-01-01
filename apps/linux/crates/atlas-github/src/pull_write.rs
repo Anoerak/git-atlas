@@ -2,6 +2,7 @@
 //! a review, a merge, draft or ready, auto-merge and the threads of a review, and the opening of a new one. Each call is made once (a repeat after a lost answer could post twice), and a refusal
 //! comes back as GitHub's own sentence. The text a person typed goes in the JSON body as data and nowhere else.
 
+use atlas_core::text::n_;
 use serde_json::{Value, json};
 
 use crate::client::Client;
@@ -45,9 +46,18 @@ impl MergeMethod {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Merge => "Create a merge commit",
-            Self::Squash => "Squash and merge",
-            Self::Rebase => "Rebase and merge",
+            Self::Merge => n_("Create a merge commit"),
+            Self::Squash => n_("Squash and merge"),
+            Self::Rebase => n_("Rebase and merge"),
+        }
+    }
+
+    /// A whole sentence for each: the name of a method does not slot into every language.
+    pub fn auto_merge_text(self) -> &'static str {
+        match self {
+            Self::Merge => n_("Auto-merge is on: Create a merge commit"),
+            Self::Squash => n_("Auto-merge is on: Squash and merge"),
+            Self::Rebase => n_("Auto-merge is on: Rebase and merge"),
         }
     }
 

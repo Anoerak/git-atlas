@@ -14,6 +14,7 @@ use crate::assist_tools::{ARGUMENT_LIMIT, COPILOT_TELEMETRY_FLAG, call};
 use crate::cancel::CancelToken;
 use crate::git_error::Failure;
 use crate::process::execute;
+use crate::text::n_;
 
 pub const TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -28,14 +29,37 @@ pub struct AssistConfig {
 }
 
 impl AssistConfig {
-    /// Who gets the text, short enough for the heading of the question before it is sent.
-    pub fn who(&self) -> &'static str {
+    /// Who gets the text, in a few words.
+    fn who(&self) -> &'static str {
         match self.provider {
             Provider::Copilot => "a GitHub Copilot model",
             Provider::Claude => "a Claude model",
             Provider::OpenAi => "an OpenAI model",
             Provider::Gemini => "a Gemini model",
             Provider::Custom => "the command you set",
+        }
+    }
+
+    /// The heading of the question before the staged changes are sent. A whole sentence for each: who gets them does not slot into
+    /// every language.
+    pub fn staged_question(&self) -> &'static str {
+        match self.provider {
+            Provider::Copilot => n_("Send the staged changes to a GitHub Copilot model?"),
+            Provider::Claude => n_("Send the staged changes to a Claude model?"),
+            Provider::OpenAi => n_("Send the staged changes to an OpenAI model?"),
+            Provider::Gemini => n_("Send the staged changes to a Gemini model?"),
+            Provider::Custom => n_("Send the staged changes to the command you set?"),
+        }
+    }
+
+    /// The same before the changes of a branch are sent.
+    pub fn branch_question(&self) -> &'static str {
+        match self.provider {
+            Provider::Copilot => n_("Send the changes of this branch to a GitHub Copilot model?"),
+            Provider::Claude => n_("Send the changes of this branch to a Claude model?"),
+            Provider::OpenAi => n_("Send the changes of this branch to an OpenAI model?"),
+            Provider::Gemini => n_("Send the changes of this branch to a Gemini model?"),
+            Provider::Custom => n_("Send the changes of this branch to the command you set?"),
         }
     }
 

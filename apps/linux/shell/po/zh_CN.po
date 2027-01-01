@@ -300,6 +300,54 @@ msgstr "{total} 项检查中 {count} 项已通过"
 msgid "by {author}"
 msgstr "作者 {author}"
 
+msgid "A merge is in progress"
+msgstr "正在进行合并"
+
+msgid "Abort merge"
+msgstr "中止合并"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "中止合并。Git Atlas 会先确认。"
+
+msgid "Continue the merge"
+msgstr "继续合并"
+
+msgid "A rebase is in progress"
+msgstr "正在进行变基"
+
+msgid "Abort rebase"
+msgstr "中止变基"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "中止变基。Git Atlas 会先确认。"
+
+msgid "Continue the rebase"
+msgstr "继续变基"
+
+msgid "A cherry-pick is in progress"
+msgstr "正在进行 cherry-pick"
+
+msgid "Abort cherry-pick"
+msgstr "中止 cherry-pick"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "中止 cherry-pick。Git Atlas 会先确认。"
+
+msgid "Continue the cherry-pick"
+msgstr "继续 cherry-pick"
+
+msgid "A revert is in progress"
+msgstr "正在进行还原"
+
+msgid "Abort revert"
+msgstr "中止还原"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "中止还原。Git Atlas 会先确认。"
+
+msgid "Continue the revert"
+msgstr "继续还原"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "第 {step} 步（共 {total} 步），变基到 {onto}。"
 
@@ -318,9 +366,6 @@ msgstr[0] "{count} 个文件有冲突。"
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "请在编辑器中解决它们，然后暂存。"
-
-msgid "A {kind} is in progress"
-msgstr "正在进行 {kind}"
 
 msgid "Changes"
 msgstr "更改"
@@ -417,17 +462,8 @@ msgstr "另有 {count} 个"
 msgid "Continue"
 msgstr "继续"
 
-msgid "Continue the {kind}"
-msgstr "继续 {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "请先解决冲突的文件"
-
-msgid "Abort {kind}"
-msgstr "中止 {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "中止 {kind}。Git Atlas 会先确认。"
 
 msgid "Settings"
 msgstr "设置"

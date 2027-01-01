@@ -80,11 +80,7 @@ pub fn merge_controls(writes: &Writes, conversation: &PullConversation, actions:
     let row = gtk::Box::builder().spacing(8).css_classes(["convo-merge-actions"]).build();
     if let Some(method) = actions.auto_merge {
         row.append(
-            &gtk::Label::builder()
-                .label(tr_f!("Auto-merge is on: {method}", method = method.label()))
-                .xalign(0.0)
-                .css_classes(["convo-dim"])
-                .build(),
+            &gtk::Label::builder().label(tr(method.auto_merge_text())).xalign(0.0).css_classes(["convo-dim"]).build(),
         );
         if actions.can_disable_auto_merge {
             let off = gtk::Button::with_label(&tr("Turn off auto-merge"));

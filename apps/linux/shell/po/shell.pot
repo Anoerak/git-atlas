@@ -290,6 +290,54 @@ msgstr ""
 msgid "by {author}"
 msgstr ""
 
+msgid "A merge is in progress"
+msgstr ""
+
+msgid "Abort merge"
+msgstr ""
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr ""
+
+msgid "Continue the merge"
+msgstr ""
+
+msgid "A rebase is in progress"
+msgstr ""
+
+msgid "Abort rebase"
+msgstr ""
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr ""
+
+msgid "Continue the rebase"
+msgstr ""
+
+msgid "A cherry-pick is in progress"
+msgstr ""
+
+msgid "Abort cherry-pick"
+msgstr ""
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr ""
+
+msgid "Continue the cherry-pick"
+msgstr ""
+
+msgid "A revert is in progress"
+msgstr ""
+
+msgid "Abort revert"
+msgstr ""
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr ""
+
+msgid "Continue the revert"
+msgstr ""
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr ""
 
@@ -306,9 +354,6 @@ msgid "{count} file in conflict."
 msgid_plural "{count} files in conflict."
 
 msgid "Resolve them in your editor, then stage them."
-msgstr ""
-
-msgid "A {kind} is in progress"
 msgstr ""
 
 msgid "Changes"
@@ -404,16 +449,7 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-msgid "Continue the {kind}"
-msgstr ""
-
 msgid "Resolve the files in conflict first"
-msgstr ""
-
-msgid "Abort {kind}"
-msgstr ""
-
-msgid "Abort the {kind}. Git Atlas asks first."
 msgstr ""
 
 msgid "Settings"

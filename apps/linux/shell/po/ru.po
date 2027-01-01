@@ -308,6 +308,54 @@ msgstr "Пройдено проверок: {count} из {total}"
 msgid "by {author}"
 msgstr "от {author}"
 
+msgid "A merge is in progress"
+msgstr "Идёт слияние"
+
+msgid "Abort merge"
+msgstr "Прервать слияние"
+
+msgid "Abort the merge. Git Atlas asks first."
+msgstr "Прервать слияние. Git Atlas сначала спросит."
+
+msgid "Continue the merge"
+msgstr "Продолжить слияние"
+
+msgid "A rebase is in progress"
+msgstr "Идёт rebase"
+
+msgid "Abort rebase"
+msgstr "Прервать rebase"
+
+msgid "Abort the rebase. Git Atlas asks first."
+msgstr "Прервать rebase. Git Atlas сначала спросит."
+
+msgid "Continue the rebase"
+msgstr "Продолжить rebase"
+
+msgid "A cherry-pick is in progress"
+msgstr "Идёт cherry-pick"
+
+msgid "Abort cherry-pick"
+msgstr "Прервать cherry-pick"
+
+msgid "Abort the cherry-pick. Git Atlas asks first."
+msgstr "Прервать cherry-pick. Git Atlas сначала спросит."
+
+msgid "Continue the cherry-pick"
+msgstr "Продолжить cherry-pick"
+
+msgid "A revert is in progress"
+msgstr "Идёт revert"
+
+msgid "Abort revert"
+msgstr "Прервать revert"
+
+msgid "Abort the revert. Git Atlas asks first."
+msgstr "Прервать revert. Git Atlas сначала спросит."
+
+msgid "Continue the revert"
+msgstr "Продолжить revert"
+
 msgid "Step {step} of {total}, onto {onto}."
 msgstr "Шаг {step} из {total}, поверх {onto}."
 
@@ -328,9 +376,6 @@ msgstr[2] "{count} файлов с конфликтами."
 
 msgid "Resolve them in your editor, then stage them."
 msgstr "Разрешите их в редакторе, затем добавьте в индекс."
-
-msgid "A {kind} is in progress"
-msgstr "Идёт {kind}"
 
 msgid "Changes"
 msgstr "Изменения"
@@ -431,17 +476,8 @@ msgstr "и ещё {count}"
 msgid "Continue"
 msgstr "Продолжить"
 
-msgid "Continue the {kind}"
-msgstr "Продолжить {kind}"
-
 msgid "Resolve the files in conflict first"
 msgstr "Сначала разрешите конфликты в файлах"
-
-msgid "Abort {kind}"
-msgstr "Прервать {kind}"
-
-msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Прервать {kind}. Git Atlas сначала спросит."
 
 msgid "Settings"
 msgstr "Настройки"

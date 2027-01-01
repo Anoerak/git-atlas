@@ -57,7 +57,7 @@ ShellRoot {
       } else if (root.step === 5) {
         root.check("the shell now speaks Japanese", Commons.I18n.language, "ja")
         root.check("the tabs follow, in the card that was already there", root.labels(), ["\u30b0\u30e9\u30d5", "\u5909\u66f4", "PR", "\u53d7\u4fe1\u30c8\u30ec\u30a4"])
-        root.check("so does the stopped operation", root.card.operation.title, "rebase \u306e\u9014\u4e2d\u3067\u3059")
+        root.check("so does the stopped operation", root.card.operation.title, "\u30ea\u30d9\u30fc\u30b9\u306e\u9014\u4e2d\u3067\u3059")
         root.check("and it is no longer the French", root.card.operation.title !== "Un rebase est en cours", true)
       } else if (root.step === 6) {
         console.log("PREVIEW_DONE failed=" + root.failed)
