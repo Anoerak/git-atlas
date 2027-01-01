@@ -17,19 +17,12 @@ Item {
   readonly property bool pill: view.mode === "pill" && !host.vertical
   readonly property string shownText: pill ? view.text : ""
 
-  // The tones of Tones.qml, from the Plasma theme.
-  readonly property color fg: Kirigami.Theme.textColor
-  readonly property color dim: Qt.darker(fg, 1.45)
-  readonly property color muted: Kirigami.Theme.disabledTextColor
-  readonly property color accent: Kirigami.Theme.highlightColor
-  readonly property color alertTone: Kirigami.Theme.negativeTextColor
-  readonly property color runningTone: Kirigami.Theme.neutralTextColor
-  readonly property color okTone: Kirigami.Theme.positiveTextColor
-  readonly property color line: Qt.rgba(fg.r, fg.g, fg.b, 0.16)
-  readonly property color wash: Qt.rgba(fg.r, fg.g, fg.b, 0.06)
-  function tint(name) {
-    return name === "alert" ? alertTone : name === "running" ? runningTone : name === "success" ? okTone : accent
-  }
+  Tones { id: pal }
+  readonly property color fg: pal.text
+  readonly property color dim: pal.dim
+  readonly property color muted: pal.faint
+  readonly property color accent: pal.accent
+  function tint(name) { return pal.tint(name) }
 
   // The sizes of the Omarchy widget (written for a 16 pixel unit), scaled with the Plasma unit.
   readonly property real unit: Kirigami.Units.gridUnit / 18
@@ -79,9 +72,10 @@ Item {
     height: compact.space(22)
     width: pillRow.implicitWidth + compact.space(18)
     radius: height / 2
-    color: compact.wash
+    // Opaque, as the popup's ground: the panel behind is translucent.
+    color: pal.ground
     border.width: 1
-    border.color: compact.view.alert ? Qt.rgba(compact.alertTone.r, compact.alertTone.g, compact.alertTone.b, 0.5) : compact.line
+    border.color: compact.view.alert ? pal.alert : pal.edge
 
     Row {
       id: pillRow
