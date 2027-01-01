@@ -9,25 +9,49 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld har brug for dig"
+            "value" : "%lld venter på dig"
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld brauchen Sie"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wartet auf Sie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld warten auf Sie"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld te necesitan"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pendiente de ti"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pendientes de ti"
+                }
+              }
+            }
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld tarvitsee sinua"
+            "value" : "%lld odottaa sinua"
           }
         },
         "fr" : {
@@ -49,15 +73,39 @@
           }
         },
         "is" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld þarfnast þín"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bíður þín"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bíða þín"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ti richiedono"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ti aspetta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ti aspettano"
+                }
+              }
+            }
           }
         },
         "ja" : {
@@ -69,43 +117,91 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "확인 필요 %lld개"
+            "value" : "확인 필요 %lld건"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld trenger deg"
+            "value" : "%lld venter på deg"
           }
         },
         "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld hebben je nodig"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wacht op jou"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wachten op jou"
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld precisam de você"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld precisa de você"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld precisam de você"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вас ждут: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld требует внимания"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld требуют внимания"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld требуют внимания"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld требует внимания"
+                }
+              }
+            }
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld behöver dig"
+            "value" : "%lld väntar på dig"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 个需要你"
+            "value" : "%lld 项需要你处理"
           }
         }
       }
@@ -274,13 +370,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld repository"
+                  "value" : "%lld repo"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld repositories"
+                  "value" : "%lld repoer"
                 }
               }
             }
@@ -323,9 +419,33 @@
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Репозиториев: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld репозиторий"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld репозитория"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld репозиториев"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld репозитория"
+                }
+              }
+            }
           }
         },
         "sv" : {
@@ -359,7 +479,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En stoppet rebase, fletning, cherry-pick eller revert med filerne i konflikt."
+            "value" : "En stoppet rebase, merge, cherry-pick eller revert med filerne i konflikt."
           }
         },
         "de" : {
@@ -395,25 +515,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un rebase, un'unione, un cherry-pick o un revert fermo, con i file in conflitto."
+            "value" : "Un rebase, merge, cherry-pick o revert interrotto, con i file in conflitto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "停止したリベース、マージ、チェリーピック、リバートと、競合しているファイル。"
+            "value" : "コンフリクトで止まったリベース、マージ、チェリーピック、リバートと、コンフリクトしているファイル。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "멈춘 리베이스, 병합, 체리픽, 리버트와 충돌한 파일."
+            "value" : "멈춘 리베이스, 병합, 체리픽, 리버트와 충돌 파일."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En stoppet rebase, sammenslåing, cherry-pick eller revert, med filene i konflikt."
+            "value" : "En stoppet rebase, merge, cherry-pick eller revert, med filene i konflikt."
           }
         },
         "nl" : {
@@ -425,7 +545,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um rebase, mesclagem, cherry-pick ou revert parado, com os arquivos em conflito."
+            "value" : "Um rebase, merge, cherry-pick ou revert parado, com os arquivos em conflito."
           }
         },
         "ru" : {
@@ -437,13 +557,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En stoppad rebase, sammanslagning, cherry-pick eller revert, med filerna i konflikt."
+            "value" : "En stoppad rebase, merge, cherry-pick eller revert, med filerna i konflikt."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "停下的变基、合并、挑拣或还原，以及冲突中的文件。"
+            "value" : "中断的变基、合并、cherry-pick 或还原，以及有冲突的文件。"
           }
         }
       }
@@ -489,7 +609,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ramo"
+            "value" : "Branch"
           }
         },
         "ja" : {
@@ -595,7 +715,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "체크"
+            "value" : "검사"
           }
         },
         "nb" : {
@@ -671,7 +791,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sækja allt"
+            "value" : "Fetcha allt"
           }
         },
         "it" : {
@@ -713,7 +833,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fetch всего"
+            "value" : "Fetch всех"
           }
         },
         "sv" : {
@@ -765,7 +885,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gera fetch á öllum hirslum sem eru opnar í Git Atlas."
+            "value" : "Fetcha allar hirslur sem eru opnar í Git Atlas."
           }
         },
         "it" : {
@@ -789,13 +909,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fetch alle repositories som er åpne i Git Atlas."
+            "value" : "Fetch alle repoer som er åpne i Git Atlas."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elke in Git Atlas geopende repository fetchen."
+            "value" : "Alle in Git Atlas geopende repository’s fetchen."
           }
         },
         "pt-BR" : {
@@ -889,7 +1009,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Graaf en pull requests"
+            "value" : "Graph en pull requests"
           }
         },
         "pt-BR" : {
@@ -913,7 +1033,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提交图和拉取请求"
+            "value" : "提交图和 PR"
           }
         }
       }
@@ -959,7 +1079,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posta in arrivo"
+            "value" : "Inbox"
           }
         },
         "ja" : {
@@ -1017,7 +1137,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kræver din opmærksomhed"
+            "value" : "Venter på dig"
           }
         },
         "de" : {
@@ -1029,13 +1149,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Requiere tu atención"
+            "value" : "Pendiente de ti"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tarvitsee huomiotasi"
+            "value" : "Odottaa sinua"
           }
         },
         "fr" : {
@@ -1047,13 +1167,13 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Þarfnast athygli þinnar"
+            "value" : "Bíður þín"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richiede attenzione"
+            "value" : "Ti aspettano"
           }
         },
         "ja" : {
@@ -1071,7 +1191,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krever oppmerksomhet"
+            "value" : "Venter på deg"
           }
         },
         "nl" : {
@@ -1095,7 +1215,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kräver din uppmärksamhet"
+            "value" : "Väntar på dig"
           }
         },
         "zh-Hans" : {
@@ -1111,7 +1231,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen bannere og ingen kort, der åbner selv, i en time."
+            "value" : "Ingen bannere og ingen kort, der åbner af sig selv, i en time."
           }
         },
         "de" : {
@@ -1123,7 +1243,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin avisos ni fichas que se abran solas, durante una hora."
+            "value" : "Sin avisos ni tarjetas que se abran solas, durante una hora."
           }
         },
         "fi" : {
@@ -1159,19 +1279,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 시간 동안 배너와 저절로 열리는 카드를 끕니다."
+            "value" : "한 시간 동안 배너와 자동으로 열리는 카드를 끕니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen bannere og ingen kort som åpner seg selv, i en time."
+            "value" : "Ingen bannere eller kort som åpner seg selv, i én time."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een uur lang geen banners en geen kaarten die vanzelf openen."
+            "value" : "Een uur lang geen meldingen en geen kaarten die vanzelf opengaan."
           }
         },
         "pt-BR" : {
@@ -1393,7 +1513,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åbn de pull requests, der kræver dig."
+            "value" : "Åbn de pull requests, der venter på dig."
           }
         },
         "de" : {
@@ -1405,7 +1525,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir los pull requests que requieren tu atención."
+            "value" : "Abrir los pull requests pendientes de ti."
           }
         },
         "fi" : {
@@ -1429,7 +1549,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri le pull request che richiedono attenzione."
+            "value" : "Apri le pull request che ti aspettano."
           }
         },
         "ja" : {
@@ -1447,7 +1567,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åpne pull requestene som trenger deg."
+            "value" : "Åpne pull requestene som venter på deg."
           }
         },
         "nl" : {
@@ -1471,13 +1591,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna pull requests som kräver dig."
+            "value" : "Öppna de pull requests som väntar på dig."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开需要你处理的拉取请求。"
+            "value" : "打开需要你处理的 PR。"
           }
         }
       }
@@ -1571,7 +1691,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拉取请求"
+            "value" : "PR"
           }
         }
       }
@@ -1617,13 +1737,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silenzioso"
+            "value" : "Silenzio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静音"
+            "value" : "通知オフ"
           }
         },
         "ko" : {
@@ -1653,7 +1773,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тишина"
+            "value" : "Тихий режим"
           }
         },
         "sv" : {
@@ -1665,7 +1785,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静默"
+            "value" : "免打扰"
           }
         }
       }
@@ -1681,19 +1801,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Stunde lang ruhig"
+            "value" : "1 Stunde Ruhe"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencio durante 1 hora"
+            "value" : "Silenciar 1 hora"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiljainen 1 tunnin"
+            "value" : "Hiljennä tunniksi"
           }
         },
         "fr" : {
@@ -1711,13 +1831,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silenzioso per 1 ora"
+            "value" : "Silenzio per 1 ora"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 時間静音"
+            "value" : "1 時間通知オフ"
           }
         },
         "ko" : {
@@ -1741,13 +1861,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencioso por 1 hora"
+            "value" : "Silenciar por 1 hora"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тишина на 1 час"
+            "value" : "Не беспокоить 1 час"
           }
         },
         "sv" : {
@@ -1759,7 +1879,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静默 1 小时"
+            "value" : "免打扰 1 小时"
           }
         }
       }
@@ -1805,7 +1925,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rebase fermato"
+            "value" : "Rebase interrotto"
           }
         },
         "ja" : {
@@ -1881,7 +2001,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repository"
+            "value" : "Repositorio"
           }
         },
         "fr" : {
@@ -1917,7 +2037,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repository"
+            "value" : "Repo"
           }
         },
         "nl" : {
@@ -1987,13 +2107,13 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yfirferðir sem þú ert beðin(n) um og þín pull request sem þarfnast athygli."
+            "value" : "Beiðnir um yfirferð og pull request-in þín sem þurfa athygli."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revisioni che ti chiedono e tue pull request da seguire."
+            "value" : "Le revisioni che ti chiedono e le tue pull request da seguire."
           }
         },
         "ja" : {
@@ -2011,7 +2131,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gjennomganger du er bedt om, og pull requestene dine som trenger oppmerksomhet."
+            "value" : "Reviews du er bedt om, og pull requestene dine som trenger oppmerksomhet."
           }
         },
         "nl" : {
@@ -2041,7 +2161,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请你进行的审查，以及需要关注的你的拉取请求。"
+            "value" : "请你审查的 PR，以及需要关注的你的 PR。"
           }
         }
       }
@@ -2051,25 +2171,25 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et repositorys gren: forspring, ændringer, pull request og checks."
+            "value" : "Et repositorys branch: commits foran, ændringer, pull request og checks."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Branch eines Repositorys: Vorsprung, Änderungen, Pull Request und Prüfungen."
+            "value" : "Der Branch eines Repositorys: Vorsprung, Änderungen, Pull Request und Checks."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La rama de un repositorio: adelanto, cambios, su pull request y comprobaciones."
+            "value" : "La rama de un repositorio: commits por delante, cambios, su pull request y checks."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repositorion haara: edellä olo, muutokset, pull request ja tarkistukset."
+            "value" : "Repositorion haara: edellä olevat commitit, muutokset, pull request ja tarkistukset."
           }
         },
         "fr" : {
@@ -2081,13 +2201,13 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grein hirslu: forskot, breytingar, pull request og athuganir."
+            "value" : "Grein í hirslu: commit á undan, breytingar, pull request og athuganir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il ramo di un repository: vantaggio, modifiche, pull request e check."
+            "value" : "Il branch di un repository: commit avanti, modifiche, pull request e check."
           }
         },
         "ja" : {
@@ -2099,25 +2219,25 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장소의 브랜치: 앞선 커밋, 변경, 풀 리퀘스트, 검사."
+            "value" : "저장소의 브랜치: 앞선 커밋, 변경 사항, 풀 리퀘스트, 검사."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grenen i et repository: forsprang, endringer, pull request og sjekker."
+            "value" : "Branchen i et repo: hvor langt den ligger foran, endringer, pull request og sjekker."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De branch van een repository: voorsprong, wijzigingen, pull request en controles."
+            "value" : "De branch van een repository: voorsprong, wijzigingen, pull request en checks."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O branch de um repositório: avanço, alterações, pull request e verificações."
+            "value" : "O branch de um repositório: commits à frente, alterações, o pull request e os checks."
           }
         },
         "ru" : {
@@ -2129,13 +2249,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grenen i ett repository: försprång, ändringar, pull request och kontroller."
+            "value" : "Branchen i ett repository: försprång, ändringar, pull request och kontroller."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仓库的分支：领先数、更改、拉取请求和检查。"
+            "value" : "仓库分支：领先提交、更改、PR 和检查。"
           }
         }
       }
@@ -2145,19 +2265,19 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De kørende checks på din pull request, som ring og enkeltvis."
+            "value" : "Checks, der kører på din pull request, vist som en ring og enkeltvis."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die laufenden Prüfungen Ihres Pull Requests, als Ring und einzeln."
+            "value" : "Die laufenden Checks Ihres Pull Requests, als Ring und einzeln."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las comprobaciones en curso de tu pull request, en anillo y una a una."
+            "value" : "Los checks en curso de tu pull request, en anillo y uno a uno."
           }
         },
         "fi" : {
@@ -2175,7 +2295,7 @@
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Athuganirnar sem eru í gangi á þínu pull request, sem hringur og hver fyrir sig."
+            "value" : "Athuganirnar sem eru í gangi á pull request-inu þínu, sem hringur og hver fyrir sig."
           }
         },
         "it" : {
@@ -2187,7 +2307,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自分のプルリクエストで実行中のチェックを、リングと個別で表示します。"
+            "value" : "自分のプルリクエストで実行中のチェックを、リングとチェックごとに表示します。"
           }
         },
         "ko" : {
@@ -2199,19 +2319,19 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De kjørende sjekkene på pull requesten din, som ring og enkeltvis."
+            "value" : "Sjekkene som kjører på pull requesten din, vist som en ring og enkeltvis."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De lopende controles van je pull request, als ring en per stuk."
+            "value" : "De lopende checks van je pull request, als ring en per check."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As verificações em execução no seu pull request, em anel e uma a uma."
+            "value" : "Os checks em execução no seu pull request, em anel e um a um."
           }
         },
         "ru" : {
@@ -2229,7 +2349,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的拉取请求上正在运行的检查，以圆环和逐项显示。"
+            "value" : "你的 PR 上正在运行的检查，以圆环和逐项列表显示。"
           }
         }
       }
@@ -2239,7 +2359,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et repositorys graf med det, der kræver dig, nedenunder."
+            "value" : "Et repositorys graf med det, der venter på dig, nedenunder."
           }
         },
         "de" : {
@@ -2251,7 +2371,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El grafo de un repositorio con lo que requiere tu atención debajo."
+            "value" : "El grafo de un repositorio con lo pendiente de ti debajo."
           }
         },
         "fi" : {
@@ -2275,7 +2395,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il grafo di un repository con ciò che ti aspetta sotto."
+            "value" : "Il grafo di un repository, con sotto ciò che ti aspetta."
           }
         },
         "ja" : {
@@ -2293,13 +2413,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grafen i et repository med det som trenger deg under."
+            "value" : "Grafen til et repo, med det som venter på deg under."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De graaf van een repository met daaronder wat op jou wacht."
+            "value" : "De graph van een repository met daaronder wat op jou wacht."
           }
         },
         "pt-BR" : {
@@ -2317,7 +2437,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grafen för ett repository med det som kräver dig under."
+            "value" : "Grafen för ett repository och under den det som väntar på dig."
           }
         },
         "zh-Hans" : {
@@ -2381,13 +2501,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 위젯에 표시할 저장소. 저장소가 둘이면 위젯을 두 번 추가하세요."
+            "value" : "이 위젯에 표시할 저장소입니다. 저장소 두 개를 보려면 위젯을 두 개 추가하세요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repositoryet denne widgeten viser. Legg til widgeten to ganger for to repositories."
+            "value" : "Repoet denne widgeten viser. Legg til widgeten to ganger for to repoer."
           }
         },
         "nl" : {
@@ -2417,7 +2537,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此小组件显示的仓库。两个仓库请添加两次小组件。"
+            "value" : "此小组件显示的仓库。要看两个仓库，请添加两个小组件。"
           }
         }
       }
@@ -2481,7 +2601,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uleste GitHub-varsler."
+            "value" : "Uleste GitHub-varslinger."
           }
         },
         "nl" : {
@@ -2505,7 +2625,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Olästa GitHub-aviseringar."
+            "value" : "Olästa GitHub-notiser."
           }
         },
         "zh-Hans" : {
@@ -2521,25 +2641,25 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det, der kræver dig først, med checks og alder."
+            "value" : "Det, der venter på dig, øverst, med checks og alder."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was zuerst auf Sie wartet, mit Prüfungen und Alter."
+            "value" : "Was zuerst auf Sie wartet, mit Checks und Alter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo primero que requiere tu atención, con comprobaciones y antigüedad."
+            "value" : "Primero lo pendiente de ti, con checks y antigüedad."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ensimmäisenä sinua odottava, tarkistuksineen ja ikineen."
+            "value" : "Tärkein sinua odottava asia sekä sen tarkistukset ja ikä."
           }
         },
         "fr" : {
@@ -2557,37 +2677,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciò che ti aspetta per primo, con check ed età."
+            "value" : "Prima ciò che ti aspetta, con check ed età."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初に対応が必要なものを、チェックと経過時間付きで表示します。"
+            "value" : "対応が必要なものから順に、チェックと経過時間を表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가장 먼저 확인할 항목을 검사와 경과 시간과 함께 표시합니다."
+            "value" : "확인이 필요한 항목부터 검사, 경과 시간과 함께 표시합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det som trenger deg først, med sjekker og alder."
+            "value" : "Det som venter på deg først, med sjekker og alder."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat het eerst op jou wacht, met controles en leeftijd."
+            "value" : "Wat het eerst je aandacht vraagt, met checks en leeftijd."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que precisa de você primeiro, com verificações e idade."
+            "value" : "Primeiro o que precisa de você, com checks e idade."
           }
         },
         "ru" : {
@@ -2599,13 +2719,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det som kräver dig först, med kontroller och ålder."
+            "value" : "Det som väntar på dig först, med kontroller och ålder."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最先需要你处理的事项，附检查和时间。"
+            "value" : "最该优先处理的事项，附检查状态和时间。"
           }
         }
       }
