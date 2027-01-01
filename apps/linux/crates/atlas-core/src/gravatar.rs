@@ -1,6 +1,9 @@
-// Port of the Gravatar lookup in avatar.swift: the address of a picture, from the hash a graph row carries.
+// Port of the picture lookup in avatar.swift: the address of a picture, from the key a graph row carries.
+
+use crate::avatar_key::GITHUB_KEY_PREFIX;
 
 pub const GRAVATAR_BASE: &str = "https://gravatar.com/avatar/";
+pub const GITHUB_PICTURE_BASE: &str = "https://avatars.githubusercontent.com/u/";
 
 /// `d=404` makes "no picture" an error instead of a default image. None when `hash` is not a SHA-256, so that nothing but hex
 /// digits ever reaches the address (the Swift port only checks that it is not empty).
@@ -9,7 +12,14 @@ pub fn gravatar_url(hash: &str, size: u32, base: &str) -> Option<String> {
     is_hash.then(|| format!("{base}{hash}?s={size}&d=404"))
 }
 
-/// A debug build may send the lookups to a stand-in server on this machine instead of Gravatar. Only plain http to the machine
+/// Where the picture for a key is: GitHub for the account of a noreply address, else Gravatar. Only digits reach GitHub's address.
+pub fn author_picture_url(key: &str, size: u32, gravatar: &str, github: &str) -> Option<String> {
+    let Some(account) = key.strip_prefix(GITHUB_KEY_PREFIX) else { return gravatar_url(key, size, gravatar) };
+    let digits = !account.is_empty() && account.bytes().all(|byte| byte.is_ascii_digit());
+    digits.then(|| format!("{github}{account}?s={size}"))
+}
+
+/// A debug build may send the lookups to a stand-in server on this machine instead of Gravatar and GitHub. Only plain http to the machine
 /// itself qualifies, so the override can never point a lookup at another host. The result always ends with a slash.
 pub fn loopback_base(text: &str) -> Option<String> {
     let rest = text.strip_prefix("http://")?;
@@ -42,6 +52,16 @@ mod tests {
     use super::*;
 
     const HASH: &str = "b4c1a2f0e9d8c7b6a5948372615049382716f5e4d3c2b1a09f8e7d6c5b4a3921";
+
+    #[test]
+    fn a_github_key_asks_github_and_a_hash_asks_gravatar() {
+        let url = |key| author_picture_url(key, 54, GRAVATAR_BASE, GITHUB_PICTURE_BASE);
+        assert_eq!(url("github:583231").as_deref(), Some("https://avatars.githubusercontent.com/u/583231?s=54"));
+        assert_eq!(url(HASH), gravatar_url(HASH, 54, GRAVATAR_BASE));
+        for bad in ["github:", "github:12/../x", "github:12?s=9", "", "nonsense"] {
+            assert_eq!(url(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn the_address_carries_the_hash_the_size_and_the_404_default() {
