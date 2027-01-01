@@ -6,13 +6,13 @@ launcher like any app; Fedora and Bazzite second. [PLAN.md](PLAN.md) has the dec
 [design/research/LINUX.md](design/research/LINUX.md) what Omarchy ships and what is still unverified, and [FEATURES.md](../../FEATURES.md)
 what each app does.
 
-**Status: version 1.1.0.** Run on Omarchy (Arch Linux ARM, aarch64) by its author. CI builds the Arch package and the Fedora 45 RPM (the RPM for aarch64 too, after a merge); the
+**Status: version 1.1.0.** Run on Omarchy (Arch Linux ARM, aarch64) by its author. CI builds the Arch package and the Fedora 45 RPM for x86_64 and aarch64 after a merge; the
 Plasma and GNOME widgets have only run against stand-ins. For each part, [PLAN.md](PLAN.md) lists what is not verified and what was only read or
 compiled.
 
 ## Install
 
-- **A package**, from the releases of the repository (`linux-edge` holds the newest `main`): on Arch `sudo pacman -U git-atlas-<version>-x86_64.pkg.tar.zst` (x86_64 only; on aarch64 build a package from the recipe of the release tag, see [packaging/README.md](packaging/README.md)),
+- **A package**, from the releases of the repository (`linux-edge` holds the newest `main`): on Arch `sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst` (`x86_64` or `aarch64`; the releases up to 1.1.0 hold the x86_64 one only, and [packaging/README.md](packaging/README.md) has the recipe that builds one for aarch64),
   on Fedora `sudo dnf install ./git-atlas-<version>.fc45.<arch>.rpm`, on Bazzite `rpm-ostree install ./git-atlas-<version>.fc45.<arch>.rpm` and a reboot. The packages need git,
   GTK 4.14 or newer, libadwaita 1.8 or newer, libsoup 3 and libsecret; a keyring such as gnome-keyring or kwallet keeps the GitHub token.
   [packaging/README.md](packaging/README.md) has the details and what was run.
@@ -372,7 +372,7 @@ Omarchy card was drawn offscreen in French, Russian and Finnish and switched fro
 the same files through `tools/install-files.sh`. `packaging/aur/PKGBUILD` builds the release tag from source for the AUR (not published yet; `packaging/aur/check.sh` keeps it in step with the first one). There is no Flatpak, on purpose: the program starts the user's own `git`, SSH agent
 and assistant tools, and the widgets live outside a sandbox. `packaging/README.md` has the commands, what a package holds, and what was
 and was not run: the Arch package was built here, and the RPM was built and installed in clean Fedora 43 and 45 containers here (aarch64);
-neither was installed on a real machine. The Release workflow has built both for x86_64 on GitHub (the `linux-edge` release holds them), and the RPM for aarch64 in a job of its own, which first ran on 2026-12-30 (that file was not opened or installed). From the root, `make linux-packages` builds the Arch package and the Fedora 45 RPM. CI builds both for x86_64: on a pull request that
+neither was installed on a real machine. The Release workflow has built both for x86_64 on GitHub (the `linux-edge` release holds them), and both for aarch64 in a job of its own: the RPM first on 2026-12-30, the Arch package on 2027-01-01 (neither file was opened or installed). From the root, `make linux-packages` builds the Arch package and the Fedora 45 RPM. CI builds both for x86_64: on a pull request that
 touches the packaging, and after a merge, when it replaces the `linux-edge` release with them (`packaging/README.md`).
 
 ## Updating
