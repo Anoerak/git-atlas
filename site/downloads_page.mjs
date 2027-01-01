@@ -145,8 +145,8 @@ ${source}`
 <p>This release holds no download. Build it from source with your own Apple developer team; the project never stores a team id. It needs macOS 27.3 and Xcode.</p>
 ${source}`
   return `${head}
-<p>For a Mac with Apple silicon and macOS 27.3. The app is signed with a Developer ID and notarized by Apple. Unzip it and move Git Atlas to Applications.</p>
-${table(`Git Atlas for macOS ${version}`, [{ ...download, label: "macOS 27.3, Apple silicon" }])}
+<p>For a Mac with Apple silicon and macOS 27 or later; the system Live Activity needs 27.3. The app is signed with a Developer ID and notarized by Apple. Unzip it and move Git Atlas to Applications.</p>
+${table(`Git Atlas for macOS ${version}`, [{ ...download, label: "macOS 27 or later, Apple silicon" }])}
 <p class="note">Compare the download with the checksum above: <code>shasum -a 256 &lt;file&gt;</code>.</p>
 <h3>Build it from source</h3>
 <p>With Xcode and your own Apple developer team; the project never stores a team id.</p>
