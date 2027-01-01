@@ -53,6 +53,7 @@ const releaseUrl = (release) => `https://github.com/${REPO}/releases/tag/${relea
 
 const LINUX_KINDS = [
   { id: "arch", test: /-x86_64\.pkg\.tar\.zst$/, label: "Arch Linux and Omarchy, x86_64", command: (f) => `sudo pacman -U ${f}` },
+  { id: "arch-arm", test: /-aarch64\.pkg\.tar\.zst$/, label: "Arch Linux ARM and Omarchy, aarch64", command: (f) => `sudo pacman -U ${f}` },
   { id: "fedora", test: /\.fc45\.x86_64\.rpm$/, label: "Fedora 45 and Bazzite, x86_64", command: (f) => `sudo dnf install ./${f}      # Fedora 45\nrpm-ostree install ./${f}    # Bazzite, then reboot` },
   { id: "fedora-arm", test: /\.fc45\.aarch64\.rpm$/, label: "Fedora 45, aarch64", command: (f) => `sudo dnf install ./${f}` },
 ]
@@ -101,7 +102,7 @@ function linuxSection(found) {
   for (const file of all) if (!rows.some((r) => r.name === file.name)) rows.push({ ...file, label: "Other file" })
   const needsArm = !all.some((f) => /-aarch64\.pkg\.tar\./.test(f.name))
   const arm = needsArm ? `<h3>Arch Linux ARM and Omarchy on aarch64</h3>
-<p>The releases hold no Arch package for aarch64. Build one from the recipe of the release tag instead; it needs the base development tools and asks for sudo to install the build dependencies and the package.</p>
+<p>This release holds no Arch package for aarch64. Build one from the recipe of the release tag instead; it needs the base development tools and asks for sudo to install the build dependencies and the package.</p>
 ${pre(`mkdir git-atlas-build && cd git-atlas-build\ncurl -LO https://raw.githubusercontent.com/${REPO}/${release.tag_name}/apps/linux/packaging/aur/PKGBUILD\nmakepkg -si`)}` : ""
   return `<p class="meta">Version ${stable.version.join(".")}, released ${day(release)}. <a href="${esc(releaseUrl(release))}">Release notes</a></p>
 <p>The packages need git, GTK 4.14 or newer, libadwaita 1.8 or newer, libsoup 3 and libsecret. A keyring such as GNOME Keyring or KWallet keeps the GitHub token.</p>

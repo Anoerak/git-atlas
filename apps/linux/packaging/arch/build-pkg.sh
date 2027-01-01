@@ -2,7 +2,8 @@
 # Builds the Arch package into packaging/arch/out. Usage: build-pkg.sh [--container]
 #   On Arch, where makepkg exists, it runs makepkg here, for the architecture of this machine; the build files go to out/build and are
 #   removed. Without makepkg (a CI runner, a Fedora laptop) it builds in an Arch container with podman or docker, which needs the
-#   network for the image, the build packages and the crates; the official Arch image is x86_64, so that is the package then.
+#   network for the image, the build packages and the crates. The package is for the architecture of the machine: x86_64 builds in the
+#   official Arch image, aarch64 in the root file system of Arch Linux ARM (alarm-root.sh, which checks its signature).
 #   --container forces the container, to try that route on Arch.
 # The package is always .pkg.tar.zst, whatever PKGEXT the machine's makepkg.conf says. makepkg does not install anything here: the
 # packages named in the PKGBUILD have to be there already.
@@ -35,6 +36,12 @@ fi
 source "$here/packaging/container-engine.sh"
 find_container_engine || { echo "no makepkg, and neither podman nor docker is installed, and there is no host podman to reach through distrobox" >&2; exit 1; }
 
+case $(uname -m) in
+  x86_64) image=docker.io/library/archlinux:latest ;;
+  aarch64 | arm64) image=$(bash "$here/packaging/arch/alarm-root.sh") ;;
+  *) echo "there is no Arch image for $(uname -m)" >&2; exit 1 ;;
+esac
+
 echo "Building git-atlas $version for Arch in a container."
 bash "$here/packaging/fedora/make-source.sh" source "$out"
 
@@ -45,7 +52,15 @@ tar -xzf "/out/git-atlas-$VERSION.tar.gz"
 cd "git-atlas-$VERSION/apps/linux"
 # The packages the PKGBUILD names, so that this list cannot drift from it; rust provides cargo.
 deps=$(bash -c 'source packaging/arch/PKGBUILD; printf "%s\n" "${depends[@]}" "${makedepends[@]}"' | grep -vx cargo)
-pacman -Syu --noconfirm --needed base-devel rust $deps
+# The root file system of Arch Linux ARM comes without its keyring set up. Its pacman also fails to apply Landlock inside a container
+# (it did in rootless podman), so the filesystem part of the download sandbox is left off there; every package is still checked
+# against the keyring.
+pm=pacman
+if [ -e /usr/share/pacman/keyrings/archlinuxarm.gpg ]; then
+  pacman-key --init && pacman-key --populate archlinuxarm
+  pm="pacman --disable-sandbox-filesystem"
+fi
+$pm -Syu --noconfirm --needed base-devel rust $deps
 # makepkg refuses to run as root.
 useradd -m builder
 chown -R builder "/tmp/git-atlas-$VERSION"
@@ -55,7 +70,7 @@ cp /tmp/pkgdest/*.pkg.tar.zst /out/
 EOF
 )
 
-"${ENGINE[@]}" run --rm -e VERSION="$version" -e BUILD_NUMBER="$build" -e GIT_ATLAS_COMMIT="$commit" -v "$(host_path "$out"):/out$RELABEL" docker.io/library/archlinux:latest bash -euc "$script"
+"${ENGINE[@]}" run --rm -e VERSION="$version" -e BUILD_NUMBER="$build" -e GIT_ATLAS_COMMIT="$commit" -v "$(host_path "$out"):/out$RELABEL" "$image" bash -euc "$script"
 
 echo "Done:"
 ls -1 "$out"/*.pkg.tar.zst
