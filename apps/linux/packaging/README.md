@@ -35,7 +35,7 @@ tag `linux-v0.1.0` is from 2026-12-24, before `tools/install-files.sh` and the r
 release it can build is `linux-v1.0.0`. The recipe keeps `SKIP` in place of the checksum of the tag's archive, which is written in when the
 package is sent to the AUR. Once it is there, on Omarchy: `omarchy pkg aur add git-atlas`, and `git-atlas-install-widget` for the bar widget. A program built this way has no build
 number, so the update check tells it only of a newer version, never of a newer build of the same one. Nothing has been published to the
-AUR yet. Until it is, the recipe builds a release by hand on any Arch machine, and it is the way onto aarch64, where the releases hold no Arch package (CI builds that one for x86_64 only). For the release tag `linux-v1.1.0`:
+AUR yet. Until it is, the recipe builds a release by hand on any Arch machine, and it is the way onto aarch64, where the releases up to `linux-v1.1.0` hold no Arch package (CI builds one from the next release on). For the release tag `linux-v1.1.0`:
 
 ```bash
 mkdir git-atlas-build && cd git-atlas-build
@@ -98,10 +98,21 @@ After a merge, the Linux leg of the Release workflow builds the same two package
 `linux-edge` pre-release with them. When the push also raised the version or changed `apps/linux/release-channel`, the same files are
 attached to the release that it publishes. They are downloaded from the releases page, or with `gh release download linux-edge`.
 
-A second job of the Release workflow, `linux-arm`, builds the RPM for aarch64 on an `ubuntu-26.04-arm` runner and adds it to the same
-releases once the Linux leg has made them (the leg passes on which ones as job outputs); it does nothing when that leg released nothing.
-It builds no Arch package, since the official Arch image exists for x86_64 only: an aarch64 Arch gets its package from the AUR recipe.
-A pull request builds no aarch64 package, to keep its run short. `list-packages.sh rpm` lists and requires the RPM alone, for that job.
+A second job of the Release workflow, `linux-arm`, builds the RPM and then the Arch package for aarch64 on an `ubuntu-26.04-arm` runner
+and adds each to the same releases as soon as it is built, once the Linux leg has made them (the leg passes on which ones as job
+outputs); it does nothing when that leg released nothing.
+
+The official Arch image exists for x86_64 only, so on aarch64 `build-pkg.sh` builds in the root file system of Arch Linux ARM.
+`arch/alarm-root.sh` downloads it with its detached signature over http (the certificate of the server does not verify, so the
+signature is what is trusted), has `arch/verify-signature.sh` check that signature against the build system key of Arch Linux ARM
+(`arch/archlinuxarm-build.asc`, pinned by its fingerprint in `alarm-root.sh`), and only then imports the file as an image. The image is
+named after the signature, so a machine that has it does not download it again. The pacman of that file system could not apply Landlock
+inside rootless podman, so `build-pkg.sh` leaves the filesystem part of its download sandbox off there (`--disable-sandbox-filesystem`);
+every package is still checked against the keyring. `arch/verify-signature-test.sh` tries the signature check with throwaway keys and
+runs in the job "Linux packages" of `ci.yml`.
+
+A pull request builds no aarch64 package, to keep its run short. `list-packages.sh rpm` and `list-packages.sh pkg` list and require one
+kind each, for the two steps of the aarch64 job.
 
 **The build number.** A package built with `BUILD_NUMBER=auto` carries the number of commits behind HEAD in its release:
 `git-atlas-0.1.0-1.102.fc45` for the RPM, `git-atlas-0.1.0-1.102` for Arch. The number only grows along main and a commit always gives
@@ -116,9 +127,10 @@ repository, and the two build scripts pass it into the container and `makepkg` o
 from an archive, such as the AUR recipe, names no commit; the other facts of the build (Rust version, profile, target) are always there.
 
 `build-pkg.sh` is the Arch counterpart of `build-rpm.sh`. Where `makepkg` exists, which is Arch, it runs it here; otherwise it uses the
-official Arch image, installs what the PKGBUILD names with `pacman`, and runs `makepkg` as a normal user (`--container` forces that route
-on Arch too). Both scripts use podman, or docker where there is no podman (the runners have docker). The containers build for the
-architecture of the machine, which on `ubuntu-latest` is x86_64; the aarch64 RPM has a job of its own (above).
+official Arch image (on aarch64 the root file system of Arch Linux ARM, above), installs what the PKGBUILD names with `pacman`, and runs
+`makepkg` as a normal user (`--container` forces that route on Arch too). Both scripts use podman, or docker where there is no podman
+(the runners have docker). The containers build for the architecture of the machine, which on `ubuntu-latest` is x86_64; the aarch64
+packages have a job of their own (above).
 `list-packages.sh` prints what the two left behind and fails when either is missing, so that a
 release is never made without them.
 

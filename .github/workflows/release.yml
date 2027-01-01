@@ -5,7 +5,7 @@ name: Release
 # touches the extension or the Linux app also replaces its rolling "<app>-edge" pre-release; the macOS app builds nothing here, so it
 # has none. A release can also be cut by hand. The extension's .vsix and
 # the Linux app's RPM (Fedora 45) and Arch package are built for the edge release and for a published one, and attached to it. The
-# RPM is built for aarch64 too, by a job of its own that adds it to the same releases.
+# RPM and the Arch package are built for aarch64 too, by a job of its own that adds them to the same releases.
 on:
   push:
     branches: [main]
@@ -157,11 +157,12 @@ jobs:
           if [[ $PUBLISH == true ]]; then echo "tag=$TAG" >> "$GITHUB_OUTPUT"; fi
           echo "edge=${EDGE:-false}" >> "$GITHUB_OUTPUT"
 
-  # The RPM again, for aarch64: the container route builds for the architecture of the runner. There is no Arch package here, since the
-  # official Arch image exists for x86_64 only; the AUR recipe builds on an aarch64 Arch. It adds its file to the releases the Linux leg
-  # just made, so it waits for that leg, and does nothing when the leg released nothing.
+  # The RPM and the Arch package again, for aarch64: the container route builds for the architecture of the runner. The official Arch
+  # image exists for x86_64 only, so the package is built in the root file system of Arch Linux ARM, whose signature build-pkg.sh
+  # checks. Each file is attached as soon as it is built, so that a failure of the second does not hold back the first. The job adds
+  # its files to the releases the Linux leg just made, so it waits for that leg, and does nothing when the leg released nothing.
   linux-arm:
-    name: Linux RPM (aarch64)
+    name: Linux packages (aarch64)
     needs: release
     if: ${{ !cancelled() && (needs.release.outputs.linux_tag != '' || needs.release.outputs.linux_edge == 'true') }}
     runs-on: ubuntu-26.04-arm
@@ -187,6 +188,22 @@ jobs:
         run: |
           set -euo pipefail
           list=$(bash apps/linux/packaging/list-packages.sh rpm)
+          mapfile -t files <<< "$list"
+          if [[ -n $TAG ]]; then gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
+          if [[ $EDGE == true ]]; then gh release upload linux-edge "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
+      - name: Build the Arch package
+        working-directory: apps/linux
+        env:
+          BUILD_NUMBER: auto
+        run: bash packaging/arch/build-pkg.sh
+      - name: Attach the Arch package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.linux_tag }}
+          EDGE: ${{ needs.release.outputs.linux_edge }}
+        run: |
+          set -euo pipefail
+          list=$(bash apps/linux/packaging/list-packages.sh pkg)
           mapfile -t files <<< "$list"
           if [[ -n $TAG ]]; then gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
           if [[ $EDGE == true ]]; then gh release upload linux-edge "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi

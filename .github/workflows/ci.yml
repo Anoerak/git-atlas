@@ -150,6 +150,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # The aarch64 job of the Release workflow trusts this check on the Arch Linux ARM root file system, so it is tried on every change.
+      - name: Test the signature check
+        run: bash packaging/arch/verify-signature-test.sh
       # Bazzite runs Fedora 45. Both builds run in containers and take the architecture of the runner, x86_64. The number is the commit
       # count, as in the Release workflow, so a build of a pull request is newer than the main it started from.
       - name: Build the RPM for Fedora 45

@@ -64,9 +64,20 @@ test("without an Arch package for aarch64 the page gives the recipe of the tag",
   const html = page()
   assert.ok(html.includes(`curl -LO https://raw.githubusercontent.com/${REPO}/linux-v1.0.0/apps/linux/packaging/aur/PKGBUILD`))
   assert.ok(html.includes("makepkg -si"))
-  const withArm = releases()
-  withArm.find((r) => r.tag_name === "linux-v1.0.0").assets.push(asset("git-atlas-1.0.0-1.56-aarch64.pkg.tar.zst"))
-  assert.ok(!page(withArm).includes("makepkg -si"))
+  assert.ok(html.includes("This release holds no Arch package for aarch64."))
+  assert.ok(!html.includes("Arch Linux ARM and Omarchy, aarch64"))
+})
+
+test("with an Arch package for aarch64 the page lists it, gives its install command and no recipe", () => {
+  const list = releases()
+  list.find((r) => r.tag_name === "linux-v1.0.0").assets.push(asset("git-atlas-1.0.0-1.56-aarch64.pkg.tar.zst", 3_600_000, "7"))
+  const html = page(list)
+  assert.ok(html.includes(`href="https://github.com/${REPO}/releases/download/linux-v1.0.0/git-atlas-1.0.0-1.56-aarch64.pkg.tar.zst"`))
+  assert.ok(html.includes("Arch Linux ARM and Omarchy, aarch64"))
+  assert.ok(html.includes("7".repeat(64)) && html.includes("3.6 MB"))
+  assert.ok(html.includes("sudo pacman -U git-atlas-1.0.0-1.56-aarch64.pkg.tar.zst"))
+  assert.ok(!html.includes("makepkg -si") && !html.includes("holds no Arch package for aarch64"))
+  assert.ok(!html.includes("Other file"))
 })
 
 test("the extension is offered from the store and as a file", () => {
