@@ -51,10 +51,10 @@ msgid "Unstage"
 msgstr "取消暂存"
 
 msgid "Commit message"
-msgstr "提交消息"
+msgstr "提交信息"
 
 msgid "Keep the message, or write a new one"
-msgstr "保留消息，或写一条新的"
+msgstr "保留原信息，或写一条新的"
 
 msgid "Amend"
 msgstr "修订"
@@ -117,7 +117,7 @@ msgid "Untracked"
 msgstr "未跟踪"
 
 msgid "Nothing needs you"
-msgstr "没有需要你处理的事"
+msgstr "没有需要你处理的事项"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
@@ -125,10 +125,10 @@ msgstr[0] "{count} 个审查请求"
 
 msgid "{count} pull request failing"
 msgid_plural "{count} pull requests failing"
-msgstr[0] "{count} 个拉取请求失败"
+msgstr[0] "{count} 个 PR 未通过检查"
 
 msgid "{count} with changes requested"
-msgstr "{count} 个已请求更改"
+msgstr "{count} 个被要求修改"
 
 msgid "{count} unread"
 msgstr "{count} 条未读"
@@ -159,13 +159,13 @@ msgid "Checks are running"
 msgstr "检查正在运行"
 
 msgid "No checks on this pull request"
-msgstr "此拉取请求没有检查"
+msgstr "此 PR 没有检查"
 
 msgid "Approved"
 msgstr "已批准"
 
 msgid "Changes requested"
-msgstr "已请求更改"
+msgstr "被要求修改"
 
 msgid "Review required"
 msgstr "需要审查"
@@ -174,13 +174,13 @@ msgid "You were asked to review it"
 msgstr "有人请你审查它"
 
 msgid "You were mentioned"
-msgstr "你被提到"
+msgstr "提到了你"
 
 msgid "Your team was mentioned"
-msgstr "你的团队被提到"
+msgstr "提到了你的团队"
 
 msgid "A check run finished"
-msgstr "一次检查运行已结束"
+msgstr "一项检查已运行完毕"
 
 msgid "It was assigned to you"
 msgstr "它已分配给你"
@@ -201,22 +201,22 @@ msgid "You subscribed to it"
 msgstr "你已订阅它"
 
 msgid "You were invited"
-msgstr "你已被邀请"
+msgstr "你收到了邀请"
 
 msgid "A security alert"
-msgstr "一条安全警报"
+msgstr "安全警报"
 
 msgid "You were credited in a security advisory"
-msgstr "你在一份安全公告中被提及"
+msgstr "一则安全公告向你致谢"
 
 msgid "Discussion"
 msgstr "讨论"
 
 msgid "Issue"
-msgstr "议题"
+msgstr "Issue"
 
 msgid "Pull request"
-msgstr "拉取请求"
+msgstr "PR"
 
 msgid "Release"
 msgstr "发布"
@@ -231,16 +231,16 @@ msgid "updated {when}"
 msgstr "{when}更新"
 
 msgid "Pull request #{number}"
-msgstr "拉取请求 #{number}"
+msgstr "PR #{number}"
 
 msgid "Pull request #{number} in {repo}"
-msgstr "{repo} 中的拉取请求 #{number}"
+msgstr "{repo} 中的 PR #{number}"
 
 msgid "By {author}"
 msgstr "作者：{author}"
 
 msgid "Opened by {author}"
-msgstr "由 {author} 打开"
+msgstr "由 {author} 创建"
 
 msgid "Repository {repo}"
 msgstr "仓库 {repo}"
@@ -255,22 +255,22 @@ msgid "{kind} in {repo}"
 msgstr "{repo} 中的{kind}"
 
 msgid "A fetch or a pull is running"
-msgstr "正在运行提取或拉取"
+msgstr "正在提取或拉取"
 
 msgid "A push is running"
-msgstr "正在运行推送"
+msgstr "正在推送"
 
 msgid "Git stopped half way and waits for you to finish it"
 msgstr "Git 在中途停下，等你来完成"
 
 msgid "A pull request was merged"
-msgstr "一个拉取请求已合并"
+msgstr "一个 PR 已合并"
 
 msgid "Checks on one of your pull requests"
-msgstr "你的某个拉取请求的检查"
+msgstr "你某个 PR 的检查"
 
 msgid "Someone asked you to review a pull request"
-msgstr "有人请你审查一个拉取请求"
+msgstr "有人请你审查一个 PR"
 
 msgid "{count} file in conflict"
 msgid_plural "{count} files in conflict"
@@ -298,19 +298,19 @@ msgid "{count} of {total} checks passed"
 msgstr "{total} 项检查中 {count} 项已通过"
 
 msgid "by {author}"
-msgstr "由 {author}"
+msgstr "作者 {author}"
 
 msgid "Step {step} of {total}, onto {onto}."
-msgstr "第 {step} 步，共 {total} 步，基于 {onto}"
+msgstr "第 {step} 步（共 {total} 步），变基到 {onto}。"
 
 msgid "Step {step} of {total}."
-msgstr "第 {step} 步，共 {total} 步"
+msgstr "第 {step} 步，共 {total} 步。"
 
 msgid "No file is in conflict."
 msgstr "没有冲突的文件。"
 
 msgid "{count} or more files in conflict."
-msgstr "有 {count} 个或更多文件有冲突。"
+msgstr "至少 {count} 个文件有冲突。"
 
 msgid "{count} file in conflict."
 msgid_plural "{count} files in conflict."
@@ -320,25 +320,25 @@ msgid "Resolve them in your editor, then stage them."
 msgstr "请在编辑器中解决它们，然后暂存。"
 
 msgid "A {kind} is in progress"
-msgstr "正在进行{kind}"
+msgstr "正在进行 {kind}"
 
 msgid "Changes"
 msgstr "更改"
 
 msgid "Graph"
-msgstr "图"
+msgstr "提交图"
 
 msgid "Inbox"
 msgstr "收件箱"
 
 msgid "Pulls"
-msgstr "拉取"
+msgstr "PR"
 
 msgid "Sign in to GitHub in Git Atlas to see pull requests"
-msgstr "请在 Git Atlas 中登录 GitHub 以查看拉取请求"
+msgstr "请在 Git Atlas 中登录 GitHub 以查看 PR"
 
 msgid "{count} of yours failing"
-msgstr "你的 {count} 项失败"
+msgstr "你有 {count} 个 PR 未通过"
 
 msgid "{count} waiting for your review"
 msgstr "{count} 项在等你审查"
@@ -354,7 +354,7 @@ msgid "no commits yet"
 msgstr "还没有提交"
 
 msgid "detached HEAD"
-msgstr "游离的 HEAD"
+msgstr "分离 HEAD"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -370,19 +370,19 @@ msgid "{count} behind"
 msgstr "落后 {count}"
 
 msgid "fetched {when}"
-msgstr "{when}已提取"
+msgstr "{when}提取"
 
 msgid "No repository is open."
 msgstr "没有打开的仓库。"
 
 msgid "Enter a commit message."
-msgstr "请输入提交消息。"
+msgstr "请输入提交信息。"
 
 msgid "Nothing is staged. Stage some changes first."
 msgstr "没有暂存任何内容。请先暂存一些更改。"
 
 msgid "The message is too long."
-msgstr "消息太长。"
+msgstr "提交信息太长。"
 
 msgid "Open on GitHub"
 msgstr "在 GitHub 上打开"
@@ -397,7 +397,7 @@ msgid "Copy Reference"
 msgstr "复制引用"
 
 msgid "Show in Graph"
-msgstr "在图中显示"
+msgstr "在提交图中显示"
 
 msgid "Copy Commit Hash"
 msgstr "复制提交哈希"
@@ -418,16 +418,16 @@ msgid "Continue"
 msgstr "继续"
 
 msgid "Continue the {kind}"
-msgstr "继续{kind}"
+msgstr "继续 {kind}"
 
 msgid "Resolve the files in conflict first"
 msgstr "请先解决冲突的文件"
 
 msgid "Abort {kind}"
-msgstr "中止{kind}"
+msgstr "中止 {kind}"
 
 msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "中止{kind}。Git Atlas 会先询问。"
+msgstr "中止 {kind}。Git Atlas 会先确认。"
 
 msgid "Settings"
 msgstr "设置"
@@ -442,10 +442,10 @@ msgid "Quit Git Atlas"
 msgstr "退出 Git Atlas"
 
 msgid "My pull requests"
-msgstr "我的拉取请求"
+msgstr "我的 PR"
 
 msgid "Waiting for my review"
 msgstr "等待我审查"
 
 msgid "No pull requests need you"
-msgstr "没有需要你处理的拉取请求"
+msgstr "没有需要你处理的 PR"

@@ -18,34 +18,34 @@ msgid "Options"
 msgstr "Valinnat"
 
 msgid "Show the next repository (r)"
-msgstr "Näytä seuraava repository (r)"
+msgstr "Näytä seuraava repositorio (r)"
 
 msgid "{count} repositories · r switches"
-msgstr "{count} repositorya · r vaihtaa"
+msgstr "{count} repositoriota · r vaihtaa"
 
 msgid "Git Atlas is not running"
 msgstr "Git Atlas ei ole käynnissä"
 
 msgid "Start Git Atlas to see its repositories here"
-msgstr "Käynnistä Git Atlas nähdäksesi sen repositoryt tässä"
+msgstr "Käynnistä Git Atlas nähdäksesi sen repositoriot tässä"
 
 msgid "Start Git Atlas"
 msgstr "Käynnistä Git Atlas"
 
 msgid "No repository is open in Git Atlas"
-msgstr "Git Atlasissa ei ole avoinna repositorya"
+msgstr "Git Atlasissa ei ole avoinna repositoriota"
 
 msgid "Nothing changed"
-msgstr "Mikään ei ole muuttunut"
+msgstr "Ei muutoksia"
 
 msgid "Stage all"
-msgstr "Stagetä kaikki"
+msgstr "Stageta kaikki"
 
 msgid "Unstage all"
 msgstr "Poista kaikki stagesta"
 
 msgid "Stage"
-msgstr "Stagetä"
+msgstr "Stageta"
 
 msgid "Unstage"
 msgstr "Poista stagesta"
@@ -66,13 +66,13 @@ msgid "Amend {hash}"
 msgstr "Amend {hash}"
 
 msgid "No commits yet"
-msgstr "Ei vielä committeja"
+msgstr "Ei vielä commiteja"
 
 msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
-msgstr "↑↓ siirry · Return avaa Git Atlasissa · . valikko · h l välilehdet · r repository · Esc sulje"
+msgstr "↑↓ siirry · Return avaa Git Atlasissa · . valikko · h l välilehdet · r repositorio · Esc sulje"
 
 msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ siirry · Space stagetä · a kaikki · c commit · Return avaa · . valikko · h l välilehdet · Esc sulje"
+msgstr "↑↓ siirry · Space stageta · a kaikki · c commit · Return avaa · . valikko · h l välilehdet · Esc sulje"
 
 msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
 msgstr "↑↓ siirry · Return avaa · . valikko · h l välilehdet · Esc sulje"
@@ -117,12 +117,12 @@ msgid "Untracked"
 msgstr "Seuraamattomat"
 
 msgid "Nothing needs you"
-msgstr "Mikään ei tarvitse sinua"
+msgstr "Mikään ei odota sinua"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
-msgstr[0] "{count} review pyydetty"
-msgstr[1] "{count} reviewta pyydetty"
+msgstr[0] "{count} katselmointipyyntö"
+msgstr[1] "{count} katselmointipyyntöä"
 
 msgid "{count} pull request failing"
 msgid_plural "{count} pull requests failing"
@@ -130,15 +130,15 @@ msgstr[0] "{count} pull request epäonnistuu"
 msgstr[1] "{count} pull requestia epäonnistuu"
 
 msgid "{count} with changes requested"
-msgstr "{count} pyydetyillä muutoksilla"
+msgstr "Muutoksia pyydetty: {count}"
 
 msgid "{count} unread"
-msgstr "{count} lukematonta"
+msgstr "Lukemattomia: {count}"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} asia tarvitsee sinua"
-msgstr[1] "{count} asiaa tarvitsee sinua"
+msgstr[0] "{count} asia odottaa sinua"
+msgstr[1] "{count} asiaa odottaa sinua"
 
 msgid "just now"
 msgstr "juuri nyt"
@@ -153,7 +153,7 @@ msgid "{count} d ago"
 msgstr "{count} pv sitten"
 
 msgid "All checks passed"
-msgstr "Kaikki tarkistukset läpäistiin"
+msgstr "Kaikki tarkistukset onnistuivat"
 
 msgid "Some checks failed"
 msgstr "Jotkin tarkistukset epäonnistuivat"
@@ -171,16 +171,16 @@ msgid "Changes requested"
 msgstr "Muutoksia pyydetty"
 
 msgid "Review required"
-msgstr "Review vaaditaan"
+msgstr "Katselmointi vaaditaan"
 
 msgid "You were asked to review it"
-msgstr "Sinua pyydettiin reviewaamaan se"
+msgstr "Sinua pyydettiin katselmoimaan se"
 
 msgid "You were mentioned"
 msgstr "Sinut mainittiin"
 
 msgid "Your team was mentioned"
-msgstr "Tiimiäsi mainittiin"
+msgstr "Tiimisi mainittiin"
 
 msgid "A check run finished"
 msgstr "Tarkistusajo päättyi"
@@ -243,10 +243,10 @@ msgid "By {author}"
 msgstr "Tekijä: {author}"
 
 msgid "Opened by {author}"
-msgstr "Avannut {author}"
+msgstr "Avaaja: {author}"
 
 msgid "Repository {repo}"
-msgstr "Repository {repo}"
+msgstr "Repositorio {repo}"
 
 msgid "Read"
 msgstr "Luettu"
@@ -264,7 +264,7 @@ msgid "A push is running"
 msgstr "Push on käynnissä"
 
 msgid "Git stopped half way and waits for you to finish it"
-msgstr "Git pysähtyi kesken ja odottaa, että viimeistelet sen"
+msgstr "Git jäi kesken ja odottaa, että viet toiminnon loppuun"
 
 msgid "A pull request was merged"
 msgstr "Pull request yhdistettiin"
@@ -273,7 +273,7 @@ msgid "Checks on one of your pull requests"
 msgstr "Yhden pull requestisi tarkistukset"
 
 msgid "Someone asked you to review a pull request"
-msgstr "Joku pyysi sinua reviewaamaan pull requestin"
+msgstr "Joku pyysi sinua katselmoimaan pull requestin"
 
 msgid "{count} file in conflict"
 msgid_plural "{count} files in conflict"
@@ -281,7 +281,7 @@ msgstr[0] "{count} tiedosto ristiriidassa"
 msgstr[1] "{count} tiedostoa ristiriidassa"
 
 msgid "In {repo}"
-msgstr "Repositoryssa {repo}"
+msgstr "Repositoriossa {repo}"
 
 msgid "{done} of {total} checks finished"
 msgstr "{done} / {total} tarkistusta valmis"
@@ -299,7 +299,7 @@ msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
 msgid "{count} of {total} checks passed"
-msgstr "{count} / {total} tarkistusta läpäisty"
+msgstr "{count} / {total} tarkistusta onnistui"
 
 msgid "by {author}"
 msgstr "tekijä {author}"
@@ -314,7 +314,7 @@ msgid "No file is in conflict."
 msgstr "Yksikään tiedosto ei ole ristiriidassa."
 
 msgid "{count} or more files in conflict."
-msgstr "{count} tai useampi tiedosto ristiriidassa."
+msgstr "Vähintään {count} tiedostoa ristiriidassa."
 
 msgid "{count} file in conflict."
 msgid_plural "{count} files in conflict."
@@ -322,22 +322,22 @@ msgstr[0] "{count} tiedosto ristiriidassa."
 msgstr[1] "{count} tiedostoa ristiriidassa."
 
 msgid "Resolve them in your editor, then stage them."
-msgstr "Ratkaise ne editorissasi ja stagetä ne sitten."
+msgstr "Ratkaise ne editorissasi ja stageta ne sitten."
 
 msgid "A {kind} is in progress"
-msgstr "Käynnissä: {kind}"
+msgstr "Kesken: {kind}"
 
 msgid "Changes"
 msgstr "Muutokset"
 
 msgid "Graph"
-msgstr "Kaavio"
+msgstr "Graafi"
 
 msgid "Inbox"
 msgstr "Saapuneet"
 
 msgid "Pulls"
-msgstr "Pullit"
+msgstr "PR:t"
 
 msgid "Sign in to GitHub in Git Atlas to see pull requests"
 msgstr "Kirjaudu GitHubiin Git Atlasissa nähdäksesi pull requestit"
@@ -346,21 +346,21 @@ msgid "{count} of yours failing"
 msgstr "{count} omistasi epäonnistuu"
 
 msgid "{count} waiting for your review"
-msgstr "{count} odottaa reviewtasi"
+msgstr "{count} odottaa katselmointiasi"
 
 msgid "Sign in to GitHub in Git Atlas to see notifications"
 msgstr "Kirjaudu GitHubiin Git Atlasissa nähdäksesi ilmoitukset"
 
 msgid "{count} review request"
 msgid_plural "{count} review requests"
-msgstr[0] "{count} review-pyyntö"
-msgstr[1] "{count} review-pyyntöä"
+msgstr[0] "{count} katselmointipyyntö"
+msgstr[1] "{count} katselmointipyyntöä"
 
 msgid "no commits yet"
-msgstr "ei vielä committeja"
+msgstr "ei vielä commiteja"
 
 msgid "detached HEAD"
-msgstr "irrotettu HEAD"
+msgstr "irrallinen HEAD"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -368,7 +368,7 @@ msgstr[0] "{count} muutos"
 msgstr[1] "{count} muutosta"
 
 msgid "{count} staged"
-msgstr "{count} stagetettu"
+msgstr "{count} stagessa"
 
 msgid "{count} ahead"
 msgstr "{count} edellä"
@@ -380,13 +380,13 @@ msgid "fetched {when}"
 msgstr "fetchattu {when}"
 
 msgid "No repository is open."
-msgstr "Repositorya ei ole avoinna."
+msgstr "Yhtään repositoriota ei ole avoinna."
 
 msgid "Enter a commit message."
 msgstr "Kirjoita commit-viesti."
 
 msgid "Nothing is staged. Stage some changes first."
-msgstr "Mitään ei ole stagetettu. Stagetä ensin joitain muutoksia."
+msgstr "Mitään ei ole stagetettu. Stageta ensin muutoksia."
 
 msgid "The message is too long."
 msgstr "Viesti on liian pitkä."
@@ -401,13 +401,13 @@ msgid "Copy Link"
 msgstr "Kopioi linkki"
 
 msgid "Copy Reference"
-msgstr "Kopioi viittaus"
+msgstr "Kopioi viite"
 
 msgid "Show in Graph"
 msgstr "Näytä graafissa"
 
 msgid "Copy Commit Hash"
-msgstr "Kopioi commitin tiiviste"
+msgstr "Kopioi commitin hash"
 
 msgid "Copy Subject"
 msgstr "Kopioi otsikko"
@@ -446,13 +446,13 @@ msgid "Open Git Atlas"
 msgstr "Avaa Git Atlas"
 
 msgid "Quit Git Atlas"
-msgstr "Poistu Git Atlaksesta"
+msgstr "Lopeta Git Atlas"
 
 msgid "My pull requests"
 msgstr "Omat pull requestini"
 
 msgid "Waiting for my review"
-msgstr "Odottaa omaa reviewtani"
+msgstr "Odottaa katselmointiani"
 
 msgid "No pull requests need you"
-msgstr "Mikään pull request ei tarvitse sinua"
+msgstr "Yksikään pull request ei odota sinua"

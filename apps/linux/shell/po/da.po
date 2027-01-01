@@ -27,7 +27,7 @@ msgid "Git Atlas is not running"
 msgstr "Git Atlas kører ikke"
 
 msgid "Start Git Atlas to see its repositories here"
-msgstr "Start Git Atlas for at se dets repositories her"
+msgstr "Start Git Atlas for at se dine repositories her"
 
 msgid "Start Git Atlas"
 msgstr "Start Git Atlas"
@@ -42,13 +42,13 @@ msgid "Stage all"
 msgstr "Stage alle"
 
 msgid "Unstage all"
-msgstr "Fjern alle fra stage"
+msgstr "Unstage alle"
 
 msgid "Stage"
 msgstr "Stage"
 
 msgid "Unstage"
-msgstr "Fjern fra stage"
+msgstr "Unstage"
 
 msgid "Commit message"
 msgstr "Commit-besked"
@@ -69,22 +69,22 @@ msgid "No commits yet"
 msgstr "Ingen commits endnu"
 
 msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
-msgstr "↑↓ flyt · Return åbn i Git Atlas · . menu · h l faner · r repository · Esc luk"
+msgstr "↑↓ flyt · Retur åbn i Git Atlas · . menu · h l faner · r repository · Esc luk"
 
 msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ flyt · Space stage · a alle · c commit · Return åbn · . menu · h l faner · Esc luk"
+msgstr "↑↓ flyt · Mellemrum stage · a alle · c commit · Retur åbn · . menu · h l faner · Esc luk"
 
 msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ flyt · Return åbn · . menu · h l faner · Esc luk"
+msgstr "↑↓ flyt · Retur åbn · . menu · h l faner · Esc luk"
 
 msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
-msgstr "↑↓ flyt · Return åbn · d færdig · m gør tavs · . menu · h l faner · Esc luk"
+msgstr "↑↓ flyt · Retur åbn · d færdig · m lydløs · . menu · h l faner · Esc luk"
 
 msgid "Esc close"
 msgstr "Esc luk"
 
 msgid "↑↓ move · Return choose · Esc or . close the menu"
-msgstr "↑↓ flyt · Return vælg · Esc eller . luk menuen"
+msgstr "↑↓ flyt · Retur vælg · Esc eller . luk menuen"
 
 msgid "Nothing unread"
 msgstr "Intet ulæst"
@@ -99,10 +99,10 @@ msgid "Mark this thread as done (d)"
 msgstr "Markér denne tråd som færdig (d)"
 
 msgid "Mute"
-msgstr "Gør tavs"
+msgstr "Slå lyd fra"
 
 msgid "Mute this thread (m)"
-msgstr "Gør denne tråd tavs (m)"
+msgstr "Slå lyden fra for denne tråd (m)"
 
 msgid "Conflicted"
 msgstr "I konflikt"
@@ -114,15 +114,15 @@ msgid "Changed"
 msgstr "Ændret"
 
 msgid "Untracked"
-msgstr "Ikke sporet"
+msgstr "Untracked"
 
 msgid "Nothing needs you"
-msgstr "Intet har brug for dig"
+msgstr "Intet venter på dig"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
-msgstr[0] "{count} review anmodet"
-msgstr[1] "{count} reviews anmodet"
+msgstr[0] "{count} review ønsket"
+msgstr[1] "{count} reviews ønsket"
 
 msgid "{count} pull request failing"
 msgid_plural "{count} pull requests failing"
@@ -130,15 +130,15 @@ msgstr[0] "{count} pull request fejler"
 msgstr[1] "{count} pull requests fejler"
 
 msgid "{count} with changes requested"
-msgstr "{count} med anmodede ændringer"
+msgstr "{count} med ønskede ændringer"
 
 msgid "{count} unread"
-msgstr "{count} ulæste"
+msgstr "Ulæste: {count}"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} ting har brug for dig"
-msgstr[1] "{count} ting har brug for dig"
+msgstr[0] "{count} ting venter på dig"
+msgstr[1] "{count} ting venter på dig"
 
 msgid "just now"
 msgstr "lige nu"
@@ -168,7 +168,7 @@ msgid "Approved"
 msgstr "Godkendt"
 
 msgid "Changes requested"
-msgstr "Ændringer anmodet"
+msgstr "Ændringer ønsket"
 
 msgid "Review required"
 msgstr "Review påkrævet"
@@ -192,7 +192,7 @@ msgid "Someone commented"
 msgstr "Nogen kommenterede"
 
 msgid "You opened it"
-msgstr "Du åbnede den"
+msgstr "Du oprettede den"
 
 msgid "Its state changed"
 msgstr "Dens status ændrede sig"
@@ -243,7 +243,7 @@ msgid "By {author}"
 msgstr "Af {author}"
 
 msgid "Opened by {author}"
-msgstr "Åbnet af {author}"
+msgstr "Oprettet af {author}"
 
 msgid "Repository {repo}"
 msgstr "Repository {repo}"
@@ -258,10 +258,10 @@ msgid "{kind} in {repo}"
 msgstr "{kind} i {repo}"
 
 msgid "A fetch or a pull is running"
-msgstr "En fetch eller pull kører"
+msgstr "Et fetch eller pull kører"
 
 msgid "A push is running"
-msgstr "En push kører"
+msgstr "Et push kører"
 
 msgid "Git stopped half way and waits for you to finish it"
 msgstr "Git stoppede halvvejs og venter på, at du gør det færdigt"
@@ -273,7 +273,7 @@ msgid "Checks on one of your pull requests"
 msgstr "Checks på en af dine pull requests"
 
 msgid "Someone asked you to review a pull request"
-msgstr "Nogen bad dig reviewe en pull request"
+msgstr "Nogen har bedt dig om at reviewe en pull request"
 
 msgid "{count} file in conflict"
 msgid_plural "{count} files in conflict"
@@ -322,7 +322,7 @@ msgstr[0] "{count} fil i konflikt."
 msgstr[1] "{count} filer i konflikt."
 
 msgid "Resolve them in your editor, then stage them."
-msgstr "Løs dem i din editor, og stage dem derefter."
+msgstr "Løs konflikterne i din editor, og stage derefter filerne."
 
 msgid "A {kind} is in progress"
 msgstr "En {kind} er i gang"
@@ -360,7 +360,7 @@ msgid "no commits yet"
 msgstr "ingen commits endnu"
 
 msgid "detached HEAD"
-msgstr "frakoblet HEAD"
+msgstr "detached HEAD"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -368,7 +368,7 @@ msgstr[0] "{count} ændring"
 msgstr[1] "{count} ændringer"
 
 msgid "{count} staged"
-msgstr "{count} stagede"
+msgstr "Staget: {count}"
 
 msgid "{count} ahead"
 msgstr "{count} foran"
@@ -377,7 +377,7 @@ msgid "{count} behind"
 msgstr "{count} bagud"
 
 msgid "fetched {when}"
-msgstr "hentet {when}"
+msgstr "fetchet {when}"
 
 msgid "No repository is open."
 msgstr "Der er ikke åbnet noget repository."
@@ -419,7 +419,7 @@ msgid "Stopped at"
 msgstr "Stoppede ved"
 
 msgid "and {count} more"
-msgstr "og {count} flere"
+msgstr "og {count} til"
 
 msgid "Continue"
 msgstr "Fortsæt"
@@ -428,7 +428,7 @@ msgid "Continue the {kind}"
 msgstr "Fortsæt {kind}"
 
 msgid "Resolve the files in conflict first"
-msgstr "Løs først filerne i konflikt"
+msgstr "Løs først konflikterne i filerne"
 
 msgid "Abort {kind}"
 msgstr "Afbryd {kind}"
@@ -455,4 +455,4 @@ msgid "Waiting for my review"
 msgstr "Venter på mit review"
 
 msgid "No pull requests need you"
-msgstr "Ingen pull requests har brug for dig"
+msgstr "Ingen pull requests venter på dig"

@@ -72,13 +72,13 @@ msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r reposi
 msgstr "↑↓ mover · Return abrir no Git Atlas · . menu · h l abas · r repositório · Esc fechar"
 
 msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ mover · Space colocar no stage · a tudo · c commit · Return abrir · . menu · h l abas · Esc fechar"
+msgstr "↑↓ mover · Espaço stage · a tudo · c commit · Return abrir · . menu · h l abas · Esc fechar"
 
 msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
 msgstr "↑↓ mover · Return abrir · . menu · h l abas · Esc fechar"
 
 msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
-msgstr "↑↓ mover · Return abrir · d feito · m silenciar · . menu · h l abas · Esc fechar"
+msgstr "↑↓ mover · Return abrir · d concluir · m silenciar · . menu · h l abas · Esc fechar"
 
 msgid "Esc close"
 msgstr "Esc fechar"
@@ -87,16 +87,16 @@ msgid "↑↓ move · Return choose · Esc or . close the menu"
 msgstr "↑↓ mover · Return escolher · Esc ou . fechar o menu"
 
 msgid "Nothing unread"
-msgstr "Nada não lido"
+msgstr "Nada para ler"
 
 msgid "Sign in to GitHub in Git Atlas"
 msgstr "Entre no GitHub no Git Atlas"
 
 msgid "Done"
-msgstr "Feito"
+msgstr "Concluído"
 
 msgid "Mark this thread as done (d)"
-msgstr "Marcar esta conversa como feita (d)"
+msgstr "Marcar esta conversa como concluída (d)"
 
 msgid "Mute"
 msgstr "Silenciar"
@@ -133,12 +133,12 @@ msgid "{count} with changes requested"
 msgstr "{count} com alterações solicitadas"
 
 msgid "{count} unread"
-msgstr "{count} não lidas"
+msgstr "Não lidas: {count}"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} coisa precisa de você"
-msgstr[1] "{count} coisas precisam de você"
+msgstr[0] "{count} item precisa de você"
+msgstr[1] "{count} itens precisam de você"
 
 msgid "just now"
 msgstr "agora mesmo"
@@ -162,7 +162,7 @@ msgid "Checks are running"
 msgstr "Os checks estão em andamento"
 
 msgid "No checks on this pull request"
-msgstr "Nenhum check nesta pull request"
+msgstr "Nenhum check neste pull request"
 
 msgid "Approved"
 msgstr "Aprovado"
@@ -174,7 +174,7 @@ msgid "Review required"
 msgstr "Revisão necessária"
 
 msgid "You were asked to review it"
-msgstr "Pediram que você a revisasse"
+msgstr "Pediram a sua revisão"
 
 msgid "You were mentioned"
 msgstr "Você foi mencionado"
@@ -186,7 +186,7 @@ msgid "A check run finished"
 msgstr "Uma execução de checks terminou"
 
 msgid "It was assigned to you"
-msgstr "Ela foi atribuída a você"
+msgstr "Atribuído a você"
 
 msgid "Someone commented"
 msgstr "Alguém comentou"
@@ -195,7 +195,7 @@ msgid "You opened it"
 msgstr "Você abriu"
 
 msgid "Its state changed"
-msgstr "O estado dela mudou"
+msgstr "O estado mudou"
 
 msgid "You are watching it"
 msgstr "Você está acompanhando"
@@ -243,13 +243,13 @@ msgid "By {author}"
 msgstr "Por {author}"
 
 msgid "Opened by {author}"
-msgstr "Aberta por {author}"
+msgstr "Aberto por {author}"
 
 msgid "Repository {repo}"
 msgstr "Repositório {repo}"
 
 msgid "Read"
-msgstr "Lido"
+msgstr "Lida"
 
 msgid "Unread"
 msgstr "Não lidas"
@@ -267,13 +267,13 @@ msgid "Git stopped half way and waits for you to finish it"
 msgstr "O Git parou no meio e espera você terminar"
 
 msgid "A pull request was merged"
-msgstr "Uma pull request foi mesclada"
+msgstr "Um pull request foi mesclado"
 
 msgid "Checks on one of your pull requests"
-msgstr "Checks de uma das suas pull requests"
+msgstr "Checks de um dos seus pull requests"
 
 msgid "Someone asked you to review a pull request"
-msgstr "Alguém pediu que você revisasse uma pull request"
+msgstr "Alguém pediu que você revisasse um pull request"
 
 msgid "{count} file in conflict"
 msgid_plural "{count} files in conflict"
@@ -305,10 +305,10 @@ msgid "by {author}"
 msgstr "por {author}"
 
 msgid "Step {step} of {total}, onto {onto}."
-msgstr "Passo {step} de {total}, sobre {onto}."
+msgstr "Etapa {step} de {total}, sobre {onto}."
 
 msgid "Step {step} of {total}."
-msgstr "Passo {step} de {total}."
+msgstr "Etapa {step} de {total}."
 
 msgid "No file is in conflict."
 msgstr "Nenhum arquivo em conflito."
@@ -322,7 +322,7 @@ msgstr[0] "{count} arquivo em conflito."
 msgstr[1] "{count} arquivos em conflito."
 
 msgid "Resolve them in your editor, then stage them."
-msgstr "Resolva-os no seu editor e depois coloque-os no stage."
+msgstr "Resolva no seu editor e depois coloque no stage."
 
 msgid "A {kind} is in progress"
 msgstr "Há um {kind} em andamento"
@@ -337,13 +337,13 @@ msgid "Inbox"
 msgstr "Caixa de entrada"
 
 msgid "Pulls"
-msgstr "Pulls"
+msgstr "PRs"
 
 msgid "Sign in to GitHub in Git Atlas to see pull requests"
-msgstr "Entre no GitHub no Git Atlas para ver as pull requests"
+msgstr "Entre no GitHub no Git Atlas para ver os pull requests"
 
 msgid "{count} of yours failing"
-msgstr "{count} das suas estão falhando"
+msgstr "{count} dos seus com falha"
 
 msgid "{count} waiting for your review"
 msgstr "{count} aguardando sua revisão"
@@ -360,7 +360,7 @@ msgid "no commits yet"
 msgstr "ainda sem commits"
 
 msgid "detached HEAD"
-msgstr "HEAD desanexado"
+msgstr "HEAD detached"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -386,7 +386,7 @@ msgid "Enter a commit message."
 msgstr "Escreva uma mensagem de commit."
 
 msgid "Nothing is staged. Stage some changes first."
-msgstr "Nada está no stage. Coloque algumas alterações no stage primeiro."
+msgstr "Nada no stage. Coloque alterações no stage primeiro."
 
 msgid "The message is too long."
 msgstr "A mensagem é muito longa."
@@ -410,7 +410,7 @@ msgid "Copy Commit Hash"
 msgstr "Copiar hash do commit"
 
 msgid "Copy Subject"
-msgstr "Copiar assunto"
+msgstr "Copiar título"
 
 msgid "Copy Path"
 msgstr "Copiar caminho"
@@ -434,7 +434,7 @@ msgid "Abort {kind}"
 msgstr "Abortar {kind}"
 
 msgid "Abort the {kind}. Git Atlas asks first."
-msgstr "Cancelar o {kind}. O Git Atlas pergunta antes."
+msgstr "Abortar o {kind}. O Git Atlas pede confirmação antes."
 
 msgid "Settings"
 msgstr "Configurações"
@@ -455,4 +455,4 @@ msgid "Waiting for my review"
 msgstr "Aguardando minha revisão"
 
 msgid "No pull requests need you"
-msgstr "Nenhuma pull request precisa de você"
+msgstr "Nenhum pull request precisa de você"

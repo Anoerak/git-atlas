@@ -87,7 +87,7 @@ msgid "↑↓ move · Return choose · Esc or . close the menu"
 msgstr "↑↓ перейти · Return выбрать · Esc или . закрыть меню"
 
 msgid "Nothing unread"
-msgstr "Нет непрочитанных"
+msgstr "Всё прочитано"
 
 msgid "Sign in to GitHub in Git Atlas"
 msgstr "Войдите в GitHub в Git Atlas"
@@ -96,7 +96,7 @@ msgid "Done"
 msgstr "Готово"
 
 msgid "Mark this thread as done (d)"
-msgstr "Отметить это обсуждение как готовое (d)"
+msgstr "Отметить это обсуждение как выполненное (d)"
 
 msgid "Mute"
 msgstr "Заглушить"
@@ -117,7 +117,7 @@ msgid "Untracked"
 msgstr "Неотслеживаемые"
 
 msgid "Nothing needs you"
-msgstr "Вы никому не нужны"
+msgstr "Вас ничего не ждёт"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
@@ -127,21 +127,21 @@ msgstr[2] "Запрошено ревью: {count}"
 
 msgid "{count} pull request failing"
 msgid_plural "{count} pull requests failing"
-msgstr[0] "{count} pull request падает"
-msgstr[1] "{count} pull request падают"
-msgstr[2] "{count} pull request падают"
+msgstr[0] "{count} pull request со сбоем"
+msgstr[1] "{count} pull request со сбоем"
+msgstr[2] "{count} pull request со сбоем"
 
 msgid "{count} with changes requested"
 msgstr "С запрошенными изменениями: {count}"
 
 msgid "{count} unread"
-msgstr "{count} непрочитанных"
+msgstr "Непрочитанных: {count}"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} вещь вас ждёт"
-msgstr[1] "{count} вещи вас ждут"
-msgstr[2] "{count} вещей вас ждут"
+msgstr[0] "{count} дело ждёт вас"
+msgstr[1] "{count} дела ждут вас"
+msgstr[2] "{count} дел ждут вас"
 
 msgid "just now"
 msgstr "только что"
@@ -189,7 +189,7 @@ msgid "A check run finished"
 msgstr "Завершился запуск проверок"
 
 msgid "It was assigned to you"
-msgstr "Он назначен вам"
+msgstr "Назначено вам"
 
 msgid "Someone commented"
 msgstr "Кто-то оставил комментарий"
@@ -315,7 +315,7 @@ msgid "Step {step} of {total}."
 msgstr "Шаг {step} из {total}."
 
 msgid "No file is in conflict."
-msgstr "Нет файлов в конфликте."
+msgstr "Файлов с конфликтами нет."
 
 msgid "{count} or more files in conflict."
 msgstr "Файлов с конфликтами: {count} или больше."
@@ -348,7 +348,7 @@ msgid "Sign in to GitHub in Git Atlas to see pull requests"
 msgstr "Войдите в GitHub в Git Atlas, чтобы увидеть pull request"
 
 msgid "{count} of yours failing"
-msgstr "Не проходят ваши: {count}"
+msgstr "Ваших со сбоем: {count}"
 
 msgid "{count} waiting for your review"
 msgstr "Ждут вашего ревью: {count}"
@@ -366,7 +366,7 @@ msgid "no commits yet"
 msgstr "пока нет коммитов"
 
 msgid "detached HEAD"
-msgstr "отсоединённый HEAD"
+msgstr "detached HEAD"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -393,7 +393,7 @@ msgid "Enter a commit message."
 msgstr "Введите сообщение коммита."
 
 msgid "Nothing is staged. Stage some changes first."
-msgstr "В индексе ничего нет. Сначала добавьте изменения в индекс."
+msgstr "В индексе пусто. Сначала добавьте в него изменения."
 
 msgid "The message is too long."
 msgstr "Сообщение слишком длинное."
@@ -408,10 +408,10 @@ msgid "Copy Link"
 msgstr "Копировать ссылку"
 
 msgid "Copy Reference"
-msgstr "Копировать ссылку"
+msgstr "Копировать repo#номер"
 
 msgid "Show in Graph"
-msgstr "Показать в графе"
+msgstr "Показать на графе"
 
 msgid "Copy Commit Hash"
 msgstr "Копировать хеш коммита"
@@ -435,7 +435,7 @@ msgid "Continue the {kind}"
 msgstr "Продолжить {kind}"
 
 msgid "Resolve the files in conflict first"
-msgstr "Сначала решите файлы в конфликте"
+msgstr "Сначала разрешите конфликты в файлах"
 
 msgid "Abort {kind}"
 msgstr "Прервать {kind}"
@@ -453,7 +453,7 @@ msgid "Open Git Atlas"
 msgstr "Открыть Git Atlas"
 
 msgid "Quit Git Atlas"
-msgstr "Выйти из Git Atlas"
+msgstr "Завершить Git Atlas"
 
 msgid "My pull requests"
 msgstr "Мои pull request"
@@ -462,4 +462,4 @@ msgid "Waiting for my review"
 msgstr "Ждут моего ревью"
 
 msgid "No pull requests need you"
-msgstr "Ни одному pull request не нужны вы"
+msgstr "Нет pull request, требующих внимания"

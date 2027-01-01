@@ -21,13 +21,13 @@ msgid "Show the next repository (r)"
 msgstr "Volgende repository tonen (r)"
 
 msgid "{count} repositories · r switches"
-msgstr "{count} repositories · r wisselt"
+msgstr "{count} repository’s · r wisselt"
 
 msgid "Git Atlas is not running"
 msgstr "Git Atlas draait niet"
 
 msgid "Start Git Atlas to see its repositories here"
-msgstr "Start Git Atlas om hier de repositories te zien"
+msgstr "Start Git Atlas om hier de repository’s te zien"
 
 msgid "Start Git Atlas"
 msgstr "Git Atlas starten"
@@ -54,7 +54,7 @@ msgid "Commit message"
 msgstr "Commitbericht"
 
 msgid "Keep the message, or write a new one"
-msgstr "Houd het bericht, of schrijf een nieuw bericht"
+msgstr "Behoud het bericht of schrijf een nieuw"
 
 msgid "Amend"
 msgstr "Amend"
@@ -69,22 +69,22 @@ msgid "No commits yet"
 msgstr "Nog geen commits"
 
 msgid "↑↓ move · Return open in Git Atlas · . menu · h l tabs · r repository · Esc close"
-msgstr "↑↓ bewegen · Return openen in Git Atlas · . menu · h l tabs · r repository · Esc sluiten"
+msgstr "↑↓ navigeren · Return openen in Git Atlas · . menu · h l tabs · r repository · Esc sluiten"
 
 msgid "↑↓ move · Space stage · a all · c commit · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ bewegen · Space stagen · a alles · c committen · Return openen · . menu · h l tabs · Esc sluiten"
+msgstr "↑↓ navigeren · Spatie stagen · a alles · c committen · Return openen · . menu · h l tabs · Esc sluiten"
 
 msgid "↑↓ move · Return open · . menu · h l tabs · Esc close"
-msgstr "↑↓ bewegen · Return openen · . menu · h l tabs · Esc sluiten"
+msgstr "↑↓ navigeren · Return openen · . menu · h l tabs · Esc sluiten"
 
 msgid "↑↓ move · Return open · d done · m mute · . menu · h l tabs · Esc close"
-msgstr "↑↓ bewegen · Return openen · d klaar · m dempen · . menu · h l tabs · Esc sluiten"
+msgstr "↑↓ navigeren · Return openen · d klaar · m dempen · . menu · h l tabs · Esc sluiten"
 
 msgid "Esc close"
 msgstr "Esc sluiten"
 
 msgid "↑↓ move · Return choose · Esc or . close the menu"
-msgstr "↑↓ bewegen · Return kiezen · Esc of . sluit het menu"
+msgstr "↑↓ navigeren · Return kiezen · Esc of . sluit het menu"
 
 msgid "Nothing unread"
 msgstr "Niets ongelezen"
@@ -96,13 +96,13 @@ msgid "Done"
 msgstr "Klaar"
 
 msgid "Mark this thread as done (d)"
-msgstr "Markeer deze thread als klaar (d)"
+msgstr "Deze thread als klaar markeren (d)"
 
 msgid "Mute"
 msgstr "Dempen"
 
 msgid "Mute this thread (m)"
-msgstr "Demp deze thread (m)"
+msgstr "Deze thread dempen (m)"
 
 msgid "Conflicted"
 msgstr "In conflict"
@@ -117,7 +117,7 @@ msgid "Untracked"
 msgstr "Niet gevolgd"
 
 msgid "Nothing needs you"
-msgstr "Niets heeft je nodig"
+msgstr "Niets wacht op je"
 
 msgid "{count} review asked"
 msgid_plural "{count} reviews asked"
@@ -137,8 +137,8 @@ msgstr "{count} ongelezen"
 
 msgid "{count} thing needs you"
 msgid_plural "{count} things need you"
-msgstr[0] "{count} ding heeft je nodig"
-msgstr[1] "{count} dingen hebben je nodig"
+msgstr[0] "{count} ding wacht op je"
+msgstr[1] "{count} dingen wachten op je"
 
 msgid "just now"
 msgstr "zojuist"
@@ -174,7 +174,7 @@ msgid "Review required"
 msgstr "Review vereist"
 
 msgid "You were asked to review it"
-msgstr "Je bent gevraagd om te reviewen"
+msgstr "Je review is gevraagd"
 
 msgid "You were mentioned"
 msgstr "Je werd genoemd"
@@ -186,19 +186,19 @@ msgid "A check run finished"
 msgstr "Een check-run is klaar"
 
 msgid "It was assigned to you"
-msgstr "Hij is aan je toegewezen"
+msgstr "Aan jou toegewezen"
 
 msgid "Someone commented"
 msgstr "Iemand heeft gereageerd"
 
 msgid "You opened it"
-msgstr "Jij hebt het geopend"
+msgstr "Door jou geopend"
 
 msgid "Its state changed"
 msgstr "De status is veranderd"
 
 msgid "You are watching it"
-msgstr "Je volgt hem"
+msgstr "Je volgt dit"
 
 msgid "You subscribed to it"
 msgstr "Je bent erop geabonneerd"
@@ -258,10 +258,10 @@ msgid "{kind} in {repo}"
 msgstr "{kind} in {repo}"
 
 msgid "A fetch or a pull is running"
-msgstr "Een fetch of pull loopt"
+msgstr "Er loopt een fetch of pull"
 
 msgid "A push is running"
-msgstr "Een push loopt"
+msgstr "Er loopt een push"
 
 msgid "Git stopped half way and waits for you to finish it"
 msgstr "Git is halverwege gestopt en wacht tot je het afrondt"
@@ -331,7 +331,7 @@ msgid "Changes"
 msgstr "Wijzigingen"
 
 msgid "Graph"
-msgstr "Grafiek"
+msgstr "Graph"
 
 msgid "Inbox"
 msgstr "Inbox"
@@ -343,10 +343,10 @@ msgid "Sign in to GitHub in Git Atlas to see pull requests"
 msgstr "Log in bij GitHub in Git Atlas om pull requests te zien"
 
 msgid "{count} of yours failing"
-msgstr "{count} van de jouwe mislukken"
+msgstr "Van jou mislukt: {count}"
 
 msgid "{count} waiting for your review"
-msgstr "{count} wachten op je review"
+msgstr "Wacht op je review: {count}"
 
 msgid "Sign in to GitHub in Git Atlas to see notifications"
 msgstr "Log in bij GitHub in Git Atlas om meldingen te zien"
@@ -360,7 +360,7 @@ msgid "no commits yet"
 msgstr "nog geen commits"
 
 msgid "detached HEAD"
-msgstr "losgekoppelde HEAD"
+msgstr "detached HEAD"
 
 msgid "{count} change"
 msgid_plural "{count} changes"
@@ -377,7 +377,7 @@ msgid "{count} behind"
 msgstr "{count} achter"
 
 msgid "fetched {when}"
-msgstr "opgehaald {when}"
+msgstr "gefetcht {when}"
 
 msgid "No repository is open."
 msgstr "Er is geen repository geopend."
@@ -419,7 +419,7 @@ msgid "Stopped at"
 msgstr "Gestopt bij"
 
 msgid "and {count} more"
-msgstr "en {count} meer"
+msgstr "en nog {count}"
 
 msgid "Continue"
 msgstr "Doorgaan"
@@ -428,10 +428,10 @@ msgid "Continue the {kind}"
 msgstr "De {kind} voortzetten"
 
 msgid "Resolve the files in conflict first"
-msgstr "Los eerst de bestanden in conflict op"
+msgstr "Los eerst de conflicten op"
 
 msgid "Abort {kind}"
-msgstr "{kind} afbreken"
+msgstr "De {kind} afbreken"
 
 msgid "Abort the {kind}. Git Atlas asks first."
 msgstr "De {kind} afbreken. Git Atlas vraagt eerst."
@@ -455,4 +455,4 @@ msgid "Waiting for my review"
 msgstr "Wachten op mijn review"
 
 msgid "No pull requests need you"
-msgstr "Geen pull requests hebben je nodig"
+msgstr "Geen pull request wacht op je"
