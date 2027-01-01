@@ -7,7 +7,7 @@ launcher like any app; Fedora and Bazzite second. [PLAN.md](PLAN.md) has the dec
 what each app does.
 
 **Status: version 1.2.0.** Run on Omarchy (Arch Linux ARM, aarch64) by its author. CI builds the Arch package and the Fedora 45 RPM for x86_64 and aarch64 after a merge; the
-Plasma and GNOME widgets have only run against stand-ins. For each part, [PLAN.md](PLAN.md) lists what is not verified and what was only read or
+Plasma widget has run on Plasma 6 on Bazzite and the GNOME extension has only run against stand-ins. For each part, [PLAN.md](PLAN.md) lists what is not verified and what was only read or
 compiled.
 
 ## Install
@@ -359,8 +359,9 @@ tools/install-user.sh           # builds the app, installs it, the D-Bus service
 ```
 
 Not checked: the Omarchy plugin in a running bar, and the card's real panel (it needs the layer shell, which an offscreen run does not
-have). The Plasma widget and the GNOME extension have not run on Plasma or GNOME at all: the Plasma QML is loaded over stand-ins for the
-Plasma modules, and the extension is run under node over stand-ins for GNOME Shell's modules, which tests its logic and not the shell. The
+have). The GNOME extension has not run on GNOME at all: it is run under node over stand-ins for GNOME Shell's modules, which tests its logic and not
+the shell. The Plasma widget has run on Plasma 6 on Bazzite, where the screenshots were taken; its tests load the QML over stand-ins for the
+Plasma modules. The
 Omarchy card was drawn offscreen in French, Russian and Finnish and switched from French to Japanese while it showed (`shell/check.sh`, the
 "words" run). The Plasma and GNOME catalogs are put where those shells document that they look for them and are checked as files; whether
 `i18n()` on Plasma and `gettext` on GNOME find them has not been seen on those desktops.

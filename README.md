@@ -39,7 +39,7 @@ Each app has its own README. [FEATURES.md](FEATURES.md) lists every feature with
 | --- | --- | --- | --- | --- |
 | [**VS Code extension**](apps/vscode/README.md) | TypeScript | 1.0.2 | VS Code 1.106 or newer, git 2.40 or newer for some tools | On the Visual Studio Marketplace and Open VSX, and as a `.vsix` with each release. Its core is the reference for the other apps. |
 | [**macOS app**](apps/macos/README.md) | SwiftUI | 1.0.0 | macOS 27 | A signed and notarized download for Apple silicon, or built from source with your own developer team. |
-| [**Linux app**](apps/linux/README.md) | Rust, GTK 4, libadwaita | 0.1.0 | GTK 4.14, libadwaita 1.8 | Written for Arch and Omarchy first, with packages for Arch, Fedora 45 and Bazzite. The Plasma widget has run on Bazzite. The GNOME one has not run on GNOME Shell yet. |
+| [**Linux app**](apps/linux/README.md) | Rust, GTK 4, libadwaita | 1.2.0 | GTK 4.14, libadwaita 1.8 | Written for Arch and Omarchy first, with packages for Arch, Fedora 45 and Bazzite. The Plasma widget has run on Bazzite. The GNOME one has not run on GNOME Shell yet. |
 | [**Zed extension**](apps/zed/README.md) | Rust, WebAssembly | 0.0.1 | Zed | The base of the project. Nothing is built yet. |
 
 What each app has checked and what it has not is written in its own README.
@@ -207,7 +207,7 @@ make precommit   # runs the checks your changes affect
 
 ## Releases
 
-Each app is released on its own: `vscode-v1.0.2`, `macos-v1.0.0`, `linux-v0.1.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
+Each app is released on its own: `vscode-v1.0.2`, `macos-v1.0.0`, `linux-v1.2.0`. The channels (stable, rc, beta and the moving edge build) are described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). The changes to the extension are in its [changelog](apps/vscode/CHANGELOG.md).
 
 ## Privacy and security
 
