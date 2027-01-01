@@ -28,7 +28,7 @@ without running them.
 | Pinned commits with a note | ☑ | ☑ | ☑ | |
 | Hide one branch from the graph (the eye) | ☑ | ☑ | ☑ | Linux: the eye on a branch row; the eye on the Branches heading leaves out the merged ones |
 | Drag a branch label onto a commit to move it | ☑ | n/a | n/a | Dropped on macOS and Linux for good; the extension keeps it. "Move Branch Here" in the menu of a commit does the same everywhere |
-| Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | macOS also shows GitHub's picture for a commit made with a numbered GitHub noreply address |
+| Gravatar pictures with initials as the fallback | ☑ | ☑ | ☑ | macOS and Linux also show GitHub's picture for a commit made with a numbered GitHub noreply address |
 | Branch, remote and tag names as folders in the left panel, cut at their slashes | ☐ | ☑ | ☑ | A setting turns it back into one list |
 | Choose how many commits a page of history reads | ☑ | ☑ | ☑ | macOS reads 500 unless Settings says otherwise |
 

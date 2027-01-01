@@ -66,8 +66,8 @@ fn language_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGro
 fn pictures_group(settings: &Settings, persist: &Persist) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title(tr("Pictures")).build();
     group.add(&switch(
-        n_("Gravatar pictures"),
-        n_("Looks up each commit author's picture on Gravatar, using a hash of their email. Initials when off."),
+        n_("Author pictures"),
+        n_("Gravatar looks up each commit author's picture with a hash of their email. For a GitHub noreply address, GitHub is asked with the account number in it. Off, initials are shown."),
         settings.gravatar(),
         {
             let s = settings.clone();

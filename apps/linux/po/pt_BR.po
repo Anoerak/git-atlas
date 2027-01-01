@@ -4641,12 +4641,12 @@ msgid "Pictures"
 msgstr "Fotos"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Gravatar pictures"
-msgstr "Fotos do Gravatar"
+msgid "Author pictures"
+msgstr "Fotos dos autores"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Looks up each commit author's picture on Gravatar, using a hash of their email. Initials when off."
-msgstr "Busca no Gravatar a foto de cada autor de commit, usando um hash do e-mail. Desativado, mostra as iniciais."
+msgid "Gravatar looks up each commit author's picture with a hash of their email. For a GitHub noreply address, GitHub is asked with the account number in it. Off, initials are shown."
+msgstr "O Gravatar busca a foto de cada autor de commit a partir de um hash do e-mail. Para endereços noreply do GitHub, o GitHub é consultado com o número da conta contido neles. Desativado, aparecem as iniciais."
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Starts Git Atlas without a window when you log in, with a file in ~/.config/autostart."

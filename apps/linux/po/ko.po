@@ -4600,12 +4600,12 @@ msgid "Pictures"
 msgstr "사진"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Gravatar pictures"
-msgstr "Gravatar 사진"
+msgid "Author pictures"
+msgstr "작성자 사진"
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Looks up each commit author's picture on Gravatar, using a hash of their email. Initials when off."
-msgstr "이메일의 해시로 각 커밋 작성자의 사진을 Gravatar에서 찾습니다. 끄면 이니셜을 씁니다."
+msgid "Gravatar looks up each commit author's picture with a hash of their email. For a GitHub noreply address, GitHub is asked with the account number in it. Off, initials are shown."
+msgstr "Gravatar는 이메일 해시로 작성자 사진을 찾습니다. GitHub noreply 주소는 그 안의 계정 번호로 GitHub에 요청합니다. 끄면 이니셜을 표시합니다."
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
 msgid "Starts Git Atlas without a window when you log in, with a file in ~/.config/autostart."

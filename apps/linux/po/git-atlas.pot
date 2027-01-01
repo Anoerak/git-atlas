@@ -4627,11 +4627,11 @@ msgid "Pictures"
 msgstr ""
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Gravatar pictures"
+msgid "Author pictures"
 msgstr ""
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
-msgid "Looks up each commit author's picture on Gravatar, using a hash of their email. Initials when off."
+msgid "Gravatar looks up each commit author's picture with a hash of their email. For a GitHub noreply address, GitHub is asked with the account number in it. Off, initials are shown."
 msgstr ""
 
 #: crates/atlas-gtk/src/settings/panes/general.rs
