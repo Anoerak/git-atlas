@@ -10,6 +10,7 @@ use atlas_github::pull_request_state::{PrState, pr_state, review_text};
 use super::model::Known;
 use crate::details::files::{Line, lines};
 use crate::i18n::{n_, tr, tr_f, tr_nf};
+use crate::pulls::look::state_word;
 use crate::settings::FileView;
 
 /// The colour of a text: one of the tones the theme gives the pull request columns.
@@ -101,7 +102,7 @@ fn review_fact(detail: Option<&PullRequestDetail>, fallback: Option<&PullRequest
                 PrState::Approved => Tone::Passing,
                 PrState::Draft | PrState::Open => Tone::Muted,
             };
-            fact(n_("Review"), state.text().into(), tone)
+            fact(n_("Review"), state_word(state.text()), tone)
         }
         (None, None) => None,
     }

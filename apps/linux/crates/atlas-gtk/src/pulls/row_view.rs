@@ -11,11 +11,10 @@ use gtk::subclass::prelude::*;
 
 use super::look::{
     AVATAR_SIDE, CHECKS_WIDTH, ICON_SIZE, NUMBER_WIDTH, REPO_WIDTH, REVIEW_WIDTH, UPDATED_WIDTH, checks_look,
-    counts_text, state_look,
+    counts_text, state_look, state_word,
 };
 use super::rows::Entry;
 use crate::avatars::Avatar;
-use crate::i18n::tr;
 
 mod imp {
     use super::*;
@@ -195,7 +194,7 @@ impl PullRow {
                 let state_icon = imp.state_icon.get().expect("built");
                 state_icon.set_icon_name(Some(icon));
                 recolor(state_icon, "pull-state", &STATE_CLASSES, class);
-                imp.state_text.get().expect("built").set_label(&tr(word));
+                imp.state_text.get().expect("built").set_label(&state_word(word));
                 let (checks_icon, checks_class) = checks_look(pr.checks);
                 let icon_widget = imp.checks_icon.get().expect("built");
                 icon_widget.set_icon_name(checks_icon);

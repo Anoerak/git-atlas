@@ -2539,14 +2539,6 @@ msgid "Closed"
 msgstr "닫힘"
 
 #: crates/atlas-github/src/conversation_view.rs
-#: crates/atlas-github/src/notice_plan.rs
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
-msgid "Open"
-msgstr "열기"
-
-#: crates/atlas-github/src/conversation_view.rs
 #, rust-format
 msgid "{author} merged {count} commit into {base} from {branch}"
 msgid_plural "{author} merged {count} commits into {base} from {branch}"
@@ -2793,6 +2785,12 @@ msgstr "그래프에서 보기"
 #, rust-format
 msgid "{author} requested your review"
 msgstr "{author} 님이 리뷰를 요청했습니다"
+
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open"
+msgstr "열기"
 
 #: crates/atlas-github/src/notice_plan.rs
 #, rust-format
@@ -3996,11 +3994,6 @@ msgstr "풀 리퀘스트 #{number}"
 #, rust-format
 msgid "{service} does not list this file in the pull request."
 msgstr "{service}의 풀 리퀘스트 파일 목록에 이 파일이 없습니다."
-
-#: crates/atlas-gtk/src/conversation/header.rs
-msgctxt "state"
-msgid "Open"
-msgstr "열림"
 
 #: crates/atlas-gtk/src/conversation/items.rs
 #: crates/atlas-gtk/src/conversation/page.rs
@@ -6074,6 +6067,11 @@ msgstr "확인 필요"
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
 msgid "Filter by title or number"
 msgstr "제목 또는 번호로 필터"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgctxt "state"
+msgid "Open"
+msgstr "열림"
 
 #: crates/atlas-gtk/src/pulls/look.rs
 msgid "My pull requests"

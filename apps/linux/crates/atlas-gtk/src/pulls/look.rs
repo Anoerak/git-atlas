@@ -3,7 +3,7 @@
 use atlas_github::pull_request::{ChecksState, PullRequest};
 use atlas_github::pull_request_state::PrState;
 
-use crate::i18n::{tr, tr_f};
+use crate::i18n::{tr, tr_f, trc};
 use crate::icons;
 
 pub const NUMBER_WIDTH: i32 = 64;
@@ -13,6 +13,11 @@ pub const REVIEW_WIDTH: i32 = 132;
 pub const CHECKS_WIDTH: i32 = 84;
 pub const UPDATED_WIDTH: i32 = 64;
 pub const ICON_SIZE: i32 = 14;
+
+/// The word of a pull request's state in the language of the system. "Open" is also a button, which is another word in most languages.
+pub fn state_word(word: &str) -> String {
+    if word == "Open" { trc("state", "Open") } else { tr(word) }
+}
 
 /// The icon, the colour class and the short word of a state.
 pub fn state_look(state: PrState) -> (&'static str, &'static str, &'static str) {

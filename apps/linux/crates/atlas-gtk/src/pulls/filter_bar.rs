@@ -10,6 +10,8 @@ use atlas_github::pull_request::{ChecksState, PullRequest};
 use atlas_github::pull_request_state::PrState;
 use atlas_github::repo_names::repo_labels;
 
+use super::look::state_word;
+
 type Changed = Rc<dyn Fn()>;
 // The key a menu line stands for and the words it shows.
 pub(crate) type Options = Vec<(String, String)>;
@@ -279,7 +281,8 @@ impl FilterBar {
             &view.authors,
             toggled(|view, key, on| flip(&mut view.authors, key.to_string(), on)),
         );
-        let states: Options = PrState::ALL.iter().map(|state| (state.key().to_string(), tr(state.text()))).collect();
+        let states: Options =
+            PrState::ALL.iter().map(|state| (state.key().to_string(), state_word(state.text()))).collect();
         let picked: Vec<String> = view.states.iter().map(|state| state.key().to_string()).collect();
         self.states.offer(
             &states,

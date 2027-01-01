@@ -2601,14 +2601,6 @@ msgid "Closed"
 msgstr "Suljettu"
 
 #: crates/atlas-github/src/conversation_view.rs
-#: crates/atlas-github/src/notice_plan.rs
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
-msgid "Open"
-msgstr "Avaa"
-
-#: crates/atlas-github/src/conversation_view.rs
 #, rust-format
 msgid "{author} merged {count} commit into {base} from {branch}"
 msgid_plural "{author} merged {count} commits into {base} from {branch}"
@@ -2862,6 +2854,12 @@ msgstr "Näytä graafissa"
 #, rust-format
 msgid "{author} requested your review"
 msgstr "{author} pyysi sinulta katselmointia"
+
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open"
+msgstr "Avaa"
 
 #: crates/atlas-github/src/notice_plan.rs
 #, rust-format
@@ -4067,11 +4065,6 @@ msgstr "Pull request #{number}"
 #, rust-format
 msgid "{service} does not list this file in the pull request."
 msgstr "{service} ei listaa tätä tiedostoa pull requestissa."
-
-#: crates/atlas-gtk/src/conversation/header.rs
-msgctxt "state"
-msgid "Open"
-msgstr "Avoin"
 
 #: crates/atlas-gtk/src/conversation/items.rs
 #: crates/atlas-gtk/src/conversation/page.rs
@@ -6155,6 +6148,11 @@ msgstr "Vaatii huomiota"
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
 msgid "Filter by title or number"
 msgstr "Suodata otsikon tai numeron mukaan"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgctxt "state"
+msgid "Open"
+msgstr "Avoin"
 
 #: crates/atlas-gtk/src/pulls/look.rs
 msgid "My pull requests"

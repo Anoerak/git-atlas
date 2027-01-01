@@ -2539,14 +2539,6 @@ msgid "Closed"
 msgstr "クローズ"
 
 #: crates/atlas-github/src/conversation_view.rs
-#: crates/atlas-github/src/notice_plan.rs
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
-msgid "Open"
-msgstr "開く"
-
-#: crates/atlas-github/src/conversation_view.rs
 #, rust-format
 msgid "{author} merged {count} commit into {base} from {branch}"
 msgid_plural "{author} merged {count} commits into {base} from {branch}"
@@ -2793,6 +2785,12 @@ msgstr "グラフで表示"
 #, rust-format
 msgid "{author} requested your review"
 msgstr "{author} からレビューを依頼されました"
+
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open"
+msgstr "開く"
 
 #: crates/atlas-github/src/notice_plan.rs
 #, rust-format
@@ -3996,11 +3994,6 @@ msgstr "プルリクエスト #{number}"
 #, rust-format
 msgid "{service} does not list this file in the pull request."
 msgstr "{service} のプルリクエストにこのファイルはありません。"
-
-#: crates/atlas-gtk/src/conversation/header.rs
-msgctxt "state"
-msgid "Open"
-msgstr "オープン"
 
 #: crates/atlas-gtk/src/conversation/items.rs
 #: crates/atlas-gtk/src/conversation/page.rs
@@ -6074,6 +6067,11 @@ msgstr "要対応"
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
 msgid "Filter by title or number"
 msgstr "タイトルまたは番号で絞り込み"
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgctxt "state"
+msgid "Open"
+msgstr "オープン"
 
 #: crates/atlas-gtk/src/pulls/look.rs
 msgid "My pull requests"

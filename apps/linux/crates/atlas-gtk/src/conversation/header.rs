@@ -11,7 +11,8 @@ use gtk::prelude::*;
 
 use super::body_view::text_label;
 use super::markup::escape;
-use crate::i18n::{fill, tr, trc};
+use crate::i18n::fill;
+use crate::pulls::look::state_word;
 
 thread_local! {
     static COLORS: RefCell<HashSet<String>> = RefCell::default();
@@ -53,8 +54,7 @@ pub fn build(conversation: &PullConversation, web_base: &str) -> gtk::Widget {
         StateMark::Closed => "convo-state-closed",
         StateMark::Open => "convo-state-open",
     };
-    // "Open" is also a button, which is another word in most languages.
-    let state = if mark == StateMark::Open { trc("state", "Open") } else { tr(mark.text()) };
+    let state = state_word(mark.text());
     let title = gtk::Box::builder().spacing(8).build();
     title.append(
         &gtk::Label::builder().label(state).valign(gtk::Align::Center).css_classes(["convo-state", class]).build(),

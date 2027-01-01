@@ -85,7 +85,8 @@ impl StateMark {
             Self::Draft => n_("Draft"),
             Self::Merged => n_("Merged"),
             Self::Closed => n_("Closed"),
-            Self::Open => n_("Open"),
+            // No `n_`: the window translates this one with the "state" context, apart from the "Open" buttons.
+            Self::Open => "Open",
         }
     }
 }

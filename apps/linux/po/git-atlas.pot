@@ -2601,14 +2601,6 @@ msgid "Closed"
 msgstr ""
 
 #: crates/atlas-github/src/conversation_view.rs
-#: crates/atlas-github/src/notice_plan.rs
-#: crates/atlas-github/src/pull_request_state.rs
-#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
-#: crates/atlas-gtk/src/live/open_pull_form.rs
-msgid "Open"
-msgstr ""
-
-#: crates/atlas-github/src/conversation_view.rs
 #, rust-format
 msgid "{author} merged {count} commit into {base} from {branch}"
 msgid_plural "{author} merged {count} commits into {base} from {branch}"
@@ -2861,6 +2853,12 @@ msgstr ""
 #: crates/atlas-github/src/notice_plan.rs
 #, rust-format
 msgid "{author} requested your review"
+msgstr ""
+
+#: crates/atlas-github/src/notice_plan.rs
+#: crates/atlas-gtk/src/bug_report/mod.rs crates/atlas-gtk/src/inbox/page.rs
+#: crates/atlas-gtk/src/live/open_pull_form.rs
+msgid "Open"
 msgstr ""
 
 #: crates/atlas-github/src/notice_plan.rs
@@ -4062,11 +4060,6 @@ msgstr ""
 #: crates/atlas-gtk/src/conversation/file_view.rs
 #, rust-format
 msgid "{service} does not list this file in the pull request."
-msgstr ""
-
-#: crates/atlas-gtk/src/conversation/header.rs
-msgctxt "state"
-msgid "Open"
 msgstr ""
 
 #: crates/atlas-gtk/src/conversation/items.rs
@@ -6140,6 +6133,11 @@ msgstr ""
 
 #: crates/atlas-gtk/src/pulls/filter_bar.rs
 msgid "Filter by title or number"
+msgstr ""
+
+#: crates/atlas-gtk/src/pulls/look.rs
+msgctxt "state"
+msgid "Open"
 msgstr ""
 
 #: crates/atlas-gtk/src/pulls/look.rs
