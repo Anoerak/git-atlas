@@ -138,7 +138,10 @@ The packages are not signed with a key. The `linux-arm` job attests them instead
 workflow artifact (`linux-x86_64-packages`, kept one day), and after the last upload the job attests all four with `actions/attest` (build
 provenance, kept by GitHub and logged in Sigstore). Only that job has `id-token: write` and `attestations: write`, so the release job, which
 also builds the extension and the macOS app, cannot sign. Stable releases and the edge pre-release are attested; a package attached before
-this had none. The step has not run on GitHub yet. `gh attestation verify` with the repository, the signer workflow and the commit of the
+this had none. The step ran on GitHub on 2027-01-02, on the `linux-edge` build that the merge of pull request 208 made, and the run succeeded. One statement covers the four
+packages of a build: its subjects are the four files, with the digests of the release assets. `gh attestation verify` was run on the aarch64 Arch package of that
+build: signed in, the command of the READMEs exits 0; signed out it asks for `gh auth login`; signed out with the bundle from the public API (`--bundle`) it
+exits 0; a copy with a byte added, a wrong commit and a wrong signer workflow fail. It was not run on the other three packages. `gh attestation verify` with the repository, the signer workflow and the commit of the
 tag checks a package (the READMEs give the command).
 
 An edge package carries its build number in the release (see above), so the next one is an upgrade of the

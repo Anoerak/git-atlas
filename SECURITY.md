@@ -98,7 +98,7 @@ GitHub's own terms still apply to what you do on GitHub.
   read-only toward GitHub, and stays off in an untrusted workspace.
 - **Updates and packages.** The Linux update check downloads a package and verifies its checksum, and never installs it; it does not check the
   build attestation. The packages carry no signing key of ours. From Linux 1.2.1 on the release workflow attests them (build provenance,
-  checked with `gh attestation verify`, see the README): that shows a file came out of that workflow's run for a given commit, and that a
+  checked with `gh attestation verify`, see the README, which also has a way without a GitHub account): that shows a file came out of that workflow's run for a given commit, and that a
   file put on the release page later does not verify. It does not show that the build itself was free of a fault in a dependency or in
   the workflow. The releases up to 1.2.0 have the checksum of the release page only.
 - **The repository.** Private vulnerability reporting, secret scanning with push protection, Dependabot alerts and security updates, and

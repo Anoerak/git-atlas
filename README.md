@@ -136,10 +136,20 @@ sudo dnf install ./git-atlas-<version>.fc45.<arch>.rpm        # Fedora 45
 rpm-ostree install ./git-atlas-<version>.fc45.<arch>.rpm      # Bazzite, then reboot
 ```
 
-`<arch>` is `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac). The releases up to `linux-v1.1.0` hold the Arch package for x86_64 only; for aarch64 take `linux-v1.2.0` or later. From `linux-v1.2.1` on, each package carries a build attestation that the release workflow of this repository made. Check it with the GitHub CLI before you install the package as root; the last option is the commit of the release tag, so a package built from another commit fails too:
+`<arch>` is `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac). The releases up to `linux-v1.1.0` hold the Arch package for x86_64 only; for aarch64 take `linux-v1.2.0` or later. From `linux-v1.2.1` on, each package carries a build attestation that the release workflow of this repository made. Check it with the GitHub CLI, signed in (`gh auth login`, any free GitHub account), before you install the package as root; the last option is the commit of the release tag, so a package built from another commit fails too:
 
 ```bash
 gh attestation verify git-atlas-<version>-<arch>.pkg.tar.zst \
+  --repo Anoerak/git-atlas \
+  --signer-workflow Anoerak/git-atlas/.github/workflows/release.yml \
+  --source-digest "$(git ls-remote https://github.com/Anoerak/git-atlas.git refs/tags/linux-v<version> | cut -f1)"
+```
+
+Without a GitHub account, fetch the attestation from the public API and let `gh` check the file against it. This needs `curl` and `jq`, and no sign-in:
+
+```bash
+curl -s "https://api.github.com/repos/Anoerak/git-atlas/attestations/sha256:$(sha256sum git-atlas-<version>-<arch>.pkg.tar.zst | cut -d' ' -f1)" | jq -c '.attestations[].bundle' > attestation.jsonl
+gh attestation verify git-atlas-<version>-<arch>.pkg.tar.zst --bundle attestation.jsonl \
   --repo Anoerak/git-atlas \
   --signer-workflow Anoerak/git-atlas/.github/workflows/release.yml \
   --source-digest "$(git ls-remote https://github.com/Anoerak/git-atlas.git refs/tags/linux-v<version> | cut -f1)"
