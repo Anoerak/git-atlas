@@ -136,17 +136,16 @@ sudo dnf install ./git-atlas-<version>.fc45.<arch>.rpm        # Fedora 45
 rpm-ostree install ./git-atlas-<version>.fc45.<arch>.rpm      # Bazzite, then reboot
 ```
 
-`<arch>` is `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac). Compare the checksum of the file with the one the release page shows next to it (`sha256sum <file>`) before you install it. The releases up to `linux-v1.1.0` hold the Arch package for x86_64 only; on aarch64 take a later release, or build one from the recipe of a release tag, here 1.1.0:
+`<arch>` is `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac). The releases up to `linux-v1.1.0` hold the Arch package for x86_64 only; for aarch64 take `linux-v1.2.0` or later. From `linux-v1.2.1` on, each package carries a build attestation that the release workflow of this repository made. Check it with the GitHub CLI before you install the package as root; the last option is the commit of the release tag, so a package built from another commit fails too:
 
 ```bash
-mkdir git-atlas-build && cd git-atlas-build
-curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.1.0/apps/linux/packaging/aur/PKGBUILD
-makepkg -si
+gh attestation verify git-atlas-<version>-<arch>.pkg.tar.zst \
+  --repo Anoerak/git-atlas \
+  --signer-workflow Anoerak/git-atlas/.github/workflows/release.yml \
+  --source-digest "$(git ls-remote https://github.com/Anoerak/git-atlas.git refs/tags/linux-v<version> | cut -f1)"
 ```
 
-`-s` installs the build dependencies and `-i` the package, both with sudo. [apps/linux/packaging/README.md](apps/linux/packaging/README.md) says what the recipe does, and that makepkg checks nothing about the archive it downloads.
-
-The packages are not signed yet; [SECURITY.md](SECURITY.md) says what that means. To build from source and install for your user, without root:
+An RPM is checked the same way, and for a package of `linux-edge` the tag is `linux-edge`. The packages of the releases up to `linux-v1.2.0` have no attestation: compare the file with the checksum the release page shows next to it (`sha256sum <file>`), which is the only check for them. The packages are not signed with a key; [SECURITY.md](SECURITY.md) says what the attestation covers and what it does not. To build from source and install for your user, without root:
 
 ```bash
 make linux-install

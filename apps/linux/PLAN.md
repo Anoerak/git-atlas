@@ -560,6 +560,11 @@ L6 (packaging).
       and a stapled ticket; the current build is signed only with a personal development certificate for one Mac, and an updater in
       the app (such as Sparkle) has its own EdDSA key. For VS Code nothing needs signing for an updater: the extension is published
       to the Marketplace and to Open VSX with a publisher token, and VS Code updates it by itself.
+    - *Build attestation, written 2027-01-02, not yet run on GitHub.* The review of the Omarchy plugin in the marketplace found that a
+      checksum from the release page binds nothing, since whoever edits the release edits both. The `linux-arm` job of the Release
+      workflow now attests the four Linux packages (`actions/attest`, build provenance), so a reader can check with `gh attestation
+      verify` that a package came out of the release run for a commit. No key of ours is involved: the signing key above is still open,
+      and it is the route for pacman and rpm to verify a package by themselves.
 24. **Hide merged branches in the sidebar.** Asked for by him, 2026-12-24: a quick way to hide the "merged" branches in the left panel.
     What is true in the code: both apps label a branch "merged" (macOS `sidebar-refs.swift` line 112, Linux `sidebar/rows.rs`), and the
     Linux core sets the flag in `read_refs.rs` with `git for-each-ref --merged=HEAD refs/heads`: local branches only, never the one
