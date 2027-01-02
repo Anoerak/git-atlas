@@ -22,14 +22,25 @@ Keys in the card: arrows or `j` and `k` move, `h` and `l` or Tab change tab, `1`
 
 ## Install
 
-1. Install the app. On Arch and Omarchy, download the package for your machine, `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac), from the [releases](https://github.com/Anoerak/git-atlas/releases). Each package of release 1.2.1 or later carries a build attestation: a signature that GitHub's Sigstore service made for the release run of this repository, kept by GitHub and not on the release page. Check it with the GitHub CLI (`gh`) before you install the package as root:
+1. Install the app. On Arch and Omarchy, download the package for your machine, `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac), from the [releases](https://github.com/Anoerak/git-atlas/releases). Each package of release 1.2.1 or later carries a build attestation: a signature that GitHub's Sigstore service made for the release run of this repository, kept by GitHub and not on the release page. Check it with the GitHub CLI (`gh`) before you install the package as root. `gh` has to be signed in for this (`gh auth login`, any free GitHub account), and the install line runs only if the check passes:
 
    ```
    gh attestation verify git-atlas-<version>-<arch>.pkg.tar.zst \
      --repo Anoerak/git-atlas \
      --signer-workflow Anoerak/git-atlas/.github/workflows/release.yml \
-     --source-digest "$(git ls-remote https://github.com/Anoerak/git-atlas.git refs/tags/linux-v<version> | cut -f1)"
-   sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst
+     --source-digest "$(git ls-remote https://github.com/Anoerak/git-atlas.git refs/tags/linux-v<version> | cut -f1)" &&
+     sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst
+   ```
+
+   Without a GitHub account, fetch the attestation from the public API and let `gh` check the file against it. This needs `curl` and `jq`, and no sign-in:
+
+   ```
+   curl -s "https://api.github.com/repos/Anoerak/git-atlas/attestations/sha256:$(sha256sum git-atlas-<version>-<arch>.pkg.tar.zst | cut -d' ' -f1)" | jq -c '.attestations[].bundle' > attestation.jsonl
+   gh attestation verify git-atlas-<version>-<arch>.pkg.tar.zst --bundle attestation.jsonl \
+     --repo Anoerak/git-atlas \
+     --signer-workflow Anoerak/git-atlas/.github/workflows/release.yml \
+     --source-digest "$(git ls-remote https://github.com/Anoerak/git-atlas.git refs/tags/linux-v<version> | cut -f1)" &&
+     sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst
    ```
 
    The last option is the commit of the release tag. A file that was put on the release page later has no attestation and fails the check, and so does a file built by another workflow or from another commit. The packages are not signed with a key of ours, and the checksum on the release page is not the check. The releases up to 1.2.0 hold no attestation, so take a later one; up to 1.1.0 they hold no package for aarch64 either.
