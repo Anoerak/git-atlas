@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           git-atlas
-Version:        1.2.0
+Version:        1.2.1
 Release:        1%{?build_number:.%{build_number}}%{?dist}
 Summary:        Git client with a commit graph, pull requests and an inbox
 
@@ -88,6 +88,10 @@ appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/%{app_id}.metain
 %{_datadir}/gnome-shell/extensions/git-atlas@gitatlas.dev/
 
 %changelog
+* Sat Jan 02 2027 Anørak - 1.2.1-1
+- The packages of a release carry a build attestation, made by the release workflow, that gh attestation verify checks.
+- No change to the program.
+
 * Fri Jan 01 2027 Anørak - 1.2.0-1
 - The Arch package for aarch64 is built with each release.
 - GitHub pictures for commits made with a noreply address.
