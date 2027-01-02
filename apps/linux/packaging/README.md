@@ -134,7 +134,14 @@ packages have a job of their own (above).
 `list-packages.sh` prints what the two left behind and fails when either is missing, so that a
 release is never made without them.
 
-The packages are not signed. An edge package carries its build number in the release (see above), so the next one is an upgrade of the
+The packages are not signed with a key. The `linux-arm` job attests them instead: the Linux leg hands its x86_64 packages to that job as a
+workflow artifact (`linux-x86_64-packages`, kept one day), and after the last upload the job attests all four with `actions/attest` (build
+provenance, kept by GitHub and logged in Sigstore). Only that job has `id-token: write` and `attestations: write`, so the release job, which
+also builds the extension and the macOS app, cannot sign. Stable releases and the edge pre-release are attested; a package attached before
+this had none. The step has not run on GitHub yet. `gh attestation verify` with the repository, the signer workflow and the commit of the
+tag checks a package (the READMEs give the command).
+
+An edge package carries its build number in the release (see above), so the next one is an upgrade of the
 one it replaces; the ordering was checked with the comparers of pacman and rpm, and an upgrade of an installed package has not been tried, on Bazzite or elsewhere.
 
 ## No Flatpak

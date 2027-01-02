@@ -114,6 +114,18 @@ jobs:
         run: |
           bash packaging/fedora/build-rpm.sh 45
           bash packaging/arch/build-pkg.sh
+      # The arm job below attests all four Linux packages. The x86_64 ones reach it as an artifact, kept one day.
+      - name: Hand the x86_64 packages to the attestation
+        if: matrix.app == 'linux' && (steps.version.outputs.publish == 'true' || steps.edge.outputs.changed == 'true')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-x86_64-packages
+          path: |
+            apps/linux/packaging/fedora/out/git-atlas-*.rpm
+            !apps/linux/packaging/fedora/out/git-atlas-*.src.rpm
+            apps/linux/packaging/arch/out/git-atlas-*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 1
       - name: Attach the Linux packages
         if: matrix.app == 'linux' && steps.version.outputs.publish == 'true'
         env:
@@ -161,6 +173,8 @@ jobs:
   # image exists for x86_64 only, so the package is built in the root file system of Arch Linux ARM, whose signature build-pkg.sh
   # checks. Each file is attached as soon as it is built, so that a failure of the second does not hold back the first. The job adds
   # its files to the releases the Linux leg just made, so it waits for that leg, and does nothing when the leg released nothing.
+  # It also attests the four packages of a release or of the edge pre-release (build provenance). Only this job may sign: it has
+  # id-token and attestations, which the release job, with the extension and the macOS app in it, does not.
   linux-arm:
     name: Linux packages (aarch64)
     needs: release
@@ -169,6 +183,8 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -207,3 +223,23 @@ jobs:
           mapfile -t files <<< "$list"
           if [[ -n $TAG ]]; then gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
           if [[ $EDGE == true ]]; then gh release upload linux-edge "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
+      # Last, so that a failure here holds back nothing that was attached above; the run turns red and the release has no attestation.
+      - name: Fetch the x86_64 packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-x86_64-packages
+          path: x86_64-packages
+      - name: List the packages to attest
+        id: subjects
+        run: |
+          set -euo pipefail
+          {
+            echo 'paths<<LIST_END'
+            bash apps/linux/packaging/list-packages.sh
+            find "$PWD/x86_64-packages" -type f | sort
+            echo 'LIST_END'
+          } >> "$GITHUB_OUTPUT"
+      - name: Attest the packages
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.subjects.outputs.paths }}
