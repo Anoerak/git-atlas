@@ -49,9 +49,9 @@ Raising a version or changing the channel publishes it and creates the tag:
 
 | Channel | How to release on it | Tag |
 |---|---|---|
-| stable | `stable` in `apps/<app>/release-channel` | `linux-v1.2.1` |
-| rc | `rc` in that file | `linux-v1.2.1-rc.1` |
-| beta | `beta` in that file | `linux-v1.2.1-beta.1` |
+| stable | `stable` in `apps/<app>/release-channel` | `linux-v1.2.2` |
+| rc | `rc` in that file | `linux-v1.2.2-rc.1` |
+| beta | `beta` in that file | `linux-v1.2.2-beta.1` |
 | edge | nothing to do: every push to `main` that touches the extension or the Linux app | `linux-edge` (moves) |
 
 A release of the extension carries its `.vsix`; one of the Linux app carries an RPM for Fedora 45 and an Arch package.
